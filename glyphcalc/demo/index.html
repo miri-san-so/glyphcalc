@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GlyphCalc: a font that does arithmetic</title>
+<style>
+@font-face {
+  font-family: "GlyphCalc";
+  src: url("../fonts/GlyphCalc-Regular.woff2") format("woff2"), url("../fonts/GlyphCalc-Regular.ttf") format("truetype");
+}
+:root {
+  --bg: #f7f8f7;
+  --text: #1c2321;
+  --muted: #5b6764;
+  --panel: #e8f1ee;
+  --card: #ffffff;
+  --border: #d5dedb;
+  --accent: #0b6b5c;
+  --focus: #0b6b5c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101514;
+    --text: #e3eae8;
+    --muted: #93a09c;
+    --panel: #15211f;
+    --card: #182120;
+    --border: #2a3836;
+    --accent: #5fd3bc;
+    --focus: #5fd3bc;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+main { max-width: 960px; margin: 0 auto; padding: 56px 24px 40px; }
+header h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); font-size: 1.1rem; max-width: 40em; }
+h2 { font-size: 1.1rem; margin: 56px 0 16px; }
+h3 { font-size: 0.8rem; margin: 28px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.calc-panel { margin-top: 40px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 28px 24px 18px; }
+#calculator {
+  font-family: "GlyphCalc", monospace;
+  font-size: 56px;
+  line-height: 1.3;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow-x: auto;
+  outline: none;
+  padding: 4px 2px;
+  border-bottom: 2px solid transparent;
+}
+#calculator:focus { border-bottom-color: var(--focus); }
+.hint { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
+.group { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.example { margin: 0; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 12px; min-width: 0; }
+.sample {
+  font-family: "GlyphCalc", monospace;
+  font-size: 30px;
+  line-height: 1.35;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow-x: auto;
+  cursor: pointer;
+}
+.example figcaption { margin-top: 4px; color: var(--muted); font-size: 0.82rem; }
+.limits { padding-left: 1.2em; max-width: 44em; }
+.limits li { margin-bottom: 8px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  main { padding: 32px 16px 28px; }
+  #calculator { font-size: 36px; }
+  .calc-panel { padding: 20px 14px 14px; }
+  .sample { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>GlyphCalc</h1>
+    <p>A font that does arithmetic. Type an expression ending in = and the font draws the answer. No JavaScript.</p>
+  </header>
+
+  <section class="calc-panel" aria-label="Calculator">
+    <div id="calculator" role="textbox" aria-label="GlyphCalc expression, type for example 129+871=" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" autofocus tabindex="0">12+30=</div>
+    <p class="hint">Try 129+871=  &middot;  7-9=  &middot;  12&times;9=  &middot;  17&divide;5=  &mdash; no spaces inside an expression</p>
+  </section>
+
+  <section>
+    <h2>Examples</h2>
+    <h3>Addition</h3>
+    <div class="group">
+      <figure class="example"><div class="sample">129+871=</div><figcaption>basic carry</figcaption></figure>
+      <figure class="example"><div class="sample">999+1=</div><figcaption>result is one digit longer</figcaption></figure>
+      <figure class="example"><div class="sample">99999999999999999999+1=</div><figcaption>carry across 20 digits</figcaption></figure>
+    </div>
+    <h3>Subtraction</h3>
+    <div class="group">
+      <figure class="example"><div class="sample">100-1=</div><figcaption>borrow across digits</figcaption></figure>
+      <figure class="example"><div class="sample">3-5=</div><figcaption>negative result</figcaption></figure>
+      <figure class="example"><div class="sample">7&minus;9=</div><figcaption>negative result, true minus sign (U+2212)</figcaption></figure>
+      <figure class="example"><div class="sample">1-99999999999999999999=</div><figcaption>large negative result</figcaption></figure>
+    </div>
+    <h3>Multiplication by one digit</h3>
+    <div class="group">
+      <figure class="example"><div class="sample">12*9=</div><figcaption>asterisk operator</figcaption></figure>
+      <figure class="example"><div class="sample">12&times;9=</div><figcaption>multiplication sign</figcaption></figure>
+      <figure class="example"><div class="sample">12345679&times;9=</div><figcaption>all ones</figcaption></figure>
+      <figure class="example"><div class="sample">99999999999999999999&times;9=</div><figcaption>20-digit operand</figcaption></figure>
+    </div>
+    <h3>Division by one digit</h3>
+    <div class="group">
+      <figure class="example"><div class="sample">17/5=</div><figcaption>quotient with remainder</figcaption></figure>
+      <figure class="example"><div class="sample">84&divide;4=</div><figcaption>exact division</figcaption></figure>
+      <figure class="example"><div class="sample">3/7=</div><figcaption>quotient zero, remainder 3</figcaption></figure>
+      <figure class="example"><div class="sample">7&divide;0=</div><figcaption>division by zero shows E</figcaption></figure>
+      <figure class="example"><div class="sample">99999999999999999999&divide;7=</div><figcaption>long division with remainder</figcaption></figure>
+    </div>
+    <h3>Left alone</h3>
+    <div class="group">
+      <figure class="example"><div class="sample">1+2=3</div><figcaption>= followed by a digit is not computed</figcaption></figure>
+      <figure class="example"><div class="sample">1.5+2=</div><figcaption>decimals are not supported</figcaption></figure>
+      <figure class="example"><div class="sample">12&times;34=</div><figcaption>multi-digit multiplier</figcaption></figure>
+      <figure class="example"><div class="sample">1+2+3=</div><figcaption>chains are not supported</figcaption></figure>
+      <figure class="example"><div class="sample">123456789012345678901+1=</div><figcaption>21 digits, over the limit</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Limits</h2>
+    <ul class="limits">
+      <li>No spaces inside an expression. A space ends it.</li>
+      <li>Keep an expression on one line. This page uses white-space: nowrap, because wrapping can break the computation.</li>
+      <li>Operands can have up to 20 digits. Multiplication and division work only with a single-digit second operand.</li>
+      <li>An = followed by a digit is left alone, so ordinary text like 1+1=2 is not changed.</li>
+      <li>Copy, paste and screen readers see only the source text. The result is drawn by the font and is not part of the text.</li>
+      <li>Works in Chrome, Firefox and Safari, and in macOS apps once the TTF is installed.</li>
+    </ul>
+  </section>
+
+  <footer>Every result on this page is computed by the font's OpenType GSUB table at shaping time.</footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  var CALC_ID = "calculator";
+  var SAMPLE_SELECTOR = ".sample";
+  var LOG_PREFIX = "GlyphCalc demo: ";
+
+  /**
+   * Focuses the calculator and places the caret at the end of its content.
+   * @returns {void}
+   */
+  function focusCalculatorAtEnd() {
+    try {
+      var calculator = document.getElementById(CALC_ID);
+      if (!calculator) { return; }
+      calculator.focus();
+      var range = document.createRange();
+      range.selectNodeContents(calculator);
+      range.collapse(false);
+      var selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    } catch (error) {
+      console.error(LOG_PREFIX + "focusCalculatorAtEnd failed", error);
+    }
+  }
+
+  /**
+   * Copies the clicked example's source text into the calculator and focuses it.
+   * @param {MouseEvent} event The click event.
+   * @returns {void}
+   */
+  function handleSampleClick(event) {
+    try {
+      var sample = event?.target?.closest?.(SAMPLE_SELECTOR);
+      var calculator = document.getElementById(CALC_ID);
+      if (!sample || !calculator) { return; }
+      calculator.textContent = sample.textContent;
+      focusCalculatorAtEnd();
+    } catch (error) {
+      console.error(LOG_PREFIX + "handleSampleClick failed", error);
+    }
+  }
+
+  /**
+   * Wires up initial focus and example click handling.
+   * @returns {void}
+   */
+  function init() {
+    try {
+      focusCalculatorAtEnd();
+      document.addEventListener("click", handleSampleClick);
+    } catch (error) {
+      console.error(LOG_PREFIX + "init failed", error);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

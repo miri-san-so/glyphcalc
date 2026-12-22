@@ -1,0 +1,35 @@
+{
+  "font": "AbacusBoards-4x2.ttf",
+  "backend": "uharfbuzz",
+  "frame_width": 8,
+  "groups": {
+    "valid": {
+      "cases": 2000,
+      "passed": 2000,
+      "seconds": 0.042,
+      "microseconds_per_case": 20.8,
+      "first_failures": []
+    },
+    "invalid": {
+      "cases": 27,
+      "passed": 27,
+      "seconds": 0.001,
+      "microseconds_per_case": 42.7,
+      "first_failures": []
+    },
+    "multi": {
+      "cases": 200,
+      "passed": 200,
+      "seconds": 0.012,
+      "microseconds_per_case": 61.1,
+      "first_failures": []
+    },
+    "fuzz": {
+      "cases": 1000,
+      "passed": 1000,
+      "seconds": 0.013,
+      "microseconds_per_case": 12.7,
+      "first_failures": []
+    }
+  }
+}

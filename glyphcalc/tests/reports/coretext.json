@@ -1,0 +1,9 @@
+{
+ "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "cases": 1592,
+ "passed": 1592,
+ "oracle_failures": [],
+ "glyph_streams_compared_with_harfbuzz": 1336,
+ "glyph_streams_identical": 1336,
+ "engine_mismatches": []
+}

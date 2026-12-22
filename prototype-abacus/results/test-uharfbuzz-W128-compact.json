@@ -1,0 +1,35 @@
+{
+  "font": "AbacusCalc-W128-compact.ttf",
+  "backend": "uharfbuzz",
+  "frame_width": 128,
+  "groups": {
+    "valid": {
+      "cases": 300,
+      "passed": 300,
+      "seconds": 1.159,
+      "microseconds_per_case": 3862.2,
+      "first_failures": []
+    },
+    "invalid": {
+      "cases": 27,
+      "passed": 27,
+      "seconds": 0.003,
+      "microseconds_per_case": 120.3,
+      "first_failures": []
+    },
+    "multi": {
+      "cases": 30,
+      "passed": 30,
+      "seconds": 0.373,
+      "microseconds_per_case": 12427.7,
+      "first_failures": []
+    },
+    "fuzz": {
+      "cases": 150,
+      "passed": 150,
+      "seconds": 0.126,
+      "microseconds_per_case": 843.0,
+      "first_failures": []
+    }
+  }
+}

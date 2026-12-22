@@ -1,0 +1,20 @@
+{
+ "typed_width": 300,
+ "typed_html": "129+871=",
+ "insert_html": "9129+871=",
+ "insert_text": "9129+871=",
+ "bold_html": "<b>9</b>129+871=",
+ "trailing_spaces_html": "<b>9</b>129+871=&nbsp;&nbsp;",
+ "ime_composing_width": 300,
+ "ime_committed_width": 300,
+ "sel_text": "29+8",
+ "a11y_f1": null,
+ "a11y_names_with_871": [
+  "129+871=",
+  "29+871=",
+  "871=",
+  "F1 plain text for find/copy: 129+871=",
+  "W5 <input value> 129+871="
+ ],
+ "ERR": "Page.wait_for_function: Timeout 30000ms exceeded."
+}

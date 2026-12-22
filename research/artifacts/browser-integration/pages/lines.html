@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset=utf-8><style>@font-face{font-family:'P-calt';src:url(../fonts/probe-calt.ttf)}
+@font-face{font-family:'P-liga';src:url(../fonts/probe-liga.ttf)}
+@font-face{font-family:'P-clig';src:url(../fonts/probe-clig.ttf)}
+@font-face{font-family:'P-rlig';src:url(../fonts/probe-rlig.ttf)}
+@font-face{font-family:'P-ccmp';src:url(../fonts/probe-ccmp.ttf)}
+@font-face{font-family:'P-rclt';src:url(../fonts/probe-rclt.ttf)}
+@font-face{font-family:'P-locl';src:url(../fonts/probe-locl.ttf)}
+@font-face{font-family:'P-rvrn';src:url(../fonts/probe-rvrn.ttf)}
+@font-face{font-family:'P-space';src:url(../fonts/probe-calt-space.ttf)}
+@font-face{font-family:'P-zw';src:url(../fonts/probe-calt-zw.ttf)}
+
+body{margin:8px;font:11px Menlo,monospace;background:#fff;color:#000}
+table{border-collapse:collapse} td{border-bottom:1px solid #ddd;padding:2px 6px;vertical-align:middle}
+.probe{font-size:22px;line-height:40px;white-space:nowrap}
+.label{max-width:330px}
+</style></head><body>
+<style>.fl::first-letter{color:#c00} .fline::first-line{color:#c00} .p{font-family:'P-space';font-size:22px;line-height:40px}
+.wrap{width:170px;border:1px solid #aaa}</style>
+<div>::first-letter color</div><div class='p fl'>129+871=</div>
+<div>::first-line color (whole first line)</div><div class='p fline'>129+871=</div>
+<div>::first-line color, wraps (width 170px), break-all</div><div class='p fline wrap' style='word-break:break-all'>12345+678=</div>
+<div>wrap 170px normal (no break opportunity -> overflow?)</div><div class='p wrap'>12345+678=</div>
+<div>wrap 170px overflow-wrap:anywhere</div><div class='p wrap' style='overflow-wrap:anywhere'>12345+678=</div>
+<div>wrap 170px word-break:break-all</div><div class='p wrap' style='word-break:break-all'>12345+678=</div>
+<div>wrap 170px break-all + nowrap</div><div class='p wrap' style='word-break:break-all;white-space:nowrap'>12345+678=</div>
+<div>wrap 170px with space before op: '12345 +678='</div><div class='p wrap'>12345 +678=</div>
+<div>wrap 170px: '1-2345678='</div><div class='p wrap'>1-2345678=</div>
+<div>wrap 170px: '1/2345678='</div><div class='p wrap'>1/2345678=</div>
+<div>wrap 170px: '1*2345678='</div><div class='p wrap'>1*2345678=</div>
+<div>wrap 170px: '1.2345678='</div><div class='p wrap'>1.2345678=</div>
+<div>wrap 170px: '1,234,567='</div><div class='p wrap'>1,234,567=</div>
+<div>wrap 300px: '12+3= 45+6=' (marker squares then space)</div><div class='p' style='width:300px;border:1px solid #aaa'>12+3= 45+6=</div>
+<div>textarea default wrap (cols narrow)</div><textarea class=p style='width:190px;height:90px'>12345+678=</textarea>
+</body></html>

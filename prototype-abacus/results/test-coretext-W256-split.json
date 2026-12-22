@@ -1,0 +1,35 @@
+{
+  "font": "AbacusCalc-W256-split.ttf",
+  "backend": "coretext",
+  "frame_width": 256,
+  "groups": {
+    "valid": {
+      "cases": 60,
+      "passed": 60,
+      "seconds": 0.948,
+      "microseconds_per_case": 15803.5,
+      "first_failures": []
+    },
+    "invalid": {
+      "cases": 25,
+      "passed": 25,
+      "seconds": 0.024,
+      "microseconds_per_case": 956.7,
+      "first_failures": []
+    },
+    "multi": {
+      "cases": 10,
+      "passed": 10,
+      "seconds": 0.543,
+      "microseconds_per_case": 54340.8,
+      "first_failures": []
+    },
+    "fuzz": {
+      "cases": 30,
+      "passed": 30,
+      "seconds": 0.201,
+      "microseconds_per_case": 6694.0,
+      "first_failures": []
+    }
+  }
+}

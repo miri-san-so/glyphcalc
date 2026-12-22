@@ -1,0 +1,13 @@
+{
+  "font": "AbacusMul-W3.ttf",
+  "backend": "uharfbuzz",
+  "frame_width": 3,
+  "groups": {
+    "exhaustive": {
+      "cases": 1232100,
+      "passed": 1232100,
+      "microseconds_per_case": 99.4,
+      "first_failures": []
+    }
+  }
+}

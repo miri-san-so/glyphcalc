@@ -1,0 +1,501 @@
+{
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:151.0) Gecko/20100101 Firefox/151.0",
+ "results": [
+  {
+   "id": "base",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "fl_color",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "fl_drop",
+   "width": 246.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 246.24
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "fl_big",
+   "width": 246.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 246.24
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "b",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "i",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "fs101",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "ls",
+   "width": 271.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24
+   },
+   "verdict": ""
+  },
+  {
+   "id": "lang",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "tnum",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "kern",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "ffs",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "sup",
+   "width": 262.98,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": ""
+  },
+  {
+   "id": "color",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "a",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split": 273.88
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "u",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "mark",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "pad",
+   "width": 272.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24
+   },
+   "verdict": ""
+  },
+  {
+   "id": "ib",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "wbr",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "ser",
+   "width": 246.23,
+   "cands": {
+    "split1": 246.24
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "eq_b",
+   "width": 145.57,
+   "cands": {
+    "guard-ok": 120,
+    "leaks": 145.56
+   },
+   "verdict": "leaks "
+  },
+  {
+   "id": "eq_span",
+   "width": 120,
+   "cands": {
+    "guard-ok": 120,
+    "leaks": 145.56
+   },
+   "verdict": "guard-ok "
+  },
+  {
+   "id": "eq_sp",
+   "width": 170.6,
+   "cands": {
+    "guard-ok": 144,
+    "leaks": 170.6
+   },
+   "verdict": "leaks "
+  },
+  {
+   "id": "eq_nbsp",
+   "width": 170.6,
+   "cands": {
+    "guard-ok": 144,
+    "leaks": 170.6
+   },
+   "verdict": "leaks "
+  },
+  {
+   "id": "quiz",
+   "width": 146.6,
+   "cands": {
+    "no-answer": 96,
+    "leaks": 146.6
+   },
+   "verdict": "leaks "
+  },
+  {
+   "id": "th_sp",
+   "width": 217.03,
+   "cands": {
+    "wrong(000+1)": 217.04,
+    "raw": 192
+   },
+   "verdict": "wrong(000+1) "
+  },
+  {
+   "id": "th_nbsp",
+   "width": 217.03,
+   "cands": {
+    "wrong(000+1)": 217.04,
+    "raw": 192
+   },
+   "verdict": "wrong(000+1) "
+  },
+  {
+   "id": "th_nnbsp",
+   "width": 169.03,
+   "cands": {
+    "wrong(000+1)": 169.04
+   },
+   "verdict": "wrong(000+1) "
+  },
+  {
+   "id": "fw",
+   "width": 225.88,
+   "cands": {
+    "wrong(9+871)": 225.88
+   },
+   "verdict": "wrong(9+871) "
+  },
+  {
+   "id": "zwsp",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "shy",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "zwj",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "wj",
+   "width": 270.23,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24
+   },
+   "verdict": "split1 "
+  },
+  {
+   "id": "vs16",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "raw": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "emoji",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "l",
+   "width": 246.23,
+   "cands": {
+    "wrong(29+871)": 246.24
+   },
+   "verdict": "wrong(29+871) "
+  },
+  {
+   "id": "sci",
+   "width": 123.63,
+   "cands": {
+    "wrong(5+1)": 123.64
+   },
+   "verdict": "wrong(5+1) "
+  },
+  {
+   "id": "time",
+   "width": 171.12,
+   "cands": {
+    "wrong(30+1)": 171.12
+   },
+   "verdict": "wrong(30+1) "
+  },
+  {
+   "id": "ffull",
+   "width": 320,
+   "cands": {
+    "raw": 0
+   },
+   "verdict": ""
+  },
+  {
+   "id": "vert",
+   "width": 360,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": ""
+  },
+  {
+   "id": "vertu",
+   "width": 560,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": ""
+  },
+  {
+   "id": "tcu",
+   "width": null,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": ""
+  },
+  {
+   "id": "ruby_part",
+   "width": 279.58,
+   "cands": {
+    "split1": 246.24
+   },
+   "verdict": ""
+  },
+  {
+   "id": "rtl",
+   "width": null,
+   "cands": {},
+   "verdict": ""
+  },
+  {
+   "id": "fsa",
+   "width": 167.1,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": ""
+  },
+  {
+   "id": "caps",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "speed",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "nolig",
+   "width": 290.58,
+   "cands": {
+    "correct": 290.6,
+    "split1": 270.24,
+    "raw-ish": 192
+   },
+   "verdict": "correct "
+  },
+  {
+   "id": "lsall",
+   "width": null,
+   "cands": {
+    "correct": 290.6,
+    "raw": 0
+   },
+   "verdict": ""
+  },
+  {
+   "id": "ellip",
+   "width": null,
+   "cands": {},
+   "verdict": ""
+  },
+  {
+   "id": "bw",
+   "width": null,
+   "cands": {},
+   "verdict": ""
+  },
+  {
+   "id": "anyw",
+   "width": null,
+   "cands": {},
+   "verdict": ""
+  },
+  {
+   "id": "lba",
+   "width": null,
+   "cands": {},
+   "verdict": ""
+  },
+  {
+   "id": "minc",
+   "width": null,
+   "cands": {},
+   "verdict": ""
+  },
+  {
+   "id": "just",
+   "width": null,
+   "cands": {},
+   "verdict": ""
+  }
+ ]
+}

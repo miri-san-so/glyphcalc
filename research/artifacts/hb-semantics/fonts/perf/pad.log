@@ -1,0 +1,16 @@
+{"label": "pad", "P": 200, "V": 100, "build": {"build_seconds": 1.9893501670012483, "file_size": 147684, "gsub_size": 145984}}
+{"label": "pad", "P": 200, "V": 100, "length": 30, "py_us": 1471.5151787000225, "cli_us": 2200.214829409721, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 291}
+{"label": "pad", "P": 200, "V": 100, "length": 300, "py_us": 13123.167307751899, "cli_us": 14335.659636273775, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 65}
+{"label": "pad", "P": 200, "V": 100, "length": 3000, "py_us": 106534.09090909091, "cli_us": 143153.17080036039, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 11}
+{"label": "pad", "P": 1000, "V": 100, "build": {"build_seconds": 10.281882915995084, "file_size": 150884, "gsub_size": 149184}}
+{"label": "pad", "P": 1000, "V": 100, "length": 30, "py_us": 5320.387139002059, "cli_us": 7894.787675545655, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 151}
+{"label": "pad", "P": 1000, "V": 100, "length": 300, "py_us": 55104.65106272022, "cli_us": 76478.97589470775, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 16}
+{"label": "pad", "P": 1000, "V": 100, "length": 3000, "py_us": 515782.44433524867, "cli_us": 722639.736001535, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 3}
+{"label": "pad", "P": 5000, "V": 100, "build": {"build_seconds": 41.69752750000043, "file_size": 166884, "gsub_size": 165184}}
+{"label": "pad", "P": 5000, "V": 100, "length": 30, "py_us": 44.985927197317416, "cli_us": 1.906504003780178, "verdict": "k=0 exact", "hb_false": false, "cli_same": "cli=same", "iters": 151}
+{"label": "pad", "P": 5000, "V": 100, "length": 300, "py_us": 50.04777999905249, "cli_us": 6.582849507320442, "verdict": "k=0 exact", "hb_false": false, "cli_same": "cli=same", "iters": 150}
+{"label": "pad", "P": 5000, "V": 100, "length": 3000, "py_us": 98.00305997487158, "cli_us": 57.32480321443068, "verdict": "k=0 exact", "hb_false": false, "cli_same": "cli=same", "iters": 150}
+{"label": "padv1000", "P": 1000, "V": 1000, "build": {"build_seconds": 8.186030500000925, "file_size": 1417624, "gsub_size": 1415924}}
+{"label": "padv1000", "P": 1000, "V": 1000, "length": 30, "py_us": 4644.183330389712, "cli_us": 5881.300537011056, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 115}
+{"label": "padv1000", "P": 1000, "V": 1000, "length": 300, "py_us": 43627.37317379746, "cli_us": 59559.88769583991, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 23}
+{"label": "padv1000", "P": 1000, "V": 1000, "length": 3000, "py_us": 430899.7223318632, "cli_us": 598595.6806640994, "verdict": "OK", "hb_false": false, "cli_same": "cli=same", "iters": 3}

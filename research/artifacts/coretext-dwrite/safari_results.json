@@ -1,0 +1,645 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15",
+  "results": {
+    "a1": {
+      "default": 205,
+      "optimizeLegibility": 205,
+      "optimizeSpeed": 203,
+      "ffs_calt_on": 205,
+      "lig_none": 203,
+      "no_contextual": 203,
+      "letter_spacing": 207,
+      "canvas": 205
+    },
+    "a2": {
+      "default": 10505,
+      "optimizeLegibility": 10505,
+      "optimizeSpeed": 10303,
+      "ffs_calt_on": 10505,
+      "lig_none": 10303,
+      "no_contextual": 10303,
+      "letter_spacing": 10607,
+      "canvas": 10505
+    },
+    "a3": {
+      "default": 103102,
+      "optimizeLegibility": 103102,
+      "optimizeSpeed": 101102,
+      "ffs_calt_on": 103102,
+      "lig_none": 101102,
+      "no_contextual": 101102,
+      "letter_spacing": 104103,
+      "canvas": 103102
+    },
+    "a4": {
+      "default": 515102,
+      "optimizeLegibility": 515102,
+      "optimizeSpeed": 505102,
+      "ffs_calt_on": 515102,
+      "lig_none": 505102,
+      "no_contextual": 505102,
+      "letter_spacing": 520103,
+      "canvas": 515102
+    },
+    "a5": {
+      "default": 531,
+      "optimizeLegibility": 531,
+      "optimizeSpeed": 529,
+      "ffs_calt_on": 531,
+      "lig_none": 529,
+      "no_contextual": 529,
+      "letter_spacing": 536,
+      "canvas": 531
+    },
+    "b1": {
+      "default": 10505,
+      "optimizeLegibility": 10505,
+      "optimizeSpeed": 10303,
+      "ffs_calt_on": 10505,
+      "lig_none": 10303,
+      "no_contextual": 10303,
+      "letter_spacing": 10607,
+      "canvas": 10505
+    },
+    "b2": {
+      "default": 103102,
+      "optimizeLegibility": 103102,
+      "optimizeSpeed": 101102,
+      "ffs_calt_on": 103102,
+      "lig_none": 101102,
+      "no_contextual": 101102,
+      "letter_spacing": 104103,
+      "canvas": 103102
+    },
+    "b3": {
+      "default": 515102,
+      "optimizeLegibility": 515102,
+      "optimizeSpeed": 505102,
+      "ffs_calt_on": 515102,
+      "lig_none": 505102,
+      "no_contextual": 505102,
+      "letter_spacing": 520103,
+      "canvas": 515102
+    },
+    "b4": {
+      "default": 326,
+      "optimizeLegibility": 326,
+      "optimizeSpeed": 326,
+      "ffs_calt_on": 326,
+      "lig_none": 326,
+      "no_contextual": 326,
+      "letter_spacing": 329,
+      "canvas": 326
+    },
+    "c1": {
+      "default": 227,
+      "optimizeLegibility": 227,
+      "optimizeSpeed": 227,
+      "ffs_calt_on": 227,
+      "lig_none": 227,
+      "no_contextual": 227,
+      "letter_spacing": 229,
+      "canvas": 227
+    },
+    "c2": {
+      "default": 227,
+      "optimizeLegibility": 227,
+      "optimizeSpeed": 225,
+      "ffs_calt_on": 227,
+      "lig_none": 225,
+      "no_contextual": 225,
+      "letter_spacing": 229,
+      "canvas": 227
+    },
+    "c3": {
+      "default": 230,
+      "optimizeLegibility": 230,
+      "optimizeSpeed": 230,
+      "ffs_calt_on": 230,
+      "lig_none": 230,
+      "no_contextual": 230,
+      "letter_spacing": 232,
+      "canvas": 230
+    },
+    "c4": {
+      "default": 230,
+      "optimizeLegibility": 230,
+      "optimizeSpeed": 229,
+      "ffs_calt_on": 230,
+      "lig_none": 229,
+      "no_contextual": 229,
+      "letter_spacing": 232,
+      "canvas": 230
+    },
+    "d1": {
+      "default": 2226,
+      "optimizeLegibility": 2226,
+      "optimizeSpeed": 105,
+      "ffs_calt_on": 2226,
+      "lig_none": 105,
+      "no_contextual": 105,
+      "letter_spacing": 2227,
+      "canvas": 2226
+    },
+    "d2": {
+      "default": 10706,
+      "optimizeLegibility": 10706,
+      "optimizeSpeed": 107,
+      "ffs_calt_on": 10706,
+      "lig_none": 107,
+      "no_contextual": 107,
+      "letter_spacing": 10707,
+      "canvas": 10706
+    },
+    "d3": {
+      "default": 27030,
+      "optimizeLegibility": 27030,
+      "optimizeSpeed": 108,
+      "ffs_calt_on": 27030,
+      "lig_none": 108,
+      "no_contextual": 108,
+      "letter_spacing": 27031,
+      "canvas": 27030
+    },
+    "d4": {
+      "default": 27136,
+      "optimizeLegibility": 27136,
+      "optimizeSpeed": 109,
+      "ffs_calt_on": 27136,
+      "lig_none": 109,
+      "no_contextual": 109,
+      "letter_spacing": 27137,
+      "canvas": 27136
+    },
+    "d5": {
+      "default": 106000,
+      "optimizeLegibility": 106000,
+      "optimizeSpeed": 110,
+      "ffs_calt_on": 106000,
+      "lig_none": 110,
+      "no_contextual": 110,
+      "letter_spacing": 106001,
+      "canvas": 106000
+    },
+    "d6": {
+      "default": 319870,
+      "optimizeLegibility": 319870,
+      "optimizeSpeed": 2200,
+      "ffs_calt_on": 319870,
+      "lig_none": 2200,
+      "no_contextual": 2200,
+      "letter_spacing": 319890,
+      "canvas": 319870
+    },
+    "d7": {
+      "default": 574,
+      "optimizeLegibility": 574,
+      "optimizeSpeed": 235,
+      "ffs_calt_on": 574,
+      "lig_none": 235,
+      "no_contextual": 235,
+      "letter_spacing": 576,
+      "canvas": 574
+    },
+    "d8": {
+      "default": 236,
+      "optimizeLegibility": 236,
+      "optimizeSpeed": 236,
+      "ffs_calt_on": 236,
+      "lig_none": 236,
+      "no_contextual": 236,
+      "letter_spacing": 238,
+      "canvas": 236
+    },
+    "d9": {
+      "default": 10505,
+      "optimizeLegibility": 10505,
+      "optimizeSpeed": 209,
+      "ffs_calt_on": 10505,
+      "lig_none": 209,
+      "no_contextual": 209,
+      "letter_spacing": 10507,
+      "canvas": 10505
+    },
+    "e1": {
+      "default": 259,
+      "optimizeLegibility": 259,
+      "optimizeSpeed": 101,
+      "ffs_calt_on": 259,
+      "lig_none": 101,
+      "no_contextual": 101,
+      "letter_spacing": 260,
+      "canvas": 259
+    },
+    "e2": {
+      "default": 789,
+      "optimizeLegibility": 789,
+      "optimizeSpeed": 101,
+      "ffs_calt_on": 789,
+      "lig_none": 101,
+      "no_contextual": 101,
+      "letter_spacing": 790,
+      "canvas": 789
+    },
+    "e3": {
+      "default": 117,
+      "optimizeLegibility": 117,
+      "optimizeSpeed": 116,
+      "ffs_calt_on": 117,
+      "lig_none": 116,
+      "no_contextual": 116,
+      "letter_spacing": 118,
+      "canvas": 117
+    },
+    "e4": {
+      "default": 104,
+      "optimizeLegibility": 104,
+      "optimizeSpeed": 102,
+      "ffs_calt_on": 104,
+      "lig_none": 102,
+      "no_contextual": 104,
+      "letter_spacing": 103,
+      "canvas": 104
+    },
+    "e5": {
+      "default": 121,
+      "optimizeLegibility": 121,
+      "optimizeSpeed": 120,
+      "ffs_calt_on": 121,
+      "lig_none": 120,
+      "no_contextual": 120,
+      "letter_spacing": 122,
+      "canvas": 121
+    },
+    "f1": {
+      "default": 353,
+      "optimizeLegibility": 353,
+      "optimizeSpeed": 351,
+      "ffs_calt_on": 353,
+      "lig_none": 351,
+      "no_contextual": 351,
+      "letter_spacing": 356,
+      "canvas": 353
+    },
+    "f2": {
+      "default": 354,
+      "optimizeLegibility": 354,
+      "optimizeSpeed": 353,
+      "ffs_calt_on": 354,
+      "lig_none": 353,
+      "no_contextual": 353,
+      "letter_spacing": 357,
+      "canvas": 354
+    },
+    "f3": {
+      "default": 225,
+      "optimizeLegibility": 225,
+      "optimizeSpeed": 225,
+      "ffs_calt_on": 225,
+      "lig_none": 225,
+      "no_contextual": 225,
+      "letter_spacing": 227,
+      "canvas": 225
+    },
+    "g1": {
+      "default": 2586,
+      "optimizeLegibility": 2586,
+      "optimizeSpeed": 2471,
+      "ffs_calt_on": 2586,
+      "lig_none": 2471,
+      "no_contextual": 2547,
+      "letter_spacing": 2530,
+      "canvas": 2586
+    },
+    "g-calt": {
+      "default": 140,
+      "optimizeLegibility": 140,
+      "optimizeSpeed": 101,
+      "ffs_calt_on": 140,
+      "lig_none": 101,
+      "no_contextual": 101,
+      "letter_spacing": 141,
+      "canvas": 140
+    },
+    "g-rlig": {
+      "default": 141,
+      "optimizeLegibility": 141,
+      "optimizeSpeed": 141,
+      "ffs_calt_on": 141,
+      "lig_none": 141,
+      "no_contextual": 141,
+      "letter_spacing": 142,
+      "canvas": 141
+    },
+    "g-ccmp": {
+      "default": 142,
+      "optimizeLegibility": 142,
+      "optimizeSpeed": 142,
+      "ffs_calt_on": 142,
+      "lig_none": 142,
+      "no_contextual": 142,
+      "letter_spacing": 143,
+      "canvas": 142
+    },
+    "g-liga": {
+      "default": 143,
+      "optimizeLegibility": 143,
+      "optimizeSpeed": 105,
+      "ffs_calt_on": 143,
+      "lig_none": 105,
+      "no_contextual": 143,
+      "letter_spacing": 106,
+      "canvas": 143
+    },
+    "g-clig": {
+      "default": 144,
+      "optimizeLegibility": 144,
+      "optimizeSpeed": 106,
+      "ffs_calt_on": 144,
+      "lig_none": 106,
+      "no_contextual": 144,
+      "letter_spacing": 107,
+      "canvas": 144
+    },
+    "g-rclt": {
+      "default": 145,
+      "optimizeLegibility": 145,
+      "optimizeSpeed": 145,
+      "ffs_calt_on": 145,
+      "lig_none": 145,
+      "no_contextual": 145,
+      "letter_spacing": 146,
+      "canvas": 145
+    },
+    "g-dlig": {
+      "default": 108,
+      "optimizeLegibility": 108,
+      "optimizeSpeed": 108,
+      "ffs_calt_on": 108,
+      "lig_none": 108,
+      "no_contextual": 108,
+      "letter_spacing": 109,
+      "canvas": 108
+    },
+    "g-locl": {
+      "default": 147,
+      "optimizeLegibility": 147,
+      "optimizeSpeed": 147,
+      "ffs_calt_on": 147,
+      "lig_none": 147,
+      "no_contextual": 147,
+      "letter_spacing": 148,
+      "canvas": 147
+    },
+    "g-salt": {
+      "default": 111,
+      "optimizeLegibility": 111,
+      "optimizeSpeed": 111,
+      "ffs_calt_on": 111,
+      "lig_none": 111,
+      "no_contextual": 111,
+      "letter_spacing": 112,
+      "canvas": 111
+    },
+    "g-ss01": {
+      "default": 112,
+      "optimizeLegibility": 112,
+      "optimizeSpeed": 112,
+      "ffs_calt_on": 112,
+      "lig_none": 112,
+      "no_contextual": 112,
+      "letter_spacing": 113,
+      "canvas": 112
+    },
+    "g-rvrn": {
+      "default": 150,
+      "optimizeLegibility": 150,
+      "optimizeSpeed": 150,
+      "ffs_calt_on": 150,
+      "lig_none": 150,
+      "no_contextual": 150,
+      "letter_spacing": 151,
+      "canvas": 150
+    },
+    "g-kern": {
+      "default": 151,
+      "optimizeLegibility": 151,
+      "optimizeSpeed": 151,
+      "ffs_calt_on": 151,
+      "lig_none": 151,
+      "no_contextual": 151,
+      "letter_spacing": 152,
+      "canvas": 151
+    },
+    "g-init": {
+      "default": 115,
+      "optimizeLegibility": 115,
+      "optimizeSpeed": 115,
+      "ffs_calt_on": 115,
+      "lig_none": 115,
+      "no_contextual": 115,
+      "letter_spacing": 116,
+      "canvas": 115
+    },
+    "g-isol": {
+      "default": 116,
+      "optimizeLegibility": 116,
+      "optimizeSpeed": 116,
+      "ffs_calt_on": 116,
+      "lig_none": 116,
+      "no_contextual": 116,
+      "letter_spacing": 117,
+      "canvas": 116
+    },
+    "g-frac": {
+      "default": 117,
+      "optimizeLegibility": 117,
+      "optimizeSpeed": 117,
+      "ffs_calt_on": 117,
+      "lig_none": 117,
+      "no_contextual": 117,
+      "letter_spacing": 118,
+      "canvas": 117
+    },
+    "g-pnum": {
+      "default": 118,
+      "optimizeLegibility": 118,
+      "optimizeSpeed": 118,
+      "ffs_calt_on": 118,
+      "lig_none": 118,
+      "no_contextual": 118,
+      "letter_spacing": 119,
+      "canvas": 118
+    },
+    "g-tnum": {
+      "default": 120,
+      "optimizeLegibility": 120,
+      "optimizeSpeed": 120,
+      "ffs_calt_on": 120,
+      "lig_none": 120,
+      "no_contextual": 120,
+      "letter_spacing": 121,
+      "canvas": 120
+    },
+    "g-onum": {
+      "default": 121,
+      "optimizeLegibility": 121,
+      "optimizeSpeed": 121,
+      "ffs_calt_on": 121,
+      "lig_none": 121,
+      "no_contextual": 121,
+      "letter_spacing": 122,
+      "canvas": 121
+    },
+    "g-zero": {
+      "default": 122,
+      "optimizeLegibility": 122,
+      "optimizeSpeed": 122,
+      "ffs_calt_on": 122,
+      "lig_none": 122,
+      "no_contextual": 122,
+      "letter_spacing": 123,
+      "canvas": 122
+    },
+    "g-swsh": {
+      "default": 123,
+      "optimizeLegibility": 123,
+      "optimizeSpeed": 123,
+      "ffs_calt_on": 123,
+      "lig_none": 123,
+      "no_contextual": 123,
+      "letter_spacing": 124,
+      "canvas": 123
+    },
+    "h1": {
+      "default": 140,
+      "optimizeLegibility": 140,
+      "optimizeSpeed": 101,
+      "ffs_calt_on": 140,
+      "lig_none": 101,
+      "no_contextual": 101,
+      "letter_spacing": 141,
+      "canvas": 140
+    },
+    "h2": {
+      "default": 424,
+      "optimizeLegibility": 424,
+      "optimizeSpeed": 393,
+      "ffs_calt_on": 424,
+      "lig_none": 393,
+      "no_contextual": 393,
+      "letter_spacing": 427,
+      "canvas": 424
+    },
+    "h3": {
+      "default": 281,
+      "optimizeLegibility": 281,
+      "optimizeSpeed": 229,
+      "ffs_calt_on": 281,
+      "lig_none": 229,
+      "no_contextual": 229,
+      "letter_spacing": 283,
+      "canvas": 281
+    },
+    "h4": {
+      "default": 140,
+      "optimizeLegibility": 140,
+      "optimizeSpeed": 101,
+      "ffs_calt_on": 140,
+      "lig_none": 101,
+      "no_contextual": 101,
+      "letter_spacing": 141,
+      "canvas": 140
+    },
+    "h5": {
+      "default": 424,
+      "optimizeLegibility": 424,
+      "optimizeSpeed": 393,
+      "ffs_calt_on": 424,
+      "lig_none": 393,
+      "no_contextual": 393,
+      "letter_spacing": 427,
+      "canvas": 424
+    },
+    "h6": {
+      "default": 281,
+      "optimizeLegibility": 281,
+      "optimizeSpeed": 229,
+      "ffs_calt_on": 281,
+      "lig_none": 229,
+      "no_contextual": 229,
+      "letter_spacing": 283,
+      "canvas": 281
+    },
+    "h7": {
+      "default": 424,
+      "optimizeLegibility": 424,
+      "optimizeSpeed": 393,
+      "ffs_calt_on": 424,
+      "lig_none": 393,
+      "no_contextual": 393,
+      "letter_spacing": 427,
+      "canvas": 424
+    },
+    "i1": {
+      "default": 840,
+      "optimizeLegibility": 840,
+      "optimizeSpeed": 840,
+      "ffs_calt_on": 840,
+      "lig_none": 840,
+      "no_contextual": 840,
+      "letter_spacing": 841,
+      "canvas": 840
+    },
+    "i2": {
+      "default": 840,
+      "optimizeLegibility": 840,
+      "optimizeSpeed": 840,
+      "ffs_calt_on": 840,
+      "lig_none": 840,
+      "no_contextual": 840,
+      "letter_spacing": 841,
+      "canvas": 840
+    },
+    "i3": {
+      "default": 942,
+      "optimizeLegibility": 942,
+      "optimizeSpeed": 942,
+      "ffs_calt_on": 942,
+      "lig_none": 942,
+      "no_contextual": 942,
+      "letter_spacing": 944,
+      "canvas": 942
+    },
+    "j1": {
+      "default": 20702,
+      "optimizeLegibility": 20702,
+      "optimizeSpeed": 20302,
+      "ffs_calt_on": 20702,
+      "lig_none": 20302,
+      "no_contextual": 20302,
+      "letter_spacing": 20903,
+      "canvas": 20702
+    },
+    "j2": {
+      "default": 20924,
+      "optimizeLegibility": 20924,
+      "optimizeSpeed": 21124,
+      "ffs_calt_on": 20924,
+      "lig_none": 21124,
+      "no_contextual": 21124,
+      "letter_spacing": 21125,
+      "canvas": 20924
+    },
+    "k1": {
+      "default": 841,
+      "optimizeLegibility": 841,
+      "optimizeSpeed": 203,
+      "ffs_calt_on": 841,
+      "lig_none": 203,
+      "no_contextual": 203,
+      "letter_spacing": 843,
+      "canvas": 841
+    }
+  }
+}

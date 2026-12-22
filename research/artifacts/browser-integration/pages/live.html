@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:'G';src:url(../fonts/GlyphCalc-N20.ttf)}
+@font-face{font-family:'GR';src:url(../fonts/GlyphCalc-N20-ripple.ttf)}
+body{font:12px Menlo;margin:6px}
+.field{font-size:24px;white-space:pre;width:900px;height:40px;display:block;border:1px solid #999;margin:2px 0 8px 0;resize:none}
+</style>
+<div>textarea (empty, typed)</div><textarea id=area class=field wrap=off spellcheck=false></textarea>
+<div>contenteditable (empty, typed)</div><div id=editable class=field contenteditable=true spellcheck=false></div>
+<div>input (empty, typed)</div><input id=line class=field spellcheck=false>
+<div>static reference</div><div class=field id=reference></div>
+<script>
+/**
+ * Apply the font family from the query string to all fields.
+ * @returns {void}
+ */
+function applyFamily() {
+  try {
+    const familyName = new URLSearchParams(location.search).get("font") ?? "G";
+    document.querySelectorAll(".field").forEach((field) => { field.style.fontFamily = familyName; });
+    document.getElementById("reference").textContent = "99999999999999999999+1=";
+  } catch (error) {
+    console.log(error);
+  }
+}
+applyFamily();
+</script>

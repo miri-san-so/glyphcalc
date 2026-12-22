@@ -1,0 +1,581 @@
+# Decision log
+
+How the plan changed over time, and why. Each entry says what it was before, what changed, what
+triggered the change, and the evidence. Newest entries are at the bottom. Red-team objections and the
+defenses against them are logged here too.
+
+Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and dropped),
+**OPEN** (still being tested).
+
+---
+
+## D1. Carry propagation: one lookup per digit -> one lookup in total
+- **Before (pasted memo):** carry is propagated by unrolling the loop, one GSUB lookup per digit
+  position (20 lookups for 20 digits just for the carry).
+- **After:** a single Type 8 (reverse chaining) lookup ripples the carry right-to-left across any
+  length, because its lookahead sees glyphs already substituted in the same pass.
+- **Trigger:** orchestrator analysis of the GSUB spec and HarfBuzz behaviour.
+- **Evidence:** Numderline (2019) ships this exact Type 8 behaviour in browsers (research/04).
+  HarfBuzz verification pending (research/01).
+- **Status:** ADOPTED (pending engine confirmation).
+
+## D2. The real bottleneck: digit alignment, not carry
+- **Before:** the memo treated carry as the hard part.
+- **After:** the hard part is pairing digit k of A with digit k of B across a variable distance.
+- **Trigger:** orchestrator analysis.
+- **Status:** ADOPTED.
+
+## D3. Syntax: `=129+871;` (result replaces the expression) -> `129+871=` (result appended)
+- **Before (memo):** `=a+b;` renders only the result.
+- **After:** typing `a+b=` keeps the expression visible and inserts the answer after `=`
+  (Type 2 multiple substitution). Nothing happens if `=` is followed by a digit, so normal text like
+  `1+1=2` is untouched.
+- **Trigger:** product/UX reasoning: it behaves like a calculator.
+- **Status:** ADOPTED (red team to challenge).
+
+## D4. Alignment method: transport passes (N+1 lookups) -> fixed abacus frame (constant lookups)
+- **Before (baseline, research/00):** one transport pass per column, about N+1 lookups.
+- **After (proposed):** pad both operands to a fixed width W with invisible zeros, so every distance
+  is constant; one lookup computes all column sums, one Type 8 lookup ripples the carry, giving a
+  constant number of lookups whatever N is.
+- **Trigger:** the user's question "does abacus math work?" (abacus = fixed rods).
+- **Evidence:** an arith-design helper built a fixed-stride add/multiply font that passes 100% of tests at
+  N=8, 20 and 50. Geist Mono Highlight ships a rule with an 8,160-glyph backtrack, which works in browsers.
+- **Status:** OPEN (abacus agent measuring; research/08).
+
+## D5. Context-length ceiling: "W <= ~30" -> "backtrack/lookahead not capped at 64"
+- **Before:** I assumed HarfBuzz's 64-glyph context limit capped the frame at about 30 digits.
+- **After:** the 64 limit appears to apply to the INPUT sequence only. Backtrack worked at 103 glyphs
+  in our test, and at 8,160 in Geist Mono Highlight.
+- **Trigger:** empirical result from the arith-design helper, and the prior-art teardown of Geist.
+- **Status:** OPEN (abacus agent confirming in HarfBuzz source and finding the real ceiling).
+- **Update:** VERIFIED by coretext-dwrite. Backtrack and lookahead of 1,000 glyphs fire in both CoreText and
+  HarfBuzz 14.2.1. The INPUT sequence is capped at 64 glyphs in both, and longer rules silently never
+  fire. Design rule: long windows go in backtrack/lookahead only. DirectWrite unknown.
+  -> D5 ADOPTED for HarfBuzz + CoreText.
+
+## D6. Multi-board (limbs) extension
+- **Before:** a single frame.
+- **After (proposed):** split operands into B boards, each with its own lookup that skips the other
+  boards' glyphs using mark-filtering sets; one carry ripple crosses all boards. Lookups = B + constant.
+- **Trigger:** the user's idea of two abacus boards.
+- **Note:** may become unnecessary if D5 confirms long backtracks are fine. It could still help with
+  speed or glyph count.
+- **Status:** OPEN (optional; abacus and theory agents).
+- **Update (theory, research/05 §9.1):** multi-board is REJECTED for HarfBuzz/CoreText, where uncapped
+  backtrack/lookahead already give 3–4 passes. It is kept only as the fallback for an engine that caps
+  context (DirectWrite?):
+  - Under a 64-glyph cap the best board width is 31, giving L ≈ N/31 against a proven floor of N/313.
+  - "Boards of boards" cannot give O(log N) (PROVEN by a cut argument).
+  - Multiplication with boards costs ~N²/W_b passes, worse than the 2N+O(N/C) conveyor.
+  - The user's two-board soroban idea survives as a v3 DISPLAY/scratch-space idea, not as an engine.
+- **Recursion-as-loop:** REJECTED again (also D23). It saves at most ~64×, and exceeding depth silently
+  skips all later lookups.
+- **Window ceiling:** Offset16 inside Type 8 / format-3 subtables caps a single window at ~32,700 glyphs. The
+  padded fixed-frame adder (window 2W+3) tops out at W ≈ 16,300; the unpadded 4-pass adder at W ≈ 32,700.
+  In practice D29 (Safari, ~125) and speed bind far earlier.
+
+## D7. Feature tag: calt -> rlig (plus calt)
+- **Before:** lookups registered under `calt`.
+- **After:** register under `rlig`. Chrome turns off `calt` when letter-spacing != 0; Firefox turns it
+  off with `font-variant-ligatures: none`; `rlig` survives both.
+- **Evidence:** Chromium font_features.cc and Gecko nsFont.cpp (browser-integration helper),
+  Geist Mono Highlight uses a single `rlig` feature (research/04).
+- **Status:** ADOPTED.
+
+## D8. Large fonts: wrap lookups in Type 7 (Extension)
+- **Before:** not considered.
+- **After:** wrap every lookup in Type 7 to avoid 16-bit offset overflow (Fontemon hit about 3,277 lookups).
+- **Status:** ADOPTED.
+
+## D9. Memo fact-check correction
+- **Before:** I suspected the memo's Sulat article and model-card numbers were fabricated.
+- **After:** all are real; the numbers are stale (the model card has since been updated); the memo's
+  only real errors are implying the 41K-parameter classifier is what's inside the font, and omitting
+  lookup Type 7.
+- **Evidence:** research/04.
+- **Status:** CORRECTED.
+
+## D10. Platform risk: Safari / CoreText Type 8 support
+- **Before:** assumed all engines support Type 8.
+- **After:** a 2021 report says CoreText (macOS 10.15) ignored Type 8 entirely. If that is still true on
+  current macOS, Safari needs a fallback (avoid Type 8, or ship an AAT `morx` table).
+- **Status:** OPEN (coretext-dwrite agent testing on macOS 14).
+
+## D11. Safari risk partly reduced; `morx` confirmed as a real fallback
+- **Before (D10):** a 2021 report says CoreText ignored Type 8; Safari might not work at all.
+- **After:** glyph-machine (2026) runs long GSUB pipelines (~360 passes for Game of Life) in Chromium,
+  Firefox AND WebKit, and runs MD5 in Safari using 2,690 AAT `morx` state machines. So long GSUB pipelines
+  do run on CoreText, and `morx` is a proven Safari-only fallback. The Type 8 question specifically is
+  still open.
+- **Extra rule adopted:** substitute a glyph only when its value actually changes (CoreText is slow at
+  glyph replacement).
+- **Status:** D10 still OPEN for Type 8; fallback path ADOPTED as contingency.
+
+## D12. Toolchain and test harness
+- **Before:** fontTools/feaLib + hb-shape + headless Chrome/Firefox screenshots.
+- **After:** keep fontTools (FontForge cannot compile Type 8 `reversesub`), and add a Playwright test
+  harness that runs the same cases in Chromium, Firefox and WebKit against a Python reference, as
+  glyph-machine does.
+- **Status:** ADOPTED.
+
+## D13. Lookup-count ceiling: "~3,277 per font" -> "not a hard cap with Type 7"
+- **Before:** prior-art cites Fontemon's ~3,277-lookup estimate as the real ceiling on passes.
+- **After:** that estimate comes from 16-bit offsets without Extension lookups. Geist Mono Highlight ships
+  3,603 lookups (all Type 7) and OTS has no lookup-count limit (Nightly Firefox's OTS caps at 32,766). The practical
+  limit is shaping time, not a format cap. With the abacus frame we need far fewer lookups anyway.
+- **Status:** ADOPTED (orchestrator reconciliation of conflicting agent claims).
+
+## D14. Thesis contribution identified
+- No peer-reviewed work formalises the computational power of font shaping. Formalising it (a fixed
+  cascade of finite-state transducer passes, rational functions, Elgot-Mezei), plus a constant-pass
+  fixed-frame construction for bounded width, plus the first arbitrary-precision adder that works in
+  unmodified browsers, is a publishable contribution.
+- **Status:** ADOPTED as the thesis framing (red team to challenge novelty).
+- **Update:** Matthew Skala's blog post "The Terrible Secret of OpenType Glyph Substitution" (2010, updated 2011;
+  https://ansuz.sooke.bc.ca/entry/131) already informally likens GSUB rules to finite-state transducers,
+  argues termination, and notes Turing completeness IF backward movement existed. It has no formal proofs,
+  no citations to transducer theory, no arithmetic, no padding and no long context. So contribution 1 must be
+  worded as "first FORMAL treatment" and must cite Skala as the informal precursor.
+
+## D15. D10 resolved: CoreText / Safari run the design's GSUB semantics correctly
+- **Before (D10):** Safari might ignore Type 8.
+- **After:** on macOS 14.6.1 / Safari 17.6, Type 8 lookahead and Type 6 backtrack see same-pass output
+  across 5,000-glyph ripples; `ignore` rules, Type 2 inserts of up to 1,000 glyphs, 650 ordered lookups,
+  Type 7 and class-to-class rules all work. CoreText and HarfBuzz produce identical glyphs in 65 of 66 cases.
+- **Evidence:** research/02 (VERIFIED with a Swift CoreText harness and Safari width measurements).
+- **Status:** D10 CLOSED. DirectWrite (native Windows apps, Office) is still untested: OPEN.
+
+## D16. Revised D11: never put `morx` in the same font
+- **Before (D11):** ship `morx` as a Safari fallback.
+- **After:** a `morx` table makes CoreText and HarfBuzz IGNORE GSUB entirely. Since CoreText runs our
+  GSUB anyway, no `morx`. If ever needed, it would have to be a separate font file.
+- **Status:** ADOPTED (supersedes D11's fallback).
+
+## D17. Revised D7: register lookups under rlig + rclt + calt
+- **Before (D7):** rlig (+ calt).
+- **After:** Safari turns calt off with `font-variant-ligatures: none/no-contextual` and
+  `text-rendering: optimizeSpeed`; rclt and rlig survive. A lookup listed under several features still
+  runs only once (tested), so listing it under all three costs nothing.
+- **Status:** ADOPTED.
+
+## D18. Layout rules every host must follow
+- No ordinary spaces inside an expression: Safari, Chrome and Firefox all break shaping at U+0020 (NBSP is fine).
+  CONFIRM treats "space before" the same as "start of run".
+- Keep each expression on one line: `white-space: nowrap`, because every engine reshapes wrapped lines separately.
+- In right-to-left text, isolate the expression with LRI...PDI or `unicode-bidi: isolate; direction: ltr`.
+- Raw CoreText (not Safari or TextKit) skips GSUB past 10,240 UTF-16 units unless
+  `kCTTypesetterOptionAllowUnboundedLayout` is set; CoreText Type 2 insertion stops at ~128x input length.
+- **Status:** ADOPTED (documented constraints).
+
+## D19. D4 resolved: fixed-frame padding replaces transport passes (ADOPTED)
+- **Before (baseline):** N+1 transport passes for addition; N×N multiplication would need ~N² passes.
+- **After:** the TAG pass already knows each digit's position, so one Type 2 lookup left-pads each operand
+  to exactly N digits with invisible zeros and inserts the result slots. Every slot then reads its column
+  from a fixed distance via a long backtrack. Lookup counts:
+  - addition: 7, any N
+  - divide by one digit: 7, any N
+  - multiply by one digit: shared setup + 3
+  - N×N multiply: 3N+5 (instead of ~N²).
+- **Evidence (VERIFIED, research/06):** 100% pass in HarfBuzz for:
+  - division at N = 5–120 (1,018 lines per N)
+  - add/multiply at N = 8, 20, 50 (2,150 lines per N)
+  - N×N multiply at N = 3–20 (937 lines per N).
+
+  CoreText matched on about 1,500 lines. 50-digit add takes ~0.9 ms; 20×20 multiply takes ~23 ms
+  (cost grows ~N³, so cap N×N multiply at about 20).
+- **Bugs found and fixed:** the `=` guard must also match already-tagged digits (`8/2=9/3=`); `- / =` before an
+  operand must invalidate it.
+- **Fallback kept:** if an engine (DirectWrite?) limits backtrack, use multi-pass digit hopping.
+- Artifacts are copied to research/artifacts/arith-design/.
+- **Layout safety rules adopted:**
+  - each operator has its own result-slot glyphs, so one operator's long-read rule cannot fire on another's slots
+  - long-read wildcards cover only glyphs that can occur inside an expression, so reads never cross into a neighbouring expression
+  - the longest window is 2N+3 (403 glyphs at N=200), well under the verified 1,000.
+
+## D20. Operation roadmap
+- **v1 (~17 lookups, ~1,800 glyphs at N=20):** `+`, `−`, multiply by one digit, divide by one digit
+  (remainder or decimals), `E` for ÷0, malformed input untouched.
+- **v2 (~87 lookups, ~7,500 glyphs):** N×N multiply, decimals for + − ×, negative first operand,
+  chained `+`/`−` (up to 4 operands).
+- **v3 (research):** long division by multi-digit divisors (4N+7 passes), precedence, parentheses up to depth 2.
+- **Status:** ADOPTED as draft roadmap (red team to challenge).
+
+## D21. NEW RISK: HarfBuzz silently drops the whole GSUB when subtables are heavily shared
+- **Before:** fontTools dedupes identical subtables by offset sharing; we treated that as a free size win.
+- **After:** HarfBuzz's sanitizer has an ops budget proportional to table SIZE (about 64× the bytes it checks).
+  It re-checks each shared subtable once per reference. A small GSUB with many references to
+  shared rules (for example 1,000 near-identical passes) runs out of budget, and HarfBuzz discards the
+  ENTIRE GSUB with no error: text renders unchanged. Seen at P=1000 and P=5000 passes. This is NOT max_ops,
+  which was never reached.
+- **Mitigation:**
+  - prefer the fixed-frame designs, which have few lookups (D19)
+  - avoid long chains of identical passes
+  - if many passes are unavoidable, make bodies genuinely distinct (padding rules worked up to P=1000)
+  - add a CI check that a known expression actually computes in hb-shape, CoreText and each browser,
+    so a dropped table is caught immediately.
+- **Performance (VERIFIED):** ~172 ns per glyph per pass on HarfBuzz 15 (and 14.2.1 is 1.2–1.5× slower). So a
+  ~17-pass calculator costs ~3 µs per glyph; a 30-glyph expression shapes in well under 1 ms.
+- **Status:** ADOPTED as a design constraint and a test requirement.
+
+## D22. Baseline (transport) prototype works end to end; it becomes the fallback, not v1
+- **Result (VERIFIED, research/07, prototype/):** + and − with the expression visible and the result
+  inserted after `=`. It passed:
+  - 6,902/6,902 cases at N = 10/20/50/100
+  - all 24,200 operand pairs at N = 2
+  - 911/911 at N = 200 and N = 400.
+
+  Chrome and Firefox screenshots show all 22 rows correct, including with letter-spacing, `calt` off
+  (it survives via rlig), expressions split across spans, and the COLR result colour. I checked the Chrome
+  screenshot myself.
+- **Deviations the spike made from the baseline:**
+  - no position tags (too-long operands are detected afterwards)
+  - each pass inserts its result digit after `=`
+  - subtraction uses nine's complement
+  - one packed subtable per pass (2–3.5× faster).
+- **Why it is NOT v1:** shaping time grows ~N² (164 µs at N=20, 54 ms at N=400) and it needs N+1 passes,
+  which puts it in the D21 GSUB-drop zone at large N. The fixed-frame designs (D19) use a constant number of
+  passes. v1 = fixed-frame engine + the spike's glyph drawing, COLR styling, browser test page and
+  GSUB-drop padding.
+- **New findings:**
+  - D21 confirmed independently: the GSUB is dropped at N=62 (unpacked) or ~N=162 (packed).
+  - The browsers' font checker (OTS) REJECTS padding sequences longer than the glyph count, so the font does
+    not load at all. Padding must be split into short, distinct pieces.
+  - Chrome with `word-break: break-all` shows a WRONG result (`=111112`) when a line breaks inside an
+    expression. `white-space: nowrap` is mandatory.
+  - Results cannot wrap (they belong to the `=` cluster).
+  - Too-long expressions leave invisible zero-width glyphs behind.
+  - Firefox does not apply synthetic bold to COLR result digits.
+- **Visual issue (orchestrator review):** in 7-segment style the digit 1 on a ghost-8 background looks like a
+  faint box; lower the ghost opacity or widen the 1 for v1.
+- **Status:** ADOPTED as the reference implementation and fallback.
+
+## D23. HarfBuzz semantics report (research/01): baseline semantics hold, plus hard budgets
+- **Confirmed (VERIFIED):** Type 8 = right-to-left transducer and forward Type 6 = left-to-right transducer
+  (100,000-glyph ripples); `ignore` rules; Type 2 inserting up to 20,000 glyphs; backtrack/lookahead
+  unlimited; input capped at 64.
+- **Independent confirmation of D19:** a 3-top-level-lookup adder (TAG, PAIR, CARRY) adds 100-digit numbers
+  with 0 mismatches in 2,000 cases.
+- **Hard budgets (all failures are SILENT):**
+  - ≥ 16,384 subtables in total drops the whole GSUB (HB_SANITIZE_MAX_SUBTABLES).
+  - Sanitizer byte budget of 64× the GSUB size; aliased bodies count per reference, which refines D21.
+  - max_ops = max(4096·len, 65536) in 12.0–15.1 and max(65536·len, 524288) in 15.2+.
+  - ~3,346 distinct lookups is the practical ceiling with the fontTools packer.
+- **New risk (MAJOR):** after max_ops, nesting or max_len overflow, forward lookups stop but Type 8 still runs,
+  so a half-finished computation can show a WRONG answer. Design rule: big headroom, plus a canary test.
+- **feaLib traps:** it silently splits inline substitutions into hidden extra lookups (a 300-rule pass became
+  11 lookups) and is slow. Generating GSUB with otTables directly is the fallback.
+- **Recursion-as-loop (Litherum style):** works up to 64 iterations, but iteration 65 aborts all later forward
+  shaping, so REJECTED as a building block.
+- Artifacts: research/artifacts/hb-semantics/ (scripts + fonts; HarfBuzz source clones not copied).
+- **Status:** ADOPTED. The constraints were sent to the v1 builder.
+
+## D25. REVISES D7 and D17: register lookups under `rlig` ONLY
+- **Before (D17):** rlig + rclt + calt, "a lookup in several features still runs once".
+- **After:** rlig only. That claim holds within one stage, but when the script resolves to Arabic (Arabic text
+  nearby, `lang=ar`), HarfBuzz runs calt and rlig in DIFFERENT stages, so every lookup runs twice and the
+  result prints twice (`=10001000`). Seen in Chrome, Firefox and hb-shape. rlig alone survives every
+  CSS condition tested in Chrome, Firefox (research/03) and Safari (research/02).
+- **Trigger:** browser-integration agent, which contradicted the coretext agent's D17 advice. The
+  orchestrator resolved it in favour of rlig only, because it satisfies both agents' constraints.
+- **Status:** ADOPTED; sent to the v1 builder.
+
+## D26. Chrome does not compute while you type (MAJOR, fixed)
+- **Before:** we assumed live typing works (Firefox does).
+- **After:** Chrome's ReusingTextShaper reuses the old shaping and reshapes only the tail of an edited text,
+  so `…+1=` typed into a textarea, input or contenteditable never shows a result. **Fix (VERIFIED):** the first
+  lookup makes every adjacent pair of expression glyphs a successful no-op match. That marks them
+  unsafe-to-break, so Chrome reshapes the whole expression on every edit. It worked in all three editors,
+  including mid-expression edits and backspace.
+- **Status:** ADOPTED; sent to the v1 builder with a requirement to test live typing in Chrome.
+
+## D27. More browser rules (research/03)
+- Map U+00A0 to the space glyph (Firefox splits there otherwise); U+2212 to minus.
+- These cut an expression off from its context, in both browsers: a bold, italic or size change inside it,
+  inline padding/margin/border, vertical-align, tabs, characters missing from the font, and an RTL context.
+  Colour-only spans are fine.
+- Loading is not a constraint: Chrome passes GSUB/GDEF/GPOS/COLR/CPAL through unchanged, and Firefox
+  release does not validate them. 10,007 lookups and 65,107 glyphs loaded. Nesting above 64 is silently
+  skipped, and Chrome's experimental HarfRust shaper makes the whole text vanish in that case.
+- Performance: 1,000 expressions take about 175 ms at N=20 and 3.7 s at N=100 (prototype engine); one
+  keystroke takes 2–8 ms.
+- Demo rules: preload + `font-display: block`; wait for `document.fonts.load`.
+- Artifacts: research/artifacts/browser-integration/.
+- **Status:** ADOPTED.
+
+## D28. Theory results (research/05): a 4-pass adder, a proven trade-off, real size ceilings
+- **Before:** addition took about 7 passes with glyphs growing with N (D19), and "constant passes"
+  had no lower-bound justification.
+- **After (VERIFIED + PROVEN):**
+  - **4-pass adder:** 106 glyphs and 62 rules, both independent of W. Correct on every test up to
+    W = 32,000 digits.
+  - **How it works:** B digits are hidden from one lookup via the LIGATURE class with IgnoreLigatures (not
+    marks: HarfBuzz zeroes mark advances), so every slot is a constant distance from both its digits, and one
+    Type 8 lookup does the column fetch and the carry together.
+  - **3-pass variant:** works, but puts invisible slots after every `=`, so it is rejected as a product choice.
+  - **Capped-context variant:** 2⌈(W+1)/C⌉+3 passes, the fallback if some engine limits reach to C.
+  - **Lower bound (PROVEN):** total context summed over all passes is at least about 0.2·N. Constant
+    context forces Θ(N) passes (so the baseline is optimal in that regime); constant passes force linear
+    context (so the 4-pass adder is optimal in that regime). The trade-off is tight.
+  - **Not Turing complete:** each fixed font computes a rational function with a hard maximum N. Extra passes
+    change resource scaling, not power.
+  - **Multiplication:** 2W+2 passes, 1,261 glyphs, 0 failures up to 50×50 digits. This improves on research/06's 3N+5.
+  - **Real ceiling:** the 16-bit offsets inside Type 8 subtables. W = 32,000 builds; W = 33,000 never finished.
+    Old HarfBuzz versions would cap near W ≈ 16,380.
+- **Speed ceilings:**
+  - within one 16 ms frame: add/sub ≈ 230 digits, multiply ≈ 32–35, long divide ≈ 15–20 (estimate)
+  - within 1 s: add ≈ 1,800, multiply ≈ 140–190.
+  - `129+871=` takes 1.7 ms even in a W = 1,000 font.
+- **Recommendation:** for v2, use the 4-pass adder with W ≈ 200 (it needs a guard for |B| > W) and the
+  two-pass-per-digit multiplier with W ≈ 30. v1 stays on the already-verified research/06 engine at N=20,
+  to keep tonight's build low-risk.
+- **Open questions:** whether addition fits in 2 passes with a constant glyph count; whether long-context
+  multiplication can be O(1) or O(log N) passes.
+- Artifacts: research/artifacts/theory/.
+- **Status:** ADOPTED (the theory section of the plan; the v2 engine choice).
+
+## D29. CoreText growth cap: max ≈ 128× the input length, or ALL later lookups are skipped
+- **Before (D18):** "CoreText stops Type 2 insertion at ~128× the input; irrelevant to the design."
+- **After (VERIFIED by abacus + coretext agents):** if the intermediate glyph count ever exceeds
+  128 × the input length, CoreText/Safari silently skips EVERY later lookup and shows raw intermediate glyphs.
+  The worst case is the SHORTEST valid input: `1+1=` (4 chars) allows 512 glyphs.
+- **Consequences:**
+  - Fixed-N padding with Type 2 breaks Safari above N ≈ 125.
+  - Theory's W ≈ 200 recommendation (D28) is UNSAFE for Safari, so v2 caps at W ≈ 100. Larger W needs a
+    design that does not pad: the theory adder's slot count still grows with W, so this must be checked.
+  - v1 at N = 20 (~65 glyphs per expression) is safe. The builder must assert worst-case growth is under 64×
+    and test the minimal inputs on CoreText.
+- **Status:** ADOPTED as a hard constraint. It revises D28's W.
+- **Update (arith-design, VERIFIED):** the Safari maximum N for each operator, worst case `1?1=`:
+  - ÷ one digit: 254
+  - × one digit: 253
+  - + / −: 169
+  - N×N ×: 127
+  - long division: 39
+
+  Boundary test: `1/1=` computes at N=250 (peak 503 glyphs) and fails at N=260 (peak 524) in CoreText;
+  HarfBuzz still works. v1 (N=20) and the v2 targets (N ≤ 50, N×N ≤ 20) are well inside these.
+
+## D30. Soroban-grid multiplication: 7 passes (abacus agent, via theory §6.2–6.3)
+- **Before (D28):** N×N multiply in 2W+2 passes (theory) or 3N+5 (arith).
+- **After:** a soroban-style 2-D grid does N×N multiplication in **7 passes**, with ~880 + 20W glyphs and a 2W+2
+  window. The buffer grows by a factor of ~N, which is the price. Results:
+  - exhaustive tests at W ≤ 3; random tests up to W = 16; passes on CoreText
+  - from W ≈ 24 HarfBuzz 15 aborts the run (max_ops), giving a blank result, never a wrong digit.
+- **New lemma (PROVEN, theory §6.3, "raster scan"):** a forward pass that reads already-rewritten glyphs at
+  fixed offsets behind it evaluates any 2-D local recurrence (cell depends on above/left) in ONE lookup: a
+  whole systolic array per pass. This explains why the grid needs only a constant number of passes. A
+  candidate thesis contribution.
+- **Conjectured:** SRT division in a similar grid would take ~7–8 passes. The conjecture that constant-factor
+  buffer growth forces non-constant passes is still OPEN.
+- **max_ops discrepancy resolved (orchestrator):** it is version-dependent. max(4096·len, 65536) in HarfBuzz
+  12.0–15.1 and max(65536·len, 524288) in 15.2+ (research/01). Design target: the stricter 4096·len, because
+  shipped browsers lag. The theory 50×50 multiplier must be re-tested under 15.0.
+- **Recommendation:** multiply with the grid for W ≤ 16–20, and shift-and-add above that. v2, not v1.
+- **Status:** ADOPTED for v2 planning.
+
+## D31. Abacus track results (research/08, prototype-abacus/)
+- **Fixed frame without padding:**
+  - The font inserts exactly W+1 rods after `=`, so rod c is always W+2 glyphs after b_c.
+  - Temporarily making B, the operator and `=` GDEF marks (IgnoreMarks) puts rod c always W+1 after a_c.
+  - So no operand padding is needed, and ONE rule per digit value reads every column.
+  - Variants: compact 5 passes, merged 7, split 8.
+- **Tests (VERIFIED):** 1.32 M cases at 100% on HarfBuzz 15 (W = 2…1024), hb-shape 14.2.1 and CoreText,
+  including all 2,464,200 cases of + and − at W=3. I checked the Chrome screenshot myself: every line is
+  correct, including multiplication (31415926×27182818 = 853973398759468 ✓, 129×871 = 112359 ✓).
+- **Limits:** cost is O(W²) per expression (2 ms at W=128, 30–60 ms at W=512); W ≲ 3,200 by glyph IDs;
+  W ≤ 507 on CoreText (D29); feaLib needs 83 s and 3 GB at W=512.
+- **Trade-off versus baseline (N=100):** 3.4× faster for full-width operands, but 4× slower for 1-digit operands,
+  because the whole frame is always computed.
+- **Verdicts on the unconventional ideas:**
+  - bi-quinary / complement rules: picture only
+  - residue number system: no (CRT conversion costs more than the adder)
+  - unary: no
+  - casting out nines: low value
+  - slide rule: novelty, not built
+  - **drawn soroban result (ss01): BUILT** (one lookup + 10 glyphs, works in Chrome)
+  - multiplication via the soroban grid: 7 passes (D30).
+- **Safety idea adopted:** draw internal state glyphs as visible "?" boxes, so an engine abort that leaves
+  intermediate glyphs is visible instead of silently blank or wrong.
+- **Orchestrator synthesis for v2:** take theory's 106-glyph 4-pass adder, abacus's mark trick and its 5-pass
+  subtraction, TAG/CONFIRM validation, ss01 beads, and the grid multiplier for W ≤ 16–20.
+- **Status:** ADOPTED for v2. The ss01 bead display is a candidate for v1 if cheap.
+
+## D32. Re-tested under the stricter HarfBuzz budget; "abort-immunity" design principle
+- **Re-test under HarfBuzz 15.0 (4096·len budget):**
+  - 4-pass adder: W = 8–3,000, 0 wrong, 0 aborts. The in-budget limit for short inputs is ~16,000 slots;
+    W = 200 uses only 1–2% of the budget.
+  - Two-view multiplier: W ≤ 32 is clean; W = 40 aborts on short inputs; W = 50 aborts on everything. Cost ~W³.
+    Design target W ≤ 32 (~60–70 with a pointer-glyph optimisation, not built).
+  - The 16,384-subtable cap also limits this multiplier to W ≤ 132.
+- **Abort-immunity (VERIFIED):** after an abort, HarfBuzz skips later FORWARD lookups but still runs Type 8, and
+  insertions already committed survive. A design whose passes after the insertion are ALL Type 8 still
+  produces correct digits when aborted:
+  - `129+871=` on the W=32,000 adder returned 1000 while hb_shape_full reported failure
+  - 17 of 25 aborted multiplications were still correct, and none were wrong.
+- **Design principle adopted:** prefer Type 8 for every pass after the insertion, so failures degrade to
+  "correct" or "incomplete", never "wrong". Browsers ignore the failure flag, so this is a safety net, not
+  a budget. Check the abacus grid's final forward pass.
+- **Status:** ADOPTED (v2 design principle; a red-team defense point against "wrong answers").
+- **Methodology correction:** the earlier "50×50 multiply, 0 failures" (D28) was masked. Those runs ABORTED
+  but still printed correct digits. Every test harness must assert no abort (hb_shape_full success), not just
+  check the output. D28's 50×50 claim is withdrawn; the safe limit is W ≤ 32. The abacus grid's final pass is
+  forward, so an abort there would show the internal grid instead of the answer; the suggested fix is to
+  rewrite it as Type 8. Sent to the v1 builder as a test requirement.
+
+## D24. Parallel execution (user request)
+- The red team (3 agents) and the v1 build started at the same time as the last research agents,
+  instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
+  the v1 builder builds on ADOPTED decisions and will absorb red-team fixes afterwards.
+
+---
+
+## Red-team round
+
+Format: **objection** (severity) → **defense** → **verdict** (CONCEDED / PARTLY CONCEDED / REFUTED) →
+**plan change**.
+
+### RT1: platforms and deployment (research/RT1-platforms-attack.md; evidence in research/artifacts/redteam-platforms/)
+
+**RT1-1. Run boundaries inside operand A give WRONG answers (FATAL).** A bold or italic digit, a Safari colour
+span, a link, ZWSP/ZWJ/WJ/SHY, `<wbr>`, or a lang/tnum change splits the run. The font then sees `29+871=` and shows
+900. Wrong in all 3 browsers; Safari splits even on colour-only spans (which contradicts D27, VERIFIED by RT1).
+- **Defense:** none for the mechanism. GSUB cannot see across shaping runs, so "start of run" and "start of text"
+  are indistinguishable. This is inherent to every GSUB design, not a bug in ours. Mitigation is possible:
+  require a start marker in the same run, which converts every split into "no result" instead of a wrong one.
+- **Verdict:** CONCEDED.
+- **Plan change:** the build makes two fonts.
+  - GlyphCalc-Regular (loose: `129+871=`).
+  - GlyphCalc-Strict (requires a leading `=` or a space in the same run: `=129+871=`; never wrong under splits).
+  - **The user chose the loose syntax as the default**, with Strict shipped alongside for safety-critical use.
+  - D27 is corrected: colour-only spans are NOT safe in Safari.
+
+**RT1-2. Number notation is misread (MAJOR).** `1 000+1=1`, `1e5+1=6`, `4:30+1=31`, `0x10+1=11`, full-width digits.
+- **Defense:** most are run splits (letters and full-width digits are not in the font), so they are RT1-1 again;
+  the rest are missing blocker rules.
+- **Verdict:** CONCEDED.
+- **Plan change:**
+  - a space/NBSP/NNBSP preceded by a digit invalidates the operand
+  - add printable-ASCII glyphs and full-width digits so they stay in the run and are rejected
+  - map U+202F to space.
+
+**RT1-3. The `=` guard is bypassed (MAJOR).** `1+1=<b>3</b>` shows `1+1=23` (run split on the right); `2+2= 5` shows
+`2+2=4 5`; worksheets (`7+5= ____`) show their answers.
+- **Defense:** the space case is a missing rule. The right-side split is RT1-1 mirrored (Strict does not fix it).
+  Worksheets showing answers is the intended behaviour of a calculator font; document it.
+- **Verdict:** PARTLY CONCEDED.
+- **Plan change:** the guard also covers `=` + spaces + digit; right-side splits are documented.
+
+**RT1-4. Chrome-only wrong results (MAJOR):** default textarea wrapping, SVG per-glyph `x` lists, Cmd+B inside
+contenteditable, and print-to-PDF preserving wrong answers.
+- **Defense:** these are RT1-1 and the line-wrap issue (D18/D22, already a host rule).
+- **Verdict:** CONCEDED as consequences.
+- **Plan change:** the demo uses `wrap=off` and nowrap; Strict covers the formatting cases.
+
+**RT1-5. Accessibility (MAJOR):** the result is absent from the accessibility tree, find-in-page, copy, and the
+PDF text layer (WCAG 1.3.1 Level A failure).
+- **Defense:** none. This is inherent: the answer is drawn, not text.
+- **Verdict:** CONCEDED.
+- **Plan change:** state it plainly in the README and the ethics section. Not for any context where the number
+  must be read by assistive technology or relied on as data.
+
+**RT1-6. Forced-colours mode kills COLR fonts (MAJOR):** Chrome falls back to another font for the digits, so nothing computes.
+- **Defense:** none. Verified by RT1 against a non-COLR control.
+- **Verdict:** CONCEDED.
+- **Plan change:** the default fonts drop COLR. Result digits get a built-in underline bar instead, with an
+  optional COLR "LCD" variant. This reverses part of D22.
+
+**RT1-7. Ethics (MAJOR):** the displayed numbers differ from the DOM, a deception primitive (font-based phishing precedent).
+- **Defense:** this is a real dual-use concern, and other fonts can already do it (any font can draw any glyph
+  for any codepoint). Ours makes it data-dependent.
+- **Verdict:** CONCEDED.
+- **Plan change:** PLAN.md gets an ethics and dual-use section; the results are always visibly marked as computed.
+
+**RT1-8. Subsetting strips lookups and kills the GSUB (MAJOR for the transport design).**
+- **Defense:** this affects the transport design's padding lookup; the fixed-frame fonts survive default
+  pyftsubset and pass OTS (RT1's own finding).
+- **Verdict:** REFUTED for v1, pending the builder's subsetting test; CONCEDED for feature-whitelist subsetting.
+- **Plan change:** the builder tests default subsetting with the canary; the README warns against feature-whitelist subsetting.
+
+**RT1-9. Reach (MAJOR):** Gmail strips @font-face, Google Docs has no custom fonts, Lockdown Mode/Tor block web
+fonts, and Word/DirectWrite is untested (and probably ignores `rlig`).
+- **Defense:** none needed: these define scope rather than refute it.
+- **Verdict:** CONCEDED as scope.
+- **Plan change:** the "Where it works" table lists them explicitly.
+
+**RT1-10. Minor:** vertical text, Safari SVG (no GSUB at all), VS16, CJK IME full-width digits.
+- **Verdict:** CONCEDED.
+- **Plan change:** full-width digits are blockers; the rest is documented.
+
+### RT3: research, novelty, method (research/RT3-research-attack.md)
+
+**RT3-1. "Arbitrary-precision" contradicts our own impossibility argument (FATAL as worded).**
+- **Verdict:** CONCEDED.
+- **Plan change:** reworded to "width-N adder (N fixed per font; tested up to 32,000 for +)".
+
+**RT3-2. The fixed frame is prior art (FATAL as worded):** glyph-machine pads and reads at constant offsets, and
+Geist uses 8,160-glyph backtracks.
+- **Defense:** the generic mechanism (constant-offset reads) is prior art. What remains new:
+  - deriving alignment for VARIABLE-length typed operands, from position tags (research/06) or from fixed rods plus
+    temporary mark-skipping (research/08), applied to carry arithmetic
+  - the raster-scan lemma (one forward pass evaluates a 2-D recurrence, D30) and its use for 7-pass multiplication
+  - the proven passes-versus-context trade-off (D28).
+- **Verdict:** PARTLY CONCEDED.
+- **Plan change:** cite glyph-machine and Geist; narrow contribution 2 to these points.
+
+**RT3-3. The formalisation is not new** (Johnson 1972, Kaplan & Kay 1994, Chandlee et al., Skala 2010).
+- **Defense:** the transducer view is known. New: an engine-accurate model (output-visible backtrack/lookahead,
+  mark skipping, Type 2 growth, sanitizer limits), the passes-versus-context lower bound, and the raster lemma.
+- **Verdict:** PARTLY CONCEDED.
+- **Plan change:** contribution 1 becomes "new theorems in an engine-accurate model", citing that prior work.
+
+**RT3-4. "Constant passes" buys little; both designs take Θ(N²) time (MAJOR).**
+- **Defense:** time asymptotics are conceded. Constant passes are what keep the design inside the hard limits that
+  silently kill the font (subtable cap, sanitizer budget, max_ops per nested call, lookup-count ceiling: D21, D23,
+  D32) and allow abort-immunity (D32). The transport design hit the GSUB drop at N≈62 (D22); fixed-frame designs
+  did not.
+- **Verdict:** PARTLY CONCEDED.
+- **Plan change:** the plan says "constant passes, Θ(N·W) time" and argues the value as robustness, not speed.
+
+**RT3-5. Pass-count claims contradict each other.**
+- **Defense:** resolved by the theory report's trade-off theorem (D28), which states exactly what the red team proposed.
+- **Verdict:** REFUTED (already fixed in research/05); the older wording in 00 and 04 is superseded.
+
+**RT3-6. Recursion breaks the theorem.**
+- **Defense:** the theorem assumes bounded nesting. HarfBuzz caps it at 64, and exceeding it aborts (D23, D6 update).
+- **Verdict:** CONCEDED as a missing hypothesis.
+- **Plan change:** the nesting bound is stated explicitly in the model.
+
+**RT3-7. The N×N multiplier compares against a strawman; Atrubin (1965) gives O(N).**
+- **Defense:** the theory report already gives a 2N+O(N/C) construction matching Atrubin, and the grid gives 7 passes (D30).
+- **Verdict:** REFUTED (superseded by research/05 and 08); cite Atrubin.
+
+**RT3-8. The model describes HarfBuzz and CoreText, not OpenType.**
+- **Verdict:** CONCEDED.
+- **Plan change:** the thesis is framed as "the de-facto computational model of deployed engines, and where
+  the spec is silent"; spec ambiguity is itself a finding.
+
+**RT3-9/10. Test coverage gaps; no verification argument.** 38% of PAD rules never ran at N=50.
+- **Defense:** exhaustive small-N checks pass (RT3's own run: 1,243,200 cases at N=3; abacus: 2.46 M at W=3).
+- **Verdict:** PARTLY CONCEDED.
+- **Plan change:**
+  - the v1 tests add exhaustive small cases, a rule-coverage report, an independent outline-based oracle,
+    and no-abort assertions
+  - a formal argument (local rule correctness plus induction over columns) goes on the thesis roadmap.
+
+**RT3-11. Cross-engine evidence is thin; the fixed-frame design was never in a browser.**
+- **Defense:** the abacus fixed-frame font is now in a Chrome screenshot that I checked (D31); v1 adds Chrome,
+  Firefox and Safari checks with digit reading. DirectWrite is untested.
+- **Verdict:** PARTLY CONCEDED.
+
+**RT3-13/14. Accessibility, deception, "why not JS".**
+- **Verdict:** CONCEDED.
+- **Plan change:** same as RT1-5 and RT1-7. The research question is reframed as "what deployed text engines can
+  compute, and where they diverge"; the calculator is the vehicle.
+
+**RT3-12, 15–18 (minor):** oracle independence (fixed by the independent oracle), lookup tables for N ≤ 3
+(acknowledged as the trivial baseline), the "any N" cap (reworded), imprecise automaton claims (fix wording),
+and mixed timing harnesses (re-measure with one harness).
+
+### RT2: robustness and GSUB drop
+_(pending)_

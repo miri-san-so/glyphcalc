@@ -1,0 +1,203 @@
+{
+  "boards": 3,
+  "board_width": 1,
+  "frame_width": 3,
+  "glyph_count": 498,
+  "lookup_count": 21,
+  "top_level_passes": 12,
+  "subtable_count": 108,
+  "file_size_bytes": 19540,
+  "seconds_feaLib": 0.014,
+  "font_path": "/Users/miri/Desktop/apps/font-calculator/prototype-abacus/build/AbacusBoards-3x1.ttf",
+  "lookups": [
+    {
+      "index": 0,
+      "type": 8,
+      "subtables": 10,
+      "flag": 0,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "type": 6,
+      "subtables": 7,
+      "flag": 0,
+      "formats": [
+        3
+      ]
+    },
+    {
+      "index": 2,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 3,
+      "type": 2,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 4,
+      "type": 2,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 5,
+      "type": 6,
+      "subtables": 1,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 6,
+      "type": 8,
+      "subtables": 11,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 7,
+      "type": 8,
+      "subtables": 11,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 8,
+      "type": 8,
+      "subtables": 11,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 9,
+      "type": 8,
+      "subtables": 11,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 10,
+      "type": 8,
+      "subtables": 11,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 11,
+      "type": 8,
+      "subtables": 11,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 12,
+      "type": 6,
+      "subtables": 4,
+      "flag": 0,
+      "formats": [
+        3
+      ]
+    },
+    {
+      "index": 13,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 14,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 15,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 16,
+      "type": 8,
+      "subtables": 8,
+      "flag": 0,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 17,
+      "type": 6,
+      "subtables": 3,
+      "flag": 0,
+      "formats": [
+        3
+      ]
+    },
+    {
+      "index": 18,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 19,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 20,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "max_digits": 400,
+  "glyph_count": 869,
+  "lookup_count_total": 912,
+  "lookup_count_in_feature": 809,
+  "lookup_types": {
+    "1": 483,
+    "2": 20,
+    "7": 1,
+    "8": 3,
+    "6": 405
+  },
+  "subtable_count": 941,
+  "rule_count_total": 365809,
+  "rule_count_feature_lookups": 364503,
+  "feature_lookup_indices_unique": true,
+  "gsub_bytes": 75668,
+  "sanitizer_padding_glyphs": 30000,
+  "colr_layers": 10,
+  "ttf_bytes": 106788,
+  "woff2_bytes": 6692,
+  "fea_bytes": 12065093,
+  "seconds_outlines": 0.37,
+  "seconds_generate_fea": 1.561,
+  "seconds_feaLib_compile": 32.858,
+  "seconds_save": 2.822,
+  "seconds_total": 39.707,
+  "font_path": "build/GlyphCalc-N400.ttf"
+}

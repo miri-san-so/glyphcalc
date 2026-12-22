@@ -1,0 +1,35 @@
+{
+  "font": "AbacusBoards-4x8.ttf",
+  "backend": "hb-shape",
+  "frame_width": 32,
+  "groups": {
+    "valid": {
+      "cases": 1000,
+      "passed": 1000,
+      "seconds": 0.296,
+      "microseconds_per_case": 296.0,
+      "first_failures": []
+    },
+    "invalid": {
+      "cases": 27,
+      "passed": 27,
+      "seconds": 0.015,
+      "microseconds_per_case": 566.1,
+      "first_failures": []
+    },
+    "multi": {
+      "cases": 100,
+      "passed": 100,
+      "seconds": 0.092,
+      "microseconds_per_case": 920.7,
+      "first_failures": []
+    },
+    "fuzz": {
+      "cases": 500,
+      "passed": 500,
+      "seconds": 0.069,
+      "microseconds_per_case": 138.7,
+      "first_failures": []
+    }
+  }
+}

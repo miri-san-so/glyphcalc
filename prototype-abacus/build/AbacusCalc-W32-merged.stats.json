@@ -1,0 +1,493 @@
+{
+  "frame_width": 32,
+  "variant": "merged",
+  "glyph_count": 812,
+  "lookup_count": 53,
+  "top_level_passes": 7,
+  "subtable_count": 190,
+  "file_size_bytes": 39984,
+  "fea_size_bytes": 81993,
+  "seconds_generate": 0.01,
+  "seconds_feaLib": 0.199,
+  "seconds_save": 0.065,
+  "lookups": [
+    {
+      "index": 0,
+      "type": 8,
+      "subtables": 68,
+      "flag": 0,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "type": 6,
+      "subtables": 7,
+      "flag": 0,
+      "formats": [
+        3
+      ]
+    },
+    {
+      "index": 2,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 3,
+      "type": 2,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 4,
+      "type": 2,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 5,
+      "type": 6,
+      "subtables": 1,
+      "flag": 16,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 6,
+      "type": 6,
+      "subtables": 11,
+      "flag": 0,
+      "formats": [
+        3
+      ]
+    },
+    {
+      "index": 7,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 8,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 9,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 10,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 11,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 12,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 13,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 14,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 15,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 16,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 17,
+      "type": 6,
+      "subtables": 46,
+      "flag": 8,
+      "formats": [
+        3
+      ]
+    },
+    {
+      "index": 18,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 19,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 20,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 21,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 22,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 23,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 24,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 25,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 26,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 27,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 28,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 29,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 30,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 31,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 32,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 33,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 34,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 35,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 36,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 37,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 38,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 39,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 40,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 41,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 42,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 43,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 44,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 45,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 46,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 47,
+      "type": 1,
+      "subtables": 1,
+      "flag": 8,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 48,
+      "type": 8,
+      "subtables": 8,
+      "flag": 0,
+      "formats": [
+        1
+      ]
+    },
+    {
+      "index": 49,
+      "type": 6,
+      "subtables": 3,
+      "flag": 0,
+      "formats": [
+        3
+      ]
+    },
+    {
+      "index": 50,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 51,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    },
+    {
+      "index": 52,
+      "type": 1,
+      "subtables": 1,
+      "flag": 0,
+      "formats": [
+        0
+      ]
+    }
+  ],
+  "font_path": "/Users/miri/Desktop/apps/font-calculator/prototype-abacus/build/AbacusCalc-W32-merged.ttf"
+}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GlyphCalc line-wrapping check (N = 20)</title>
+<style>
+  @font-face { font-family: "GlyphCalc"; src: url("../build/GlyphCalc-N20.ttf") format("truetype"); }
+  body { margin: 12px; font-family: Helvetica, Arial, sans-serif; font-size: 12px; }
+  .box { font-family: "GlyphCalc"; font-size: 20px; width: 180px; border: 1px solid #aaa; margin: 4px 0 14px; }
+  .breakall { word-break: break-all; }
+</style>
+</head>
+<body>
+<div>A. valid 20-digit sum, normal wrapping</div>
+<div class="box">12345678901234567890+98765432109876543210=</div>
+<div>B. valid 20-digit sum, word-break: break-all</div>
+<div class="box breakall">12345678901234567890+98765432109876543210=</div>
+<div>C. 21-digit operand (untouched), normal wrapping</div>
+<div class="box">111111111111111111111+1=</div>
+<div>D. 21-digit operand (untouched), word-break: break-all</div>
+<div class="box breakall">111111111111111111111+1=</div>
+<div>E. sentence with two sums, normal wrapping</div>
+<div class="box">the totals are 250+750= and 99+1= today</div>
+</body>
+</html>

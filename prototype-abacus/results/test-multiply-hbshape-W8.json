@@ -1,0 +1,31 @@
+{
+  "font": "AbacusMul-W8.ttf",
+  "backend": "hb-shape",
+  "frame_width": 8,
+  "groups": {
+    "valid": {
+      "cases": 300,
+      "passed": 300,
+      "microseconds_per_case": 1092.2,
+      "first_failures": []
+    },
+    "invalid": {
+      "cases": 13,
+      "passed": 13,
+      "microseconds_per_case": 1110.2,
+      "first_failures": []
+    },
+    "multi": {
+      "cases": 30,
+      "passed": 30,
+      "microseconds_per_case": 2862.3,
+      "first_failures": []
+    },
+    "fuzz": {
+      "cases": 150,
+      "passed": 150,
+      "microseconds_per_case": 81.8,
+      "first_failures": []
+    }
+  }
+}

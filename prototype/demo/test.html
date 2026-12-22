@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GlyphCalc browser check (N = 20)</title>
+<style>
+  @font-face {
+    font-family: "GlyphCalc";
+    src: url("../build/GlyphCalc-N20.ttf") format("truetype");
+  }
+  body { margin: 16px; background: #fff; color: #111; font-family: Helvetica, Arial, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  table { border-collapse: collapse; }
+  td { padding: 2px 10px; border-bottom: 1px solid #ddd; vertical-align: middle; }
+  td.number { color: #888; font-size: 12px; }
+  td.calc { font-family: "GlyphCalc", monospace; font-size: 24px; white-space: pre; }
+  td.expected { font-family: Menlo, monospace; font-size: 15px; color: #0a5; white-space: pre; }
+  td.note { font-size: 12px; color: #555; }
+  .spaced { letter-spacing: 2px; }
+  .no-calt { font-feature-settings: "calt" 0; }
+  .colored { color: #c0392b; }
+</style>
+</head>
+<body>
+<h1>GlyphCalc N=20: left column is the font, green column is the expected rendering</h1>
+<table>
+  <tr><td class="number">1</td><td class="calc">129+871=</td><td class="expected">129+871=1000</td><td class="note">baseline example</td></tr>
+  <tr><td class="number">2</td><td class="calc">1+2=</td><td class="expected">1+2=3</td><td class="note"></td></tr>
+  <tr><td class="number">3</td><td class="calc">3-5=</td><td class="expected">3-5=-2</td><td class="note">negative</td></tr>
+  <tr><td class="number">4</td><td class="calc">100-1=</td><td class="expected">100-1=99</td><td class="note">borrow chain</td></tr>
+  <tr><td class="number">5</td><td class="calc">5-5=</td><td class="expected">5-5=0</td><td class="note">zero result</td></tr>
+  <tr><td class="number">6</td><td class="calc">999+1=</td><td class="expected">999+1=1000</td><td class="note">carry chain</td></tr>
+  <tr><td class="number">7</td><td class="calc">007+005=</td><td class="expected">007+005=12</td><td class="note">leading zeros</td></tr>
+  <tr><td class="number">8</td><td class="calc">10-20=</td><td class="expected">10-20=-10</td><td class="note"></td></tr>
+  <tr><td class="number">9</td><td class="calc">99999999999999999999+1=</td><td class="expected">99999999999999999999+1=100000000000000000000</td><td class="note">max length N=20</td></tr>
+  <tr><td class="number">10</td><td class="calc">1-99999999999999999999=</td><td class="expected">1-99999999999999999999=-99999999999999999998</td><td class="note">max length, negative</td></tr>
+  <tr><td class="number">11</td><td class="calc">123456789012345678901+1=</td><td class="expected">123456789012345678901+1=</td><td class="note">21 digits: untouched</td></tr>
+  <tr><td class="number">12</td><td class="calc">1+2=3</td><td class="expected">1+2=3</td><td class="note">= followed by digit: untouched</td></tr>
+  <tr><td class="number">13</td><td class="calc">-5+3=</td><td class="expected">-5+3=</td><td class="note">signed operand: untouched</td></tr>
+  <tr><td class="number">14</td><td class="calc">1.5+2=</td><td class="expected">1.5+2=</td><td class="note">decimal: untouched</td></tr>
+  <tr><td class="number">15</td><td class="calc">1+2+3=</td><td class="expected">1+2+3=</td><td class="note">chained: untouched</td></tr>
+  <tr><td class="number">16</td><td class="calc">12+30= 7-9= 500+500=</td><td class="expected">12+30=42 7-9=-2 500+500=1000</td><td class="note">several per line</td></tr>
+  <tr><td class="number">17</td><td class="calc">total 64+36= ok</td><td class="expected">total 64+36=100 ok</td><td class="note">letters from fallback font</td></tr>
+  <tr><td class="number">18</td><td class="calc spaced">250+750=</td><td class="expected">250+750=1000</td><td class="note">letter-spacing: 2px</td></tr>
+  <tr><td class="number">19</td><td class="calc no-calt">250+750=</td><td class="expected">250+750=1000</td><td class="note">calt off (rlig still on)</td></tr>
+  <tr><td class="number">20</td><td class="calc colored">31415926535-27182818284=</td><td class="expected">31415926535-27182818284=4233108251</td><td class="note">currentColor (COLR)</td></tr>
+  <tr><td class="number">21</td><td class="calc"><span>12</span>+<span>34</span>=</td><td class="expected">12+34=46</td><td class="note">split across spans</td></tr>
+  <tr><td class="number">22</td><td class="calc"><b>12+34=</b></td><td class="expected">12+34=46</td><td class="note">synthetic bold</td></tr>
+</table>
+</body>
+</html>

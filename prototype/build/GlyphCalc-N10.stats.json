@@ -1,0 +1,28 @@
+{
+  "max_digits": 10,
+  "glyph_count": 869,
+  "lookup_count_total": 131,
+  "lookup_count_in_feature": 29,
+  "lookup_types": {
+    "1": 93,
+    "2": 20,
+    "8": 3,
+    "6": 15
+  },
+  "subtable_count": 160,
+  "rule_count_total": 10519,
+  "rule_count_feature_lookups": 9213,
+  "feature_lookup_indices_unique": true,
+  "gsub_bytes": 12274,
+  "sanitizer_padding_glyphs": 0,
+  "colr_layers": 10,
+  "ttf_bytes": 43392,
+  "woff2_bytes": 6204,
+  "fea_bytes": 348635,
+  "seconds_outlines": 0.015,
+  "seconds_generate_fea": 0.008,
+  "seconds_feaLib_compile": 0.392,
+  "seconds_save": 0.063,
+  "seconds_total": 0.546,
+  "font_path": "/Users/miri/Desktop/apps/font-calculator/prototype/build/GlyphCalc-N10.ttf"
+}

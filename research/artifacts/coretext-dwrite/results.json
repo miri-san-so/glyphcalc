@@ -1,0 +1,662 @@
+[
+  {
+    "id": "a1",
+    "semantic": "Type8 ripple N=1",
+    "font": "TRsub",
+    "input": "ab",
+    "expected": "[c|b]",
+    "coretext": "[c|b]",
+    "harfbuzz": "[c|b]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.38"
+  },
+  {
+    "id": "a2",
+    "semantic": "Type8 ripple N=101",
+    "font": "TRsub",
+    "input": "a{101}b",
+    "expected": "[c*101|b]",
+    "coretext": "[c*101|b]",
+    "harfbuzz": "[c*101|b]",
+    "coretext_notes": "# total glyphs=102 time_ms=0.43"
+  },
+  {
+    "id": "a3",
+    "semantic": "Type8 ripple N=1000",
+    "font": "TRsub",
+    "input": "a{1000}b",
+    "expected": "[c*1000|b]",
+    "coretext": "[c*1000|b]",
+    "harfbuzz": "[c*1000|b]",
+    "coretext_notes": "# total glyphs=1001 time_ms=0.71"
+  },
+  {
+    "id": "a4",
+    "semantic": "Type8 ripple N=5000",
+    "font": "TRsub",
+    "input": "a{5000}b",
+    "expected": "[c*5000|b]",
+    "coretext": "[c*5000|b]",
+    "harfbuzz": "[c*5000|b]",
+    "coretext_notes": "# total glyphs=5001 time_ms=1.99"
+  },
+  {
+    "id": "a5",
+    "semantic": "Type8 broken chain",
+    "font": "TRsub",
+    "input": "aaxab",
+    "expected": "[a*2|x|c|b]",
+    "coretext": "[a*2|x|c|b]",
+    "harfbuzz": "[a*2|x|c|b]",
+    "coretext_notes": "# total glyphs=5 time_ms=0.42"
+  },
+  {
+    "id": "a6",
+    "semantic": "Type8 calt off",
+    "font": "TRsub",
+    "input": "aab",
+    "expected": "[a*2|b]",
+    "coretext": "[a*2|b]",
+    "harfbuzz": "[a*2|b]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.29"
+  },
+  {
+    "id": "a7",
+    "semantic": "Type8 with tracking",
+    "font": "TRsub",
+    "input": "aab",
+    "expected": "[c*2|b]",
+    "coretext": "[c*2|b]",
+    "harfbuzz": "[c*2|b]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.43"
+  },
+  {
+    "id": "b1",
+    "semantic": "Type6 backtrack ripple N=101",
+    "font": "TChainFwd",
+    "input": "ba{101}",
+    "expected": "[b|c*101]",
+    "coretext": "[b|c*101]",
+    "harfbuzz": "[b|c*101]",
+    "coretext_notes": "# total glyphs=102 time_ms=0.44"
+  },
+  {
+    "id": "b2",
+    "semantic": "Type6 backtrack ripple N=1000",
+    "font": "TChainFwd",
+    "input": "ba{1000}",
+    "expected": "[b|c*1000]",
+    "coretext": "[b|c*1000]",
+    "harfbuzz": "[b|c*1000]",
+    "coretext_notes": "# total glyphs=1001 time_ms=0.83"
+  },
+  {
+    "id": "b3",
+    "semantic": "Type6 backtrack ripple N=5000",
+    "font": "TChainFwd",
+    "input": "ba{5000}",
+    "expected": "[b|c*5000]",
+    "coretext": "[b|c*5000]",
+    "harfbuzz": "[b|c*5000]",
+    "coretext_notes": "# total glyphs=5001 time_ms=2.34"
+  },
+  {
+    "id": "b4",
+    "semantic": "Type6 no trigger",
+    "font": "TChainFwd",
+    "input": "xaa",
+    "expected": "[x|a*2]",
+    "coretext": "[x|a*2]",
+    "harfbuzz": "[x|a*2]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.37"
+  },
+  {
+    "id": "c1",
+    "semantic": "ignore, same lookup (blocks)",
+    "font": "TIgnore",
+    "input": "za",
+    "expected": "[z|a]",
+    "coretext": "[z|a]",
+    "harfbuzz": "[z|a]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.49"
+  },
+  {
+    "id": "c2",
+    "semantic": "ignore, same lookup (passes)",
+    "font": "TIgnore",
+    "input": "xa",
+    "expected": "[x|c]",
+    "coretext": "[x|c]",
+    "harfbuzz": "[x|c]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.39"
+  },
+  {
+    "id": "c3",
+    "semantic": "ignore, earlier subtable (blocks)",
+    "font": "TIgnore",
+    "input": "ye",
+    "expected": "[y|e]",
+    "coretext": "[y|e]",
+    "harfbuzz": "[y|e]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.41"
+  },
+  {
+    "id": "c4",
+    "semantic": "ignore, earlier subtable (passes)",
+    "font": "TIgnore",
+    "input": "xe",
+    "expected": "[x|f]",
+    "coretext": "[x|f]",
+    "harfbuzz": "[x|f]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.42"
+  },
+  {
+    "id": "d1",
+    "semantic": "Type2 insert 21",
+    "font": "TMulti",
+    "input": "e",
+    "expected": "[f*21]",
+    "coretext": "[f*21]",
+    "harfbuzz": "[f*21]",
+    "coretext_notes": "# total glyphs=21 time_ms=0.41"
+  },
+  {
+    "id": "d2",
+    "semantic": "Type2 insert 101",
+    "font": "TMulti",
+    "input": "g",
+    "expected": "[f*101]",
+    "coretext": "[f*101]",
+    "harfbuzz": "[f*101]",
+    "coretext_notes": "# total glyphs=101 time_ms=0.47"
+  },
+  {
+    "id": "d3",
+    "semantic": "Type2 insert 255",
+    "font": "TMulti",
+    "input": "h",
+    "expected": "[f*255]",
+    "coretext": "[f*255]",
+    "harfbuzz": "[f*255]",
+    "coretext_notes": "# total glyphs=255 time_ms=0.51"
+  },
+  {
+    "id": "d4",
+    "semantic": "Type2 insert 256",
+    "font": "TMulti",
+    "input": "i",
+    "expected": "[f*256]",
+    "coretext": "[f*256]",
+    "harfbuzz": "[f*256]",
+    "coretext_notes": "# total glyphs=256 time_ms=0.53"
+  },
+  {
+    "id": "d5",
+    "semantic": "Type2 insert 1000",
+    "font": "TMulti",
+    "input": "j",
+    "expected": "[f*1000]",
+    "coretext": "[f*1000]",
+    "harfbuzz": "[f*1000]",
+    "coretext_notes": "# total glyphs=1000 time_ms=1.63"
+  },
+  {
+    "id": "d6",
+    "semantic": "Type2 x20 of 1000 (20000 glyphs)",
+    "font": "TMulti",
+    "input": "j{20}",
+    "expected": "[f*20000]",
+    "coretext": "[f*3000|j*17]",
+    "harfbuzz": "[f*20000]",
+    "coretext_notes": "# total glyphs=3017 time_ms=1.41"
+  },
+  {
+    "id": "d7",
+    "semantic": "Type2 via chain context",
+    "font": "TMulti",
+    "input": "xk",
+    "expected": "[x|k|m*3]",
+    "coretext": "[x|k|m*3]",
+    "harfbuzz": "[x|k|m*3]",
+    "coretext_notes": "# total glyphs=5 time_ms=0.42"
+  },
+  {
+    "id": "d8",
+    "semantic": "Type2 via chain context, no ctx",
+    "font": "TMulti",
+    "input": "yk",
+    "expected": "[y|k]",
+    "coretext": "[y|k]",
+    "harfbuzz": "[y|k]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.40"
+  },
+  {
+    "id": "d9",
+    "semantic": "later lookup sees inserted glyphs",
+    "font": "TMulti",
+    "input": "bg",
+    "expected": "[b|c*101]",
+    "coretext": "[b|c*101]",
+    "harfbuzz": "[b|c*101]",
+    "coretext_notes": "# total glyphs=102 time_ms=0.46"
+  },
+  {
+    "id": "e1",
+    "semantic": "120 lookups in LookupList order",
+    "font": "TOrder120",
+    "input": "a",
+    "expected": "[s120]",
+    "coretext": "[s120]",
+    "harfbuzz": "[s120]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.50"
+  },
+  {
+    "id": "e2",
+    "semantic": "650 lookups in LookupList order",
+    "font": "TOrder650",
+    "input": "a",
+    "expected": "[s650]",
+    "coretext": "[s650]",
+    "harfbuzz": "[s650]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.84"
+  },
+  {
+    "id": "e3",
+    "semantic": "LookupList order beats feature-ref order",
+    "font": "TOrder120",
+    "input": "p",
+    "expected": "[q]",
+    "coretext": "[q]",
+    "harfbuzz": "[q]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.46"
+  },
+  {
+    "id": "e4",
+    "semantic": "calt/liga merged by lookup index (pair1)",
+    "font": "TOrder120",
+    "input": "b",
+    "expected": "[d]",
+    "coretext": "[d]",
+    "harfbuzz": "[d]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.42"
+  },
+  {
+    "id": "e5",
+    "semantic": "calt/liga merged by lookup index (pair2)",
+    "font": "TOrder120",
+    "input": "t",
+    "expected": "[u]",
+    "coretext": "[u]",
+    "harfbuzz": "[u]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.47"
+  },
+  {
+    "id": "f1",
+    "semantic": "inline class->class (x a z)",
+    "font": "TInline",
+    "input": "xaz",
+    "expected": "[x|c|z]",
+    "coretext": "[x|c|z]",
+    "harfbuzz": "[x|c|z]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.37"
+  },
+  {
+    "id": "f2",
+    "semantic": "inline class->class (y e w)",
+    "font": "TInline",
+    "input": "yew",
+    "expected": "[y|f|w]",
+    "coretext": "[y|f|w]",
+    "harfbuzz": "[y|f|w]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.38"
+  },
+  {
+    "id": "f3",
+    "semantic": "inline class->class (no lookahead)",
+    "font": "TInline",
+    "input": "xa",
+    "expected": "[x|a]",
+    "coretext": "[x|a]",
+    "harfbuzz": "[x|a]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.35"
+  },
+  {
+    "id": "g1",
+    "semantic": "default features probe",
+    "font": "TFeatures",
+    "input": "abdefghiklmnopqrtuvw",
+    "expected": "n/a",
+    "coretext": "[s1|s2|s3|s4|s5|s6|h|s8|k|l|s11|s12|o|p|q|r|t|u|v|w]",
+    "harfbuzz": "[s1|s2|s3|s4|s5|s6|h|s8|k|l|s11|s12|o|p|q|r|t|u|v|w]",
+    "coretext_notes": "# total glyphs=20 time_ms=0.42"
+  },
+  {
+    "id": "g-calt",
+    "semantic": "feature 'calt' applied by default?",
+    "font": "TFeatures",
+    "input": "a",
+    "expected": "n/a",
+    "coretext": "[s1]",
+    "harfbuzz": "[s1]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.39"
+  },
+  {
+    "id": "g-rlig",
+    "semantic": "feature 'rlig' applied by default?",
+    "font": "TFeatures",
+    "input": "b",
+    "expected": "n/a",
+    "coretext": "[s2]",
+    "harfbuzz": "[s2]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.38"
+  },
+  {
+    "id": "g-ccmp",
+    "semantic": "feature 'ccmp' applied by default?",
+    "font": "TFeatures",
+    "input": "d",
+    "expected": "n/a",
+    "coretext": "[s3]",
+    "harfbuzz": "[s3]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.44"
+  },
+  {
+    "id": "g-liga",
+    "semantic": "feature 'liga' applied by default?",
+    "font": "TFeatures",
+    "input": "e",
+    "expected": "n/a",
+    "coretext": "[s4]",
+    "harfbuzz": "[s4]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.46"
+  },
+  {
+    "id": "g-clig",
+    "semantic": "feature 'clig' applied by default?",
+    "font": "TFeatures",
+    "input": "f",
+    "expected": "n/a",
+    "coretext": "[s5]",
+    "harfbuzz": "[s5]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.42"
+  },
+  {
+    "id": "g-rclt",
+    "semantic": "feature 'rclt' applied by default?",
+    "font": "TFeatures",
+    "input": "g",
+    "expected": "n/a",
+    "coretext": "[s6]",
+    "harfbuzz": "[s6]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.41"
+  },
+  {
+    "id": "g-dlig",
+    "semantic": "feature 'dlig' applied by default?",
+    "font": "TFeatures",
+    "input": "h",
+    "expected": "n/a",
+    "coretext": "[h]",
+    "harfbuzz": "[h]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.39"
+  },
+  {
+    "id": "g-locl",
+    "semantic": "feature 'locl' applied by default?",
+    "font": "TFeatures",
+    "input": "i",
+    "expected": "n/a",
+    "coretext": "[s8]",
+    "harfbuzz": "[s8]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.36"
+  },
+  {
+    "id": "g-salt",
+    "semantic": "feature 'salt' applied by default?",
+    "font": "TFeatures",
+    "input": "k",
+    "expected": "n/a",
+    "coretext": "[k]",
+    "harfbuzz": "[k]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.37"
+  },
+  {
+    "id": "g-ss01",
+    "semantic": "feature 'ss01' applied by default?",
+    "font": "TFeatures",
+    "input": "l",
+    "expected": "n/a",
+    "coretext": "[l]",
+    "harfbuzz": "[l]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.46"
+  },
+  {
+    "id": "g-rvrn",
+    "semantic": "feature 'rvrn' applied by default?",
+    "font": "TFeatures",
+    "input": "m",
+    "expected": "n/a",
+    "coretext": "[s11]",
+    "harfbuzz": "[s11]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.43"
+  },
+  {
+    "id": "g-kern",
+    "semantic": "feature 'kern' applied by default?",
+    "font": "TFeatures",
+    "input": "n",
+    "expected": "n/a",
+    "coretext": "[s12]",
+    "harfbuzz": "[s12]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.38"
+  },
+  {
+    "id": "g-init",
+    "semantic": "feature 'init' applied by default?",
+    "font": "TFeatures",
+    "input": "o",
+    "expected": "n/a",
+    "coretext": "[o]",
+    "harfbuzz": "[o]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.40"
+  },
+  {
+    "id": "g-isol",
+    "semantic": "feature 'isol' applied by default?",
+    "font": "TFeatures",
+    "input": "p",
+    "expected": "n/a",
+    "coretext": "[p]",
+    "harfbuzz": "[p]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.40"
+  },
+  {
+    "id": "g-frac",
+    "semantic": "feature 'frac' applied by default?",
+    "font": "TFeatures",
+    "input": "q",
+    "expected": "n/a",
+    "coretext": "[q]",
+    "harfbuzz": "[q]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.38"
+  },
+  {
+    "id": "g-pnum",
+    "semantic": "feature 'pnum' applied by default?",
+    "font": "TFeatures",
+    "input": "r",
+    "expected": "n/a",
+    "coretext": "[r]",
+    "harfbuzz": "[r]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.39"
+  },
+  {
+    "id": "g-tnum",
+    "semantic": "feature 'tnum' applied by default?",
+    "font": "TFeatures",
+    "input": "t",
+    "expected": "n/a",
+    "coretext": "[t]",
+    "harfbuzz": "[t]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.37"
+  },
+  {
+    "id": "g-onum",
+    "semantic": "feature 'onum' applied by default?",
+    "font": "TFeatures",
+    "input": "u",
+    "expected": "n/a",
+    "coretext": "[u]",
+    "harfbuzz": "[u]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.40"
+  },
+  {
+    "id": "g-zero",
+    "semantic": "feature 'zero' applied by default?",
+    "font": "TFeatures",
+    "input": "v",
+    "expected": "n/a",
+    "coretext": "[v]",
+    "harfbuzz": "[v]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.39"
+  },
+  {
+    "id": "g-swsh",
+    "semantic": "feature 'swsh' applied by default?",
+    "font": "TFeatures",
+    "input": "w",
+    "expected": "n/a",
+    "coretext": "[w]",
+    "harfbuzz": "[w]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.45"
+  },
+  {
+    "id": "h1",
+    "semantic": "DFLT-only font, letter",
+    "font": "TScriptDflt",
+    "input": "a",
+    "expected": "[s1]",
+    "coretext": "[s1]",
+    "harfbuzz": "[s1]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.39"
+  },
+  {
+    "id": "h2",
+    "semantic": "DFLT-only font, digits only",
+    "font": "TScriptDflt",
+    "input": "1+1",
+    "expected": "[s2|s3|s2]",
+    "coretext": "[s2|s3|s2]",
+    "harfbuzz": "[s2|s3|s2]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.45"
+  },
+  {
+    "id": "h3",
+    "semantic": "DFLT-only font, letter+digit",
+    "font": "TScriptDflt",
+    "input": "a1",
+    "expected": "[s1|s2]",
+    "coretext": "[s1|s2]",
+    "harfbuzz": "[s1|s2]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.38"
+  },
+  {
+    "id": "h4",
+    "semantic": "latn-only font, letter",
+    "font": "TScriptLatn",
+    "input": "a",
+    "expected": "[s1]",
+    "coretext": "[s1]",
+    "harfbuzz": "[s1]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.48"
+  },
+  {
+    "id": "h5",
+    "semantic": "latn-only font, digits only",
+    "font": "TScriptLatn",
+    "input": "1+1",
+    "expected": "[s2|s3|s2]",
+    "coretext": "[s2|s3|s2]",
+    "harfbuzz": "[s2|s3|s2]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.38"
+  },
+  {
+    "id": "h6",
+    "semantic": "latn-only font, letter+digit",
+    "font": "TScriptLatn",
+    "input": "a1",
+    "expected": "[s1|s2]",
+    "coretext": "[s1|s2]",
+    "harfbuzz": "[s1|s2]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.39"
+  },
+  {
+    "id": "h7",
+    "semantic": "DFLT+latn font, digits only",
+    "font": "TScriptBoth",
+    "input": "1+1",
+    "expected": "[s2|s3|s2]",
+    "coretext": "[s2|s3|s2]",
+    "harfbuzz": "[s2|s3|s2]",
+    "coretext_notes": "# total glyphs=3 time_ms=0.37"
+  },
+  {
+    "id": "i1",
+    "semantic": "morx+GSUB: which wins (a)",
+    "font": "TMorxPrec",
+    "input": "a",
+    "expected": "n/a",
+    "coretext": "[morxonly]",
+    "harfbuzz": "[morxonly]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.42"
+  },
+  {
+    "id": "i2",
+    "semantic": "morx-only font",
+    "font": "TMorxOnly",
+    "input": "a",
+    "expected": "[morxonly]",
+    "coretext": "[morxonly]",
+    "harfbuzz": "[morxonly]",
+    "coretext_notes": "# total glyphs=1 time_ms=0.45"
+  },
+  {
+    "id": "i3",
+    "semantic": "morx(a) + GSUB(b): is GSUB still applied?",
+    "font": "TMorxPlusOther",
+    "input": "ab",
+    "expected": "n/a",
+    "coretext": "[morxonly|b]",
+    "harfbuzz": "[morxonly|b]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.44"
+  },
+  {
+    "id": "j1",
+    "semantic": "Type8 inside Extension (Type 7)",
+    "font": "TExtension",
+    "input": "a{200}b",
+    "expected": "[c*200|b]",
+    "coretext": "[c*200|b]",
+    "harfbuzz": "[c*200|b]",
+    "coretext_notes": "# total glyphs=201 time_ms=0.47"
+  },
+  {
+    "id": "j2",
+    "semantic": "Type6 inside Extension (Type 7)",
+    "font": "TExtension",
+    "input": "xe{200}",
+    "expected": "[x|d*200]",
+    "coretext": "[x|d*200]",
+    "harfbuzz": "[x|d*200]",
+    "coretext_notes": "# total glyphs=201 time_ms=0.44"
+  },
+  {
+    "id": "k1",
+    "semantic": "600 chain rules in one lookup",
+    "font": "TManyRules",
+    "input": "ab",
+    "expected": "[s599|c]",
+    "coretext": "[s599|c]",
+    "harfbuzz": "[s599|c]",
+    "coretext_notes": "# total glyphs=2 time_ms=0.37"
+  }
+]

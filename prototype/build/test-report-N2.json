@@ -1,0 +1,45 @@
+{
+  "max_digits": 2,
+  "font": "/Users/miri/Desktop/apps/font-calculator/prototype/build/GlyphCalc-N2.ttf",
+  "harfbuzz_python": "15.0.0",
+  "suites": {
+    "addition_random": {
+      "passed": 500,
+      "total": 500,
+      "failures": []
+    },
+    "subtraction_random": {
+      "passed": 500,
+      "total": 500,
+      "failures": []
+    },
+    "invalid_or_edge": {
+      "passed": 21,
+      "total": 21,
+      "failures": []
+    },
+    "multi_expression_lines": {
+      "passed": 200,
+      "total": 200,
+      "failures": []
+    },
+    "surrounded_by_text": {
+      "passed": 200,
+      "total": 200,
+      "failures": []
+    },
+    "exhaustive_all_operand_strings": {
+      "passed": 24200,
+      "total": 24200,
+      "failures": []
+    },
+    "hb_shape_cli_crosscheck": {
+      "passed": 186,
+      "total": 186,
+      "failures": []
+    }
+  },
+  "microseconds_per_max_length_expression": 6.0,
+  "microseconds_per_random_expression": 6.1,
+  "all_passed": true
+}
