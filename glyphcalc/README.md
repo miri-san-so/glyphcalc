@@ -56,6 +56,7 @@ computing the part after the split.
 | `17/5=` / `17÷5=` | `17÷5=3r2` | division by **one** digit: quotient, then `r` and the remainder (no `r0`) |
 | `7÷0=` | `7÷0=E` | division by zero |
 | `total 64+36= ok` | `total 64+36=100 ok` | expressions inside other text; a space ends an expression |
+| `12+30= 7-9= 6×7=` | `12+30=42 7-9=-2 6×7=42` | several expressions separated by spaces (or no-break spaces) |
 | `=129+871=` | `=129+871=1000` | in **Strict**, start with `=` or a space; `129+871=` at the start of a run is left alone |
 
 Results are underlined (a bar below the baseline), so a computed result can never be mistaken
@@ -64,8 +65,9 @@ for typed text. Leading zeros in operands are allowed (`007+005=12`); results ha
 **Left alone (no result rather than a wrong one).** Anything not matching the syntax is shown
 exactly as typed. That includes:
 
-- `1+2=3` and `2+2= 5`: `=` followed by a digit, a second `=`, or up to 8 spaces (or no-break
-  spaces) and then a digit
+- `1+2=3` and `2+2= 5`: `=` followed by a digit or a second `=`, or by up to 8 spaces (or no-break
+  spaces) and then a digit that does **not** start another valid expression (`2+2= 5`, `2+2= 5+5`,
+  `2+2= 1 000+1=` stay untouched; `1+1= 2+2=` computes both)
 - `1 000+1=`, `1 000+1=` (no-break space), `1 000+1=` (narrow no-break space): a digit followed
   by up to 8 spaces invalidates the following number, so a thousands group is never read as an
   operand
@@ -74,7 +76,7 @@ exactly as typed. That includes:
   (`１２`), or combining marks
 - `1.5+2=`, `1+2+3=`, `12×34=`, `-5+3=` (negative first operand), operands over 20 digits
 
-Each of the 50 red-team (RT1) inputs is a regression test with the exact expected line for both
+Each of the 67 red-team (RT1) inputs is a regression test with the exact expected line for both
 fonts (`tests/rt1_cases.py`). The full input rule is the `Oracle` class in `tests/testlib.py`.
 
 Glyphs: digits, `+ - − * × / ÷ = r E`, all printable ASCII (14-segment style, so ordinary text
@@ -88,8 +90,7 @@ space glyph). Every internal glyph has zero advance and no outline.
   into several runs, Regular computes the part after the split (for example `000+1=` in
   `1 000+1=`), and Strict shows nothing for it. Measured cases:
   - **Firefox** splits a run at a no-break space when the run contains no ordinary space, so in
-    Regular `1 000+1=` with U+00A0 shows `1`, and `1+1= 2+2=` (U+00A0) computes both. Strict
-    shows no result there (tested).
+    Regular `1 000+1=` with U+00A0 shows `1`. Strict shows no result there (tested).
   - **Safari / WebKit** shape each HTML element separately (`=<b>1</b>29+871=`), and split after
     an ASCII `-` unless the element has `word-break: keep-all`. WebKit *paints* a line with
     ordinary spaces as one run (correct, checked on the screenshots), but its line layout
@@ -144,7 +145,7 @@ without abort and then shapes every one of the next 600 budgets, each of which a
 
 | font | aborted shapings | correct result | no result | **wrong** | class |
 |---|---|---|---|---|---|
-| GlyphCalc (Regular) | 12,020 | 75 | 11,945 | **0** | fail-closed |
+| GlyphCalc (Regular) | 12,020 | 82 | 11,938 | **0** | fail-closed |
 | GlyphCalc Strict | 12,020 | 79 | 11,941 | **0** | fail-closed |
 | negative control: pre-rework v1 font (`tests/fixtures/v1-control/`) | 12,020 | 6 | 11,235 | **779** | unsafe |
 
@@ -160,7 +161,7 @@ nothing, and `rlig` cannot be turned off by `font-variant-ligatures`).
 | # | lookup | type | job |
 |---|---|---|---|
 | 0 | GLUE | 6 | no-op match on every adjacent pair of expression glyphs (unsafe-to-break, live typing) |
-| 1 | TAG | 8 (right to left) | find `A op B =`; tag each digit with its position; guard `=` followed by `=`, a digit, or spaces and a digit |
+| 1 | TAG | 8 (right to left) | find `A op B =`; tag each digit with its position; guard `=` followed by `=`, a digit, or spaces and a digit that is not an A tag (an A tag there is the start of another valid expression, so `1+1= 2+2=` computes both) |
 | 2 | CONFIRM | 6 | check the left boundary (loose or strict) and "digit, spaces" before A; revert malformed chains; record the operator |
 | 3 | PAD | 2 | pad A and B to exactly 20 digits with invisible zeros; insert typed result slots after `=` |
 | 4 | COPY_A | 6 | every slot reads its digit of A from a **fixed** distance back |
@@ -178,21 +179,21 @@ wildcard class is a few ID ranges, which keeps the sanitizer cost low.
 
 | font | glyphs | lookups (top-level) | subtables | GSUB | TTF | WOFF2 |
 |---|---|---|---|---|---|---|
-| Regular | 2,074 | 117 (13) | 407 | 59,350 B | 118,764 B | 19,108 B |
-| Strict | 2,074 | 117 (13) | 408 | 59,392 B | 118,840 B | 19,156 B |
-| LCD | 2,074 (13 COLR) | 117 (13) | 407 | 59,350 B | 119,012 B | 19,180 B |
+| Regular | 2,074 | 117 (13) | 407 | 59,854 B | 119,268 B | 19,220 B |
+| Strict | 2,074 | 117 (13) | 408 | 59,896 B | 119,344 B | 19,352 B |
+| LCD | 2,074 (13 COLR) | 117 (13) | 407 | 59,854 B | 119,516 B | 19,104 B |
 
 ## Test results (2026-12-23, this Mac: macOS 14.6, HarfBuzz 15.0, Safari 17.6)
 
-`sh tests/run_all.sh` ran everything below in 3 minutes: **ALL GREEN**.
+`sh tests/run_all.sh` ran everything below in about 4 minutes: **ALL GREEN**.
 
 | suite | Regular | Strict |
 |---|---|---|
-| HarfBuzz (uharfbuzz), total; every shaping also asserted abort-free (`hb_shape_full`) | **153,047 / 153,047, 0 aborts** | **153,087 / 153,087, 0 aborts** |
+| HarfBuzz (uharfbuzz), total; every shaping also asserted abort-free (`hb_shape_full`) | **162,077 / 162,077, 0 aborts** | **162,117 / 162,117, 0 aborts** |
 | … exhaustive: every `+ - −` pair of operand strings of length ≤ 2, every `* × / ÷` case with A of length ≤ 3 | 124,700 | 124,700 |
 | … every (\|A\|, \|B\|) length pair 1..20 × 7 operator spellings × 3 | 8,400 | 8,400 |
-| … random 3,000 per operator; 45 max-length; 336 edge (incl. 21/22-digit operands with every leading digit); 50 RT1; multi-expression, text and noise lines | all pass | all pass, plus 40 strict run-split lines |
-| … `rlig` off: untouched; `calt`/`rclt` off: still computes; `script=arab`: result printed once | 16 / 16 | 16 / 16 |
+| … random 3,000 per operator; 45 max-length; 336 edge (incl. 21/22-digit operands with every leading digit); 67 RT1 (hand-written expected lines); 9,000 `=`-space-guard fuzz lines; multi-expression, text and noise lines | all pass | all pass, plus 40 strict run-split lines |
+| … `rlig` off: untouched; `calt`/`rclt` off: still computes; Arabic context (`script=Arab`, `lang=ar`, the expression run after and between Arabic words): result printed once; GSUB features are exactly {`rlig`} | 29 / 29 | 29 / 29 |
 | hb-shape CLI (HarfBuzz 14.2.1), random sample | 2,500 / 2,500 | 2,500 / 2,500 |
 | CoreText (Swift `ctbatch`): oracle / glyph streams identical to HarfBuzz | 1,919 / 1,919 and 1,839 / 1,839 | 1,919 / 1,919 and 1,839 / 1,839 |
 | CoreText worst growth ratio (limit 64×, cap 128×) | 15.75× (`1+1=`, `1-2=`); `1*2=` 11.0×; `7/3=` 11.25×; `9÷3=` 10.75× | 12.8× (`=1+1=`); `=1*2=` 9.0×; `=7/3=` 9.2× |
@@ -210,8 +211,13 @@ cells for a carry or borrow out of the top slot (the frame has one spare slot).
 |---|---|
 | OTS (the sanitizer Chrome and Firefox run on web fonts), all three WOFF2 | pass |
 | GSUB-drop canary: 3 fonts × 8 paths (HarfBuzz TTF, decoded WOFF2, hb-shape, after OTS, outline decoder, pyftsubset, hb-subset, CoreText) × 7 expressions incl. two 20-digit ones | 168 / 168 |
-| Browsers, in-page width check (`tests/browser/test.html`, 57 rows, both fonts) | Chrome 53/53; Firefox 51/51 + 2 known (NBSP split); WebKit 47/47 + 4 known; Safari 47/47 + 4 known (WebKit word-by-word layout width; paint verified on the screenshot) |
-| Chrome **live typing** via CDP (`Input.insertText`, key events, `appendData`; textarea, contenteditable, appended text node; backspace then `=` again; edit in the middle), both fonts | 34 / 34; the negative control with GLUE removed fails 17 / 17 (results appear only after a full re-layout) |
+| Browsers, in-page width check (`tests/browser/test.html`, 59 rows, both fonts) | Chrome 53/53; Firefox 52/52 + 1 known (NBSP split); WebKit 48/48 + 3 known; Safari 48/48 + 3 known (WebKit word-by-word layout width; paint verified on the screenshot). Visual rows checked by eye, incl. an Arabic word before / around `12+30=` with `lang=ar`: `42` printed once in Chrome, Firefox and WebKit |
+| Chrome **live typing** via CDP (`Input.insertText` character by character, key events, `appendData`; textarea, contenteditable, appended text node; Backspace then `=` again; edit in the middle), both fonts | test page 34 / 34; **the demo page's own textarea** 14 / 14 as shipped and 14 / 14 with its `@media` rule removed. The negative control with GLUE removed fails 17 / 17 on the bare editors (required) and 7 / 7 in the demo without the `@media` rule (informational, see note) |
+
+Note on the demo: its `@media (max-width: 600px)` rule happens to make Chrome restyle the
+textarea on every input, which re-shapes the whole line and masks the stale-prefix bug even
+without GLUE. The live-typing test therefore also types into the demo with that rule deleted,
+where only GLUE keeps the results correct. Pages should not rely on such accidents.
 
 **Sanitizer headroom (decision D21).** HarfBuzz silently discards the whole GSUB if its sanitizer
 runs out of budget. `tests/measure_sanitizer_budget.py` appends aliases of the entire lookup
@@ -224,7 +230,8 @@ or 408 (Strict) subtables, **2.5% of the cap**.
 
 Screenshots (checked by eye, including the max-length and negative digits):
 `tests/reports/screens/{chrome,firefox,webkit}-test.png`, `{chrome,firefox,webkit}-demo.png`,
-`chrome-typing-{Regular,Strict,control}.png`.
+`chrome-typing-{Regular,Strict,control}.png`, `chrome-typing-demo-{Regular,Strict}.png`,
+`chrome-typing-demo-no-media-rule-{Regular,Strict,Control}.png`.
 
 ## Rebuild and test
 

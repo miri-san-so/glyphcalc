@@ -75,6 +75,13 @@ ROWS = [
     ("250+750=", "spaced", None, CHECK_VISUAL, "letter-spacing: 2px"),
     ("250+750=", "no-calt", None, CHECK_WIDTH, "calt off (lookups are rlig-only)"),
     ("12+30=", "", '<span lang="ar">12+30=</span>', CHECK_WIDTH, "lang=ar: result printed once (D25)"),
+    ("\u0645\u0631\u062d\u0628\u0627 12+30=", "",
+     '<span lang="ar"><span dir="rtl">\u0645\u0631\u062d\u0628\u0627</span> 12+30=</span>', CHECK_VISUAL,
+     "Arabic word before, lang=ar: 42 printed once (D25)"),
+    ("\u0645\u0631\u062d\u0628\u0627 12+30= \u0645\u0631\u062d\u0628\u0627", "",
+     '<span lang="ar"><span dir="rtl">\u0645\u0631\u062d\u0628\u0627</span> 12+30= '
+     '<span dir="rtl">\u0645\u0631\u062d\u0628\u0627</span></span>', CHECK_VISUAL,
+     "Arabic words around, lang=ar: 42 printed once (D25)"),
     ("250+750=", "no-ligatures", None, CHECK_WIDTH, "font-variant-ligatures: none"),
     ("250+750=", "speed", None, CHECK_WIDTH, "text-rendering: optimizeSpeed"),
     ("31415926535-27182818284=", "colored", None, CHECK_WIDTH, "colour"),

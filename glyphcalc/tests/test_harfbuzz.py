@@ -45,6 +45,7 @@ STYLE_BOUNDARY = {
     constants.STYLE_LCD: constants.BOUNDARY_LOOSE,
 }
 ARABIC_SCRIPT = "Arab"
+ARABIC_LANGUAGE = "ar"
 LEFT_TO_RIGHT = "LTR"
 
 
@@ -149,6 +150,43 @@ def over_limit_lines(max_digits):
         return lines
     except Exception as error:
         raise RuntimeError(f"over_limit_lines failed: {error}") from error
+
+
+GUARD_FUZZ_SEPARATORS = (" ", "  ", "\u00a0", "", "= ", " " * 9)
+GUARD_FUZZ_TOKENS = ("1", "2", "9", "0", "12", "999", "+", "-", "*", "/", "\u00d7", "=", " ", "  ",
+                     "\u00a0", "x", ".", "1 000", "\uff12", "= ")
+
+
+def space_guard_lines(random_source, max_digits, count, prefix):
+    """Return lines that stress the '=' + spaces guard: expressions (valid, over-long, malformed)
+    and noise joined by spaces, no-break spaces, '= ' and over-long space runs.
+
+    Args:
+        random_source: random.Random.
+        max_digits: N.
+        count: number of lines.
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        longest = "7" * max_digits
+        too_long = "7" * (max_digits + 1)
+        operands = ("1", "12", "999", "0", longest, too_long)
+        operators = ("+", "-", "\u2212", "*", "\u00d7", "/", "\u00f7")
+        lines = []
+        for _ in range(count):
+            parts = []
+            for _ in range(random_source.randint(2, 6)):
+                if random_source.random() < 0.5:
+                    parts.append(f"{random_source.choice(operands)}{random_source.choice(operators)}"
+                                 f"{random_source.choice(operands)}=")
+                else:
+                    parts.append("".join(random_source.choice(GUARD_FUZZ_TOKENS)
+                                         for _ in range(random_source.randint(1, 3))))
+                parts.append(random_source.choice(GUARD_FUZZ_SEPARATORS))
+            lines.append(prefix + "".join(parts))
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"space_guard_lines failed: {error}") from error
 
 
 def multi_expression_lines(random_source, max_digits, count, prefix):
@@ -330,6 +368,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             suites.append(("strict-splits", split_lines, list(split_lines)))
         suites += [
             ("multi", multi_expression_lines(random_source, max_digits, count // 3, prefix), None),
+            ("guard", space_guard_lines(random_source, max_digits, count * 3, prefix), None),
             ("text", text_context_lines(random_source, max_digits, count // 3), None),
             ("noise", noise_lines(random_source, count), None),
         ]
@@ -416,19 +455,44 @@ def run_feature_variants(shaper, display_map, oracle, prefix):
             checked += 1
             if testlib.decode_glyphs(names, clusters, text, display_map) != text:
                 failures.append({"variant": "rlig off must leave text untouched", "input": text})
+        # Arabic context (D25: with calt+rclt+rlig the Arabic shaper printed the result twice).
+        # After Arabic text, a browser puts the Arabic word in its own RTL bidi run and shapes the
+        # LTR expression run (with the space that follows the word) as script=Arab, lang=ar:
+        # those are the runs checked here. (A single LTR run with Arabic or Latin letters and
+        # script=Arab is shaped in native RTL order by HarfBuzz; browsers never produce it.)
+        arabic_cases = []
         for text in samples:
+            arabic_cases.append(("script=Arab", text, None))
+            arabic_cases.append(("script=Arab, lang=ar", text, ARABIC_LANGUAGE))
+            arabic_cases.append(("after Arabic text: ' '+expression, script=Arab, lang=ar", " " + text,
+                                 ARABIC_LANGUAGE))
+            arabic_cases.append(("between Arabic words: ' '+expression+' ', script=Arab, lang=ar",
+                                 " " + text + " ", ARABIC_LANGUAGE))
+        for label, text, language in arabic_cases:
             buffer = shaper.uharfbuzz.Buffer()
             buffer.add_codepoints([ord(character) for character in text])
             buffer.script = ARABIC_SCRIPT
             buffer.direction = LEFT_TO_RIGHT
+            if language:
+                buffer.language = language
             shaper.uharfbuzz.shape(shaper.font, buffer, {})
             names = [shaper.glyph_names[info.codepoint] for info in buffer.glyph_infos]
             clusters = [info.cluster for info in buffer.glyph_infos]
             checked += 1
             actual = testlib.decode_glyphs(names, clusters, text, display_map)
             if actual != oracle.render(text):
-                failures.append({"variant": "script=Arab (result must appear once)", "input": text,
+                failures.append({"variant": f"{label} (result must appear once)", "input": text,
                                  "actual": actual})
+        # Structural check (D25): the GSUB registers its lookups under rlig and nothing else. With the
+        # sealed pipeline a duplicate registration no longer prints twice in HarfBuzz 15, so the
+        # runtime checks above alone would not catch a regression to calt+rclt+rlig.
+        from fontTools.ttLib import TTFont
+
+        feature_tags = sorted({record.FeatureTag for record in
+                               TTFont(shaper.font_path)["GSUB"].table.FeatureList.FeatureRecord})
+        checked += 1
+        if feature_tags != list(constants.FEATURE_TAGS):
+            failures.append({"variant": "GSUB features must be exactly rlig", "input": "", "actual": feature_tags})
         return {"cases": checked, "failures": failures}
     except Exception as error:
         raise RuntimeError(f"run_feature_variants failed: {error}") from error

@@ -471,6 +471,20 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Glyph set:** full printable ASCII (14/16-segment style), full-width digits; 110 unique outlines; HarfBuzz
   12,279/12,279 after the change. I checked the proof sheet myself.
 
+## D35. Guard refinement: several sums on a line, separated by spaces (orchestrator review)
+- **Before:** the RT1-3 guard (`=` + spaces + digit leaves the `=` alone) stopped `2+2= 5` from reading as a sum,
+  but it also blocked `1+1= 2+2=` and `12+30= 7-9= 6×7= 85÷4=`: only the last sum computed. I found this in the
+  WebKit screenshot (rows 23/24).
+- **After:** the guard fires only when the digit after `= spaces` is NOT A-tagged (not the start of another
+  valid expression). Every sum on such a line now computes. `2+2= 5` and `2+2= 1 000+1=` stay untouched.
+- **Evidence:**
+  - RT1 suite 67/67 (17 new cases); 9,000-line guard fuzz matches the oracle
+  - I spot-checked both fonts with hb-shape; the full run_all re-run by me is ALL GREEN:
+    - HarfBuzz 162,077 / 162,117, 0 aborts
+    - forced aborts: 0 wrong
+    - Chrome 53/53, Firefox 52/52, WebKit and Safari 48/48
+    - live typing: the control is detected.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

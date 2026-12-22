@@ -49,8 +49,8 @@
    "failures": []
   },
   "rt1": {
-   "cases": 50,
-   "passed": 50,
+   "cases": 67,
+   "passed": 67,
    "aborts": 0,
    "failures": []
   },
@@ -63,6 +63,12 @@
   "multi": {
    "cases": 1000,
    "passed": 1000,
+   "aborts": 0,
+   "failures": []
+  },
+  "guard": {
+   "cases": 9000,
+   "passed": 9000,
    "aborts": 0,
    "failures": []
   },
@@ -85,24 +91,24 @@
    "failures": []
   }
  },
- "seconds_in_process": 5.77,
+ "seconds_in_process": 6.35,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
   "failures": []
  },
  "feature_variants": {
-  "cases": 16,
+  "cases": 29,
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 155.5,
-  "sub": 90.2,
-  "mul": 101.5,
-  "div": 100.2,
-  "short_add": 35.8
+  "add": 155.6,
+  "sub": 90.0,
+  "mul": 101.2,
+  "div": 100.0,
+  "short_add": 35.9
  },
- "total_cases": 153087,
+ "total_cases": 162117,
  "total_failures": 0,
  "total_aborts": 0
 }

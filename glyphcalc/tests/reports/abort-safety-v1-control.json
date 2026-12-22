@@ -10,7 +10,7 @@
   "no_result": 11235,
   "WRONG": 779
  },
- "lines_wrong_without_abort": 2,
+ "lines_wrong_without_abort": 0,
  "verdict": "unsafe",
  "lines": [
   {
@@ -589,7 +589,7 @@
   {
    "input": "129+871= 3-5= 12×9= 17/5=",
    "largest_abort_free_burners": 1958,
-   "clean_outcome": "WRONG",
+   "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
@@ -622,7 +622,7 @@
   {
    "input": "99999999999999999999+99999999999999999999= 99999999999999999999*9= 1-99999999999999999999=",
    "largest_abort_free_burners": 2026,
-   "clean_outcome": "WRONG",
+   "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,

@@ -261,6 +261,9 @@ def emit_classes(writer, max_digits, boundary_mode):
         writer.define_class("GLUE_ALL", covered_glyphs())
         writer.define_class("FW_DIGIT", constants.FULLWIDTH_DIGIT_NAMES)
         writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@ALL_AT", "@AO", "@ALL_BT", "@BO", "@DT"])
+        # '=' + spaces + one of these stays untouched; an A tag there (the start of another valid
+        # expression, e.g. "1+1= 2+2=") lets the '=' compute.
+        writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@AO", "@ALL_BT", "@BO", "@DT"])
         writer.define_class("DIGIT_ANY", [
             "@DIGIT_LIKE", "@AV", "@AF_ALL", "@BAV", "@BSV", "@BAF_ALL", "@BSF_ALL", "@DV",
         ])
@@ -336,6 +339,12 @@ def emit_tag(writer, max_digits):
     of each digit is the tag of its right neighbour plus one. The '=' guard must therefore list
     every tagged digit form too (bug found in research/06: ``8/2=9/3=``).
 
+    '=' directly followed by a digit or '=' is always guarded. '=' followed by 1..K spaces is
+    guarded when the next glyph is a digit that is NOT an A tag: an A tag there means a valid
+    expression starts after the spaces ("1+1= 2+2=" computes both), and such an A is always
+    confirmed later (its left neighbour is a space, a valid boundary in both modes, and the
+    glyph before the spaces is '=', not a digit). "2+2= 5" stays untouched.
+
     Args:
         writer: FeaWriter.
         max_digits: N.
@@ -346,7 +355,7 @@ def emit_tag(writer, max_digits):
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @EQUAL_ANY by {constants.GLYPH_EQUAL}")
         for space_count in range(1, constants.MAX_GUARD_SPACES + 1):
             spaces = " ".join([constants.GLYPH_SPACE] * space_count)
-            writer.rule(f"rsub {constants.GLYPH_EQUAL}' {spaces} @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
+            writer.rule(f"rsub {constants.GLYPH_EQUAL}' {spaces} @GUARD_AFTER_SPACES by {constants.GLYPH_EQUAL}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_MUL @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_MUL}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_DIV @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_DIV}")
         writer.rule(f"rsub @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_ADDSUB}")

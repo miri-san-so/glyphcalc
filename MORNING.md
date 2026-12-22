@@ -13,7 +13,7 @@ Click any example card to try it. Radio buttons switch between the three fonts.
 server above: some browsers block fonts loaded from a parent folder over `file://`.)
 
 To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.ttf` → *Install Font*.
-Then try it in TextEdit or Pages, set in GlyphCalc. Keep each sum on one line, with no spaces inside it.
+Then try it in TextEdit or Pages, set in GlyphCalc. Keep each sum on one line, with no spaces inside it. Several sums on a line, separated by spaces, all compute.
 
 ## What's ready
 
@@ -27,7 +27,7 @@ Operations: `+` and `−` up to 20 digits each; `×` and `÷` by one digit (`÷`
 
 ## What's been checked, and how
 
-- **Shaping tests:** about 153,000 HarfBuzz cases per font, plus 1,919 CoreText cases. **0 wrong.**
+- **Shaping tests:** about 162,000 HarfBuzz cases per font, plus 1,919 CoreText cases. **0 wrong.**
   CoreText's glyph output is identical to HarfBuzz's.
 - **Browsers:** real screenshots in Chrome, Firefox, WebKit and Safari. I looked at them myself.
 - **Live typing in Chrome (the hard one):** automated keystrokes, backspace, editing in the middle.

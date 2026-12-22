@@ -31,18 +31,18 @@
   "features": {
     "rlig": 13
   },
-  "gsub_bytes": 59350,
+  "gsub_bytes": 59854,
   "longest_backtrack": 43,
   "longest_context": 44,
   "style": "Regular",
   "boundary": "loose",
   "colr_result_glyphs": 0,
   "lookups_wrapped_in_extension": 117,
-  "ttf_bytes": 118764,
-  "woff2_bytes": 19104,
-  "fea_bytes": 172239,
+  "ttf_bytes": 119268,
+  "woff2_bytes": 19244,
+  "fea_bytes": 172369,
   "seconds_feaLib_compile": 0.14,
-  "seconds_total": 0.42,
+  "seconds_total": 0.41,
   "paths": {
     "ttf": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
     "woff2": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.woff2",

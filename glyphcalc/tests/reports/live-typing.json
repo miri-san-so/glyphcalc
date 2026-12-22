@@ -1,9 +1,15 @@
 {
-  "runtime_seconds": 35.3,
+  "runtime_seconds": 44.5,
   "genuine_failures": 0,
-  "control_failures": 17,
-  "control_detects_bug": false,
+  "control_failures": 24,
+  "control_detects_bug": true,
   "control_first_case_failed": true,
+  "informational_demo_control": {
+    "page": "demo/index.html with its @media rules deleted",
+    "cases": 7,
+    "failed": 7,
+    "detects_bug": true
+  },
   "cases": [
     {
       "text": "129+871=",
@@ -1044,7 +1050,7 @@
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
-      "font": "Demo-Control",
+      "font": "Demo-no-media-rule-Regular",
       "editor": "demo-textarea",
       "input": "129+871="
     },
@@ -1057,7 +1063,7 @@
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
-      "font": "Demo-Control",
+      "font": "Demo-no-media-rule-Regular",
       "editor": "demo-textarea",
       "input": "99999999999999999999+1="
     },
@@ -1070,7 +1076,7 @@
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
-      "font": "Demo-Control",
+      "font": "Demo-no-media-rule-Regular",
       "editor": "demo-textarea",
       "input": "3-5="
     },
@@ -1083,7 +1089,7 @@
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
-      "font": "Demo-Control",
+      "font": "Demo-no-media-rule-Regular",
       "editor": "demo-textarea",
       "input": "12×9="
     },
@@ -1096,12 +1102,12 @@
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
-      "font": "Demo-Control",
+      "font": "Demo-no-media-rule-Regular",
       "editor": "demo-textarea",
       "input": "17/5="
     },
     {
-      "font": "Demo-Control",
+      "font": "Demo-no-media-rule-Regular",
       "editor": "demo-backspace",
       "input": "129+871=",
       "steps": {
@@ -1149,7 +1155,245 @@
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
-      "font": "Demo-Control",
+      "font": "Demo-no-media-rule-Regular",
+      "editor": "demo-edit-middle",
+      "input": "1290+871=",
+      "arrow_presses": 5
+    },
+    {
+      "text": "=129+871=",
+      "text_ok": true,
+      "expected_text": "=129+871=1000",
+      "expected_cells": 13,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-textarea",
+      "input": "=129+871="
+    },
+    {
+      "text": "=99999999999999999999+1=",
+      "text_ok": true,
+      "expected_text": "=99999999999999999999+1=100000000000000000000",
+      "expected_cells": 45,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-textarea",
+      "input": "=99999999999999999999+1="
+    },
+    {
+      "text": "=3-5=",
+      "text_ok": true,
+      "expected_text": "=3-5=-2",
+      "expected_cells": 7,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-textarea",
+      "input": "=3-5="
+    },
+    {
+      "text": "=12×9=",
+      "text_ok": true,
+      "expected_text": "=12×9=108",
+      "expected_cells": 9,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-textarea",
+      "input": "=12×9="
+    },
+    {
+      "text": "=17/5=",
+      "text_ok": true,
+      "expected_text": "=17/5=3r2",
+      "expected_cells": 9,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-textarea",
+      "input": "=17/5="
+    },
+    {
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-backspace",
+      "input": "=129+871=",
+      "steps": {
+        "typed": {
+          "text": "=129+871=",
+          "text_ok": true,
+          "expected_text": "=129+871=1000",
+          "expected_cells": 13,
+          "measured_cells": null,
+          "typed_matches_full_reshape": true,
+          "result_drawn": true,
+          "passed": true
+        },
+        "after_backspace": {
+          "text": "=129+871",
+          "text_ok": true,
+          "expected_text": "=129+871",
+          "expected_cells": 8,
+          "measured_cells": null,
+          "typed_matches_full_reshape": true,
+          "result_drawn": false,
+          "passed": true
+        },
+        "after_equals_again": {
+          "text": "=129+871=",
+          "text_ok": true,
+          "expected_text": "=129+871=1000",
+          "expected_cells": 13,
+          "measured_cells": null,
+          "typed_matches_full_reshape": true,
+          "result_drawn": true,
+          "passed": true
+        }
+      },
+      "expected_cells": 13,
+      "measured_cells": null,
+      "passed": true
+    },
+    {
+      "text": "=1290+871=",
+      "text_ok": true,
+      "expected_text": "=1290+871=2161",
+      "expected_cells": 14,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-edit-middle",
+      "input": "=1290+871=",
+      "arrow_presses": 5
+    },
+    {
+      "text": "129+871=",
+      "text_ok": true,
+      "expected_text": "129+871=1000",
+      "expected_cells": 12,
+      "measured_cells": null,
+      "typed_matches_full_reshape": false,
+      "result_drawn": true,
+      "passed": false,
+      "font": "Demo-no-media-rule-Control",
+      "editor": "demo-textarea",
+      "input": "129+871="
+    },
+    {
+      "text": "99999999999999999999+1=",
+      "text_ok": true,
+      "expected_text": "99999999999999999999+1=100000000000000000000",
+      "expected_cells": 44,
+      "measured_cells": null,
+      "typed_matches_full_reshape": false,
+      "result_drawn": true,
+      "passed": false,
+      "font": "Demo-no-media-rule-Control",
+      "editor": "demo-textarea",
+      "input": "99999999999999999999+1="
+    },
+    {
+      "text": "3-5=",
+      "text_ok": true,
+      "expected_text": "3-5=-2",
+      "expected_cells": 6,
+      "measured_cells": null,
+      "typed_matches_full_reshape": false,
+      "result_drawn": true,
+      "passed": false,
+      "font": "Demo-no-media-rule-Control",
+      "editor": "demo-textarea",
+      "input": "3-5="
+    },
+    {
+      "text": "12×9=",
+      "text_ok": true,
+      "expected_text": "12×9=108",
+      "expected_cells": 8,
+      "measured_cells": null,
+      "typed_matches_full_reshape": false,
+      "result_drawn": true,
+      "passed": false,
+      "font": "Demo-no-media-rule-Control",
+      "editor": "demo-textarea",
+      "input": "12×9="
+    },
+    {
+      "text": "17/5=",
+      "text_ok": true,
+      "expected_text": "17/5=3r2",
+      "expected_cells": 8,
+      "measured_cells": null,
+      "typed_matches_full_reshape": false,
+      "result_drawn": true,
+      "passed": false,
+      "font": "Demo-no-media-rule-Control",
+      "editor": "demo-textarea",
+      "input": "17/5="
+    },
+    {
+      "font": "Demo-no-media-rule-Control",
+      "editor": "demo-backspace",
+      "input": "129+871=",
+      "steps": {
+        "typed": {
+          "text": "129+871=",
+          "text_ok": true,
+          "expected_text": "129+871=1000",
+          "expected_cells": 12,
+          "measured_cells": null,
+          "typed_matches_full_reshape": false,
+          "result_drawn": true,
+          "passed": false
+        },
+        "after_backspace": {
+          "text": "129+871",
+          "text_ok": true,
+          "expected_text": "129+871",
+          "expected_cells": 7,
+          "measured_cells": null,
+          "typed_matches_full_reshape": true,
+          "result_drawn": false,
+          "passed": true
+        },
+        "after_equals_again": {
+          "text": "129+871=",
+          "text_ok": true,
+          "expected_text": "129+871=1000",
+          "expected_cells": 12,
+          "measured_cells": null,
+          "typed_matches_full_reshape": false,
+          "result_drawn": true,
+          "passed": false
+        }
+      },
+      "expected_cells": 12,
+      "measured_cells": null,
+      "passed": false
+    },
+    {
+      "text": "1290+871=",
+      "text_ok": true,
+      "expected_text": "1290+871=2161",
+      "expected_cells": 13,
+      "measured_cells": null,
+      "typed_matches_full_reshape": false,
+      "result_drawn": true,
+      "passed": false,
+      "font": "Demo-no-media-rule-Control",
       "editor": "demo-edit-middle",
       "input": "1290+871=",
       "arrow_presses": 5

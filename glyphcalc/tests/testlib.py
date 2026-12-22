@@ -132,11 +132,33 @@ class Oracle:
                     space_count += 1
                 after_spaces = end + space_count
                 if space_count <= constants.MAX_GUARD_SPACES and after_spaces < len(text) \
-                        and text[after_spaces] in DIGIT_ANY_CHARS:
+                        and text[after_spaces] in DIGIT_ANY_CHARS \
+                        and not self.starts_expression(text, after_spaces):
                     return False
             return True
         except Exception as error:
             raise RuntimeError(f"right_guard_ok failed: {error}") from error
+
+    def starts_expression(self, text, start):
+        """Return True if a valid expression's operand A starts at ``start`` (after spaces).
+
+        Mirrors the font: TAG gives A tags only to the digits of a well-formed ``A op B =``
+        whose own '=' is not guarded (checked recursively to the right) and whose operands fit;
+        the left boundary is a space here, which is valid in both modes.
+
+        Args:
+            text: the whole line.
+            start: index of the digit right after the spaces.
+        """
+        try:
+            match = CANDIDATE_PATTERN.match(text, start)
+            if match is None:
+                return False
+            if not self.operands_ok(match.group(1), match.group(2), match.group(3)):
+                return False
+            return self.right_guard_ok(text, match.end())
+        except Exception as error:
+            raise RuntimeError(f"starts_expression failed: {error}") from error
 
     def operands_ok(self, left_text, operator_char, right_text):
         """Return True if the operand lengths are allowed for this operator.
@@ -339,6 +361,7 @@ class HarfBuzzShaper:
             import uharfbuzz
 
             self.uharfbuzz = uharfbuzz
+            self.font_path = font_path
             with open(font_path, "rb") as font_file:
                 font_bytes = font_file.read()
             self.face = uharfbuzz.Face(font_bytes)

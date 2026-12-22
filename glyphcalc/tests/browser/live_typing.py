@@ -11,11 +11,15 @@ The same cases, plus Backspace-then-"=" and an edit in the middle of A, are then
 the real demo page (demo/index.html, its textarea) with Regular, Strict and the control. There a
 state passes when the typed textarea is pixel-identical to the same text set in one go (a full
 reshape) and, if the oracle expects a result, differs from the text rendered with rlig off.
+The demo's "@media (max-width: 600px)" rule happens to make Chrome restyle the textarea on every
+input, which masks a stale shaping even without GLUE. So the demo is typed twice: as shipped
+(Regular, Strict) and with that rule deleted through the CSSOM (Regular, Strict and the control,
+which fails there; recorded for information only).
+Exit code 1 if any GlyphCalc case fails or the bare-editor control passes everything.
 
 Usage: python3 tests/browser/live_typing.py
 Outputs: tests/reports/live-typing.json and tests/reports/screens/chrome-typing-*.png
          (chrome-typing-demo-{Regular,Strict,Control}.png: every final demo state, stacked)
-Exit code 1 if any GlyphCalc case fails or the control passes everything.
 """
 
 import asyncio
@@ -86,6 +90,7 @@ EDIT_OPERAND_END = 3
 
 DEMO_URL_PATH = "/demo/index.html"
 DEMO_PREFIX = "Demo-"
+DEMO_STRIPPED_PREFIX = "Demo-no-media-rule-"
 DEMO_FONT_SIZE = "30px"
 DEMO_CROP_GAP = 6
 DEMO_LABEL_HEIGHT = 18
@@ -96,8 +101,15 @@ DEMO_FONT_VALUE = {FONT_REGULAR: "regular", FONT_STRICT: "strict"}
 JS_DEMO_FRAMES = ("new Promise(function waitTwoFrames(resolve) { requestAnimationFrame(function firstFrame() {"
                   " requestAnimationFrame(function secondFrame() { resolve(true); }); }); })")
 JS_DEMO_READY = "!!document.body && !document.body.classList.contains('fonts-pending')"
-JS_DEMO_SETUP = """(async function setupDemo(fontName, radioValue, controlUrl, controlFamily, fontSize) {
+JS_DEMO_SETUP = """(async function setupDemo(fontName, radioValue, controlUrl, controlFamily, fontSize, stripMedia) {
   const calculator = document.getElementById('calculator');
+  if (stripMedia) {
+    for (const sheet of document.styleSheets) {
+      for (let index = sheet.cssRules.length - 1; index >= 0; index -= 1) {
+        if (sheet.cssRules[index] instanceof CSSMediaRule) { sheet.deleteRule(index); }
+      }
+    }
+  }
   calculator.style.fontSize = fontSize;
   calculator.style.caretColor = 'transparent';
   calculator.rows = 1;
@@ -672,9 +684,14 @@ async def run_all(port, debug_path):
                 log(f"running {font_name} ...")
                 collected[font_name] = await run_font(
                     session, server_url, font_name, family, mode, prefix, screenshot, with_edits)
-            for font_name, mode, prefix, _, _ in runs:
+            for font_name, mode, prefix, _, _ in runs[:2]:
                 log(f"running demo page with {font_name} ...")
-                collected[DEMO_PREFIX + font_name] = await run_demo(session, server_url, font_name, mode, prefix)
+                collected[DEMO_PREFIX + font_name] = await run_demo(
+                    session, server_url, font_name, mode, prefix, False)
+            for font_name, mode, prefix, _, _ in runs:
+                log(f"running demo page without its @media rule, {font_name} ...")
+                collected[DEMO_STRIPPED_PREFIX + font_name] = await run_demo(
+                    session, server_url, font_name, mode, prefix, True)
             return collected
     except Exception as error:
         raise RuntimeError(f"run_all failed: {error}") from error
@@ -805,7 +822,7 @@ def save_demo_composite(crops, screenshot_name, title):
         raise RuntimeError(f"save_demo_composite failed: {error}") from error
 
 
-async def run_demo(session, base_url, font_name, boundary_mode, prefix):
+async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_media):
     """Type every case into the real demo page with one font and check every state.
 
     Args:
@@ -814,6 +831,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix):
         font_name: Regular, Strict or Control.
         boundary_mode: constants.BOUNDARY_LOOSE or BOUNDARY_STRICT.
         prefix: "" or "=".
+        strip_media: delete the page's @media rules first (see the module docstring).
     """
     try:
         await session.send("Page.navigate", {"url": f"{base_url}{DEMO_URL_PATH}"})
@@ -827,11 +845,12 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix):
         await session.evaluate(
             f"{JS_DEMO_SETUP}({js_quote(font_name)}, {js_quote(radio_value)}, "
             f"{js_quote(SCRATCH_URL_PREFIX + os.path.basename(CONTROL_FONT_PATH))}, "
-            f"{js_quote(FAMILY_CONTROL_NAME)}, {js_quote(DEMO_FONT_SIZE)})", wait=True)
+            f"{js_quote(FAMILY_CONTROL_NAME)}, {js_quote(DEMO_FONT_SIZE)}, {'true' if strip_media else 'false'})",
+            wait=True)
         oracle = testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, boundary_mode)
         results = []
         crops = []
-        report_name = DEMO_PREFIX + font_name
+        report_name = (DEMO_STRIPPED_PREFIX if strip_media else DEMO_PREFIX) + font_name
         for case_text in TYPING_CASES:
             typed_text = prefix + case_text
             await session.evaluate(JS_DEMO_CLEAR)
@@ -865,8 +884,10 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix):
         outcome.update({"font": report_name, "editor": KIND_DEMO_MIDDLE, "input": edited_text,
                         "arrow_presses": presses})
         results.append(outcome)
-        save_demo_composite(crops, f"chrome-typing-demo-{font_name}.png",
-                            f"demo/index.html, {font_name}: textarea typed with CDP Input.insertText")
+        variant = "-no-media-rule" if strip_media else ""
+        save_demo_composite(crops, f"chrome-typing-demo{variant}-{font_name}.png",
+                            f"demo/index.html{' without its @media rule' if strip_media else ''}, {font_name}:"
+                            " textarea typed with CDP Input.insertText")
         return results
     except Exception as error:
         raise RuntimeError(f"run_demo failed: {error}") from error
@@ -912,21 +933,30 @@ def main():
         log(f"server :{port}, chrome pid {process.pid}, devtools :{debug_port}")
         collected = asyncio.run(run_all(debug_port, debug_path))
         genuine_failures, control_failures = summarize(collected)
-        control_detected = (
-            any(not result["passed"] for result in collected[FONT_CONTROL])
-            and any(not result["passed"] for result in collected[DEMO_PREFIX + FONT_CONTROL])
-        )
+        # Detection is required on the bare editors only (textarea, contenteditable, appended div).
+        # The demo-page control is informational: the shipped demo's own CSS already forces a full
+        # reshape, so whether its GLUE-less control fails depends on the page, not on the font.
+        control_detected = any(not result["passed"] for result in collected[FONT_CONTROL])
+        demo_control_results = collected[DEMO_STRIPPED_PREFIX + FONT_CONTROL]
+        demo_control_failures = sum(1 for result in demo_control_results if not result["passed"])
         report = {
             "runtime_seconds": round(time.time() - started, 1),
             "genuine_failures": genuine_failures,
             "control_failures": control_failures,
             "control_detects_bug": control_detected,
             "control_first_case_failed": not collected[FONT_CONTROL][0]["passed"],
+            "informational_demo_control": {
+                "page": "demo/index.html with its @media rules deleted",
+                "cases": len(demo_control_results),
+                "failed": demo_control_failures,
+                "detects_bug": demo_control_failures > 0,
+            },
             "cases": [result for results in collected.values() for result in results],
         }
         with open(REPORT_PATH, "w", encoding="utf-8") as handle:
             json.dump(report, handle, indent=2, ensure_ascii=False)
-        log(f"genuine failures: {genuine_failures}; control failures: {control_failures}; "
+        log(f"genuine failures: {genuine_failures}; bare-editor control detects the bug: {control_detected}; "
+            f"demo control (informational) failed {demo_control_failures}/{len(demo_control_results)}; "
             f"runtime {report['runtime_seconds']}s")
         return 1 if genuine_failures or not control_detected else 0
     except Exception as error:
