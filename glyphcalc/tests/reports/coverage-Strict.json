@@ -1,7 +1,7 @@
 {
  "style": "Strict",
  "max_digits": 20,
- "lines": 150371,
+ "lines": 55871,
  "aborted_lines": 0,
  "wrong_lines": 0,
  "wrong_examples": [],
@@ -18,45 +18,20 @@
   "TAG": {
    "defined_non_identity": 440,
    "identity_mappings": 1,
-   "observed": 424,
-   "fraction": 0.9636,
+   "observed": 440,
+   "fraction": 1.0,
    "fired": true,
    "observed_not_in_program_extraction": 0,
-   "unobserved_examples": [
-    "eight -> aO8",
-    "eight -> bO8",
-    "five -> aO5",
-    "five -> bO5",
-    "four -> aO4",
-    "four -> bO4",
-    "one -> aO1",
-    "one -> bO1",
-    "seven -> aO7",
-    "seven -> bO7",
-    "six -> aO6",
-    "six -> bO6",
-    "three -> aO3",
-    "three -> bO3",
-    "two -> aO2",
-    "two -> bO2"
-   ]
+   "unobserved_examples": []
   },
   "CONFIRM": {
    "defined_non_identity": 1679,
    "identity_mappings": 0,
-   "observed": 1633,
-   "fraction": 0.9726,
+   "observed": 1649,
+   "fraction": 0.9821,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
-    "aO1 -> one",
-    "aO2 -> two",
-    "aO3 -> three",
-    "aO4 -> four",
-    "aO5 -> five",
-    "aO6 -> six",
-    "aO7 -> seven",
-    "aO8 -> eight",
     "aT0_20 -> aV0",
     "aT1_20 -> aV1",
     "aT2_20 -> aV2",
@@ -67,14 +42,6 @@
     "aT7_20 -> aV7",
     "aT8_20 -> aV8",
     "aT9_20 -> aV9",
-    "bO1 -> one",
-    "bO2 -> two",
-    "bO3 -> three",
-    "bO4 -> four",
-    "bO5 -> five",
-    "bO6 -> six",
-    "bO7 -> seven",
-    "bO8 -> eight",
     "bT0_20 -> baV0",
     "bT0_20 -> bsV0",
     "bT1_20 -> baV1",
@@ -88,7 +55,13 @@
     "bT5_20 -> baV5",
     "bT5_20 -> bsV5",
     "bT6_20 -> baV6",
-    "bT6_20 -> bsV6"
+    "bT6_20 -> bsV6",
+    "bT7_20 -> baV7",
+    "bT7_20 -> bsV7",
+    "bT8_20 -> baV8",
+    "bT8_20 -> bsV8",
+    "bT9_20 -> baV9",
+    "bT9_20 -> bsV9"
    ]
   },
   "PAD": {
@@ -223,12 +196,21 @@
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": []
+  },
+  "CLOSURE": {
+   "defined_non_identity": 0,
+   "identity_mappings": 0,
+   "observed": 0,
+   "fraction": null,
+   "fired": true,
+   "observed_not_in_program_extraction": 0,
+   "unobserved_examples": []
   }
  },
  "never_fired": [],
  "overall_defined": 5657,
- "overall_observed": 5145,
- "overall_fraction": 0.9095,
+ "overall_observed": 5177,
+ "overall_fraction": 0.9151,
  "length_pairs_observed": {
   "add": [
    [
@@ -3605,5 +3587,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 17.1
+ "seconds": 7.6
 }

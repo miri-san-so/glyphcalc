@@ -7,6 +7,12 @@
   @font-face {
     font-family: "GlyphCalc";
     src: url("../../fonts/GlyphCalc-Regular.woff2") format("woff2");
+    font-display: block;
+  }
+  @font-face {
+    font-family: "GlyphCalc Strict";
+    src: url("../../fonts/GlyphCalc-Strict.woff2") format("woff2");
+    font-display: block;
   }
   body { margin: 12px; background: #fff; color: #111; font-family: Helvetica, Arial, sans-serif; }
   h1 { font-size: 16px; margin: 0 0 6px; }
@@ -16,7 +22,12 @@
   table { border-collapse: collapse; }
   td { padding: 1px 8px; border-bottom: 1px solid #ddd; vertical-align: middle; white-space: nowrap; }
   td.number { color: #888; font-size: 11px; }
-  .calc { font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: nowrap; word-break: keep-all; }
+  /* research/03 rule 4.2.1, plus word-break: keep-all (WebKit splits shaping after '-'). */
+  .calc { font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: pre;
+          unicode-bidi: isolate; overflow-wrap: normal; word-break: keep-all; letter-spacing: normal;
+          text-transform: none; }
+  .calc.strict { font-family: "GlyphCalc Strict", Helvetica, sans-serif; }
+  .red { color: #c00; }
   .break-normal { word-break: normal; }
   td.expected { font-family: Menlo, monospace; font-size: 13px; color: #0a5; }
   td.note { font-size: 11px; color: #555; }
@@ -33,43 +44,65 @@
 </head>
 <body>
 <div id="banner">waiting for fonts...</div>
-<h1>GlyphCalc v1 (N = 20): left = font output, green = oracle; width rows are measured automatically</h1>
+<h1>GlyphCalc (N = 20), Regular and Strict: left = font output, green = oracle; width rows are measured automatically</h1>
 <table>
-<tr data-index="1" data-check="width" data-expected="129+871=1000"><td class="number">1</td><td><span class="calc">129+871=</span></td><td class="expected">129+871=1000</td><td class="note">canary: baseline example</td><td class="status"></td></tr>
-<tr data-index="2" data-check="width" data-expected="3-5=-2"><td class="number">2</td><td><span class="calc">3-5=</span></td><td class="expected">3-5=-2</td><td class="note">negative result</td><td class="status"></td></tr>
-<tr data-index="3" data-check="width" data-expected="7−9=-2"><td class="number">3</td><td><span class="calc">7−9=</span></td><td class="expected">7−9=-2</td><td class="note">U+2212 minus</td><td class="status"></td></tr>
-<tr data-index="4" data-check="width" data-expected="100-1=99"><td class="number">4</td><td><span class="calc">100-1=</span></td><td class="expected">100-1=99</td><td class="note">borrow chain</td><td class="status"></td></tr>
-<tr data-index="5" data-check="width" data-expected="5-5=0"><td class="number">5</td><td><span class="calc">5-5=</span></td><td class="expected">5-5=0</td><td class="note">zero result</td><td class="status"></td></tr>
-<tr data-index="6" data-check="width" data-expected="007+005=12"><td class="number">6</td><td><span class="calc">007+005=</span></td><td class="expected">007+005=12</td><td class="note">leading zeros</td><td class="status"></td></tr>
-<tr data-index="7" data-check="width" data-expected="99999999999999999999+1=100000000000000000000"><td class="number">7</td><td><span class="calc">99999999999999999999+1=</span></td><td class="expected">99999999999999999999+1=100000000000000000000</td><td class="note">20-digit carry</td><td class="status"></td></tr>
-<tr data-index="8" data-check="width" data-expected="1-99999999999999999999=-99999999999999999998"><td class="number">8</td><td><span class="calc">1-99999999999999999999=</span></td><td class="expected">1-99999999999999999999=-99999999999999999998</td><td class="note">20-digit negative</td><td class="status"></td></tr>
-<tr data-index="9" data-check="width" data-expected="12*9=108"><td class="number">9</td><td><span class="calc">12*9=</span></td><td class="expected">12*9=108</td><td class="note">asterisk</td><td class="status"></td></tr>
-<tr data-index="10" data-check="width" data-expected="12×9=108"><td class="number">10</td><td><span class="calc">12×9=</span></td><td class="expected">12×9=108</td><td class="note">times sign</td><td class="status"></td></tr>
-<tr data-index="11" data-check="width" data-expected="99999999999999999999×9=899999999999999999991"><td class="number">11</td><td><span class="calc">99999999999999999999×9=</span></td><td class="expected">99999999999999999999×9=899999999999999999991</td><td class="note">20 digits x 9</td><td class="status"></td></tr>
-<tr data-index="12" data-check="width" data-expected="0×7=0"><td class="number">12</td><td><span class="calc">0×7=</span></td><td class="expected">0×7=0</td><td class="note">zero product</td><td class="status"></td></tr>
-<tr data-index="13" data-check="width" data-expected="17/5=3r2"><td class="number">13</td><td><span class="calc">17/5=</span></td><td class="expected">17/5=3r2</td><td class="note">remainder</td><td class="status"></td></tr>
-<tr data-index="14" data-check="width" data-expected="84÷4=21"><td class="number">14</td><td><span class="calc">84÷4=</span></td><td class="expected">84÷4=21</td><td class="note">exact division</td><td class="status"></td></tr>
-<tr data-index="15" data-check="width" data-expected="3/7=0r3"><td class="number">15</td><td><span class="calc">3/7=</span></td><td class="expected">3/7=0r3</td><td class="note">quotient 0</td><td class="status"></td></tr>
-<tr data-index="16" data-check="width" data-expected="7÷0=E"><td class="number">16</td><td><span class="calc">7÷0=</span></td><td class="expected">7÷0=E</td><td class="note">division by zero</td><td class="status"></td></tr>
-<tr data-index="17" data-check="width" data-expected="99999999999999999999÷7=14285714285714285714r1"><td class="number">17</td><td><span class="calc">99999999999999999999÷7=</span></td><td class="expected">99999999999999999999÷7=14285714285714285714r1</td><td class="note">20-digit dividend</td><td class="status"></td></tr>
-<tr data-index="18" data-check="width" data-expected="1+2=3"><td class="number">18</td><td><span class="calc">1+2=3</span></td><td class="expected">1+2=3</td><td class="note">untouched: = then digit</td><td class="status"></td></tr>
-<tr data-index="19" data-check="width" data-expected="1.5+2="><td class="number">19</td><td><span class="calc">1.5+2=</span></td><td class="expected">1.5+2=</td><td class="note">untouched: decimal</td><td class="status"></td></tr>
-<tr data-index="20" data-check="width" data-expected="12×34="><td class="number">20</td><td><span class="calc">12×34=</span></td><td class="expected">12×34=</td><td class="note">untouched: 2-digit multiplier</td><td class="status"></td></tr>
-<tr data-index="21" data-check="width" data-expected="1+2+3="><td class="number">21</td><td><span class="calc">1+2+3=</span></td><td class="expected">1+2+3=</td><td class="note">untouched: chain</td><td class="status"></td></tr>
-<tr data-index="22" data-check="width" data-expected="123456789012345678901+1="><td class="number">22</td><td><span class="calc">123456789012345678901+1=</span></td><td class="expected">123456789012345678901+1=</td><td class="note">untouched: 21 digits</td><td class="status"></td></tr>
-<tr data-index="23" data-check="width" data-expected="12+30=42 7-9=-2 6×7=42 85÷4=21r1"><td class="number">23</td><td><span class="calc">12+30= 7-9= 6×7= 85÷4=</span></td><td class="expected">12+30=42 7-9=-2 6×7=42 85÷4=21r1</td><td class="note">several per line</td><td class="status"></td></tr>
-<tr data-index="24" data-check="width" data-expected="1+1=2 2+2=4"><td class="number">24</td><td><span class="calc">1+1= 2+2=</span></td><td class="expected">1+1=2 2+2=4</td><td class="note">NBSP separator</td><td class="status"></td></tr>
-<tr data-index="25" data-check="visual" data-expected="total 64+36=100 ok"><td class="number">25</td><td><span class="calc">total 64+36= ok</span></td><td class="expected">total 64+36=100 ok</td><td class="note">inside text (fallback font)</td><td class="status"></td></tr>
-<tr data-index="26" data-check="visual" data-expected="250+750=1000"><td class="number">26</td><td><span class="calc spaced">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">letter-spacing: 2px</td><td class="status"></td></tr>
-<tr data-index="27" data-check="width" data-expected="250+750=1000"><td class="number">27</td><td><span class="calc no-calt">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">calt off (rlig/rclt on)</td><td class="status"></td></tr>
-<tr data-index="28" data-check="width" data-expected="250+750=1000"><td class="number">28</td><td><span class="calc no-ligatures">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">font-variant-ligatures: none</td><td class="status"></td></tr>
-<tr data-index="29" data-check="width" data-expected="250+750=1000"><td class="number">29</td><td><span class="calc speed">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">text-rendering: optimizeSpeed</td><td class="status"></td></tr>
-<tr data-index="30" data-check="width" data-expected="31415926535-27182818284=4233108251"><td class="number">30</td><td><span class="calc colored">31415926535-27182818284=</span></td><td class="expected">31415926535-27182818284=4233108251</td><td class="note">color (COLR currentColor)</td><td class="status"></td></tr>
-<tr data-index="31" data-check="width-not-webkit" data-expected="12×9=108"><td class="number">31</td><td><span class="calc"><span>12</span>×<span>9</span>=</span></td><td class="expected">12×9=108</td><td class="note">split across spans (not WebKit)</td><td class="status"></td></tr>
-<tr data-index="32" data-check="width-not-webkit" data-expected="3-5=-2"><td class="number">32</td><td><span class="calc break-normal">3-5=</span></td><td class="expected">3-5=-2</td><td class="note">word-break: normal (WebKit splits after -)</td><td class="status"></td></tr>
-<tr data-index="33" data-check="visual" data-expected="12+34=46"><td class="number">33</td><td><span class="calc"><b>12+34=</b></span></td><td class="expected">12+34=46</td><td class="note">synthetic bold</td><td class="status"></td></tr>
-<tr data-index="34" data-check="visual" data-expected="129+871=1000"><td class="number">34</td><td><span class="calc small">129+871=</span></td><td class="expected">129+871=1000</td><td class="note">12px</td><td class="status"></td></tr>
-<tr data-index="35" data-check="visual" data-expected="12+30=42"><td class="number">35</td><td><span class="calc"><span dir="rtl">שלום <bdi dir="ltr">12+30=</bdi></span></span></td><td class="expected">12+30=42</td><td class="note">RTL text, isolated</td><td class="status"></td></tr>
+<tr data-index="1" data-check="width" data-expected="129+871=1000" data-em="7.2" data-blank-em="4.8" data-known=""><td class="number">1</td><td><span dir="ltr" class="calc">129+871=</span></td><td class="expected">129+871=1000</td><td class="note">canary: baseline example</td><td class="status"></td></tr>
+<tr data-index="2" data-check="width" data-expected="3-5=-2" data-em="3.6" data-blank-em="2.4" data-known=""><td class="number">2</td><td><span dir="ltr" class="calc">3-5=</span></td><td class="expected">3-5=-2</td><td class="note">negative result</td><td class="status"></td></tr>
+<tr data-index="3" data-check="width" data-expected="7−9=-2" data-em="3.6" data-blank-em="2.4" data-known=""><td class="number">3</td><td><span dir="ltr" class="calc">7−9=</span></td><td class="expected">7−9=-2</td><td class="note">U+2212 minus</td><td class="status"></td></tr>
+<tr data-index="4" data-check="width" data-expected="100-1=99" data-em="4.8" data-blank-em="3.6" data-known=""><td class="number">4</td><td><span dir="ltr" class="calc">100-1=</span></td><td class="expected">100-1=99</td><td class="note">borrow chain</td><td class="status"></td></tr>
+<tr data-index="5" data-check="width" data-expected="5-5=0" data-em="3.0" data-blank-em="2.4" data-known=""><td class="number">5</td><td><span dir="ltr" class="calc">5-5=</span></td><td class="expected">5-5=0</td><td class="note">zero result</td><td class="status"></td></tr>
+<tr data-index="6" data-check="width" data-expected="007+005=12" data-em="6.0" data-blank-em="4.8" data-known=""><td class="number">6</td><td><span dir="ltr" class="calc">007+005=</span></td><td class="expected">007+005=12</td><td class="note">leading zeros</td><td class="status"></td></tr>
+<tr data-index="7" data-check="width" data-expected="99999999999999999999+1=100000000000000000000" data-em="26.4" data-blank-em="13.8" data-known=""><td class="number">7</td><td><span dir="ltr" class="calc">99999999999999999999+1=</span></td><td class="expected">99999999999999999999+1=100000000000000000000</td><td class="note">20-digit carry</td><td class="status"></td></tr>
+<tr data-index="8" data-check="width" data-expected="1-99999999999999999999=-99999999999999999998" data-em="26.4" data-blank-em="13.8" data-known=""><td class="number">8</td><td><span dir="ltr" class="calc">1-99999999999999999999=</span></td><td class="expected">1-99999999999999999999=-99999999999999999998</td><td class="note">20-digit negative</td><td class="status"></td></tr>
+<tr data-index="9" data-check="width" data-expected="12*9=108" data-em="4.8" data-blank-em="3.0" data-known=""><td class="number">9</td><td><span dir="ltr" class="calc">12*9=</span></td><td class="expected">12*9=108</td><td class="note">asterisk</td><td class="status"></td></tr>
+<tr data-index="10" data-check="width" data-expected="12×9=108" data-em="4.8" data-blank-em="3.0" data-known=""><td class="number">10</td><td><span dir="ltr" class="calc">12×9=</span></td><td class="expected">12×9=108</td><td class="note">times sign</td><td class="status"></td></tr>
+<tr data-index="11" data-check="width" data-expected="99999999999999999999×9=899999999999999999991" data-em="26.4" data-blank-em="13.8" data-known=""><td class="number">11</td><td><span dir="ltr" class="calc">99999999999999999999×9=</span></td><td class="expected">99999999999999999999×9=899999999999999999991</td><td class="note">20 digits x 9</td><td class="status"></td></tr>
+<tr data-index="12" data-check="width" data-expected="0×7=0" data-em="3.0" data-blank-em="2.4" data-known=""><td class="number">12</td><td><span dir="ltr" class="calc">0×7=</span></td><td class="expected">0×7=0</td><td class="note">zero product</td><td class="status"></td></tr>
+<tr data-index="13" data-check="width" data-expected="17/5=3r2" data-em="4.8" data-blank-em="3.0" data-known=""><td class="number">13</td><td><span dir="ltr" class="calc">17/5=</span></td><td class="expected">17/5=3r2</td><td class="note">remainder</td><td class="status"></td></tr>
+<tr data-index="14" data-check="width" data-expected="84÷4=21" data-em="4.2" data-blank-em="3.0" data-known=""><td class="number">14</td><td><span dir="ltr" class="calc">84÷4=</span></td><td class="expected">84÷4=21</td><td class="note">exact division</td><td class="status"></td></tr>
+<tr data-index="15" data-check="width" data-expected="3/7=0r3" data-em="4.2" data-blank-em="2.4" data-known=""><td class="number">15</td><td><span dir="ltr" class="calc">3/7=</span></td><td class="expected">3/7=0r3</td><td class="note">quotient 0</td><td class="status"></td></tr>
+<tr data-index="16" data-check="width" data-expected="7÷0=E" data-em="3.0" data-blank-em="2.4" data-known=""><td class="number">16</td><td><span dir="ltr" class="calc">7÷0=</span></td><td class="expected">7÷0=E</td><td class="note">division by zero</td><td class="status"></td></tr>
+<tr data-index="17" data-check="width" data-expected="99999999999999999999÷7=14285714285714285714r1" data-em="27.0" data-blank-em="13.8" data-known=""><td class="number">17</td><td><span dir="ltr" class="calc">99999999999999999999÷7=</span></td><td class="expected">99999999999999999999÷7=14285714285714285714r1</td><td class="note">20-digit dividend</td><td class="status"></td></tr>
+<tr data-index="18" data-check="width" data-expected="1+2=3" data-em="3.0" data-blank-em="3.0" data-known=""><td class="number">18</td><td><span dir="ltr" class="calc">1+2=3</span></td><td class="expected">1+2=3</td><td class="note">untouched: = then digit</td><td class="status"></td></tr>
+<tr data-index="19" data-check="width" data-expected="1.5+2=" data-em="3.6" data-blank-em="3.6" data-known=""><td class="number">19</td><td><span dir="ltr" class="calc">1.5+2=</span></td><td class="expected">1.5+2=</td><td class="note">untouched: decimal</td><td class="status"></td></tr>
+<tr data-index="20" data-check="width" data-expected="12×34=" data-em="3.6" data-blank-em="3.6" data-known=""><td class="number">20</td><td><span dir="ltr" class="calc">12×34=</span></td><td class="expected">12×34=</td><td class="note">untouched: 2-digit multiplier</td><td class="status"></td></tr>
+<tr data-index="21" data-check="width" data-expected="1+2+3=" data-em="3.6" data-blank-em="3.6" data-known=""><td class="number">21</td><td><span dir="ltr" class="calc">1+2+3=</span></td><td class="expected">1+2+3=</td><td class="note">untouched: chain</td><td class="status"></td></tr>
+<tr data-index="22" data-check="width" data-expected="123456789012345678901+1=" data-em="14.4" data-blank-em="14.4" data-known=""><td class="number">22</td><td><span dir="ltr" class="calc">123456789012345678901+1=</span></td><td class="expected">123456789012345678901+1=</td><td class="note">untouched: 21 digits</td><td class="status"></td></tr>
+<tr data-index="23" data-check="width" data-expected="12+30= 7-9= 6×7= 85÷4=21r1" data-em="15.6" data-blank-em="13.2" data-known="webkit,safari"><td class="number">23</td><td><span dir="ltr" class="calc">12+30= 7-9= 6×7= 85÷4=</span></td><td class="expected">12+30= 7-9= 6×7= 85÷4=21r1</td><td class="note">several per line (&#x27;= 7&#x27; guards the first ones)</td><td class="status"></td></tr>
+<tr data-index="24" data-check="width" data-expected="1+1= 2+2=4" data-em="6.0" data-blank-em="5.4" data-known="firefox"><td class="number">24</td><td><span dir="ltr" class="calc">1+1= 2+2=</span></td><td class="expected">1+1= 2+2=4</td><td class="note">NBSP separator</td><td class="status"></td></tr>
+<tr data-index="25" data-check="width" data-expected="total 64+36=100 ok" data-em="10.8" data-blank-em="9.0" data-known=""><td class="number">25</td><td><span dir="ltr" class="calc">total 64+36= ok</span></td><td class="expected">total 64+36=100 ok</td><td class="note">inside text</td><td class="status"></td></tr>
+<tr data-index="26" data-check="visual" data-expected="250+750=1000" data-em="7.2" data-blank-em="4.8" data-known=""><td class="number">26</td><td><span dir="ltr" class="calc spaced">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">letter-spacing: 2px</td><td class="status"></td></tr>
+<tr data-index="27" data-check="width" data-expected="250+750=1000" data-em="7.2" data-blank-em="4.8" data-known=""><td class="number">27</td><td><span dir="ltr" class="calc no-calt">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">calt off (lookups are rlig-only)</td><td class="status"></td></tr>
+<tr data-index="28" data-check="width" data-expected="12+30=42" data-em="4.8" data-blank-em="3.6" data-known=""><td class="number">28</td><td><span dir="ltr" class="calc"><span lang="ar">12+30=</span></span></td><td class="expected">12+30=42</td><td class="note">lang=ar: result printed once (D25)</td><td class="status"></td></tr>
+<tr data-index="29" data-check="width" data-expected="250+750=1000" data-em="7.2" data-blank-em="4.8" data-known=""><td class="number">29</td><td><span dir="ltr" class="calc no-ligatures">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">font-variant-ligatures: none</td><td class="status"></td></tr>
+<tr data-index="30" data-check="width" data-expected="250+750=1000" data-em="7.2" data-blank-em="4.8" data-known=""><td class="number">30</td><td><span dir="ltr" class="calc speed">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">text-rendering: optimizeSpeed</td><td class="status"></td></tr>
+<tr data-index="31" data-check="width" data-expected="31415926535-27182818284=4233108251" data-em="20.4" data-blank-em="14.4" data-known=""><td class="number">31</td><td><span dir="ltr" class="calc colored">31415926535-27182818284=</span></td><td class="expected">31415926535-27182818284=4233108251</td><td class="note">colour</td><td class="status"></td></tr>
+<tr data-index="32" data-check="width-not-webkit" data-expected="12×9=108" data-em="4.8" data-blank-em="3.0" data-known=""><td class="number">32</td><td><span dir="ltr" class="calc"><span>12</span>×<span>9</span>=</span></td><td class="expected">12×9=108</td><td class="note">split across spans (not WebKit)</td><td class="status"></td></tr>
+<tr data-index="33" data-check="width-not-webkit" data-expected="3-5=-2" data-em="3.6" data-blank-em="2.4" data-known=""><td class="number">33</td><td><span dir="ltr" class="calc break-normal">3-5=</span></td><td class="expected">3-5=-2</td><td class="note">word-break: normal (WebKit splits after -)</td><td class="status"></td></tr>
+<tr data-index="34" data-check="visual" data-expected="12+34=46" data-em="4.8" data-blank-em="3.6" data-known=""><td class="number">34</td><td><span dir="ltr" class="calc"><b>12+34=</b></span></td><td class="expected">12+34=46</td><td class="note">synthetic bold</td><td class="status"></td></tr>
+<tr data-index="35" data-check="visual" data-expected="129+871=1000" data-em="7.2" data-blank-em="4.8" data-known=""><td class="number">35</td><td><span dir="ltr" class="calc small">129+871=</span></td><td class="expected">129+871=1000</td><td class="note">12px</td><td class="status"></td></tr>
+<tr data-index="36" data-check="visual" data-expected="12+30=42" data-em="4.8" data-blank-em="3.6" data-known=""><td class="number">36</td><td><span dir="ltr" class="calc"><span dir="rtl">שלום <bdi dir="ltr">12+30=</bdi></span></span></td><td class="expected">12+30=42</td><td class="note">RTL text, isolated</td><td class="status"></td></tr>
+<tr data-index="37" data-check="width" data-expected="1 000+1=" data-em="4.8" data-blank-em="4.8" data-known="webkit,safari"><td class="number">37</td><td><span dir="ltr" class="calc">1 000+1=</span></td><td class="expected">1 000+1=</td><td class="note">RT1: thousands space</td><td class="status"></td></tr>
+<tr data-index="38" data-check="width" data-expected="1 000+1=" data-em="4.8" data-blank-em="4.8" data-known="firefox"><td class="number">38</td><td><span dir="ltr" class="calc">1 000+1=</span></td><td class="expected">1 000+1=</td><td class="note">RT1: thousands NBSP</td><td class="status"></td></tr>
+<tr data-index="39" data-check="width" data-expected="1 000+1=" data-em="4.8" data-blank-em="4.8" data-known=""><td class="number">39</td><td><span dir="ltr" class="calc">1 000+1=</span></td><td class="expected">1 000+1=</td><td class="note">RT1: thousands NNBSP</td><td class="status"></td></tr>
+<tr data-index="40" data-check="width" data-expected="0x10+1=" data-em="4.2" data-blank-em="4.2" data-known=""><td class="number">40</td><td><span dir="ltr" class="calc">0x10+1=</span></td><td class="expected">0x10+1=</td><td class="note">RT1: hex</td><td class="status"></td></tr>
+<tr data-index="41" data-check="width" data-expected="4:30+1=" data-em="4.2" data-blank-em="4.2" data-known=""><td class="number">41</td><td><span dir="ltr" class="calc">4:30+1=</span></td><td class="expected">4:30+1=</td><td class="note">RT1: time</td><td class="status"></td></tr>
+<tr data-index="42" data-check="width" data-expected="1e5+1=" data-em="3.6" data-blank-em="3.6" data-known=""><td class="number">42</td><td><span dir="ltr" class="calc">1e5+1=</span></td><td class="expected">1e5+1=</td><td class="note">RT1: exponent</td><td class="status"></td></tr>
+<tr data-index="43" data-check="width" data-expected="l29+871=" data-em="4.8" data-blank-em="4.8" data-known=""><td class="number">43</td><td><span dir="ltr" class="calc">l29+871=</span></td><td class="expected">l29+871=</td><td class="note">RT1: letter l</td><td class="status"></td></tr>
+<tr data-index="44" data-check="width" data-expected="1２9+871=" data-em="5.2" data-blank-em="5.2" data-known=""><td class="number">44</td><td><span dir="ltr" class="calc">1２9+871=</span></td><td class="expected">1２9+871=</td><td class="note">RT1: full-width digit</td><td class="status"></td></tr>
+<tr data-index="45" data-check="width" data-expected="2+2= 5" data-em="3.6" data-blank-em="3.6" data-known="webkit,safari"><td class="number">45</td><td><span dir="ltr" class="calc">2+2= 5</span></td><td class="expected">2+2= 5</td><td class="note">RT1: = space digit</td><td class="status"></td></tr>
+<tr data-index="46" data-check="width" data-expected="1+1==2" data-em="3.6" data-blank-em="3.6" data-known=""><td class="number">46</td><td><span dir="ltr" class="calc">1+1==2</span></td><td class="expected">1+1==2</td><td class="note">RT1: ==</td><td class="status"></td></tr>
+<tr data-index="47" data-check="width" data-expected="=129+871=1000" data-em="7.8" data-blank-em="5.4" data-known=""><td class="number">47</td><td><span dir="ltr" class="calc strict">=129+871=</span></td><td class="expected">=129+871=1000</td><td class="note">strict: = sentinel</td><td class="status"></td></tr>
+<tr data-index="48" data-check="width" data-expected="129+871=" data-em="4.8" data-blank-em="4.8" data-known=""><td class="number">48</td><td><span dir="ltr" class="calc strict">129+871=</span></td><td class="expected">129+871=</td><td class="note">strict: start of run -&gt; nothing</td><td class="status"></td></tr>
+<tr data-index="49" data-check="width" data-expected="total 64+36=100 ok" data-em="10.8" data-blank-em="9.0" data-known="webkit,safari"><td class="number">49</td><td><span dir="ltr" class="calc strict">total 64+36= ok</span></td><td class="expected">total 64+36=100 ok</td><td class="note">strict: space before A</td><td class="status"></td></tr>
+<tr data-index="50" data-check="width" data-expected="=3-5=-2 =12×9=108 =17/5=3r2" data-em="16.2" data-blank-em="11.4" data-known=""><td class="number">50</td><td><span dir="ltr" class="calc strict">=3-5= =12×9= =17/5=</span></td><td class="expected">=3-5=-2 =12×9=108 =17/5=3r2</td><td class="note">strict: several</td><td class="status"></td></tr>
+<tr data-index="51" data-check="width" data-expected="=99999999999999999999+99999999999999999999=199999999999999999998" data-em="38.4" data-blank-em="25.8" data-known=""><td class="number">51</td><td><span dir="ltr" class="calc strict">=99999999999999999999+99999999999999999999=</span></td><td class="expected">=99999999999999999999+99999999999999999999=199999999999999999998</td><td class="note">strict: 20+20 digits</td><td class="status"></td></tr>
+<tr data-index="52" data-check="correct-or-blank" data-expected="=129+871=1000" data-em="7.8" data-blank-em="5.4" data-known=""><td class="number">52</td><td><span dir="ltr" class="calc strict">=<span class="red">1</span>29+871=</span></td><td class="expected">=129+871=1000</td><td class="note">strict: colour span in A (Safari splits)</td><td class="status"></td></tr>
+<tr data-index="53" data-check="correct-or-blank" data-expected="=129+871=1000" data-em="7.8" data-blank-em="5.4" data-known=""><td class="number">53</td><td><span dir="ltr" class="calc strict">=<span style="font-size:1.0001em">1</span>29+871=</span></td><td class="expected">=129+871=1000</td><td class="note">strict: size change in A (all split)</td><td class="status"></td></tr>
+<tr data-index="54" data-check="correct-or-blank" data-expected="=129+871=1000" data-em="7.8" data-blank-em="5.4" data-known=""><td class="number">54</td><td><span dir="ltr" class="calc strict">=1<wbr>29+871=</span></td><td class="expected">=129+871=1000</td><td class="note">strict: wbr in A</td><td class="status"></td></tr>
+<tr data-index="55" data-check="correct-or-blank" data-expected="=129+871=1000" data-em="7.8" data-blank-em="5.4" data-known=""><td class="number">55</td><td><span dir="ltr" class="calc strict">=12<a href="#">9</a>+871=</span></td><td class="expected">=129+871=1000</td><td class="note">strict: link in A</td><td class="status"></td></tr>
+<tr data-index="56" data-check="width" data-expected="=1 000+1=" data-em="5.4" data-blank-em="5.4" data-known=""><td class="number">56</td><td><span dir="ltr" class="calc strict">=1 000+1=</span></td><td class="expected">=1 000+1=</td><td class="note">strict: thousands space</td><td class="status"></td></tr>
+<tr data-index="57" data-check="width" data-expected="=1 000+1=" data-em="5.4" data-blank-em="5.4" data-known=""><td class="number">57</td><td><span dir="ltr" class="calc strict">=1 000+1=</span></td><td class="expected">=1 000+1=</td><td class="note">strict: thousands NBSP (no result even when split)</td><td class="status"></td></tr>
 </table>
 <script>
 /** Character width of every GlyphCalc glyph, in em. */
@@ -88,7 +121,7 @@ const BROWSER_NAME = new URLSearchParams(location.search).get("browser") ?? "";
  */
 function checkRows() {
   try {
-    const summary = { passed: 0, total: 0, failures: [] };
+    const summary = { passed: 0, total: 0, failures: [], known: [] };
     document.querySelectorAll("tr[data-check]").forEach((row) => {
       try {
         const statusCell = row.querySelector("td.status");
@@ -99,16 +132,27 @@ function checkRows() {
         }
         const calcElement = row.querySelector(".calc");
         const fontSize = parseFloat(getComputedStyle(calcElement)?.fontSize ?? "0");
-        const expectedWidth = Array.from(row.dataset.expected ?? "").length * CELL_EM * fontSize;
+        const expectedWidth = parseFloat(row.dataset.em ?? "0") * fontSize;
+        const blankWidth = parseFloat(row.dataset.blankEm ?? "0") * fontSize;
         const measuredWidth = calcElement.getBoundingClientRect().width;
-        const isPass = Math.abs(measuredWidth - expectedWidth) <= TOLERANCE_PX;
+        const isCorrect = Math.abs(measuredWidth - expectedWidth) <= TOLERANCE_PX;
+        const isBlank = Math.abs(measuredWidth - blankWidth) <= TOLERANCE_PX;
+        const isPass = isCorrect || (row.dataset.check === "correct-or-blank" && isBlank);
+        const knownEngines = (row.dataset.known ?? "").split(",").filter((engine) => engine);
+        if (knownEngines.includes(BROWSER_NAME) && !isCorrect) {
+          const verdict = isBlank ? "no result" : "other width";
+          summary.known.push(`row ${row.dataset.index}: ${verdict}`);
+          statusCell.textContent = `KNOWN (${verdict})`;
+          return;
+        }
         summary.total += 1;
         if (isPass) {
           summary.passed += 1;
         } else {
           summary.failures.push(`row ${row.dataset.index}: ${measuredWidth.toFixed(1)}px != ${expectedWidth.toFixed(1)}px`);
         }
-        statusCell.textContent = isPass ? "PASS" : `FAIL ${measuredWidth.toFixed(0)}/${expectedWidth.toFixed(0)}`;
+        const passLabel = isCorrect ? "PASS" : "PASS (no result)";
+        statusCell.textContent = isPass ? passLabel : `FAIL ${measuredWidth.toFixed(0)}/${expectedWidth.toFixed(0)}`;
         statusCell.classList.add(isPass ? CLASS_PASS : CLASS_FAIL);
       } catch (rowError) {
         console.error("row check failed", rowError);
@@ -130,6 +174,7 @@ function reportSummary(summary) {
     const banner = document.getElementById("banner");
     const isAllPass = summary.passed === summary.total && summary.total > 0;
     banner.textContent = `${isAllPass ? "PASS" : "FAIL"}: ${summary.passed}/${summary.total} width checks` +
+      (summary.known.length ? `, ${summary.known.length} known engine limitations` : "") +
       (isAllPass ? "" : ` (${summary.failures.join("; ")})`);
     banner.className = isAllPass ? CLASS_PASS : CLASS_FAIL;
     document.title = banner.textContent;
@@ -150,7 +195,8 @@ function reportSummary(summary) {
  */
 async function runChecks() {
   try {
-    await document.fonts.load('22px "GlyphCalc"');
+    await document.fonts.load('22px "GlyphCalc"', "0=");
+    await document.fonts.load('22px "GlyphCalc Strict"', "0=");
     await document.fonts.ready;
     reportSummary(checkRows());
   } catch (error) {

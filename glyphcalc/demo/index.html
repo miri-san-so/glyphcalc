@@ -5,10 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>GlyphCalc: a font that does arithmetic</title>
+<link rel="preload" href="../fonts/GlyphCalc-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/GlyphCalc-Strict.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* font-display: block - never draw the source text in a fallback font and then swap. */
 @font-face {
   font-family: "GlyphCalc";
   src: url("../fonts/GlyphCalc-Regular.woff2") format("woff2"), url("../fonts/GlyphCalc-Regular.ttf") format("truetype");
+  font-display: block;
+}
+@font-face {
+  font-family: "GlyphCalc Strict";
+  src: url("../fonts/GlyphCalc-Strict.woff2") format("woff2"), url("../fonts/GlyphCalc-Strict.ttf") format("truetype");
+  font-display: block;
+}
+@font-face {
+  font-family: "GlyphCalc LCD";
+  src: url("../fonts/GlyphCalc-LCD.woff2") format("woff2"), url("../fonts/GlyphCalc-LCD.ttf") format("truetype");
+  font-display: block;
 }
 :root {
   --bg: #f7f8f7;
@@ -19,6 +33,7 @@
   --border: #d5dedb;
   --accent: #0b6b5c;
   --focus: #0b6b5c;
+  --calc-font: "GlyphCalc";
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -32,6 +47,8 @@
     --focus: #5fd3bc;
   }
 }
+:root[data-font="strict"] { --calc-font: "GlyphCalc Strict"; }
+:root[data-font="lcd"] { --calc-font: "GlyphCalc LCD"; }
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -44,31 +61,52 @@ main { max-width: 960px; margin: 0 auto; padding: 56px 24px 40px; }
 header h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.01em; }
 header p { margin: 0; color: var(--muted); font-size: 1.1rem; max-width: 40em; }
 h2 { font-size: 1.1rem; margin: 56px 0 16px; }
-h3 { font-size: 0.8rem; margin: 28px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
-.calc-panel { margin-top: 40px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 28px 24px 18px; }
+h3 { font-size: 0.8rem; margin: 28px 0 10px; color: var(--muted); font-weight: 600; }
+.calc-panel { margin-top: 40px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px 18px; }
+.font-switch { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 0; border: 0; font-size: 0.9rem; }
+.font-switch legend { padding: 0; margin-bottom: 4px; color: var(--muted); }
+/*
+ * Every GlyphCalc container (research/03 rule 4.2.1): one direction, isolated from the
+ * surrounding bidi, no wrapping or letter-spacing that could split or reorder the shaping run.
+ * word-break: keep-all stops WebKit from ending the shaping run after '-'.
+ */
+.glyphcalc {
+  font-family: var(--calc-font), monospace;
+  color: var(--accent);
+  unicode-bidi: isolate;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  letter-spacing: normal;
+  text-transform: none;
+  font-variant-ligatures: normal;
+}
+/* Until the fonts have loaded, keep the calculator and examples invisible (no fallback flash). */
+.fonts-pending .glyphcalc { visibility: hidden; }
 #calculator {
-  font-family: "GlyphCalc", monospace;
+  display: block;
+  width: 100%;
   font-size: 56px;
   line-height: 1.3;
-  color: var(--accent);
-  white-space: nowrap;
-  word-break: keep-all; /* Safari: otherwise WebKit splits shaping after '-' */
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  resize: vertical;
   overflow-x: auto;
   outline: none;
   padding: 4px 2px;
-  border-bottom: 2px solid transparent;
 }
 #calculator:focus { border-bottom-color: var(--focus); }
+/* Highlight with colour and background only: a weight or size change would split the run. */
+#calculator::selection, .sample::selection { background: var(--accent); color: var(--bg); }
 .hint { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
+.hint code, .limits code { font-size: 0.95em; }
 .group { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .example { margin: 0; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 12px; min-width: 0; }
+.example:hover { background: var(--panel); }
 .sample {
-  font-family: "GlyphCalc", monospace;
   font-size: 30px;
   line-height: 1.35;
-  color: var(--accent);
-  white-space: nowrap;
-  word-break: keep-all;
   overflow-x: auto;
   cursor: pointer;
 }
@@ -80,116 +118,163 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
 @media (max-width: 600px) {
   main { padding: 32px 16px 28px; }
   #calculator { font-size: 36px; }
-  .calc-panel { padding: 20px 14px 14px; }
+  .calc-panel { padding: 16px 14px 14px; }
   .sample { font-size: 26px; }
 }
 </style>
 </head>
-<body>
+<body class="fonts-pending">
 <main>
   <header>
     <h1>GlyphCalc</h1>
-    <p>A font that does arithmetic. Type an expression ending in = and the font draws the answer. No JavaScript does the math.</p>
+    <p>A font that does arithmetic. Type an expression ending in = and the font draws the answer, underlined. No JavaScript does the math: the page only loads the font.</p>
   </header>
 
   <section class="calc-panel" aria-label="Calculator">
-    <div id="calculator" role="textbox" aria-label="GlyphCalc expression, type for example 129+871=" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" autofocus tabindex="0">12+30=</div>
-    <p class="hint">Try 129+871=  &middot;  7-9=  &middot;  12&times;9=  &middot;  17&divide;5=  &mdash; no spaces inside an expression</p>
+    <fieldset class="font-switch">
+      <legend>Font</legend>
+      <label><input type="radio" name="calc-font" value="regular" checked> GlyphCalc</label>
+      <label><input type="radio" name="calc-font" value="strict"> GlyphCalc Strict (start with = or a space)</label>
+      <label><input type="radio" name="calc-font" value="lcd"> GlyphCalc LCD (colour result)</label>
+    </fieldset>
+    <textarea id="calculator" class="glyphcalc" dir="ltr" wrap="off" rows="2" spellcheck="false"
+      autocapitalize="off" autocomplete="off" autocorrect="off" autofocus
+      aria-label="GlyphCalc expression, type for example 129+871=">12+30=</textarea>
+    <p class="hint">Try <code>129+871=</code> &middot; <code>7-9=</code> &middot; <code>12&times;9=</code> or <code>12*9=</code> &middot; <code>17/5=</code> &mdash; no spaces inside an expression. In GlyphCalc Strict, start it with <code>=</code> or a space: <code>=129+871=</code>.</p>
   </section>
 
   <section>
-    <h2>Examples</h2>
+    <h2>Examples (click one to try it)</h2>
     <h3>Addition</h3>
     <div class="group">
-      <figure class="example"><div class="sample">129+871=</div><figcaption>basic carry</figcaption></figure>
-      <figure class="example"><div class="sample">999+1=</div><figcaption>result is one digit longer</figcaption></figure>
-      <figure class="example wide"><div class="sample">99999999999999999999+1=</div><figcaption>carry across 20 digits</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">129+871=</div><figcaption>basic carry</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">999+1=</div><figcaption>result is one digit longer</figcaption></figure>
+      <figure class="example wide"><div class="sample glyphcalc" dir="ltr">99999999999999999999+1=</div><figcaption>carry across 20 digits</figcaption></figure>
     </div>
     <h3>Subtraction</h3>
     <div class="group">
-      <figure class="example"><div class="sample">100-1=</div><figcaption>borrow across digits</figcaption></figure>
-      <figure class="example"><div class="sample">3-5=</div><figcaption>negative result</figcaption></figure>
-      <figure class="example"><div class="sample">7&minus;9=</div><figcaption>negative result, true minus sign (U+2212)</figcaption></figure>
-      <figure class="example wide"><div class="sample">1-99999999999999999999=</div><figcaption>large negative result</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">100-1=</div><figcaption>borrow across digits</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">3-5=</div><figcaption>negative result</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">7&minus;9=</div><figcaption>true minus sign (U+2212)</figcaption></figure>
+      <figure class="example wide"><div class="sample glyphcalc" dir="ltr">1-99999999999999999999=</div><figcaption>large negative result</figcaption></figure>
     </div>
     <h3>Multiplication by one digit</h3>
     <div class="group">
-      <figure class="example"><div class="sample">12*9=</div><figcaption>asterisk operator</figcaption></figure>
-      <figure class="example"><div class="sample">12&times;9=</div><figcaption>multiplication sign</figcaption></figure>
-      <figure class="example wide"><div class="sample">12345679&times;9=</div><figcaption>all ones</figcaption></figure>
-      <figure class="example wide"><div class="sample">99999999999999999999&times;9=</div><figcaption>20-digit operand</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">12*9=</div><figcaption>asterisk operator</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">12&times;9=</div><figcaption>multiplication sign</figcaption></figure>
+      <figure class="example wide"><div class="sample glyphcalc" dir="ltr">12345679&times;9=</div><figcaption>all ones</figcaption></figure>
+      <figure class="example wide"><div class="sample glyphcalc" dir="ltr">99999999999999999999&times;9=</div><figcaption>20-digit operand</figcaption></figure>
     </div>
     <h3>Division by one digit</h3>
     <div class="group">
-      <figure class="example"><div class="sample">17/5=</div><figcaption>quotient with remainder</figcaption></figure>
-      <figure class="example"><div class="sample">84&divide;4=</div><figcaption>exact division</figcaption></figure>
-      <figure class="example"><div class="sample">3/7=</div><figcaption>quotient zero, remainder 3</figcaption></figure>
-      <figure class="example"><div class="sample">7&divide;0=</div><figcaption>division by zero shows E</figcaption></figure>
-      <figure class="example wide"><div class="sample">99999999999999999999&divide;7=</div><figcaption>long division with remainder</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">17/5=</div><figcaption>quotient, r, remainder</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">84&divide;4=</div><figcaption>exact division</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">3/7=</div><figcaption>quotient zero, remainder 3</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">7&divide;0=</div><figcaption>division by zero shows E</figcaption></figure>
+      <figure class="example wide"><div class="sample glyphcalc" dir="ltr">99999999999999999999&divide;7=</div><figcaption>long division with remainder</figcaption></figure>
     </div>
-    <h3>Left alone</h3>
+    <h3>Several on a line, inside text</h3>
     <div class="group">
-      <figure class="example"><div class="sample">1+2=3</div><figcaption>= followed by a digit is not computed</figcaption></figure>
-      <figure class="example"><div class="sample">1.5+2=</div><figcaption>decimals are not supported</figcaption></figure>
-      <figure class="example"><div class="sample">12&times;34=</div><figcaption>multi-digit multiplier</figcaption></figure>
-      <figure class="example"><div class="sample">1+2+3=</div><figcaption>chains are not supported</figcaption></figure>
-      <figure class="example wide"><div class="sample">123456789012345678901+1=</div><figcaption>21 digits, over the limit</figcaption></figure>
+      <figure class="example wide"><div class="sample glyphcalc" dir="ltr">total 64+36= and 7-9= then 85&divide;4=</div><figcaption>a space ends an expression; text around it is fine</figcaption></figure>
+    </div>
+    <h3>Left alone (no result rather than a wrong one)</h3>
+    <div class="group">
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">1+2=3</div><figcaption>= followed by a digit</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">2+2= 5</div><figcaption>= then spaces then a digit</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">1 000+1=</div><figcaption>thousands separator: A is not just 000</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">1.5+2=</div><figcaption>decimals</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">0x10+1=</div><figcaption>hex, letters before A</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">12&times;34=</div><figcaption>multi-digit multiplier</figcaption></figure>
+      <figure class="example"><div class="sample glyphcalc" dir="ltr">1+2+3=</div><figcaption>chains</figcaption></figure>
+      <figure class="example wide"><div class="sample glyphcalc" dir="ltr">123456789012345678901+1=</div><figcaption>21 digits, over the limit</figcaption></figure>
     </div>
   </section>
 
   <section>
     <h2>Limits</h2>
     <ul class="limits">
-      <li>No spaces inside an expression. A space ends it.</li>
-      <li>Keep an expression on one line. This page uses white-space: nowrap, because wrapping can break the computation.</li>
-      <li>Operands can have up to 20 digits. Multiplication and division work only with a single-digit second operand.</li>
-      <li>An = followed by a digit is left alone, so ordinary text like 1+1=2 is not changed.</li>
-      <li>Copy, paste and screen readers see only the source text. The result is drawn by the font and is not part of the text.</li>
+      <li>No spaces inside an expression. A space ends it, and a number followed by a space (like a thousands separator) is never used as an operand.</li>
+      <li>Operands can have up to 20 digits. Multiplication and division take a single-digit second operand.</li>
+      <li>An = followed by a digit (even after spaces) is left alone, so ordinary text like 1+1=2 is not changed.</li>
+      <li>The result is underlined so it can be told apart from typed text. Copy, paste, search and screen readers see only what you typed: the result is drawn by the font and is not part of the text.</li>
+      <li>Keep an expression in one text run: no wrapping, no letter-spacing, no style change inside it (this page sets <code>white-space: pre</code>, <code>unicode-bidi: isolate</code> and <code>word-break: keep-all</code>). If a browser splits an expression anyway, GlyphCalc computes the part after the split; GlyphCalc Strict then shows nothing, because it needs the <code>=</code> or space in front of the first number. Firefox, for example, splits at a no-break space when the line has no ordinary space, so there GlyphCalc reads <code>1&nbsp;000+1=</code> as <code>000+1=</code>.</li>
+      <li>If a renderer runs out of its shaping budget, the result is left out; it is never shown with wrong digits.</li>
       <li>Works in Chrome, Firefox and Safari, and in macOS apps (TextEdit, Pages) once the TTF is installed.</li>
-      <li>Safari needs <code>word-break: keep-all</code> on the text (this page sets it), or a hyphen-minus ends the expression; the true minus sign &minus; always works. Safari also does not compute an expression split across HTML elements.</li>
     </ul>
   </section>
 
-  <footer>Every result on this page is computed by the font's OpenType GSUB table at shaping time.</footer>
+  <footer>Every result on this page is computed by the font's OpenType GSUB table (feature rlig) at shaping time.</footer>
 </main>
 <script>
 (function () {
   "use strict";
   var CALC_ID = "calculator";
   var SAMPLE_SELECTOR = ".sample";
+  var FONT_RADIO_SELECTOR = 'input[name="calc-font"]';
+  var FONT_ATTRIBUTE = "data-font";
+  var FONT_REGULAR = "regular";
+  var FONT_STRICT = "strict";
+  var PENDING_CLASS = "fonts-pending";
+  var STRICT_SENTINEL = "=";
+  var FONT_FACES = ['56px "GlyphCalc"', '56px "GlyphCalc Strict"', '56px "GlyphCalc LCD"'];
+  var FONT_SAMPLE_TEXT = "0123456789+=";
   var LOG_PREFIX = "GlyphCalc demo: ";
 
   /**
-   * Focuses the calculator and places the caret at the end of its content.
+   * Returns the calculator textarea, or null when it is missing.
+   * @returns {HTMLTextAreaElement|null} The calculator element.
+   */
+  function getCalculator() {
+    try {
+      return document.getElementById(CALC_ID);
+    } catch (error) {
+      console.error(LOG_PREFIX + "getCalculator failed", error);
+      return null;
+    }
+  }
+
+  /**
+   * Focuses the calculator and places the caret at the end of its text.
    * @returns {void}
    */
   function focusCalculatorAtEnd() {
     try {
-      var calculator = document.getElementById(CALC_ID);
+      var calculator = getCalculator();
       if (!calculator) { return; }
       calculator.focus();
-      var range = document.createRange();
-      range.selectNodeContents(calculator);
-      range.collapse(false);
-      var selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
+      var length = calculator.value?.length ?? 0;
+      calculator.setSelectionRange(length, length);
     } catch (error) {
       console.error(LOG_PREFIX + "focusCalculatorAtEnd failed", error);
     }
   }
 
   /**
-   * Copies the clicked example's source text into the calculator and focuses it.
+   * Returns true when the Strict font is selected.
+   * @returns {boolean} Whether GlyphCalc Strict is active.
+   */
+  function isStrictSelected() {
+    try {
+      return document.documentElement.getAttribute(FONT_ATTRIBUTE) === FONT_STRICT;
+    } catch (error) {
+      console.error(LOG_PREFIX + "isStrictSelected failed", error);
+      return false;
+    }
+  }
+
+  /**
+   * Copies the clicked example's source text into the calculator and focuses it. With the
+   * Strict font selected, a leading '=' is added so the example computes there too.
    * @param {MouseEvent} event The click event.
    * @returns {void}
    */
   function handleSampleClick(event) {
     try {
       var sample = event?.target?.closest?.(SAMPLE_SELECTOR);
-      var calculator = document.getElementById(CALC_ID);
+      var calculator = getCalculator();
       if (!sample || !calculator) { return; }
-      calculator.textContent = sample.textContent;
+      var text = sample.textContent ?? "";
+      calculator.value = isStrictSelected() ? STRICT_SENTINEL + text : text;
       focusCalculatorAtEnd();
     } catch (error) {
       console.error(LOG_PREFIX + "handleSampleClick failed", error);
@@ -197,27 +282,53 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
   }
 
   /**
-   * Merges adjacent text nodes after each edit. WebKit shapes every text node separately,
-   * so an expression split over two nodes would not compute in Safari.
+   * Switches every GlyphCalc container to the font picked in the radio group.
+   * @param {Event} event The change event of a radio button.
    * @returns {void}
    */
-  function mergeTextNodes() {
+  function handleFontChange(event) {
     try {
-      document.getElementById(CALC_ID)?.normalize();
+      var value = event?.target?.value ?? FONT_REGULAR;
+      if (value === FONT_REGULAR) {
+        document.documentElement.removeAttribute(FONT_ATTRIBUTE);
+      } else {
+        document.documentElement.setAttribute(FONT_ATTRIBUTE, value);
+      }
+      focusCalculatorAtEnd();
     } catch (error) {
-      console.error(LOG_PREFIX + "mergeTextNodes failed", error);
+      console.error(LOG_PREFIX + "handleFontChange failed", error);
     }
   }
 
   /**
-   * Wires up initial focus, text-node merging and example click handling.
+   * Waits for all three fonts, then shows the calculator and the examples.
+   * Shows them anyway if loading fails, so the page never stays blank.
+   * @returns {Promise<void>} Resolves once the page is visible.
+   */
+  async function revealWhenFontsLoaded() {
+    try {
+      await Promise.all(FONT_FACES.map(function (face) {
+        return document.fonts?.load(face, FONT_SAMPLE_TEXT);
+      }));
+    } catch (error) {
+      console.error(LOG_PREFIX + "font loading failed", error);
+    } finally {
+      document.body?.classList.remove(PENDING_CLASS);
+      focusCalculatorAtEnd();
+    }
+  }
+
+  /**
+   * Wires up font loading, the font switch and example clicks.
    * @returns {void}
    */
   function init() {
     try {
-      focusCalculatorAtEnd();
-      document.getElementById(CALC_ID)?.addEventListener("input", mergeTextNodes);
       document.addEventListener("click", handleSampleClick);
+      document.querySelectorAll(FONT_RADIO_SELECTOR).forEach(function (radio) {
+        radio?.addEventListener("change", handleFontChange);
+      });
+      revealWhenFontsLoaded();
     } catch (error) {
       console.error(LOG_PREFIX + "init failed", error);
     }

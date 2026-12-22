@@ -32,6 +32,10 @@ are registered under the rlig feature only (decision D25).
                                normalise every result state to a hidden final glyph h{v}
    10 SEAL       Type 1        '=' of every finished expression becomes eqDone (last forward pass)
    11 REVEAL     Type 8, R->L  hidden final glyphs at distance 1..N+2 after eqDone become visible
+   12 CLOSURE    Type 3        zero -> alternates [zero, every other glyph]; rlig selects alternate
+                               0, so it is a no-op when shaping. It exists for subsetters:
+                               hb-subset's GSUB closure is bounded in depth and otherwise drops
+                               ~400 deep pipeline glyphs, which silently loses long results
 
 Abort safety (decision D33): every computed glyph is empty and zero-width until REVEAL. HarfBuzz
 stops forward lookups after a budget abort but still runs Type 8 lookups, so REVEAL still runs;
@@ -741,6 +745,23 @@ def emit_reveal(writer, max_digits):
         raise RuntimeError(f"emit_reveal failed: {error}") from error
 
 
+def emit_closure(writer, glyph_order):
+    """Emit CLOSURE (Type 3): the anchor glyph's alternates are itself, then every other glyph.
+
+    Args:
+        writer: FeaWriter.
+        glyph_order: every glyph name of the font, in order.
+    """
+    try:
+        anchor = constants.CLOSURE_ANCHOR_GLYPH
+        others = [name for name in glyph_order if name not in (constants.NOTDEF, anchor)]
+        writer.begin_lookup(constants.LOOKUP_CLOSURE)
+        writer.rule(f"sub {anchor} from [{anchor} {' '.join(others)}]")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_closure failed: {error}") from error
+
+
 def emit_features(writer):
     """Register every top-level lookup under rlig only (decision D25).
 
@@ -784,6 +805,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE):
         emit_zeros(writer)
         emit_seal(writer)
         emit_reveal(writer, max_digits)
+        emit_closure(writer, [spec.name for spec in inventory.build_inventory(max_digits)])
         emit_features(writer)
         return writer.text(), writer
     except Exception as error:

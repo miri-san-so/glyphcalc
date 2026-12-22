@@ -124,9 +124,31 @@ def edge_case_lines(max_digits):
             "2+2=" + " " * constants.MAX_GUARD_SPACES + "5", "2+2=" + " " * (constants.MAX_GUARD_SPACES + 1) + "5",
             " 1+1=", "  1+1=", "= 1+1=", "=1+1=", "==1+1=", "x =1+1=", "\u20ac12+3=", "\u00e912+3=",
             "\u4f60\u597d 12+3=", "12+3=\u4f60", "1+1=\u2007", "\u2007" + "5\u00d75=",
-        ]
+        ] + over_limit_lines(max_digits)
     except Exception as error:
         raise RuntimeError(f"edge_case_lines failed: {error}") from error
+
+
+def over_limit_lines(max_digits):
+    """Return operands one or two digits over the limit, with every leading digit, every operator.
+
+    Each must be left untouched (the 21st-digit overflow tags of every value are exercised).
+
+    Args:
+        max_digits: N.
+    """
+    try:
+        lines = []
+        for leading_digit in "0123456789":
+            for extra_digits in (1, 2):
+                too_long = leading_digit + "7" * (max_digits + extra_digits - 1)
+                for operator in ("+", "-", "\u2212", "*", "\u00d7", "/", "\u00f7"):
+                    lines.append(f"{too_long}{operator}3=")
+                for operator in ("+", "-", "\u2212"):
+                    lines.append(f"3{operator}{too_long}=")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"over_limit_lines failed: {error}") from error
 
 
 def multi_expression_lines(random_source, max_digits, count, prefix):

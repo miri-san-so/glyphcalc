@@ -37,7 +37,7 @@ TEST_PAGE_PATH = "/tests/browser/test.html"
 DEMO_PAGE_PATH = "/demo/index.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
 SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers"
-WINDOW_SIZE = (1300, 1300)
+WINDOW_SIZE = (1300, 2000)
 REPORT_TIMEOUT_SECONDS = 40
 BROWSER_CHROME = "chrome"
 BROWSER_FIREFOX = "firefox"
@@ -270,7 +270,9 @@ def summarise(browser_name, report):
     try:
         if report is None:
             return f"{browser_name}: no report received (check the screenshot)"
-        return f"{browser_name}: {report['passed']}/{report['total']} width checks pass {report['failures']}"
+        known = report.get("known", [])
+        return (f"{browser_name}: {report['passed']}/{report['total']} width checks pass {report['failures']}"
+                f"; known engine limitations: {known}")
     except Exception as error:
         raise RuntimeError(f"summarise failed: {error}") from error
 

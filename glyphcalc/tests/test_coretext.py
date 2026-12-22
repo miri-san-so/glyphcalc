@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Run GlyphCalc cases through Apple CoreText and compare with the oracle and with HarfBuzz.
 
-Usage: python3 tests/test_coretext.py [--font PATH] [--cases-per-operator K] [--seed S] [--report PATH]
+Usage: python3 tests/test_coretext.py [--style Regular|Strict] [--cases-per-operator K] [--seed S]
 
 Compiles tests/coretext/ctbatch.swift (once, into build/), shapes every line in one CoreText
 process, decodes the glyphs to text and checks:
-  * the decoded text equals the Python oracle;
-  * the glyph-name sequence equals HarfBuzz's for lines that contain only GlyphCalc characters.
+  * the decoded text equals the Python oracle (and the hand-written RT1 expectations);
+  * the glyph-name sequence equals HarfBuzz's for lines that contain only GlyphCalc characters;
+  * the CoreText growth cap (decision D29): CoreText skips every later lookup once the glyph
+    count exceeds about 128 x the input length. The worst case is the SHORTEST valid input of
+    each operator (`1+1=`, `1-2=`, `1*2=`, `9/3=`, ...); its output/input glyph ratio is
+    computed from CoreText's own output and must stay below GROWTH_RATIO_LIMIT (64, half the cap).
+    Glyphs are only ever inserted, never deleted, so the final glyph count is the peak.
 Exits with status 1 on any failure.
 """
 
@@ -15,12 +20,18 @@ import json
 import os
 import subprocess
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import rt1_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import test_harfbuzz  # noqa: E402
+
+GROWTH_RATIO_LIMIT = 64
+CORETEXT_GROWTH_CAP = 128
+MINIMAL_INPUTS = ("1+1=", "1-2=", "1\u22122=", "1*2=", "1\u00d72=", "9/3=", "7/3=", "9\u00f73=", "1/0=", "0+0=")
 
 SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
@@ -36,12 +47,18 @@ def parse_arguments(argv=None):
     """
     try:
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-        parser.add_argument("--font", default=constants.TTF_PATH)
-        parser.add_argument("--display", default=constants.DISPLAY_MAP_PATH)
+        parser.add_argument("--style", choices=list(test_harfbuzz.STYLE_BOUNDARY), default=constants.STYLE_REGULAR)
+        parser.add_argument("--font", default=None)
+        parser.add_argument("--display", default=None)
         parser.add_argument("--cases-per-operator", type=int, default=250)
         parser.add_argument("--seed", type=int, default=777)
-        parser.add_argument("--report", default=os.path.join(constants.REPORTS_DIR, "coretext.json"))
-        return parser.parse_args(argv)
+        parser.add_argument("--report", default=None)
+        arguments = parser.parse_args(argv)
+        paths = constants.font_paths(arguments.style)
+        arguments.font = arguments.font or paths["ttf"]
+        arguments.display = arguments.display or paths["display_map"]
+        arguments.report = arguments.report or os.path.join(constants.REPORTS_DIR, f"coretext-{arguments.style}.json")
+        return arguments
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
 
@@ -86,26 +103,56 @@ def shape_with_coretext(font_path, lines):
         raise RuntimeError(f"shape_with_coretext failed: {error}") from error
 
 
-def build_lines(max_digits, count, seed):
-    """Return the CoreText case list: random per operator, edge, multi-expression and text lines.
+def build_lines(max_digits, count, seed, prefix):
+    """Return the CoreText case list: minimal inputs, random per operator, maximum length, edge,
+    RT1 regressions, multi-expression, text and noise lines.
 
     Args:
         max_digits: N.
         count: random cases per operator.
         seed: random seed.
+        prefix: strict sentinel or nothing.
     """
     try:
         random_source = testlib.make_random_source(seed)
-        lines = []
+        lines = [prefix + text for text in MINIMAL_INPUTS]
         for operator_chars in ("+", testlib.SUBTRACTION_CHARS, testlib.MUL_OPERATORS, testlib.DIV_OPERATORS):
-            lines += [testlib.random_expression(random_source, max_digits, operator_chars) for _ in range(count)]
+            lines += [prefix + testlib.random_expression(random_source, max_digits, operator_chars)
+                      for _ in range(count)]
+        lines += test_harfbuzz.max_length_lines(max_digits, prefix)
         lines += test_harfbuzz.edge_case_lines(max_digits)
-        lines += test_harfbuzz.multi_expression_lines(random_source, max_digits, count // 2)
+        lines += [case[0] for case in rt1_cases.RT1_CASES]
+        lines += test_harfbuzz.multi_expression_lines(random_source, max_digits, count // 2, prefix)
         lines += test_harfbuzz.text_context_lines(random_source, max_digits, count // 2)
         lines += test_harfbuzz.noise_lines(random_source, count)
         return [line for line in lines if "\t" not in line]
     except Exception as error:
         raise RuntimeError(f"build_lines failed: {error}") from error
+
+
+def growth_ratios(lines, coretext_results, oracle, prefix):
+    """Return per-operator worst output/input glyph ratios measured on CoreText's output.
+
+    Args:
+        lines: input lines.
+        coretext_results: (names, clusters) per line.
+        oracle: testlib.Oracle.
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        ratios = {}
+        minimal_lines = {prefix + text for text in MINIMAL_INPUTS}
+        for text, (names, _clusters) in zip(lines, coretext_results):
+            if text not in minimal_lines or not oracle.expressions(text):
+                continue
+            operator_char = next(character for character in text if character in testlib.ALL_OPERATOR_CHARS)
+            ratio = len(names) / len(text)
+            if ratio > ratios.get(operator_char, (0, ""))[0]:
+                ratios[operator_char] = (round(ratio, 2), text, len(names))
+        return {operator_char: {"ratio": ratio, "input": text, "output_glyphs": glyph_count}
+                for operator_char, (ratio, text, glyph_count) in ratios.items()}
+    except Exception as error:
+        raise RuntimeError(f"growth_ratios failed: {error}") from error
 
 
 def main(argv=None):
@@ -116,9 +163,13 @@ def main(argv=None):
     """
     try:
         arguments = parse_arguments(argv)
+        boundary_mode = test_harfbuzz.STYLE_BOUNDARY[arguments.style]
+        prefix = test_harfbuzz.sentinel_prefix(boundary_mode)
         max_digits, display_map = testlib.load_display_map(arguments.display)
-        pattern = testlib.build_oracle_pattern(max_digits)
-        lines = build_lines(max_digits, arguments.cases_per_operator, arguments.seed)
+        pattern = testlib.build_oracle_pattern(max_digits, boundary_mode, decomposes=False)
+        mode = rt1_cases.STRICT if boundary_mode == constants.BOUNDARY_STRICT else rt1_cases.LOOSE
+        hand_written = {case[0]: rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES}
+        lines = build_lines(max_digits, arguments.cases_per_operator, arguments.seed, prefix)
         coretext_results = shape_with_coretext(arguments.font, lines)
         harfbuzz_shaper = testlib.HarfBuzzShaper(arguments.font)
         font_characters = set(chr(codepoint) for codepoint in constants.CMAP_ENTRIES)
@@ -127,31 +178,46 @@ def main(argv=None):
         comparable_count = 0
         engine_mismatches = []
         for text, (names, clusters) in zip(lines, coretext_results):
-            actual = testlib.decode_glyphs(names, clusters, text, display_map)
-            expected = testlib.expected_rendering(text, pattern)
-            if actual != expected:
+            actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+            expected = testlib.expected_rendering(text, pattern, mark_results=True)
+            plain_actual = actual.replace(testlib.RESULT_OPEN, "").replace(testlib.RESULT_CLOSE, "")
+            if actual != expected or (text in hand_written and plain_actual != hand_written[text]):
                 oracle_failures.append({"input": text, "expected": expected, "actual": actual})
-            if set(text) <= font_characters:
+            # CoreText draws a lone combining mark with another glyph than HarfBuzz (the expression
+            # stays untouched in both); such lines are checked against the oracle only.
+            has_combining_mark = any(unicodedata.combining(character) for character in text)
+            if set(text) <= font_characters and not has_combining_mark:
                 comparable_count += 1
                 harfbuzz_names, _ = harfbuzz_shaper.shape(text)
                 if harfbuzz_names == names:
                     identical_count += 1
                 else:
-                    engine_mismatches.append(text)
+                    engine_mismatches.append({"input": text, "coretext": names, "harfbuzz": harfbuzz_names})
+        ratios = growth_ratios(lines, coretext_results, pattern, prefix)
+        worst_ratio = max(entry["ratio"] for entry in ratios.values())
         report = {
-            "font": arguments.font, "cases": len(lines), "passed": len(lines) - len(oracle_failures),
+            "font": arguments.font, "style": arguments.style, "cases": len(lines),
+            "passed": len(lines) - len(oracle_failures),
+            "growth_ratio_per_operator": ratios, "growth_ratio_worst": worst_ratio,
+            "growth_ratio_limit": GROWTH_RATIO_LIMIT, "coretext_growth_cap": CORETEXT_GROWTH_CAP,
             "oracle_failures": oracle_failures[:50],
             "glyph_streams_compared_with_harfbuzz": comparable_count,
             "glyph_streams_identical": identical_count, "engine_mismatches": engine_mismatches[:50],
         }
-        print(f"[CoreText] oracle {report['passed']}/{len(lines)}; glyph streams identical to HarfBuzz "
-              f"{identical_count}/{comparable_count}")
+        print(f"[CoreText {arguments.style}] oracle {report['passed']}/{len(lines)}; glyph streams identical to "
+              f"HarfBuzz {identical_count}/{comparable_count}; worst growth ratio {worst_ratio}x "
+              f"(limit {GROWTH_RATIO_LIMIT}x, cap {CORETEXT_GROWTH_CAP}x)")
+        for operator_char, entry in sorted(ratios.items()):
+            print(f"    growth {operator_char!r}: {entry['input']!r} -> {entry['output_glyphs']} glyphs = {entry['ratio']}x")
         for failure in oracle_failures[:MAX_FAILURES_SHOWN]:
             print(f"    FAIL {failure['input']!r}\n      expected {failure['expected']!r}\n      actual   {failure['actual']!r}")
         os.makedirs(os.path.dirname(arguments.report), exist_ok=True)
         with open(arguments.report, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=1, ensure_ascii=False)
-        return 0 if not oracle_failures and identical_count == comparable_count else 1
+        growth_ok = worst_ratio < GROWTH_RATIO_LIMIT and len(ratios) == len(testlib.ALL_OPERATOR_CHARS) - 0
+        if not growth_ok:
+            print(f"    GROWTH CHECK FAILED: {ratios}")
+        return 0 if not oracle_failures and identical_count == comparable_count and growth_ok else 1
     except Exception as error:
         raise RuntimeError(f"test_coretext main failed: {error}") from error
 

@@ -43,18 +43,22 @@ CANDIDATE_PATTERN = re.compile(rf"(?<![0-9])([0-9]+)([{re.escape(ALL_OPERATOR_CH
 COVERED_CODEPOINTS = frozenset(constants.CMAP_ENTRIES)
 
 
-def is_covered(character):
+def is_covered(character, decomposes=True):
     """Return True if the font shapes this character itself (directly or after NFD decomposition).
 
     HarfBuzz decomposes an uncovered precomposed character (e.g. U+00E9) when the font covers
-    every part of its canonical decomposition, so such characters stay in the run.
+    every part of its canonical decomposition, so such characters stay in the run. CoreText does
+    not: it shapes them with a fallback font, which starts a new run.
 
     Args:
         character: one character.
+        decomposes: True for HarfBuzz-like engines, False for CoreText.
     """
     try:
         if ord(character) in COVERED_CODEPOINTS:
             return True
+        if not decomposes:
+            return False
         decomposed = unicodedata.normalize("NFD", character)
         return decomposed != character and all(ord(part) in COVERED_CODEPOINTS for part in decomposed)
     except Exception as error:
@@ -64,16 +68,19 @@ def is_covered(character):
 class Oracle:
     """Reference implementation of the input policy for one N and one boundary mode."""
 
-    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE):
+    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True):
         """Store the policy parameters.
 
         Args:
             max_digits: N, maximum digits per operand.
             boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+            decomposes: whether the engine decomposes uncovered precomposed characters (HarfBuzz
+                does, CoreText does not); see is_covered.
         """
         try:
             self.max_digits = max_digits
             self.boundary_mode = boundary_mode
+            self.decomposes = decomposes
         except Exception as error:
             raise RuntimeError(f"Oracle init failed: {error}") from error
 
@@ -102,7 +109,7 @@ class Oracle:
                 return strict
             if strict:
                 return False
-            return not is_covered(previous)
+            return not is_covered(previous, self.decomposes)
         except Exception as error:
             raise RuntimeError(f"left_boundary_ok failed: {error}") from error
 
@@ -189,15 +196,16 @@ class Oracle:
             raise RuntimeError(f"render({text!r}) failed: {error}") from error
 
 
-def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE):
+def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True):
     """Return the Oracle for N = max_digits (kept under its v1 name for the test scripts).
 
     Args:
         max_digits: maximum digits per operand.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        decomposes: False for CoreText (see is_covered).
     """
     try:
-        return Oracle(max_digits, boundary_mode)
+        return Oracle(max_digits, boundary_mode, decomposes)
     except Exception as error:
         raise RuntimeError(f"build_oracle_pattern failed: {error}") from error
 

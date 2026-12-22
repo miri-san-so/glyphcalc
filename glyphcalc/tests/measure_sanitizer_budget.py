@@ -28,8 +28,8 @@ from testlib import constants  # noqa: E402
 
 from fontTools.ttLib import TTFont  # noqa: E402
 
-CANARY_TEXT = "129+871="
-CANARY_GLYPH = "ra1_0"
+CANARY_TEXT = " 129+871="   # leading space: a valid left boundary in both Regular (loose) and Strict
+CANARY_GLYPH = "res0"   # a visible result digit: only present when the whole pipeline ran
 SEARCH_UPPER_BOUND = 100
 SCRATCH_FONT = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/budget_probe.ttf"
 

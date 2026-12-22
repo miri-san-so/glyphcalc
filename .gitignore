@@ -14,3 +14,4 @@ __pycache__/
 # Local environments
 .venv/
 venv/
+research/artifacts/redteam-robustness/hb/src-*/

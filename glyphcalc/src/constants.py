@@ -253,9 +253,15 @@ LOOKUP_REMAINDER = "REMAINDER"
 LOOKUP_ZEROS = "ZEROS"
 LOOKUP_SEAL = "SEAL"
 LOOKUP_REVEAL = "REVEAL"
+# Type 3 closure anchor: 'zero' -> [zero, every other glyph]. At run time rlig picks alternate 0
+# (zero -> zero, a no-op); subsetters (hb-subset's bounded GSUB closure) reach every glyph in one
+# step, so a subset font keeps the whole engine.
+LOOKUP_CLOSURE = "CLOSURE"
+CLOSURE_ANCHOR_GLYPH = "zero"
 TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_COPY_B,
     LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL, LOOKUP_REVEAL,
+    LOOKUP_CLOSURE,
 )
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
@@ -280,4 +286,7 @@ CANARY_CASES = (
     ("12\u00d79=", "12\u00d79=108"),
     ("17/5=", "17/5=3r2"),
     ("7\u00f70=", "7\u00f70=E"),
+    # Long cases: the deepest pipeline glyphs (hb-subset's bounded closure used to drop them).
+    ("9999999999999-99999999=", "9999999999999-99999999=9999900000000"),
+    ("99999999999999999999+1=", "99999999999999999999+1=100000000000000000000"),
 )

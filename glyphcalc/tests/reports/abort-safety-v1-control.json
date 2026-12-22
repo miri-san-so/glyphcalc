@@ -1,0 +1,656 @@
+{
+ "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/fixtures/v1-control/GlyphCalc-v1-Regular.ttf",
+ "label": "v1-control",
+ "harfbuzz": "15.0.0",
+ "burner_groups": 13,
+ "sweep_per_line": 600,
+ "aborted_runs_total": 12020,
+ "outcomes_after_abort": {
+  "correct": 6,
+  "no_result": 11235,
+  "WRONG": 779
+ },
+ "lines_wrong_without_abort": 2,
+ "verdict": "unsafe",
+ "lines": [
+  {
+   "input": "129+871=",
+   "largest_abort_free_burners": 4001,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 509,
+    "WRONG": 92
+   },
+   "wrong_examples": [
+    {
+     "burners": 4002,
+     "shown": "129+871=001000"
+    },
+    {
+     "burners": 4003,
+     "shown": "129+871=0000001000"
+    },
+    {
+     "burners": 4004,
+     "shown": "129+871=00000000001000"
+    },
+    {
+     "burners": 4005,
+     "shown": "129+871=000000000000001000"
+    },
+    {
+     "burners": 4006,
+     "shown": "129+871=000000000000000001000"
+    }
+   ]
+  },
+  {
+   "input": "3-5=    ",
+   "largest_abort_free_burners": 3998,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 505,
+    "WRONG": 96
+   },
+   "wrong_examples": [
+    {
+     "burners": 3999,
+     "shown": "3-5=002    "
+    },
+    {
+     "burners": 4000,
+     "shown": "3-5=0000002    "
+    },
+    {
+     "burners": 4001,
+     "shown": "3-5=00000000002    "
+    },
+    {
+     "burners": 4002,
+     "shown": "3-5=000000000000002    "
+    },
+    {
+     "burners": 4003,
+     "shown": "3-5=0000000000000000002    "
+    }
+   ]
+  },
+  {
+   "input": "1−2=    ",
+   "largest_abort_free_burners": 3998,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 505,
+    "WRONG": 96
+   },
+   "wrong_examples": [
+    {
+     "burners": 3999,
+     "shown": "1−2=001    "
+    },
+    {
+     "burners": 4000,
+     "shown": "1−2=0000001    "
+    },
+    {
+     "burners": 4001,
+     "shown": "1−2=00000000001    "
+    },
+    {
+     "burners": 4002,
+     "shown": "1−2=000000000000001    "
+    },
+    {
+     "burners": 4003,
+     "shown": "1−2=0000000000000000001    "
+    }
+   ]
+  },
+  {
+   "input": "12×9=   ",
+   "largest_abort_free_burners": 4051,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 558,
+    "WRONG": 43
+   },
+   "wrong_examples": [
+    {
+     "burners": 4052,
+     "shown": "12×9=0108   "
+    },
+    {
+     "burners": 4053,
+     "shown": "12×9=00000108   "
+    },
+    {
+     "burners": 4054,
+     "shown": "12×9=000000000108   "
+    },
+    {
+     "burners": 4055,
+     "shown": "12×9=0000000000000108   "
+    },
+    {
+     "burners": 4056,
+     "shown": "12×9=00000000000000000108   "
+    }
+   ]
+  },
+  {
+   "input": "17/5=   ",
+   "largest_abort_free_burners": 4050,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 557,
+    "WRONG": 44
+   },
+   "wrong_examples": [
+    {
+     "burners": 4051,
+     "shown": "17/5=03r2   "
+    },
+    {
+     "burners": 4052,
+     "shown": "17/5=000003r2   "
+    },
+    {
+     "burners": 4053,
+     "shown": "17/5=0000000003r2   "
+    },
+    {
+     "burners": 4054,
+     "shown": "17/5=00000000000003r2   "
+    },
+    {
+     "burners": 4055,
+     "shown": "17/5=000000000000000003r2   "
+    }
+   ]
+  },
+  {
+   "input": "7÷0=    ",
+   "largest_abort_free_burners": 4094,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 601,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "1+1=    ",
+   "largest_abort_free_burners": 4002,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 509,
+    "WRONG": 92
+   },
+   "wrong_examples": [
+    {
+     "burners": 4003,
+     "shown": "1+1=0002    "
+    },
+    {
+     "burners": 4004,
+     "shown": "1+1=00000002    "
+    },
+    {
+     "burners": 4005,
+     "shown": "1+1=000000000002    "
+    },
+    {
+     "burners": 4006,
+     "shown": "1+1=0000000000000002    "
+    },
+    {
+     "burners": 4007,
+     "shown": "1+1=00000000000000000002    "
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999+99999999999999999999=",
+   "largest_abort_free_burners": 2028,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 584,
+    "WRONG": 16
+   },
+   "wrong_examples": [
+    {
+     "burners": 2030,
+     "shown": "99999999999999999999+99999999999999999999=19999999999999998    "
+    },
+    {
+     "burners": 2031,
+     "shown": "99999999999999999999+99999999999999999999=19999999999998       "
+    },
+    {
+     "burners": 2032,
+     "shown": "99999999999999999999+99999999999999999999=1999999998           "
+    },
+    {
+     "burners": 2033,
+     "shown": "99999999999999999999+99999999999999999999=1999998              "
+    },
+    {
+     "burners": 2034,
+     "shown": "99999999999999999999+99999999999999999999=198                  "
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999+1=",
+   "largest_abort_free_burners": 2014,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 570,
+    "WRONG": 30
+   },
+   "wrong_examples": [
+    {
+     "burners": 2016,
+     "shown": "99999999999999999999+1=09999999999999999999 "
+    },
+    {
+     "burners": 2017,
+     "shown": "99999999999999999999+1=099999999999999999   "
+    },
+    {
+     "burners": 2018,
+     "shown": "99999999999999999999+1=0999999999999999     "
+    },
+    {
+     "burners": 2019,
+     "shown": "99999999999999999999+1=09999999999999       "
+    },
+    {
+     "burners": 2020,
+     "shown": "99999999999999999999+1=099999999999         "
+    }
+   ]
+  },
+  {
+   "input": "1-99999999999999999999=",
+   "largest_abort_free_burners": 2013,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 569,
+    "WRONG": 32
+   },
+   "wrong_examples": [
+    {
+     "burners": 2014,
+     "shown": "1-99999999999999999999=099999999999999999998"
+    },
+    {
+     "burners": 2015,
+     "shown": "1-99999999999999999999=099999999            "
+    },
+    {
+     "burners": 2016,
+     "shown": "1-99999999999999999999=0                    "
+    },
+    {
+     "burners": 2017,
+     "shown": "1-99999999999999999999=0                    "
+    },
+    {
+     "burners": 2018,
+     "shown": "1-99999999999999999999=0                    "
+    }
+   ]
+  },
+  {
+   "input": "10000000000000000000-1=",
+   "largest_abort_free_burners": 2013,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 569,
+    "WRONG": 32
+   },
+   "wrong_examples": [
+    {
+     "burners": 2014,
+     "shown": "10000000000000000000-1=009999999999999999999"
+    },
+    {
+     "burners": 2015,
+     "shown": "10000000000000000000-1=010000000            "
+    },
+    {
+     "burners": 2016,
+     "shown": "10000000000000000000-1=0                    "
+    },
+    {
+     "burners": 2017,
+     "shown": "10000000000000000000-1=0                    "
+    },
+    {
+     "burners": 2018,
+     "shown": "10000000000000000000-1=0                    "
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999-10000000000000000000=",
+   "largest_abort_free_burners": 2028,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 584,
+    "WRONG": 17
+   },
+   "wrong_examples": [
+    {
+     "burners": 2029,
+     "shown": "99999999999999999999-10000000000000000000=089                  "
+    },
+    {
+     "burners": 2030,
+     "shown": "99999999999999999999-10000000000000000000=0                    "
+    },
+    {
+     "burners": 2031,
+     "shown": "99999999999999999999-10000000000000000000=0                    "
+    },
+    {
+     "burners": 2032,
+     "shown": "99999999999999999999-10000000000000000000=0                    "
+    },
+    {
+     "burners": 2033,
+     "shown": "99999999999999999999-10000000000000000000=0                    "
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999*9=",
+   "largest_abort_free_burners": 2031,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 587,
+    "WRONG": 13
+   },
+   "wrong_examples": [
+    {
+     "burners": 2033,
+     "shown": "99999999999999999999*9=89999999999999991    "
+    },
+    {
+     "burners": 2034,
+     "shown": "99999999999999999999*9=81                   "
+    },
+    {
+     "burners": 2035,
+     "shown": "99999999999999999999*9=                     "
+    },
+    {
+     "burners": 2036,
+     "shown": "99999999999999999999*9=                     "
+    },
+    {
+     "burners": 2037,
+     "shown": "99999999999999999999*9=                     "
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999×7=",
+   "largest_abort_free_burners": 2031,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 587,
+    "WRONG": 13
+   },
+   "wrong_examples": [
+    {
+     "burners": 2033,
+     "shown": "99999999999999999999×7=69999999999999993    "
+    },
+    {
+     "burners": 2034,
+     "shown": "99999999999999999999×7=63                   "
+    },
+    {
+     "burners": 2035,
+     "shown": "99999999999999999999×7=                     "
+    },
+    {
+     "burners": 2036,
+     "shown": "99999999999999999999×7=                     "
+    },
+    {
+     "burners": 2037,
+     "shown": "99999999999999999999×7=                     "
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999/7=",
+   "largest_abort_free_burners": 2032,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 588,
+    "WRONG": 13
+   },
+   "wrong_examples": [
+    {
+     "burners": 2033,
+     "shown": "99999999999999999999/7=14285714285714285714"
+    },
+    {
+     "burners": 2034,
+     "shown": "99999999999999999999/7=142857142           "
+    },
+    {
+     "burners": 2035,
+     "shown": "99999999999999999999/7=                    "
+    },
+    {
+     "burners": 2036,
+     "shown": "99999999999999999999/7=                    "
+    },
+    {
+     "burners": 2037,
+     "shown": "99999999999999999999/7=                    "
+    }
+   ]
+  },
+  {
+   "input": "10000000000000000000÷9=",
+   "largest_abort_free_burners": 2031,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 587,
+    "WRONG": 14
+   },
+   "wrong_examples": [
+    {
+     "burners": 2032,
+     "shown": "10000000000000000000÷9=01111111111111111111r1"
+    },
+    {
+     "burners": 2033,
+     "shown": "10000000000000000000÷9=01111111111111111111"
+    },
+    {
+     "burners": 2034,
+     "shown": "10000000000000000000÷9=011111111           "
+    },
+    {
+     "burners": 2035,
+     "shown": "10000000000000000000÷9=                    "
+    },
+    {
+     "burners": 2036,
+     "shown": "10000000000000000000÷9=                    "
+    }
+   ]
+  },
+  {
+   "input": "12345678901234567890-98765432109876543210=",
+   "largest_abort_free_burners": 2027,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 583,
+    "WRONG": 18
+   },
+   "wrong_examples": [
+    {
+     "burners": 2028,
+     "shown": "12345678901234567890-98765432109876543210=086419753208641975320"
+    },
+    {
+     "burners": 2029,
+     "shown": "12345678901234567890-98765432109876543210=086                  "
+    },
+    {
+     "burners": 2030,
+     "shown": "12345678901234567890-98765432109876543210=0                    "
+    },
+    {
+     "burners": 2031,
+     "shown": "12345678901234567890-98765432109876543210=0                    "
+    },
+    {
+     "burners": 2032,
+     "shown": "12345678901234567890-98765432109876543210=0                    "
+    }
+   ]
+  },
+  {
+   "input": "98765432109876543210/3=",
+   "largest_abort_free_burners": 2031,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 2,
+    "no_result": 587,
+    "WRONG": 12
+   },
+   "wrong_examples": [
+    {
+     "burners": 2034,
+     "shown": "98765432109876543210/3=329218107           "
+    },
+    {
+     "burners": 2035,
+     "shown": "98765432109876543210/3=                    "
+    },
+    {
+     "burners": 2036,
+     "shown": "98765432109876543210/3=                    "
+    },
+    {
+     "burners": 2037,
+     "shown": "98765432109876543210/3=                    "
+    },
+    {
+     "burners": 2038,
+     "shown": "98765432109876543210/3=                    "
+    }
+   ]
+  },
+  {
+   "input": "129+871= 3-5= 12×9= 17/5=",
+   "largest_abort_free_burners": 1958,
+   "clean_outcome": "WRONG",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 514,
+    "WRONG": 87
+   },
+   "wrong_examples": [
+    {
+     "burners": 1959,
+     "shown": "129+871=1000 3-5=-2 12×9=108 17/5=0000000000003r2"
+    },
+    {
+     "burners": 1960,
+     "shown": "129+871=1000 3-5=-2 12×9=000000108 17/5=00000000000000000003r2"
+    },
+    {
+     "burners": 1961,
+     "shown": "129+871=1000 3-5=-2 12×9=000000000000000000108 17/5=00000000000000000003r2"
+    },
+    {
+     "burners": 1962,
+     "shown": "129+871=1000 3-5=00000000000002 12×9=000000000000000000108 17/5=00000000000000000003r2"
+    },
+    {
+     "burners": 1963,
+     "shown": "129+871=000001000 3-5=000000000000000000002 12×9=000000000000000000108 17/5=00000000000000000003r2"
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999+99999999999999999999= 99999999999999999999*9= 1-99999999999999999999=",
+   "largest_abort_free_burners": 2026,
+   "clean_outcome": "WRONG",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 582,
+    "WRONG": 19
+   },
+   "wrong_examples": [
+    {
+     "burners": 2027,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=89999999999999999991  1-99999999999999999999=0                    "
+    },
+    {
+     "burners": 2028,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    "
+    },
+    {
+     "burners": 2029,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    "
+    },
+    {
+     "burners": 2030,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    "
+    },
+    {
+     "burners": 2031,
+     "shown": "99999999999999999999+99999999999999999999=1999999999998         99999999999999999999*9=                      1-99999999999999999999=0                    "
+    }
+   ]
+  }
+ ]
+}

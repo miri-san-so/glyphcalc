@@ -1,14 +1,40 @@
 #!/bin/sh
-# Build GlyphCalc and run every test. Stops at the first failing step.
-#   sh tests/run_all.sh            everything (opens and closes one Safari window)
-#   sh tests/run_all.sh --no-safari
+# Build the three GlyphCalc fonts and run every test. Stops at the first failing step and prints
+# that step's full output.
+#   sh tests/run_all.sh              everything (opens and closes one Safari window; ~6 minutes)
+#   sh tests/run_all.sh --no-safari  skip Safari (WebKit is still covered by WKWebView)
 set -e
 cd "$(dirname "$0")/.."
-python3 src/build_font.py > /dev/null
-python3 -m ots fonts/GlyphCalc-Regular.woff2 build/ots-check.ttf
-python3 tests/test_canary.py
-python3 tests/test_harfbuzz.py --exhaustive
-python3 tests/test_coretext.py
-python3 tests/measure_sanitizer_budget.py 2>/dev/null | grep -E '"(extra_full_aliases_until_gsub_dropped|binding_limit_at_drop|subtable_cap_used_percent)"'
-python3 tests/browser/run_browsers.py "$@"
+mkdir -p build
+STEP_LOG=build/run_all-step.log
+STYLES="Regular Strict"
+
+# step TITLE LINES COMMAND...: run COMMAND, stop with its full log if it fails, else show its last LINES lines.
+step() {
+  title=$1; lines=$2; shift 2
+  echo "== $title"
+  if ! "$@" > "$STEP_LOG" 2>&1; then
+    cat "$STEP_LOG"
+    echo "FAILED: $title"
+    exit 1
+  fi
+  tail -n "$lines" "$STEP_LOG"
+}
+
+step "build (Regular loose, Strict, LCD)" 3 python3 src/build_font.py
+for font in fonts/GlyphCalc-Regular.woff2 fonts/GlyphCalc-Strict.woff2 fonts/GlyphCalc-LCD.woff2; do
+  step "OTS sanitizer $font" 1 python3 -m ots "$font" build/ots-check.ttf
+done
+step "canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText)" 1 python3 tests/test_canary.py
+for style in $STYLES; do
+  step "HarfBuzz $style (exhaustive)" 1 python3 tests/test_harfbuzz.py --style "$style" --exhaustive
+  step "CoreText $style" 1 python3 tests/test_coretext.py --style "$style"
+  step "forced-abort safety $style" 1 python3 tests/test_abort_safety.py --style "$style"
+done
+step "forced-abort negative control (pre-rework v1 font must be UNSAFE)" 1 python3 tests/test_abort_safety.py --control
+step "independent outline decoder (full fonts and subsets)" 7 python3 tests/test_outline_decoder.py
+step "lookup / rule coverage and (|A|,|B|) length pairs" 12 python3 tests/test_coverage.py
+step "sanitizer budget" 16 python3 tests/measure_sanitizer_budget.py
+step "browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots" 5 python3 tests/browser/run_browsers.py "$@"
+step "Chrome live typing (CDP) with GLUE-less negative control" 1 python3 tests/browser/live_typing.py
 echo "ALL GREEN"

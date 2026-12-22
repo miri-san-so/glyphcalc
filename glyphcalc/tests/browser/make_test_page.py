@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Generate tests/browser/test.html: the GlyphCalc browser check page.
 
-Every row shows an input rendered in GlyphCalc next to the oracle's expected rendering. Rows
-marked "width" are verified automatically in the page: all GlyphCalc glyphs are monospace
-(0.6 em) except the zero-width padding, so a correctly computed row is exactly
-len(expected) x 0.6 x font-size pixels wide, and a row whose GSUB did not run is narrower.
+Every row shows an input rendered in GlyphCalc (Regular or Strict) next to the oracle's expected
+rendering. Rows marked "width" are verified automatically in the page: every visible GlyphCalc
+glyph advances 0.6 em (full-width digits 1 em) and every internal glyph has zero advance, so a
+correctly computed row is exactly as wide as its expected text (data-em, computed here from the
+font's own advances), and a row whose result is missing or different has another width.
+"correct-or-blank" rows (strict font across a shaping-run split) pass with either the correct
+result or no result, never with anything else.
 The page reports its results to the local test server (run_browsers.py) and shows a banner.
 
 Usage: python3 tests/browser/make_test_page.py
@@ -13,6 +16,8 @@ Usage: python3 tests/browser/make_test_page.py
 import html
 import os
 import sys
+
+from fontTools.ttLib import TTFont
 
 BROWSER_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(BROWSER_DIR))
@@ -24,9 +29,22 @@ PAGE_PATH = os.path.join(BROWSER_DIR, "test.html")
 CHECK_WIDTH = "width"
 CHECK_VISUAL = "visual"
 CHECK_NOT_WEBKIT = "width-not-webkit"  # documented WebKit limitation: width-checked in Chrome/Firefox only
+CHECK_CORRECT_OR_BLANK = "correct-or-blank"
 LONGEST = "9" * constants.DEFAULT_MAX_DIGITS
+REGULAR = constants.STYLE_REGULAR
+STRICT = constants.STYLE_STRICT
+STYLE_CSS_CLASS = {REGULAR: "", STRICT: "strict"}
+# Documented engine behaviour, verified on the screenshots. In these engines the row is measured
+# and classified (correct / no result / other) but reported as a known limitation, not a pass.
+WEBKIT_ENGINES = ("webkit", "safari")
+FIREFOX_ENGINES = ("firefox",)
+# WebKit line layout measures each word separately while the painter shapes the whole run: the
+# painted result is right, the box width is the width of the separately shaped words.
+KNOWN_WEBKIT_WORD_WIDTHS = WEBKIT_ENGINES
+# Firefox's word cache splits a run at NBSP when the run has no U+0020: the font sees each word alone.
+KNOWN_FIREFOX_NBSP_SPLIT = FIREFOX_ENGINES
 
-# (source text, extra CSS class, inner HTML override or None, check mode, note)
+# (source text, extra CSS class, inner HTML override or None, check mode, note[, style[, known engines]])
 ROWS = [
     ("129+871=", "", None, CHECK_WIDTH, "canary: baseline example"),
     ("3-5=", "", None, CHECK_WIDTH, "negative result"),
@@ -50,20 +68,47 @@ ROWS = [
     ("12\u00d734=", "", None, CHECK_WIDTH, "untouched: 2-digit multiplier"),
     ("1+2+3=", "", None, CHECK_WIDTH, "untouched: chain"),
     ("123456789012345678901+1=", "", None, CHECK_WIDTH, "untouched: 21 digits"),
-    ("12+30= 7-9= 6\u00d77= 85\u00f74=", "", None, CHECK_WIDTH, "several per line"),
-    ("1+1=\u00a02+2=", "", None, CHECK_WIDTH, "NBSP separator"),
-    ("total 64+36= ok", "", None, CHECK_VISUAL, "inside text (fallback font)"),
+    ("12+30= 7-9= 6\u00d77= 85\u00f74=", "", None, CHECK_WIDTH, "several per line ('= 7' guards the first ones)",
+     REGULAR, KNOWN_WEBKIT_WORD_WIDTHS),
+    ("1+1=\u00a02+2=", "", None, CHECK_WIDTH, "NBSP separator", REGULAR, KNOWN_FIREFOX_NBSP_SPLIT),
+    ("total 64+36= ok", "", None, CHECK_WIDTH, "inside text"),
     ("250+750=", "spaced", None, CHECK_VISUAL, "letter-spacing: 2px"),
-    ("250+750=", "no-calt", None, CHECK_WIDTH, "calt off (rlig/rclt on)"),
+    ("250+750=", "no-calt", None, CHECK_WIDTH, "calt off (lookups are rlig-only)"),
+    ("12+30=", "", '<span lang="ar">12+30=</span>', CHECK_WIDTH, "lang=ar: result printed once (D25)"),
     ("250+750=", "no-ligatures", None, CHECK_WIDTH, "font-variant-ligatures: none"),
     ("250+750=", "speed", None, CHECK_WIDTH, "text-rendering: optimizeSpeed"),
-    ("31415926535-27182818284=", "colored", None, CHECK_WIDTH, "color (COLR currentColor)"),
+    ("31415926535-27182818284=", "colored", None, CHECK_WIDTH, "colour"),
     ("12\u00d79=", "", "<span>12</span>\u00d7<span>9</span>=", CHECK_NOT_WEBKIT, "split across spans (not WebKit)"),
     ("3-5=", "break-normal", None, CHECK_NOT_WEBKIT, "word-break: normal (WebKit splits after -)"),
     ("12+34=", "", "<b>12+34=</b>", CHECK_VISUAL, "synthetic bold"),
     ("129+871=", "small", None, CHECK_VISUAL, "12px"),
     ("12+30=", "", '<span dir="rtl">\u05e9\u05dc\u05d5\u05dd <bdi dir="ltr">12+30=</bdi></span>',
      CHECK_VISUAL, "RTL text, isolated"),
+    # Red-team RT1 regressions (loose Regular font): no result, never a shorter operand.
+    ("1 000+1=", "", None, CHECK_WIDTH, "RT1: thousands space", REGULAR, KNOWN_WEBKIT_WORD_WIDTHS),
+    ("1\u00a0000+1=", "", None, CHECK_WIDTH, "RT1: thousands NBSP", REGULAR, KNOWN_FIREFOX_NBSP_SPLIT),
+    ("1\u202f000+1=", "", None, CHECK_WIDTH, "RT1: thousands NNBSP"),
+    ("0x10+1=", "", None, CHECK_WIDTH, "RT1: hex"),
+    ("4:30+1=", "", None, CHECK_WIDTH, "RT1: time"),
+    ("1e5+1=", "", None, CHECK_WIDTH, "RT1: exponent"),
+    ("l29+871=", "", None, CHECK_WIDTH, "RT1: letter l"),
+    ("1\uff129+871=", "", None, CHECK_WIDTH, "RT1: full-width digit"),
+    ("2+2= 5", "", None, CHECK_WIDTH, "RT1: = space digit", REGULAR, KNOWN_WEBKIT_WORD_WIDTHS),
+    ("1+1==2", "", None, CHECK_WIDTH, "RT1: =="),
+    # Strict font: needs a space or '=' before A in the same run.
+    ("=129+871=", "", None, CHECK_WIDTH, "strict: = sentinel", STRICT),
+    ("129+871=", "", None, CHECK_WIDTH, "strict: start of run -> nothing", STRICT),
+    ("total 64+36= ok", "", None, CHECK_WIDTH, "strict: space before A", STRICT, KNOWN_WEBKIT_WORD_WIDTHS),
+    ("=3-5= =12\u00d79= =17/5=", "", None, CHECK_WIDTH, "strict: several", STRICT),
+    (f"={LONGEST}+{LONGEST}=", "", None, CHECK_WIDTH, "strict: 20+20 digits", STRICT),
+    ("=129+871=", "", '=<span class="red">1</span>29+871=', CHECK_CORRECT_OR_BLANK,
+     "strict: colour span in A (Safari splits)", STRICT),
+    ("=129+871=", "", '=<span style="font-size:1.0001em">1</span>29+871=', CHECK_CORRECT_OR_BLANK,
+     "strict: size change in A (all split)", STRICT),
+    ("=129+871=", "", '=1<wbr>29+871=', CHECK_CORRECT_OR_BLANK, "strict: wbr in A", STRICT),
+    ("=129+871=", "", '=12<a href="#">9</a>+871=', CHECK_CORRECT_OR_BLANK, "strict: link in A", STRICT),
+    ("=1 000+1=", "", None, CHECK_WIDTH, "strict: thousands space", STRICT),
+    ("=1\u00a0000+1=", "", None, CHECK_WIDTH, "strict: thousands NBSP (no result even when split)", STRICT),
 ]
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
@@ -75,6 +120,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   @font-face {{
     font-family: "GlyphCalc";
     src: url("../../fonts/GlyphCalc-Regular.woff2") format("woff2");
+    font-display: block;
+  }}
+  @font-face {{
+    font-family: "GlyphCalc Strict";
+    src: url("../../fonts/GlyphCalc-Strict.woff2") format("woff2");
+    font-display: block;
   }}
   body {{ margin: 12px; background: #fff; color: #111; font-family: Helvetica, Arial, sans-serif; }}
   h1 {{ font-size: 16px; margin: 0 0 6px; }}
@@ -84,7 +135,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   table {{ border-collapse: collapse; }}
   td {{ padding: 1px 8px; border-bottom: 1px solid #ddd; vertical-align: middle; white-space: nowrap; }}
   td.number {{ color: #888; font-size: 11px; }}
-  .calc {{ font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: nowrap; word-break: keep-all; }}
+  /* research/03 rule 4.2.1, plus word-break: keep-all (WebKit splits shaping after '-'). */
+  .calc {{ font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: pre;
+          unicode-bidi: isolate; overflow-wrap: normal; word-break: keep-all; letter-spacing: normal;
+          text-transform: none; }}
+  .calc.strict {{ font-family: "GlyphCalc Strict", Helvetica, sans-serif; }}
+  .red {{ color: #c00; }}
   .break-normal {{ word-break: normal; }}
   td.expected {{ font-family: Menlo, monospace; font-size: 13px; color: #0a5; }}
   td.note {{ font-size: 11px; color: #555; }}
@@ -101,7 +157,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <div id="banner">waiting for fonts...</div>
-<h1>GlyphCalc v1 (N = {max_digits}): left = font output, green = oracle; width rows are measured automatically</h1>
+<h1>GlyphCalc (N = {max_digits}), Regular and Strict: left = font output, green = oracle; width rows are measured automatically</h1>
 <table>
 {rows}
 </table>
@@ -122,7 +178,7 @@ const BROWSER_NAME = new URLSearchParams(location.search).get("browser") ?? "";
  */
 function checkRows() {{
   try {{
-    const summary = {{ passed: 0, total: 0, failures: [] }};
+    const summary = {{ passed: 0, total: 0, failures: [], known: [] }};
     document.querySelectorAll("tr[data-check]").forEach((row) => {{
       try {{
         const statusCell = row.querySelector("td.status");
@@ -133,16 +189,27 @@ function checkRows() {{
         }}
         const calcElement = row.querySelector(".calc");
         const fontSize = parseFloat(getComputedStyle(calcElement)?.fontSize ?? "0");
-        const expectedWidth = Array.from(row.dataset.expected ?? "").length * CELL_EM * fontSize;
+        const expectedWidth = parseFloat(row.dataset.em ?? "0") * fontSize;
+        const blankWidth = parseFloat(row.dataset.blankEm ?? "0") * fontSize;
         const measuredWidth = calcElement.getBoundingClientRect().width;
-        const isPass = Math.abs(measuredWidth - expectedWidth) <= TOLERANCE_PX;
+        const isCorrect = Math.abs(measuredWidth - expectedWidth) <= TOLERANCE_PX;
+        const isBlank = Math.abs(measuredWidth - blankWidth) <= TOLERANCE_PX;
+        const isPass = isCorrect || (row.dataset.check === "correct-or-blank" && isBlank);
+        const knownEngines = (row.dataset.known ?? "").split(",").filter((engine) => engine);
+        if (knownEngines.includes(BROWSER_NAME) && !isCorrect) {{
+          const verdict = isBlank ? "no result" : "other width";
+          summary.known.push(`row ${{row.dataset.index}}: ${{verdict}}`);
+          statusCell.textContent = `KNOWN (${{verdict}})`;
+          return;
+        }}
         summary.total += 1;
         if (isPass) {{
           summary.passed += 1;
         }} else {{
           summary.failures.push(`row ${{row.dataset.index}}: ${{measuredWidth.toFixed(1)}}px != ${{expectedWidth.toFixed(1)}}px`);
         }}
-        statusCell.textContent = isPass ? "PASS" : `FAIL ${{measuredWidth.toFixed(0)}}/${{expectedWidth.toFixed(0)}}`;
+        const passLabel = isCorrect ? "PASS" : "PASS (no result)";
+        statusCell.textContent = isPass ? passLabel : `FAIL ${{measuredWidth.toFixed(0)}}/${{expectedWidth.toFixed(0)}}`;
         statusCell.classList.add(isPass ? CLASS_PASS : CLASS_FAIL);
       }} catch (rowError) {{
         console.error("row check failed", rowError);
@@ -164,6 +231,7 @@ function reportSummary(summary) {{
     const banner = document.getElementById("banner");
     const isAllPass = summary.passed === summary.total && summary.total > 0;
     banner.textContent = `${{isAllPass ? "PASS" : "FAIL"}}: ${{summary.passed}}/${{summary.total}} width checks` +
+      (summary.known.length ? `, ${{summary.known.length}} known engine limitations` : "") +
       (isAllPass ? "" : ` (${{summary.failures.join("; ")}})`);
     banner.className = isAllPass ? CLASS_PASS : CLASS_FAIL;
     document.title = banner.textContent;
@@ -184,7 +252,8 @@ function reportSummary(summary) {{
  */
 async function runChecks() {{
   try {{
-    await document.fonts.load('22px "GlyphCalc"');
+    await document.fonts.load('22px "GlyphCalc"', "0=");
+    await document.fonts.load('22px "GlyphCalc Strict"', "0=");
     await document.fonts.ready;
     reportSummary(checkRows());
   }} catch (error) {{
@@ -199,22 +268,53 @@ runChecks();
 """
 
 
-def build_row(index, row, pattern):
+def advance_table():
+    """Return a dict character -> advance in em, read from the built Regular font."""
+    try:
+        font = TTFont(constants.TTF_PATH)
+        character_map = font.getBestCmap()
+        metrics = font["hmtx"].metrics
+        return {chr(codepoint): metrics[glyph_name][0] / constants.UNITS_PER_EM
+                for codepoint, glyph_name in character_map.items()}
+    except Exception as error:
+        raise RuntimeError(f"advance_table failed: {error}") from error
+
+
+def text_width_em(text, advances):
+    """Return the advance width of a rendering in em (result characters are 0.6 em each).
+
+    Args:
+        text: visible text.
+        advances: from advance_table.
+    """
+    try:
+        return round(sum(advances.get(character, constants.ADVANCE_WIDTH / constants.UNITS_PER_EM)
+                         for character in text), 4)
+    except Exception as error:
+        raise RuntimeError(f"text_width_em failed: {error}") from error
+
+
+def build_row(index, row, oracles, advances):
     """Return the HTML of one table row.
 
     Args:
         index: 1-based row number.
-        row: tuple (source, css class, inner html override, check mode, note).
-        pattern: oracle pattern.
+        row: tuple (source, css class, inner html override, check mode, note[, style]).
+        oracles: dict style -> testlib.Oracle.
+        advances: from advance_table.
     """
     try:
-        source, css_class, inner_html, check_mode, note = row
-        expected = testlib.expected_rendering(source, pattern)
+        source, css_class, inner_html, check_mode, note = row[:5]
+        style_name = row[5] if len(row) > 5 else REGULAR
+        known_engines = row[6] if len(row) > 6 else ()
+        expected = testlib.expected_rendering(source, oracles[style_name])
         content = inner_html if inner_html is not None else html.escape(source)
-        classes = ("calc " + css_class).strip()
+        classes = " ".join(part for part in ("calc", STYLE_CSS_CLASS[style_name], css_class) if part)
         return (
-            f'<tr data-index="{index}" data-check="{check_mode}" data-expected="{html.escape(expected)}">'
-            f'<td class="number">{index}</td><td><span class="{classes}">{content}</span></td>'
+            f'<tr data-index="{index}" data-check="{check_mode}" data-expected="{html.escape(expected)}" '
+            f'data-em="{text_width_em(expected, advances)}" data-blank-em="{text_width_em(source, advances)}" '
+            f'data-known="{",".join(known_engines)}">'
+            f'<td class="number">{index}</td><td><span dir="ltr" class="{classes}">{content}</span></td>'
             f'<td class="expected">{html.escape(expected)}</td><td class="note">{html.escape(note)}</td>'
             f'<td class="status"></td></tr>'
         )
@@ -225,8 +325,12 @@ def build_row(index, row, pattern):
 def main():
     """Write the test page next to this script."""
     try:
-        pattern = testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS)
-        rows_html = "\n".join(build_row(index + 1, row, pattern) for index, row in enumerate(ROWS))
+        oracles = {
+            REGULAR: testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, constants.BOUNDARY_LOOSE),
+            STRICT: testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, constants.BOUNDARY_STRICT),
+        }
+        advances = advance_table()
+        rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(ROWS))
         with open(PAGE_PATH, "w", encoding="utf-8") as page_file:
             page_file.write(PAGE_TEMPLATE.format(rows=rows_html, max_digits=constants.DEFAULT_MAX_DIGITS))
         print(f"wrote {PAGE_PATH} ({len(ROWS)} rows)")

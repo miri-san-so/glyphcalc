@@ -455,6 +455,22 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   stated per font and checked by tests. This revises D32's "prefer Type 8 everywhere": a Type 8 digit-revealing
   pass is safe only if everything it reads was also produced by Type 8 passes.
 
+## D34. v1 verification evidence (builder's sub-agents; checked by the orchestrator)
+- **Chrome live typing (D26 fix):** VERIFIED by automation (CDP) in a textarea, a contenteditable and an
+  appendData div, for Regular and Strict: `129+871=`, 20 nines + 1, `3-5=`, `12×9=`, `17/5=`, backspace/retype, and a
+  mid-expression edit (`1290+871=2161`). The NEGATIVE CONTROL (GLUE lookup removed) fails all 17 cases, so the
+  test really detects the bug. I checked the Regular screenshot myself: every row is correct.
+- **Independent oracle:** decoding glyph outlines agrees with the arithmetic oracle and the display map on
+  10,331/10,331 (Regular) and 10,371/10,371 (Strict).
+- **Coverage:** 150k lines per style; 0 wrong, 0 aborts. Every operand-length pair is exercised (+/−: 400; ×/÷: 20).
+  Substitution-mapping coverage is 91%; the remainder is analysed as unreachable states (impossible carry
+  combinations, 21st position, overflow tags).
+- **Subsetting:** default pyftsubset keeps it computing (205/205). **hb-subset (14.2.1) breaks long expressions:**
+  146/205 compute; the failures show NO result (fail-closed, never wrong). hb-subset drops 410 state glyphs,
+  probably a GSUB closure limit. README rule: subset with pyftsubset only, or do not subset.
+- **Glyph set:** full printable ASCII (14/16-segment style), full-width digits; 110 unique outlines; HarfBuzz
+  12,279/12,279 after the change. I checked the proof sheet myself.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
@@ -609,5 +625,79 @@ Geist uses 8,160-glyph backtracks.
 (acknowledged as the trivial baseline), the "any N" cap (reworded), imprecise automaton claims (fix wording),
 and mixed timing harnesses (re-measure with one harness).
 
-### RT2: robustness and GSUB drop
-_(pending)_
+### RT2: robustness and GSUB drop (research/RT2-robustness-attack.md; evidence in research/artifacts/redteam-robustness/)
+
+**GSUB-drop margins (the user's explicit question).** RT2 patched six HarfBuzz versions (2.6.4 to 15.2.0) to
+report sanitizer usage.
+- **Formula (≥ 2.8):** budget = 64 × GSUB bytes, with shared subtables charged per reference.
+  **≤ 2.7:** 8 × bytes, one op per check. Ubuntu 22.04, Debian 11 and RHEL 9 reportedly ship 2.7.4.
+- **Usage:** fixed-frame add 5–7%; divider ~2%; N×N multiply 25% (N=20) and 33% (N=30). The transport design
+  at N=100 uses 86–98%, and is DROPPED on 2.6.4. HarfBuzz 15.2 spends ~35% more than 14.2.1.
+- **Biggest lever:** glyph order. The multiplier's margin depends on one wildcard class sitting in few ID
+  ranges. Moving 60 glyphs drops the GSUB; a random glyph order is 10.8× over budget. WOFF2, the fontTools
+  version, Type 7 wrapping and pyftsubset have no effect.
+- **Defense:**
+  - v1 uses 2.2% of the subtable cap and 45 complete re-walks of budget (D34; the builder deliberately ordered
+    glyph IDs so wildcard classes are contiguous ranges)
+  - transport and N×N multiply are not in v1.
+- **Verdict:** PARTLY CONCEDED.
+- **Plan change:**
+  - the build asserts sanitizer usage under 25% on the worst HarfBuzz formula (including ≤ 2.7's 8× budget),
+    using RT2's patched builds
+  - glyph order is now a design parameter (contiguous wildcard ranges), checked in CI
+  - transport is demoted to a historical baseline
+  - RT2 is re-attacking the v1 fonts across all six versions (follow-up pending).
+
+**RT2-1. Arabic-script context prints results twice: `129+871=10001000`, `12*34=408408` (FATAL).**
+- **Defense:** found independently earlier (D25). The fix is registering under `rlig` only, which the v1 builder
+  is applying, with a regression test.
+- **Verdict:** CONCEDED for the first v1 build; fix in progress.
+
+**RT2-2. Shaping budget in packed runs (MAJOR):** 2,000 `1/7=` in one run exhausts the 14.2.1 budget and shows
+~160 "?" per expression; on 2.6.4 the N=30 multiplier shows `12*34=000…0408`.
+- **Defense:** the "?" result is fail-closed and visible, as intended (D31/D33). The 2.6.4 zero-padded output is
+  the correct value but badly displayed, from an old version without the leading-zero pass finishing. The
+  N×N multiplier is not in v1.
+- **Verdict:** PARTLY CONCEDED.
+- **Plan change:** per-expression op cost becomes a CI metric; the packed-run limit is documented; the
+  follow-up measures v1.
+
+**RT2-3. Freezes:** 1,000 short multiplications block Chrome for 11.8 s (N=20) or 37.8 s (N=30).
+- **Defense:** this is the N×N multiplier, which is not in v1. The cost per expression scales with N however
+  short the input is, which is inherent to fixed frames (D31, "4× slower for 1-digit operands").
+- **Verdict:** CONCEDED for N×N; to be measured for v1.
+- **Plan change:** v2 multiplication uses the smallest N that meets the use case; the follow-up measures v1
+  (1,000 expressions).
+
+**RT2-4. hb-subset silently breaks long operands (MAJOR).**
+- **Defense:** confirmed independently (D34): it is fail-closed (no result, never wrong), and pyftsubset is fine.
+- **Verdict:** CONCEDED.
+- **Plan change:** README: "subset only with pyftsubset, or not at all".
+
+**RT2-5. Misread input (`1 000+2=`, `1:30+2=`, `1e3+2=`).**
+- **Verdict:** CONCEDED (same as RT1-2). Fixed in v1 by the thousands-separator rule and the full ASCII glyph
+  set (`:` and `e` now stay in the run and block the match). The fix is to be verified by the follow-up.
+
+**RT2-6. The transport fallback runs near its limit, and HarfBuzz upgrades make it worse.**
+- **Verdict:** CONCEDED. Transport is demoted to a historical baseline; it is no longer a fallback for large N
+  (multi-board, D33, covers engines that cap reach instead).
+
+**RT2-7. CI gaps:** OTS and CoreText do not stand in for HarfBuzz limits, and outputs differ across versions.
+- **Verdict:** CONCEDED.
+- **Plan change:** CI runs RT2's six patched HarfBuzz builds (budget % + correctness), not just the current one.
+
+**RT2-8. Cost claims:** "172 ns per glyph per pass" underestimates `1*1=` by 13× (12 ms measured, N×N font).
+- **Defense:** the per-pass figure is correct for the passes that run. Fixed-frame inputs are internally
+  ~N× longer than they look, because the rods and padding are inserted.
+- **Verdict:** CONCEDED as a misleading metric.
+- **Plan change:** report cost per expression at each N, not per glyph.
+
+**Canary limits.** RT2 shows the canary catches a whole-GSUB drop but not context-dependent failures (Arabic,
+packed runs, subset truncation, misread input).
+- **Verdict:** CONCEDED.
+- **Plan change:** the canary is one layer. CI also runs:
+  - the Arabic-context tests
+  - the packed-run tests
+  - the subsetting tests
+  - the RT1 misread suite
+  - all six HarfBuzz versions.

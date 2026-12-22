@@ -1,0 +1,50 @@
+{
+ "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+ "style": "Strict",
+ "cases": 1919,
+ "passed": 1919,
+ "growth_ratio_per_operator": {
+  "+": {
+   "ratio": 12.8,
+   "input": "=1+1=",
+   "output_glyphs": 64
+  },
+  "-": {
+   "ratio": 12.8,
+   "input": "=1-2=",
+   "output_glyphs": 64
+  },
+  "−": {
+   "ratio": 12.8,
+   "input": "=1−2=",
+   "output_glyphs": 64
+  },
+  "*": {
+   "ratio": 9.0,
+   "input": "=1*2=",
+   "output_glyphs": 45
+  },
+  "×": {
+   "ratio": 9.0,
+   "input": "=1×2=",
+   "output_glyphs": 45
+  },
+  "/": {
+   "ratio": 9.2,
+   "input": "=7/3=",
+   "output_glyphs": 46
+  },
+  "÷": {
+   "ratio": 8.8,
+   "input": "=9÷3=",
+   "output_glyphs": 44
+  }
+ },
+ "growth_ratio_worst": 12.8,
+ "growth_ratio_limit": 64,
+ "coretext_growth_cap": 128,
+ "oracle_failures": [],
+ "glyph_streams_compared_with_harfbuzz": 1839,
+ "glyph_streams_identical": 1839,
+ "engine_mismatches": []
+}

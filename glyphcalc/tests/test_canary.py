@@ -1,34 +1,42 @@
 #!/usr/bin/env python3
 """GSUB-drop canary (decision D21): known expressions MUST compute, or this fails loudly.
 
-HarfBuzz silently discards the whole GSUB when its sanitizer budget runs out, and browsers'
-OTS sanitizer can reject or strip tables; either way text then renders unchanged and nothing
-looks broken. This canary shapes a few known expressions through every path we can reach:
+HarfBuzz silently discards the whole GSUB when its sanitizer budget runs out; browsers' OTS
+sanitizer can reject or strip tables; subsetters can prune lookups (RT1-8). In every case the
+text then renders unchanged and nothing looks broken. This canary shapes a few known expressions
+in every font (Regular, Strict, LCD) through every path we can reach:
 
   * HarfBuzz in-process (uharfbuzz) on the TTF and on the decoded WOFF2
   * the hb-shape CLI (a different HarfBuzz version)
   * HarfBuzz on the font after the OTS sanitizer (what Chrome and Firefox load)
   * Apple CoreText (Safari, TextEdit, Pages)
+  * HarfBuzz on a pyftsubset copy (default options) and an hb-subset copy: glyph names and IDs
+    change, so these are decoded by OUTLINE (tests/outline_decoder.py), not by glyph name
 
-Usage: python3 tests/test_canary.py [--font PATH] [--woff2 PATH]
+Usage: python3 tests/test_canary.py [--styles Regular Strict LCD]
 """
 
 import argparse
-import io
 import os
+import shutil
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import outline_decoder  # noqa: E402
+import test_coretext  # noqa: E402
+import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
-import test_coretext  # noqa: E402
 
 from fontTools.ttLib import TTFont  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
+SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/canary"
 BANNER = "!" * 72
+PYFTSUBSET = "pyftsubset"
+HB_SUBSET = "/opt/homebrew/bin/hb-subset"
+ALL_UNICODES = "*"
 
 
 def parse_arguments(argv=None):
@@ -39,12 +47,23 @@ def parse_arguments(argv=None):
     """
     try:
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-        parser.add_argument("--font", default=constants.TTF_PATH)
-        parser.add_argument("--woff2", default=constants.WOFF2_PATH)
-        parser.add_argument("--display", default=constants.DISPLAY_MAP_PATH)
+        parser.add_argument("--styles", nargs="+", default=list(test_harfbuzz.STYLE_BOUNDARY))
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
+
+
+def canary_cases(style_name):
+    """Return the (input, expected rendering) canary pairs for one font style.
+
+    Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        prefix = test_harfbuzz.sentinel_prefix(test_harfbuzz.STYLE_BOUNDARY[style_name])
+        return [(prefix + text, prefix + expected) for text, expected in constants.CANARY_CASES]
+    except Exception as error:
+        raise RuntimeError(f"canary_cases failed: {error}") from error
 
 
 def decoded_woff2_path(woff2_path):
@@ -56,8 +75,7 @@ def decoded_woff2_path(woff2_path):
     try:
         font = TTFont(woff2_path)
         font.flavor = None
-        output_path = os.path.join(SCRATCH_DIR, "canary_from_woff2.ttf")
-        os.makedirs(SCRATCH_DIR, exist_ok=True)
+        output_path = os.path.join(SCRATCH_DIR, "from_woff2_" + os.path.basename(woff2_path) + ".ttf")
         font.save(output_path)
         return output_path
     except Exception as error:
@@ -71,7 +89,7 @@ def ots_sanitized_path(font_path):
         font_path: path of the TTF or WOFF2.
     """
     try:
-        output_path = os.path.join(SCRATCH_DIR, "canary_ots_" + os.path.basename(font_path) + ".ttf")
+        output_path = os.path.join(SCRATCH_DIR, "ots_" + os.path.basename(font_path) + ".ttf")
         completed = subprocess.run([sys.executable, "-m", "ots", font_path, output_path],
                                    capture_output=True, text=True)
         if completed.returncode != 0:
@@ -81,30 +99,93 @@ def ots_sanitized_path(font_path):
         raise RuntimeError(f"ots_sanitized_path failed: {error}") from error
 
 
-def check_engine(label, shape_function, display_map):
-    """Shape every canary case with one engine; return a list of failure strings.
+def pyftsubset_path(font_path):
+    """Subset the font with pyftsubset's DEFAULT options (all code points kept) and return the path.
 
     Args:
-        label: engine description.
-        shape_function: callable(list of texts) -> list of (names, clusters).
-        display_map: glyph name -> displayed text.
+        font_path: path of the TTF.
     """
     try:
-        texts = [text for text, _ in constants.CANARY_CASES]
-        failures = []
-        for (text, expected), (names, clusters) in zip(constants.CANARY_CASES, shape_function(texts)):
-            actual = testlib.decode_glyphs(names, clusters, text, display_map)
-            status = "ok  " if actual == expected else "FAIL"
-            print(f"  [{status}] {label:32s} {text!r:16} -> {actual!r}")
-            if actual != expected:
-                failures.append(f"{label}: {text!r} rendered {actual!r}, expected {expected!r}")
-        return failures
+        output_path = os.path.join(SCRATCH_DIR, "pyftsubset_" + os.path.basename(font_path))
+        subprocess.run([PYFTSUBSET, font_path, f"--unicodes={ALL_UNICODES}", f"--output-file={output_path}"],
+                       check=True, capture_output=True, text=True)
+        return output_path
     except Exception as error:
-        return [f"{label}: engine error {error}"]
+        raise RuntimeError(f"pyftsubset_path failed: {error}") from error
+
+
+def hb_subset_path(font_path):
+    """Subset the font with hb-subset's default options (all code points kept) and return the path.
+
+    Args:
+        font_path: path of the TTF.
+    """
+    try:
+        output_path = os.path.join(SCRATCH_DIR, "hb-subset_" + os.path.basename(font_path))
+        subprocess.run([HB_SUBSET, font_path, f"--unicodes={ALL_UNICODES}", "-o", output_path],
+                       check=True, capture_output=True, text=True)
+        return output_path
+    except Exception as error:
+        raise RuntimeError(f"hb_subset_path failed: {error}") from error
+
+
+def name_decoder(shape_function, display_map):
+    """Return render(texts) -> decoded strings, decoding glyph NAMES with the display map.
+
+    Args:
+        shape_function: callable(list of texts) -> list of (names, clusters).
+        display_map: from testlib.load_display_map.
+    """
+    try:
+        def render_all(texts):
+            """Shape and decode every text."""
+            try:
+                return [testlib.decode_glyphs(names, clusters, text, display_map)
+                        for text, (names, clusters) in zip(texts, shape_function(texts))]
+            except Exception as inner_error:
+                raise RuntimeError(f"render_all failed: {inner_error}") from inner_error
+        return render_all
+    except Exception as error:
+        raise RuntimeError(f"name_decoder failed: {error}") from error
+
+
+def outline_render(font_path):
+    """Return render(texts) -> decoded strings for a font whose glyph names may be gone.
+
+    Shapes with uharfbuzz and decodes glyph IDs by outline.
+
+    Args:
+        font_path: path of the (subset) TTF.
+    """
+    try:
+        import uharfbuzz
+
+        with open(font_path, "rb") as font_file:
+            font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
+        decoder = outline_decoder.OutlineDecoder(font_path)
+
+        def render_all(texts):
+            """Shape and outline-decode every text."""
+            try:
+                decoded = []
+                for text in texts:
+                    buffer = uharfbuzz.Buffer()
+                    buffer.add_codepoints([ord(character) for character in text])
+                    buffer.guess_segment_properties()
+                    uharfbuzz.shape(font, buffer, {}, shapers=[testlib.HB_OT_SHAPER])
+                    glyph_ids = [info.codepoint for info in buffer.glyph_infos]
+                    clusters = [info.cluster for info in buffer.glyph_infos]
+                    decoded.append(decoder.decode(glyph_ids, clusters, text, mark_results=False))
+                return decoded
+            except Exception as inner_error:
+                raise RuntimeError(f"render_all failed: {inner_error}") from inner_error
+        return render_all
+    except Exception as error:
+        raise RuntimeError(f"outline_render({font_path}) failed: {error}") from error
 
 
 def in_process_shaper(font_path):
-    """Return a batch shape function backed by uharfbuzz.
+    """Return a batch shape function backed by uharfbuzz (hb_shape_full; aborts raise).
 
     Args:
         font_path: font file path.
@@ -124,39 +205,87 @@ def in_process_shaper(font_path):
         raise RuntimeError(f"in_process_shaper failed: {error}") from error
 
 
+def check_path(label, render_function, cases):
+    """Render every canary case through one path; return a list of failure strings.
+
+    Args:
+        label: path description.
+        render_function: callable(list of texts) -> list of decoded strings.
+        cases: list of (input, expected) pairs.
+    """
+    try:
+        texts = [text for text, _ in cases]
+        failures = []
+        for (text, expected), actual in zip(cases, render_function(texts)):
+            status = "ok  " if actual == expected else "FAIL"
+            print(f"  [{status}] {label:40s} {text!r:16} -> {actual!r}")
+            if actual != expected:
+                failures.append(f"{label}: {text!r} rendered {actual!r}, expected {expected!r}")
+        return failures
+    except Exception as error:
+        print(f"  [FAIL] {label:40s} engine error {error}")
+        return [f"{label}: engine error {error}"]
+
+
+def check_style(style_name):
+    """Run the canary for one font style through every path; return the failure list.
+
+    Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        paths = constants.font_paths(style_name)
+        _, display_map = testlib.load_display_map(paths["display_map"])
+        cases = canary_cases(style_name)
+        failures = []
+        tag = f"{style_name}:"
+        failures += check_path(f"{tag} HarfBuzz TTF", name_decoder(in_process_shaper(paths["ttf"]), display_map), cases)
+        failures += check_path(f"{tag} HarfBuzz WOFF2",
+                               name_decoder(in_process_shaper(decoded_woff2_path(paths["woff2"])), display_map), cases)
+        cli_scratch = os.path.join(SCRATCH_DIR, f"canary_{style_name}.txt")
+        failures += check_path(f"{tag} hb-shape CLI", name_decoder(
+            lambda texts: testlib.shape_with_cli(paths["ttf"], texts, cli_scratch), display_map), cases)
+        failures += check_path(f"{tag} HarfBuzz after OTS (WOFF2)",
+                               name_decoder(in_process_shaper(ots_sanitized_path(paths["woff2"])), display_map), cases)
+        failures += check_path(f"{tag} HarfBuzz TTF, outline decoder", outline_render(paths["ttf"]), cases)
+        failures += check_path(f"{tag} pyftsubset (defaults), outline", outline_render(pyftsubset_path(paths["ttf"])),
+                               cases)
+        if os.path.exists(HB_SUBSET):
+            failures += check_path(f"{tag} hb-subset (defaults), outline", outline_render(hb_subset_path(paths["ttf"])),
+                                   cases)
+        if sys.platform == "darwin":
+            failures += check_path(f"{tag} CoreText", name_decoder(
+                lambda texts: test_coretext.shape_with_coretext(paths["ttf"], texts), display_map), cases)
+        return failures
+    except Exception as error:
+        return [f"{style_name}: canary error {error}"]
+
+
 def main(argv=None):
-    """Run the canary on every engine; return 0 only if every case computes everywhere.
+    """Run the canary on every style and path; return 0 only if every case computes everywhere.
 
     Args:
         argv: argument list (defaults to sys.argv[1:]).
     """
     try:
         arguments = parse_arguments(argv)
-        _, display_map = testlib.load_display_map(arguments.display)
+        if os.path.isdir(SCRATCH_DIR):
+            shutil.rmtree(SCRATCH_DIR)
+        os.makedirs(SCRATCH_DIR, exist_ok=True)
         print("GSUB-drop canary")
         failures = []
-        failures += check_engine("HarfBuzz (uharfbuzz) TTF", in_process_shaper(arguments.font), display_map)
-        failures += check_engine("HarfBuzz (uharfbuzz) WOFF2",
-                                 in_process_shaper(decoded_woff2_path(arguments.woff2)), display_map)
-        failures += check_engine(
-            "hb-shape CLI TTF",
-            lambda texts: testlib.shape_with_cli(arguments.font, texts, os.path.join(SCRATCH_DIR, "canary.txt")),
-            display_map)
-        failures += check_engine("HarfBuzz after OTS (WOFF2)",
-                                 in_process_shaper(ots_sanitized_path(arguments.woff2)), display_map)
-        if sys.platform == "darwin":
-            failures += check_engine("CoreText",
-                                     lambda texts: test_coretext.shape_with_coretext(arguments.font, texts),
-                                     display_map)
+        for style_name in arguments.styles:
+            failures += check_style(style_name)
         if failures:
             print(BANNER)
-            print("CANARY FAILED: the font does NOT compute. The GSUB was probably dropped by a")
-            print("sanitizer (HarfBuzz budget or OTS) or a lookup is broken. Do not ship this build.")
+            print("CANARY FAILED: a font does NOT compute on some path. The GSUB was probably dropped by")
+            print("a sanitizer (HarfBuzz budget or OTS), pruned by a subsetter, or a lookup is broken.")
+            print("Do not ship this build.")
             for failure in failures:
                 print("  - " + failure)
             print(BANNER)
             return 1
-        print("CANARY OK: every engine computes every canary expression.")
+        print(f"CANARY OK: every path computes every canary expression ({', '.join(arguments.styles)}).")
         return 0
     except Exception as error:
         raise RuntimeError(f"test_canary main failed: {error}") from error
