@@ -423,6 +423,29 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   forward, so an abort there would show the internal grid instead of the answer; the suggested fix is to
   rewrite it as Type 8. Sent to the v1 builder as a test requirement.
 
+## D33. Multi-board BUILT (the user's idea); abort-safety taxonomy
+- **Multi-board (research/08 §6A, prototype-abacus/):**
+  - Built and verified at 100% across 13 board configurations (2×4 … 16×16, 4×25) on HarfBuzz 14.2.1 and 15
+    and CoreText, plus exhaustive W=3 with 3 boards (2,464,200 cases).
+  - Cost is **2B+6 passes**, not B+const: one lookup can use only one mark-filter set, and each operand needs its own.
+  - Speed gain is small: 100+100 digits takes 1.17 ms against 1.24 ms for the single frame (and 4.23 ms for the
+    baseline). HarfBuzz still steps over every filtered glyph, and max_ops is unchanged.
+  - **Value:** insurance for any engine or validator that caps context. Under a 64-glyph cap it gives
+    W = 63·B digits in 2B+6 passes (e.g. 252 digits in 14 passes).
+  - **Status:** D6 CLOSED. Built and verified, kept as a fallback, not in v1/v2.
+- **Abort-safety taxonomy (theory + abacus, research/05 §1.2, research/08 §6.2), VERIFIED by trace:** a HarfBuzz
+  budget abort can stop a FORWARD pass partway through (substitutions made so far stay), while Type 8 passes always
+  run to completion. Every design is one of three classes:
+  1. **Abort-exact:** only Type 8 passes follow any possible abort point, so the answer is still correct
+     (theory's adders and multiplier).
+  2. **Fail-closed:** digits become visible only in a final forward pass, which is skipped after an abort, so
+     there is no answer (all abacus fonts, including the grid multiplier).
+  3. **Unsafe:** a Type 8 pass turns a half-finished forward pass into visible digits, giving plausible WRONG
+     numbers.
+- **Design rule ADOPTED:** every GlyphCalc font must be abort-exact or fail-closed, never unsafe. The class is
+  stated per font and checked by tests. This revises D32's "prefer Type 8 everywhere": a Type 8 digit-revealing
+  pass is safe only if everything it reads was also produced by Type 8 passes.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
