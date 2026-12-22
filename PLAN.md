@@ -285,7 +285,11 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 | RT3-4 | Constant passes do not buy speed | PARTLY | Argued as robustness, not speed |
 | RT3-7 | Multiplier compared against a strawman | REFUTED | 7-pass grid; matches Atrubin |
 | RT3-9 | Tests miss rules | PARTLY | Exhaustive and coverage tests, independent oracle, no-abort checks |
-| RT2-* | Robustness and GSUB-drop attack | _pending_ | _added when the report arrives_ |
+| RT2 GSUB drop | 6 HarfBuzz versions measured: add 5–7%, N×N multiply 25–33%, transport 86–98% (dropped on 2.6.4); glyph order is the main lever | PARTLY | v1 at 2.2%; CI asserts < 25% on the worst formula; contiguous glyph-ID ranges; transport demoted |
+| RT2-1 | Arabic context prints results twice | CONCEDED | `rlig` only, with a regression test |
+| RT2-2/3 | Packed runs exhaust the budget; 1,000 multiplications freeze Chrome | PARTLY | Aborts show "?" (fail-closed); N×N multiply not in v1; per-expression cost tracked |
+| RT2-4 | hb-subset breaks long operands | CONCEDED | Never wrong (no result); README: pyftsubset only |
+| RT2-7 | Canary misses context-dependent failures | CONCEDED | CI adds Arabic, packed-run, subset and misread suites across 6 HarfBuzz versions |
 
 ---
 

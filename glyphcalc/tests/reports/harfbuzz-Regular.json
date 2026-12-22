@@ -79,7 +79,7 @@
    "failures": []
   }
  },
- "seconds_in_process": 5.63,
+ "seconds_in_process": 5.73,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -90,10 +90,10 @@
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 154.8,
-  "sub": 89.3,
-  "mul": 100.6,
-  "div": 99.8,
+  "add": 154.7,
+  "sub": 89.5,
+  "mul": 100.5,
+  "div": 99.5,
   "short_add": 35.3
  },
  "total_cases": 153047,

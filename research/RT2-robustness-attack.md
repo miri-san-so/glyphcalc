@@ -399,3 +399,153 @@ dangerous ones, because there the font is working on the probe and failing on th
 Reproduction: every command above runs from
 `/private/tmp/claude-501/s/953631655332/scratchpad/redteam-robustness/`. The scratch folder may be
 cleared; the scripts are short and are listed in §0.
+
+---
+
+## RT2 follow-up: v1 fonts
+
+**What I tested.** `glyphcalc/fonts/GlyphCalc-Regular.ttf` and `GlyphCalc-Strict.ttf` as of
+**2026-12-23 03:07:13**. I re-checked the mtimes at 03:10.
+- An earlier snapshot (02:59:59) had byte-identical GSUB, glyph order and display maps. Only `head`
+  differed. Every table below was re-run on the 03:07 files.
+- SHA-1: Regular `97409988…`, Strict `5d72ed0a…`.
+- The build is **rlig-only**, with DFLT and latn: 13 lookups in one `rlig` feature.
+- Fonts: 2,074 glyphs each; GSUB 59 KB.
+- Tools: the same six instrumented HarfBuzz builds, plus a new batch shaper (`hb/shape4.cc`) that
+  outputs code-point clusters. The project's own decoder and oracle (`tests/testlib.py`) were run
+  from a scratch copy.
+- Scripts are in `/private/tmp/claude-501/s/953631655332/scratchpad/redteam-robustness/v1/`:
+  - `v1test.py`: correctness;
+  - `pack.py`: packed runs;
+  - `dec1.py`: decoder for single cases;
+  - plus `../www/v1dos.*` and `../www/v1arab.*` for the browser checks.
+
+### F1. Sanitizer budget used
+
+| | 2.6.4 (old model) | 3.4.0 | 8.0.0 | 11.0.0 | 14.2.1 | 15.2.0 |
+|---|---|---|---|---|---|---|
+| Regular | 4.8% | 3.0% | 2.2% | 2.2% | 2.2% | 2.2% |
+| Strict | 4.8% | 3.0% | 2.2% | 2.2% | 2.2% | 2.2% |
+
+**Glyph-order perturbation** (worst result over 2.6.4, 3.4.0, 14.2.1 and 15.2.0):
+
+| perturbation | Regular | Strict |
+|---|---|---|
+| random order | 7.1% | 7.1% |
+| alphabetical | 5.3% | 5.3% |
+| fragmenting the most-referenced class with 50, 200 or 1,000 foreign glyphs | ≤ 6.6% | ≤ 6.6% |
+
+So the margin is **≥ 14× even under adversarial glyph order** and ≥ 21× as shipped.
+- Why it holds: the longest backtrack is only 43 glyphs, and coverage references total 2,594
+  (against 82,620 in mulnn30).
+- Subtables: 407/408, against the 16,384 cap.
+- **O2 and O3 do not apply to v1.**
+
+### F2. Correctness
+
+- **Cases per font and version:** 13,090 (Regular) and 13,130 (Strict).
+  - Random: 750 each of `+`, `−`/`-`, `×`/`*`, `÷`/`/`, lengths 1–20, all-9s and zeros.
+  - Plus the project's lengths, maxlen, edge, RT1, multi, text and noise suites, and the RT2 O7
+    misread cases.
+  - Expected output comes from the project's oracle.
+- **Result:** **100% correct, 0 no-result, 0 WRONG, 0 `hb_shape_full` failures, in all six
+  versions, for both fonts.**
+- **RT2 O7 misread cases (14.2.1):** `1 000+2=`, U+202F, `1,000+2=`, `1:30+2=`, `1e3+2=`,
+  `10^2+2=`, `log10*2=` and `$10+2=` are all left untouched now.
+- **Residuals:**
+  - Regular `√9+2=` shows `11`. This is consistent with the documented "loose" policy: an
+    uncovered character starts a new run. Strict leaves it alone.
+  - Both fonts: `1` + 9×NBSP + `000+2=` shows `2`. The guard looks back only 8 spaces
+    (`MAX_GUARD_SPACES`). This input is contrived. MINOR.
+
+### F3. Arabic context
+
+- **Script=Arab, direction RTL:** correct in all six versions. The 18 "WRONG" rows were my
+  decoder seeing bracket mirroring (`(1+1=)` shown as `)1+1=(`), not arithmetic.
+- **No double execution in any version**, because the font is rlig-only. **O1 is fixed.**
+- **Script=Arab, direction LTR, HarfBuzz ≥ 2.8 (3.4.0 … 15.2.0):**
+  - Every run of digits and operators is correct.
+  - HarfBuzz still reverses an LTR run in an Arabic-script buffer **if the run contains a letter**
+    (`hb_ensure_native_direction`, `hb-ot-shape.cc:610-628` in 14.2.1).
+  - Strict then computes the reversed text: `x=12+3=` gives `x42=…`, and `=5÷7= ok` gives `2r1=…`
+    (27 of 10,296 lines).
+  - The harness forces script=Arab on lines that contain *Latin* letters, which a real
+    script-itemizer never does.
+  - **Chrome and Firefox render all of these correctly** (`www/v1arab-*.png`; for example
+    `x=12+3=15`, `=5÷7=0r5` and `r=10÷4=2r2` in an Arabic RTL paragraph with an LTR isolate).
+    Not a browser issue.
+- **Script=Arab, direction LTR, HarfBuzz ≤ 2.7.x:**
+  - The digit-run exception does not exist yet. It appears first in 2.8.2.
+  - **Every** Arabic-script LTR run is reversed:
+    - Strict `=12+3=` displays **`42=12+3=`**, and `=2690592+471=` displays `6311592=…`;
+    - 4,481 of 10,296 Strict lines are **WRONG**;
+    - Regular shows no result instead (5,059 lines), which is safe.
+  - **Exposure (INFERRED):** native apps on Ubuntu 22.04, Debian 11 and RHEL 9 (system HarfBuzz
+    2.7.4, through Pango or LibreOffice) with Arabic-language text.
+  - **Severity MAJOR for Strict on those hosts, MINOR overall.**
+  - **Defenders must** either make Strict's TAG reject a reversed buffer, or document
+    "HarfBuzz ≥ 2.8 required" and test Pango on Ubuntu 22.04.
+
+### F4. Packed runs: no abort found
+
+- **Setup:** K expressions in **one** shaping run, K up to 20,000.
+  - Separator: 9×NBSP. It is space-like and covered, so browsers keep one run, and it is one past
+    the 8-space guard.
+  - Strict was also tried with an `x=` separator.
+  - In Regular, any covered non-space separator makes only the first expression valid, so a run
+    can never pack tighter than this.
+- **Result:** **all 20,000 expressions correct in every version, for both `1+1=` and `9/7=`, in
+  both fonts.** `hb_shape_full` was true, and up to 1.44 M glyphs came out.
+
+| run (K = 20,000) | max_ops used | headroom |
+|---|---|---|
+| 14.2.1, 9×NBSP | 2.9% | 34× |
+| 14.2.1, Strict `x=` | 6.3% | 16× |
+| 2.6.4 (recurse-only count), 9×NBSP | 9.4% | 10.6× |
+| 2.6.4, Strict `x=` | 18.5% | 5.4× |
+
+- Shaping time: about 0.4–0.65 s for 20,000 expressions.
+- The 15.2.0 ops column overflows my 32-bit counter for K ≥ 5,000. Ignore it.
+- **What an abort would look like:** I could not trigger one. Extrapolating from RT2 O4, it would
+  be leftover zero-width pads and slots with no digits.
+- **O4 does not apply at N=20.**
+
+### F5. Chrome main-thread time (headless Chrome 159; Firefox 151 for comparison)
+
+| content (distinct expressions, 12 px) | Chrome | Firefox |
+|---|---|---|
+| 1,000 short (`ddd op d=`), normal wrapping | **95 ms** | 3–5 ms |
+| 3,000 short, wrapping | 0.9 s | 11 ms |
+| **10,000 short, wrapping** | **3.5–4.2 s** | 31–36 ms |
+| 10,000 short, `white-space: nowrap` | 31 ms | 32 ms |
+| 1,000 × 20+20-digit, wrapping | **3.4 s** | 27 ms |
+| 1,000 × 20+20-digit, nowrap | 29 ms | 29 ms |
+| 1,000 × 20+20-digit, one `<div>` each | 105 ms | 92 ms |
+| 1,000 short packed with 9×NBSP in one run | 32 ms | 29 ms |
+| 100 k plain digits (no operator) | 64 ms | 66 ms |
+| 10,000 short in a system sans font (control) | 3 ms | 6 ms |
+
+- **This is a 100× improvement on RT2 O5:** 1,000 short multiplications took 11.8 s with mulnn20
+  and take 95 ms now, and plain digits are no longer slow.
+- **New finding: in Chrome only, layout cost is super-linear when a paragraph of expressions
+  wraps.** 3,000 expressions take 10× as long as 1,000, and the same content with `nowrap` is
+  100× faster.
+  - Likely cause (INFERRED): the shaping marks each expression's whole span unsafe-to-break, and
+    Chrome's line breaker re-shapes around every candidate break.
+  - **Severity MINOR:** a few seconds of freeze needs about 10,000 expressions in one wrapping
+    block. The README already recommends `nowrap`.
+  - **Defenders should** either make the demo and docs apply `nowrap` per expression (an inline
+    element) rather than per paragraph, or measure a wrapping paragraph of 10,000 expressions on
+    resize.
+
+### Verdict on v1
+
+- **Fixed or retired by v1:** RT2 O1 (double execution), O2 and O3 (sanitizer margin and glyph
+  order), O4 (packed-run aborts at N=20), and most of O5 and O7.
+- **What remains:**
+  - **Strict on HarfBuzz ≤ 2.7 in Arabic context** gives WRONG numbers (MAJOR on those legacy
+    hosts);
+  - Chrome's super-linear relayout of wrapping paragraphs (MINOR);
+  - the loose policy's `√9+2=11` (by design);
+  - the 9-space guard horizon (MINOR);
+  - O6 (hb-subset) and O8 (no DirectWrite run) were not re-tested here.

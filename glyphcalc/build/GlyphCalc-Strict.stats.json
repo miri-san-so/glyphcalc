@@ -39,10 +39,10 @@
   "colr_result_glyphs": 0,
   "lookups_wrapped_in_extension": 117,
   "ttf_bytes": 118840,
-  "woff2_bytes": 19156,
+  "woff2_bytes": 19120,
   "fea_bytes": 173270,
-  "seconds_feaLib_compile": 0.16,
-  "seconds_total": 0.43,
+  "seconds_feaLib_compile": 0.15,
+  "seconds_total": 0.42,
   "paths": {
     "ttf": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
     "woff2": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.woff2",

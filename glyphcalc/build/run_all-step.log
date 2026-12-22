@@ -1,7 +1,10 @@
-server :60319, chrome pid 10414, devtools :60320
+server :60535, chrome pid 12892, devtools :60536
 running Regular ...
 running Strict ...
 running Control ...
+running demo page with Regular ...
+running demo page with Strict ...
+running demo page with Control ...
 PASS Regular  textarea         '129+871='                     expected=12 measured=None
 PASS Regular  contenteditable  '129+871='                     expected=12 measured=12
 PASS Regular  appenddiv        '129+871='                     expected=12 measured=12
@@ -53,4 +56,25 @@ FAIL Control  contenteditable  '17/5='                        expected=8 measure
 FAIL Control  appenddiv        '17/5='                        expected=8 measured=5
 FAIL Control  edit-backspace   '129+871='                     expected=12 measured=8
 FAIL Control  edit-middle      '1290+871='                    expected=13 measured=9
-genuine failures: 0; control failures: 17; runtime 22.0s
+PASS Demo-Regular demo-textarea    '129+871='                     expected=12 measured=None
+PASS Demo-Regular demo-textarea    '99999999999999999999+1='      expected=44 measured=None
+PASS Demo-Regular demo-textarea    '3-5='                         expected=6 measured=None
+PASS Demo-Regular demo-textarea    '12×9='                        expected=8 measured=None
+PASS Demo-Regular demo-textarea    '17/5='                        expected=8 measured=None
+PASS Demo-Regular demo-backspace   '129+871='                     expected=12 measured=None
+PASS Demo-Regular demo-edit-middle '1290+871='                    expected=13 measured=None
+PASS Demo-Strict demo-textarea    '=129+871='                    expected=13 measured=None
+PASS Demo-Strict demo-textarea    '=99999999999999999999+1='     expected=45 measured=None
+PASS Demo-Strict demo-textarea    '=3-5='                        expected=7 measured=None
+PASS Demo-Strict demo-textarea    '=12×9='                       expected=9 measured=None
+PASS Demo-Strict demo-textarea    '=17/5='                       expected=9 measured=None
+PASS Demo-Strict demo-backspace   '=129+871='                    expected=13 measured=None
+PASS Demo-Strict demo-edit-middle '=1290+871='                   expected=14 measured=None
+PASS Demo-Control demo-textarea    '129+871='                     expected=12 measured=None
+PASS Demo-Control demo-textarea    '99999999999999999999+1='      expected=44 measured=None
+PASS Demo-Control demo-textarea    '3-5='                         expected=6 measured=None
+PASS Demo-Control demo-textarea    '12×9='                        expected=8 measured=None
+PASS Demo-Control demo-textarea    '17/5='                        expected=8 measured=None
+PASS Demo-Control demo-backspace   '129+871='                     expected=12 measured=None
+PASS Demo-Control demo-edit-middle '1290+871='                    expected=13 measured=None
+genuine failures: 0; control failures: 17; runtime 35.4s

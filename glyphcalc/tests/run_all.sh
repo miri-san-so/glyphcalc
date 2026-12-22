@@ -34,7 +34,9 @@ done
 step "forced-abort negative control (pre-rework v1 font must be UNSAFE)" 1 python3 tests/test_abort_safety.py --control
 step "independent outline decoder (full fonts and subsets)" 7 python3 tests/test_outline_decoder.py
 step "lookup / rule coverage and (|A|,|B|) length pairs" 12 python3 tests/test_coverage.py
-step "sanitizer budget" 16 python3 tests/measure_sanitizer_budget.py
+step "sanitizer budget Regular" 16 python3 tests/measure_sanitizer_budget.py
+step "sanitizer budget Strict" 16 python3 tests/measure_sanitizer_budget.py --font fonts/GlyphCalc-Strict.ttf \
+  --report tests/reports/sanitizer_budget-Strict.json
 step "browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots" 5 python3 tests/browser/run_browsers.py "$@"
 step "Chrome live typing (CDP) with GLUE-less negative control" 1 python3 tests/browser/live_typing.py
 echo "ALL GREEN"

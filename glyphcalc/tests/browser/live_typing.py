@@ -7,8 +7,14 @@ appears while typing (research/03, decision D26: the GLUE lookup makes Chrome re
 whole expression instead of reusing a stale prefix). A negative control (GlyphCalc-Regular
 with the GLUE lookup removed from rlig) must FAIL, proving the test can detect the bug.
 
+The same cases, plus Backspace-then-"=" and an edit in the middle of A, are then typed into
+the real demo page (demo/index.html, its textarea) with Regular, Strict and the control. There a
+state passes when the typed textarea is pixel-identical to the same text set in one go (a full
+reshape) and, if the oracle expects a result, differs from the text rendered with rlig off.
+
 Usage: python3 tests/browser/live_typing.py
 Outputs: tests/reports/live-typing.json and tests/reports/screens/chrome-typing-*.png
+         (chrome-typing-demo-{Regular,Strict,Control}.png: every final demo state, stacked)
 Exit code 1 if any GlyphCalc case fails or the control passes everything.
 """
 
@@ -77,6 +83,54 @@ KIND_EDIT_MIDDLE = "edit-middle"
 TYPING_CASES = ("129+871=", "9" * 20 + "+1=", "3-5=", "12\u00d79=", "17/5=")
 FIRST_CASE = TYPING_CASES[0]
 EDIT_OPERAND_END = 3
+
+DEMO_URL_PATH = "/demo/index.html"
+DEMO_PREFIX = "Demo-"
+DEMO_FONT_SIZE = "30px"
+DEMO_CROP_GAP = 6
+DEMO_LABEL_HEIGHT = 18
+KIND_DEMO_TEXTAREA = "demo-textarea"
+KIND_DEMO_BACKSPACE = "demo-backspace"
+KIND_DEMO_MIDDLE = "demo-edit-middle"
+DEMO_FONT_VALUE = {FONT_REGULAR: "regular", FONT_STRICT: "strict"}
+JS_DEMO_FRAMES = ("new Promise(function waitTwoFrames(resolve) { requestAnimationFrame(function firstFrame() {"
+                  " requestAnimationFrame(function secondFrame() { resolve(true); }); }); })")
+JS_DEMO_READY = "!!document.body && !document.body.classList.contains('fonts-pending')"
+JS_DEMO_SETUP = """(async function setupDemo(fontName, radioValue, controlUrl, controlFamily, fontSize) {
+  const calculator = document.getElementById('calculator');
+  calculator.style.fontSize = fontSize;
+  calculator.style.caretColor = 'transparent';
+  calculator.rows = 1;
+  if (radioValue) {
+    const radio = document.querySelector('input[name="calc-font"][value="' + radioValue + '"]');
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+  } else {
+    const face = new FontFace(controlFamily, 'url(' + controlUrl + ')', { display: 'block' });
+    await face.load();
+    document.fonts.add(face);
+    document.documentElement.style.setProperty('--calc-font', '"' + controlFamily + '"');
+  }
+  await document.fonts.ready;
+  return getComputedStyle(calculator).fontFamily;
+})"""
+JS_DEMO_CLEAR = ("(function clearCalculator() { const calculator = document.getElementById('calculator');"
+                 " calculator.value = ''; calculator.focus(); calculator.setSelectionRange(0, 0); return true; })()")
+JS_DEMO_FOCUS_END = ("(function focusEnd() { const calculator = document.getElementById('calculator');"
+                     " calculator.focus(); const end = calculator.value.length;"
+                     " calculator.setSelectionRange(end, end); return end; })()")
+JS_DEMO_CARET = "document.getElementById('calculator').selectionStart"
+# Capturing must not restyle the textarea: a blur (:focus style) or any inline style change makes
+# Chrome re-shape the whole line and would hide a stale shaping. So the caret is made transparent
+# once at setup, and a capture only scrolls to the start and reads the rectangle.
+JS_DEMO_SETTLE = ("(function settle() { const calculator = document.getElementById('calculator');"
+                  " calculator.scrollLeft = 0; const box = calculator.getBoundingClientRect();"
+                  " return { value: calculator.value, x: box.left + window.scrollX, y: box.top + window.scrollY,"
+                  " width: box.width, height: box.height }; })()")
+JS_DEMO_RESHAPE = ("(function reshape() { const calculator = document.getElementById('calculator');"
+                   " const value = calculator.value; calculator.value = ''; calculator.value = value; return value; })()")
+JS_DEMO_RLIG = ("(function setRlig(enabled) { document.getElementById('calculator').style.fontFeatureSettings ="
+                " enabled ? '' : '\"rlig\" 0'; return enabled; })")
 
 JS_TYPING = "window.typing."
 JS_AWAIT_FRAMES = "window.typing.frames()"
@@ -618,9 +672,204 @@ async def run_all(port, debug_path):
                 log(f"running {font_name} ...")
                 collected[font_name] = await run_font(
                     session, server_url, font_name, family, mode, prefix, screenshot, with_edits)
+            for font_name, mode, prefix, _, _ in runs:
+                log(f"running demo page with {font_name} ...")
+                collected[DEMO_PREFIX + font_name] = await run_demo(session, server_url, font_name, mode, prefix)
             return collected
     except Exception as error:
         raise RuntimeError(f"run_all failed: {error}") from error
+
+
+async def demo_wait_frames(session):
+    """Wait two animation frames in the demo page.
+
+    Args:
+        session: CdpSession.
+    """
+    try:
+        await session.evaluate(JS_DEMO_FRAMES, wait=True)
+    except Exception as error:
+        raise RuntimeError(f"demo_wait_frames failed: {error}") from error
+
+
+async def demo_type(session, text):
+    """Type text into the focused demo textarea one character at a time (Input.insertText).
+
+    Args:
+        session: CdpSession.
+        text: characters to type.
+    """
+    try:
+        for character in text:
+            await session.insert_text(character)
+            await demo_wait_frames(session)
+    except Exception as error:
+        raise RuntimeError(f"demo_type failed: {error}") from error
+
+
+async def demo_capture(session):
+    """Blur the textarea, scroll it to the start and return (value, inset rectangle, PNG bytes).
+
+    Args:
+        session: CdpSession.
+    """
+    try:
+        box = await session.evaluate(JS_DEMO_SETTLE)
+        await demo_wait_frames(session)
+        rectangle = inset_rectangle({"x": box["x"], "y": box["y"], "width": box["width"], "height": box["height"]})
+        return box["value"], rectangle, await session.screenshot(rectangle)
+    except Exception as error:
+        raise RuntimeError(f"demo_capture failed: {error}") from error
+
+
+async def demo_check_state(session, oracle, typed_text, crops, label):
+    """Compare the typed demo textarea with a full reshape and with rlig off.
+
+    Args:
+        session: CdpSession.
+        oracle: Oracle for the font's boundary mode.
+        typed_text: text the textarea must hold.
+        crops: list collecting (label, PNG bytes) for the composite screenshot.
+        label: caption of this state.
+
+    Returns:
+        dict with the comparison flags and pass flag.
+    """
+    try:
+        value, _, typed_png = await demo_capture(session)
+        await session.evaluate(JS_DEMO_RESHAPE)
+        _, _, reshaped_png = await demo_capture(session)
+        await session.evaluate(f"{JS_DEMO_RLIG}(false)")
+        _, _, plain_png = await demo_capture(session)
+        await session.evaluate(f"{JS_DEMO_RLIG}(true)")
+        await demo_wait_frames(session)
+        expected_text = oracle.render(typed_text)
+        expects_result = expected_text != typed_text
+        outcome = {
+            "text": value, "text_ok": value == typed_text, "expected_text": expected_text,
+            "expected_cells": len(expected_text), "measured_cells": None,
+            "typed_matches_full_reshape": typed_png == reshaped_png,
+            "result_drawn": reshaped_png != plain_png,
+        }
+        outcome["passed"] = (outcome["text_ok"] and outcome["typed_matches_full_reshape"]
+                             and outcome["result_drawn"] == expects_result)
+        crops.append((f"{label}: {'PASS' if outcome['passed'] else 'FAIL'} (typed)", typed_png))
+        return outcome
+    except Exception as error:
+        raise RuntimeError(f"demo_check_state failed: {error}") from error
+
+
+async def demo_press_until_caret(session, target_offset):
+    """Press ArrowLeft until the demo textarea caret is at target_offset; return the presses.
+
+    Args:
+        session: CdpSession.
+        target_offset: wanted caret offset.
+    """
+    try:
+        presses = 0
+        while presses < MAX_ARROW_PRESSES and await session.evaluate(JS_DEMO_CARET) != target_offset:
+            await session.press_key(KEY_ARROW_LEFT, KEYCODE_ARROW_LEFT, COMMAND_LEFT)
+            presses += 1
+        return presses
+    except Exception as error:
+        raise RuntimeError(f"demo_press_until_caret failed: {error}") from error
+
+
+def save_demo_composite(crops, screenshot_name, title):
+    """Stack the captured textarea images under their captions into one PNG.
+
+    Args:
+        crops: list of (caption, PNG bytes).
+        screenshot_name: file name under screens/.
+        title: heading line.
+    """
+    try:
+        import io
+        from PIL import Image, ImageDraw
+
+        images = [(caption, Image.open(io.BytesIO(png)).convert("RGB")) for caption, png in crops]
+        width = max(image.width for _, image in images)
+        height = DEMO_LABEL_HEIGHT + sum(DEMO_LABEL_HEIGHT + image.height + DEMO_CROP_GAP for _, image in images)
+        sheet = Image.new("RGB", (width, height), "white")
+        draw = ImageDraw.Draw(sheet)
+        draw.text((4, 2), title, fill="black")
+        top = DEMO_LABEL_HEIGHT
+        for caption, image in images:
+            draw.text((4, top + 2), caption, fill="black")
+            sheet.paste(image, (0, top + DEMO_LABEL_HEIGHT))
+            top += DEMO_LABEL_HEIGHT + image.height + DEMO_CROP_GAP
+        os.makedirs(SCREENS_DIR, exist_ok=True)
+        sheet.save(os.path.join(SCREENS_DIR, screenshot_name))
+    except Exception as error:
+        raise RuntimeError(f"save_demo_composite failed: {error}") from error
+
+
+async def run_demo(session, base_url, font_name, boundary_mode, prefix):
+    """Type every case into the real demo page with one font and check every state.
+
+    Args:
+        session: CdpSession.
+        base_url: http://127.0.0.1:port.
+        font_name: Regular, Strict or Control.
+        boundary_mode: constants.BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        prefix: "" or "=".
+    """
+    try:
+        await session.send("Page.navigate", {"url": f"{base_url}{DEMO_URL_PATH}"})
+        for _ in range(100):
+            if await session.evaluate(JS_DEMO_READY):
+                break
+            await asyncio.sleep(0.1)
+        else:
+            raise RuntimeError("demo fonts never finished loading")
+        radio_value = DEMO_FONT_VALUE.get(font_name, "")
+        await session.evaluate(
+            f"{JS_DEMO_SETUP}({js_quote(font_name)}, {js_quote(radio_value)}, "
+            f"{js_quote(SCRATCH_URL_PREFIX + os.path.basename(CONTROL_FONT_PATH))}, "
+            f"{js_quote(FAMILY_CONTROL_NAME)}, {js_quote(DEMO_FONT_SIZE)})", wait=True)
+        oracle = testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, boundary_mode)
+        results = []
+        crops = []
+        report_name = DEMO_PREFIX + font_name
+        for case_text in TYPING_CASES:
+            typed_text = prefix + case_text
+            await session.evaluate(JS_DEMO_CLEAR)
+            await demo_type(session, typed_text)
+            outcome = await demo_check_state(session, oracle, typed_text, crops, typed_text)
+            outcome.update({"font": report_name, "editor": KIND_DEMO_TEXTAREA, "input": typed_text})
+            results.append(outcome)
+        typed_text = prefix + FIRST_CASE
+        await session.evaluate(JS_DEMO_CLEAR)
+        await demo_type(session, typed_text)
+        steps = {"typed": await demo_check_state(session, oracle, typed_text, crops, "typed " + typed_text)}
+        await session.evaluate(JS_DEMO_FOCUS_END)
+        await session.press_key(KEY_BACKSPACE, KEYCODE_BACKSPACE, COMMAND_BACKSPACE)
+        await demo_wait_frames(session)
+        steps["after_backspace"] = await demo_check_state(session, oracle, typed_text[:-1], crops, "after Backspace")
+        await session.evaluate(JS_DEMO_FOCUS_END)
+        await demo_type(session, "=")
+        steps["after_equals_again"] = await demo_check_state(session, oracle, typed_text, crops, "'=' typed again")
+        results.append({"font": report_name, "editor": KIND_DEMO_BACKSPACE, "input": typed_text, "steps": steps,
+                        "expected_cells": len(oracle.render(typed_text)), "measured_cells": None,
+                        "passed": all(step["passed"] for step in steps.values())})
+        await session.evaluate(JS_DEMO_CLEAR)
+        await demo_type(session, typed_text)
+        target_offset = len(prefix) + EDIT_OPERAND_END
+        await session.evaluate(JS_DEMO_FOCUS_END)
+        presses = await demo_press_until_caret(session, target_offset)
+        await session.insert_text("0")
+        await demo_wait_frames(session)
+        edited_text = typed_text[:target_offset] + "0" + typed_text[target_offset:]
+        outcome = await demo_check_state(session, oracle, edited_text, crops, "edit in the middle -> " + edited_text)
+        outcome.update({"font": report_name, "editor": KIND_DEMO_MIDDLE, "input": edited_text,
+                        "arrow_presses": presses})
+        results.append(outcome)
+        save_demo_composite(crops, f"chrome-typing-demo-{font_name}.png",
+                            f"demo/index.html, {font_name}: textarea typed with CDP Input.insertText")
+        return results
+    except Exception as error:
+        raise RuntimeError(f"run_demo failed: {error}") from error
 
 
 SERVER_PORT = [0]
@@ -641,7 +890,7 @@ def summarize(collected):
                 log(f"{status} {font_name:8} {result['editor']:16} {result['input']!r:30} "
                     f"expected={result['expected_cells']} measured={result.get('measured_cells')}")
                 if not result["passed"]:
-                    if font_name == FONT_CONTROL:
+                    if font_name.endswith(FONT_CONTROL):
                         control_failures += 1
                     else:
                         genuine_failures += 1
@@ -664,8 +913,8 @@ def main():
         collected = asyncio.run(run_all(debug_port, debug_path))
         genuine_failures, control_failures = summarize(collected)
         control_detected = (
-            not collected[FONT_CONTROL][0]["passed"]
-            or any(not result["passed"] for result in collected[FONT_CONTROL])
+            any(not result["passed"] for result in collected[FONT_CONTROL])
+            and any(not result["passed"] for result in collected[DEMO_PREFIX + FONT_CONTROL])
         )
         report = {
             "runtime_seconds": round(time.time() - started, 1),
