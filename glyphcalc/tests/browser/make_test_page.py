@@ -23,6 +23,7 @@ from testlib import constants  # noqa: E402
 PAGE_PATH = os.path.join(BROWSER_DIR, "test.html")
 CHECK_WIDTH = "width"
 CHECK_VISUAL = "visual"
+CHECK_NOT_WEBKIT = "width-not-webkit"  # documented WebKit limitation: width-checked in Chrome/Firefox only
 LONGEST = "9" * constants.DEFAULT_MAX_DIGITS
 
 # (source text, extra CSS class, inner HTML override or None, check mode, note)
@@ -57,7 +58,8 @@ ROWS = [
     ("250+750=", "no-ligatures", None, CHECK_WIDTH, "font-variant-ligatures: none"),
     ("250+750=", "speed", None, CHECK_WIDTH, "text-rendering: optimizeSpeed"),
     ("31415926535-27182818284=", "colored", None, CHECK_WIDTH, "color (COLR currentColor)"),
-    ("12\u00d79=", "", "<span>12</span>\u00d7<span>9</span>=", CHECK_WIDTH, "split across spans"),
+    ("12\u00d79=", "", "<span>12</span>\u00d7<span>9</span>=", CHECK_NOT_WEBKIT, "split across spans (not WebKit)"),
+    ("3-5=", "break-normal", None, CHECK_NOT_WEBKIT, "word-break: normal (WebKit splits after -)"),
     ("12+34=", "", "<b>12+34=</b>", CHECK_VISUAL, "synthetic bold"),
     ("129+871=", "small", None, CHECK_VISUAL, "12px"),
     ("12+30=", "", '<span dir="rtl">\u05e9\u05dc\u05d5\u05dd <bdi dir="ltr">12+30=</bdi></span>',
@@ -82,7 +84,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   table {{ border-collapse: collapse; }}
   td {{ padding: 1px 8px; border-bottom: 1px solid #ddd; vertical-align: middle; white-space: nowrap; }}
   td.number {{ color: #888; font-size: 11px; }}
-  .calc {{ font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: nowrap; }}
+  .calc {{ font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: nowrap; word-break: keep-all; }}
+  .break-normal {{ word-break: normal; }}
   td.expected {{ font-family: Menlo, monospace; font-size: 13px; color: #0a5; }}
   td.note {{ font-size: 11px; color: #555; }}
   td.status {{ font-size: 11px; font-weight: bold; }}
@@ -109,6 +112,9 @@ const CELL_EM = 0.6;
 const TOLERANCE_PX = 1.5;
 const CLASS_PASS = "pass";
 const CLASS_FAIL = "fail";
+/** Engines whose documented limitations skip the "width-not-webkit" rows. */
+const WEBKIT_NAMES = ["safari", "webkit"];
+const BROWSER_NAME = new URLSearchParams(location.search).get("browser") ?? "";
 
 /**
  * Measure every width-checked row and mark it PASS or FAIL.
@@ -120,7 +126,8 @@ function checkRows() {{
     document.querySelectorAll("tr[data-check]").forEach((row) => {{
       try {{
         const statusCell = row.querySelector("td.status");
-        if (row.dataset.check !== "width") {{
+        const isSkippedHere = row.dataset.check === "width-not-webkit" && WEBKIT_NAMES.includes(BROWSER_NAME);
+        if (row.dataset.check === "visual" || isSkippedHere) {{
           statusCell.textContent = "look";
           return;
         }}
@@ -160,9 +167,8 @@ function reportSummary(summary) {{
       (isAllPass ? "" : ` (${{summary.failures.join("; ")}})`);
     banner.className = isAllPass ? CLASS_PASS : CLASS_FAIL;
     document.title = banner.textContent;
-    const browserName = new URLSearchParams(location.search).get("browser");
-    if (location.protocol.startsWith("http") && browserName) {{
-      fetch(`/report?browser=${{encodeURIComponent(browserName)}}`, {{
+    if (location.protocol.startsWith("http") && BROWSER_NAME) {{
+      fetch(`/report?browser=${{encodeURIComponent(BROWSER_NAME)}}`, {{
         method: "POST",
         body: JSON.stringify({{ ...summary, userAgent: navigator.userAgent }}),
       }}).catch((fetchError) => console.error("report failed", fetchError));

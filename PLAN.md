@@ -153,7 +153,9 @@ v1 pipeline (lookup order):
 **Rules any page using the font must follow** (each one was found by testing):
 
 1. No normal spaces inside a sum. Every browser shapes words separately (a no-break space is fine).
-2. Keep a sum on one line: `white-space: nowrap`. A sum broken across lines can show a WRONG answer in Chrome.
+2. Keep a sum on one line: `white-space: nowrap` **and** `word-break: keep-all`. A sum broken across lines
+   can show a WRONG answer in Chrome. Without `keep-all`, Safari splits the sum after every `-`, so `3-5=`
+   gives no answer.
 3. In right-to-left text, isolate the sum: `unicode-bidi: isolate; direction: ltr`.
 4. The rules are registered under `rlig` **only**. It survives letter-spacing and
    `font-variant-ligatures: none` in every browser. Registering under `calt` too made the answer print twice

@@ -52,6 +52,7 @@ h3 { font-size: 0.8rem; margin: 28px 0 10px; color: var(--muted); text-transform
   line-height: 1.3;
   color: var(--accent);
   white-space: nowrap;
+  word-break: keep-all; /* Safari: otherwise WebKit splits shaping after '-' */
   overflow-x: auto;
   outline: none;
   padding: 4px 2px;
@@ -67,9 +68,11 @@ h3 { font-size: 0.8rem; margin: 28px 0 10px; color: var(--muted); text-transform
   line-height: 1.35;
   color: var(--accent);
   white-space: nowrap;
+  word-break: keep-all;
   overflow-x: auto;
   cursor: pointer;
 }
+.example.wide { grid-column: 1 / -1; }
 .example figcaption { margin-top: 4px; color: var(--muted); font-size: 0.82rem; }
 .limits { padding-left: 1.2em; max-width: 44em; }
 .limits li { margin-bottom: 8px; }
@@ -86,7 +89,7 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
 <main>
   <header>
     <h1>GlyphCalc</h1>
-    <p>A font that does arithmetic. Type an expression ending in = and the font draws the answer. No JavaScript.</p>
+    <p>A font that does arithmetic. Type an expression ending in = and the font draws the answer. No JavaScript does the math.</p>
   </header>
 
   <section class="calc-panel" aria-label="Calculator">
@@ -100,21 +103,21 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
     <div class="group">
       <figure class="example"><div class="sample">129+871=</div><figcaption>basic carry</figcaption></figure>
       <figure class="example"><div class="sample">999+1=</div><figcaption>result is one digit longer</figcaption></figure>
-      <figure class="example"><div class="sample">99999999999999999999+1=</div><figcaption>carry across 20 digits</figcaption></figure>
+      <figure class="example wide"><div class="sample">99999999999999999999+1=</div><figcaption>carry across 20 digits</figcaption></figure>
     </div>
     <h3>Subtraction</h3>
     <div class="group">
       <figure class="example"><div class="sample">100-1=</div><figcaption>borrow across digits</figcaption></figure>
       <figure class="example"><div class="sample">3-5=</div><figcaption>negative result</figcaption></figure>
       <figure class="example"><div class="sample">7&minus;9=</div><figcaption>negative result, true minus sign (U+2212)</figcaption></figure>
-      <figure class="example"><div class="sample">1-99999999999999999999=</div><figcaption>large negative result</figcaption></figure>
+      <figure class="example wide"><div class="sample">1-99999999999999999999=</div><figcaption>large negative result</figcaption></figure>
     </div>
     <h3>Multiplication by one digit</h3>
     <div class="group">
       <figure class="example"><div class="sample">12*9=</div><figcaption>asterisk operator</figcaption></figure>
       <figure class="example"><div class="sample">12&times;9=</div><figcaption>multiplication sign</figcaption></figure>
-      <figure class="example"><div class="sample">12345679&times;9=</div><figcaption>all ones</figcaption></figure>
-      <figure class="example"><div class="sample">99999999999999999999&times;9=</div><figcaption>20-digit operand</figcaption></figure>
+      <figure class="example wide"><div class="sample">12345679&times;9=</div><figcaption>all ones</figcaption></figure>
+      <figure class="example wide"><div class="sample">99999999999999999999&times;9=</div><figcaption>20-digit operand</figcaption></figure>
     </div>
     <h3>Division by one digit</h3>
     <div class="group">
@@ -122,7 +125,7 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
       <figure class="example"><div class="sample">84&divide;4=</div><figcaption>exact division</figcaption></figure>
       <figure class="example"><div class="sample">3/7=</div><figcaption>quotient zero, remainder 3</figcaption></figure>
       <figure class="example"><div class="sample">7&divide;0=</div><figcaption>division by zero shows E</figcaption></figure>
-      <figure class="example"><div class="sample">99999999999999999999&divide;7=</div><figcaption>long division with remainder</figcaption></figure>
+      <figure class="example wide"><div class="sample">99999999999999999999&divide;7=</div><figcaption>long division with remainder</figcaption></figure>
     </div>
     <h3>Left alone</h3>
     <div class="group">
@@ -130,7 +133,7 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
       <figure class="example"><div class="sample">1.5+2=</div><figcaption>decimals are not supported</figcaption></figure>
       <figure class="example"><div class="sample">12&times;34=</div><figcaption>multi-digit multiplier</figcaption></figure>
       <figure class="example"><div class="sample">1+2+3=</div><figcaption>chains are not supported</figcaption></figure>
-      <figure class="example"><div class="sample">123456789012345678901+1=</div><figcaption>21 digits, over the limit</figcaption></figure>
+      <figure class="example wide"><div class="sample">123456789012345678901+1=</div><figcaption>21 digits, over the limit</figcaption></figure>
     </div>
   </section>
 
@@ -142,7 +145,8 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
       <li>Operands can have up to 20 digits. Multiplication and division work only with a single-digit second operand.</li>
       <li>An = followed by a digit is left alone, so ordinary text like 1+1=2 is not changed.</li>
       <li>Copy, paste and screen readers see only the source text. The result is drawn by the font and is not part of the text.</li>
-      <li>Works in Chrome, Firefox and Safari, and in macOS apps once the TTF is installed.</li>
+      <li>Works in Chrome, Firefox and Safari, and in macOS apps (TextEdit, Pages) once the TTF is installed.</li>
+      <li>Safari needs <code>word-break: keep-all</code> on the text (this page sets it), or a hyphen-minus ends the expression; the true minus sign &minus; always works. Safari also does not compute an expression split across HTML elements.</li>
     </ul>
   </section>
 
@@ -193,12 +197,26 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border
   }
 
   /**
-   * Wires up initial focus and example click handling.
+   * Merges adjacent text nodes after each edit. WebKit shapes every text node separately,
+   * so an expression split over two nodes would not compute in Safari.
+   * @returns {void}
+   */
+  function mergeTextNodes() {
+    try {
+      document.getElementById(CALC_ID)?.normalize();
+    } catch (error) {
+      console.error(LOG_PREFIX + "mergeTextNodes failed", error);
+    }
+  }
+
+  /**
+   * Wires up initial focus, text-node merging and example click handling.
    * @returns {void}
    */
   function init() {
     try {
       focusCalculatorAtEnd();
+      document.getElementById(CALC_ID)?.addEventListener("input", mergeTextNodes);
       document.addEventListener("click", handleSampleClick);
     } catch (error) {
       console.error(LOG_PREFIX + "init failed", error);

@@ -1,42 +1,26 @@
 {
  "chrome": {
-  "passed": 29,
-  "total": 29,
+  "passed": 30,
+  "total": 30,
   "failures": [],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
  },
  "firefox": {
-  "passed": 29,
-  "total": 29,
+  "passed": 30,
+  "total": 30,
   "failures": [],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:151.0) Gecko/20100101 Firefox/151.0"
  },
  "webkit": {
-  "passed": 22,
-  "total": 29,
-  "failures": [
-   "row 2: 52.8px != 79.2px",
-   "row 4: 79.2px != 105.6px",
-   "row 5: 52.8px != 66.0px",
-   "row 8: 303.6px != 580.8px",
-   "row 23: 396.0px != 422.4px",
-   "row 30: 316.8px != 448.8px",
-   "row 31: 66.0px != 105.6px"
-  ],
+  "passed": 28,
+  "total": 28,
+  "failures": [],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)"
  },
  "safari": {
-  "passed": 22,
-  "total": 29,
-  "failures": [
-   "row 2: 52.8px != 79.2px",
-   "row 4: 79.2px != 105.6px",
-   "row 5: 52.8px != 66.0px",
-   "row 8: 303.6px != 580.8px",
-   "row 23: 396.0px != 422.4px",
-   "row 30: 316.8px != 448.8px",
-   "row 31: 66.0px != 105.6px"
-  ],
+  "passed": 28,
+  "total": 28,
+  "failures": [],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15"
  }
 }

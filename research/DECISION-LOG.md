@@ -167,6 +167,15 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - Raw CoreText (not Safari or TextKit) skips GSUB past 10,240 UTF-16 units unless
   `kCTTypesetterOptionAllowUnboundedLayout` is set; CoreText Type 2 insertion stops at ~128x input length.
 - **Status:** ADOPTED (documented constraints).
+- **Addendum (v1 builder, VERIFIED in Safari 17.6 and WKWebView):**
+  - WebKit splits the shaping run at the line-break opportunity after an ASCII hyphen-minus, even with
+    nowrap/pre, `hyphens: none` or optimizeLegibility. So `3-5=` does not compute in Safari by default.
+    Fix: `word-break: keep-all` (or `line-break: strict`), after which 11/11 hyphen cases compute.
+    U+2212 and the other operators are unaffected.
+  - WebKit does NOT shape across inline elements, so in Safari an expression must be a single text node.
+    A split that leaves a valid-looking suffix gives a WRONG answer (RT1-1); Strict mode covers this.
+  - CoreText CLI/TextKit (TextEdit, Pages) are unaffected: 8,934/8,934 v1 cases match the oracle.
+  - Host rule added: calculator text uses `word-break: keep-all`.
 
 ## D19. D4 resolved: fixed-frame padding replaces transport passes (ADOPTED)
 - **Before (baseline):** N+1 transport passes for addition; N×N multiplication would need ~N² passes.

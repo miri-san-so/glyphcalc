@@ -6,9 +6,10 @@ Usage: python3 tests/browser/run_browsers.py [--no-safari] [--no-demo]
 * Serves the glyphcalc/ folder on http://localhost:18941 (the page POSTs its width checks here).
 * Chrome and Firefox run headless with throwaway profiles in the scratch folder, so the user's
   own browser windows and profiles are never touched.
-* Safari cannot run headless: the script opens ONE new Safari window, screenshots only that
-  window (screencapture -l), closes only that window, and quits Safari only if this script
-  started it.
+* System WebKit (the engine inside Safari) renders the pages off-screen through
+  webkit_snapshot.swift (WKWebView): screenshots without needing Screen Recording permission.
+* Real Safari: the script opens ONE new Safari window, waits for the page's own width report,
+  closes only that window, and quits Safari only if this script started it.
 Screenshots go to tests/reports/screens/, results to tests/reports/browsers.json.
 """
 

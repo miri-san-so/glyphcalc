@@ -16,7 +16,8 @@
   table { border-collapse: collapse; }
   td { padding: 1px 8px; border-bottom: 1px solid #ddd; vertical-align: middle; white-space: nowrap; }
   td.number { color: #888; font-size: 11px; }
-  .calc { font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: nowrap; }
+  .calc { font-family: "GlyphCalc", Helvetica, sans-serif; font-size: 22px; white-space: nowrap; word-break: keep-all; }
+  .break-normal { word-break: normal; }
   td.expected { font-family: Menlo, monospace; font-size: 13px; color: #0a5; }
   td.note { font-size: 11px; color: #555; }
   td.status { font-size: 11px; font-weight: bold; }
@@ -64,10 +65,11 @@
 <tr data-index="28" data-check="width" data-expected="250+750=1000"><td class="number">28</td><td><span class="calc no-ligatures">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">font-variant-ligatures: none</td><td class="status"></td></tr>
 <tr data-index="29" data-check="width" data-expected="250+750=1000"><td class="number">29</td><td><span class="calc speed">250+750=</span></td><td class="expected">250+750=1000</td><td class="note">text-rendering: optimizeSpeed</td><td class="status"></td></tr>
 <tr data-index="30" data-check="width" data-expected="31415926535-27182818284=4233108251"><td class="number">30</td><td><span class="calc colored">31415926535-27182818284=</span></td><td class="expected">31415926535-27182818284=4233108251</td><td class="note">color (COLR currentColor)</td><td class="status"></td></tr>
-<tr data-index="31" data-check="width" data-expected="12×9=108"><td class="number">31</td><td><span class="calc"><span>12</span>×<span>9</span>=</span></td><td class="expected">12×9=108</td><td class="note">split across spans</td><td class="status"></td></tr>
-<tr data-index="32" data-check="visual" data-expected="12+34=46"><td class="number">32</td><td><span class="calc"><b>12+34=</b></span></td><td class="expected">12+34=46</td><td class="note">synthetic bold</td><td class="status"></td></tr>
-<tr data-index="33" data-check="visual" data-expected="129+871=1000"><td class="number">33</td><td><span class="calc small">129+871=</span></td><td class="expected">129+871=1000</td><td class="note">12px</td><td class="status"></td></tr>
-<tr data-index="34" data-check="visual" data-expected="12+30=42"><td class="number">34</td><td><span class="calc"><span dir="rtl">שלום <bdi dir="ltr">12+30=</bdi></span></span></td><td class="expected">12+30=42</td><td class="note">RTL text, isolated</td><td class="status"></td></tr>
+<tr data-index="31" data-check="width-not-webkit" data-expected="12×9=108"><td class="number">31</td><td><span class="calc"><span>12</span>×<span>9</span>=</span></td><td class="expected">12×9=108</td><td class="note">split across spans (not WebKit)</td><td class="status"></td></tr>
+<tr data-index="32" data-check="width-not-webkit" data-expected="3-5=-2"><td class="number">32</td><td><span class="calc break-normal">3-5=</span></td><td class="expected">3-5=-2</td><td class="note">word-break: normal (WebKit splits after -)</td><td class="status"></td></tr>
+<tr data-index="33" data-check="visual" data-expected="12+34=46"><td class="number">33</td><td><span class="calc"><b>12+34=</b></span></td><td class="expected">12+34=46</td><td class="note">synthetic bold</td><td class="status"></td></tr>
+<tr data-index="34" data-check="visual" data-expected="129+871=1000"><td class="number">34</td><td><span class="calc small">129+871=</span></td><td class="expected">129+871=1000</td><td class="note">12px</td><td class="status"></td></tr>
+<tr data-index="35" data-check="visual" data-expected="12+30=42"><td class="number">35</td><td><span class="calc"><span dir="rtl">שלום <bdi dir="ltr">12+30=</bdi></span></span></td><td class="expected">12+30=42</td><td class="note">RTL text, isolated</td><td class="status"></td></tr>
 </table>
 <script>
 /** Character width of every GlyphCalc glyph, in em. */
@@ -76,6 +78,9 @@ const CELL_EM = 0.6;
 const TOLERANCE_PX = 1.5;
 const CLASS_PASS = "pass";
 const CLASS_FAIL = "fail";
+/** Engines whose documented limitations skip the "width-not-webkit" rows. */
+const WEBKIT_NAMES = ["safari", "webkit"];
+const BROWSER_NAME = new URLSearchParams(location.search).get("browser") ?? "";
 
 /**
  * Measure every width-checked row and mark it PASS or FAIL.
@@ -87,7 +92,8 @@ function checkRows() {
     document.querySelectorAll("tr[data-check]").forEach((row) => {
       try {
         const statusCell = row.querySelector("td.status");
-        if (row.dataset.check !== "width") {
+        const isSkippedHere = row.dataset.check === "width-not-webkit" && WEBKIT_NAMES.includes(BROWSER_NAME);
+        if (row.dataset.check === "visual" || isSkippedHere) {
           statusCell.textContent = "look";
           return;
         }
@@ -127,9 +133,8 @@ function reportSummary(summary) {
       (isAllPass ? "" : ` (${summary.failures.join("; ")})`);
     banner.className = isAllPass ? CLASS_PASS : CLASS_FAIL;
     document.title = banner.textContent;
-    const browserName = new URLSearchParams(location.search).get("browser");
-    if (location.protocol.startsWith("http") && browserName) {
-      fetch(`/report?browser=${encodeURIComponent(browserName)}`, {
+    if (location.protocol.startsWith("http") && BROWSER_NAME) {
+      fetch(`/report?browser=${encodeURIComponent(BROWSER_NAME)}`, {
         method: "POST",
         body: JSON.stringify({ ...summary, userAgent: navigator.userAgent }),
       }).catch((fetchError) => console.error("report failed", fetchError));
