@@ -692,6 +692,26 @@ report sanitizer usage.
 - **Verdict:** CONCEDED as a misleading metric.
 - **Plan change:** report cost per expression at each N, not per glyph.
 
+**RT2 follow-up on the SHIPPING v1 fonts (six HarfBuzz versions, 2.6.4 → 15.2):**
+- **Sanitizer budget:** 2.2–4.8% used; glyph-order perturbation reaches at most 7.1%, so the margin is ≥ 14×.
+  RT2 O2/O3 (GSUB drop, glyph order) do NOT apply to v1. → the user's GSUB-drop question is answered
+  for v1: REFUTED with measurements.
+- **Correctness:** ~13,100 cases per font per version, 100% correct, 0 aborts.
+- **Arabic double result:** gone in every version (rlig only).
+- **Packed runs:** no abort up to 20,000 `1+1=` / `9/7=` per run (headroom ≥ 5.4×).
+- **Chrome:** 1,000 short expressions take 95 ms (the N×N multiplier took 11.8 s).
+- **Residuals (CONCEDED, documented):**
+  1. On HarfBuzz ≤ 2.7 (system HarfBuzz on Ubuntu 22.04 / Debian 11 / RHEL 9, an inference), Arabic-script LTR
+     runs are reversed. Strict shows `=12+3=` as `42=12+3=` (WRONG on 4,481/10,296 lines); Regular shows no
+     result (safe). This is MAJOR for Strict on those native hosts and MINOR overall. Browsers ship their own
+     newer HarfBuzz.
+  2. `1` + 9 or more NBSPs + `000+2=` computes 2: the thousands-separator guard looks back only 8 spaces (contrived).
+  3. `√9+2=11` in Regular: the documented loose policy.
+  4. Chrome-only super-linear slowdown for WRAPPING paragraphs of many expressions (10,000 short take ~4 s);
+     `white-space: nowrap` brings it to ~30 ms. This is already host rule 2.
+  5. Firefox splits at NBSP when a line has no ordinary space, so Regular shows `1 000+1=1` (WRONG) there;
+     Strict shows nothing. This is an RT1-1-class run split; documented.
+
 **Canary limits.** RT2 shows the canary catches a whole-GSUB drop but not context-dependent failures (Arabic,
 packed runs, subset truncation, misread input).
 - **Verdict:** CONCEDED.
