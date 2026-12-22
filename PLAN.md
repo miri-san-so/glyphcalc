@@ -1,16 +1,20 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** DRAFT v0.9. Research is mostly done. The red team is attacking it now. The v1 build has started.
-**History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) (what was there
-before, what changed, why).
-**Evidence:** `research/01` to `08` (agent reports), `research/RT1-3` (red-team attacks),
-`research/artifacts/` (scripts, test fonts, test cases).
+**Status:** v1.0 of the plan. Research is complete (8 tracks), two of three red-team attacks have been answered
+(the third is pending), and the v1 font is built (fixes in progress).
+**History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
+decision was before, what changed and why, including every red-team objection and our reply.
+**Evidence:**
+- `research/01` to `08`: the research reports
+- `research/RT1` to `RT3`: the red-team attacks
+- `research/artifacts/`: scripts, test fonts and cases
+- `prototype/`, `prototype-abacus/`, `glyphcalc/`: working fonts.
 
 ---
 
 ## 1. The idea in one picture
 
-You type ordinary text. The font itself works out the answer while the text is being drawn.
+You type ordinary text. The font works out the answer while the text is being drawn.
 
 ```
    what you type (the real text)      what you see on screen
@@ -19,11 +23,11 @@ You type ordinary text. The font itself works out the answer while the text is b
         3-5=                     -->      3-5=-2
         1234*7=                  -->      1234*7=8638
         17/5=                    -->      17/5=3r2
-        1+1=2                    -->      1+1=2        (= followed by a digit: left alone)
+        1+1=2                    -->      1+1=2        (= already followed by a digit: left alone)
 ```
 
 The answer is **drawn by the font**. It is not in the text. Copying the line gives `129+871=`.
-No JavaScript, no server: only the font file.
+No JavaScript and no server, only the font file.
 
 ---
 
@@ -31,29 +35,30 @@ No JavaScript, no server: only the font file.
 
 When a browser draws text, it sends the characters through a **shaping engine**
 (HarfBuzz in Chrome and Firefox, CoreText in Safari). The engine applies the font's **GSUB rules**:
-"replace this glyph with that glyph when the neighbours look like this". Fonts normally use
-these rules for ligatures (f + i -> fi) and for Arabic letter shapes.
+"replace this glyph with that glyph when the neighbours look like this". Fonts normally use these
+rules for ligatures (f + i becomes fi) and for Arabic letter shapes.
 
 We use the same rules as a tiny computer:
 
 ```
-  characters --> [ rule pass 1 ] --> [ rule pass 2 ] --> ... --> [ rule pass L ] --> glyphs on screen
-                  one "lookup"        one "lookup"                one "lookup"
+  characters --> [ pass 1 ] --> [ pass 2 ] --> ... --> [ pass L ] --> glyphs on screen
+                  one lookup    one lookup             one lookup
 
-  each pass walks along the line once and swaps glyphs based on nearby glyphs
-  a glyph's NAME is its memory: e.g. "digit 7, column 3, carry 1" is just one more glyph
+  each pass walks along the line once and swaps glyphs according to nearby glyphs
+  a glyph's NAME is its memory: "digit 7 in column 3 with carry 1" is just one more glyph
 ```
 
-Three facts make it work. All were tested in HarfBuzz and CoreText (research/01, research/02):
+Four facts make it work. All of them were tested in HarfBuzz and CoreText (research/01, research/02):
 
 | Fact | Plain English | Why we need it |
 |---|---|---|
-| A left-to-right pass can see its own earlier changes | like reading a line and remembering what you already wrote | passing information along a number |
-| A right-to-left pass (Type 8) can do the same, backwards | carry ripples from the ones column leftwards in ONE pass | carrying 1 in addition |
-| A rule can look far back or ahead (1,000+ glyphs) but can only change ≤ 64 at once | long arms, small hands | reading a digit that sits far away |
+| A left-to-right pass sees its own earlier changes | like reading a line while remembering what you already wrote | passing information along |
+| A right-to-left pass (Type 8) does the same backwards | the carry ripples from the ones column leftwards in ONE pass | carrying the 1 |
+| A rule can look 1,000+ glyphs back or ahead, but can change at most 64 at once | long arms, small hands | reading a digit that is far away |
+| A pass can temporarily treat chosen glyphs as invisible | "skip everything that isn't a digit of A" | making distances constant |
 
-There is no loop. The number of passes is fixed when the font is built. So the font is **not** a
-general computer. It is a fixed pipeline, a bit like a circuit with a fixed number of layers.
+There is no loop. The number of passes is fixed when the font is built, so the font is **not** a
+general computer (proven, research/05). It is a fixed pipeline, like a circuit with a fixed number of layers.
 
 ---
 
@@ -63,79 +68,107 @@ Carrying is easy (one backwards pass). The hard part is **lining up the columns*
 
 ```
    1 2 9 + 8 7 1 =
-       ^       ^          the ones digits are far apart, and how far depends on the
-                          lengths of the numbers, which change with every input
+       ^       ^          the ones digits are far apart, and the distance depends on
+                          the lengths of the numbers, which change with every input
 ```
 
-**First design (baseline): move one digit per pass.** It works (research/07: 6,902/6,902 tests in
-Chrome and Firefox), but it needs one pass per digit, slows down as N², and with many identical passes the font
-can be silently rejected (see section 7).
+**First design (baseline): move one digit per pass.** It works (6,902/6,902 tests in Chrome and Firefox),
+but it needs one pass per digit, slows down as N², and with many near-identical passes the font is
+silently thrown away by HarfBuzz (section 7).
 
-**Abacus trick (adopted).** An abacus has fixed rods, so columns always line up. We do the same:
+**Abacus trick (adopted, the user's idea).** An abacus has fixed rods, so the columns always line up:
 
 ```
- step 1  TAG       count each digit's position, from the right (one backwards pass)
+ TAG     mark every digit with its position from the right (one backwards pass)
 
-                   1   2   9   +   8   7   1   =
-                   A3  A2  A1  op  B3  B2  B1  eq
+             1   2   9   +   8   7   1   =
+             A3  A2  A1  op  B3  B2  B1  eq
 
- step 2  PAD       pad both numbers to the same width W with invisible zeros,
-                   and add W+1 empty answer "rods" after =
+ RODS    insert a fixed number of answer rods after =   (W = max digits)
 
-                   0 0 ... 1 2 9  +  0 0 ... 8 7 1  =  [ ][ ] ... [ ][ ][ ]
-                   |<---- W ---->|   |<---- W ---->|     |<---- W+1 ---->|
+             1 2 9 + 8 7 1 = [ ][ ][ ] ... [ ][ ][ ]
+                             |<------ W+1 rods ------>|
 
- step 3  SUM       every rod looks back a FIXED distance to its two digits
-                   (same distance for every rod: that's the point)
+ READ    each rod looks back a FIXED distance to its own two digits.
+         Two ways to make the distance fixed:
+           (a) pad both numbers with invisible zeros to width W   (research/06, v1)
+           (b) temporarily make the other number "invisible"     (research/05, 08, v2)
+               so every rod is exactly W+1 visible glyphs from its digit
 
-                        a_k ------------- 2W+2 glyphs back ----------------+
-                        b_k ------------- W+1 glyphs back -----------+     |
-                                                                     v     v
-                                                                   rod k = a_k + b_k
+                 a_k <------------- fixed distance ---------------+
+                 b_k <---------- fixed distance ------------+     |
+                                                            v     v
+                                                          rod k = a_k + b_k
 
- step 4  CARRY     one backwards pass ripples the carries, like a soroban
+ CARRY   one backwards pass ripples the carries, like a soroban
 
- step 5  TIDY      hide leading zeros; for negatives take the ten's complement and draw "-"
+ TIDY    hide leading zeros; for negatives take the ten's complement and draw "-"
 ```
 
-Result: **addition takes about 7 passes, whatever the number of digits** (verified at 8, 20, 50 and 100 digits;
-research/01 §11, research/06). The cost moves from "more passes" to "longer reach", and reach is cheap.
+Result: **addition takes 4 to 9 passes, whatever the number of digits.** The best adder uses 4 passes, 106 glyphs and
+62 rules, and was correct on every test up to **32,000 digits** (research/05). The cost moves from "more
+passes" to "longer reach", and reach is cheap.
+
+**Proven trade-off (research/05, Theorem 4):** total reach summed over all passes must be at least about 0.2 × N.
+So you can have few passes with long reach (the abacus) or short reach with many passes (the baseline),
+but not both. Both of our designs sit at the optimal ends of that curve.
+
+### Multiplication: a soroban worksheet in one sweep
+
+```
+   12*34=   -->  the font builds a hidden grid, one row per digit of the multiplier
+
+        row for 4:   [ partial products of 12 x 4, shifted ]
+        row for 3:   [ partial products of 12 x 3, shifted ]
+                                  |
+   one left-to-right pass fills EVERY cell, because each cell only needs cells
+   above it or to its left, which that pass has already written ("raster-scan lemma",
+   PROVEN in research/05 §6.3)
+                                  |
+   one backwards carry pass  -->  408
+```
+
+7 passes for any size (research/08). It is limited by HarfBuzz's work budget to about 16–22 digits.
+Above that, use the 2-passes-per-digit multiplier (safe to 32 digits).
 
 ---
 
 ## 4. What each operation costs
 
-N = maximum digits per number. "Passes" = rule passes (lookups).
+N = maximum digits per number. "Passes" = top-level lookups.
 
-| Operation | Example | Passes | Tested | Speed |
-|---|---|---|---|---|
-| Add / subtract | `129+871=` | ~7, any N | 100% at N = 8–100 | 50 digits ≈ 0.9 ms |
-| × one digit | `1234*7=` | setup + 3 | 100% at N = 8–50 | fast |
-| ÷ one digit (with remainder) | `17/5=3r2` | ~7, any N | 100% at N = 5–120 | fast |
-| Full × (N by N) | `123*456=` | 3N+5 | 100% at N = 3–30 | 20×20 ≈ 22 ms (grows like N³) |
-| Long ÷ (multi-digit divisor) | `1000/37=` | ~4N+7 | design only | unknown |
-| Precedence, brackets | `2+3*4=` | many | design only | unknown |
+| Operation | Example | Best design | Passes | Tested | Practical max N |
+|---|---|---|---|---|---|
+| Add / subtract | `129+871=` | 4-pass adder (05) / mark trick (08) | 4–5 | 100% to N = 32,000 (+); 2.46 M exhaustive at N=3 (+ and −) | ~169 (Safari), ~230 within one 16 ms frame |
+| × one digit | `1234*7=` | fixed frame (06) | ~9 (shared) | 100% | ~253 (Safari) |
+| ÷ one digit, remainder | `17/5=3r2` | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
+| Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit) | ~16–32 |
+| Long ÷ | `1000/37=` | SRT grid (conjectured) or 4N+7 | ~8 (conjectured) | design only | ~39 (Safari) |
+| Precedence, brackets | `2+3*4=` | chained stages | many | design only | small |
 
-Speed baseline: each pass costs about 0.17 microseconds per glyph in HarfBuzz.
+Speed: each pass costs about 0.17 µs per glyph in HarfBuzz. A 20-digit sum takes well under 1 ms.
 
 ---
 
 ## 5. Roadmap
 
 ```
-  v1  (tonight)  + - , x and / by one digit, negatives, E for /0, N = 20
+  v1  (built tonight)   + - , x and / by one digit, negatives, E for /0, N = 20
+        |               GlyphCalc-Regular (natural syntax) + GlyphCalc-Strict (start marker)
         |
-  v2             full x (N <= 20), decimals 1.5+2.25=, negative first number, 1+2+3=
+  v2                    4-pass adder, W ~ 100-169 (Safari cap); soroban-grid multiply (N <= 16);
+        |               decimals 1.5+2.25=; negative first number; 1+2+3=; bead display (ss01)
         |
-  v3  (research) long division, precedence 2+3*4=, brackets, multi-board (limbs) for huge N,
-                 abacus/bead display mode, formal proofs
+  v3  (research)        long division (SRT grid), precedence, brackets, formal verification,
+                        DirectWrite study, multi-board fallback for engines that cap reach
 ```
 
 v1 pipeline (lookup order):
 
 ```
-  TAG(R->L) -> CONFIRM(L->R) -> PAD+SLOTS(insert) -> SUM/MUL/DIV(L->R) -> CARRY(R->L)
-            -> SIGN(L->R, R->L) -> LEADING ZEROS(L->R) -> draw (7-segment digits, COLR "LCD" colour)
+  GLUE (Chrome typing fix) -> TAG(R->L) -> CONFIRM(L->R) -> PAD + RODS(insert)
+     -> READ A, READ B -> LOCAL (+,-,x,/ per column) -> RIPPLE(R->L) -> REMAINDER -> ZEROS / SIGN
+     -> draw: 7-segment digits, result digits underlined
 ```
 
 ---
@@ -144,67 +177,140 @@ v1 pipeline (lookup order):
 
 | Place | Engine | Status |
 |---|---|---|
-| Chrome, Edge, Brave, Opera | HarfBuzz | works (screenshots checked) |
-| Firefox | HarfBuzz | works (screenshots checked) |
-| Safari, macOS/iOS apps | CoreText | GSUB behaves identically (65/66 cases); full font being tested |
-| Figma, InDesign, LibreOffice, Android | HarfBuzz | expected to work (same engine), untested |
-| Word, native Windows apps | DirectWrite | **unknown**: no Windows machine; Type 8 and long reach unconfirmed |
+| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30 browser checks; screenshots checked |
+| Firefox | HarfBuzz | **works**: v1 30/30; screenshots checked |
+| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; CoreText 8,934/8,934 cases identical to HarfBuzz |
+| TextEdit, Pages, Keynote | CoreText | engine-level tests pass; not yet tried inside the apps |
+| Figma, InDesign, LibreOffice, Android | HarfBuzz | expected to work (same engine); untested |
+| Word, native Windows apps | DirectWrite | **unknown**: no Windows machine; probably ignores `rlig` by default |
+| Gmail, Google Docs, Tor / Lockdown Mode | none | **cannot work**: no custom web fonts |
 
-**Rules any page using the font must follow** (each one was found by testing):
+**Rules any page using the font must follow** (each was found by testing):
 
-1. No normal spaces inside a sum. Every browser shapes words separately (a no-break space is fine).
-2. Keep a sum on one line: `white-space: nowrap` **and** `word-break: keep-all`. A sum broken across lines
-   can show a WRONG answer in Chrome. Without `keep-all`, Safari splits the sum after every `-`, so `3-5=`
-   gives no answer.
-3. In right-to-left text, isolate the sum: `unicode-bidi: isolate; direction: ltr`.
-4. The rules are registered under `rlig` **only**. It survives letter-spacing and
-   `font-variant-ligatures: none` in every browser. Registering under `calt` too made the answer print twice
-   next to Arabic text (D25).
-5. Never add an Apple `morx` table to the font: it makes Safari and HarfBuzz ignore all GSUB.
-6. Inside a sum, change only colour or background. Bold, italic, size, padding or a border cut the sum in two.
-7. The font's first rule "glues" neighbouring sum characters together. Without it, Chrome never shows the
-   answer while you are typing, because it only reshapes the end of the text (D26).
+1. No normal spaces inside a sum (every browser shapes words separately).
+2. Keep a sum on one line and unbroken: `white-space: nowrap; word-break: keep-all`.
+   - Without `keep-all`, Safari splits after every `-`, so `3-5=` gives nothing.
+   - A sum broken across lines can show a WRONG answer in Chrome.
+3. A sum must be one plain text node, with no `<span>`, bold, italic, size change, link, padding or border
+   inside it. Safari even splits at colour-only spans. A split inside the first number can show a WRONG
+   answer (section 7); use GlyphCalc-Strict where that matters.
+4. In right-to-left text, isolate the sum: `unicode-bidi: isolate; direction: ltr`.
+5. Load the font with `font-display: block` and use the regular weight (synthetic bold leaves gaps in Safari).
+6. Do not subset the font with a feature whitelist (it strips the rules).
+
+Font-side rules (built in):
+- register everything under `rlig` only (survives letter-spacing and `font-variant-ligatures: none`;
+  using `calt` as well made answers print twice next to Arabic text)
+- a first "glue" lookup so Chrome reshapes the whole sum while you type
+- no Apple `morx` table (it disables GSUB everywhere)
+- no colour layers in the default font (Chrome's high-contrast mode drops colour fonts).
 
 ---
 
-## 7. Biggest risks (and what we do about them)
+## 7. Biggest risks, and what we do about them
 
-| Risk | What happens | Mitigation |
+| Risk | What happens | What we do |
 |---|---|---|
-| **Silent GSUB drop** (D21, D23) | If the font has ≥ 16,384 rule tables, or too many repeated passes for its size, HarfBuzz throws away ALL rules. The text then shows with no answer and no error. | Few passes (abacus design); budget checks in the build; a "canary" test that fails the build if `1+1=` doesn't compute |
-| **Half-finished computation** (D23) | If an internal limit is hit mid-way, forward passes stop but backward passes still run. That can produce a WRONG answer. | Large headroom (more than 10×); stress tests with huge inputs |
-| **The font "lies"** | The screen shows a number that isn't in the text (copy/paste, screen readers, search all see the source) | Document clearly; research ethics section; the answer is visually distinct (LCD style) |
-| **DirectWrite unknown** | Office and native Windows apps may not compute | Test on Windows; mark as unsupported until then |
-| **Line breaks** | Wrapped sums are reshaped in pieces | `white-space: nowrap` (rule 2) |
-
-The red team is attacking all of these, plus novelty and theory. See section 9.
-
----
-
-## 8. The research contribution (thesis framing, to be challenged)
-
-1. **A formal model.** A font = a fixed chain of finite-state "transducer" passes, so it computes a bounded
-   (rational) function. No peer-reviewed work formalises this yet (research/04, research/05).
-2. **The fixed-frame (abacus) construction.** Padding to fixed width turns variable-distance pairing into
-   fixed-distance pairing, so + − ÷1 take a constant number of passes and N×N × takes O(N) instead of O(N²).
-3. **The first working arbitrary-length (up to N) calculator font in unmodified browsers.** The only earlier
-   adder font (Litherum, 2019) needed a patched HarfBuzz.
-4. **An engineering map of real limits.** Sanitizer budgets, silent failure modes and cross-engine
-   agreement, all measured.
-
-Not claimed: Turing completeness (it is not), arbitrary-size numbers (there is always a maximum N).
+| **Formatting splits a number** (RT1-1) | The font sees only part of the first number, e.g. `29+871=`, and shows a believable **wrong** answer (900). It happens in all 3 browsers. | No font can see across a style change. We ship **two fonts**: Regular (natural syntax, the default the user chose) and Strict (needs `=129+871=` or a leading space, so it gives no answer instead of a wrong one) |
+| **Silent GSUB drop** (D21, D23) | ≥ 16,384 rule tables, or too many repeated passes for the table size, and HarfBuzz throws away ALL rules, so the text shows unanswered | Few passes; budget checks in the build; v1 uses 2.2% of the budget; a canary test fails the build if `1+1=` does not compute (also after OTS, WOFF2 and subsetting) |
+| **Engine gives up mid-way** (D23, D33) | Work budget runs out: forward passes stop, backward passes still run | Every font must be **abort-exact** (still correct) or **fail-closed** (no answer), **never unsafe** (wrong). This is checked by tests |
+| **Safari growth cap** (D29) | If the glyph count passes 128 × the input length, Safari skips all remaining rules | Per-operation N limits (169 for +); short inputs such as `1+1=` are tested |
+| **Number formats** (RT1-2) | `1 000+1=`, `0x10+1=`, `4:30+1=` were misread | A digit then space blocks the match; all keyboard characters are drawn by the font so they block the match too |
+| **Accessibility** (RT1-5) | Screen readers, copy, find-in-page and PDF text never see the answer (fails WCAG 1.3.1) | Inherent. Stated plainly. Not for content where the number matters to assistive technology or as data |
+| **DirectWrite unknown** | Office and native Windows apps may not compute | Test on Windows; listed as unsupported until then |
 
 ---
 
-## 9. Red team and defense
+## 8. Ethics and dual use
 
-_Filled in after the red-team round: each objection, our defense, the verdict, and what changed._
-_See research/RT1-3 and the "Red-team round" section of research/DECISION-LOG.md._
+A font that draws numbers which are not in the text can deceive. An invoice could show a total that differs
+from its data, and font-based phishing already exists (2019). Our position:
+- **Visible by design:** computed digits are always drawn differently from typed ones (underlined).
+- **Honest scope:** the README and the thesis say clearly that the answer is not text: copy, search,
+  screen readers and PDF text layers see only the typed expression.
+- **Dual-use section in the thesis:** a data-dependent display is a new capability compared with ordinary
+  "lying glyph" fonts. Describe it, and suggest that renderers or validators could flag fonts whose
+  substitutions insert digit glyphs.
+- The research question is about **what deployed text engines can compute**. The calculator is the vehicle,
+  not a product for financial or safety-critical documents.
 
 ---
 
-## 10. Still pending
+## 9. The research contribution (after red-team narrowing)
 
-- research/03 browser integration (Chrome/Firefox details), research/05 theory and bounds,
-  research/08 abacus and multi-board results.
-- v1 build + tests (glyphcalc/), demo page and README.
+1. **New theorems in an engine-accurate model.** We model one lookup as a finite-state transducer pass, whose
+   backtrack or lookahead sees output, with mark skipping, insertion and bounded nesting. The informal
+   transducer analogy is old (Skala 2010; rewrite-rule theory, Johnson 1972 and Kaplan & Kay 1994). What is
+   new:
+   - the **passes-versus-reach lower bound** (Theorem 4) and its tightness
+   - the **raster-scan lemma** (one pass evaluates a 2-D local recurrence)
+   - the precise "a fixed font computes a rational function" statement.
+2. **Constant-pass arithmetic for variable-length typed numbers.** Constant-offset reads exist in prior
+   art (glyph-machine, Geist Mono Highlight). New:
+   - deriving the alignment for variable-length operands (position tags with padding, or fixed rods with
+     temporary mark-skipping)
+   - a 4-pass adder correct to 32,000 digits
+   - 7-pass multiplication
+   - multi-board (limbs) for engines that cap reach.
+3. **The first width-N calculator font that works in unmodified browsers** (Chrome, Firefox, Safari). The only
+   earlier adder font (Litherum, 2019) needed a patched HarfBuzz.
+4. **A map of the real engine limits, and where engines disagree.** It covers:
+   - the sanitizer budgets that silently drop GSUB
+   - partial aborts and the three abort-safety classes
+   - Safari's 128× growth cap
+   - run-splitting rules in each browser
+   - the spec's silence on backtrack semantics.
+
+Not claimed: Turing completeness (it is not), arbitrary-size numbers (every font has a maximum N), speed
+(both designs take Θ(N²) time for full-width inputs; constant passes buy robustness inside the limits).
+
+---
+
+## 10. Red team: objections and defenses (summary)
+
+The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`.
+
+| # | Objection | Verdict | What changed |
+|---|---|---|---|
+| RT1-1 | Formatting inside a number gives WRONG answers | CONCEDED | Strict font; host rule 3; the user chose Regular as the default |
+| RT1-2 | Number formats misread (`1 000`, `0x10`) | CONCEDED | Blocker rules; full keyboard glyph set |
+| RT1-3 | `=` guard bypassed (`2+2= 5`) | PARTLY | Guard extended; worksheets showing answers is intended |
+| RT1-5 | Invisible to screen readers and copy | CONCEDED | Ethics and scope statements |
+| RT1-6 | High-contrast mode kills colour fonts | CONCEDED | No COLR in the default font |
+| RT1-7 | Deception risk | CONCEDED | Ethics section (§8) |
+| RT1-8 | Subsetting kills the GSUB | REFUTED for v1 | Canary after subsetting; README warning |
+| RT3-1 | "Arbitrary precision" overclaims | CONCEDED | Reworded to "width-N" |
+| RT3-2 | Fixed frame is prior art | PARTLY | Contribution narrowed and prior art cited |
+| RT3-3 | Formal model not new | PARTLY | Claim becomes "new theorems" |
+| RT3-4 | Constant passes do not buy speed | PARTLY | Argued as robustness, not speed |
+| RT3-7 | Multiplier compared against a strawman | REFUTED | 7-pass grid; matches Atrubin |
+| RT3-9 | Tests miss rules | PARTLY | Exhaustive and coverage tests, independent oracle, no-abort checks |
+| RT2-* | Robustness and GSUB-drop attack | _pending_ | _added when the report arrives_ |
+
+---
+
+## 11. How the plan changed (before -> after)
+
+| Topic | Before (the pasted memo / my first draft) | After (evidence) |
+|---|---|---|
+| Carry | one lookup per digit | one Type 8 pass for any length (D1) |
+| Hard part | carrying | lining up the columns (D2) |
+| Syntax | `=129+871;` replaces the text | `129+871=` keeps it and appends the answer (D3) |
+| Alignment | N+1 transport passes | abacus frame: 4–9 passes (D4, D19, D28, D31) |
+| Reach limit | "~30 digits (64-glyph cap)" | the cap applies only to changed glyphs; reach of 32,000 works (D5, D28) |
+| Feature tag | calt | `rlig` only (D7 to D17 to D25) |
+| Safari | "may not support Type 8" | supports everything we need; its own limits are documented (D10, D15, D29) |
+| Biggest risk | browser support | silent GSUB drop, partial aborts, formatting splits (D21, D23, D33, RT1-1) |
+| Two boards | an idea | built and verified; kept as insurance, little speed gain (D6, D33) |
+| Multiplication | "~N² passes" | 7 passes (soroban grid) (D30) |
+| Contribution | "first formal model, arbitrary precision" | narrowed: new theorems, width-N, cited prior art (RT3) |
+
+---
+
+## 12. Next steps
+
+1. Finish the v1 fixes (rlig only, Chrome typing, the Strict font, the RT1 blockers, no COLR) and re-verify in all browsers.
+2. Answer red team 2 (robustness and GSUB drop).
+3. v2: the 4-pass adder engine, the soroban-grid multiplier, decimals, chains, the bead display.
+4. Windows/DirectWrite test run, and tests inside TextEdit and Pages.
+5. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
