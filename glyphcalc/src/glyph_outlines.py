@@ -26,6 +26,10 @@ MIDDLE_AXIS = (DIGIT_TOP + DIGIT_BOTTOM) // 2
 CENTER_X = constants.ADVANCE_WIDTH // 2
 OPERATOR_ARM = 180
 DOT_HALF = 42
+# The underline bar of every visible result glyph (RT1-6: results are marked as computed without
+# COLR). It spans the whole advance so that the bars of neighbouring result glyphs join.
+UNDERBAR_BOTTOM = -130
+UNDERBAR_TOP = -80
 
 # Classic 7-segment assignment: a=top, b=upper right, c=lower right, d=bottom,
 # e=lower left, f=upper left, g=middle.
@@ -304,11 +308,19 @@ def symbol_contours(glyph_name):
             outer = rectangle(60, 0, 540, 700)
             inner = list(reversed(rectangle(130, 70, 470, 630)))
             return [outer, inner]
-        if glyph_name in (constants.GLYPH_SPACE, constants.GLYPH_NBSP):
+        if glyph_name == constants.GLYPH_SPACE:
             return []
         raise KeyError(glyph_name)
     except Exception as error:
         raise RuntimeError(f"symbol_contours({glyph_name!r}) failed: {error}") from error
+
+
+def underbar_contours():
+    """Return the full-width underline bar used as the second component of result glyphs."""
+    try:
+        return [rectangle(0, UNDERBAR_BOTTOM, constants.ADVANCE_WIDTH, UNDERBAR_TOP)]
+    except Exception as error:
+        raise RuntimeError(f"underbar_contours failed: {error}") from error
 
 
 def ghost_eight_contours():

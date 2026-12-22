@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
-"""Differential test of GlyphCalc against Python arithmetic, shaped with HarfBuzz.
+"""Differential test of a GlyphCalc font against Python arithmetic, shaped with HarfBuzz.
 
 Usage:
-    python3 tests/test_harfbuzz.py [--font PATH] [--display PATH] [--cases-per-operator K] [--seed S]
+    python3 tests/test_harfbuzz.py [--style Regular|Strict|LCD] [--cases-per-operator K] [--seed S]
                                    [--exhaustive] [--report PATH]
 
-Shapes every case in-process with uharfbuzz (HarfBuzz 15) and a sample with the hb-shape CLI
-(HarfBuzz 14.2.1), decodes the glyphs to text and compares with the oracle in testlib.py.
-Exits with status 1 if anything fails.
+Shapes every case in-process with uharfbuzz (HarfBuzz 15, hb_shape_full so that budget aborts
+are detected and counted) and a sample with the hb-shape CLI (HarfBuzz 14.2.1), decodes the
+glyphs to text (visible result glyphs are marked) and compares with the oracle in testlib.py.
+
+Suites:
+    add sub mul div   random expressions (all operator characters)
+    lengths           every operand-length pair (|A|,|B|) in 1..N per operator, several cases each;
+                      x and / with |B| >= 2 must stay untouched
+    maxlen            maximum-length operands for every operator (abort count must be 0)
+    edge              hand-written boundary and malformed inputs (research/06, research/07)
+    rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
+    strict-splits     (Strict only) runs that start inside A must show no result
+    multi text noise  several expressions per line, expressions in text, random noise
+    exhaustive        (--exhaustive) every operand pair of 1-2 digits for all seven operator
+                      characters, and every 3-digit A with a 1-digit B for x * / and the divide sign
+Exits with status 1 if anything fails or any shaping call aborts.
 """
 
 import argparse
@@ -18,12 +31,21 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import rt1_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
 CLI_SAMPLE_SIZE = 2500
-SCRATCH_TEXT_FILE = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/hb_cli_cases.txt"
+SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
 MAX_FAILURES_SHOWN = 8
+CASES_PER_LENGTH_PAIR = 3
+STYLE_BOUNDARY = {
+    constants.STYLE_REGULAR: constants.BOUNDARY_LOOSE,
+    constants.STYLE_STRICT: constants.BOUNDARY_STRICT,
+    constants.STYLE_LCD: constants.BOUNDARY_LOOSE,
+}
+ARABIC_SCRIPT = "Arab"
+LEFT_TO_RIGHT = "LTR"
 
 
 def parse_arguments(argv=None):
@@ -34,16 +56,34 @@ def parse_arguments(argv=None):
     """
     try:
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-        parser.add_argument("--font", default=constants.TTF_PATH)
-        parser.add_argument("--display", default=constants.DISPLAY_MAP_PATH)
+        parser.add_argument("--style", choices=list(STYLE_BOUNDARY), default=constants.STYLE_REGULAR)
+        parser.add_argument("--font", default=None, help="override the TTF path of the style")
+        parser.add_argument("--display", default=None, help="override the display-map path of the style")
         parser.add_argument("--cases-per-operator", type=int, default=3000)
         parser.add_argument("--seed", type=int, default=20261223)
-        parser.add_argument("--exhaustive", action="store_true",
-                            help="also run every operand pair of 1-2 digits (+,-) and 1-3 digits (x,/)")
-        parser.add_argument("--report", default=os.path.join(constants.REPORTS_DIR, "harfbuzz.json"))
-        return parser.parse_args(argv)
+        parser.add_argument("--exhaustive", action="store_true", help="add the exhaustive short-operand suite")
+        parser.add_argument("--report", default=None)
+        arguments = parser.parse_args(argv)
+        paths = constants.font_paths(arguments.style)
+        arguments.font = arguments.font or paths["ttf"]
+        arguments.display = arguments.display or paths["display_map"]
+        arguments.report = arguments.report or os.path.join(
+            constants.REPORTS_DIR, f"harfbuzz-{arguments.style}.json")
+        return arguments
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
+
+
+def sentinel_prefix(boundary_mode):
+    """Return the text put before generated expressions so that both fonts accept them.
+
+    Args:
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+    """
+    try:
+        return constants.CHAR_EQUAL if boundary_mode == constants.BOUNDARY_STRICT else ""
+    except Exception as error:
+        raise RuntimeError(f"sentinel_prefix failed: {error}") from error
 
 
 def edge_case_lines(max_digits):
@@ -79,27 +119,33 @@ def edge_case_lines(max_digits):
             "1.0+1=", "1+1.0=", "1,000+1=", "a1+1=", "r1+1=", "E1+1=", "1+1=r", "1+1=E",
             "1+1=\u00a0", "\u00a01+1=", "1+1=,", "1+1=.", "1+1=+", "1+1=-", "1+1==2",
             "(1+1=)", "[2*3=]", "$5+5=", "#9-10=", "@1/1=", "%7\u00d78=",
+            # spaces around the guard limit K and other separators
+            "9" + " " * constants.MAX_GUARD_SPACES + "8+1=", "9" + " " * (constants.MAX_GUARD_SPACES + 1) + "8+1=",
+            "2+2=" + " " * constants.MAX_GUARD_SPACES + "5", "2+2=" + " " * (constants.MAX_GUARD_SPACES + 1) + "5",
+            " 1+1=", "  1+1=", "= 1+1=", "=1+1=", "==1+1=", "x =1+1=", "\u20ac12+3=", "\u00e912+3=",
+            "\u4f60\u597d 12+3=", "12+3=\u4f60", "1+1=\u2007", "\u2007" + "5\u00d75=",
         ]
     except Exception as error:
         raise RuntimeError(f"edge_case_lines failed: {error}") from error
 
 
-def multi_expression_lines(random_source, max_digits, count):
-    """Return lines with 2-4 expressions separated by a space, letter, NBSP or punctuation.
+def multi_expression_lines(random_source, max_digits, count, prefix):
+    """Return lines with 2-4 expressions separated by spaces, '=' or other text.
 
     Args:
         random_source: random.Random.
         max_digits: N.
         count: number of lines.
+        prefix: text put before the first expression (strict sentinel or nothing).
     """
     try:
-        all_operators = testlib.ADD_SUB_OPERATORS + testlib.MUL_OPERATORS + testlib.DIV_OPERATORS
-        separators = [" ", " ", "x", "\u00a0", ";", " and ", "  ", "\t"]
+        all_operators = testlib.ALL_OPERATOR_CHARS
+        separators = [" ", " ", "x ", "\u00a0", "; ", " and ", "  ", "\t", " =", "="]
         lines = []
         for _ in range(count):
             expressions = [testlib.random_expression(random_source, max_digits, all_operators)
                            for _ in range(random_source.randint(2, 4))]
-            line = expressions[0]
+            line = prefix + expressions[0]
             for expression in expressions[1:]:
                 line += random_source.choice(separators) + expression
             lines.append(line)
@@ -117,12 +163,12 @@ def text_context_lines(random_source, max_digits, count):
         count: number of lines.
     """
     try:
-        all_operators = testlib.ADD_SUB_OPERATORS + testlib.MUL_OPERATORS + testlib.DIV_OPERATORS
-        prefixes = ["total ", "The answer to ", "(", "price: $", "x", "Q: ", "\u00a0", "r", "E", ""]
-        suffixes = [" ok", " is it?", ")", " dollars", "!", " \u2014 done", "", "?", "abc"]
+        prefixes = ["total ", "The answer to ", "(", "price: $", "x", "Q: ", "\u00a0", "r", "E", "",
+                    "=", "x = ", "\u20ac", "sum=", "3 "]
+        suffixes = [" ok", " is it?", ")", " dollars", "!", " \u2014 done", "", "?", "abc", " 5", "5"]
         lines = []
         for _ in range(count):
-            expression = testlib.random_expression(random_source, max_digits, all_operators)
+            expression = testlib.random_expression(random_source, max_digits, testlib.ALL_OPERATOR_CHARS)
             lines.append(random_source.choice(prefixes) + expression + random_source.choice(suffixes))
         return lines
     except Exception as error:
@@ -130,107 +176,249 @@ def text_context_lines(random_source, max_digits, count):
 
 
 def noise_lines(random_source, count):
-    """Return random strings over the calculator alphabet (mostly malformed input).
+    """Return random strings over the calculator alphabet plus letters and spaces.
 
     Args:
         random_source: random.Random.
         count: number of lines.
     """
     try:
-        alphabet = "0123456789" * 3 + "+-\u2212*\u00d7/\u00f7" + "====" + ".,  rEx"
+        alphabet = ("0123456789" * 3 + "+-\u2212*\u00d7/\u00f7" + "====" + ".,  rEx" + "\u00a0\u202f"
+                    + "ae:_'" + constants.FULLWIDTH_DIGIT_CHARS[:3] + "\u20ac")
         lines = []
         for _ in range(count):
-            noise = "".join(random_source.choice(alphabet) for _ in range(random_source.randint(1, 30)))
-            lines.append(noise)
+            lines.append("".join(random_source.choice(alphabet) for _ in range(random_source.randint(1, 30))))
         return lines
     except Exception as error:
         raise RuntimeError(f"noise_lines failed: {error}") from error
 
 
-def exhaustive_lines():
-    """Return every +/- pair of 1-2 digit operand strings and every x,/ case with 1-3 digit A."""
+def length_pair_lines(random_source, max_digits, prefix):
+    """Return cases for every operand-length pair (|A|, |B|) in 1..N and every operator.
+
+    For + and - (both minus characters) every pair is valid. For x and / only |B| = 1 computes;
+    |B| >= 2 is included too and must stay untouched.
+
+    Args:
+        random_source: random.Random.
+        max_digits: N.
+        prefix: text put before each expression (strict sentinel or nothing).
+    """
+    try:
+        lines = []
+        for operator_char in testlib.ALL_OPERATOR_CHARS:
+            for left_length in range(1, max_digits + 1):
+                for right_length in range(1, max_digits + 1):
+                    extremes = [("9" * left_length, "9" * right_length),
+                                ("1" + "0" * (left_length - 1), "9" * right_length)]
+                    picks = extremes + [
+                        (testlib.random_number_text(random_source, left_length),
+                         testlib.random_number_text(random_source, right_length))
+                        for _ in range(CASES_PER_LENGTH_PAIR - 2)]
+                    for left_text, right_text in picks:
+                        lines.append(f"{prefix}{left_text}{operator_char}{right_text}=")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"length_pair_lines failed: {error}") from error
+
+
+def max_length_lines(max_digits, prefix):
+    """Return maximum-length cases for every operator character (abort-count probe).
+
+    Args:
+        max_digits: N.
+        prefix: text put before each expression.
+    """
+    try:
+        longest = "9" * max_digits
+        power = "1" + "0" * (max_digits - 1)
+        lines = []
+        for operator_char in testlib.ADD_SUB_OPERATORS:
+            lines += [f"{prefix}{longest}{operator_char}{longest}=", f"{prefix}{power}{operator_char}{longest}=",
+                      f"{prefix}{longest}{operator_char}1=", f"{prefix}1{operator_char}{longest}="]
+        for operator_char in testlib.MUL_OPERATORS + testlib.DIV_OPERATORS:
+            for digit in "0179":
+                lines += [f"{prefix}{longest}{operator_char}{digit}=", f"{prefix}{power}{operator_char}{digit}="]
+        # Many maximum-length expressions on one line (the budget grows with the line length).
+        lines.append(" ".join(f"{prefix}{longest}+{longest}=" for _ in range(8)))
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"max_length_lines failed: {error}") from error
+
+
+def exhaustive_lines(prefix):
+    """Return every operand pair of 1-2 digit strings for all seven operator characters, plus
+    every 3-digit A with a 1-digit B for the four multiplication and division characters.
+
+    Args:
+        prefix: text put before each expression.
+    """
     try:
         short_operands = [str(value) for value in range(10)] + [f"{value:02d}" for value in range(100)]
         lines = []
-        for operator_char in ("+", "-"):
+        for operator_char in testlib.ALL_OPERATOR_CHARS:
             for left in short_operands:
                 for right in short_operands:
-                    lines.append(f"{left}{operator_char}{right}=")
-        long_operands = short_operands + [f"{value:03d}" for value in range(1000)]
-        for operator_char in ("*", "/"):
-            for left in long_operands:
+                    lines.append(f"{prefix}{left}{operator_char}{right}=")
+        for operator_char in testlib.MUL_OPERATORS + testlib.DIV_OPERATORS:
+            for left_value in range(1000):
                 for digit in testlib.DIGITS:
-                    lines.append(f"{left}{operator_char}{digit}=")
+                    lines.append(f"{prefix}{left_value:03d}{operator_char}{digit}=")
         return lines
     except Exception as error:
         raise RuntimeError(f"exhaustive_lines failed: {error}") from error
 
 
-def build_suites(arguments, max_digits):
-    """Return the ordered list of (suite name, lines).
+def build_suites(arguments, max_digits, boundary_mode):
+    """Return the ordered list of (suite name, lines, expected-or-None per line).
 
     Args:
         arguments: parsed arguments.
         max_digits: N.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
     """
     try:
         random_source = testlib.make_random_source(arguments.seed)
         count = arguments.cases_per_operator
+        prefix = sentinel_prefix(boundary_mode)
+
+        def random_suite(operator_chars):
+            """Return ``count`` random expressions over the given operator characters."""
+            try:
+                return [prefix + testlib.random_expression(random_source, max_digits, operator_chars)
+                        for _ in range(count)]
+            except Exception as inner_error:
+                raise RuntimeError(f"random_suite failed: {inner_error}") from inner_error
+
+        mode = rt1_cases.STRICT if boundary_mode == constants.BOUNDARY_STRICT else rt1_cases.LOOSE
+        rt1_lines = [case[0] for case in rt1_cases.RT1_CASES]
+        rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
         suites = [
-            ("add", [testlib.random_expression(random_source, max_digits, "+") for _ in range(count)]),
-            ("sub", [testlib.random_expression(random_source, max_digits, testlib.SUBTRACTION_CHARS)
-                     for _ in range(count)]),
-            ("mul", [testlib.random_expression(random_source, max_digits, testlib.MUL_OPERATORS)
-                     for _ in range(count)]),
-            ("div", [testlib.random_expression(random_source, max_digits, testlib.DIV_OPERATORS)
-                     for _ in range(count)]),
-            ("edge", edge_case_lines(max_digits)),
-            ("multi", multi_expression_lines(random_source, max_digits, count // 3)),
-            ("text", text_context_lines(random_source, max_digits, count // 3)),
-            ("noise", noise_lines(random_source, count)),
+            ("add", random_suite("+"), None),
+            ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
+            ("mul", random_suite(testlib.MUL_OPERATORS), None),
+            ("div", random_suite(testlib.DIV_OPERATORS), None),
+            ("lengths", length_pair_lines(random_source, max_digits, prefix), None),
+            ("maxlen", max_length_lines(max_digits, prefix), None),
+            ("edge", edge_case_lines(max_digits), None),
+            ("rt1", rt1_lines, rt1_expected),
+        ]
+        if boundary_mode == constants.BOUNDARY_STRICT:
+            split_lines = rt1_cases.strict_split_lines()
+            suites.append(("strict-splits", split_lines, list(split_lines)))
+        suites += [
+            ("multi", multi_expression_lines(random_source, max_digits, count // 3, prefix), None),
+            ("text", text_context_lines(random_source, max_digits, count // 3), None),
+            ("noise", noise_lines(random_source, count), None),
         ]
         if arguments.exhaustive:
-            suites.append(("exhaustive", exhaustive_lines()))
+            suites.append(("exhaustive", exhaustive_lines(prefix), None))
         return suites
     except Exception as error:
         raise RuntimeError(f"build_suites failed: {error}") from error
 
 
-def run_feature_variants(shaper, display_map, pattern):
-    """Check that the calculator survives turning off calt, or calt + rlig (lookups are in all three).
+def strip_marks(text):
+    """Remove the result markers from a decoded or expected line.
+
+    Args:
+        text: decoded text with RESULT_OPEN / RESULT_CLOSE markers.
+    """
+    try:
+        return text.replace(testlib.RESULT_OPEN, "").replace(testlib.RESULT_CLOSE, "")
+    except Exception as error:
+        raise RuntimeError(f"strip_marks failed: {error}") from error
+
+
+def run_suite(shaper, display_map, oracle, lines, expected_lines):
+    """Shape and check one suite; return (failures, abort count, oracle disagreements).
+
+    A line passes when the decoded text (results marked) equals the oracle's rendering, and, for
+    suites with hand-written expectations, also equals that expectation.
 
     Args:
         shaper: HarfBuzzShaper.
-        display_map: glyph name -> displayed text.
-        pattern: oracle pattern.
+        display_map: from testlib.load_display_map.
+        oracle: testlib.Oracle.
+        lines: input lines.
+        expected_lines: None, or the hand-written expected rendering (unmarked) per line.
     """
     try:
-        variants = {
-            "calt off": {"calt": False},
-            "calt+rlig off": {"calt": False, "rlig": False},
-            "calt+rclt off": {"calt": False, "rclt": False},
-        }
         failures = []
-        for label, features in variants.items():
-            for text in ("129+871=", "3-5=", "12\u00d79=", "17/5="):
+        abort_count = 0
+        for index, text in enumerate(lines):
+            names, clusters, succeeded = shaper.shape_full(text)
+            if not succeeded:
+                abort_count += 1
+            actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+            expected = oracle.render(text, mark_results=True)
+            problem = None
+            if not succeeded:
+                problem = "hb_shape_full aborted"
+            elif actual != expected:
+                problem = "differs from oracle"
+            elif expected_lines is not None and strip_marks(actual) != expected_lines[index]:
+                problem = "differs from hand-written expectation"
+            if problem:
+                failures.append({"input": text, "problem": problem, "expected": expected,
+                                 "hand_written": None if expected_lines is None else expected_lines[index],
+                                 "actual": actual})
+        return failures, abort_count
+    except Exception as error:
+        raise RuntimeError(f"run_suite failed: {error}") from error
+
+
+def run_feature_variants(shaper, display_map, oracle, prefix):
+    """Check rlig-only registration: calt/rclt off changes nothing, rlig off disables the
+    calculator, and an Arabic script context prints the result once (decision D25).
+
+    Args:
+        shaper: HarfBuzzShaper.
+        display_map: from testlib.load_display_map.
+        oracle: testlib.Oracle.
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        samples = [prefix + text for text in ("129+871=", "3-5=", "12\u00d79=", "17/5=")]
+        failures = []
+        checked = 0
+        for label, features in (("calt off", {"calt": False}), ("calt+rclt off", {"calt": False, "rclt": False})):
+            for text in samples:
                 names, clusters = shaper.shape(text, features)
                 actual = testlib.decode_glyphs(names, clusters, text, display_map)
-                expected = testlib.expected_rendering(text, pattern)
-                if actual != expected:
-                    failures.append({"variant": label, "input": text, "expected": expected, "actual": actual})
-        names, clusters = shaper.shape("129+871=", {"calt": False, "rlig": False, "rclt": False})
-        all_off_untouched = testlib.decode_glyphs(names, clusters, "129+871=", display_map) == "129+871="
-        return {"cases": 12, "failures": failures, "all_three_off_leaves_text_untouched": all_off_untouched}
+                checked += 1
+                if actual != oracle.render(text):
+                    failures.append({"variant": label, "input": text, "actual": actual})
+        for text in samples:
+            names, clusters = shaper.shape(text, {"rlig": False})
+            checked += 1
+            if testlib.decode_glyphs(names, clusters, text, display_map) != text:
+                failures.append({"variant": "rlig off must leave text untouched", "input": text})
+        for text in samples:
+            buffer = shaper.uharfbuzz.Buffer()
+            buffer.add_codepoints([ord(character) for character in text])
+            buffer.script = ARABIC_SCRIPT
+            buffer.direction = LEFT_TO_RIGHT
+            shaper.uharfbuzz.shape(shaper.font, buffer, {})
+            names = [shaper.glyph_names[info.codepoint] for info in buffer.glyph_infos]
+            clusters = [info.cluster for info in buffer.glyph_infos]
+            checked += 1
+            actual = testlib.decode_glyphs(names, clusters, text, display_map)
+            if actual != oracle.render(text):
+                failures.append({"variant": "script=Arab (result must appear once)", "input": text,
+                                 "actual": actual})
+        return {"cases": checked, "failures": failures}
     except Exception as error:
         raise RuntimeError(f"run_feature_variants failed: {error}") from error
 
 
-def measure_timing(shaper, max_digits):
+def measure_timing(shaper, max_digits, prefix):
     """Return the median shaping time (microseconds) of a maximum-length expression per operator.
 
     Args:
         shaper: HarfBuzzShaper.
         max_digits: N.
+        prefix: strict sentinel or nothing.
     """
     try:
         longest = "9" * max_digits
@@ -243,13 +431,27 @@ def measure_timing(shaper, max_digits):
             durations = []
             for _ in range(200):
                 started = time.perf_counter()
-                shaper.shape(text)
+                shaper.shape(prefix + text)
                 durations.append(time.perf_counter() - started)
             durations.sort()
             timings[label] = round(durations[len(durations) // 2] * 1e6, 1)
         return timings
     except Exception as error:
         raise RuntimeError(f"measure_timing failed: {error}") from error
+
+
+def print_failures(failures):
+    """Print the first few failures of a suite.
+
+    Args:
+        failures: list of failure dicts.
+    """
+    try:
+        for failure in failures[:MAX_FAILURES_SHOWN]:
+            print(f"    FAIL ({failure.get('problem', '')}) {failure['input']!r}\n"
+                  f"      expected {failure.get('expected')!r}\n      actual   {failure.get('actual')!r}")
+    except Exception as error:
+        raise RuntimeError(f"print_failures failed: {error}") from error
 
 
 def main(argv=None):
@@ -260,62 +462,67 @@ def main(argv=None):
     """
     try:
         arguments = parse_arguments(argv)
+        boundary_mode = STYLE_BOUNDARY[arguments.style]
         max_digits, display_map = testlib.load_display_map(arguments.display)
-        pattern = testlib.build_oracle_pattern(max_digits)
+        oracle = testlib.build_oracle_pattern(max_digits, boundary_mode)
         shaper = testlib.HarfBuzzShaper(arguments.font)
-        suites = build_suites(arguments, max_digits)
-        report = {"font": arguments.font, "max_digits": max_digits, "seed": arguments.seed,
+        prefix = sentinel_prefix(boundary_mode)
+        suites = build_suites(arguments, max_digits, boundary_mode)
+        report = {"font": arguments.font, "style": arguments.style, "boundary": boundary_mode,
+                  "max_digits": max_digits, "seed": arguments.seed,
                   "harfbuzz_in_process": shaper.uharfbuzz.version_string(), "suites": {}}
         total_cases = 0
         total_failures = 0
+        total_aborts = 0
         started = time.perf_counter()
-        for suite_name, lines in suites:
-            failures = []
-            for text in lines:
-                names, clusters = shaper.shape(text)
-                actual = testlib.decode_glyphs(names, clusters, text, display_map)
-                expected = testlib.expected_rendering(text, pattern)
-                if actual != expected:
-                    failures.append({"input": text, "expected": expected, "actual": actual})
+        label = f"[{arguments.style} hb {report['harfbuzz_in_process']}]"
+        for suite_name, lines, expected_lines in suites:
+            failures, abort_count = run_suite(shaper, display_map, oracle, lines, expected_lines)
             report["suites"][suite_name] = {"cases": len(lines), "passed": len(lines) - len(failures),
-                                            "failures": failures[:50]}
+                                            "aborts": abort_count, "failures": failures[:50]}
             total_cases += len(lines)
             total_failures += len(failures)
-            print(f"[hb {report['harfbuzz_in_process']}] {suite_name:10s} {len(lines) - len(failures):6d}/{len(lines):<6d}")
-            for failure in failures[:MAX_FAILURES_SHOWN]:
-                print(f"    FAIL {failure['input']!r}\n      expected {failure['expected']!r}\n      actual   {failure['actual']!r}")
+            total_aborts += abort_count
+            print(f"{label} {suite_name:13s} {len(lines) - len(failures):7d}/{len(lines):<7d} aborts {abort_count}")
+            print_failures(failures)
         report["seconds_in_process"] = round(time.perf_counter() - started, 2)
 
         # Cross-check a sample with the hb-shape CLI (a different HarfBuzz version).
         sample_source = testlib.make_random_source(arguments.seed + 1)
-        all_lines = [text for _, lines in suites for text in lines if "\n" not in text and "\t" not in text]
+        all_lines = [text for _, lines, _ in suites for text in lines if "\n" not in text and "\t" not in text]
         cli_lines = sample_source.sample(all_lines, min(CLI_SAMPLE_SIZE, len(all_lines)))
-        os.makedirs(os.path.dirname(SCRATCH_TEXT_FILE), exist_ok=True)
-        cli_results = testlib.shape_with_cli(arguments.font, cli_lines, SCRATCH_TEXT_FILE)
+        os.makedirs(SCRATCH_DIR, exist_ok=True)
+        scratch_file = os.path.join(SCRATCH_DIR, f"hb_cli_cases_{arguments.style}.txt")
+        cli_results = testlib.shape_with_cli(arguments.font, cli_lines, scratch_file)
         cli_failures = []
         for text, (names, clusters) in zip(cli_lines, cli_results):
-            actual = testlib.decode_glyphs(names, clusters, text, display_map)
-            expected = testlib.expected_rendering(text, pattern)
+            actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+            expected = oracle.render(text, mark_results=True)
             if actual != expected:
                 cli_failures.append({"input": text, "expected": expected, "actual": actual})
         report["hb_shape_cli"] = {"cases": len(cli_lines), "passed": len(cli_lines) - len(cli_failures),
                                   "failures": cli_failures[:50]}
-        print(f"[hb-shape CLI] sample   {len(cli_lines) - len(cli_failures):6d}/{len(cli_lines):<6d}")
+        print(f"[hb-shape CLI] sample      {len(cli_lines) - len(cli_failures):7d}/{len(cli_lines):<7d}")
+        print_failures(cli_failures)
         total_failures += len(cli_failures)
 
-        report["feature_variants"] = run_feature_variants(shaper, display_map, pattern)
-        total_failures += len(report["feature_variants"]["failures"])
-        print(f"[features] variants {12 - len(report['feature_variants']['failures'])}/12, "
-              f"all three off leaves text untouched: {report['feature_variants']['all_three_off_leaves_text_untouched']}")
-        report["median_shaping_microseconds"] = measure_timing(shaper, max_digits)
+        variants = run_feature_variants(shaper, display_map, oracle, prefix)
+        report["feature_variants"] = variants
+        total_failures += len(variants["failures"])
+        print(f"[features] rlig-only checks {variants['cases'] - len(variants['failures'])}/{variants['cases']}")
+        for failure in variants["failures"]:
+            print(f"    FAIL {failure}")
+        report["median_shaping_microseconds"] = measure_timing(shaper, max_digits, prefix)
         print(f"[timing] median microseconds per line: {report['median_shaping_microseconds']}")
-        report["total_cases"] = total_cases + len(cli_lines) + 12
+        report["total_cases"] = total_cases + len(cli_lines) + variants["cases"]
         report["total_failures"] = total_failures
+        report["total_aborts"] = total_aborts
         os.makedirs(os.path.dirname(arguments.report), exist_ok=True)
         with open(arguments.report, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=1, ensure_ascii=False)
-        print(f"TOTAL {report['total_cases'] - total_failures}/{report['total_cases']} passed -> {arguments.report}")
-        return 0 if total_failures == 0 else 1
+        print(f"TOTAL {arguments.style}: {report['total_cases'] - total_failures}/{report['total_cases']} passed, "
+              f"{total_aborts} aborts -> {arguments.report}")
+        return 0 if total_failures == 0 and total_aborts == 0 else 1
     except Exception as error:
         raise RuntimeError(f"test_harfbuzz main failed: {error}") from error
 

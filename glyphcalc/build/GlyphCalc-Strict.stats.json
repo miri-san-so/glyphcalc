@@ -1,0 +1,51 @@
+{
+  "max_digits": 20,
+  "glyph_count": 2074,
+  "lookup_count_total": 116,
+  "lookup_count_top_level": 12,
+  "lookup_types_inside_extension": {
+    "1": 104,
+    "2": 2,
+    "6": 7,
+    "8": 3
+  },
+  "all_lookups_extension": true,
+  "subtable_count": 407,
+  "rule_count_total": 2121,
+  "rule_counts_top_level": {
+    "GLUE": 1,
+    "TAG": 58,
+    "CONFIRM": 48,
+    "PAD": 622,
+    "COPY_A": 40,
+    "COPY_B": 20,
+    "LOCAL": 77,
+    "RIPPLE": 100,
+    "REMAINDER": 2,
+    "ZEROS": 9,
+    "SEAL": 1,
+    "REVEAL": 22
+  },
+  "features": {
+    "rlig": 12
+  },
+  "gsub_bytes": 55210,
+  "longest_backtrack": 43,
+  "longest_context": 44,
+  "style": "Strict",
+  "boundary": "strict",
+  "colr_result_glyphs": 0,
+  "lookups_wrapped_in_extension": 116,
+  "ttf_bytes": 109880,
+  "woff2_bytes": 17252,
+  "fea_bytes": 159726,
+  "seconds_feaLib_compile": 0.15,
+  "seconds_total": 0.4,
+  "paths": {
+    "ttf": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+    "woff2": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.woff2",
+    "fea": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/build/GlyphCalc-Strict.fea",
+    "display": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/build/GlyphCalc-Strict.display.json",
+    "stats": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/build/GlyphCalc-Strict.stats.json"
+  }
+}

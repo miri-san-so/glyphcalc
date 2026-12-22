@@ -1,0 +1,586 @@
+#!/usr/bin/env python3
+"""Rule/lookup coverage tracer for a GlyphCalc font.
+
+Usage:
+    python3 tests/test_coverage.py [--style Regular|Strict|both] [--sample-limit K] [--seed S]
+                                   [--cases-per-operator K]
+
+Program side: every substitution MAPPING a top-level lookup (the lookups listed by the rlig
+feature, in execution order) can perform is extracted from the compiled GSUB: Type 1, Type 2,
+Type 6 chain context formats 1-3 (each SubstLookupRecord applied to the glyphs allowed at its
+input position through the nested Type 1/2 lookup) and Type 8 reverse chain. Identity mappings
+(g -> g, e.g. the GLUE lookup and the '=' guard) are counted separately and excluded from the
+coverage denominator.
+
+Observation side: every test line is shaped with uharfbuzz and a message callback reads the glyph
+buffer at the start and end of every top-level lookup; the before/after difference gives the
+mappings that really fired.
+
+Length-pair coverage: per operator family, which (len(A), len(B)) pairs computed a result. Required:
+every pair in 1..N x 1..N for + and -, every (1..N, 1) for x and /.
+
+Writes tests/reports/coverage-<style>.json. Exits 1 if a top-level lookup with non-identity mappings never fired, a line
+decodes wrongly, or length-pair coverage is incomplete (unobserved mappings are only reported).
+"""
+
+import argparse
+import difflib
+import json
+import os
+import re
+import sys
+import time
+
+from fontTools.ttLib import TTFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import test_harfbuzz  # noqa: E402
+import testlib  # noqa: E402
+from testlib import constants  # noqa: E402
+
+STYLE_BOTH = "both"
+FEATURE_TAG = "rlig"
+EXTENSION_LOOKUP_TYPE = 7
+LOOKUP_TYPE_SINGLE = 1
+LOOKUP_TYPE_MULTIPLE = 2
+LOOKUP_TYPE_CHAIN = 6
+LOOKUP_TYPE_REVERSE = 8
+ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1")
+MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '" + FEATURE_TAG + "'$")
+MESSAGE_START = "start"
+MESSAGE_END = "end"
+HB_OT_SHAPER = "ot"
+MAX_EXAMPLES = 40
+MAX_FAILURES_KEPT = 20
+REPORT_TEMPLATE = "coverage-{style}.json"
+ARROW = " -> "
+SEPARATOR = ","
+FAMILY_ADD = "add"
+FAMILY_SUB = "sub"
+FAMILY_MUL = "mul"
+FAMILY_DIV = "div"
+FAMILIES_FULL_GRID = (FAMILY_ADD, FAMILY_SUB)
+FAMILIES_ONE_DIGIT_B = (FAMILY_MUL, FAMILY_DIV)
+FAMILY_ORDER = (FAMILY_ADD, FAMILY_SUB, FAMILY_MUL, FAMILY_DIV)
+UNKNOWN_GLYPH_TEMPLATE = "gid{glyph_id}"
+
+
+def parse_arguments(argv=None):
+    """Parse command-line arguments.
+
+    Args:
+        argv: argument list (defaults to sys.argv[1:]).
+    """
+    try:
+        parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+        parser.add_argument("--style", choices=[constants.STYLE_REGULAR, constants.STYLE_STRICT, STYLE_BOTH],
+                            default=STYLE_BOTH)
+        parser.add_argument("--sample-limit", type=int, default=30000,
+                            help="sample every suite except lengths/maxlen/edge/rt1 down to this many lines")
+        parser.add_argument("--cases-per-operator", type=int, default=3000)
+        parser.add_argument("--seed", type=int, default=20261223)
+        return parser.parse_args(argv)
+    except Exception as error:
+        raise RuntimeError(f"parse_arguments failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# Program side
+# ---------------------------------------------------------------------------
+def unwrap_subtables(lookup):
+    """Return the real subtables of a lookup, unwrapping Extension (type 7) wrappers.
+
+    Args:
+        lookup: fontTools Lookup object.
+    """
+    try:
+        subtables = []
+        for subtable in lookup.SubTable:
+            if lookup.LookupType == EXTENSION_LOOKUP_TYPE:
+                subtables.append((subtable.ExtensionLookupType, subtable.ExtSubTable))
+            else:
+                subtables.append((lookup.LookupType, subtable))
+        return subtables
+    except Exception as error:
+        raise RuntimeError(f"unwrap_subtables failed: {error}") from error
+
+
+def simple_mapping(lookup):
+    """Return glyph name -> output tuple of a Type 1/2 lookup (the first subtable matching a glyph wins).
+
+    Args:
+        lookup: fontTools Lookup of type 1 or 2 (possibly Extension wrapped).
+    """
+    try:
+        mapping = {}
+        for lookup_type, subtable in unwrap_subtables(lookup):
+            if lookup_type == LOOKUP_TYPE_SINGLE:
+                for glyph_name, output_name in subtable.mapping.items():
+                    mapping.setdefault(glyph_name, (output_name,))
+            elif lookup_type == LOOKUP_TYPE_MULTIPLE:
+                for glyph_name, outputs in subtable.mapping.items():
+                    mapping.setdefault(glyph_name, tuple(outputs))
+        return mapping
+    except Exception as error:
+        raise RuntimeError(f"simple_mapping failed: {error}") from error
+
+
+def chain_rules(subtable):
+    """Yield (position predicates, substitution records) for every rule of a chain context subtable.
+
+    Each predicate takes a glyph name and says whether that glyph is allowed at that input position.
+
+    Args:
+        subtable: fontTools ChainContextSubst subtable (format 1, 2 or 3).
+    """
+    try:
+        rules = []
+        if subtable.Format == 1:
+            for first_glyph, rule_set in zip(subtable.Coverage.glyphs, subtable.ChainSubRuleSet or []):
+                for rule in (rule_set.ChainSubRule if rule_set else []):
+                    glyph_sets = [{first_glyph}] + [{glyph_name} for glyph_name in rule.Input]
+                    rules.append(([glyph_set.__contains__ for glyph_set in glyph_sets], rule.SubstLookupRecord))
+        elif subtable.Format == 2:
+            class_defs = subtable.InputClassDef.classDefs
+            coverage = set(subtable.Coverage.glyphs)
+            for class_index, rule_set in enumerate(subtable.ChainSubClassSet or []):
+                for rule in (rule_set.ChainSubClassRule if rule_set else []):
+                    predicates = [(lambda glyph_name, wanted=class_index: glyph_name in coverage
+                                   and class_defs.get(glyph_name, 0) == wanted)]
+                    for wanted_class in rule.Input:
+                        predicates.append(lambda glyph_name, wanted=wanted_class:
+                                          class_defs.get(glyph_name, 0) == wanted)
+                    rules.append((predicates, rule.SubstLookupRecord))
+        elif subtable.Format == 3:
+            predicates = [set(coverage.glyphs).__contains__ for coverage in subtable.InputCoverage]
+            rules.append((predicates, subtable.SubstLookupRecord))
+        return rules
+    except Exception as error:
+        raise RuntimeError(f"chain_rules failed: {error}") from error
+
+
+def top_level_mappings(font, lookup_index, nested_cache):
+    """Return the set of (input glyph name, output tuple of glyph names) a top-level lookup can perform.
+
+    Args:
+        font: fontTools TTFont.
+        lookup_index: index in the LookupList.
+        nested_cache: dict lookup index -> simple_mapping (filled lazily).
+    """
+    try:
+        lookups = font["GSUB"].table.LookupList.Lookup
+        defined = set()
+        for lookup_type, subtable in unwrap_subtables(lookups[lookup_index]):
+            if lookup_type in (LOOKUP_TYPE_SINGLE, LOOKUP_TYPE_MULTIPLE):
+                for glyph_name, outputs in simple_mapping(lookups[lookup_index]).items():
+                    defined.add((glyph_name, outputs))
+                break
+            if lookup_type == LOOKUP_TYPE_REVERSE:
+                for glyph_name, output_name in zip(subtable.Coverage.glyphs, subtable.Substitute):
+                    defined.add((glyph_name, (output_name,)))
+            elif lookup_type == LOOKUP_TYPE_CHAIN:
+                for predicates, records in chain_rules(subtable):
+                    for record in records:
+                        if record.LookupListIndex not in nested_cache:
+                            nested_cache[record.LookupListIndex] = simple_mapping(lookups[record.LookupListIndex])
+                        predicate = predicates[record.SequenceIndex]
+                        for glyph_name, outputs in nested_cache[record.LookupListIndex].items():
+                            if predicate(glyph_name):
+                                defined.add((glyph_name, outputs))
+        return defined
+    except Exception as error:
+        raise RuntimeError(f"top_level_mappings({lookup_index}) failed: {error}") from error
+
+
+def extract_program(font_path):
+    """Return (lookup names, {lookup name: defined mappings}) from the compiled GSUB.
+
+    Args:
+        font_path: path of the TTF.
+    """
+    try:
+        font = TTFont(font_path)
+        table = font["GSUB"].table
+        indexes = []
+        for feature_record in table.FeatureList.FeatureRecord:
+            if feature_record.FeatureTag == FEATURE_TAG:
+                indexes = sorted(feature_record.Feature.LookupListIndex)
+        names = list(constants.TOP_LEVEL_LOOKUPS)
+        if len(indexes) != len(names):
+            raise ValueError(f"{len(indexes)} top-level lookups in the font, {len(names)} in constants")
+        nested_cache = {}
+        mappings = {name: top_level_mappings(font, index, nested_cache) for name, index in zip(names, indexes)}
+        return dict(zip(indexes, names)), mappings, font.getGlyphOrder()
+    except Exception as error:
+        raise RuntimeError(f"extract_program({font_path}) failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# Observation side
+# ---------------------------------------------------------------------------
+def group_by_cluster(glyph_ids, clusters):
+    """Return a list of (cluster, glyph id list) for consecutive glyphs with the same cluster.
+
+    Args:
+        glyph_ids: glyph IDs.
+        clusters: cluster per glyph.
+    """
+    try:
+        groups = []
+        for glyph_id, cluster in zip(glyph_ids, clusters):
+            if groups and groups[-1][0] == cluster:
+                groups[-1][1].append(glyph_id)
+            else:
+                groups.append((cluster, [glyph_id]))
+        return groups
+    except Exception as error:
+        raise RuntimeError(f"group_by_cluster failed: {error}") from error
+
+
+def diff_group(before, after):
+    """Return the (glyph, output tuple) mappings that turn one glyph group into another.
+
+    Args:
+        before: glyph IDs before the lookup.
+        after: glyph IDs after the lookup.
+    """
+    try:
+        if len(before) == 1:
+            return [] if tuple(after) == (before[0],) else [(before[0], tuple(after))]
+        found = []
+        for tag, before_start, before_end, after_start, after_end in difflib.SequenceMatcher(
+                None, before, after, autojunk=False).get_opcodes():
+            if tag == "equal":
+                continue
+            before_count, after_count = before_end - before_start, after_end - after_start
+            if tag == "replace" and before_count == after_count:
+                found.extend((before[before_start + offset], (after[after_start + offset],))
+                             for offset in range(before_count))
+            elif tag == "insert" and before_start > 0:
+                previous = before[before_start - 1]
+                found.append((previous, (previous,) + tuple(after[after_start:after_end])))
+            elif before_count:
+                found.append((before[before_start], tuple(after[after_start:after_end])))
+        return found
+    except Exception as error:
+        raise RuntimeError(f"diff_group failed: {error}") from error
+
+
+def diff_snapshots(before, after):
+    """Return the (glyph, output tuple) mappings between two (glyph ids, clusters) snapshots.
+
+    Args:
+        before: (glyph IDs, clusters) before a lookup.
+        after: (glyph IDs, clusters) after the lookup.
+    """
+    try:
+        before_ids, before_clusters = before
+        after_ids, after_clusters = after
+        if len(before_ids) == len(after_ids):
+            return [(old, (new,)) for old, new in zip(before_ids, after_ids) if old != new]
+        before_groups = group_by_cluster(before_ids, before_clusters)
+        after_groups = group_by_cluster(after_ids, after_clusters)
+        if [cluster for cluster, _ in before_groups] == [cluster for cluster, _ in after_groups]:
+            found = []
+            for (_, old_group), (_, new_group) in zip(before_groups, after_groups):
+                found.extend(diff_group(old_group, new_group))
+            return found
+        return diff_group(list(before_ids), list(after_ids))
+    except Exception as error:
+        raise RuntimeError(f"diff_snapshots failed: {error}") from error
+
+
+class LookupObserver:
+    """Collects (lookup name, glyph id, output ids) mappings that fired, using the HarfBuzz message callback."""
+
+    def __init__(self, lookup_names):
+        """Create an empty observer.
+
+        Args:
+            lookup_names: dict lookup index -> top-level lookup name.
+        """
+        try:
+            self.lookup_names = lookup_names
+            self.observed = set()
+            self.buffer = None
+            self.last_snapshot = None
+            self.pending = {}
+        except Exception as error:
+            raise RuntimeError(f"LookupObserver init failed: {error}") from error
+
+    def snapshot(self):
+        """Return (glyph ids, clusters) of the buffer right now."""
+        try:
+            infos = self.buffer.glyph_infos
+            return ([info.codepoint for info in infos], [info.cluster for info in infos])
+        except Exception as error:
+            raise RuntimeError(f"snapshot failed: {error}") from error
+
+    def on_message(self, message):
+        """HarfBuzz message callback: diff the buffer around every top-level lookup.
+
+        Args:
+            message: message text such as "start lookup 76 feature 'rlig'".
+        """
+        try:
+            match = MESSAGE_PATTERN.match(message)
+            if match:
+                lookup_index = int(match.group(2))
+                if match.group(1) == MESSAGE_START:
+                    self.pending[lookup_index] = self.last_snapshot or self.snapshot()
+                else:
+                    after = self.snapshot()
+                    before = self.pending.pop(lookup_index, None)
+                    self.last_snapshot = after
+                    if before is not None and lookup_index in self.lookup_names \
+                            and (before[0] != after[0]):
+                        for glyph_id, outputs in diff_snapshots(before, after):
+                            self.observed.add((self.lookup_names[lookup_index], glyph_id, outputs))
+            return True
+        except Exception as error:
+            raise RuntimeError(f"on_message failed: {error}") from error
+
+    def shape(self, uharfbuzz, font, text):
+        """Shape one line with tracing; return (glyph ids, clusters) or None if shaping aborted.
+
+        Args:
+            uharfbuzz: the uharfbuzz module.
+            font: uharfbuzz.Font.
+            text: input line.
+        """
+        try:
+            buffer = uharfbuzz.Buffer()
+            buffer.add_codepoints([ord(character) for character in text])
+            buffer.guess_segment_properties()
+            self.buffer = buffer
+            self.last_snapshot = None
+            self.pending = {}
+            buffer.set_message_func(self.on_message)
+            try:
+                uharfbuzz.shape(font, buffer, {}, shapers=[HB_OT_SHAPER])
+            except (MemoryError, RuntimeError):
+                return None
+            snapshot = self.snapshot()
+            self.buffer = None
+            return snapshot
+        except Exception as error:
+            raise RuntimeError(f"shape({text[:60]!r}) failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# Lines and length pairs
+# ---------------------------------------------------------------------------
+def operator_families():
+    """Return operator character -> family name."""
+    try:
+        names = {constants.OPERATOR_ADD: FAMILY_ADD, constants.OPERATOR_SUB: FAMILY_SUB,
+                 constants.OPERATOR_MUL: FAMILY_MUL, constants.OPERATOR_DIV: FAMILY_DIV}
+        return {character: names[operator] for operator, characters in constants.OPERATOR_CHARS.items()
+                for character in characters}
+    except Exception as error:
+        raise RuntimeError(f"operator_families failed: {error}") from error
+
+
+def collect_lines(style, arguments, max_digits):
+    """Return the (suite name, line) list for one style, sampling the big suites.
+
+    Args:
+        style: STYLE_REGULAR or STYLE_STRICT.
+        arguments: parsed arguments.
+        max_digits: N.
+    """
+    try:
+        harfbuzz_arguments = test_harfbuzz.parse_arguments(
+            ["--style", style, "--exhaustive", "--cases-per-operator", str(arguments.cases_per_operator),
+             "--seed", str(arguments.seed)])
+        boundary = test_harfbuzz.STYLE_BOUNDARY[style]
+        random_source = testlib.make_random_source(arguments.seed + 3)
+        collected = []
+        for suite_name, lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary):
+            if suite_name not in ALWAYS_COMPLETE_SUITES and len(lines) > arguments.sample_limit:
+                lines = random_source.sample(lines, arguments.sample_limit)
+            collected.extend((suite_name, text) for text in lines)
+        return collected
+    except Exception as error:
+        raise RuntimeError(f"collect_lines failed: {error}") from error
+
+
+def record_length_pairs(text, oracle, families, pairs):
+    """Add the (len(A), len(B)) of every computed expression of a line to the family pair sets.
+
+    Args:
+        text: input line.
+        oracle: testlib.Oracle.
+        families: operator character -> family name.
+        pairs: dict family -> set of (len(A), len(B)).
+    """
+    try:
+        computed_ends = {end for end, _ in oracle.expressions(text)}
+        if not computed_ends:
+            return
+        for match in testlib.CANDIDATE_PATTERN.finditer(text):
+            if match.end() in computed_ends:
+                pairs[families[match.group(2)]].add((len(match.group(1)), len(match.group(3))))
+    except Exception as error:
+        raise RuntimeError(f"record_length_pairs failed: {error}") from error
+
+
+def missing_pairs(pairs, max_digits):
+    """Return family -> sorted list of required (len(A), len(B)) pairs that never computed.
+
+    Args:
+        pairs: dict family -> set of observed pairs.
+        max_digits: N.
+    """
+    try:
+        missing = {}
+        for family in FAMILY_ORDER:
+            if family in FAMILIES_FULL_GRID:
+                required = {(left, right) for left in range(1, max_digits + 1) for right in range(1, max_digits + 1)}
+            else:
+                required = {(left, 1) for left in range(1, max_digits + 1)}
+            missing[family] = sorted(required - pairs[family])
+        return missing
+    except Exception as error:
+        raise RuntimeError(f"missing_pairs failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# Per style run
+# ---------------------------------------------------------------------------
+def format_mapping(glyph_name, outputs):
+    """Return a readable 'in -> out1,out2' string.
+
+    Args:
+        glyph_name: input glyph name.
+        outputs: tuple of output glyph names.
+    """
+    try:
+        return f"{glyph_name}{ARROW}{SEPARATOR.join(outputs)}"
+    except Exception as error:
+        raise RuntimeError(f"format_mapping failed: {error}") from error
+
+
+def run_style(style, arguments):
+    """Trace one style; return (report dict, exit failure flag).
+
+    Args:
+        style: STYLE_REGULAR or STYLE_STRICT.
+        arguments: parsed arguments.
+    """
+    try:
+        import uharfbuzz
+
+        started = time.perf_counter()
+        paths = constants.font_paths(style)
+        max_digits, display_map = testlib.load_display_map(paths["display_map"])
+        boundary = test_harfbuzz.STYLE_BOUNDARY[style]
+        oracle = testlib.Oracle(max_digits, boundary)
+        lookup_names, defined, glyph_order = extract_program(paths["ttf"])
+        with open(paths["ttf"], "rb") as font_file:
+            font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
+        lines = collect_lines(style, arguments, max_digits)
+        observer = LookupObserver(lookup_names)
+        families = operator_families()
+        pairs = {family: set() for family in FAMILY_ORDER}
+        wrong, aborted = [], 0
+        for suite_name, text in lines:
+            snapshot = observer.shape(uharfbuzz, font, text)
+            if snapshot is None:
+                aborted += 1
+                continue
+            glyph_ids, clusters = snapshot
+            actual = testlib.decode_glyphs([glyph_order[glyph_id] for glyph_id in glyph_ids], clusters, text,
+                                           display_map, mark_results=True)
+            expected = oracle.render(text, mark_results=True)
+            if actual != expected:
+                wrong.append({"suite": suite_name, "input": text, "expected": expected, "actual": actual})
+            else:
+                record_length_pairs(text, oracle, families, pairs)
+        observed_named = {(name, glyph_order[glyph_id], tuple(glyph_order[out] for out in outputs))
+                          for name, glyph_id, outputs in observer.observed}
+        lookup_reports = {}
+        total_defined = total_observed = 0
+        for name in constants.TOP_LEVEL_LOOKUPS:
+            identity = {mapping for mapping in defined[name] if mapping[1] == (mapping[0],)}
+            real = defined[name] - identity
+            seen = {(glyph, outputs) for lookup, glyph, outputs in observed_named if lookup == name}
+            seen_real = seen & real
+            seen_identity_style = seen - real
+            unobserved = sorted(real - seen_real)
+            total_defined += len(real)
+            total_observed += len(seen_real)
+            lookup_reports[name] = {
+                "defined_non_identity": len(real), "identity_mappings": len(identity),
+                "observed": len(seen_real), "fraction": round(len(seen_real) / len(real), 4) if real else None,
+                "fired": bool(seen) or not real, "observed_not_in_program_extraction": len(seen_identity_style),
+                "unobserved_examples": [format_mapping(glyph, outputs) for glyph, outputs in unobserved[:MAX_EXAMPLES]],
+            }
+        missing = missing_pairs(pairs, max_digits)
+        never_fired = [name for name, entry in lookup_reports.items() if not entry["fired"]]
+        report = {
+            "style": style, "max_digits": max_digits, "lines": len(lines), "aborted_lines": aborted,
+            "wrong_lines": len(wrong), "wrong_examples": wrong[:MAX_FAILURES_KEPT],
+            "lookups": lookup_reports, "never_fired": never_fired,
+            "overall_defined": total_defined, "overall_observed": total_observed,
+            "overall_fraction": round(total_observed / total_defined, 4) if total_defined else None,
+            "length_pairs_observed": {family: sorted(pairs[family]) for family in FAMILY_ORDER},
+            "length_pairs_missing": missing,
+            "seconds": round(time.perf_counter() - started, 1),
+        }
+        failed = bool(never_fired or wrong or aborted or any(missing.values()))
+        return report, failed
+    except Exception as error:
+        raise RuntimeError(f"run_style({style}) failed: {error}") from error
+
+
+def print_summary(report):
+    """Print a compact table for one style.
+
+    Args:
+        report: the report dict of run_style.
+    """
+    try:
+        print(f"[{report['style']}] {report['lines']} lines, {report['wrong_lines']} wrong, "
+              f"{report['aborted_lines']} aborted, {report['seconds']}s")
+        print(f"  {'lookup':10s} {'defined':>8s} {'observed':>9s} {'fraction':>9s} {'identity':>9s}")
+        for name, entry in report["lookups"].items():
+            fraction = "-" if entry["fraction"] is None else f"{entry['fraction']:.3f}"
+            print(f"  {name:10s} {entry['defined_non_identity']:8d} {entry['observed']:9d} {fraction:>9s} "
+                  f"{entry['identity_mappings']:9d}{'' if entry['fired'] else '  NEVER FIRED'}")
+        print(f"  overall {report['overall_observed']}/{report['overall_defined']} = {report['overall_fraction']}")
+        for family in FAMILY_ORDER:
+            print(f"  length pairs {family}: {len(report['length_pairs_observed'][family])} observed, "
+                  f"{len(report['length_pairs_missing'][family])} required pairs missing")
+    except Exception as error:
+        raise RuntimeError(f"print_summary failed: {error}") from error
+
+
+def main(argv=None):
+    """Run the tracer for the requested styles; return the process exit status.
+
+    Args:
+        argv: argument list (defaults to sys.argv[1:]).
+    """
+    try:
+        arguments = parse_arguments(argv)
+        styles = [constants.STYLE_REGULAR, constants.STYLE_STRICT] if arguments.style == STYLE_BOTH \
+            else [arguments.style]
+        any_failed = False
+        os.makedirs(constants.REPORTS_DIR, exist_ok=True)
+        for style in styles:
+            report, failed = run_style(style, arguments)
+            any_failed = any_failed or failed
+            report_path = os.path.join(constants.REPORTS_DIR, REPORT_TEMPLATE.format(style=style))
+            with open(report_path, "w", encoding="utf-8") as report_file:
+                json.dump(report, report_file, indent=1, ensure_ascii=False)
+            print_summary(report)
+            print(f"  -> {report_path}")
+        return 1 if any_failed else 0
+    except Exception as error:
+        raise RuntimeError(f"test_coverage main failed: {error}") from error
+
+
+if __name__ == "__main__":
+    sys.exit(main())

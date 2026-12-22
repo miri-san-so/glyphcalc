@@ -1,11 +1,13 @@
 """Glyph naming scheme and inventory for the GlyphCalc v1 fixed-frame engine.
 
 Every glyph is described by a GlyphSpec:
-  * ``component``: the raw glyph whose outline it re-uses (TrueType composite), or None for a
-    raw outline glyph, or ``""`` for an empty glyph;
+  * ``component``: the raw glyph whose outline it re-uses (TrueType composite), a tuple of glyph
+    names for a multi-component composite, None for a raw outline glyph, or ``""`` for an
+    empty glyph;
   * ``display``: the text it represents (used by the test harness to decode shaped output);
-  * ``advance``: 600 (monospace) or 0 for the invisible padding/blank glyphs;
-  * ``is_result``: True for glyphs that can end up in the visible result (COLR ghost-8 layer).
+  * ``advance``: 600 (monospace), 1000 for full-width digits, 0 for every invisible glyph
+    (research/03 rule 4.1.5: internal and blank glyphs have zero advance);
+  * ``is_result``: True for the visible result glyphs (underlined; COLR ghost-8 in the LCD build).
 
 State glyph families (N = max digits per operand), see gsub_program.py for how they flow:
 
@@ -21,7 +23,13 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
   sub         ta{v} sd{n9..p9} sgU sg{n9..p9}{P|M}        copied A, column difference, signed
               rs{v}_{b} rn{v}_{b} rminus                  result (positive / negative) + borrow out
   mul         ma{v} sm{v}_{d} rm{v}_{c}                   copied A, broadcast multiplier, result
-  div         da{v} q{d}_{r}_{v} remsign rd{v} err        copied A, quotient state, remainder, error
+  div         da{v} q{d}_{r}_{v}                          copied A, quotient digit + running remainder
+  back end    h{v} hMinus hRem hErr                       final hidden result (after ZEROS)
+              eqDone                                      '=' of a finished expression (SEAL)
+              res{v} resMinus resRem resErr               visible, underlined result (REVEAL)
+
+Every computed glyph stays invisible (empty, zero advance) until the last lookup, REVEAL, turns
+the hidden result into visible glyphs next to a sealed '=' (decision D33, fail-closed).
 """
 
 from dataclasses import dataclass
@@ -51,9 +59,25 @@ GLYPH_EQ_TAG_DIV = "eqDT"
 GLYPH_EQ_ADD = "eqA"
 GLYPH_EQ_SUB = "eqS"
 GLYPH_SIGN_UNDECIDED = "sgU"
-GLYPH_RESULT_MINUS = "rminus"
-GLYPH_REMAINDER_SIGN = "remsign"
-GLYPH_ERROR = "err"
+GLYPH_EQ_DONE = "eqDone"
+GLYPH_UNDERBAR = "underbar"
+HIDDEN_PREFIX = "h"
+VISIBLE_PREFIX = "res"
+HIDDEN_MINUS = "hMinus"
+HIDDEN_REMAINDER = "hRem"
+HIDDEN_ERROR = "hErr"
+VISIBLE_MINUS = "resMinus"
+VISIBLE_REMAINDER = "resRem"
+VISIBLE_ERROR = "resErr"
+# hidden final glyph -> (visible glyph, raw glyph it shows, display text)
+HIDDEN_TO_VISIBLE = {
+    **{f"{HIDDEN_PREFIX}{value}": (f"{VISIBLE_PREFIX}{value}", constants.DIGIT_NAMES[value], str(value))
+       for value in range(constants.RADIX)},
+    HIDDEN_MINUS: (VISIBLE_MINUS, constants.GLYPH_HYPHEN, constants.DISPLAY_RESULT_MINUS),
+    HIDDEN_REMAINDER: (VISIBLE_REMAINDER, constants.GLYPH_LETTER_R, constants.DISPLAY_REMAINDER),
+    HIDDEN_ERROR: (VISIBLE_ERROR, constants.GLYPH_LETTER_E, constants.DISPLAY_ERROR),
+}
+FULLWIDTH_ADVANCE = constants.UNITS_PER_EM
 
 
 @dataclass(frozen=True)
@@ -62,7 +86,7 @@ class GlyphSpec:
 
     name: str
     display: str
-    component: object  # None = raw outline, "" = empty glyph, else name of the referenced glyph
+    component: object  # None = raw outline, "" = empty glyph, str or tuple = referenced glyph(s)
     advance: int = constants.ADVANCE_WIDTH
     is_result: bool = False
 
@@ -248,9 +272,9 @@ def build_inventory(max_digits):
                 raise RuntimeError(f"add_digit_state({name}) failed: {inner_error}") from inner_error
 
         def add_hidden_state(name):
-            """Append an intermediate state glyph that must never survive shaping."""
+            """Append an intermediate state glyph: empty, zero advance, never in a final result."""
             try:
-                add(name, constants.DISPLAY_UNFINISHED, "")
+                add(name, constants.DISPLAY_UNFINISHED, "", advance=constants.ZERO_WIDTH)
             except Exception as inner_error:
                 raise RuntimeError(f"add_hidden_state({name}) failed: {inner_error}") from inner_error
 
@@ -260,7 +284,12 @@ def build_inventory(max_digits):
             add(digit_name(value), str(value), None)
         for raw_name, character in constants.RAW_GLYPH_CHARS.items():
             add(raw_name, character, None)
+        for text_name, character in constants.TEXT_GLYPH_CHARS.items():
+            text_advance = FULLWIDTH_ADVANCE if text_name in constants.FULLWIDTH_DIGIT_NAMES else constants.ADVANCE_WIDTH
+            add(text_name, character, None, advance=text_advance)
+        add(constants.GLYPH_COMBINING_MARK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
         add(constants.GLYPH_GHOST, constants.DISPLAY_EMPTY, None)
+        add(GLYPH_UNDERBAR, constants.DISPLAY_EMPTY, None)
 
         # Front end: TAG-pass and transient CONFIRM-pass glyphs.
         for value in DIGIT_VALUES:
@@ -330,7 +359,7 @@ def build_inventory(max_digits):
         # Addition results.
         for value in DIGIT_VALUES:
             for carry in range(2):
-                add_digit_state(f"ra{value}_{carry}", value, is_result=True)
+                add_hidden_state(f"ra{value}_{carry}")
 
         # Subtraction sign states and results.
         add_hidden_state(GLYPH_SIGN_UNDECIDED)
@@ -339,9 +368,8 @@ def build_inventory(max_digits):
                 add_hidden_state(signed_difference_glyph(difference, sign))
         for value in DIGIT_VALUES:
             for borrow in range(2):
-                add_digit_state(f"rs{value}_{borrow}", value, is_result=True)
-                add_digit_state(f"rn{value}_{borrow}", value, is_result=True)
-        add(GLYPH_RESULT_MINUS, constants.DISPLAY_RESULT_MINUS, constants.GLYPH_HYPHEN, is_result=True)
+                add_hidden_state(f"rs{value}_{borrow}")
+                add_hidden_state(f"rn{value}_{borrow}")
 
         # Multiplication by one digit: broadcast states and results.
         for value in DIGIT_VALUES:
@@ -349,17 +377,21 @@ def build_inventory(max_digits):
                 add_hidden_state(f"sm{value}_{multiplier}")
         for value in DIGIT_VALUES:
             for carry in range(MAX_MUL_CARRY + 1):
-                add_digit_state(f"rm{value}_{carry}", value, is_result=True)
+                add_hidden_state(f"rm{value}_{carry}")
 
         # Division by one digit: quotient states and result decorations.
         for divisor in NONZERO_DIGITS:
             for remainder in range(divisor):
                 for digit in DIGIT_VALUES:
-                    add_digit_state(quotient_glyph(divisor, remainder, digit), digit, is_result=True)
-        add(GLYPH_REMAINDER_SIGN, constants.DISPLAY_REMAINDER, constants.GLYPH_LETTER_R, is_result=True)
-        for value in NONZERO_DIGITS:
-            add_digit_state(f"rd{value}", value, is_result=True)
-        add(GLYPH_ERROR, constants.DISPLAY_ERROR, constants.GLYPH_LETTER_E, is_result=True)
+                    add_hidden_state(quotient_glyph(divisor, remainder, digit))
+
+        # Back end: hidden final result (contiguous IDs next to each other so that the REVEAL
+        # wildcard class is one range), the sealed '=', and the visible underlined result.
+        for hidden_name in HIDDEN_TO_VISIBLE:
+            add_hidden_state(hidden_name)
+        add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+        for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
+            add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR), is_result=True)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
@@ -372,6 +404,6 @@ def result_layer_glyph(spec):
         spec: GlyphSpec with is_result True.
     """
     try:
-        return spec.component
+        return spec.component[0] if isinstance(spec.component, tuple) else spec.component
     except Exception as error:
         raise RuntimeError(f"result_layer_glyph({spec.name}) failed: {error}") from error

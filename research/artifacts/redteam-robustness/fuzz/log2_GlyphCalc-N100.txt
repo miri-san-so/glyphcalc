@@ -1,0 +1,1 @@
+GlyphCalc-N100 Counter({'SPURIOUS-SEMANTIC': 11, 'GARBAGE': 10, 'WRONG-NUMBER': 3})

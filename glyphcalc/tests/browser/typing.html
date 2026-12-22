@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GlyphCalc live typing test</title>
+<style>
+  @font-face { font-family: "GlyphCalc Test Regular"; src: url("/fonts/GlyphCalc-Regular.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "GlyphCalc Test Strict"; src: url("/fonts/GlyphCalc-Strict.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "GlyphCalc Test Control"; src: url("/__scratch__/GlyphCalc-Control.woff2") format("woff2"); font-display: block; }
+  body { margin: 8px; background: #fff; color: #111; font-family: Helvetica, Arial, sans-serif; }
+  h1 { font-size: 14px; margin: 0 0 6px; }
+  .row { margin: 0 0 6px; border-bottom: 1px solid #ccc; }
+  .label { font-size: 11px; color: #555; }
+  .editor, .reference {
+    direction: ltr;
+    unicode-bidi: isolate;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: 40px;
+    line-height: 1.4;
+    margin: 0;
+    padding: 0 4px;
+    border: 1px solid #aaa;
+    box-sizing: content-box;
+    overflow: hidden;
+    width: 1200px;
+    height: 56px;
+    display: block;
+  }
+  textarea.editor, textarea.reference { resize: none; font-family: inherit; }
+  .reference { border-color: #6c6; }
+  .measure { height: 56px; border-color: #ccc; width: 1200px; }
+</style>
+</head>
+<body>
+<h1 id="heading">GlyphCalc live typing</h1>
+<div id="rows"></div>
+<script>
+/** Kind name of the textarea editor. */
+const KIND_TEXTAREA = "textarea";
+/** Kind name of the contenteditable plaintext-only editor. */
+const KIND_CONTENTEDITABLE = "contenteditable";
+/** Kind name of the plain div extended with appendData. */
+const KIND_APPEND_DIV = "appenddiv";
+/** CSS class of editors. */
+const CLASS_EDITOR = "editor";
+/** CSS class of references. */
+const CLASS_REFERENCE = "reference";
+/** Element id prefix of a row. */
+const ID_PREFIX = "row-";
+/** Registry of created rows, by id. */
+const registry = {};
+let rowCounter = 0;
+
+/**
+ * Resolve after two animation frames so Chrome lays out the current state.
+ * @returns {Promise<void>} resolves after two frames.
+ */
+function waitFrames() {
+  try {
+    return new Promise(function resolveAfterFrames(resolve) {
+      requestAnimationFrame(function firstFrame() {
+        requestAnimationFrame(function secondFrame() {
+          resolve();
+        });
+      });
+    });
+  } catch (error) {
+    throw new Error(`waitFrames failed: ${error}`);
+  }
+}
+
+/**
+ * Create a styled element of the right kind.
+ * @param {string} kind one of the KIND_* constants.
+ * @param {string} family CSS font-family name.
+ * @param {string} cssClass CLASS_EDITOR or CLASS_REFERENCE.
+ * @returns {HTMLElement} the new element.
+ */
+function createElementOfKind(kind, family, cssClass) {
+  try {
+    let element;
+    if (kind === KIND_TEXTAREA) {
+      element = document.createElement("textarea");
+      element.setAttribute("wrap", "off");
+    } else {
+      element = document.createElement("div");
+      if (kind === KIND_CONTENTEDITABLE && cssClass === CLASS_EDITOR) {
+        element.setAttribute("contenteditable", "plaintext-only");
+      }
+    }
+    element.setAttribute("dir", "ltr");
+    element.setAttribute("spellcheck", "false");
+    element.className = cssClass;
+    element.style.fontFamily = `"${family}", monospace`;
+    return element;
+  } catch (error) {
+    throw new Error(`createElementOfKind failed: ${error}`);
+  }
+}
+
+/**
+ * Create a row holding an editor, a same-kind reference and a measurable div reference.
+ * @param {string} label caption of the row.
+ * @param {string} family CSS font-family name.
+ * @param {string} kind one of the KIND_* constants.
+ * @returns {string} the row id.
+ */
+function createRow(label, family, kind) {
+  try {
+    rowCounter += 1;
+    const rowId = `${ID_PREFIX}${rowCounter}`;
+    const rowElement = document.createElement("div");
+    rowElement.className = "row";
+    const labelElement = document.createElement("div");
+    labelElement.className = "label";
+    labelElement.textContent = label;
+    const editor = createElementOfKind(kind, family, CLASS_EDITOR);
+    const textReference = createElementOfKind(kind, family, CLASS_REFERENCE);
+    const measureReference = createElementOfKind(KIND_APPEND_DIV, family, CLASS_REFERENCE);
+    rowElement.append(labelElement, editor, textReference);
+    if (kind === KIND_TEXTAREA) {
+      rowElement.append(measureReference);
+    }
+    document.getElementById("rows").append(rowElement);
+    const textNode = document.createTextNode("");
+    if (kind === KIND_APPEND_DIV) {
+      editor.append(textNode);
+    }
+    registry[rowId] = { kind, editor, textReference, measureReference, textNode };
+    return rowId;
+  } catch (error) {
+    throw new Error(`createRow failed: ${error}`);
+  }
+}
+
+/**
+ * Focus the editor and place the caret at its end.
+ * @param {string} rowId row id.
+ * @returns {boolean} true when done.
+ */
+function focusEnd(rowId) {
+  try {
+    const { kind, editor } = registry[rowId];
+    editor.focus();
+    if (kind === KIND_TEXTAREA) {
+      editor.setSelectionRange(editor.value.length, editor.value.length);
+    } else if (kind === KIND_CONTENTEDITABLE) {
+      const range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    return true;
+  } catch (error) {
+    throw new Error(`focusEnd failed: ${error}`);
+  }
+}
+
+/**
+ * Append one character to the plain-div editor's single text node.
+ * @param {string} rowId row id.
+ * @param {string} character character to append.
+ * @returns {Promise<void>} resolves after two frames.
+ */
+async function appendChar(rowId, character) {
+  try {
+    registry[rowId]?.textNode?.appendData(character);
+    await waitFrames();
+  } catch (error) {
+    throw new Error(`appendChar failed: ${error}`);
+  }
+}
+
+/**
+ * Wait two frames (for use from the driver after Input.insertText).
+ * @returns {Promise<void>} resolves after two frames.
+ */
+async function frames() {
+  try {
+    await waitFrames();
+  } catch (error) {
+    throw new Error(`frames failed: ${error}`);
+  }
+}
+
+/**
+ * Get the caret offset (in UTF-16 units) inside a contenteditable editor.
+ * @param {string} rowId row id.
+ * @returns {number} caret offset from the start of the text.
+ */
+function caretOffset(rowId) {
+  try {
+    const { editor } = registry[rowId];
+    const selection = getSelection();
+    if (!selection?.rangeCount) {
+      return -1;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.setEnd(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
+    return range.toString().length;
+  } catch (error) {
+    throw new Error(`caretOffset failed: ${error}`);
+  }
+}
+
+/**
+ * Give the references the full text at once (a value assignment reshapes fully).
+ * @param {string} rowId row id.
+ * @param {string} text full text.
+ * @returns {boolean} true when done.
+ */
+function setReference(rowId, text) {
+  try {
+    const { kind, textReference, measureReference } = registry[rowId];
+    if (kind === KIND_TEXTAREA) {
+      textReference.value = text;
+    } else {
+      textReference.textContent = text;
+    }
+    measureReference.textContent = text;
+    return true;
+  } catch (error) {
+    throw new Error(`setReference failed: ${error}`);
+  }
+}
+
+/**
+ * Measure the rendered text width of an element with a DOM Range.
+ * @param {HTMLElement} element a div.
+ * @returns {number} width in CSS pixels.
+ */
+function rangeWidth(element) {
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().width;
+  } catch (error) {
+    throw new Error(`rangeWidth failed: ${error}`);
+  }
+}
+
+/**
+ * Get the page-relative rectangle of an element.
+ * @param {HTMLElement} element any element.
+ * @returns {{x: number, y: number, width: number, height: number}} the rectangle.
+ */
+function pageRectangle(element) {
+  try {
+    const box = element.getBoundingClientRect();
+    return { x: box.x + scrollX, y: box.y + scrollY, width: box.width, height: box.height };
+  } catch (error) {
+    throw new Error(`pageRectangle failed: ${error}`);
+  }
+}
+
+/**
+ * Report the editor text and widths of a row, and the geometry for screenshots.
+ * @param {string} rowId row id.
+ * @returns {object} text, width (editor, null for textarea), referenceWidth, rectangles.
+ */
+function measureRow(rowId) {
+  try {
+    const { kind, editor, textReference, measureReference } = registry[rowId];
+    const isTextarea = kind === KIND_TEXTAREA;
+    return {
+      text: isTextarea ? editor.value : editor.textContent,
+      width: isTextarea ? null : rangeWidth(editor),
+      referenceWidth: rangeWidth(isTextarea ? measureReference : textReference),
+      editorRect: pageRectangle(editor),
+      referenceRect: pageRectangle(textReference),
+    };
+  } catch (error) {
+    throw new Error(`measureRow failed: ${error}`);
+  }
+}
+
+/**
+ * Blur the editor so the caret and focus ring do not enter screenshots.
+ * @param {string} rowId row id.
+ * @returns {boolean} true when done.
+ */
+function blurEditor(rowId) {
+  try {
+    registry[rowId]?.editor?.blur();
+    return true;
+  } catch (error) {
+    throw new Error(`blurEditor failed: ${error}`);
+  }
+}
+
+/**
+ * Set the page heading and report the document height.
+ * @param {string} title heading text.
+ * @returns {number} the scroll height.
+ */
+function setHeading(title) {
+  try {
+    document.getElementById("heading").textContent = title;
+    return document.documentElement.scrollHeight;
+  } catch (error) {
+    throw new Error(`setHeading failed: ${error}`);
+  }
+}
+
+window.typing = { createRow, focusEnd, appendChar, frames, caretOffset, setReference, measureRow, blurEditor, setHeading };
+</script>
+</body>
+</html>

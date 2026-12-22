@@ -15,17 +15,51 @@ BUILD_DIR = os.path.join(PROJECT_DIR, "build")
 FONTS_DIR = os.path.join(PROJECT_DIR, "fonts")
 TESTS_DIR = os.path.join(PROJECT_DIR, "tests")
 REPORTS_DIR = os.path.join(TESTS_DIR, "reports")
-FONT_BASENAME = "GlyphCalc-Regular"
-TTF_FILE_NAME = FONT_BASENAME + ".ttf"
-WOFF2_FILE_NAME = FONT_BASENAME + ".woff2"
-FEA_FILE_NAME = FONT_BASENAME + ".fea"
-DISPLAY_MAP_FILE_NAME = FONT_BASENAME + ".display.json"
-STATS_FILE_NAME = FONT_BASENAME + ".stats.json"
-TTF_PATH = os.path.join(FONTS_DIR, TTF_FILE_NAME)
-WOFF2_PATH = os.path.join(FONTS_DIR, WOFF2_FILE_NAME)
-DISPLAY_MAP_PATH = os.path.join(BUILD_DIR, DISPLAY_MAP_FILE_NAME)
-STATS_PATH = os.path.join(BUILD_DIR, STATS_FILE_NAME)
-FEA_PATH = os.path.join(BUILD_DIR, FEA_FILE_NAME)
+
+# Font variants (decision RT1-1/RT1-6). "loose" accepts an expression at the start of a run
+# (`129+871=`); "strict" needs a space or an '=' sentinel right before A in the same run
+# (`=129+871=`), so a run split inside A can only ever lose the result, never change it.
+BOUNDARY_LOOSE = "loose"
+BOUNDARY_STRICT = "strict"
+BOUNDARY_MODES = (BOUNDARY_LOOSE, BOUNDARY_STRICT)
+STYLE_REGULAR = "Regular"
+STYLE_STRICT = "Strict"
+STYLE_LCD = "LCD"
+BOUNDARY_STYLE_NAMES = {BOUNDARY_LOOSE: STYLE_REGULAR, BOUNDARY_STRICT: STYLE_STRICT}
+
+
+def font_basename(style_name):
+    """Return the file base name of a font style, e.g. GlyphCalc-Strict.
+
+    Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        return f"{FAMILY_NAME}-{style_name}"
+    except Exception as error:
+        raise RuntimeError(f"font_basename({style_name}) failed: {error}") from error
+
+
+def font_paths(style_name):
+    """Return a dict of every build artefact path of one font style.
+
+    Keys: ttf, woff2, fea, display_map, stats.
+
+    Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        basename = font_basename(style_name)
+        return {
+            "ttf": os.path.join(FONTS_DIR, basename + ".ttf"),
+            "woff2": os.path.join(FONTS_DIR, basename + ".woff2"),
+            "fea": os.path.join(BUILD_DIR, basename + ".fea"),
+            "display_map": os.path.join(BUILD_DIR, basename + ".display.json"),
+            "stats": os.path.join(BUILD_DIR, basename + ".stats.json"),
+        }
+    except Exception as error:
+        raise RuntimeError(f"font_paths({style_name}) failed: {error}") from error
+
 
 # ---------------------------------------------------------------------------
 # External tools
@@ -40,6 +74,16 @@ SWIFT_COMPILER = "/usr/bin/swiftc"
 # ---------------------------------------------------------------------------
 FAMILY_NAME = "GlyphCalc"
 STYLE_NAME = "Regular"
+TTF_PATH = font_paths(STYLE_REGULAR)["ttf"]
+WOFF2_PATH = font_paths(STYLE_REGULAR)["woff2"]
+DISPLAY_MAP_PATH = font_paths(STYLE_REGULAR)["display_map"]
+STATS_PATH = font_paths(STYLE_REGULAR)["stats"]
+FEA_PATH = font_paths(STYLE_REGULAR)["fea"]
+STRICT_TTF_PATH = font_paths(STYLE_STRICT)["ttf"]
+STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
+STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
+LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
+LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
 FONT_VERSION = "Version 1.000"
 FONT_VERSION_NUMBER = 1.0
 UNITS_PER_EM = 1000
@@ -49,7 +93,9 @@ ASCENT = 800
 DESCENT = -200
 DEFAULT_MAX_DIGITS = 20
 RADIX = 10
-FEATURE_TAGS = ("rlig", "rclt", "calt")
+# Decision D25: every lookup lives in rlig ONLY. Registering the pipeline under calt as well
+# runs it twice when the script resolves to Arabic (result printed twice).
+FEATURE_TAGS = ("rlig",)
 LANGUAGE_SYSTEMS = (("DFLT", "dflt"), ("latn", "dflt"))
 EXTENSION_LOOKUP_TYPE = 7
 
@@ -75,7 +121,6 @@ GLYPH_EQUAL = "equal"
 GLYPH_PERIOD = "period"
 GLYPH_COMMA = "comma"
 GLYPH_SPACE = "space"
-GLYPH_NBSP = "nbspace"
 GLYPH_LETTER_R = "r"
 GLYPH_LETTER_E = "E"
 GLYPH_GHOST = "ghost8"
@@ -92,6 +137,18 @@ CHAR_PERIOD = "."
 CHAR_COMMA = ","
 CHAR_SPACE = " "
 CHAR_NBSP = "\u00a0"
+CHAR_NNBSP = "\u202f"
+# Every space-like character maps to the one space glyph (research/03 rule 4.1.2, RT1-2):
+# a font fallback at NBSP/NNBSP would otherwise split the run there.
+SPACE_LIKE_CHARS = CHAR_SPACE + CHAR_NBSP + CHAR_NNBSP + "\u2007\u2008\u2009\u200a"
+FULLWIDTH_DIGIT_CHARS = "".join(chr(0xFF10 + value) for value in range(10))
+FULLWIDTH_DIGIT_NAMES = tuple(f"uni{0xFF10 + value:04X}" for value in range(10))
+APOSTROPHE_LIKE = {"quoteleft": "\u2018", "quoteright": "\u2019"}
+GLYPH_COMBINING_MARK = "combiningmark"
+COMBINING_MARK_RANGE = range(0x0300, 0x0370)
+# How many spaces the space rules look through: `1 000+1=` (a digit, 1..K spaces, then A) is
+# not an expression, and `2+2= 5` ('=', 1..K spaces, then a digit) is left untouched.
+MAX_GUARD_SPACES = 8
 CHAR_LETTER_R = "r"
 CHAR_LETTER_E = "E"
 DIGIT_CHARS = "0123456789"
@@ -109,7 +166,6 @@ RAW_GLYPH_CHARS = {
     GLYPH_PERIOD: CHAR_PERIOD,
     GLYPH_COMMA: CHAR_COMMA,
     GLYPH_SPACE: CHAR_SPACE,
-    GLYPH_NBSP: CHAR_NBSP,
     GLYPH_LETTER_R: CHAR_LETTER_R,
     GLYPH_LETTER_E: CHAR_LETTER_E,
 }
@@ -134,19 +190,42 @@ OPERATOR_CHARS = {
     OPERATOR_DIV: CHAR_SLASH + CHAR_DIVIDE,
 }
 
-# Characters that, directly before the first digit of A, make the expression invalid
-# (it is then left untouched). Letters, spaces, punctuation other than these and the
-# start of the text are all valid left boundaries.
-BAD_PREDECESSOR_CHARS = (
-    DIGIT_CHARS + CHAR_PERIOD + CHAR_COMMA + CHAR_EQUAL
-    + "".join(OPERATOR_CHARS.values())
+# Every other printable ASCII character gets a 16-segment glyph (RT1-2): it then stays in the
+# same shaping run as the digits and can be rejected as a left neighbour of A (`0x10+1=`,
+# `a1+1=`, `4:30+1=`), instead of falling back to another font and silently starting a new run.
+ASCII_PRINTABLE = "".join(chr(code) for code in range(0x21, 0x7F))
+ASCII_GLYPH_NAMES = {
+    "!": "exclam", '"': "quotedbl", "#": "numbersign", "$": "dollar", "%": "percent",
+    "&": "ampersand", "'": "quotesingle", "(": "parenleft", ")": "parenright", ":": "colon",
+    ";": "semicolon", "<": "less", ">": "greater", "?": "question", "@": "at",
+    "[": "bracketleft", "\\": "backslash", "]": "bracketright", "^": "asciicircum",
+    "_": "underscore", "`": "grave", "{": "braceleft", "|": "bar", "}": "braceright",
+    "~": "asciitilde",
+    **{letter: letter for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"},
+}
+TEXT_GLYPH_CHARS = {
+    **{glyph_name: character for character, glyph_name in ASCII_GLYPH_NAMES.items()
+       if glyph_name not in RAW_GLYPH_CHARS},
+    **dict(zip(FULLWIDTH_DIGIT_NAMES, FULLWIDTH_DIGIT_CHARS)),
+    **APOSTROPHE_LIKE,
+}
+
+# Characters that, directly before the first digit of A, make the expression invalid in the
+# loose font: every character the font covers except the spaces (a space is a valid boundary
+# unless a digit precedes it). Characters the font does not cover never reach GSUB in the same
+# run (browsers fall back to another font, which starts a new run).
+BAD_PREDECESSOR_RAW_GLYPHS = (
+    DIGIT_NAMES + (GLYPH_PERIOD, GLYPH_COMMA, GLYPH_EQUAL) + ALL_OPERATOR_GLYPHS
+    + (GLYPH_LETTER_R, GLYPH_LETTER_E) + tuple(TEXT_GLYPH_CHARS) + (GLYPH_COMBINING_MARK,)
 )
-BAD_PREDECESSOR_RAW_GLYPHS = DIGIT_NAMES + (GLYPH_PERIOD, GLYPH_COMMA, GLYPH_EQUAL) + ALL_OPERATOR_GLYPHS
 
 # Code points mapped by the cmap.
 CMAP_ENTRIES = {
     **{ord(digit_char): DIGIT_NAMES[index] for index, digit_char in enumerate(DIGIT_CHARS)},
     **{ord(character): glyph_name for glyph_name, character in RAW_GLYPH_CHARS.items()},
+    **{ord(character): glyph_name for glyph_name, character in TEXT_GLYPH_CHARS.items()},
+    **{ord(character): GLYPH_SPACE for character in SPACE_LIKE_CHARS},
+    **{code: GLYPH_COMBINING_MARK for code in COMBINING_MARK_RANGE},
 }
 
 # ---------------------------------------------------------------------------
@@ -161,6 +240,8 @@ DISPLAY_ERROR = CHAR_LETTER_E
 # ---------------------------------------------------------------------------
 # Lookup names (top-level order = LookupList order = execution order)
 # ---------------------------------------------------------------------------
+LOOKUP_GLUE = "GLUE"
+LOOKUP_GLUE_IDENTITY = "GLUE_IDENTITY"
 LOOKUP_TAG = "TAG"
 LOOKUP_CONFIRM = "CONFIRM"
 LOOKUP_PAD = "PAD"
@@ -170,9 +251,17 @@ LOOKUP_LOCAL = "LOCAL"
 LOOKUP_RIPPLE = "RIPPLE"
 LOOKUP_REMAINDER = "REMAINDER"
 LOOKUP_ZEROS = "ZEROS"
+LOOKUP_SEAL = "SEAL"
+LOOKUP_REVEAL = "REVEAL"
 TOP_LEVEL_LOOKUPS = (
-    LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_COPY_B,
-    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
+    LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_COPY_B,
+    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL, LOOKUP_REVEAL,
+)
+# Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
+# last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
+FORWARD_LOOKUPS = (
+    LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_COPY_B, LOOKUP_LOCAL,
+    LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
 )
 LOOKUP_REMAINDER_INSERT = "REM_INSERT"
 

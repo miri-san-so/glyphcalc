@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Build GlyphCalc-Regular: an OpenType font that does arithmetic in GSUB at shaping time.
+"""Build the GlyphCalc fonts: OpenType fonts that do arithmetic in GSUB at shaping time.
 
 Usage:
-    python3 src/build_font.py [--max-digits N] [--output-dir DIR] [--no-colr] [--family-suffix TEXT]
+    python3 src/build_font.py                      # all three: Regular, Strict, LCD
+    python3 src/build_font.py --boundary strict    # one font (style picked from the options)
+    python3 src/build_font.py --boundary loose --colr --max-digits 4 --output-dir /tmp/x
 
-Writes (default locations):
-    fonts/GlyphCalc-Regular.ttf, fonts/GlyphCalc-Regular.woff2   the font
-    build/GlyphCalc-Regular.fea           the generated GSUB program
-    build/GlyphCalc-Regular.display.json  glyph name -> displayed text (test harness)
-    build/GlyphCalc-Regular.stats.json    sizes and counts
+Fonts (decisions RT1-1 and RT1-6):
+    GlyphCalc-Regular  loose left boundary (`129+871=`), no COLR, underlined result digits
+    GlyphCalc-Strict   strict left boundary (`=129+871=` or a space before A), no COLR
+    GlyphCalc-LCD      Regular plus COLRv0 "ghost 8" layers behind the result (optional style)
+
+Writes per font (default locations):
+    fonts/<name>.ttf, fonts/<name>.woff2   the font
+    build/<name>.fea           the generated GSUB program
+    build/<name>.display.json  glyph name -> displayed text (test harness)
+    build/<name>.stats.json    sizes and counts
 
 Every top-level and nested lookup is wrapped in a Type 7 (Extension) lookup (decision D8).
 """
@@ -32,6 +39,14 @@ import constants  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines as outlines  # noqa: E402
 import gsub_program  # noqa: E402
+import segment_glyphs  # noqa: E402
+
+# Default build: (style, boundary mode, COLR layers).
+DEFAULT_VARIANTS = (
+    (constants.STYLE_REGULAR, constants.BOUNDARY_LOOSE, False),
+    (constants.STYLE_STRICT, constants.BOUNDARY_STRICT, False),
+    (constants.STYLE_LCD, constants.BOUNDARY_LOOSE, True),
+)
 
 
 def parse_arguments(argv=None):
@@ -46,7 +61,10 @@ def parse_arguments(argv=None):
                             help="maximum digits per operand N (default %(default)s)")
         parser.add_argument("--output-dir", default=None,
                             help="write every output into this directory instead of fonts/ and build/")
-        parser.add_argument("--no-colr", action="store_true", help="omit the COLRv0 ghost-8 result layers")
+        parser.add_argument("--boundary", choices=constants.BOUNDARY_MODES, default=None,
+                            help="build one font with this left-boundary rule (default: build all fonts)")
+        parser.add_argument("--colr", action="store_true",
+                            help="with --boundary: add the COLRv0 ghost-8 result layers (the LCD style)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -63,24 +81,30 @@ def build_raw_outline(glyph_name):
             return outlines.draw_contours(outlines.digit_contours(constants.DIGIT_NAMES.index(glyph_name)))
         if glyph_name == constants.GLYPH_GHOST:
             return outlines.draw_contours(outlines.ghost_eight_contours())
+        if glyph_name == inventory.GLYPH_UNDERBAR:
+            return outlines.draw_contours(outlines.underbar_contours())
+        if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
+            return outlines.draw_contours(segment_glyphs.text_glyph_contours(glyph_name))
         return outlines.draw_contours(outlines.symbol_contours(glyph_name))
     except Exception as error:
         raise RuntimeError(f"build_raw_outline({glyph_name}) failed: {error}") from error
 
 
-def build_composite(component_name, raw_glyphs):
-    """Return a TrueType composite glyph that re-uses another glyph's outline unchanged.
+def build_composite(component_names, raw_glyphs):
+    """Return a TrueType composite glyph that re-uses other glyphs' outlines unchanged.
 
     Args:
-        component_name: referenced glyph name.
+        component_names: referenced glyph name, or a tuple of names (drawn on top of each other).
         raw_glyphs: dict of already built raw glyphs (the pen's glyph set).
     """
     try:
         pen = TTGlyphPen(raw_glyphs)
-        pen.addComponent(component_name, (1, 0, 0, 1, 0, 0))
+        names = component_names if isinstance(component_names, tuple) else (component_names,)
+        for component_name in names:
+            pen.addComponent(component_name, (1, 0, 0, 1, 0, 0))
         return pen.glyph()
     except Exception as error:
-        raise RuntimeError(f"build_composite({component_name}) failed: {error}") from error
+        raise RuntimeError(f"build_composite({component_names}) failed: {error}") from error
 
 
 def build_glyphs(glyph_specs):
@@ -180,7 +204,7 @@ def collect_statistics(font_path, writer, max_digits):
     Args:
         font_path: path of the saved TTF.
         writer: FeaWriter with per-lookup rule counts.
-        max_digits: N.
+        max_digits: N (operand digits).
     """
     try:
         font = TTFont(font_path)
@@ -206,45 +230,63 @@ def collect_statistics(font_path, writer, max_digits):
             "features": {tag: len(indices) for tag, indices in feature_lookups.items()},
             "gsub_bytes": len(font.reader["GSUB"]),
             "longest_backtrack": 2 * max_digits + 3,
+            "longest_context": 2 * max_digits + 4,
         }
     except Exception as error:
         raise RuntimeError(f"collect_statistics failed: {error}") from error
 
 
-def output_paths(output_dir):
+def output_paths(style_name, output_dir):
     """Return the dict of output file paths, honouring an optional single output directory.
 
     Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
         output_dir: None for the default fonts/ + build/ layout, else one directory.
     """
     try:
-        if output_dir is None:
-            return {
-                "ttf": constants.TTF_PATH, "woff2": constants.WOFF2_PATH, "fea": constants.FEA_PATH,
-                "display": constants.DISPLAY_MAP_PATH, "stats": constants.STATS_PATH,
-            }
-        return {
-            "ttf": os.path.join(output_dir, constants.TTF_FILE_NAME),
-            "woff2": os.path.join(output_dir, constants.WOFF2_FILE_NAME),
-            "fea": os.path.join(output_dir, constants.FEA_FILE_NAME),
-            "display": os.path.join(output_dir, constants.DISPLAY_MAP_FILE_NAME),
-            "stats": os.path.join(output_dir, constants.STATS_FILE_NAME),
+        default_paths = constants.font_paths(style_name)
+        paths = {
+            "ttf": default_paths["ttf"], "woff2": default_paths["woff2"], "fea": default_paths["fea"],
+            "display": default_paths["display_map"], "stats": default_paths["stats"],
         }
+        if output_dir is not None:
+            paths = {key: os.path.join(output_dir, os.path.basename(path)) for key, path in paths.items()}
+        return paths
     except Exception as error:
         raise RuntimeError(f"output_paths failed: {error}") from error
 
 
-def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=True):
-    """Build the font, its WOFF2 and side files; return a statistics dictionary.
+def style_for(boundary_mode, use_colr):
+    """Return the style name for a boundary mode and COLR choice.
+
+    Args:
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        use_colr: True for the COLR (LCD) look.
+    """
+    try:
+        if use_colr:
+            return constants.STYLE_LCD if boundary_mode == constants.BOUNDARY_LOOSE else constants.STYLE_STRICT + constants.STYLE_LCD
+        return constants.BOUNDARY_STYLE_NAMES[boundary_mode]
+    except Exception as error:
+        raise RuntimeError(f"style_for({boundary_mode}) failed: {error}") from error
+
+
+def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
+               boundary_mode=constants.BOUNDARY_LOOSE):
+    """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
         max_digits: N, maximum digits per operand.
         output_dir: None for the default layout, else a single output directory.
-        use_colr: add the COLRv0 ghost-8 result layers.
+        use_colr: add the COLRv0 ghost-8 result layers (LCD style).
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
     """
     try:
         started = time.perf_counter()
-        paths = output_paths(output_dir)
+        style_name = style_for(boundary_mode, use_colr)
+        basename = constants.font_basename(style_name)
+        family_name = constants.FAMILY_NAME if style_name == constants.STYLE_REGULAR else f"{constants.FAMILY_NAME} {style_name}"
+        paths = output_paths(style_name, output_dir)
         for path in paths.values():
             os.makedirs(os.path.dirname(path), exist_ok=True)
         glyph_specs = inventory.build_inventory(max_digits)
@@ -257,11 +299,11 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupHorizontalMetrics(compute_metrics(builder.font, glyph_specs))
         builder.setupHorizontalHeader(ascent=constants.ASCENT, descent=constants.DESCENT)
         builder.setupNameTable({
-            "familyName": constants.FAMILY_NAME,
+            "familyName": family_name,
             "styleName": constants.STYLE_NAME,
-            "uniqueFontIdentifier": f"{constants.FONT_BASENAME};{constants.FONT_VERSION}",
-            "fullName": f"{constants.FAMILY_NAME} {constants.STYLE_NAME}",
-            "psName": constants.FONT_BASENAME,
+            "uniqueFontIdentifier": f"{basename};{constants.FONT_VERSION}",
+            "fullName": f"{family_name} {constants.STYLE_NAME}",
+            "psName": basename,
             "version": constants.FONT_VERSION,
             "description": "Arithmetic in OpenType GSUB: type 129+871= and the result appears.",
         })
@@ -271,7 +313,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupPost(keepGlyphNames=True, isFixedPitch=1)
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
-        fea_text, writer = gsub_program.generate_fea(max_digits)
+        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -287,10 +329,14 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
 
         display_map = {spec.name: spec.display for spec in glyph_specs}
         with open(paths["display"], "w", encoding="utf-8") as display_file:
-            json.dump({"max_digits": max_digits, "display": display_map}, display_file, indent=0, ensure_ascii=False)
+            json.dump({"max_digits": max_digits, "boundary": boundary_mode, "style": style_name,
+                       "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
+                       "display": display_map}, display_file, indent=0, ensure_ascii=False)
 
         stats = collect_statistics(paths["ttf"], writer, max_digits)
         stats.update({
+            "style": style_name,
+            "boundary": boundary_mode,
             "colr_result_glyphs": colr_layer_count,
             "lookups_wrapped_in_extension": wrapped_count,
             "ttf_bytes": os.path.getsize(paths["ttf"]),
@@ -315,8 +361,16 @@ def main(argv=None):
     """
     try:
         arguments = parse_arguments(argv)
-        stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=not arguments.no_colr)
-        print(json.dumps(stats, indent=2))
+        if arguments.boundary is None:
+            variants = DEFAULT_VARIANTS
+        else:
+            variants = ((None, arguments.boundary, arguments.colr),)
+        for _style, boundary_mode, use_colr in variants:
+            stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
+                               boundary_mode=boundary_mode)
+            summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
+                            "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
+            print(json.dumps({key: stats[key] for key in summary_keys}))
         return 0
     except Exception as error:
         raise RuntimeError(f"main failed: {error}") from error

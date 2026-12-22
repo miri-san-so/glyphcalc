@@ -1,0 +1,202 @@
+[
+ {
+  "font": "div120",
+  "tag": "env:rtl/Latn/None",
+  "input": "129/7=",
+  "actual": "=7/921",
+  "expected": "129/7=18r3",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Latn/None",
+  "input": "100/3=",
+  "actual": "=3/001",
+  "expected": "100/3=33r1",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Latn/None",
+  "input": "9/0=",
+  "actual": "=0/9",
+  "expected": "9/0=E",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Latn/None",
+  "input": "1+2=3+4=",
+  "actual": "=4\\uFFFD3=2\\uFFFD1",
+  "expected": "1\\uFFFD2=3\\uFFFD4=",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Latn/None",
+  "input": "12+34=56+78=",
+  "actual": "=87\\uFFFD65=43\\uFFFD21",
+  "expected": "12\\uFFFD34=56\\uFFFD78=",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Arab/None",
+  "input": "129/7=",
+  "actual": "3r81=7/921",
+  "expected": "129/7=18r3",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Arab/None",
+  "input": "100/3=",
+  "actual": "1r33=3/001",
+  "expected": "100/3=33r1",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Arab/None",
+  "input": "9/0=",
+  "actual": "E=0/9",
+  "expected": "9/0=E",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Arab/None",
+  "input": "1+2=3+4=",
+  "actual": "=4\\uFFFD3=2\\uFFFD1",
+  "expected": "1\\uFFFD2=3\\uFFFD4=",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:rtl/Arab/None",
+  "input": "12+34=56+78=",
+  "actual": "=87\\uFFFD65=43\\uFFFD21",
+  "expected": "12\\uFFFD34=56\\uFFFD78=",
+  "cls": "GARBAGE"
+ },
+ {
+  "font": "div120",
+  "tag": "env:ltr/Latn/{'calt': False}",
+  "input": "129/7=",
+  "actual": "129/7=",
+  "expected": "129/7=18r3",
+  "cls": "MISSING"
+ },
+ {
+  "font": "div120",
+  "tag": "env:ltr/Latn/{'calt': False}",
+  "input": "100/3=",
+  "actual": "100/3=",
+  "expected": "100/3=33r1",
+  "cls": "MISSING"
+ },
+ {
+  "font": "div120",
+  "tag": "env:ltr/Latn/{'calt': False}",
+  "input": "9/0=",
+  "actual": "9/0=",
+  "expected": "9/0=E",
+  "cls": "MISSING"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "1,000/7=",
+  "actual": "1\\uFFFD000/7=0",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "1 000/7=",
+  "actual": "1 000/7=0",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "a1/7=",
+  "actual": "\\uFFFD1/7=0r1",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "log10/7=",
+  "actual": "\\uFFFD\\uFFFD\\uFFFD10/7=1r3",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "Win10/7=",
+  "actual": "\\uFFFD\\uFFFD\\uFFFD10/7=1r3",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "1:30/7=",
+  "actual": "1\\uFFFD30/7=4r2",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "\\u221A9/7=",
+  "actual": "\\uFFFD9/7=1r2",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "1e3/7=",
+  "actual": "1\\uFFFD3/7=0r3",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "$10/7=",
+  "actual": "\\uFFFD10/7=1r3",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "10^2/7=",
+  "actual": "10\\uFFFD2/7=0r2",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "1_000/7=",
+  "actual": "1\\uFFFD000/7=0",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ },
+ {
+  "font": "div120",
+  "tag": "semantic",
+  "input": "10/7=\\u00BD",
+  "actual": "10/7=1r3\\uFFFD",
+  "expected": "no result (not a pure expression)",
+  "cls": "SPURIOUS-SEMANTIC"
+ }
+]

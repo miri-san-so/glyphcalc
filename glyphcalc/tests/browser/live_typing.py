@@ -1,0 +1,697 @@
+#!/usr/bin/env python3
+"""Live-typing test of GlyphCalc in Chrome, driven over the DevTools protocol.
+
+Types expressions character by character (Input.insertText, or appendData on a text node)
+into a textarea, a contenteditable and a plain div, and checks that the computed result
+appears while typing (research/03, decision D26: the GLUE lookup makes Chrome reshape the
+whole expression instead of reusing a stale prefix). A negative control (GlyphCalc-Regular
+with the GLUE lookup removed from rlig) must FAIL, proving the test can detect the bug.
+
+Usage: python3 tests/browser/live_typing.py
+Outputs: tests/reports/live-typing.json and tests/reports/screens/chrome-typing-*.png
+Exit code 1 if any GlyphCalc case fails or the control passes everything.
+"""
+
+import asyncio
+import base64
+import functools
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+
+import websockets
+
+BROWSER_DIR = os.path.dirname(os.path.abspath(__file__))
+TESTS_DIR = os.path.dirname(BROWSER_DIR)
+PROJECT_DIR = os.path.dirname(TESTS_DIR)
+sys.path.insert(0, TESTS_DIR)
+sys.path.insert(0, os.path.join(PROJECT_DIR, "src"))
+
+import constants  # noqa: E402
+import testlib  # noqa: E402
+
+SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent"
+PROFILE_DIR = os.path.join(SCRATCH_DIR, "chrome-profile")
+CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, "GlyphCalc-Control.woff2")
+SCRATCH_URL_PREFIX = "/__scratch__/"
+PAGE_URL_PATH = "/tests/browser/typing.html"
+SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
+REPORT_PATH = os.path.join(constants.REPORTS_DIR, "live-typing.json")
+LOCAL_HOST = "127.0.0.1"
+WINDOW_SIZE = "1400,1000"
+PAGE_WIDTH = 1400
+CELL_PIXELS = 24.0
+CELL_TOLERANCE = 0.2
+BORDER_INSET_PIXELS = 2
+PORT_FILE_TIMEOUT_SECONDS = 30
+FONT_SIZE_LOAD_SPEC = '40px "{family}"'
+LOAD_PROBE_TEXT = "0="
+
+FONT_REGULAR = "Regular"
+FONT_STRICT = "Strict"
+FONT_CONTROL = "Control"
+FAMILY_TEMPLATE = "GlyphCalc Test {font}"
+FAMILY_CONTROL_NAME = "GlyphCalc Test Control"
+FEATURE_TAG_RLIG = "rlig"
+STRICT_PREFIX = "="
+KEY_BACKSPACE = "Backspace"
+KEYCODE_BACKSPACE = 8
+KEY_ARROW_LEFT = "ArrowLeft"
+KEYCODE_ARROW_LEFT = 37
+COMMAND_BACKSPACE = "deleteBackward"
+COMMAND_LEFT = "moveLeft"
+MAX_ARROW_PRESSES = 40
+
+KIND_TEXTAREA = "textarea"
+KIND_CONTENTEDITABLE = "contenteditable"
+KIND_APPEND_DIV = "appenddiv"
+EDITOR_KINDS = (KIND_TEXTAREA, KIND_CONTENTEDITABLE, KIND_APPEND_DIV)
+KIND_EDIT_BACKSPACE = "edit-backspace"
+KIND_EDIT_MIDDLE = "edit-middle"
+
+TYPING_CASES = ("129+871=", "9" * 20 + "+1=", "3-5=", "12\u00d79=", "17/5=")
+FIRST_CASE = TYPING_CASES[0]
+EDIT_OPERAND_END = 3
+
+JS_TYPING = "window.typing."
+JS_AWAIT_FRAMES = "window.typing.frames()"
+JS_CREATE_ROW = "window.typing.createRow({label}, {family}, {kind})"
+
+
+def log(message):
+    """Print a progress line immediately.
+
+    Args:
+        message: text to print.
+    """
+    try:
+        print(message, flush=True)
+    except Exception as error:
+        raise RuntimeError(f"log failed: {error}") from error
+
+
+def build_control_font():
+    """Write a copy of GlyphCalc-Regular without the GLUE lookup in rlig (the negative control).
+
+    Returns:
+        The path of the control WOFF2.
+    """
+    try:
+        from fontTools.ttLib import TTFont
+
+        source_path = constants.font_paths(constants.STYLE_REGULAR)["woff2"]
+        font = TTFont(source_path)
+        gsub = font["GSUB"].table
+        removed = 0
+        for record in gsub.FeatureList.FeatureRecord:
+            if record.FeatureTag == FEATURE_TAG_RLIG:
+                lookup_indexes = record.Feature.LookupListIndex
+                if lookup_indexes:
+                    lookup_indexes.pop(0)
+                    record.Feature.LookupCount = len(lookup_indexes)
+                    removed += 1
+        if removed == 0:
+            raise RuntimeError("no rlig feature record found")
+        for name_record in font["name"].names:
+            if name_record.nameID in (1, 4, 16):
+                name_record.string = FAMILY_CONTROL_NAME
+            elif name_record.nameID == 6:
+                name_record.string = "GlyphCalcControl-Regular"
+        font.flavor = "woff2"
+        os.makedirs(SCRATCH_DIR, exist_ok=True)
+        font.save(CONTROL_FONT_PATH)
+        return CONTROL_FONT_PATH
+    except Exception as error:
+        raise RuntimeError(f"build_control_font failed: {error}") from error
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    """Static handler: project folder, plus the scratch folder under /__scratch__/."""
+
+    def translate_path(self, path):
+        """Map /__scratch__/ URLs to the scratch folder.
+
+        Args:
+            path: request path.
+        """
+        try:
+            if path.startswith(SCRATCH_URL_PREFIX):
+                return os.path.join(SCRATCH_DIR, path[len(SCRATCH_URL_PREFIX):].split("?")[0])
+            return super().translate_path(path)
+        except Exception as error:
+            raise RuntimeError(f"translate_path failed: {error}") from error
+
+    def end_headers(self):
+        """Disable caching so every run loads the current fonts."""
+        try:
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+        except Exception as error:
+            raise RuntimeError(f"end_headers failed: {error}") from error
+
+    def log_message(self, format, *args):
+        """Silence request logging.
+
+        Args:
+            format: log format string.
+            args: log arguments.
+        """
+        try:
+            return None
+        except Exception as error:
+            raise RuntimeError(f"log_message failed: {error}") from error
+
+
+def start_server():
+    """Serve the project folder on a free local port in a daemon thread.
+
+    Returns:
+        (server, port).
+    """
+    try:
+        handler = functools.partial(QuietHandler, directory=PROJECT_DIR)
+        server = http.server.ThreadingHTTPServer((LOCAL_HOST, 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        return server, server.server_address[1]
+    except Exception as error:
+        raise RuntimeError(f"start_server failed: {error}") from error
+
+
+def launch_chrome():
+    """Start headless Chrome with a fresh profile and return (process, debugging port).
+
+    Returns:
+        (subprocess.Popen, int) of the Chrome this script started.
+    """
+    try:
+        shutil.rmtree(PROFILE_DIR, ignore_errors=True)
+        os.makedirs(PROFILE_DIR)
+        arguments = [
+            constants.CHROME_BINARY, "--headless=new", "--remote-debugging-port=0",
+            f"--user-data-dir={PROFILE_DIR}", "--no-first-run", "--no-default-browser-check",
+            f"--window-size={WINDOW_SIZE}", "about:blank",
+        ]
+        process = subprocess.Popen(arguments, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        port_file = os.path.join(PROFILE_DIR, "DevToolsActivePort")
+        deadline = time.time() + PORT_FILE_TIMEOUT_SECONDS
+        while time.time() < deadline:
+            if os.path.exists(port_file):
+                with open(port_file, encoding="utf-8") as handle:
+                    lines = handle.read().split("\n")
+                if len(lines) >= 2 and lines[0].strip():
+                    return process, int(lines[0]), lines[1].strip()
+            time.sleep(0.2)
+        process.terminate()
+        raise RuntimeError("DevToolsActivePort never appeared")
+    except Exception as error:
+        raise RuntimeError(f"launch_chrome failed: {error}") from error
+
+
+class CdpSession:
+    """Minimal DevTools protocol client bound to one page target."""
+
+    def __init__(self, websocket):
+        """Store the websocket.
+
+        Args:
+            websocket: an open websockets connection to the browser endpoint.
+        """
+        try:
+            self.websocket = websocket
+            self.next_id = 0
+            self.session_id = None
+        except Exception as error:
+            raise RuntimeError(f"CdpSession init failed: {error}") from error
+
+    async def send(self, method, params=None, use_session=True):
+        """Send one command and return its result.
+
+        Args:
+            method: protocol method name.
+            params: parameters dict.
+            use_session: address the attached page session when True.
+        """
+        try:
+            self.next_id += 1
+            message = {"id": self.next_id, "method": method, "params": params or {}}
+            if use_session and self.session_id:
+                message["sessionId"] = self.session_id
+            await self.websocket.send(json.dumps(message))
+            while True:
+                reply = json.loads(await self.websocket.recv())
+                if reply.get("id") == self.next_id:
+                    if "error" in reply:
+                        raise RuntimeError(f"{method}: {reply['error']}")
+                    return reply.get("result", {})
+        except Exception as error:
+            raise RuntimeError(f"send({method}) failed: {error}") from error
+
+    async def attach_new_page(self):
+        """Create a blank page target and attach to it."""
+        try:
+            created = await self.send("Target.createTarget", {"url": "about:blank"}, use_session=False)
+            attached = await self.send(
+                "Target.attachToTarget", {"targetId": created["targetId"], "flatten": True}, use_session=False)
+            self.session_id = attached["sessionId"]
+            await self.send("Page.enable")
+            await self.send("Runtime.enable")
+        except Exception as error:
+            raise RuntimeError(f"attach_new_page failed: {error}") from error
+
+    async def evaluate(self, expression, wait=False):
+        """Evaluate JavaScript in the page and return its value.
+
+        Args:
+            expression: JS source.
+            wait: await a returned promise when True.
+        """
+        try:
+            result = await self.send("Runtime.evaluate", {
+                "expression": expression, "awaitPromise": wait, "returnByValue": True})
+            if "exceptionDetails" in result:
+                raise RuntimeError(json.dumps(result["exceptionDetails"])[:400])
+            return result.get("result", {}).get("value")
+        except Exception as error:
+            raise RuntimeError(f"evaluate failed: {error}") from error
+
+    async def insert_text(self, text):
+        """Insert text at the caret like an IME commit.
+
+        Args:
+            text: text to insert.
+        """
+        try:
+            await self.send("Input.insertText", {"text": text})
+        except Exception as error:
+            raise RuntimeError(f"insert_text failed: {error}") from error
+
+    async def press_key(self, key, keycode, command):
+        """Dispatch a key down and up pair that triggers an editing command.
+
+        Args:
+            key: DOM key name.
+            keycode: windowsVirtualKeyCode.
+            command: editing command executed on keyDown.
+        """
+        try:
+            base = {"key": key, "code": key, "windowsVirtualKeyCode": keycode, "nativeVirtualKeyCode": keycode}
+            await self.send("Input.dispatchKeyEvent", dict(base, type="rawKeyDown", commands=[command]))
+            await self.send("Input.dispatchKeyEvent", dict(base, type="keyUp"))
+        except Exception as error:
+            raise RuntimeError(f"press_key failed: {error}") from error
+
+    async def screenshot(self, clip=None, full_page=False):
+        """Capture a PNG.
+
+        Args:
+            clip: optional {x, y, width, height} rectangle in page coordinates.
+            full_page: capture beyond the viewport when True.
+        """
+        try:
+            params = {"format": "png"}
+            if clip:
+                params["clip"] = dict(clip, scale=1)
+                params["captureBeyondViewport"] = True
+            result = await self.send("Page.captureScreenshot", params)
+            return base64.b64decode(result["data"])
+        except Exception as error:
+            raise RuntimeError(f"screenshot failed: {error}") from error
+
+
+def js_quote(text):
+    """Return a JS string literal for text.
+
+    Args:
+        text: any string.
+    """
+    try:
+        return json.dumps(text)
+    except Exception as error:
+        raise RuntimeError(f"js_quote failed: {error}") from error
+
+
+async def type_text(session, row_id, kind, text):
+    """Type text one character at a time with a two-frame wait after every character.
+
+    Args:
+        session: CdpSession.
+        row_id: row id from createRow.
+        kind: editor kind.
+        text: characters to type.
+    """
+    try:
+        for character in text:
+            if kind == KIND_APPEND_DIV:
+                await session.evaluate(f"window.typing.appendChar({js_quote(row_id)}, {js_quote(character)})", wait=True)
+            else:
+                await session.insert_text(character)
+                await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+    except Exception as error:
+        raise RuntimeError(f"type_text failed: {error}") from error
+
+
+async def measure(session, row_id):
+    """Return the row measurement dict from the page.
+
+    Args:
+        session: CdpSession.
+        row_id: row id.
+    """
+    try:
+        return await session.evaluate(f"window.typing.measureRow({js_quote(row_id)})")
+    except Exception as error:
+        raise RuntimeError(f"measure failed: {error}") from error
+
+
+def to_cells(width):
+    """Convert a pixel width to a whole number of 0.6 em cells (None stays None).
+
+    Args:
+        width: width in CSS pixels or None.
+    """
+    try:
+        return None if width is None else round(width / CELL_PIXELS)
+    except Exception as error:
+        raise RuntimeError(f"to_cells failed: {error}") from error
+
+
+def inset_rectangle(rectangle):
+    """Shrink a rectangle by the border width so differing border colours are not compared.
+
+    Args:
+        rectangle: dict with x, y, width, height.
+    """
+    try:
+        inset = BORDER_INSET_PIXELS
+        return {
+            "x": rectangle["x"] + inset, "y": rectangle["y"] + inset,
+            "width": rectangle["width"] - 2 * inset, "height": rectangle["height"] - 2 * inset,
+        }
+    except Exception as error:
+        raise RuntimeError(f"inset_rectangle failed: {error}") from error
+
+
+async def check_state(session, row_id, kind, typed_text, expected_text):
+    """Measure one editor state and compare it with the expected rendering.
+
+    Args:
+        session: CdpSession.
+        row_id: row id.
+        kind: editor kind.
+        typed_text: the text the editor should hold.
+        expected_text: the oracle rendering of typed_text.
+
+    Returns:
+        dict with measured/expected cells and pass flag.
+    """
+    try:
+        await session.evaluate(f"window.typing.setReference({js_quote(row_id)}, {js_quote(typed_text)})")
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        await session.evaluate(f"window.typing.blurEditor({js_quote(row_id)})")
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        data = await measure(session, row_id)
+        expected_cells = len(expected_text)
+        reference_cells = to_cells(data["referenceWidth"])
+        outcome = {
+            "text": data["text"], "expected_cells": expected_cells, "reference_cells": reference_cells,
+            "reference_ok": reference_cells == expected_cells, "text_ok": data["text"] == typed_text,
+        }
+        if kind == KIND_TEXTAREA:
+            editor_png = await session.screenshot(inset_rectangle(data["editorRect"]))
+            reference_png = await session.screenshot(inset_rectangle(data["referenceRect"]))
+            outcome["measured_cells"] = None
+            outcome["pixels_match_reference"] = editor_png == reference_png
+            outcome["passed"] = outcome["pixels_match_reference"] and outcome["reference_ok"] and outcome["text_ok"]
+        else:
+            measured_cells = to_cells(data["width"])
+            outcome["measured_cells"] = measured_cells
+            outcome["raw_width"] = round(data["width"], 2)
+            outcome["passed"] = (
+                measured_cells == expected_cells
+                and abs(data["width"] / CELL_PIXELS - expected_cells) <= CELL_TOLERANCE
+                and outcome["text_ok"]
+            )
+        return outcome
+    except Exception as error:
+        raise RuntimeError(f"check_state failed: {error}") from error
+
+
+async def create_row(session, label, family, kind):
+    """Create an editor row in the page and return its id.
+
+    Args:
+        session: CdpSession.
+        label: caption.
+        family: CSS family name.
+        kind: editor kind.
+    """
+    try:
+        return await session.evaluate(
+            JS_CREATE_ROW.format(label=js_quote(label), family=js_quote(family), kind=js_quote(kind)))
+    except Exception as error:
+        raise RuntimeError(f"create_row failed: {error}") from error
+
+
+async def run_typing_case(session, font_name, family, oracle, prefix, kind, case_text):
+    """Type one case in one editor and check the final state.
+
+    Args:
+        session: CdpSession.
+        font_name: font label for the report.
+        family: CSS family name.
+        oracle: Oracle for the font's boundary mode.
+        prefix: "" or "=" (Strict).
+        kind: editor kind.
+        case_text: expression typed (without prefix).
+    """
+    try:
+        typed_text = prefix + case_text
+        expected_text = oracle.render(typed_text)
+        row_id = await create_row(session, f"{font_name} | {kind} | {typed_text}", family, kind)
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        await type_text(session, row_id, kind, typed_text)
+        outcome = await check_state(session, row_id, kind, typed_text, expected_text)
+        outcome.update({"font": font_name, "editor": kind, "input": typed_text, "expected_text": expected_text})
+        return outcome
+    except Exception as error:
+        raise RuntimeError(f"run_typing_case failed: {error}") from error
+
+
+async def run_edit_backspace(session, font_name, family, oracle, prefix):
+    """Edit case (a): type, Backspace removes the result, typing "=" brings it back.
+
+    Args:
+        session: CdpSession.
+        font_name: font label.
+        family: CSS family name.
+        oracle: Oracle.
+        prefix: "" or "=".
+    """
+    try:
+        typed_text = prefix + FIRST_CASE
+        row_id = await create_row(session, f"{font_name} | edit backspace | {typed_text}", family, KIND_CONTENTEDITABLE)
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        await type_text(session, row_id, KIND_CONTENTEDITABLE, typed_text)
+        first = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, oracle.render(typed_text))
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        await session.press_key(KEY_BACKSPACE, KEYCODE_BACKSPACE, COMMAND_BACKSPACE)
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        shorter = typed_text[:-1]
+        removed = await check_state(session, row_id, KIND_CONTENTEDITABLE, shorter, oracle.render(shorter))
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        await type_text(session, row_id, KIND_CONTENTEDITABLE, "=")
+        again = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, oracle.render(typed_text))
+        steps = {"typed": first, "after_backspace": removed, "after_equals_again": again}
+        return {
+            "font": font_name, "editor": KIND_EDIT_BACKSPACE, "input": typed_text, "steps": steps,
+            "expected_cells": again["expected_cells"], "measured_cells": again["measured_cells"],
+            "passed": all(step["passed"] for step in steps.values()),
+        }
+    except Exception as error:
+        raise RuntimeError(f"run_edit_backspace failed: {error}") from error
+
+
+async def run_edit_middle(session, font_name, family, oracle, prefix):
+    """Edit case (b): after 129+871= computes, move the caret after 129 and insert "0".
+
+    Args:
+        session: CdpSession.
+        font_name: font label.
+        family: CSS family name.
+        oracle: Oracle.
+        prefix: "" or "=".
+    """
+    try:
+        typed_text = prefix + FIRST_CASE
+        row_id = await create_row(session, f"{font_name} | edit middle | {typed_text}", family, KIND_CONTENTEDITABLE)
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        await type_text(session, row_id, KIND_CONTENTEDITABLE, typed_text)
+        target_offset = len(prefix) + EDIT_OPERAND_END
+        presses = 0
+        while presses < MAX_ARROW_PRESSES:
+            offset = await session.evaluate(f"window.typing.caretOffset({js_quote(row_id)})")
+            if offset == target_offset:
+                break
+            await session.press_key(KEY_ARROW_LEFT, KEYCODE_ARROW_LEFT, COMMAND_LEFT)
+            presses += 1
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        await session.insert_text("0")
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        edited_text = typed_text[:target_offset] + "0" + typed_text[target_offset:]
+        outcome = await check_state(session, row_id, KIND_CONTENTEDITABLE, edited_text, oracle.render(edited_text))
+        outcome.update({"font": font_name, "editor": KIND_EDIT_MIDDLE, "input": edited_text, "arrow_presses": presses})
+        return outcome
+    except Exception as error:
+        raise RuntimeError(f"run_edit_middle failed: {error}") from error
+
+
+async def run_font(session, base_url, font_name, family, boundary_mode, prefix, screenshot_name, with_edits):
+    """Load the page, wait for the font, run all cases for one font and save the screenshot.
+
+    Args:
+        session: CdpSession.
+        base_url: http://127.0.0.1:port.
+        font_name: Regular, Strict or Control.
+        family: CSS family name.
+        boundary_mode: constants.BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        prefix: "" or "=".
+        screenshot_name: file name under screens/.
+        with_edits: also run the two edit cases.
+    """
+    try:
+        await session.send("Page.navigate", {"url": f"{base_url}{PAGE_URL_PATH}?font={font_name}"})
+        for _ in range(100):
+            if await session.evaluate("typeof window.typing === 'object'"):
+                break
+            await asyncio.sleep(0.1)
+        loaded = await session.evaluate(
+            f"document.fonts.load({js_quote(FONT_SIZE_LOAD_SPEC.format(family=family))}, {js_quote(LOAD_PROBE_TEXT)})"
+            ".then(function reportLoaded(faces) { return faces.length; })", wait=True)
+        if not loaded:
+            raise RuntimeError(f"font {family} did not load")
+        oracle = testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, boundary_mode)
+        results = []
+        for case_text in TYPING_CASES:
+            for kind in EDITOR_KINDS:
+                results.append(await run_typing_case(session, font_name, family, oracle, prefix, kind, case_text))
+        if with_edits:
+            results.append(await run_edit_backspace(session, font_name, family, oracle, prefix))
+            results.append(await run_edit_middle(session, font_name, family, oracle, prefix))
+        height = await session.evaluate(f"window.typing.setHeading({js_quote(f'GlyphCalc {font_name} - live typing (top = typed, green = full value)')})")
+        png = await session.screenshot({"x": 0, "y": 0, "width": PAGE_WIDTH, "height": height}, full_page=True)
+        os.makedirs(SCREENS_DIR, exist_ok=True)
+        with open(os.path.join(SCREENS_DIR, screenshot_name), "wb") as handle:
+            handle.write(png)
+        return results
+    except Exception as error:
+        raise RuntimeError(f"run_font failed: {error}") from error
+
+
+async def run_all(port, debug_path):
+    """Drive Chrome through the three font runs.
+
+    Args:
+        port: Chrome debugging port.
+        debug_path: browser websocket path.
+    """
+    try:
+        base_url = f"http://{LOCAL_HOST}:{{port}}"
+        async with websockets.connect(f"ws://{LOCAL_HOST}:{port}{debug_path}", max_size=None) as websocket:
+            session = CdpSession(websocket)
+            await session.attach_new_page()
+            await session.send("Emulation.setDeviceMetricsOverride", {
+                "width": PAGE_WIDTH, "height": 1000, "deviceScaleFactor": 1, "mobile": False})
+            server_url = base_url.format(port=SERVER_PORT[0])
+            runs = [
+                (FONT_REGULAR, constants.BOUNDARY_LOOSE, "", "chrome-typing-Regular.png", True),
+                (FONT_STRICT, constants.BOUNDARY_STRICT, STRICT_PREFIX, "chrome-typing-Strict.png", True),
+                (FONT_CONTROL, constants.BOUNDARY_LOOSE, "", "chrome-typing-control.png", True),
+            ]
+            collected = {}
+            for font_name, mode, prefix, screenshot, with_edits in runs:
+                family = FAMILY_TEMPLATE.format(font=font_name)
+                log(f"running {font_name} ...")
+                collected[font_name] = await run_font(
+                    session, server_url, font_name, family, mode, prefix, screenshot, with_edits)
+            return collected
+    except Exception as error:
+        raise RuntimeError(f"run_all failed: {error}") from error
+
+
+SERVER_PORT = [0]
+
+
+def summarize(collected):
+    """Print a table of every case and return (genuine_failures, control_failures).
+
+    Args:
+        collected: dict font name -> list of results.
+    """
+    try:
+        genuine_failures = 0
+        control_failures = 0
+        for font_name, results in collected.items():
+            for result in results:
+                status = "PASS" if result["passed"] else "FAIL"
+                log(f"{status} {font_name:8} {result['editor']:16} {result['input']!r:30} "
+                    f"expected={result['expected_cells']} measured={result.get('measured_cells')}")
+                if not result["passed"]:
+                    if font_name == FONT_CONTROL:
+                        control_failures += 1
+                    else:
+                        genuine_failures += 1
+        return genuine_failures, control_failures
+    except Exception as error:
+        raise RuntimeError(f"summarize failed: {error}") from error
+
+
+def main():
+    """Run the whole test: server, Chrome, three font runs, report, exit code."""
+    process = None
+    server = None
+    started = time.time()
+    try:
+        build_control_font()
+        server, port = start_server()
+        SERVER_PORT[0] = port
+        process, debug_port, debug_path = launch_chrome()
+        log(f"server :{port}, chrome pid {process.pid}, devtools :{debug_port}")
+        collected = asyncio.run(run_all(debug_port, debug_path))
+        genuine_failures, control_failures = summarize(collected)
+        control_detected = (
+            not collected[FONT_CONTROL][0]["passed"]
+            or any(not result["passed"] for result in collected[FONT_CONTROL])
+        )
+        report = {
+            "runtime_seconds": round(time.time() - started, 1),
+            "genuine_failures": genuine_failures,
+            "control_failures": control_failures,
+            "control_detects_bug": control_detected,
+            "control_first_case_failed": not collected[FONT_CONTROL][0]["passed"],
+            "cases": [result for results in collected.values() for result in results],
+        }
+        with open(REPORT_PATH, "w", encoding="utf-8") as handle:
+            json.dump(report, handle, indent=2, ensure_ascii=False)
+        log(f"genuine failures: {genuine_failures}; control failures: {control_failures}; "
+            f"runtime {report['runtime_seconds']}s")
+        return 1 if genuine_failures or not control_detected else 0
+    except Exception as error:
+        raise RuntimeError(f"main failed: {error}") from error
+    finally:
+        if process is not None:
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except Exception:
+                process.kill()
+        if server is not None:
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

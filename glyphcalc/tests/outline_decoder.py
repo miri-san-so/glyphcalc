@@ -1,0 +1,215 @@
+"""Independent outline-based decoder for shaped GlyphCalc glyphs.
+
+The decoder never looks at glyph names, the .display.json map or src/glyph_inventory.py. It
+recognises a shaped glyph only by what it draws:
+
+    * the reference table maps the outline of every cmap glyph (composites decomposed) to the
+      character(s) the cmap assigns to it;
+    * a glyph whose outline contains the full-width underline bar is a RESULT glyph: the bar is
+      removed and the rest is looked up in the reference table;
+    * an empty outline with zero advance is an internal/blank glyph and decodes to "";
+    * .notdef (glyph 0), an empty outline with a non-zero advance (the shared space glyph) and
+      outlines shared by several unrelated code points (the generic text box) decode to the
+      source character, text[cluster];
+    * an outline shared only by combining characters is the combining-mark glyph;
+    * anything else decodes to "<?gid>" so that a test fails loudly.
+
+Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts
+whose glyph names and glyph IDs differ from the original.
+"""
+
+import os
+import sys
+import unicodedata
+
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.ttLib import TTFont
+
+TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "src"))
+
+import constants  # noqa: E402
+import glyph_outlines  # noqa: E402
+
+RESULT_OPEN = "\u27e6"
+RESULT_CLOSE = "\u27e7"
+NOTDEF_GLYPH_ID = 0
+UNKNOWN_TEMPLATE = "<?{glyph_id}>"
+KIND_BLANK = "blank"
+KIND_SOURCE = "source"
+KIND_MARK = "mark"
+KIND_TEXT = "text"
+KIND_UNKNOWN = "unknown"
+CURVE_OPERATIONS = ("qCurveTo", "curveTo")
+START_OPERATION = "moveTo"
+LINE_OPERATION = "lineTo"
+CLOSE_OPERATIONS = ("closePath", "endPath")
+UNICODE_MARK_CATEGORY_PREFIX = "M"
+NFD_FORM = "NFD"
+ASCII_LIMIT = 0x80
+
+
+class GlyphClass:
+    """What a glyph ID draws: kind, decoded text (for KIND_TEXT) and whether it is a result glyph."""
+
+    def __init__(self, kind, text, is_result):
+        """Store the classification.
+
+        Args:
+            kind: one of the KIND_* constants.
+            text: decoded text for KIND_TEXT, otherwise "".
+            is_result: True if the outline contains the underline bar.
+        """
+        try:
+            self.kind = kind
+            self.text = text
+            self.is_result = is_result
+        except Exception as error:
+            raise RuntimeError(f"GlyphClass init failed: {error}") from error
+
+
+class OutlineDecoder:
+    """Decode shaped glyph IDs by outline signature, independent of glyph names."""
+
+    def __init__(self, font_path):
+        """Load the font and build the outline reference table from its cmap.
+
+        Args:
+            font_path: path of the TTF (original or subset).
+        """
+        try:
+            self.font = TTFont(font_path)
+            self.glyph_order = self.font.getGlyphOrder()
+            self.glyph_set = self.font.getGlyphSet()
+            self.advances = self.font["hmtx"]
+            self.bar_signature = frozenset((
+                (0, glyph_outlines.UNDERBAR_BOTTOM), (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_BOTTOM),
+                (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_TOP), (0, glyph_outlines.UNDERBAR_TOP)))
+            self.signature_cache = {}
+            self.class_cache = {}
+            self.reference = {}
+            self.build_reference()
+        except Exception as error:
+            raise RuntimeError(f"OutlineDecoder({font_path}) failed: {error}") from error
+
+    def glyph_signature(self, glyph_id):
+        """Return the normalised outline of a glyph: a frozenset of contours, each a frozenset of points.
+
+        Composite glyphs are decomposed first, so a result glyph (digit + underbar components)
+        and a plain glyph are compared by what they draw.
+
+        Args:
+            glyph_id: glyph ID in this font.
+        """
+        try:
+            if glyph_id in self.signature_cache:
+                return self.signature_cache[glyph_id]
+            pen = DecomposingRecordingPen(self.glyph_set)
+            self.glyph_set[self.glyph_order[glyph_id]].draw(pen)
+            contours = []
+            current_points = []
+            for operation, arguments in pen.value:
+                if operation == START_OPERATION:
+                    current_points = [tuple(arguments[0])]
+                elif operation == LINE_OPERATION or operation in CURVE_OPERATIONS:
+                    current_points.extend(tuple(point) for point in arguments if point is not None)
+                elif operation in CLOSE_OPERATIONS:
+                    if current_points:
+                        contours.append(frozenset(current_points))
+                    current_points = []
+            signature = frozenset(contours)
+            self.signature_cache[glyph_id] = signature
+            return signature
+        except Exception as error:
+            raise RuntimeError(f"glyph_signature({glyph_id}) failed: {error}") from error
+
+    def build_reference(self):
+        """Fill self.reference: outline signature -> sorted list of characters (ASCII first)."""
+        try:
+            name_to_id = {glyph_name: glyph_id for glyph_id, glyph_name in enumerate(self.glyph_order)}
+            for code_point, glyph_name in self.font.getBestCmap().items():
+                signature = self.glyph_signature(name_to_id[glyph_name])
+                self.reference.setdefault(signature, []).append(chr(code_point))
+            for signature, characters in self.reference.items():
+                characters.sort(key=lambda character: (ord(character) >= ASCII_LIMIT, ord(character)))
+        except Exception as error:
+            raise RuntimeError(f"build_reference failed: {error}") from error
+
+    def classify(self, glyph_id):
+        """Return the GlyphClass of one glyph ID (cached).
+
+        Args:
+            glyph_id: glyph ID as reported by HarfBuzz.
+        """
+        try:
+            if glyph_id in self.class_cache:
+                return self.class_cache[glyph_id]
+            signature = self.glyph_signature(glyph_id)
+            advance = self.advances[self.glyph_order[glyph_id]][0]
+            is_result = self.bar_signature in signature
+            body = signature - {self.bar_signature} if is_result else signature
+            if glyph_id == NOTDEF_GLYPH_ID:
+                glyph_class = GlyphClass(KIND_SOURCE, "", False)
+            elif not body:
+                if is_result:
+                    glyph_class = GlyphClass(KIND_TEXT, "", True)
+                elif advance == 0:
+                    glyph_class = GlyphClass(KIND_BLANK, "", False)
+                else:
+                    glyph_class = GlyphClass(KIND_SOURCE, "", False)
+            elif body in self.reference:
+                characters = self.reference[body]
+                if len(characters) == 1:
+                    glyph_class = GlyphClass(KIND_TEXT, characters[0], is_result)
+                elif all(unicodedata.category(character).startswith(UNICODE_MARK_CATEGORY_PREFIX)
+                         for character in characters):
+                    glyph_class = GlyphClass(KIND_MARK, "", is_result)
+                elif is_result:
+                    glyph_class = GlyphClass(KIND_TEXT, characters[0], True)
+                else:
+                    glyph_class = GlyphClass(KIND_SOURCE, "", False)
+            else:
+                glyph_class = GlyphClass(KIND_UNKNOWN, UNKNOWN_TEMPLATE.format(glyph_id=glyph_id), is_result)
+            self.class_cache[glyph_id] = glyph_class
+            return glyph_class
+        except Exception as error:
+            raise RuntimeError(f"classify({glyph_id}) failed: {error}") from error
+
+    def decode(self, glyph_ids, clusters, text, mark_results=True):
+        """Turn shaped glyph IDs into the text a reader would see (same format as testlib.decode_glyphs).
+
+        Args:
+            glyph_ids: shaped glyph IDs (info.codepoint).
+            clusters: cluster value (character index) per glyph.
+            text: the input line.
+            mark_results: wrap each run of result glyphs in RESULT_OPEN / RESULT_CLOSE.
+        """
+        try:
+            pieces = []
+            marks_seen = {}
+            inside_result = False
+            for glyph_id, cluster in zip(glyph_ids, clusters):
+                glyph_class = self.classify(glyph_id)
+                if mark_results and glyph_class.is_result != inside_result:
+                    pieces.append(RESULT_OPEN if glyph_class.is_result else RESULT_CLOSE)
+                    inside_result = glyph_class.is_result
+                if glyph_class.kind == KIND_SOURCE:
+                    pieces.append(text[cluster])
+                elif glyph_class.kind == KIND_MARK:
+                    source_character = text[cluster]
+                    if unicodedata.normalize(NFD_FORM, source_character) != source_character:
+                        if pieces:
+                            pieces[-1] = source_character
+                    else:
+                        marks_seen[cluster] = marks_seen.get(cluster, 0) + 1
+                        mark_index = cluster + marks_seen[cluster]
+                        pieces.append(text[mark_index] if mark_index < len(text) else "")
+                elif glyph_class.kind == KIND_BLANK:
+                    continue
+                else:
+                    pieces.append(glyph_class.text)
+            if mark_results and inside_result:
+                pieces.append(RESULT_CLOSE)
+            return "".join(pieces)
+        except Exception as error:
+            raise RuntimeError(f"decode failed: {error}") from error

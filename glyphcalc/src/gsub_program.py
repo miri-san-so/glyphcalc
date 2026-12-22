@@ -7,13 +7,18 @@ one font. Syntax (no spaces inside an expression):
     A*d=  A\u00d7d=              A: 1..N digits, d: one digit
     A/d=  A\u00f7d=              quotient, then 'r' + remainder when it is not 0; 'E' when d = 0
 
-Pipeline (top-level lookups, executed in this order, each one pass over the line):
+Pipeline (top-level lookups, executed in this order, each one pass over the line). All of them
+are registered under the rlig feature only (decision D25).
 
-    1 TAG        Type 8, R->L  guard '=' followed by a digit; tag '=', the right operand, the
-                               operator and the A digits with their position from the right
-    2 CONFIRM    Type 6, L->R  check the left boundary of A; revert malformed chains to the raw
-                               glyphs (the revert cascades through the whole expression); record
-                               the operator in the B digits and in '='
+    0 GLUE       Type 6, L->R  identity match on every adjacent pair of covered glyphs, so HarfBuzz
+                               marks them unsafe-to-break and Chrome reshapes the whole expression
+                               while the user types (decision D26)
+    1 TAG        Type 8, R->L  guard '=' followed by a digit, by '=', or by 1..K spaces and a digit;
+                               tag '=', the right operand, the operator and the A digits with their
+                               position from the right
+    2 CONFIRM    Type 6, L->R  check the left boundary of A (loose or strict, see below); revert
+                               malformed chains to the raw glyphs (the revert cascades through the
+                               whole expression); record the operator in the B digits and in '='
     3 PAD        Type 2        left-pad A and B to exactly N digits with zero-width zeros and insert
                                the typed result slots after '=' (so every distance is constant)
     4 COPY_A     Type 6, L->R  every slot reads its A digit from a fixed backtrack distance
@@ -23,7 +28,23 @@ Pipeline (top-level lookups, executed in this order, each one pass over the line
                                / : remainder transducer, one quotient digit per slot
     7 RIPPLE     Type 8, R->L  + carry, - borrow, x carry (one right-to-left pass each, merged)
     8 REMAINDER  Type 6 + 2    / : append 'r' and the remainder digit when it is not 0
-    9 ZEROS      Type 6, L->R  blank leading result zeros; put '-' in front of a negative result
+    9 ZEROS      Type 6, L->R  blank leading result zeros; put '-' in front of a negative result;
+                               normalise every result state to a hidden final glyph h{v}
+   10 SEAL       Type 1        '=' of every finished expression becomes eqDone (last forward pass)
+   11 REVEAL     Type 8, R->L  hidden final glyphs at distance 1..N+2 after eqDone become visible
+
+Abort safety (decision D33): every computed glyph is empty and zero-width until REVEAL. HarfBuzz
+stops forward lookups after a budget abort but still runs Type 8 lookups, so REVEAL still runs;
+it only reveals digits next to an eqDone, and SEAL (forward) can only have run if every earlier
+forward pass finished. An aborted expression therefore shows no result, never a wrong one
+("fail-closed"); CoreText's growth cap (D29) skips SEAL as well and fails the same way.
+
+Left boundary of A (RT1-1, RT1-2):
+    loose   A is invalid after any covered glyph except a space; a space counts as a boundary
+            unless a digit precedes it (`1 000+1=` is not an expression). Start of run is valid.
+    strict  A is valid only after a space (not preceded by a digit) or an '=' sentinel in the
+            same run (`=129+871=`). Start of run is invalid, so a run split inside A can only
+            make the result disappear.
 
 Layout safety (D19): each operator has its own slot glyph, and the wildcards of every long read
 only match glyphs that can occur inside a validated expression of that operator, so a read can
@@ -155,12 +176,40 @@ def operator_raw_glyphs(*operator_keys):
         raise RuntimeError(f"operator_raw_glyphs failed: {error}") from error
 
 
-def emit_classes(writer, max_digits):
+def covered_glyphs():
+    """Return every cmap-mapped glyph name once, in a stable order (the GLUE alphabet)."""
+    try:
+        ordered = []
+        for glyph_name in constants.CMAP_ENTRIES.values():
+            if glyph_name not in ordered:
+                ordered.append(glyph_name)
+        return ordered
+    except Exception as error:
+        raise RuntimeError(f"covered_glyphs failed: {error}") from error
+
+
+def bad_predecessors(boundary_mode):
+    """Return the raw glyphs that invalidate an operand A directly after them.
+
+    Args:
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT ('=' is the strict sentinel).
+    """
+    try:
+        raw_glyphs = list(constants.BAD_PREDECESSOR_RAW_GLYPHS)
+        if boundary_mode == constants.BOUNDARY_STRICT:
+            raw_glyphs.remove(constants.GLYPH_EQUAL)
+        return raw_glyphs
+    except Exception as error:
+        raise RuntimeError(f"bad_predecessors({boundary_mode}) failed: {error}") from error
+
+
+def emit_classes(writer, max_digits, boundary_mode):
     """Emit every named glyph class used by the lookups.
 
     Args:
         writer: FeaWriter.
         max_digits: N.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
     """
     try:
         add_ops = operator_raw_glyphs(constants.OPERATOR_ADD)
@@ -205,10 +254,16 @@ def emit_classes(writer, max_digits):
         writer.define_class("EQD_NONZERO", inventory.family("eqD", NONZERO))
 
         # Guard and boundary classes.
-        writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@ALL_AT", "@AO", "@ALL_BT", "@BO", "@DT"])
-        writer.define_class("BAD_PREDECESSOR", [
-            "@RAW_DIGIT", constants.GLYPH_PERIOD, constants.GLYPH_COMMA, constants.GLYPH_EQUAL,
-            "@OP_RAW_ALL", "@OPV_ALL", inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, "@EQM", "@EQD",
+        writer.define_class("GLUE_ALL", covered_glyphs())
+        writer.define_class("FW_DIGIT", constants.FULLWIDTH_DIGIT_NAMES)
+        writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@ALL_AT", "@AO", "@ALL_BT", "@BO", "@DT"])
+        writer.define_class("DIGIT_ANY", [
+            "@DIGIT_LIKE", "@AV", "@AF_ALL", "@BAV", "@BSV", "@BAF_ALL", "@BSF_ALL", "@DV",
+        ])
+        writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
+                                          inventory.GLYPH_EQ_TAG_MUL, inventory.GLYPH_EQ_TAG_DIV])
+        writer.define_class("BAD_PREDECESSOR", bad_predecessors(boundary_mode) + [
+            "@OPV_ALL", inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, "@EQM", "@EQD",
         ])
 
         # Back-end state classes.
@@ -247,6 +302,12 @@ def emit_classes(writer, max_digits):
         for carry in range(1, inventory.MAX_MUL_CARRY + 1):
             writer.define_class(f"RM_CARRY_{carry}", [f"rm{value}_{carry}" for value in DIGITS])
 
+        # Back end: hidden final glyphs, sealed '=', visible result.
+        writer.define_class("EQ_SEALABLE", [inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, "@EQM", "@EQD"])
+        writer.define_class("HIDDEN_FINAL", list(inventory.HIDDEN_TO_VISIBLE))
+        writer.define_class("VISIBLE_FINAL", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
+        writer.define_class("HIDDEN_WILDCARD", ["@HIDDEN_FINAL", BLANK])
+
         # Wildcards for the long fixed-distance reads: only glyphs that can sit inside a
         # validated, padded expression of that operator (layout safety rule, D19).
         writer.define_class("LAYOUT_ADD", [
@@ -278,6 +339,10 @@ def emit_tag(writer, max_digits):
     try:
         writer.begin_lookup(constants.LOOKUP_TAG)
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
+        writer.rule(f"rsub {constants.GLYPH_EQUAL}' @EQUAL_ANY by {constants.GLYPH_EQUAL}")
+        for space_count in range(1, constants.MAX_GUARD_SPACES + 1):
+            spaces = " ".join([constants.GLYPH_SPACE] * space_count)
+            writer.rule(f"rsub {constants.GLYPH_EQUAL}' {spaces} @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_MUL @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_MUL}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_DIV @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_DIV}")
         writer.rule(f"rsub @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_ADDSUB}")
@@ -298,7 +363,7 @@ def emit_tag(writer, max_digits):
         raise RuntimeError(f"emit_tag failed: {error}") from error
 
 
-def emit_confirm(writer, max_digits):
+def emit_confirm(writer, max_digits, boundary_mode):
     """Emit CONFIRM (Type 6, left to right): validate or revert every tagged glyph.
 
     Backtrack sees glyphs already rewritten by this pass, so one reverted glyph reverts the next
@@ -307,6 +372,7 @@ def emit_confirm(writer, max_digits):
     Args:
         writer: FeaWriter.
         max_digits: N.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
     """
     try:
         raw_per_position = glyph_list(inventory.repeated_family("", max_digits))
@@ -315,8 +381,16 @@ def emit_confirm(writer, max_digits):
         writer.rule(f"sub @AO' by {raw_digits}")
         writer.rule(f"sub @BO' by {raw_digits}")
         writer.rule(f"sub @BAD_PREDECESSOR @ALL_AT' by {raw_per_position}")
+        for space_count in range(1, constants.MAX_GUARD_SPACES + 1):
+            spaces = " ".join([constants.GLYPH_SPACE] * space_count)
+            writer.rule(f"sub @DIGIT_ANY {spaces} @ALL_AT' by {raw_per_position}")
         writer.rule(f"sub @A_VALID @ALL_AT' by {glyph_list(inventory.repeated_family('aV', max_digits))}")
-        writer.rule("sub @ALL_AT' by @AF_ALL")
+        if boundary_mode == constants.BOUNDARY_STRICT:
+            sentinels = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_EQUAL])
+            writer.rule(f"sub {sentinels} @ALL_AT' by @AF_ALL")
+            writer.rule(f"sub @ALL_AT' by {raw_per_position}")
+        else:
+            writer.rule("sub @ALL_AT' by @AF_ALL")
         writer.rule("sub @RAW_DIGIT @OPT_ALL' by @OP_RAW_ALL")
         writer.rule("sub @OPT_ALL' by @OPV_ALL")
         writer.rule("sub @OPV_ADD @ALL_BT' by @BAF_ALL")
@@ -366,7 +440,7 @@ def emit_pad(writer, max_digits):
             writer.rule(f"sub eqM{value} by eqM{value} {mul_slots}")
         for divisor in NONZERO:
             writer.rule(f"sub eqD{divisor} by eqD{divisor} {div_slots}")
-        writer.rule(f"sub eqD0 by eqD0 {inventory.GLYPH_ERROR}")
+        writer.rule(f"sub eqD0 by eqD0 {inventory.HIDDEN_ERROR}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_pad failed: {error}") from error
@@ -393,6 +467,9 @@ def emit_nested_lookups(writer):
         writer: FeaWriter.
     """
     try:
+        writer.begin_lookup(constants.LOOKUP_GLUE_IDENTITY)
+        writer.rule("sub @GLUE_ALL by @GLUE_ALL")
+        writer.end_lookup()
         for addend in DIGITS:
             writer.begin_lookup(f"ADD_{addend}")
             for value in DIGITS:
@@ -422,7 +499,8 @@ def emit_nested_lookups(writer):
             for remainder in range(1, divisor):
                 for digit in DIGITS:
                     state = inventory.quotient_glyph(divisor, remainder, digit)
-                    writer.rule(f"sub {state} by {state} {inventory.GLYPH_REMAINDER_SIGN} rd{remainder}")
+                    writer.rule(f"sub {state} by {state} {inventory.HIDDEN_REMAINDER} "
+                                f"{inventory.HIDDEN_PREFIX}{remainder}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_nested_lookups failed: {error}") from error
@@ -566,8 +644,24 @@ def emit_remainder(writer):
         raise RuntimeError(f"emit_remainder failed: {error}") from error
 
 
+def hidden_digit(value):
+    """Return the hidden final glyph name of a result digit.
+
+    Args:
+        value: digit 0..9.
+    """
+    try:
+        return f"{inventory.HIDDEN_PREFIX}{value}"
+    except Exception as error:
+        raise RuntimeError(f"hidden_digit({value}) failed: {error}") from error
+
+
 def emit_zeros(writer):
-    """Emit ZEROS: blank leading zeros (never the last digit); '-' before a negative result.
+    """Emit ZEROS: blank leading zeros (never the last digit); '-' before a negative result;
+    then normalise every remaining result state to its hidden final glyph h{digit}.
+
+    Forward pass: backtrack sees glyphs already rewritten here (bq / h{v}), lookahead still sees
+    the RIPPLE states, so the zero rules keep working while the normalisation runs.
 
     Args:
         writer: FeaWriter.
@@ -576,17 +670,79 @@ def emit_zeros(writer):
         writer.begin_lookup(constants.LOOKUP_ZEROS)
         writer.rule(f"sub {glyph_list([inventory.GLYPH_EQ_ADD, BLANK])} @RA_ZERO' @RA_ANY by {BLANK}")
         sub_left = glyph_list([inventory.GLYPH_EQ_SUB, BLANK])
-        writer.rule(f"sub {sub_left} @RSN_ZERO' @RN_NONZERO by {inventory.GLYPH_RESULT_MINUS}")
+        writer.rule(f"sub {sub_left} @RSN_ZERO' @RN_NONZERO by {inventory.HIDDEN_MINUS}")
         writer.rule(f"sub {sub_left} @RSN_ZERO' @RSN_ANY by {BLANK}")
         writer.rule(f"sub {glyph_list(['@EQM', BLANK])} @RM_ZERO' @RM_ANY by {BLANK}")
         writer.rule(f"sub {glyph_list(['@EQD_NONZERO', BLANK])} @Q_ZERO' @Q_ALL by {BLANK}")
+        add_targets = [hidden_digit(value) for value in DIGITS for _carry in range(2)]
+        writer.rule(f"sub @RA_ANY' by {glyph_list(add_targets)}")
+        sub_targets = [hidden_digit(value) for _prefix in ("rs", "rn") for value in DIGITS for _borrow in range(2)]
+        writer.rule(f"sub @RSN_ANY' by {glyph_list(sub_targets)}")
+        mul_targets = [hidden_digit(value) for value in DIGITS for _carry in range(inventory.MAX_MUL_CARRY + 1)]
+        writer.rule(f"sub @RM_ANY' by {glyph_list(mul_targets)}")
+        div_targets = [hidden_digit(digit) for divisor in NONZERO for _remainder in range(divisor) for digit in DIGITS]
+        writer.rule(f"sub @Q_ALL' by {glyph_list(div_targets)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_zeros failed: {error}") from error
 
 
+def emit_glue(writer):
+    """Emit GLUE: the first lookup; an identity match on every adjacent pair of covered glyphs.
+
+    Every successful context match marks its span unsafe-to-break, so Chrome's reusing shaper
+    reshapes the whole neighbourhood of an edit (decision D26). Spaces are glued too: the
+    boundary rules of RT1 read across them (`1 000+1=`, `2+2= 5`, strict ` 12+3=`).
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_GLUE)
+        writer.rule(f"sub @GLUE_ALL @GLUE_ALL' lookup {constants.LOOKUP_GLUE_IDENTITY}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_glue failed: {error}") from error
+
+
+def emit_seal(writer):
+    """Emit SEAL (Type 1, the last forward pass): '=' of every finished expression -> eqDone.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_SEAL)
+        writer.rule(f"sub @EQ_SEALABLE by {inventory.GLYPH_EQ_DONE}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_seal failed: {error}") from error
+
+
+def emit_reveal(writer, max_digits):
+    """Emit REVEAL (Type 8): a hidden final glyph k places after eqDone becomes visible.
+
+    Type 8 backtrack sees glyphs this pass has not reached yet, i.e. the hidden glyphs to the
+    left, so one rule per distance k = 1..N+2 (the longest result is N quotient digits, 'r' and
+    the remainder digit) reveals the whole result. Without a sealed '=' nothing is revealed.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_REVEAL)
+        for distance in range(1, max_digits + 3):
+            wildcards = repeat_class("HIDDEN_WILDCARD", distance - 1)
+            context = f"{inventory.GLYPH_EQ_DONE} {wildcards}".strip()
+            writer.rule(f"rsub {context} @HIDDEN_FINAL' by @VISIBLE_FINAL")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_reveal failed: {error}") from error
+
+
 def emit_features(writer):
-    """Register every top-level lookup under rlig, rclt and calt (D7/D17).
+    """Register every top-level lookup under rlig only (decision D25).
 
     Args:
         writer: FeaWriter.
@@ -601,20 +757,24 @@ def emit_features(writer):
         raise RuntimeError(f"emit_features failed: {error}") from error
 
 
-def generate_fea(max_digits):
+def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
         max_digits: N, maximum digits per operand.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
     """
     try:
+        if boundary_mode not in constants.BOUNDARY_MODES:
+            raise ValueError(f"unknown boundary mode {boundary_mode!r}")
         writer = FeaWriter()
         for script_tag, language_tag in constants.LANGUAGE_SYSTEMS:
             writer.line(f"languagesystem {script_tag} {language_tag};")
-        emit_classes(writer, max_digits)
+        emit_classes(writer, max_digits, boundary_mode)
         emit_nested_lookups(writer)
+        emit_glue(writer)
         emit_tag(writer, max_digits)
-        emit_confirm(writer, max_digits)
+        emit_confirm(writer, max_digits, boundary_mode)
         emit_pad(writer, max_digits)
         emit_copy_a(writer, max_digits)
         emit_copy_b(writer, max_digits)
@@ -622,6 +782,8 @@ def generate_fea(max_digits):
         emit_ripple(writer)
         emit_remainder(writer)
         emit_zeros(writer)
+        emit_seal(writer)
+        emit_reveal(writer, max_digits)
         emit_features(writer)
         return writer.text(), writer
     except Exception as error:

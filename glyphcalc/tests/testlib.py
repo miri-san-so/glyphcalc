@@ -1,12 +1,18 @@
 """Shared helpers for the GlyphCalc tests: Python oracle, shaped-output decoding, generators.
 
-The oracle states the input policy in one regular expression:
+The oracle states the input policy independently of the GSUB program:
 
-    an expression is  A op B =  where
+    an expression is  A op B =  where A is the maximal run of ASCII digits before op and
       op in + - \u2212 : A and B have 1..N digits
       op in * \u00d7 / \u00f7 : A has 1..N digits and B is exactly one digit
-    it must not be preceded by a digit . , = or an operator character,
-    and '=' must not be followed by a digit.
+    right guard: '=' is not followed by a digit (ASCII or full-width), by '=', or by 1..K
+      space-like characters and then a digit
+    left boundary (character just before A):
+      a space-like character preceded (through 1..K spaces) by a digit -> invalid (`1 000+1=`)
+      loose:  start of text, a space-like character, or a character the font does not cover
+              (a browser shapes it in a fallback font, i.e. a new run) -> valid; any other
+              covered character (letters, punctuation, digits, '=', operators) -> invalid
+      strict: only a space-like character or '=' -> valid; start of text -> invalid
 
 Anything that is not such an expression must render exactly as typed.
 """
@@ -17,6 +23,7 @@ import random
 import re
 import subprocess
 import sys
+import unicodedata
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "src"))
@@ -28,24 +35,169 @@ ADD_SUB_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_ADD] + constants
 MUL_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_MUL]
 DIV_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_DIV]
 SUBTRACTION_CHARS = constants.OPERATOR_CHARS[constants.OPERATOR_SUB]
+ALL_OPERATOR_CHARS = ADD_SUB_OPERATORS + MUL_OPERATORS + DIV_OPERATORS
+DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS
+RESULT_OPEN = "\u27e6"    # marks the start of a run of visible result glyphs in decoded text
+RESULT_CLOSE = "\u27e7"
+CANDIDATE_PATTERN = re.compile(rf"(?<![0-9])([0-9]+)([{re.escape(ALL_OPERATOR_CHARS)}])([0-9]+)=")
+COVERED_CODEPOINTS = frozenset(constants.CMAP_ENTRIES)
 
 
-def build_oracle_pattern(max_digits):
-    """Return the compiled regex that defines a valid expression for N = max_digits.
+def is_covered(character):
+    """Return True if the font shapes this character itself (directly or after NFD decomposition).
+
+    HarfBuzz decomposes an uncovered precomposed character (e.g. U+00E9) when the font covers
+    every part of its canonical decomposition, so such characters stay in the run.
+
+    Args:
+        character: one character.
+    """
+    try:
+        if ord(character) in COVERED_CODEPOINTS:
+            return True
+        decomposed = unicodedata.normalize("NFD", character)
+        return decomposed != character and all(ord(part) in COVERED_CODEPOINTS for part in decomposed)
+    except Exception as error:
+        raise RuntimeError(f"is_covered({character!r}) failed: {error}") from error
+
+
+class Oracle:
+    """Reference implementation of the input policy for one N and one boundary mode."""
+
+    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE):
+        """Store the policy parameters.
+
+        Args:
+            max_digits: N, maximum digits per operand.
+            boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        """
+        try:
+            self.max_digits = max_digits
+            self.boundary_mode = boundary_mode
+        except Exception as error:
+            raise RuntimeError(f"Oracle init failed: {error}") from error
+
+    def left_boundary_ok(self, text, start):
+        """Return True if the character before operand A (at ``start``) allows an expression.
+
+        Args:
+            text: the whole line.
+            start: index of the first digit of A.
+        """
+        try:
+            strict = self.boundary_mode == constants.BOUNDARY_STRICT
+            if start == 0:
+                return not strict
+            previous = text[start - 1]
+            if previous in constants.SPACE_LIKE_CHARS:
+                space_count = 0
+                while start - 1 - space_count >= 0 and text[start - 1 - space_count] in constants.SPACE_LIKE_CHARS:
+                    space_count += 1
+                before_spaces = start - 1 - space_count
+                if space_count <= constants.MAX_GUARD_SPACES and before_spaces >= 0 \
+                        and text[before_spaces] in DIGIT_ANY_CHARS:
+                    return False
+                return True
+            if previous == constants.CHAR_EQUAL:
+                return strict
+            if strict:
+                return False
+            return not is_covered(previous)
+        except Exception as error:
+            raise RuntimeError(f"left_boundary_ok failed: {error}") from error
+
+    def right_guard_ok(self, text, end):
+        """Return True if what follows '=' (index ``end`` is just after it) allows a result.
+
+        Args:
+            text: the whole line.
+            end: index right after the '='.
+        """
+        try:
+            if end >= len(text):
+                return True
+            following = text[end]
+            if following in DIGIT_ANY_CHARS or following == constants.CHAR_EQUAL:
+                return False
+            if following in constants.SPACE_LIKE_CHARS:
+                space_count = 0
+                while end + space_count < len(text) and text[end + space_count] in constants.SPACE_LIKE_CHARS:
+                    space_count += 1
+                after_spaces = end + space_count
+                if space_count <= constants.MAX_GUARD_SPACES and after_spaces < len(text) \
+                        and text[after_spaces] in DIGIT_ANY_CHARS:
+                    return False
+            return True
+        except Exception as error:
+            raise RuntimeError(f"right_guard_ok failed: {error}") from error
+
+    def operands_ok(self, left_text, operator_char, right_text):
+        """Return True if the operand lengths are allowed for this operator.
+
+        Args:
+            left_text: digits of A.
+            operator_char: the operator character.
+            right_text: digits of B.
+        """
+        try:
+            if not 1 <= len(left_text) <= self.max_digits:
+                return False
+            if operator_char in MUL_OPERATORS + DIV_OPERATORS:
+                return len(right_text) == 1
+            return 1 <= len(right_text) <= self.max_digits
+        except Exception as error:
+            raise RuntimeError(f"operands_ok failed: {error}") from error
+
+    def expressions(self, text):
+        """Return a list of (end index after '=', result text) for every valid expression.
+
+        Args:
+            text: input line.
+        """
+        try:
+            found = []
+            for match in CANDIDATE_PATTERN.finditer(text):
+                left_text, operator_char, right_text = match.group(1), match.group(2), match.group(3)
+                if not self.operands_ok(left_text, operator_char, right_text):
+                    continue
+                if not self.left_boundary_ok(text, match.start()):
+                    continue
+                if not self.right_guard_ok(text, match.end()):
+                    continue
+                found.append((match.end(), compute_result(left_text, operator_char, right_text)))
+            return found
+        except Exception as error:
+            raise RuntimeError(f"expressions({text!r}) failed: {error}") from error
+
+    def render(self, text, mark_results=False):
+        """Return what a correct GlyphCalc font must display for one line of text.
+
+        Args:
+            text: input line.
+            mark_results: wrap each inserted result in RESULT_OPEN / RESULT_CLOSE.
+        """
+        try:
+            pieces = []
+            cursor = 0
+            for end, result in self.expressions(text):
+                pieces.append(text[cursor:end])
+                pieces.append(f"{RESULT_OPEN}{result}{RESULT_CLOSE}" if mark_results else result)
+                cursor = end
+            pieces.append(text[cursor:])
+            return "".join(pieces)
+        except Exception as error:
+            raise RuntimeError(f"render({text!r}) failed: {error}") from error
+
+
+def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE):
+    """Return the Oracle for N = max_digits (kept under its v1 name for the test scripts).
 
     Args:
         max_digits: maximum digits per operand.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
     """
     try:
-        bad_before = re.escape(constants.BAD_PREDECESSOR_CHARS)
-        add_sub = re.escape(ADD_SUB_OPERATORS)
-        mul_div = re.escape(MUL_OPERATORS + DIV_OPERATORS)
-        return re.compile(
-            rf"(?<![{bad_before}])"
-            rf"(?:([0-9]{{1,{max_digits}}})([{add_sub}])([0-9]{{1,{max_digits}}})"
-            rf"|([0-9]{{1,{max_digits}}})([{mul_div}])([0-9]))"
-            rf"=(?![0-9])"
-        )
+        return Oracle(max_digits, boundary_mode)
     except Exception as error:
         raise RuntimeError(f"build_oracle_pattern failed: {error}") from error
 
@@ -76,31 +228,16 @@ def compute_result(left_text, operator_char, right_text):
         raise RuntimeError(f"compute_result failed: {error}") from error
 
 
-def render_match(match):
-    """Return the expected rendering of one regex match (expression + inserted result).
-
-    Args:
-        match: re.Match from the oracle pattern.
-    """
-    try:
-        if match.group(1) is not None:
-            result = compute_result(match.group(1), match.group(2), match.group(3))
-        else:
-            result = compute_result(match.group(4), match.group(5), match.group(6))
-        return match.group(0) + result
-    except Exception as error:
-        raise RuntimeError(f"render_match failed: {error}") from error
-
-
-def expected_rendering(text, pattern):
+def expected_rendering(text, oracle, mark_results=False):
     """Return what a correct GlyphCalc font must display for one line of text.
 
     Args:
         text: input line.
-        pattern: compiled oracle pattern.
+        oracle: Oracle instance.
+        mark_results: wrap each inserted result in RESULT_OPEN / RESULT_CLOSE.
     """
     try:
-        return pattern.sub(render_match, text)
+        return oracle.render(text, mark_results)
     except Exception as error:
         raise RuntimeError(f"expected_rendering failed on {text!r}: {error}") from error
 
@@ -108,18 +245,26 @@ def expected_rendering(text, pattern):
 def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
     """Return (max_digits, glyph name -> displayed text) written by the font builder.
 
+    The map gains the key RESULT_GLYPHS_KEY (a set of visible result glyph names).
+
     Args:
         display_path: path of the .display.json file.
     """
     try:
         with open(display_path, encoding="utf-8") as display_file:
             payload = json.load(display_file)
-        return payload["max_digits"], payload["display"]
+        display_map = dict(payload["display"])
+        display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
+        return payload["max_digits"], display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
 
 
-def decode_glyphs(glyph_names, clusters, text, display_map):
+RESULT_GLYPHS_KEY = "__result_glyphs__"
+SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE))
+
+
+def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False):
     """Turn shaped glyph names back into the text a reader would see.
 
     Characters missing from the font (.notdef) are shown as their source character, which is
@@ -129,18 +274,48 @@ def decode_glyphs(glyph_names, clusters, text, display_map):
         glyph_names: shaped glyph names.
         clusters: cluster value (character index) per glyph.
         text: the input line.
-        display_map: glyph name -> displayed text.
+        display_map: glyph name -> displayed text (from load_display_map).
+        mark_results: wrap each run of visible result glyphs in RESULT_OPEN / RESULT_CLOSE.
     """
     try:
+        result_glyphs = display_map.get(RESULT_GLYPHS_KEY, frozenset())
         pieces = []
+        marks_seen = {}
+        inside_result = False
         for glyph_name, cluster in zip(glyph_names, clusters):
-            if glyph_name == constants.NOTDEF:
+            is_result = glyph_name in result_glyphs
+            if mark_results and is_result != inside_result:
+                pieces.append(RESULT_OPEN if is_result else RESULT_CLOSE)
+                inside_result = is_result
+            if glyph_name in SOURCE_CHARACTER_GLYPHS:
+                # .notdef (browser fallback) and glyphs shared by several code points (every
+                # space-like character uses the space glyph) show the character that was typed.
                 pieces.append(text[cluster])
+            elif glyph_name == constants.GLYPH_COMBINING_MARK:
+                source_character = text[cluster]
+                if unicodedata.normalize("NFD", source_character) != source_character:
+                    # HarfBuzz decomposed a precomposed character (e.g. U+00E9 -> e + U+0301).
+                    if pieces:
+                        pieces[-1] = source_character
+                else:
+                    # The k-th mark glyph of a cluster shows the k-th combining character after its base.
+                    marks_seen[cluster] = marks_seen.get(cluster, 0) + 1
+                    mark_index = cluster + marks_seen[cluster]
+                    pieces.append(text[mark_index] if mark_index < len(text) else "")
             else:
                 pieces.append(display_map.get(glyph_name, f"<{glyph_name}>"))
+        if mark_results and inside_result:
+            pieces.append(RESULT_CLOSE)
         return "".join(pieces)
     except Exception as error:
         raise RuntimeError(f"decode_glyphs failed: {error}") from error
+
+
+HB_OT_SHAPER = "ot"
+
+
+class ShapingAborted(RuntimeError):
+    """HarfBuzz hb_shape_full() returned false (budget or nesting abort)."""
 
 
 class HarfBuzzShaper:
@@ -165,22 +340,47 @@ class HarfBuzzShaper:
             raise RuntimeError(f"HarfBuzzShaper({font_path}) failed: {error}") from error
 
     def shape(self, text, features=None):
-        """Return (glyph names, clusters) for one line.
+        """Return (glyph names, clusters) for one line; raise ShapingAborted on a budget abort.
+
+        hb_shape_full() is used (shapers=["ot"]): uharfbuzz then raises when HarfBuzz reports
+        failure (max_ops / max_len / nesting abort), which plain hb_shape() would hide.
 
         Args:
             text: input line.
             features: optional dict of feature tag -> bool.
         """
         try:
+            names, clusters, succeeded = self.shape_full(text, features)
+            if not succeeded:
+                raise ShapingAborted(f"hb_shape_full reported failure for {text[:60]!r}")
+            return names, clusters
+        except ShapingAborted:
+            raise
+        except Exception as error:
+            raise RuntimeError(f"shape({text[:60]!r}) failed: {error}") from error
+
+    def shape_full(self, text, features=None, font=None):
+        """Return (glyph names, clusters, success flag of hb_shape_full) for one line.
+
+        Args:
+            text: input line.
+            features: optional dict of feature tag -> bool.
+            font: optional other uharfbuzz.Font (same glyph order) to shape with.
+        """
+        try:
             buffer = self.uharfbuzz.Buffer()
             buffer.add_codepoints([ord(character) for character in text])
             buffer.guess_segment_properties()
-            self.uharfbuzz.shape(self.font, buffer, features or {})
+            succeeded = True
+            try:
+                self.uharfbuzz.shape(font or self.font, buffer, features or {}, shapers=[HB_OT_SHAPER])
+            except (MemoryError, RuntimeError):
+                succeeded = False
             names = [self.glyph_names[info.codepoint] for info in buffer.glyph_infos]
             clusters = [info.cluster for info in buffer.glyph_infos]
-            return names, clusters
+            return names, clusters, succeeded
         except Exception as error:
-            raise RuntimeError(f"shape({text!r}) failed: {error}") from error
+            raise RuntimeError(f"shape_full({text[:60]!r}) failed: {error}") from error
 
 
 def shape_with_cli(font_path, lines, scratch_path):
