@@ -1,16 +1,16 @@
 {
-  "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
-  "gsub_bytes": 127548,
+  "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9672ff04d37b8e03/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+  "gsub_bytes": 128340,
   "lookup_list_entries": 97,
-  "subtables_per_full_walk": 400,
+  "subtables_per_full_walk": 402,
   "subtable_cap": 16384,
-  "subtable_cap_used_percent": 2.44,
+  "subtable_cap_used_percent": 2.45,
   "extra_full_aliases_until_gsub_dropped": 40,
   "full_walks_that_fit": 40,
   "headroom_factor": 40,
   "budget_used_percent_upper_bound": 2.5,
-  "subtables_visited_at_drop": 16400,
+  "subtables_visited_at_drop": 16482,
   "binding_limit_at_drop": "subtable cap (16384)",
-  "gsub_bytes_at_drop": 135308,
+  "gsub_bytes_at_drop": 136100,
   "hb_shape_cli_agrees": true
 }

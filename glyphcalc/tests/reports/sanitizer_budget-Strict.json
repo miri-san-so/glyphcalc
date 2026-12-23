@@ -1,16 +1,16 @@
 {
   "font": "fonts/GlyphCalc-Strict.ttf",
-  "gsub_bytes": 127786,
+  "gsub_bytes": 128666,
   "lookup_list_entries": 97,
-  "subtables_per_full_walk": 401,
+  "subtables_per_full_walk": 404,
   "subtable_cap": 16384,
-  "subtable_cap_used_percent": 2.45,
+  "subtable_cap_used_percent": 2.47,
   "extra_full_aliases_until_gsub_dropped": 40,
   "full_walks_that_fit": 40,
   "headroom_factor": 40,
   "budget_used_percent_upper_bound": 2.5,
-  "subtables_visited_at_drop": 16441,
+  "subtables_visited_at_drop": 16564,
   "binding_limit_at_drop": "subtable cap (16384)",
-  "gsub_bytes_at_drop": 135546,
+  "gsub_bytes_at_drop": 136426,
   "hb_shape_cli_agrees": true
 }
