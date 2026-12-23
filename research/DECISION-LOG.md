@@ -1113,6 +1113,80 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   (535/397/73 µs per add/mul/div line).
 - **Status:** ADOPTED.
 
+## D51. Fail-closed on HarfBuzz 15.2+: an abort stops every lookup, so sealed digits draw as pending blocks
+- **Found by:** RT4-B F1 (D48). Fixed by an Opus sub-agent on branch `rt4b-fix`.
+- **Before:** D33 assumed that Type 8 passes always finish after an abort.
+  - HarfBuzz 15.2.0 checks `buffer->successful` in `apply_backward`, in the stage loop and between the nested lookup
+    records of one rule (orchestrator check of the 14.2.1 and 15.2.0 sources).
+  - So an abort stops REVEAL partway through a result, and nothing runs after it.
+  - A cut REVEAL showed truncated numbers: `129+871=000`, `3-5=2`, `512*512=62144`.
+  - With the default budget, a 656,700-character line showed 29,595 false products (`=1`).
+  - The uharfbuzz 15.0 abort sweep could not see it.
+- **After:**
+  - The 13 sealed glyphs (`hs0`–`hs9`, `hsMinus`, `hsRem`, `hsErr`) draw a solid underlined block at digit width.
+    They are built from a helper glyph `pendingBlock`, placed last so no glyph ID moves.
+  - A new Type 8 REVEAL rule, `rsub @SEALED_DIGIT' @HIDDEN_FINAL → h*`, re-hides the sealed glyphs of an expression
+    whose SEAL was cut. That case happens on 12–15.1 after an abort, and on ≤ 11 when a nested call is refused.
+  - On those engines REVEAL still finishes, so no block survives and output is unchanged. Without the rule, blocks
+    stayed on 2.6.4 (1,320 shapings) and 14.2.1 (5,239).
+  - A finished shaping never contains a block.
+  - **Policy, refined:** an expression shows its correct result, nothing, or pending blocks (▮), possibly followed by
+    the true last digits of its result. It never shows a number that isn't its result. Blocks appear only when
+    HarfBuzz ≥ 15.2 stops shaping partway.
+  - **Why an atomic reveal is impossible on 15.2:**
+    - Every visibility change is a separate glyph substitution, and an abort can land between any two.
+    - The only atomic multi-glyph operations (Type 4 ligature, Type 2 expansion) would need one glyph to encode the
+      whole result.
+    - So every intermediate state must look non-numeric.
+  - The zero-advance invariant gains an explicit 13-glyph allow-list, asserted in test_invariants. Blocks export as
+    U+0020 names, so they never enter PDF text, and get 1 em vertically (D49).
+- **Tests:**
+  - `tests/test_abort_engines.py`, in run_all:
+    - Budget-override probes of the real 2.6.4–15.2.0 engines, built by `tests/hb_versions/build_abort_probes.sh`.
+    - Aborts at every op inside SEAL and REVEAL, and 24 samples inside every other op-charging lookup.
+    - Decodes twice, from the display map and from the outlines, and requires the two to agree.
+    - New outcome `pending`, counted as no result.
+    - Fails on any WRONG, on any block before 15.2, and on any unhit lookup.
+    - Negative control: the pre-fix font in `tests/fixtures/d50-control/` must show WRONG on 15.2.
+  - `test_abort_safety` also classifies `pending`.
+- **Evidence** (Regular, per-op sweep; Strict the same):
+
+  | Engine | Before | After |
+  |---|---|---|
+  | 2.6.4–11.0.0 | 0 WRONG | identical |
+  | 14.2.1 | 0 WRONG | identical |
+  | **15.2.0** | **5,094 WRONG** of 19,801 | **0 WRONG** (9,405 pending, 9,840 no result, 556 correct) |
+
+  - Natural 656,700-character repro on 15.2.0: 0 wrong (29,595 pending, 14,185 blank).
+  - The attacker's sweep: 0 WRONG on 15.2.0 and 14.2.1, with and without ss01.
+  - Sub-agent's full run on c46b4e0 + rt4b: ALL GREEN (invariants 288/288).
+  - Orchestrator re-run on merged main (rt4a + rt4b, probes built here): `run_all --no-safari` ALL GREEN.
+    - Invariants 288/288.
+    - Exhaustive HarfBuzz: Regular 267,759, Strict 267,803.
+    - Coverage 9,307/9,307 reachable; 1,499 unreachable, including the 13 abort-only re-hide mappings.
+    - Browsers 78/76/69; PDF text and live typing pass; version matrix 12/12.
+  - That run **skipped** test_abort_engines, because run_all's `ls` over three probe locations failed when one
+    did not exist. The check now counts matches instead. Run standalone, it gives:
+    - 12/12 version × font sweeps, WRONG 0; 15.2.0 has 9,405/9,406 pending, and no other version has any.
+    - The control (pre-fix font) shows 5,094 WRONG on 15.2.0, so the bug is detected.
+- **Size:** +1 glyph, +50 B GSUB. No measurable time change, since the rule fires only after an abort. The suite
+  gains about 2 minutes.
+- **Limit:** a sweep at every single op over all lookups on 14.2.1/15.2.0 was started but not finished; run_all
+  covers every op only in SEAL and REVEAL.
+- **Other RT4-B findings, now documented:**
+  - **F2:** Firefox shapes runs in 32,760-character pieces. Host rule: keep lines under 32,760 characters, or use
+    Strict.
+  - **F4:** dense product lines are slow (about 0.1 ms per character). Host rule: keep each line that holds
+    expressions under 10,000 characters. This also covers F2, F6 and the natural F1 trigger. No cheap font-side
+    cap exists, because GSUB has no counter. The real remedies are tiered rods and a cheaper MUL_CSA (D46).
+  - **F5:** whether a long packed line computes on 2.x depends on the buffer's earlier allocations. It is fully
+    correct or blank, never wrong.
+  - **F6:** CoreText runs no GSUB on a line over 10,240 UTF-16 units. Fail-closed.
+  - **F7 (cosmetic):** after an abort, `ss01` may show 7-segment digits instead of beads.
+  - **F8:** an unfinished expression after `= ` hides every result before it until its `=` is typed.
+  - **F9:** the op budget's int overflow; never wrong.
+- **Status:** ADOPTED.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
