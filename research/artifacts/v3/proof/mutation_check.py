@@ -22,6 +22,7 @@ confirmed by the Oracle agreeing with the unmutated model, not with the mutated 
 """
 
 import argparse
+import functools
 import json
 import os
 import sys
@@ -182,10 +183,10 @@ def off_by_one_ripple(manager, first_digits, second_digits, sign):
         carry = mdd.partition_constant(1 if sign > 0 else 0)
         digits = []
         for first, second in zip(first_digits, second_digits):
-            total = mdd.partition_combine(manager, lambda left, right, incoming: left + sign * right + incoming,
-                                          first, second, carry)
-            digits.append(mdd.partition_combine(manager, lambda value: value % pc.RADIX, total))
-            carry = mdd.partition_combine(manager, lambda value: value // pc.RADIX, total)
+            total = mdd.partition_combine(manager, mdd.summed, first, mdd.signed_partition(manager, second, sign),
+                                          carry)
+            digits.append(mdd.partition_combine(manager, mdd.column_digit, total))
+            carry = mdd.partition_combine(manager, mdd.column_carry, total)
         return digits, carry
     except Exception as error:
         raise RuntimeError(f"off_by_one_ripple failed: {error}") from error
@@ -197,11 +198,13 @@ def mutants():
         return [
             ("control", KIND_CONTROL, gsub_model.FontModel, None, None),
             ("font: NORMALIZE digit 7 -> 6", KIND_FONT, gsub_model.FontModel,
-             lambda model: retarget(model, pc.constants.LOOKUP_NORMALIZE, "nep7_0", "nep6_0"), None),
+             functools.partial(retarget, pipeline_name=pc.constants.LOOKUP_NORMALIZE, old_target="nep7_0",
+                               new_target="nep6_0"), None),
             ("font: RIPPLE digit 5 -> 4", KIND_FONT, gsub_model.FontModel,
-             lambda model: retarget(model, pc.constants.LOOKUP_RIPPLE, "rs5_0", "rs4_0"), None),
+             functools.partial(retarget, pipeline_name=pc.constants.LOOKUP_RIPPLE, old_target="rs5_0",
+                               new_target="rs4_0"), None),
             ("font: FETCH_2 reads one glyph too close", KIND_FONT, gsub_model.FontModel,
-             lambda model: shorten_fetch(model, f"{pc.constants.LOOKUP_FETCH_PREFIX}2"), None),
+             functools.partial(shorten_fetch, pipeline_name=f"{pc.constants.LOOKUP_FETCH_PREFIX}2"), None),
             ("engine: Type 8 lookahead sees pre-pass glyphs", KIND_ENGINE, LookaheadBeforePassModel, None, None),
             ("engine: lookup flags ignored", KIND_ENGINE, NoLookupFlagsModel, None, None),
             ("engine: Type 6 backtrack reads the input buffer", KIND_ENGINE, BacktrackInputModel, None, None),

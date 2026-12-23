@@ -132,21 +132,56 @@ def rod_position(model, path, frame, column):
         raise RuntimeError(f"rod_position failed: {error}") from error
 
 
-def mismatch_of_cell(manager, cell, expected_of_glyph):
+def mismatch_of_cell(manager, cell, expected_table):
     """Return the guard under which a cell breaks its contract.
 
     Args:
         manager: MddManager.
         cell: dict glyph id -> guard.
-        expected_of_glyph: function(glyph id) -> guard under which that glyph is correct there.
+        expected_table: dict glyph id -> guard under which that glyph is correct there (absent: never).
     """
     try:
         mismatch = FALSE
         for glyph_id, guard in cell.items():
-            mismatch = manager.disjunction(mismatch, manager.difference(guard, expected_of_glyph(glyph_id)))
+            mismatch = manager.disjunction(mismatch, manager.difference(guard, expected_table.get(glyph_id, FALSE)))
         return mismatch
     except Exception as error:
         raise RuntimeError(f"mismatch_of_cell failed: {error}") from error
+
+
+def table_from_values(decoded, partition):
+    """Return {glyph id: guard}: a glyph decoding to value v is correct exactly when partition says v.
+
+    Args:
+        decoded: dict glyph id -> decoded value.
+        partition: dict value -> guard.
+    """
+    try:
+        return {glyph_id: partition[value] for glyph_id, value in decoded.items() if value in partition}
+    except Exception as error:
+        raise RuntimeError(f"table_from_values failed: {error}") from error
+
+
+def ripple_table(manager, rippled, digit_partition, negative):
+    """Return {glyph id: guard} of the RIPPLE contract for one column.
+
+    Args:
+        manager: MddManager.
+        rippled: dict glyph id -> (sign prefix, magnitude digit).
+        digit_partition: partition of the expected magnitude digit.
+        negative: guard of a negative result.
+    """
+    try:
+        positive = manager.negation(negative)
+        table = {}
+        for glyph_id, (prefix, value) in rippled.items():
+            sign_guard = negative if prefix == RESULT_NEGATIVE else positive
+            guard = manager.conjunction(sign_guard, digit_partition.get(value, FALSE))
+            if guard != FALSE:
+                table[glyph_id] = guard
+        return table
+    except Exception as error:
+        raise RuntimeError(f"ripple_table failed: {error}") from error
 
 
 def check_shape(model, tables, frame, shape):
@@ -167,8 +202,10 @@ def check_shape(model, tables, frame, shape):
         sign = 1 if shape.operator_char == pc.constants.CHAR_PLUS else -1
         left = spec.operand_partitions(manager, shape.left_levels, columns)
         right = spec.operand_partitions(manager, shape.right_levels, columns)
-        column_sums = [mdd.partition_combine(manager, lambda first, second: first + sign * second, left[column],
-                                             right[column]) for column in range(columns)]
+        column_sums = [mdd.partition_combine(manager, mdd.summed, left[column],
+                                             mdd.signed_partition(manager, right[column], sign))
+                       for column in range(columns)]
+        unreal_table = {glyph_id: TRUE for glyph_id in unreal}
         violations = {}
         layout_paths = captured[CONTRACT_LAYOUT]
         violations[CONTRACT_LAYOUT] = 0 if len(layout_paths) == 1 and layout_paths[0].guard == TRUE else 1
@@ -179,45 +216,22 @@ def check_shape(model, tables, frame, shape):
                 for column in range(frame):
                     cell = path.cells[rod_position(model, path, frame, column)]
                     if contract == CONTRACT_FETCH:
-                        if column < columns:
-                            sums = column_sums[column]
-                            expected = lambda glyph_id, sums=sums: sums.get(real.get(glyph_id), FALSE)
-                        else:
-                            expected = lambda glyph_id: TRUE if glyph_id in unreal else FALSE
+                        expected = table_from_values(real, column_sums[column]) if column < columns else unreal_table
                     elif column >= columns:
                         continue
                     elif contract == CONTRACT_NORMALIZE:
-                        totals = mdd.partition_combine(manager, lambda value, carry: value + carry,
-                                                       column_sums[column], carry_in)
+                        totals = mdd.partition_combine(manager, mdd.summed, column_sums[column], carry_in)
                         pairs = {}
                         for total, guard in totals.items():
                             pair = inventory.truncated_division(total)
                             pairs[pair] = manager.disjunction(pairs.get(pair, FALSE), guard)
-                        expected = lambda glyph_id, pairs=pairs: pairs.get(normalized.get(glyph_id), FALSE)
+                        expected = table_from_values(normalized, pairs)
                         carry_in = {}
-                        for (digit, carry), guard in pairs.items():
+                        for (_digit, carry), guard in pairs.items():
                             carry_in[carry] = manager.disjunction(carry_in.get(carry, FALSE), guard)
                     else:
-                        digit_partition = specification.magnitude[column]
-                        negative = specification.negative
-
-                        def expected(glyph_id, digit_partition=digit_partition, negative=negative):
-                            """Return the guard under which a RIPPLE glyph is the right digit and sign.
-
-                            Args:
-                                glyph_id: glyph id.
-                                digit_partition: partition of the magnitude digit.
-                                negative: guard of a negative result.
-                            """
-                            try:
-                                decoded = rippled.get(glyph_id)
-                                if decoded is None:
-                                    return FALSE
-                                prefix, value = decoded
-                                sign_guard = negative if prefix == RESULT_NEGATIVE else manager.negation(negative)
-                                return manager.conjunction(sign_guard, digit_partition.get(value, FALSE))
-                            except Exception as error:
-                                raise RuntimeError(f"expected failed: {error}") from error
+                        expected = ripple_table(manager, rippled, specification.magnitude[column],
+                                                specification.negative)
                     mismatch = manager.disjunction(mismatch, manager.conjunction(
                         path.guard, mismatch_of_cell(manager, cell, expected)))
             violations[contract] = manager.satisfying_count(mismatch)

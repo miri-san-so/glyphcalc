@@ -1,6 +1,7 @@
 {
  "frame_W": 3,
  "width": 3,
+ "planted_mutant": null,
  "shape_count": 27,
  "violations_total": {
   "LAYOUT": 0,
@@ -9,7 +10,7 @@
   "RIPPLE": 0
  },
  "verdict": "PROVEN",
- "seconds": 5.18,
+ "seconds": 2.79,
  "shapes": [
   {
    "shape": "1+1",

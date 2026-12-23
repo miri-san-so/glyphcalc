@@ -53,6 +53,17 @@ class Shape:
         except Exception as error:
             raise RuntimeError(f"Shape init failed: {error}") from error
 
+    def specification(self, manager):
+        """Return the Specification of this shape.
+
+        Args:
+            manager: MddManager.
+        """
+        try:
+            return Specification(manager, self)
+        except Exception as error:
+            raise RuntimeError(f"specification failed: {error}") from error
+
     def label(self):
         """Return a short label such as ``3+2`` (U+2212 shown as 'm')."""
         try:
@@ -111,10 +122,10 @@ def ripple(manager, first_digits, second_digits, sign):
         carry = mdd.partition_constant(0)
         digits = []
         for first, second in zip(first_digits, second_digits):
-            total = mdd.partition_combine(manager, lambda left, right, incoming: left + sign * right + incoming,
-                                          first, second, carry)
-            digits.append(mdd.partition_combine(manager, lambda value: value % pc.RADIX, total))
-            carry = mdd.partition_combine(manager, lambda value: value // pc.RADIX, total)
+            total = mdd.partition_combine(manager, mdd.summed, first, mdd.signed_partition(manager, second, sign),
+                                          carry)
+            digits.append(mdd.partition_combine(manager, mdd.column_digit, total))
+            carry = mdd.partition_combine(manager, mdd.column_carry, total)
         return digits, carry
     except Exception as error:
         raise RuntimeError(f"ripple failed: {error}") from error

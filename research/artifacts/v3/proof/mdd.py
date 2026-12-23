@@ -359,3 +359,64 @@ def partition_combine(manager, function, *partitions):
     except Exception as error:
         raise RuntimeError(f"partition_combine failed: {error}") from error
 
+
+def column_digit(value):
+    """Return the digit a column keeps (value mod 10; Python's floor modulo, so 0..9 for negatives too).
+
+    Args:
+        value: integer column total.
+    """
+    try:
+        return value % pc.RADIX
+    except Exception as error:
+        raise RuntimeError(f"column_digit failed: {error}") from error
+
+
+def column_carry(value):
+    """Return the carry a column passes on (floor division by 10: -1 is a borrow).
+
+    Args:
+        value: integer column total.
+    """
+    try:
+        return value // pc.RADIX
+    except Exception as error:
+        raise RuntimeError(f"column_carry failed: {error}") from error
+
+
+def summed(*values):
+    """Return the sum of the values (a partition_combine function).
+
+    Args:
+        values: integers.
+    """
+    try:
+        return sum(values)
+    except Exception as error:
+        raise RuntimeError(f"summed failed: {error}") from error
+
+
+def negated(value):
+    """Return -value (a partition_combine function).
+
+    Args:
+        value: integer.
+    """
+    try:
+        return -value
+    except Exception as error:
+        raise RuntimeError(f"negated failed: {error}") from error
+
+
+def signed_partition(manager, partition, sign):
+    """Return the partition of sign * value.
+
+    Args:
+        manager: MddManager.
+        partition: partition of value.
+        sign: +1 or -1.
+    """
+    try:
+        return partition if sign > 0 else partition_combine(manager, negated, partition)
+    except Exception as error:
+        raise RuntimeError(f"signed_partition failed: {error}") from error

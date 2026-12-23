@@ -24,6 +24,7 @@ import argparse
 import itertools
 import json
 import multiprocessing
+import operator
 import os
 import random
 import sys
@@ -436,7 +437,7 @@ def main(argv=None):
             pc.KEY_SECONDS: round(time.perf_counter() - started, 1),
             pc.KEY_PEAK_RSS_MB: prove_addsub.peak_rss_mb(),
             pc.KEY_VERDICT: pc.VERDICT_AGREE if final_ok and not disagreeing_traces else pc.VERDICT_DISAGREE,
-            pc.KEY_SHAPES: sorted(shape_reports, key=lambda report: report["shape"]),
+            pc.KEY_SHAPES: sorted(shape_reports, key=operator.itemgetter("shape")),
         }
         suffix = "_diagonal" if arguments.diagonal else ""
         output = arguments.output or os.path.join(pc.RESULTS_DIR,

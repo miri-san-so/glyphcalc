@@ -81,8 +81,11 @@ def display_text(model, display_map, glyph_id):
     """
     try:
         name = model.internal_names[glyph_id]
-        if name in pc.constants.SPACE_STATE_GLYPHS or name in (pc.constants.NOTDEF, pc.constants.GLYPH_SPACE,
-                                                                pc.constants.GLYPH_COMBINING_MARK):
+        if name in pc.constants.SPACE_STATE_GLYPHS or name == pc.constants.GLYPH_SPACE:
+            # The shared space glyph shows the space-like character typed (testlib.decode_glyphs);
+            # the only one a proven line contains is U+0020.
+            return pc.constants.CHAR_SPACE
+        if name in (pc.constants.NOTDEF, pc.constants.GLYPH_COMBINING_MARK):
             return f"<{name}>"
         return display_map.get(name, f"<{name}>")
     except Exception as error:
@@ -195,7 +198,7 @@ def prove_shape(model, display_map, shape, keep_paths=False):
     try:
         started = time.perf_counter()
         manager = mdd.MddManager(shape.variable_count)
-        specification = spec.Specification(manager, shape)
+        specification = shape.specification(manager)
         items = shape.items()
         paths = model.shape_symbolic(manager, items)
         simulated = time.perf_counter()
