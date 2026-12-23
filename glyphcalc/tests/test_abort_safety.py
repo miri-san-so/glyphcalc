@@ -256,6 +256,11 @@ def test_lines(max_digits, prefix):
         lines = [prefix + body for body in bodies]
         lines.append(f"{prefix}129+871= {prefix}3-5= {prefix}12\u00d79= {prefix}17/5=")
         lines.append(f"{prefix}{longest}+{longest}= {prefix}{longest}*9= {prefix}1-{longest}=")
+        # The multiplication grid (D43): full N x N, the 2N-digit product, B too long, several grids.
+        half = "7" * (max_digits // 2)
+        lines += [f"{prefix}{longest}\u00d7{longest}=", f"{prefix}1\u00d7{longest}=", f"{prefix}512*512=",
+                  f"{prefix}{half}\u00d7{half}9=", f"{prefix}1\u00d7{longest}9=",
+                  f"{prefix}3\u00d77= {prefix}45\u00d767= {prefix}891\u00d7234= {prefix}5678*9012="]
         return [line.ljust(MINIMUM_LINE_LENGTH) for line in lines]
     except Exception as error:
         raise RuntimeError(f"test_lines failed: {error}") from error

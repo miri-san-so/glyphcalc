@@ -1,4 +1,5 @@
-"""Glyph naming scheme and inventory for the GlyphCalc fixed-frame engine (v2, decision D36).
+"""Glyph naming scheme and inventory for the GlyphCalc fixed-frame engine (v2, decision D36), with the
+multi-digit multiplication grid (decision D43, research/v2-multiply.md).
 
 Every glyph is described by a GlyphSpec:
   * ``component``: the raw glyph whose outline it re-uses (TrueType composite), a tuple of glyph
@@ -19,9 +20,10 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
                                                           LIGATURE class: FETCH_A skips them)
               dT{v} dV{v}                                 one-digit right operand of x and /
               opT_{raw} opV_{raw}                         operator tagged / confirmed (per typed glyph)
-              eqAT eqMT eqDT, eqA eqS eqM{d} eqD{d}       '=' tagged / confirmed (op and digit known)
+              eqAT eqDT, eqA eqS eqX eqD{d}              '=' tagged / confirmed (op and digit known);
+                                                          eqAT also tags '=' of x (B of any length)
               pad bq                                      zero-width padding (x, /), blanked result digit
-              slotA slotS slotM slotD                     empty result rods, typed by operator
+              slotA slotS slotD                           empty result rods, typed by operator
               stopA stopS                                 the top rod of + / - (column W+1)
   add         bA{v} bAx                                   rod holding b_k (FETCH_B) / B exhausted
               s{t} sx{v}                                  column sum a_k+b_k (FETCH_A) / A exhausted
@@ -32,7 +34,15 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
               rs{v}_{b} rn{v}_{b}                         result (positive / negative) + borrow out
               ovfS
   overflow    dead                                        every rod of a too-long + / - expression
-  mul         ma{v} sm{v}_{d} rm{v}_{c}                   copied A, broadcast multiplier, result
+  mul (grid)  bx{K}{v}                                    confirmed B digit of x = row head of row kind
+                                                          K in L M T U (GDEF LIGATURE: the grid views
+                                                          skip it)
+              xb{Lb Lt U}{b} / xb{Mb Mt T}{b}             blank cells (b baked in by PAD); the second
+                                                          group is GDEF MARK (hidden from FILL_A0)
+              xf{R Q P}_{a}_{b}                           filled cell: body / tail / top-row (FILL_A*)
+              xs{R Q P}_{low}_{high}                      carry-save pair (CSA); xsR* is GDEF MARK
+              xc_{d}_{c}_{h}                              top-row digit, carry out, own high (CARRY)
+              eqX topX rodX ovfX xr{v}                    '=', overflow rod, product rods (READ)
   div         da{v} q{d}_{r}_{v}                          copied A, quotient digit + running remainder
   back end    h{v} hMinus hRem hErr                       final hidden result (after ZEROS)
               eqDone                                      '=' of a finished expression (SEAL)
@@ -54,7 +64,6 @@ import constants
 DIGIT_VALUES = range(constants.RADIX)
 NONZERO_DIGITS = range(1, constants.RADIX)
 MAX_ADD_SUM = 18
-MAX_MUL_CARRY = 8
 SIGN_POSITIVE = "P"
 SIGN_NEGATIVE = "M"
 SIGNS = (SIGN_POSITIVE, SIGN_NEGATIVE)
@@ -65,7 +74,6 @@ GLYPH_DEAD = "dead"
 GLYPH_SLOT = {
     constants.OPERATOR_ADD: "slotA",
     constants.OPERATOR_SUB: "slotS",
-    constants.OPERATOR_MUL: "slotM",
     constants.OPERATOR_DIV: "slotD",
 }
 # The top rod of + / - (column W+1): it holds the final carry or the sign, and it is the rod that
@@ -96,7 +104,6 @@ BOTH_EXHAUSTED = {
     constants.OPERATOR_SUB: "dxx",
 }
 GLYPH_EQ_TAG_ADDSUB = "eqAT"
-GLYPH_EQ_TAG_MUL = "eqMT"
 GLYPH_EQ_TAG_DIV = "eqDT"
 GLYPH_EQ_ADD = "eqA"
 GLYPH_EQ_SUB = "eqS"
@@ -291,6 +298,86 @@ def signed_range():
         raise RuntimeError(f"signed_range failed: {error}") from error
 
 
+def b_confirmed(row_kind, value):
+    """Return the confirmed B digit of x that heads a grid row of kind ``row_kind``.
+
+    Args:
+        row_kind: ROW_LOW, ROW_MIDDLE, ROW_TOP or ROW_SINGLE.
+        value: digit 0..9.
+    """
+    try:
+        return f"{constants.MUL_PREFIX_B_CONFIRMED}{row_kind}{value}"
+    except Exception as error:
+        raise RuntimeError(f"b_confirmed({row_kind}, {value}) failed: {error}") from error
+
+
+def blank_cell(blank_kind, b_value):
+    """Return the blank grid cell inserted by PAD (the multiplier digit b is baked in).
+
+    Args:
+        blank_kind: one of constants.MUL_BLANKS_READING_A + BLANKS_READING_ROW.
+        b_value: multiplier digit 0..9 of the row.
+    """
+    try:
+        return f"{constants.MUL_PREFIX_BLANK}{blank_kind}{b_value}"
+    except Exception as error:
+        raise RuntimeError(f"blank_cell({blank_kind}, {b_value}) failed: {error}") from error
+
+
+def filled_cell(cell_kind, a_value, b_value):
+    """Return the grid cell that knows a_{k'} and b_j (FILL_A0 / FILL_A output).
+
+    Args:
+        cell_kind: CELL_BODY, CELL_TAIL or CELL_TOP.
+        a_value: digit of A for this cell (0 above A).
+        b_value: multiplier digit of the row.
+    """
+    try:
+        return f"{constants.MUL_PREFIX_FILLED}{cell_kind}_{a_value}_{b_value}"
+    except Exception as error:
+        raise RuntimeError(f"filled_cell({cell_kind}, {a_value}, {b_value}) failed: {error}") from error
+
+
+def sum_cell(cell_kind, low, high):
+    """Return the carry-save grid cell (CSA output): low digit and high digit of its column sum.
+
+    Args:
+        cell_kind: CELL_BODY, CELL_TAIL or CELL_TOP.
+        low: column sum mod 10.
+        high: column sum div 10.
+    """
+    try:
+        return f"{constants.MUL_PREFIX_SUM}{cell_kind}_{low}_{high}"
+    except Exception as error:
+        raise RuntimeError(f"sum_cell({cell_kind}, {low}, {high}) failed: {error}") from error
+
+
+def carried_cell(digit, carry, high):
+    """Return the top-row cell after CARRY: final digit, carry out, and its own high digit.
+
+    Args:
+        digit: final product digit of the column.
+        carry: carry out of the resolution (0 or 1).
+        high: the cell's own carry-save high digit (added to the next column).
+    """
+    try:
+        return f"{constants.MUL_PREFIX_CARRIED}_{digit}_{carry}_{high}"
+    except Exception as error:
+        raise RuntimeError(f"carried_cell({digit}, {carry}, {high}) failed: {error}") from error
+
+
+def rod_digit(value):
+    """Return the product rod glyph holding digit ``value`` (READ output).
+
+    Args:
+        value: digit 0..9.
+    """
+    try:
+        return f"{constants.MUL_PREFIX_ROD_DIGIT}{value}"
+    except Exception as error:
+        raise RuntimeError(f"rod_digit({value}) failed: {error}") from error
+
+
 def build_inventory(max_digits):
     """Return the ordered list of GlyphSpec for a font with N = max_digits.
 
@@ -347,8 +434,16 @@ def build_inventory(max_digits):
                 add_digit_state(f"{prefix}{value}", value)
         for raw_glyph in constants.ALL_OPERATOR_GLYPHS:
             add(operator_tag(raw_glyph), constants.RAW_GLYPH_CHARS[raw_glyph], raw_glyph)
-        for eq_name in (GLYPH_EQ_TAG_ADDSUB, GLYPH_EQ_TAG_MUL, GLYPH_EQ_TAG_DIV):
+        for eq_name in (GLYPH_EQ_TAG_ADDSUB, GLYPH_EQ_TAG_DIV):
             add(eq_name, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+
+        def add_grid_cell(name):
+            """Append a grid cell glyph: empty, zero advance, and part of every finished x expression
+            (the grid stays in the buffer, hidden), so it displays as nothing, like the padding."""
+            try:
+                add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
+            except Exception as inner_error:
+                raise RuntimeError(f"add_grid_cell({name}) failed: {inner_error}") from inner_error
 
         def add_operator_confirmed(operator_key):
             """Append the confirmed operator glyphs of one operator family."""
@@ -370,7 +465,7 @@ def build_inventory(max_digits):
         #   [baV* slotA stopA bA* bAx ovfA eqA opV_plus] [pad aV*]
         #   [opV_hyphen opV_minus eqS ovfS bSx bS* stopS slotS bsV*] [mul only] [dV*] [div only]
         # so that FETCH_B+ = baV0..eqA, FETCH_A+ = stopA..aV9, FETCH_A- = aV0..stopS and
-        # FETCH_B- = eqS..bsV9 are single ranges, and LAYOUT_MUL / LAYOUT_DIV stay two ranges.
+        # FETCH_B- = eqS..bsV9 are single ranges, and LAYOUT_DIV stays two ranges.
         for value in DIGIT_VALUES:
             add_digit_state(f"baV{value}", value)
         add_hidden_state(GLYPH_SLOT[constants.OPERATOR_ADD])
@@ -394,12 +489,34 @@ def build_inventory(max_digits):
         add_hidden_state(GLYPH_SLOT[constants.OPERATOR_SUB])
         for value in DIGIT_VALUES:
             add_digit_state(f"bsV{value}", value)
+        # Multiplication grid block (research/v2-multiply.md). Order keeps every grid wildcard one
+        # contiguous range: FILL_A0 = opV_x .. xf*, FILL_A = xf* .. bx*, CSA = bx* .. xs*,
+        # READ = xsQ* .. rodX.
         add_operator_confirmed(constants.OPERATOR_MUL)
+        for blank_kind in constants.MUL_BLANKS_READING_A + constants.MUL_BLANKS_READING_ROW:
+            for value in DIGIT_VALUES:
+                add_grid_cell(blank_cell(blank_kind, value))
+        for cell_kind in constants.MUL_CELL_KINDS:
+            for a_value in DIGIT_VALUES:
+                for b_value in DIGIT_VALUES:
+                    add_grid_cell(filled_cell(cell_kind, a_value, b_value))
+        for row_kind in constants.MUL_ROW_KINDS:
+            for value in DIGIT_VALUES:
+                add_digit_state(b_confirmed(row_kind, value), value)
+        for cell_kind in constants.MUL_CELL_KINDS:
+            for low in DIGIT_VALUES:
+                for high in DIGIT_VALUES:
+                    add_grid_cell(sum_cell(cell_kind, low, high))
+        for digit in DIGIT_VALUES:
+            for carry in range(2):
+                for high in DIGIT_VALUES:
+                    add_grid_cell(carried_cell(digit, carry, high))
+        add(constants.GLYPH_EQ_MUL, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+        add_hidden_state(constants.GLYPH_TOP_ROD_MUL)
+        add_hidden_state(constants.GLYPH_ROD_MUL)
+        add_hidden_state(constants.GLYPH_OVERFLOW_MUL)
         for value in DIGIT_VALUES:
-            add(f"eqM{value}", constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
-        add_hidden_state(GLYPH_SLOT[constants.OPERATOR_MUL])
-        for value in DIGIT_VALUES:
-            add_hidden_state(f"ma{value}")
+            add_hidden_state(rod_digit(value))
         for value in DIGIT_VALUES:
             add_digit_state(f"dV{value}", value)
         add_operator_confirmed(constants.OPERATOR_DIV)
@@ -437,14 +554,6 @@ def build_inventory(max_digits):
             for borrow in range(2):
                 add_hidden_state(f"rs{value}_{borrow}")
                 add_hidden_state(f"rn{value}_{borrow}")
-
-        # Multiplication by one digit: broadcast states and results.
-        for value in DIGIT_VALUES:
-            for multiplier in DIGIT_VALUES:
-                add_hidden_state(f"sm{value}_{multiplier}")
-        for value in DIGIT_VALUES:
-            for carry in range(MAX_MUL_CARRY + 1):
-                add_hidden_state(f"rm{value}_{carry}")
 
         # Division by one digit: quotient states and result decorations.
         for divisor in NONZERO_DIGITS:

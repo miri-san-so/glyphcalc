@@ -12,14 +12,15 @@ glyphs to text (visible result glyphs are marked) and compares with the oracle i
 Suites:
     add sub mul div   random expressions (all operator characters)
     lengths           every operand-length pair (|A|,|B|) in 1..N per operator, several cases each;
-                      x and / with |B| >= 2 must stay untouched
+                      / with |B| >= 2 must stay untouched (x computes every pair, D43)
     maxlen            maximum-length operands for every operator (abort count must be 0)
     edge              hand-written boundary and malformed inputs (research/06, research/07)
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     strict-splits     (Strict only) runs that start inside A must show no result
     multi text noise  several expressions per line, expressions in text, random noise
     exhaustive        (--exhaustive) every operand pair of 1-2 digits for all seven operator
-                      characters, and every 3-digit A with a 1-digit B for x * / and the divide sign
+                      characters, every 3-digit A with a 1-digit B for x * / and the divide sign,
+                      and every 3-digit A with a 2-digit B for * (the multiplication grid, D43)
 Exits with status 1 if anything fails or any shaping call aborts.
 """
 
@@ -120,7 +121,7 @@ def edge_case_lines(max_digits):
             # signs, unicode operators, separators
             "7\u22129=", "6\u00d77=", "84\u00f74=", "85\u00f74=", "9\u00f70=", "1\u22121=", "0\u22120=",
             "2\u00d7\u00d73=", "8\u00f7\u00f72=", "1+-2=", "1--2=", "1-\u22122=", "5*-3=", "-5*3=",
-            "\u00d75=", "5\u00d7=", "12\u00d734=", "12\u00f734=",
+            "\u00d75=", "5\u00d7=", "12\u00d734=", "12\u00f734=", "512*512=", "512\u00d7512=", "1\u00d7512=",
             f"{ones}+{ones}=", f"{ones}-{longest}=", f"{longest}-{ones}=", f"{power}-{longest}=",
             f"{longest}-{power}=", f"{power}*0=", f"{power}/9=",
             "1.0+1=", "1+1.0=", "1,000+1=", "a1+1=", "r1+1=", "E1+1=", "1+1=r", "1+1=E",
@@ -183,8 +184,9 @@ def addsub_width_lines(max_digits):
 def over_limit_lines(max_digits):
     """Return operands one or two digits over the limit, with every leading digit, every operator.
 
-    Each must show no result: x and / revert the expression (the N+1st-digit overflow tags of
-    every value are exercised); + and - mark it dead from the top rod (D36), A or B too long.
+    Each must show no result: x and / revert the expression when A is too long (the N+1st-digit
+    overflow tags of every value are exercised); + and - mark it dead from the top rod (D36), A or
+    B too long; x marks it dead from the grid's top rod when B is too long (D43).
 
     Args:
         max_digits: N (an OperandWidths also gives W).
@@ -200,6 +202,11 @@ def over_limit_lines(max_digits):
                 for operator in ("+", "-", "\u2212"):
                     too_long = leading_digit + "7" * (testlib.addsub_width(max_digits) + extra_digits - 1)
                     lines.append(f"3{operator}{too_long}=")
+                # x with B too long (D43): the grid's top rod reads a cell, the expression is dead.
+                for operator in ("*", "\u00d7"):
+                    too_long = leading_digit + "7" * (int(max_digits) + extra_digits - 1)
+                    lines.append(f"3{operator}{too_long}=")
+                    lines.append(f"{'9' * int(max_digits)}{operator}{too_long}=")
         # + / - overflow with random digits on both sides (D36): every rod state must turn dead.
         random_source = testlib.make_random_source(OVERFLOW_SEED)
         width = testlib.addsub_width(max_digits)
@@ -338,8 +345,8 @@ def length_pair_lines(random_source, max_digits, prefix):
     """Return cases for every operand-length pair (|A|, |B|) and every operator: + and - over
     addsub_test_lengths (both minus characters), x and / over 1..N.
 
-    For + and - every pair is valid. For x and / only |B| = 1 computes; |B| >= 2 is included too
-    and must stay untouched.
+    For + and - and (D43) x every pair is valid. For / only |B| = 1 computes; |B| >= 2 is
+    included too and must stay untouched.
 
     Args:
         random_source: random.Random.
@@ -388,6 +395,14 @@ def max_length_lines(max_digits, prefix):
         for operator_char in testlib.MUL_OPERATORS + testlib.DIV_OPERATORS:
             for digit in "0179":
                 lines += [f"{prefix}{longest}{operator_char}{digit}=", f"{prefix}{power}{operator_char}{digit}="]
+        # The full N x N multiplication grid (D43): every row and column in use, the 2N-digit
+        # product, the q = N row stack with a one-digit A, and a line of several full grids.
+        for operator_char in testlib.MUL_OPERATORS:
+            lines += [f"{prefix}{longest}{operator_char}{longest}=", f"{prefix}{power}{operator_char}{longest}=",
+                      f"{prefix}{longest}{operator_char}{power}=", f"{prefix}1{operator_char}{longest}=",
+                      f"{prefix}9{operator_char}{longest}=", f"{prefix}{power}{operator_char}{power}=",
+                      f"{prefix}512{operator_char}512="]
+        lines.append(" ".join(f"{prefix}{longest}\u00d7{longest}=" for _ in range(4)))
         # Many maximum-length expressions on one line (the budget grows with the line length).
         lines.append(" ".join(f"{prefix}{longest_addsub}+{longest_addsub}=" for _ in range(8)))
         return lines
@@ -397,7 +412,8 @@ def max_length_lines(max_digits, prefix):
 
 def exhaustive_lines(prefix):
     """Return every operand pair of 1-2 digit strings for all seven operator characters, plus
-    every 3-digit A with a 1-digit B for the four multiplication and division characters.
+    every 3-digit A with a 1-digit B for the four multiplication and division characters, plus
+    every 3-digit A with a 2-digit B for '*' (three grid rows of carries, decision D43).
 
     Args:
         prefix: text put before each expression.
@@ -413,6 +429,9 @@ def exhaustive_lines(prefix):
             for left_value in range(1000):
                 for digit in testlib.DIGITS:
                     lines.append(f"{prefix}{left_value:03d}{operator_char}{digit}=")
+        for left_value in range(1000):
+            for right_value in range(100):
+                lines.append(f"{prefix}{left_value:03d}*{right_value:02d}=")
         return lines
     except Exception as error:
         raise RuntimeError(f"exhaustive_lines failed: {error}") from error
@@ -652,6 +671,7 @@ def measure_timing(shaper, max_digits, prefix):
         longest = "9" * max_digits
         samples = {
             "add": f"{longest}+{longest}=", "sub": f"1-{longest}=", "mul": f"{longest}*9=", "div": f"{longest}/7=",
+            "mul_grid": f"{longest}*{longest}=", "mul_512": "512*512=",
             "short_add": "12+30=",
         }
         timings = {}

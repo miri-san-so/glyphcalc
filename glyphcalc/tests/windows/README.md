@@ -64,7 +64,9 @@ Type `129+871=`. The font should draw `1000` after the `=`, underlined.
 | `7−9=` | `7−9=-2` | nothing added | real minus sign |
 | `12*9=` | `12*9=108` | nothing added | asterisk |
 | `1 000+1=` | unchanged | unchanged | must stay untouched |
-| `12×34=` | unchanged | unchanged | must stay untouched |
+| `12×34=` | `12×34=408` | nothing added | multi-digit multiplication (grid) |
+| `512*512=` | `512*512=262144` | nothing added | multi-digit multiplication (grid) |
+| 20 digits × 20 digits | `...=9999999999999999999800000000000000000001` | nothing added | full multiplication grid: long backtrack, GDEF mark/ligature views |
 
 The same table is in `windows-test.html` with a PASS/FAIL check. Why the Strict column shows "nothing" for lines that start a run: Strict needs a `=` or a space right before the first number.
 

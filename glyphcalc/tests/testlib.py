@@ -4,7 +4,8 @@ The oracle states the input policy independently of the GSUB program:
 
     an expression is  A op B =  where A is the maximal run of ASCII digits before op and
       op in + - \u2212 : A and B have 1..W digits (W = 169 since v2, decision D36)
-      op in * \u00d7 / \u00f7 : A has 1..N digits (N = 20) and B is exactly one digit
+      op in * \u00d7 : A and B have 1..N digits (N = 20, the multiplication grid, decision D43)
+      op in / \u00f7 : A has 1..N digits and B is exactly one digit
     right guard: '=' is not followed by a digit (ASCII or full-width), by '=', or by any number of
       space-like characters and then a digit; nor (D42), directly or across spaces, by a sign or
       point (+ - \u2212 .) and then a digit (`3-5=-2`, `7-9= -2`, `2+2=.5` are written answers)
@@ -215,11 +216,11 @@ class Oracle:
         """Return True if a valid expression's operand A starts at ``start`` (after spaces).
 
         Mirrors the font: TAG gives A tags only to the digits of a well-formed ``A op B =``
-        whose own '=' is not guarded (checked recursively to the right). For x and / the
-        operands must also fit (A carries position tags up to N); for + and - any length counts
-        (v2 tags carry no position, decision D36: a too-long + / - expression after the spaces
-        still releases the guard, although it shows no result itself). The left boundary is a
-        space here, which is valid in both modes.
+        whose own '=' is not guarded (checked recursively to the right). For x and / A must fit
+        (A carries position tags up to N), and for / B must be one digit; for + and - any length
+        counts, and so does B of x (v2 tags carry no position, decisions D36 / D43: a too-long
+        expression after the spaces still releases the guard, although it shows no result
+        itself). The left boundary is a space here, which is valid in both modes.
 
         Args:
             text: the whole line.
@@ -229,7 +230,10 @@ class Oracle:
             match = CANDIDATE_PATTERN.match(text, start)
             if match is None:
                 return False
-            if match.group(2) not in ADD_SUB_OPERATORS \
+            if match.group(2) in MUL_OPERATORS:
+                if len(match.group(1)) > self.max_digits:
+                    return False
+            elif match.group(2) not in ADD_SUB_OPERATORS \
                     and not self.operands_ok(match.group(1), match.group(2), match.group(3)):
                 return False
             return self.right_guard_ok(text, match.end())
@@ -245,7 +249,10 @@ class Oracle:
             right_text: digits of B.
         """
         try:
-            if operator_char in MUL_OPERATORS + DIV_OPERATORS:
+            if operator_char in MUL_OPERATORS:
+                # The soroban grid (D43): A and B each 1..N digits.
+                return 1 <= len(left_text) <= self.max_digits and 1 <= len(right_text) <= self.max_digits
+            if operator_char in DIV_OPERATORS:
                 return 1 <= len(left_text) <= self.max_digits and len(right_text) == 1
             return 1 <= len(left_text) <= self.addsub_digits and 1 <= len(right_text) <= self.addsub_digits
         except Exception as error:
@@ -570,7 +577,10 @@ def random_expression(random_source, max_digits, operator_chars):
         operator_char = random_source.choice(operator_chars)
         width = operand_width(max_digits, operator_char)
         left = random_number_text(random_source, random_length(random_source, width))
-        if operator_char in MUL_OPERATORS + DIV_OPERATORS:
+        if operator_char in MUL_OPERATORS:
+            # The soroban grid (D43): B has 1..N digits like A.
+            right = random_number_text(random_source, random_length(random_source, width))
+        elif operator_char in DIV_OPERATORS:
             right = random_source.choice(DIGITS)
         else:
             right = random_number_text(random_source, random_length(random_source, width))

@@ -288,10 +288,17 @@ LOOKUP_REVEAL = "REVEAL"
 LOOKUP_CLOSURE = "CLOSURE"
 LOOKUP_BEADS = "BEADS"
 CLOSURE_ANCHOR_GLYPH = "zero"
+# The multiplication grid (decision D43, research/v2-multiply.md): five Type 8 lookups.
+LOOKUP_MUL_FILL_A0 = "MUL_FILL_A0"
+LOOKUP_MUL_FILL_A = "MUL_FILL_A"
+LOOKUP_MUL_CSA = "MUL_CSA"
+LOOKUP_MUL_CARRY = "MUL_CARRY"
+LOOKUP_MUL_READ = "MUL_READ"
+MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKUP_MUL_CARRY, LOOKUP_MUL_READ)
 TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_FETCH_B,
-    LOOKUP_FETCH_A, LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
-    LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CLOSURE,
+    LOOKUP_FETCH_A) + MUL_GRID_LOOKUPS + (LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
+    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CLOSURE,
 )
 # Lookups registered under the optional display feature instead of rlig (D39).
 DISPLAY_LOOKUPS = (LOOKUP_BEADS,)
@@ -305,10 +312,59 @@ FORWARD_LOOKUPS = (
 # GDEF ligature class and FETCH_A carries this lookup flag, so every result rod is a constant
 # number of visible glyphs after its A digit, whatever the length of B.
 LOOKUP_FLAG_IGNORE_LIGATURES = "IgnoreLigatures"
+# The fill and read views of the multiplication grid (D43) also hide GDEF marks: the B row heads
+# are ligatures, the blank cells of rows above row 0 and the carry-save body cells are marks.
+LOOKUP_FLAG_GRID_VIEW = "IgnoreLigatures IgnoreMarks"
 GDEF_CLASS_BASE = "base"
 GDEF_CLASS_LIGATURE = "ligature"
 GDEF_CLASS_MARK = "mark"
 LOOKUP_REMAINDER_INSERT = "REM_INSERT"
+
+# ---------------------------------------------------------------------------
+# Multiplication grid glyph families (decision D43, research/v2-multiply.md)
+# ---------------------------------------------------------------------------
+# A row of N+1 cells (k' = N .. 0, left to right) follows every confirmed B digit of x:
+#   L  row 0 (b_0, next to '='), when B has 2 or more digits
+#   M  a middle row (b_1 .. b_{q-2})
+#   T  the top row (b_{q-1}, next to the operator), when B has 2 or more digits
+#   U  the only row, when B has one digit
+MUL_ROW_LOW = "L"
+MUL_ROW_MIDDLE = "M"
+MUL_ROW_TOP = "T"
+MUL_ROW_SINGLE = "U"
+MUL_ROW_KINDS = (MUL_ROW_LOW, MUL_ROW_MIDDLE, MUL_ROW_TOP, MUL_ROW_SINGLE)
+# Cell kinds after FILL:
+#   R  body cell of a non-top row (its carry-save state is a GDEF mark: hidden from READ)
+#   Q  tail cell (k' = 0) of a non-top row: its low digit is a final product digit
+#   P  cell of the top / single row: resolved by CARRY and read by READ
+MUL_CELL_BODY = "R"
+MUL_CELL_TAIL = "Q"
+MUL_CELL_TOP = "P"
+MUL_CELL_KINDS = (MUL_CELL_BODY, MUL_CELL_TAIL, MUL_CELL_TOP)
+# Blank cells inserted by PAD. Lb / Lt / U are read by FILL_A0 (GDEF base); Mb / Mt / T are
+# filled from the row to their right by FILL_A (GDEF mark, so FILL_A0's view skips them).
+MUL_BLANK_LOW_BODY = "Lb"
+MUL_BLANK_LOW_TAIL = "Lt"
+MUL_BLANK_MIDDLE_BODY = "Mb"
+MUL_BLANK_MIDDLE_TAIL = "Mt"
+MUL_BLANK_TOP = "T"
+MUL_BLANK_SINGLE = "U"
+MUL_BLANKS_READING_A = (MUL_BLANK_LOW_BODY, MUL_BLANK_LOW_TAIL, MUL_BLANK_SINGLE)
+MUL_BLANKS_READING_ROW = (MUL_BLANK_MIDDLE_BODY, MUL_BLANK_MIDDLE_TAIL, MUL_BLANK_TOP)
+MUL_BLANK_TO_CELL = {
+    MUL_BLANK_LOW_BODY: MUL_CELL_BODY, MUL_BLANK_LOW_TAIL: MUL_CELL_TAIL, MUL_BLANK_SINGLE: MUL_CELL_TOP,
+    MUL_BLANK_MIDDLE_BODY: MUL_CELL_BODY, MUL_BLANK_MIDDLE_TAIL: MUL_CELL_TAIL, MUL_BLANK_TOP: MUL_CELL_TOP,
+}
+MUL_PREFIX_B_CONFIRMED = "bx"   # bx{row kind}{v}: confirmed B digit of x, GDEF ligature (row head)
+MUL_PREFIX_BLANK = "xb"         # xb{blank kind}{b}
+MUL_PREFIX_FILLED = "xf"        # xf{cell kind}_{a}_{b}
+MUL_PREFIX_SUM = "xs"           # xs{cell kind}_{low}_{high}: carry-save pair
+MUL_PREFIX_CARRIED = "xc"       # xc_{digit}_{carry}_{high}: top row after CARRY
+MUL_PREFIX_ROD_DIGIT = "xr"     # xr{v}: product rod holding digit v (READ)
+GLYPH_EQ_MUL = "eqX"            # confirmed '=' of a multiplication
+GLYPH_ROD_MUL = "rodX"          # empty product rod
+GLYPH_TOP_ROD_MUL = "topX"      # rod of column 2N: overflow detector (B longer than N digits)
+GLYPH_OVERFLOW_MUL = "ovfX"
 
 # ---------------------------------------------------------------------------
 # HarfBuzz sanitizer limits (research/01 section 7.4)
@@ -323,6 +379,7 @@ CANARY_CASES = (
     ("129+871=", "129+871=1000"),
     ("3-5=", "3-5=-2"),
     ("12\u00d79=", "12\u00d79=108"),
+    ("512*512=", "512*512=262144"),
     ("17/5=", "17/5=3r2"),
     ("7\u00f70=", "7\u00f70=E"),
     # Long cases: the deepest pipeline glyphs (hb-subset's bounded closure used to drop them).

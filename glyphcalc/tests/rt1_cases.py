@@ -77,7 +77,8 @@ RT1_CASES = (
     ("2+2= 5+5", NO_RESULT, NO_RESULT),
     ("2+2= 5+5= 7", NO_RESULT, NO_RESULT),
     ("2+2= 1 000+1=", NO_RESULT, NO_RESULT),
-    ("2+2= 3*12=", NO_RESULT, NO_RESULT),
+    # v2 (decision D43): x takes a B of 1..N digits, so a multi-digit x after '= ' computes.
+    ("2+2= 3*12=", "2+2=4 3*12=36", "2+2= 3*12=36"),
     ("2+2= \uff12+2=", NO_RESULT, NO_RESULT),
     # Decision D42 (found by the v2 syntax study): a signed or decimal number after '=' is an answer
     # already written down, so the '=' is guarded like `2+2=4` (v2.0 showed `3-5=-2-2`).
@@ -99,6 +100,12 @@ RT1_CASES = (
     ("2+2= " + "1" * 170 + "+1=", "2+2=4 " + "1" * 170 + "+1=", NO_RESULT),
     ("2+2= 1-" + "1" * 170 + "=", "2+2=4 1-" + "1" * 170 + "=", NO_RESULT),
     ("2+2= " + "1" * 21 + "\u00d71=", NO_RESULT, NO_RESULT),
+    # B of x is position-free like + and - (D43): a too-long B still releases the guard, but its
+    # own expression shows nothing (the grid's top rod catches it).
+    ("2+2= 3\u00d7" + "1" * 21 + "=", "2+2=4 3\u00d7" + "1" * 21 + "=", NO_RESULT),
+    ("512*512=", "512*512=262144", NO_RESULT),
+    ("=512\u00d7512=", NO_RESULT, "=512\u00d7512=262144"),
+    (" 12\u00d734= 56*78=", " 12\u00d734=408 56*78=4368", " 12\u00d734=408 56*78=4368"),
     ("2+2= 5=", NO_RESULT, NO_RESULT),
     ("2+2= 1.5+1=", NO_RESULT, NO_RESULT),
     ("2+2= 15+1=", "2+2=4 15+1=16", "2+2= 15+1=16"),
@@ -112,7 +119,8 @@ RT1_CASES = (
 )
 
 # Lines that only the strict font is required to keep blank: a run that starts inside A.
-STRICT_SPLIT_SOURCES = ("=129+871=", "=99999999999999999999+1=", "=1234\u00d79=", "=987654321/7=", "=1000-1=")
+STRICT_SPLIT_SOURCES = ("=129+871=", "=99999999999999999999+1=", "=1234\u00d79=", "=1234\u00d75678=", "=987654321/7=",
+                        "=1000-1=")
 
 
 def expected_line(case, mode):

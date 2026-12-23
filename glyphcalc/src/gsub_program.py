@@ -1,4 +1,5 @@
-"""Generate the GlyphCalc GSUB program (OpenType feature-file text), v2 (decision D36).
+"""Generate the GlyphCalc GSUB program (OpenType feature-file text), v2 (decision D36) with the
+multi-digit multiplication grid (decision D43, research/v2-multiply.md).
 
 Engine: + and - use fixed result rods read at constant distances (research/05 §4.1: B is hidden
 from FETCH_A through the GDEF ligature class, so no padding and no position tags are needed and
@@ -6,7 +7,7 @@ the width W costs no glyphs); x and / keep the padded fixed frame of research/06
 Syntax (no spaces inside an expression):
 
     A+B=  A-B=  A\u2212B=        A, B: 1..W digits      result inserted after '=' (may be negative)
-    A*d=  A\u00d7d=              A: 1..N digits, d: one digit
+    A*B=  A\u00d7B=              A: 1..N digits, B: 1..N digits (soroban grid, all Type 8)
     A/d=  A\u00f7d=              quotient, then 'r' + remainder when it is not 0; 'E' when d = 0
 
 Pipeline (top-level lookups, executed in this order, each one pass over the line). All of them
@@ -21,18 +22,29 @@ are registered under the rlig feature only (decision D25).
     2 CONFIRM    Type 6, L->R  check the left boundary of A (loose or strict, see below); revert
                                malformed chains to the raw glyphs (the revert cascades through the
                                whole expression); record the operator in the B digits and in '='
-    3 PAD        Type 2        x, /: left-pad A to exactly N digits with zero-width zeros and insert
-                               N+1 (N) typed result slots; + and -: insert the top rod and W rods
-    4 COPY_A     Type 6, L->R  x, /: every slot reads its A digit from a fixed backtrack distance
+    3 PAD        Type 2        x, /: left-pad A to exactly N digits with zero-width zeros; /: insert
+                               N result slots; x: insert a row of N+1 cells after every B digit
+                               and the top rod + 2N product rods after '='; + and -: insert the top
+                               rod and W rods
+    4 COPY_A     Type 6, L->R  /: every slot reads its A digit from a fixed backtrack distance
     5 FETCH_B    Type 8, R->L  + and -: rod k reads b_k at distance W+2 (W+1 glyphs between);
                                once B is exhausted every rod to the left is too; the top rod
                                reading a B digit means B is too long (overflow)
     6 FETCH_A    Type 8, R->L  + and -, IgnoreLigatures (B hidden): rod k reads a_k at distance W+3
                                and forms the column sum / difference; exhaustion as in FETCH_B
+   7a MUL_FILL_A0 Type 8, view x: the cells of row 0 (next to '=') read a_{k'} at view distance N+2
+                               (view = IgnoreLigatures IgnoreMarks: B digits and the other rows
+                               are hidden)
+   7b MUL_FILL_A  Type 8, R->L x: every other row reads a_{k'} from the row to its right (distance N+2)
+   7c MUL_CSA     Type 8, R->L x: carry-save accumulation, least significant row first; a cell
+                               reads low (distance N+1) and high (distance N+2) of the previous row
+   7d MUL_CARRY   Type 8, R->L x: carry ripple along the top row
+   7e MUL_READ    Type 8, view x: product rod c reads column c at view distance 2N+2 (row tails for
+                               the low columns, the top row for the others); the top rod reads a
+                               cell only when B has more than N digits (overflow)
     7 LOCAL      Type 6, L->R  - : sign of the result (first non-zero column decides)
-                               x : broadcast the multiplier digit along the slots
                                / : remainder transducer, one quotient digit per slot
-    8 RIPPLE     Type 8, R->L  + carry, - borrow, x carry (one right-to-left pass each, merged)
+    8 RIPPLE     Type 8, R->L  + carry, - borrow (one right-to-left pass each, merged)
     9 REMAINDER  Type 6 + 2    / : append 'r' and the remainder digit when it is not 0
    10 ZEROS      Type 6, L->R  blank leading result zeros; put '-' in front of a negative result;
                                normalise every result state to a hidden final glyph h{v}; an
@@ -82,6 +94,7 @@ OVERFLOW = inventory.GLYPH_OVERFLOW
 ADD = constants.OPERATOR_ADD
 SUB = constants.OPERATOR_SUB
 ADDSUB = (ADD, SUB)
+MUL = constants.OPERATOR_MUL
 INDENT = "    "
 
 
@@ -306,6 +319,7 @@ def emit_classes(writer, max_digits, boundary_mode):
         div_ops = operator_raw_glyphs(constants.OPERATOR_DIV)
         all_ops = list(constants.ALL_OPERATOR_GLYPHS)
         writer.define_class("RAW_DIGIT", constants.DIGIT_NAMES)
+        emit_mul_classes(writer)
 
         # Operand tags. A of x and / carries its position (it is padded to N); A of + and - (aP)
         # and B of + and - (bT) carry none (D36).
@@ -313,7 +327,7 @@ def emit_classes(writer, max_digits, boundary_mode):
             writer.define_class(f"AT_{position}", inventory.positioned("aT", position))
         writer.define_class("ALL_AT", inventory.all_positioned("aT", max_digits))
         writer.define_class("AF_ALL", inventory.all_positioned("aF", max_digits))
-        for prefix in ("aO", "aP", "aV", "bT", "baV", "bsV", "dT", "dV", "ma", "da"):
+        for prefix in ("aO", "aP", "aV", "bT", "baV", "bsV", "dT", "dV", "da"):
             writer.define_class(prefix.upper(), inventory.family(prefix))
         writer.define_class("A_TAGS", ["@ALL_AT", "@AP"])
         writer.define_class("A_VALID", ["@AV", "@AF_ALL"])
@@ -333,7 +347,6 @@ def emit_classes(writer, max_digits, boundary_mode):
         writer.define_class("OPV_MUL", [inventory.operator_confirmed(glyph) for glyph in mul_ops])
         writer.define_class("OPV_DIV", [inventory.operator_confirmed(glyph) for glyph in div_ops])
         writer.define_class("OPV_MULDIV", ["@OPV_MUL", "@OPV_DIV"])
-        writer.define_class("EQM", inventory.family("eqM"))
         writer.define_class("EQD", inventory.family("eqD"))
         writer.define_class("EQD_NONZERO", inventory.family("eqD", NONZERO))
 
@@ -345,11 +358,11 @@ def emit_classes(writer, max_digits, boundary_mode):
         # expression, e.g. "1+1= 2+2=") lets the '=' compute.
         writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@AO", "@BT", "@DT"])
         writer.define_class("SIGN_POINT", list(constants.SIGN_POINT_GLYPHS))
-        writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@BAV", "@BSV", "@DV"])
+        writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@BAV", "@BSV", "@DV", "@BX_ALL"])
         writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
-                                          inventory.GLYPH_EQ_TAG_MUL, inventory.GLYPH_EQ_TAG_DIV])
+                                          inventory.GLYPH_EQ_TAG_DIV])
         writer.define_class("BAD_PREDECESSOR", bad_predecessors(boundary_mode) + [
-            "@OPV_ALL", inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, "@EQM", "@EQD",
+            "@OPV_ALL", inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, constants.GLYPH_EQ_MUL, "@EQD",
         ])
 
         # + and - rods (D36): FETCH_B outputs, FETCH_A column states.
@@ -369,9 +382,6 @@ def emit_classes(writer, max_digits, boundary_mode):
             writer.define_class(f"SG_{sign}", [
                 inventory.signed_difference_glyph(value, sign) for value in inventory.signed_range()
             ])
-        for multiplier in DIGITS:
-            writer.define_class(f"SM_{multiplier}", [f"sm{value}_{multiplier}" for value in DIGITS])
-        writer.define_class("MSRC", [SLOT[constants.OPERATOR_MUL], "@MA"])
         quotient_all = []
         quotient_zero = []
         for divisor in NONZERO:
@@ -392,23 +402,18 @@ def emit_classes(writer, max_digits, boundary_mode):
         writer.define_class("RSN_BORROW1", [f"{prefix}{value}_1" for prefix in ("rs", "rn") for value in DIGITS])
         writer.define_class("RSN_ZERO", ["rs0_0", "rs0_1", "rn0_0", "rn0_1"])
         writer.define_class("RN_NONZERO", [f"rn{value}_{borrow}" for value in NONZERO for borrow in range(2)])
-        writer.define_class("RM_ANY", [f"rm{value}_{carry}" for value in DIGITS
-                                       for carry in range(inventory.MAX_MUL_CARRY + 1)])
-        writer.define_class("RM_ZERO", [f"rm0_{carry}" for carry in range(inventory.MAX_MUL_CARRY + 1)])
-        for carry in range(1, inventory.MAX_MUL_CARRY + 1):
-            writer.define_class(f"RM_CARRY_{carry}", [f"rm{value}_{carry}" for value in DIGITS])
 
         # Overflowed + / - expressions: every rod state ZEROS may meet after the top rod.
-        writer.define_class("OVERFLOW_ANY", [OVERFLOW[ADD], OVERFLOW[SUB]])
+        writer.define_class("OVERFLOW_ANY", [OVERFLOW[ADD], OVERFLOW[SUB], constants.GLYPH_OVERFLOW_MUL])
         signed_all = [inventory.signed_difference_glyph(value, sign) for sign in inventory.SIGNS
                       for value in inventory.signed_range()]
         writer.define_class("ADDSUB_STATES", ["@RA_ANY", "@RSN_ANY", "@S_ALL", "@SD_ALL",
                                               inventory.GLYPH_SIGN_UNDECIDED] + signed_all
-                            + list(inventory.BOTH_EXHAUSTED.values()))
+                            + list(inventory.BOTH_EXHAUSTED.values()) + ["@XR_ALL"])
 
         # Back end: hidden final glyphs, sealed '=', sealed and visible result (D36 chain).
         sealable = list(inventory.HIDDEN_TO_VISIBLE)
-        writer.define_class("EQ_SEALABLE", [inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, "@EQM", "@EQD"])
+        writer.define_class("EQ_SEALABLE", [inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, constants.GLYPH_EQ_MUL, "@EQD"])
         writer.define_class("HIDDEN_FINAL", list(inventory.HIDDEN_TO_VISIBLE))
         writer.define_class("VISIBLE_FINAL", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
         writer.define_class("SEALABLE", sealable)
@@ -430,7 +435,6 @@ def emit_classes(writer, max_digits, boundary_mode):
                                                  "@OPV_ADD", PAD_A, "@AV"])
         writer.define_class("WILD_FETCH_A_SUB", ["@AV", "@OPV_SUB", inventory.GLYPH_EQ_SUB, OVERFLOW[SUB],
                                                  "@FB_SUB", STOP[SUB]])
-        writer.define_class("LAYOUT_MUL", [PAD_A, "@AV", "@OPV_MUL", "@DV", "@EQM", SLOT[constants.OPERATOR_MUL], "@MA"])
         writer.define_class("LAYOUT_DIV", [PAD_A, "@AV", "@OPV_DIV", "@DV", "@EQD_NONZERO",
                                            SLOT[constants.OPERATOR_DIV], "@DA"])
     except Exception as error:
@@ -470,14 +474,14 @@ def emit_tag(writer, max_digits):
         writer.rule(f"rsub {constants.GLYPH_SPACE}' {constants.GLYPH_SPACE_BEFORE_DIGIT} "
                     f"by {constants.GLYPH_SPACE_BEFORE_DIGIT}")
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' {constants.GLYPH_SPACE_BEFORE_DIGIT} by {constants.GLYPH_EQUAL}")
-        writer.rule(f"rsub @RAW_DIGIT @OP_RAW_MUL @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_MUL}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_DIV @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_DIV}")
         writer.rule(f"rsub @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_ADDSUB}")
-        eq_tags_muldiv = glyph_list([inventory.GLYPH_EQ_TAG_MUL, inventory.GLYPH_EQ_TAG_DIV])
-        writer.rule(f"rsub @OP_RAW_MULDIV @RAW_DIGIT' {eq_tags_muldiv} by @DT")
+        writer.rule(f"rsub @OP_RAW_DIV @RAW_DIGIT' {inventory.GLYPH_EQ_TAG_DIV} by @DT")
         writer.rule(f"rsub @RAW_DIGIT' {glyph_list([inventory.GLYPH_EQ_TAG_ADDSUB, '@BT'])} by @BT")
         writer.rule("rsub @RAW_DIGIT @OP_RAW_ADDSUB' @BT by @OPT_ADDSUB")
-        writer.rule("rsub @RAW_DIGIT @OP_RAW_MULDIV' @DT by @OPT_MULDIV")
+        # x takes B of any length, position-free like + and - (the grid's top rod catches |B| > N).
+        writer.rule("rsub @RAW_DIGIT @OP_RAW_MUL' @BT by @OPT_MUL")
+        writer.rule("rsub @RAW_DIGIT @OP_RAW_DIV' @DT by @OPT_DIV")
         # + and -: A digits carry no position (D36); a too-long operand is caught by the top rod.
         writer.rule("rsub @RAW_DIGIT' [@OPT_ADDSUB @AP] by @AP")
         writer.rule("rsub @RAW_DIGIT' @OPT_MULDIV by @AT_1")
@@ -527,15 +531,19 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule("sub @OPT_ALL' by @OPV_ALL")
         writer.rule("sub [@OPV_ADD @BAV] @BT' by @BAV")
         writer.rule("sub [@OPV_SUB @BSV] @BT' by @BSV")
+        # x: every B digit becomes the head of a grid row; its kind says where the row is
+        # (T next to the operator, L next to '=', U both, M in between).
+        writer.rule(f"sub @OPV_MUL @BT' {inventory.GLYPH_EQ_TAG_ADDSUB} by @BX_{constants.MUL_ROW_SINGLE}")
+        writer.rule(f"sub @OPV_MUL @BT' by @BX_{constants.MUL_ROW_TOP}")
+        writer.rule(f"sub @BX_ALL @BT' {inventory.GLYPH_EQ_TAG_ADDSUB} by @BX_{constants.MUL_ROW_LOW}")
+        writer.rule(f"sub @BX_ALL @BT' by @BX_{constants.MUL_ROW_MIDDLE}")
         writer.rule(f"sub @BT' by {raw_digits}")
         writer.rule("sub @OPV_MULDIV @DT' by @DV")
         writer.rule(f"sub @DT' by {raw_digits}")
         writer.rule(f"sub @BAV {inventory.GLYPH_EQ_TAG_ADDSUB}' by {inventory.GLYPH_EQ_ADD}")
         writer.rule(f"sub @BSV {inventory.GLYPH_EQ_TAG_ADDSUB}' by {inventory.GLYPH_EQ_SUB}")
+        writer.rule(f"sub @BX_ALL {inventory.GLYPH_EQ_TAG_ADDSUB}' by {constants.GLYPH_EQ_MUL}")
         writer.rule(f"sub {inventory.GLYPH_EQ_TAG_ADDSUB}' by {constants.GLYPH_EQUAL}")
-        for value in DIGITS:
-            writer.rule(f"sub dV{value} {inventory.GLYPH_EQ_TAG_MUL}' by eqM{value}")
-        writer.rule(f"sub {inventory.GLYPH_EQ_TAG_MUL}' by {constants.GLYPH_EQUAL}")
         for value in DIGITS:
             writer.rule(f"sub dV{value} {inventory.GLYPH_EQ_TAG_DIV}' by eqD{value}")
         writer.rule(f"sub {inventory.GLYPH_EQ_TAG_DIV}' by {constants.GLYPH_EQUAL}")
@@ -545,8 +553,15 @@ def emit_confirm(writer, max_digits, boundary_mode):
 
 
 def emit_pad(writer, max_digits, addsub_digits):
-    """Emit PAD (Type 2): x and / pad A to exactly N digits and get N+1 / N typed result slots;
-    + and - get their top rod and W rods (no operand padding, D36).
+    """Emit PAD (Type 2): x and / pad A to exactly N digits; / gets N typed result slots; every B
+    digit of x gets its grid row of N+1 cells (b baked in) and '=' of x the top rod + 2N product
+    rods; + and - get their top rod and W rods (no operand padding, D36).
+
+    Grid row after B digit b_j (cells k' = N .. 0, left to right):
+        L (j = 0, |B| >= 2)   xfR_0_b  xbLb{b} x (N-1)  xbLt{b}     top cell: a_N = 0, already filled
+        M (0 < j < |B|-1)     xbMb{b} x N  xbMt{b}
+        T (j = |B|-1 >= 1)    xbT{b} x (N+1)
+        U (|B| = 1)           xfP_0_b  xbU{b} x N
 
     Args:
         writer: FeaWriter.
@@ -561,12 +576,15 @@ def emit_pad(writer, max_digits, addsub_digits):
                 writer.rule(f"sub aF{value}_{position} by {padding_a} aV{value}".replace("  ", " "))
         add_slots = " ".join([STOP[ADD]] + [SLOT[ADD]] * addsub_digits)
         sub_slots = " ".join([STOP[SUB]] + [SLOT[SUB]] * addsub_digits)
-        mul_slots = " ".join([SLOT[constants.OPERATOR_MUL]] * (max_digits + 1))
         div_slots = " ".join([SLOT[constants.OPERATOR_DIV]] * max_digits)
         writer.rule(f"sub {inventory.GLYPH_EQ_ADD} by {inventory.GLYPH_EQ_ADD} {add_slots}")
         writer.rule(f"sub {inventory.GLYPH_EQ_SUB} by {inventory.GLYPH_EQ_SUB} {sub_slots}")
         for value in DIGITS:
-            writer.rule(f"sub eqM{value} by eqM{value} {mul_slots}")
+            for row_kind, row_cells in mul_grid_rows(max_digits, value).items():
+                head = inventory.b_confirmed(row_kind, value)
+                writer.rule(f"sub {head} by {head} {' '.join(row_cells)}")
+        product_rods = " ".join([constants.GLYPH_TOP_ROD_MUL] + [constants.GLYPH_ROD_MUL] * (2 * max_digits))
+        writer.rule(f"sub {constants.GLYPH_EQ_MUL} by {constants.GLYPH_EQ_MUL} {product_rods}")
         for divisor in NONZERO:
             writer.rule(f"sub eqD{divisor} by eqD{divisor} {div_slots}")
         writer.rule(f"sub eqD0 by eqD0 {inventory.HIDDEN_ERROR}")
@@ -599,12 +617,6 @@ def emit_nested_lookups(writer):
         writer.begin_lookup(constants.LOOKUP_GLUE_IDENTITY)
         writer.rule("sub @GLUE_ALL by @GLUE_ALL")
         writer.end_lookup()
-        for multiplier in DIGITS:
-            writer.begin_lookup(f"MB_{multiplier}")
-            for value in DIGITS:
-                writer.rule(f"sub ma{value} by sm{value}_{multiplier}")
-            writer.rule(f"sub {SLOT[constants.OPERATOR_MUL]} by sm0_{multiplier}")
-            writer.end_lookup()
         for divisor in NONZERO:
             for remainder in range(divisor):
                 writer.begin_lookup(f"DIV_{divisor}_{remainder}")
@@ -626,9 +638,9 @@ def emit_nested_lookups(writer):
 
 
 def emit_copy_a(writer, max_digits):
-    """Emit COPY_A: every x and / slot reads its A digit from a constant backtrack distance.
+    """Emit COPY_A: every / slot reads its A digit from a constant backtrack distance.
 
-    Distances (slot to A digit): x N+4, / N+3. (+ and - use FETCH_B / FETCH_A since D36.)
+    Distance (slot to A digit): / N+3. (+ and - use FETCH_B / FETCH_A since D36; x uses the grid.)
 
     Args:
         writer: FeaWriter.
@@ -636,7 +648,6 @@ def emit_copy_a(writer, max_digits):
     """
     try:
         wildcard_counts = {
-            constants.OPERATOR_MUL: (max_digits + 3, "LAYOUT_MUL", "ma"),
             constants.OPERATOR_DIV: (max_digits + 2, "LAYOUT_DIV", "da"),
         }
         writer.begin_lookup(constants.LOOKUP_COPY_A)
@@ -720,7 +731,7 @@ def emit_fetch_a(writer, addsub_digits):
 
 
 def emit_local(writer):
-    """Emit LOCAL (Type 6, left to right): sign for -, multiplier broadcast for x, division.
+    """Emit LOCAL (Type 6, left to right): sign for -, division.
 
     Args:
         writer: FeaWriter.
@@ -743,9 +754,6 @@ def emit_local(writer):
         for sign in inventory.SIGNS:
             outputs = [inventory.signed_difference_glyph(value, sign) for value in state_values]
             writer.rule(f"sub @SG_{sign} @SD_ALL' by {glyph_list(outputs)}")
-        for multiplier in DIGITS:
-            writer.rule(f"sub eqM{multiplier} @MSRC' lookup MB_{multiplier}")
-            writer.rule(f"sub @SM_{multiplier} @MSRC' lookup MB_{multiplier}")
         for divisor in NONZERO:
             writer.rule(f"sub eqD{divisor} @DA' lookup DIV_{divisor}_0")
             for remainder in range(divisor):
@@ -756,7 +764,7 @@ def emit_local(writer):
 
 
 def emit_ripple(writer):
-    """Emit RIPPLE (Type 8, right to left): carry for + and x, borrow for -.
+    """Emit RIPPLE (Type 8, right to left): carry for +, borrow for -.
 
     Type 8 lookahead sees the already rewritten right neighbour, i.e. the carry/borrow out of the
     column to the right.
@@ -790,15 +798,6 @@ def emit_ripple(writer):
         writer.rule(f"rsub {inventory.GLYPH_SIGN_UNDECIDED}' by rs0_0")
         writer.rule(f"rsub {STOP[SUB]}' by {BLANK}")
         writer.rule(f"rsub {inventory.BOTH_EXHAUSTED[SUB]}' by {BLANK}")
-        # Multiplication: v*d + carry-in -> rm{digit}_{carry out}.
-        for carry in range(1, inventory.MAX_MUL_CARRY + 1):
-            for multiplier in DIGITS:
-                outputs = [f"rm{(value * multiplier + carry) % 10}_{(value * multiplier + carry) // 10}"
-                           for value in DIGITS]
-                writer.rule(f"rsub @SM_{multiplier}' @RM_CARRY_{carry} by {glyph_list(outputs)}")
-        for multiplier in DIGITS:
-            outputs = [f"rm{(value * multiplier) % 10}_{(value * multiplier) // 10}" for value in DIGITS]
-            writer.rule(f"rsub @SM_{multiplier}' by {glyph_list(outputs)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_ripple failed: {error}") from error
@@ -854,19 +853,311 @@ def emit_zeros(writer):
         # The most significant digit column is nonzero: the minus goes on the blank rod before it
         # (there always is one: the top rod, column W+1, never holds a digit).
         writer.rule(f"sub {BLANK}' @RN_NONZERO by {inventory.HIDDEN_MINUS}")
-        writer.rule(f"sub {glyph_list(['@EQM', BLANK])} @RM_ZERO' @RM_ANY by {BLANK}")
+        writer.rule(f"sub {glyph_list([constants.GLYPH_EQ_MUL, BLANK])} {inventory.rod_digit(0)}' @XR_ALL by {BLANK}")
         writer.rule(f"sub {glyph_list(['@EQD_NONZERO', BLANK])} @Q_ZERO' @Q_ALL by {BLANK}")
         add_targets = [hidden_digit(value) for value in DIGITS for _carry in range(2)]
         writer.rule(f"sub @RA_ANY' by {glyph_list(add_targets)}")
         sub_targets = [hidden_digit(value) for _prefix in ("rs", "rn") for value in DIGITS for _borrow in range(2)]
         writer.rule(f"sub @RSN_ANY' by {glyph_list(sub_targets)}")
-        mul_targets = [hidden_digit(value) for value in DIGITS for _carry in range(inventory.MAX_MUL_CARRY + 1)]
-        writer.rule(f"sub @RM_ANY' by {glyph_list(mul_targets)}")
+        writer.rule(f"sub @XR_ALL' by {glyph_list([hidden_digit(value) for value in DIGITS])}")
         div_targets = [hidden_digit(digit) for divisor in NONZERO for _remainder in range(divisor) for digit in DIGITS]
         writer.rule(f"sub @Q_ALL' by {glyph_list(div_targets)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_zeros failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# v2 multiplication: the LSB-first soroban grid (research/v2-multiply.md)
+# ---------------------------------------------------------------------------
+def mul_b_digits():
+    """Return every confirmed B digit of x (row heads; GDEF LIGATURE so both grid views skip them)."""
+    try:
+        return [inventory.b_confirmed(row_kind, value) for row_kind in constants.MUL_ROW_KINDS for value in DIGITS]
+    except Exception as error:
+        raise RuntimeError(f"mul_b_digits failed: {error}") from error
+
+
+def mul_mark_cells():
+    """Return the grid cells in the GDEF MARK class (hidden from FILL_A0 and READ).
+
+    Blank cells of the middle and top rows are hidden from FILL_A0 (only row 0 reads A); the
+    carry-save body cells of the non-top rows are hidden from READ (only the tails and the top
+    row carry product digits).
+    """
+    try:
+        marks = [inventory.blank_cell(blank_kind, value) for blank_kind in constants.MUL_BLANKS_READING_ROW
+                 for value in DIGITS]
+        marks += [inventory.sum_cell(constants.MUL_CELL_BODY, low, high) for low in DIGITS for high in DIGITS]
+        return marks
+    except Exception as error:
+        raise RuntimeError(f"mul_mark_cells failed: {error}") from error
+
+
+def mul_grid_rows(max_digits, b_value):
+    """Return {row kind: list of N+1 cell glyphs} inserted after a B digit of value ``b_value``.
+
+    Cells run k' = N (left) .. 0 (right). k' = N never holds an A digit (A has at most N digits),
+    so in the rows that read A directly (L, U) it is inserted already filled with a = 0; this
+    keeps every read of A inside A's padding.
+
+    Args:
+        max_digits: N.
+        b_value: the multiplier digit of the row.
+    """
+    try:
+        blank = inventory.blank_cell
+        return {
+            constants.MUL_ROW_LOW: ([inventory.filled_cell(constants.MUL_CELL_BODY, 0, b_value)]
+                                    + [blank(constants.MUL_BLANK_LOW_BODY, b_value)] * (max_digits - 1)
+                                    + [blank(constants.MUL_BLANK_LOW_TAIL, b_value)]),
+            constants.MUL_ROW_MIDDLE: ([blank(constants.MUL_BLANK_MIDDLE_BODY, b_value)] * max_digits
+                                       + [blank(constants.MUL_BLANK_MIDDLE_TAIL, b_value)]),
+            constants.MUL_ROW_TOP: [blank(constants.MUL_BLANK_TOP, b_value)] * (max_digits + 1),
+            constants.MUL_ROW_SINGLE: ([inventory.filled_cell(constants.MUL_CELL_TOP, 0, b_value)]
+                                       + [blank(constants.MUL_BLANK_SINGLE, b_value)] * max_digits),
+        }
+    except Exception as error:
+        raise RuntimeError(f"mul_grid_rows({max_digits}, {b_value}) failed: {error}") from error
+
+
+def filled_targets(blank_kinds, a_value):
+    """Return the filled cells for every blank of ``blank_kinds`` (kind-major, b-minor order).
+
+    Args:
+        blank_kinds: tuple of blank kinds (the input class order).
+        a_value: the A digit read for these cells.
+    """
+    try:
+        return [inventory.filled_cell(constants.MUL_BLANK_TO_CELL[blank_kind], a_value, b_value)
+                for blank_kind in blank_kinds for b_value in DIGITS]
+    except Exception as error:
+        raise RuntimeError(f"filled_targets failed: {error}") from error
+
+
+def filled_inputs():
+    """Return every filled cell as (glyph, cell kind, a, b), in the order of class @XF_ALL."""
+    try:
+        return [(inventory.filled_cell(cell_kind, a_value, b_value), cell_kind, a_value, b_value)
+                for cell_kind in constants.MUL_CELL_KINDS for a_value in DIGITS for b_value in DIGITS]
+    except Exception as error:
+        raise RuntimeError(f"filled_inputs failed: {error}") from error
+
+
+def emit_mul_classes(writer):
+    """Emit the glyph classes of the multiplication grid.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        mul_ops = operator_raw_glyphs(MUL)
+        div_ops = operator_raw_glyphs(constants.OPERATOR_DIV)
+        writer.define_class("OPT_MUL", [inventory.operator_tag(glyph) for glyph in mul_ops])
+        writer.define_class("OPT_DIV", [inventory.operator_tag(glyph) for glyph in div_ops])
+        for row_kind in constants.MUL_ROW_KINDS:
+            writer.define_class(f"BX_{row_kind}", inventory.family(f"{constants.MUL_PREFIX_B_CONFIRMED}{row_kind}"))
+        writer.define_class("BX_ALL", mul_b_digits())
+        writer.define_class("BLANK_A_READ", [inventory.blank_cell(kind, value)
+                                             for kind in constants.MUL_BLANKS_READING_A for value in DIGITS])
+        writer.define_class("BLANK_ROW_READ", [inventory.blank_cell(kind, value)
+                                               for kind in constants.MUL_BLANKS_READING_ROW for value in DIGITS])
+        writer.define_class("XF_ALL", [glyph for glyph, _kind, _a, _b in filled_inputs()])
+        sums = {kind: [inventory.sum_cell(kind, low, high) for low in DIGITS for high in DIGITS]
+                for kind in constants.MUL_CELL_KINDS}
+        writer.define_class("XS_ALL", sums[constants.MUL_CELL_BODY] + sums[constants.MUL_CELL_TAIL]
+                            + sums[constants.MUL_CELL_TOP])
+        writer.define_class("XS_TOP", sums[constants.MUL_CELL_TOP])
+        carried = [inventory.carried_cell(digit, carry, high) for digit in DIGITS for carry in range(2)
+                   for high in DIGITS]
+        writer.define_class("XC_ALL", carried)
+        writer.define_class("XR_ALL", [inventory.rod_digit(value) for value in DIGITS])
+        confirmed_ops = [inventory.operator_confirmed(glyph) for glyph in mul_ops]
+        a_digits = inventory.family("aV")
+        # Wildcards: everything that can sit between a reader and its source (D19 layout safety:
+        # only glyphs of a validated x expression); each is one or two contiguous glyph-ID ranges.
+        writer.define_class("WILD_FILL_A0", confirmed_ops + list(writer_class_members_blanks())
+                            + ["@XF_ALL", PAD_A] + a_digits)
+        writer.define_class("WILD_FILL_A", ["@XF_ALL", "@BX_ALL"])
+        writer.define_class("WILD_CSA", ["@BX_ALL", "@XS_ALL"])
+        writer.define_class("WILD_READ", sums[constants.MUL_CELL_TAIL] + sums[constants.MUL_CELL_TOP]
+                            + ["@XC_ALL", constants.GLYPH_EQ_MUL, constants.GLYPH_TOP_ROD_MUL,
+                               constants.GLYPH_ROD_MUL] + confirmed_ops + [PAD_A] + a_digits)
+        non_top_kinds = (constants.MUL_CELL_BODY, constants.MUL_CELL_TAIL)
+        for value in DIGITS:
+            writer.define_class(f"XF_A{value}", [inventory.filled_cell(kind, value, b_value)
+                                                 for kind in non_top_kinds for b_value in DIGITS])
+            low_sources = [inventory.sum_cell(kind, value, high) for kind in non_top_kinds for high in DIGITS]
+            if value == 0:
+                # k' = N reads the cell left of the previous row's top cell: its row head (low 0).
+                low_sources += ["@BX_L", "@BX_M"]
+            writer.define_class(f"LOW_SRC_{value}", low_sources)
+            writer.define_class(f"HIGH_SRC_{value}", [inventory.sum_cell(kind, low, value)
+                                                      for kind in non_top_kinds for low in DIGITS])
+            writer.define_class(f"READ_SRC_{value}",
+                                [inventory.sum_cell(constants.MUL_CELL_TAIL, value, high) for high in DIGITS]
+                                + [inventory.carried_cell(value, carry, high) for carry in range(2) for high in DIGITS])
+        for carry in range(2):
+            for high in DIGITS:
+                writer.define_class(f"XC_C{carry}_H{high}", [inventory.carried_cell(digit, carry, high)
+                                                            for digit in DIGITS])
+        writer.define_class("READ_SRC_ZERO", confirmed_ops + [PAD_A] + a_digits)
+        writer.define_class("READ_SRC_CELL", sums[constants.MUL_CELL_TAIL] + ["@XC_ALL"])
+    except Exception as error:
+        raise RuntimeError(f"emit_mul_classes failed: {error}") from error
+
+
+def writer_class_members_blanks():
+    """Return every blank grid cell (both GDEF groups), in glyph order."""
+    try:
+        return [inventory.blank_cell(kind, value)
+                for kind in constants.MUL_BLANKS_READING_A + constants.MUL_BLANKS_READING_ROW for value in DIGITS]
+    except Exception as error:
+        raise RuntimeError(f"writer_class_members_blanks failed: {error}") from error
+
+
+def emit_mul_fill_a0(writer, max_digits):
+    """Emit MUL_FILL_A0 (Type 8, view IgnoreLigatures IgnoreMarks): row 0 reads A.
+
+    In the view the B digits (ligatures) and the blank cells of every other row (marks) are
+    hidden, so cell k' of row 0 (or of the single row) sees ``a_{N-1} .. a_0 op c_N .. c_{k'}``:
+    a_{k'} (padding counts as 0) is always N+2 glyphs back.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        wildcards = repeat_class("WILD_FILL_A0", max_digits + 1)
+        writer.begin_lookup(constants.LOOKUP_MUL_FILL_A0)
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_GRID_VIEW};")
+        for a_value in DIGITS:
+            outputs = glyph_list(filled_targets(constants.MUL_BLANKS_READING_A, a_value))
+            writer.rule(f"rsub {source_digit('aV', a_value, PAD_A)} {wildcards} @BLANK_A_READ' by {outputs}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_mul_fill_a0 failed: {error}") from error
+
+
+def emit_mul_fill_a(writer, max_digits):
+    """Emit MUL_FILL_A (Type 8, right to left): every other row reads a_{k'} from the row to its
+    right (rows run b_{q-1} .. b_0 left to right, so the row on the right is the previous row).
+
+    The stride is N+2 (head + N+1 cells), so cell (j, k') reads cell (j-1, k') at lookahead
+    distance N+2; a Type 8 lookahead sees that row already filled in this pass.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        wildcards = repeat_class("WILD_FILL_A", max_digits + 1)
+        writer.begin_lookup(constants.LOOKUP_MUL_FILL_A)
+        for a_value in DIGITS:
+            outputs = glyph_list(filled_targets(constants.MUL_BLANKS_READING_ROW, a_value))
+            writer.rule(f"rsub @BLANK_ROW_READ' {wildcards} @XF_A{a_value} by {outputs}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_mul_fill_a failed: {error}") from error
+
+
+def csa_outputs(low_previous, high_previous):
+    """Return the CSA output class for every filled input, given the previous row's two values.
+
+    Cell (j, k') of column k'+j: s = low(j-1, k'+1) + a*b + high(j-1, k') <= 99, stored as the
+    carry-save pair (s mod 10, s div 10) in the same cell kind.
+
+    Args:
+        low_previous: low digit of the same column in the previous row (0 if none).
+        high_previous: high digit of the column below in the previous row (0 if none).
+    """
+    try:
+        outputs = []
+        for _glyph, cell_kind, a_value, b_value in filled_inputs():
+            total = low_previous + a_value * b_value + high_previous
+            outputs.append(inventory.sum_cell(cell_kind, total % constants.RADIX, total // constants.RADIX))
+        return glyph_list(outputs)
+    except Exception as error:
+        raise RuntimeError(f"csa_outputs({low_previous}, {high_previous}) failed: {error}") from error
+
+
+def emit_mul_csa(writer, max_digits):
+    """Emit MUL_CSA (Type 8, right to left): carry-save accumulation, least significant row first.
+
+    Raster-scan lemma (research/05 §6.3) mirrored for Type 8: the previous row is to the right
+    and already rewritten. low comes from (j-1, k'+1) at distance N+1, high from (j-1, k') at
+    N+2. Rows with no previous row (row 0, the single row) take the fallback rule: their
+    lookahead lands on the product rods, which are not CSA states. The low digit of every tail
+    (k' = 0) is final: later rows start one column higher.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        wildcards = repeat_class("WILD_CSA", max_digits)
+        writer.begin_lookup(constants.LOOKUP_MUL_CSA)
+        for low_previous in DIGITS:
+            for high_previous in DIGITS:
+                writer.rule(f"rsub @XF_ALL' {wildcards} @LOW_SRC_{low_previous} @HIGH_SRC_{high_previous} "
+                            f"by {csa_outputs(low_previous, high_previous)}")
+        writer.rule(f"rsub @XF_ALL' by {csa_outputs(0, 0)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_mul_csa failed: {error}") from error
+
+
+def emit_mul_carry(writer):
+    """Emit MUL_CARRY (Type 8, right to left): resolve the top row's carry-save pairs.
+
+    digit = low_k' + high_{k'-1} + carry_{k'-1}; the right neighbour is already rewritten. The
+    lowest top cell's right neighbour is a row head or '=' (fallback: nothing comes in).
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        top_states = [(low, high) for low in DIGITS for high in DIGITS]
+        writer.begin_lookup(constants.LOOKUP_MUL_CARRY)
+        contexts = [(f" @XC_C{carry}_H{high}", carry, high) for carry in range(2) for high in DIGITS] + [("", 0, 0)]
+        for lookahead, carry_in, high_in in contexts:
+            outputs = []
+            for low, high in top_states:
+                total = low + high_in + carry_in
+                outputs.append(inventory.carried_cell(total % constants.RADIX, total // constants.RADIX, high))
+            writer.rule(f"rsub @XS_TOP'{lookahead} by {glyph_list(outputs)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_mul_carry failed: {error}") from error
+
+
+def emit_mul_read(writer, max_digits):
+    """Emit MUL_READ (Type 8, view IgnoreLigatures IgnoreMarks): product rods read their column.
+
+    In the view only A, the operator, the top row (N+1 cells), the row tails (one per lower
+    row), '=' and the rods are visible: ``A op T_N .. T_0 t_{q-2} .. t_0 = top r_{2N-1} .. r_0``.
+    Column c is then always c+1 glyphs left of '=' and rod c is 2N+1-c glyphs right of it:
+    distance 2N+2 for every c. Columns above the top row read the operator or A: 0. The top rod
+    (column 2N) reads a grid cell only when B has more than N digits: overflow.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        wildcards = repeat_class("WILD_READ", 2 * max_digits + 1)
+        rod = constants.GLYPH_ROD_MUL
+        top_rod = constants.GLYPH_TOP_ROD_MUL
+        writer.begin_lookup(constants.LOOKUP_MUL_READ)
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_GRID_VIEW};")
+        for value in DIGITS:
+            writer.rule(f"rsub @READ_SRC_{value} {wildcards} {rod}' by {inventory.rod_digit(value)}")
+        writer.rule(f"rsub @READ_SRC_ZERO {wildcards} {rod}' by {inventory.rod_digit(0)}")
+        writer.rule(f"rsub @READ_SRC_ZERO {wildcards} {top_rod}' by {inventory.rod_digit(0)}")
+        writer.rule(f"rsub @READ_SRC_CELL {wildcards} {top_rod}' by {constants.GLYPH_OVERFLOW_MUL}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_mul_read failed: {error}") from error
 
 
 def emit_glue(writer):
@@ -961,8 +1252,8 @@ def emit_gdef(writer, glyph_order):
         glyph_order: every glyph name of the font, in order.
     """
     try:
-        ligatures = inventory.family("baV") + inventory.family("bsV") + [BLANK]
-        marks = [constants.GLYPH_COMBINING_MARK]
+        ligatures = inventory.family("baV") + inventory.family("bsV") + [BLANK] + mul_b_digits()
+        marks = [constants.GLYPH_COMBINING_MARK] + mul_mark_cells()
         bases = [name for name in glyph_order if name not in ligatures + marks + [constants.NOTDEF]]
         writer.define_class("GDEF_BASE", bases)
         writer.define_class("GDEF_LIGATURE", ligatures)
@@ -1040,6 +1331,11 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_copy_a(writer, max_digits)
         emit_fetch_b(writer, addsub_digits)
         emit_fetch_a(writer, addsub_digits)
+        emit_mul_fill_a0(writer, max_digits)
+        emit_mul_fill_a(writer, max_digits)
+        emit_mul_csa(writer, max_digits)
+        emit_mul_carry(writer)
+        emit_mul_read(writer, max_digits)
         emit_local(writer)
         emit_ripple(writer)
         emit_remainder(writer)

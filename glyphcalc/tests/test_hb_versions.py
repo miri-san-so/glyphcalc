@@ -27,7 +27,8 @@ For every built version and every font:
                   test_harfbuzz.py and compared with the testlib oracle. A shaping abort (hb_shape_full false)
                   is a failure.
     packed        lines made of K repetitions of short units ("1+1= ", "7-9= ", "6x7= ", "12+30= 7-9= ", 40-digit and
-                  maximum-length sums, text mixed with sums; K = 1 ... 400). Every line must be fully correct on
+                  maximum-length sums, text mixed with sums, "1x1= ", "512*512= "; K = 1 ... 400; plus the
+                  multiplication grid's 12-15.1 ops peak unit and the full N x N grid, K <= 47, D43). Every line must be fully correct on
                   EVERY version (on 2.6.4 the nested-lookup op budget is 64 x input length, so this guards the
                   per-sum cost). Independently each line is classified correct / no_result / partial / WRONG
                   (test_abort_safety.classify); any WRONG on any version fails hard. Counts go in the report.
@@ -323,7 +324,8 @@ def length_corner_lines(random_source, max_digits, prefix):
         lines = []
         for operator_char in testlib.ALL_OPERATOR_CHARS:
             for left_length in lengths:
-                right_lengths = [1] if operator_char in testlib.MUL_OPERATORS + testlib.DIV_OPERATORS else lengths
+                # x takes B of 1..N digits (the grid, D43); / takes one digit.
+                right_lengths = [1] if operator_char in testlib.DIV_OPERATORS else lengths
                 for right_length in right_lengths:
                     for left_text, right_text in (
                             ("9" * left_length, "9" * right_length),
@@ -429,6 +431,14 @@ def packed_lines(random_source, max_digits):
                 if repetitions * len(unit) > hb_constants.PACKED_MAX_CHARS and repetitions > 1:
                     continue
                 lines.append(" " + unit * repetitions)
+        # Multiplication grid units (D43): the 12-15.1 ops peak and the full N x N grid.
+        peak_digits = max(1, min(max_digits, hb_constants.PACKED_GRID_PEAK_GLYPHS // (max_digits + 1)))
+        grid_units = [f"9\u00d7{testlib.random_number_text(random_source, peak_digits)}= ",
+                      f"{'9' * max_digits}\u00d7{'9' * max_digits}= "]
+        for unit in grid_units:
+            for repetitions in hb_constants.PACKED_REPETITIONS:
+                if repetitions <= hb_constants.PACKED_GRID_MAX_REPETITIONS:
+                    lines.append(" " + unit * repetitions)
         return lines
     except Exception as error:
         raise RuntimeError(f"packed_lines failed: {error}") from error

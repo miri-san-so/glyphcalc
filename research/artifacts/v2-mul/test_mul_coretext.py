@@ -4,6 +4,7 @@ HarfBuzz (uharfbuzz).
 
 Usage:
     python3 research/artifacts/v2-mul/test_mul_coretext.py [--widths 8,16] [--cases 400] [--seed S]
+    python3 research/artifacts/v2-mul/test_mul_coretext.py --font glyphcalc/fonts/GlyphCalc-Regular.ttf --widths 20
 
 Needs build/ctbatch, compiled from glyphcalc/tests/coretext/ctbatch.swift
 (``swiftc -O glyphcalc/tests/coretext/ctbatch.swift -o research/artifacts/v2-mul/build/ctbatch``).
@@ -47,6 +48,9 @@ def parse_arguments(argv=None):
         parser.add_argument("--cases", type=int, default=DEFAULT_CASES)
         parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
         parser.add_argument("--report", default=REPORT_PATH)
+        parser.add_argument("--font", default=None,
+                            help="check this TTF (e.g. the integrated glyphcalc/fonts build) instead of the "
+                                 "prototype fonts; --widths must then name its N")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -90,8 +94,14 @@ def check_width(width, arguments):
         arguments: parsed arguments.
     """
     try:
-        font_path = test_mul.font_path(width, constants.STYLE_REGULAR)
-        widths, display_map = testlib.load_display_map(font_path.replace(".ttf", ".display.json"))
+        if arguments.font:
+            font_path = arguments.font
+            display_path = os.path.join(mul_constants.REPO_DIR, "glyphcalc", "build",
+                                        os.path.basename(font_path).replace(".ttf", ".display.json"))
+        else:
+            font_path = test_mul.font_path(width, constants.STYLE_REGULAR)
+            display_path = font_path.replace(".ttf", ".display.json")
+        widths, display_map = testlib.load_display_map(display_path)
         oracle = test_mul.MulOracle(widths, constants.BOUNDARY_LOOSE, decomposes=False)
         random_source = testlib.make_random_source(arguments.seed + width)
         lines = list(measure_mul.corner_lines(width).values())

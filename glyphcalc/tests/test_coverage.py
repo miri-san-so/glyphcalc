@@ -17,7 +17,7 @@ buffer at the start and end of every top-level lookup; the before/after differen
 mappings that really fired.
 
 Length-pair coverage: per operator family, which (len(A), len(B)) pairs computed a result. Required:
-every pair in 1..N x 1..N for + and -, every (1..N, 1) for x and /.
+every pair in 1..N x 1..N for + and - and (decision D43) x, every (1..N, 1) for /.
 
 Writes tests/reports/coverage-<style>.json. Exits 1 if a top-level lookup with non-identity mappings never fired, a line
 decodes wrongly, or length-pair coverage is incomplete (unobserved mappings are only reported).
@@ -61,8 +61,8 @@ FAMILY_ADD = "add"
 FAMILY_SUB = "sub"
 FAMILY_MUL = "mul"
 FAMILY_DIV = "div"
-FAMILIES_FULL_GRID = (FAMILY_ADD, FAMILY_SUB)
-FAMILIES_ONE_DIGIT_B = (FAMILY_MUL, FAMILY_DIV)
+FAMILIES_FULL_GRID = (FAMILY_ADD, FAMILY_SUB, FAMILY_MUL)
+FAMILIES_ONE_DIGIT_B = (FAMILY_DIV,)
 FAMILY_ORDER = (FAMILY_ADD, FAMILY_SUB, FAMILY_MUL, FAMILY_DIV)
 UNKNOWN_GLYPH_TEMPLATE = "gid{glyph_id}"
 
