@@ -1,0 +1,667 @@
+{
+ "1 + 2*3=": {
+  "Regular": "1 + 2*3=\u27e66\u27e7",
+  "Strict": "1 + 2*3=\u27e66\u27e7",
+  "Strict+space": " 1 + 2*3=\u27e66\u27e7"
+ },
+ "10 - 3+2=": {
+  "Regular": "10 - 3+2=\u27e65\u27e7",
+  "Strict": "10 - 3+2=\u27e65\u27e7",
+  "Strict+space": " 10 - 3+2=\u27e65\u27e7"
+ },
+ "1 + 2+3=": {
+  "Regular": "1 + 2+3=\u27e65\u27e7",
+  "Strict": "1 + 2+3=\u27e65\u27e7",
+  "Strict+space": " 1 + 2+3=\u27e65\u27e7"
+ },
+ "100 - 20+5=": {
+  "Regular": "100 - 20+5=\u27e625\u27e7",
+  "Strict": "100 - 20+5=\u27e625\u27e7",
+  "Strict+space": " 100 - 20+5=\u27e625\u27e7"
+ },
+ "8 / 2+2=": {
+  "Regular": "8 / 2+2=\u27e64\u27e7",
+  "Strict": "8 / 2+2=\u27e64\u27e7",
+  "Strict+space": " 8 / 2+2=\u27e64\u27e7"
+ },
+ "8 \\xf7 2+2=": {
+  "Regular": "8 \u00f7 2+2=\u27e64\u27e7",
+  "Strict": "8 \u00f7 2+2=\u27e64\u27e7",
+  "Strict+space": " 8 \u00f7 2+2=\u27e64\u27e7"
+ },
+ "2 \\xd7 3+4=": {
+  "Regular": "2 \u00d7 3+4=\u27e67\u27e7",
+  "Strict": "2 \u00d7 3+4=\u27e67\u27e7",
+  "Strict+space": " 2 \u00d7 3+4=\u27e67\u27e7"
+ },
+ "2 * 3+4=": {
+  "Regular": "2 * 3+4=\u27e67\u27e7",
+  "Strict": "2 * 3+4=\u27e67\u27e7",
+  "Strict+space": " 2 * 3+4=\u27e67\u27e7"
+ },
+ "- 5+3=": {
+  "Regular": "- 5+3=\u27e68\u27e7",
+  "Strict": "- 5+3=\u27e68\u27e7",
+  "Strict+space": " - 5+3=\u27e68\u27e7"
+ },
+ "\\u2212 5+3=": {
+  "Regular": "\u2212 5+3=\u27e68\u27e7",
+  "Strict": "\u2212 5+3=\u27e68\u27e7",
+  "Strict+space": " \u2212 5+3=\u27e68\u27e7"
+ },
+ "1 +\\xa02*3=": {
+  "Regular": "1 +\u00a02*3=\u27e66\u27e7",
+  "Strict": "1 +\u00a02*3=\u27e66\u27e7",
+  "Strict+space": " 1 +\u00a02*3=\u27e66\u27e7"
+ },
+ "2*3 + 4*5=": {
+  "Regular": "2*3 + 4*5=\u27e620\u27e7",
+  "Strict": "2*3 + 4*5=\u27e620\u27e7",
+  "Strict+space": " 2*3 + 4*5=\u27e620\u27e7"
+ },
+ "=1 + 2*3=": {
+  "Regular": "=1 + 2*3=\u27e66\u27e7",
+  "Strict": "=1 + 2*3=\u27e66\u27e7",
+  "Strict+space": "=1 + 2*3=\u27e66\u27e7"
+ },
+ "2 x 3+4=": {
+  "Regular": "2 x 3+4=\u27e67\u27e7",
+  "Strict": "2 x 3+4=\u27e67\u27e7",
+  "Strict+space": " 2 x 3+4=\u27e67\u27e7"
+ },
+ "2+2\\u22605": {
+  "Regular": "2+2=\u27e64\u27e7\u03045",
+  "Strict": "2+2=\u03045",
+  "Strict+space": " 2+2=\u27e64\u27e7\u03045"
+ },
+ "1+1\\u22603": {
+  "Regular": "1+1=\u27e62\u27e7\u03043",
+  "Strict": "1+1=\u03043",
+  "Strict+space": " 1+1=\u27e62\u27e7\u03043"
+ },
+ "2\\xd73\\u22605": {
+  "Regular": "2\u00d73=\u27e66\u27e7\u03045",
+  "Strict": "2\u00d73=\u03045",
+  "Strict+space": " 2\u00d73=\u27e66\u27e7\u03045"
+ },
+ "x\\u22601+1=": {
+  "Regular": "x=\u03041+1=",
+  "Strict": "x=\u03041+1=",
+  "Strict+space": " x=\u03041+1="
+ },
+ "2+2\\u2260": {
+  "Regular": "2+2=\u27e64\u27e7\u0304",
+  "Strict": "2+2=\u0304",
+  "Strict+space": " 2+2=\u27e64\u27e7\u0304"
+ },
+ "2+2=\\u03385": {
+  "Regular": "2+2=\u27e64\u27e7\u03045",
+  "Strict": "2+2=\u03045",
+  "Strict+space": " 2+2=\u27e64\u27e7\u03045"
+ },
+ "1+1\\u2260 3": {
+  "Regular": "1+1=\u27e62\u27e7\u0304 3",
+  "Strict": "1+1=\u0304 3",
+  "Strict+space": " 1+1=\u27e62\u27e7\u0304 3"
+ },
+ "3\\u226e2+1=": {
+  "Regular": "3<\u03042+1=",
+  "Strict": "3<\u03042+1=",
+  "Strict+space": " 3<\u03042+1="
+ },
+ "a\\u2260b": {
+  "Regular": "a=\u0304b",
+  "Strict": "a=\u0304b",
+  "Strict+space": " a=\u0304b"
+ },
+ "2\\xb73+4=": {
+  "Regular": "2\u00b73+4=\u27e67\u27e7",
+  "Strict": "2\u00b73+4=",
+  "Strict+space": " 2\u00b73+4="
+ },
+ "2\\u22c53+4=": {
+  "Regular": "2\u22c53+4=\u27e67\u27e7",
+  "Strict": "2\u22c53+4=",
+  "Strict+space": " 2\u22c53+4="
+ },
+ "2\\u22193+4=": {
+  "Regular": "2\u22193+4=\u27e67\u27e7",
+  "Strict": "2\u22193+4=",
+  "Strict+space": " 2\u22193+4="
+ },
+ "2\\u22173+4=": {
+  "Regular": "2\u22173+4=\u27e67\u27e7",
+  "Strict": "2\u22173+4=",
+  "Strict+space": " 2\u22173+4="
+ },
+ "2\\u27153+4=": {
+  "Regular": "2\u27153+4=\u27e67\u27e7",
+  "Strict": "2\u27153+4=",
+  "Strict+space": " 2\u27153+4="
+ },
+ "10\\u20133+2=": {
+  "Regular": "10\u20133+2=\u27e65\u27e7",
+  "Strict": "10\u20133+2=",
+  "Strict+space": " 10\u20133+2="
+ },
+ "10\\u20143+2=": {
+  "Regular": "10\u20143+2=\u27e65\u27e7",
+  "Strict": "10\u20143+2=",
+  "Strict+space": " 10\u20143+2="
+ },
+ "10\\u20123+2=": {
+  "Regular": "10\u20123+2=\u27e65\u27e7",
+  "Strict": "10\u20123+2=",
+  "Strict+space": " 10\u20123+2="
+ },
+ "10\\u20113+2=": {
+  "Regular": "10\u20113+2=\u27e65\u27e7",
+  "Strict": "10\u20113+2=",
+  "Strict+space": " 10\u20113+2="
+ },
+ "10\\u20103+2=": {
+  "Regular": "10\u20103+2=\u27e65\u27e7",
+  "Strict": "10\u20103+2=",
+  "Strict+space": " 10\u20103+2="
+ },
+ "10\\ufe633+2=": {
+  "Regular": "10\ufe633+2=\u27e65\u27e7",
+  "Strict": "10\ufe633+2=",
+  "Strict+space": " 10\ufe633+2="
+ },
+ "10\\uff0d3+2=": {
+  "Regular": "10\uff0d3+2=\u27e65\u27e7",
+  "Strict": "10\uff0d3+2=",
+  "Strict+space": " 10\uff0d3+2="
+ },
+ "1\\u20442+1=": {
+  "Regular": "1\u20442+1=\u27e63\u27e7",
+  "Strict": "1\u20442+1=",
+  "Strict+space": " 1\u20442+1="
+ },
+ "3\\u22154+1=": {
+  "Regular": "3\u22154+1=\u27e65\u27e7",
+  "Strict": "3\u22154+1=",
+  "Strict+space": " 3\u22154+1="
+ },
+ "1\\uff0b2+3=": {
+  "Regular": "1\uff0b2+3=\u27e65\u27e7",
+  "Strict": "1\uff0b2+3=",
+  "Strict+space": " 1\uff0b2+3="
+ },
+ "2\\xb75+1=": {
+  "Regular": "2\u00b75+1=\u27e66\u27e7",
+  "Strict": "2\u00b75+1=",
+  "Strict+space": " 2\u00b75+1="
+ },
+ "1\\u02bc000+1=": {
+  "Regular": "1\u02bc000+1=\u27e61\u27e7",
+  "Strict": "1\u02bc000+1=",
+  "Strict+space": " 1\u02bc000+1="
+ },
+ "1+2\\uff1d3+4=": {
+  "Regular": "1+2\uff1d3+4=\u27e67\u27e7",
+  "Strict": "1+2\uff1d3+4=",
+  "Strict+space": " 1+2\uff1d3+4="
+ },
+ "3-5=\\u20132": {
+  "Regular": "3-5=\u27e6-2\u27e7\u20132",
+  "Strict": "3-5=\u20132",
+  "Strict+space": " 3-5=\u27e6-2\u27e7\u20132"
+ },
+ "7-9= \\u20132": {
+  "Regular": "7-9=\u27e6-2\u27e7 \u20132",
+  "Strict": "7-9= \u20132",
+  "Strict+space": " 7-9=\u27e6-2\u27e7 \u20132"
+ },
+ "3-5=\\u20112": {
+  "Regular": "3-5=\u27e6-2\u27e7\u20112",
+  "Strict": "3-5=\u20112",
+  "Strict+space": " 3-5=\u27e6-2\u27e7\u20112"
+ },
+ "3-5=\\u20122": {
+  "Regular": "3-5=\u27e6-2\u27e7\u20122",
+  "Strict": "3-5=\u20122",
+  "Strict+space": " 3-5=\u27e6-2\u27e7\u20122"
+ },
+ "3-5=\\u20142": {
+  "Regular": "3-5=\u27e6-2\u27e7\u20142",
+  "Strict": "3-5=\u20142",
+  "Strict+space": " 3-5=\u27e6-2\u27e7\u20142"
+ },
+ "3-5=\\ufe632": {
+  "Regular": "3-5=\u27e6-2\u27e7\ufe632",
+  "Strict": "3-5=\ufe632",
+  "Strict+space": " 3-5=\u27e6-2\u27e7\ufe632"
+ },
+ "3-5=\\uff0d2": {
+  "Regular": "3-5=\u27e6-2\u27e7\uff0d2",
+  "Strict": "3-5=\uff0d2",
+  "Strict+space": " 3-5=\u27e6-2\u27e7\uff0d2"
+ },
+ "5+3=$9": {
+  "Regular": "5+3=\u27e68\u27e7$9",
+  "Strict": "5+3=$9",
+  "Strict+space": " 5+3=\u27e68\u27e7$9"
+ },
+ "5+3= $9": {
+  "Regular": "5+3=\u27e68\u27e7 $9",
+  "Strict": "5+3= $9",
+  "Strict+space": " 5+3=\u27e68\u27e7 $9"
+ },
+ "5+3=\\u20ac9": {
+  "Regular": "5+3=\u27e68\u27e7\u20ac9",
+  "Strict": "5+3=\u20ac9",
+  "Strict+space": " 5+3=\u27e68\u27e7\u20ac9"
+ },
+ "5+3= \\u20ac9": {
+  "Regular": "5+3=\u27e68\u27e7 \u20ac9",
+  "Strict": "5+3= \u20ac9",
+  "Strict+space": " 5+3=\u27e68\u27e7 \u20ac9"
+ },
+ "2+2=\\xa35": {
+  "Regular": "2+2=\u27e64\u27e7\u00a35",
+  "Strict": "2+2=\u00a35",
+  "Strict+space": " 2+2=\u27e64\u27e7\u00a35"
+ },
+ "2+2=(5)": {
+  "Regular": "2+2=\u27e64\u27e7(5)",
+  "Strict": "2+2=(5)",
+  "Strict+space": " 2+2=\u27e64\u27e7(5)"
+ },
+ "2+2=#5": {
+  "Regular": "2+2=\u27e64\u27e7#5",
+  "Strict": "2+2=#5",
+  "Strict+space": " 2+2=\u27e64\u27e7#5"
+ },
+ "2+2=,5": {
+  "Regular": "2+2=\u27e64\u27e7,5",
+  "Strict": "2+2=,5",
+  "Strict+space": " 2+2=\u27e64\u27e7,5"
+ },
+ "2+2=\\xb75": {
+  "Regular": "2+2=\u27e64\u27e7\u00b75",
+  "Strict": "2+2=\u00b75",
+  "Strict+space": " 2+2=\u27e64\u27e7\u00b75"
+ },
+ "1+1=>2": {
+  "Regular": "1+1=\u27e62\u27e7>2",
+  "Strict": "1+1=>2",
+  "Strict+space": " 1+1=\u27e62\u27e7>2"
+ },
+ "2+2=<3": {
+  "Regular": "2+2=\u27e64\u27e7<3",
+  "Strict": "2+2=<3",
+  "Strict+space": " 2+2=\u27e64\u27e7<3"
+ },
+ "2+2=~5": {
+  "Regular": "2+2=\u27e64\u27e7~5",
+  "Strict": "2+2=~5",
+  "Strict+space": " 2+2=\u27e64\u27e7~5"
+ },
+ "2+2=/=5": {
+  "Regular": "2+2=\u27e64\u27e7/=5",
+  "Strict": "2+2=/=5",
+  "Strict+space": " 2+2=\u27e64\u27e7/=5"
+ },
+ "3*4=$12": {
+  "Regular": "3*4=\u27e612\u27e7$12",
+  "Strict": "3*4=$12",
+  "Strict+space": " 3*4=\u27e612\u27e7$12"
+ },
+ "2+2=O": {
+  "Regular": "2+2=\u27e64\u27e7O",
+  "Strict": "2+2=O",
+  "Strict+space": " 2+2=\u27e64\u27e7O"
+ },
+ "2+2=OK": {
+  "Regular": "2+2=\u27e64\u27e7OK",
+  "Strict": "2+2=OK",
+  "Strict+space": " 2+2=\u27e64\u27e7OK"
+ },
+ "5+5=lO": {
+  "Regular": "5+5=\u27e610\u27e7lO",
+  "Strict": "5+5=lO",
+  "Strict+space": " 5+5=\u27e610\u27e7lO"
+ },
+ "1+1=S": {
+  "Regular": "1+1=\u27e62\u27e7S",
+  "Strict": "1+1=S",
+  "Strict+space": " 1+1=\u27e62\u27e7S"
+ },
+ "2+2=lb": {
+  "Regular": "2+2=\u27e64\u27e7lb",
+  "Strict": "2+2=lb",
+  "Strict+space": " 2+2=\u27e64\u27e7lb"
+ },
+ "0O 1l 5S 8B 6b": {
+  "Regular": "0O 1l 5S 8B 6b",
+  "Strict": "0O 1l 5S 8B 6b",
+  "Strict+space": " 0O 1l 5S 8B 6b"
+ },
+ "1\\u2002000+1=": {
+  "Regular": "1\u2002000+1=",
+  "Strict": "1\u2002000+1=",
+  "Strict+space": " 1\u2002000+1="
+ },
+ "1\\u2003000+1=": {
+  "Regular": "1\u2003000+1=",
+  "Strict": "1\u2003000+1=",
+  "Strict+space": " 1\u2003000+1="
+ },
+ "1\\u2005000+1=": {
+  "Regular": "1\u2005000+1=",
+  "Strict": "1\u2005000+1=",
+  "Strict+space": " 1\u2005000+1="
+ },
+ "1\\u205f000+1=": {
+  "Regular": "1\u205f000+1=",
+  "Strict": "1\u205f000+1=",
+  "Strict+space": " 1\u205f000+1="
+ },
+ "1\\u3000000+1=": {
+  "Regular": "1\u3000000+1=",
+  "Strict": "1\u3000000+1=",
+  "Strict+space": " 1\u3000000+1="
+ },
+ "2+2=\\u20035": {
+  "Regular": "2+2=\u20035",
+  "Strict": "2+2=\u20035",
+  "Strict+space": " 2+2=\u20035"
+ },
+ "2+2=\\u30005": {
+  "Regular": "2+2=\u30005",
+  "Strict": "2+2=\u30005",
+  "Strict+space": " 2+2=\u30005"
+ },
+ "2+2=\\u20025": {
+  "Regular": "2+2=\u20025",
+  "Strict": "2+2=\u20025",
+  "Strict+space": " 2+2=\u20025"
+ },
+ "2+2=\t5": {
+  "Regular": "2+2=\u27e64\u27e7\t5",
+  "Strict": "2+2=\t5",
+  "Strict+space": " 2+2=\u27e64\u27e7\t5"
+ },
+ "1\t000+1=": {
+  "Regular": "1\t000+1=\u27e61\u27e7",
+  "Strict": "1\t000+1=",
+  "Strict+space": " 1\t000+1="
+ },
+ "7+5=\t12": {
+  "Regular": "7+5=\u27e612\u27e7\t12",
+  "Strict": "7+5=\t12",
+  "Strict+space": " 7+5=\u27e612\u27e7\t12"
+ },
+ "2+2=5+1=": {
+  "Regular": "2+2=5+1=",
+  "Strict": "2+2=5+1=\u27e66\u27e7",
+  "Strict+space": " 2+2=5+1=\u27e66\u27e7"
+ },
+ "1+1=2+3=": {
+  "Regular": "1+1=2+3=",
+  "Strict": "1+1=2+3=\u27e65\u27e7",
+  "Strict+space": " 1+1=2+3=\u27e65\u27e7"
+ },
+ "2\\xd73=6\\xd74=": {
+  "Regular": "2\u00d73=6\u00d74=",
+  "Strict": "2\u00d73=6\u00d74=\u27e624\u27e7",
+  "Strict+space": " 2\u00d73=6\u00d74=\u27e624\u27e7"
+ },
+ "3*4=12+5=": {
+  "Regular": "3*4=12+5=",
+  "Strict": "3*4=12+5=\u27e617\u27e7",
+  "Strict+space": " 3*4=12+5=\u27e617\u27e7"
+ },
+ "3+4=9+1=": {
+  "Regular": "3+4=9+1=",
+  "Strict": "3+4=9+1=\u27e610\u27e7",
+  "Strict+space": " 3+4=9+1=\u27e610\u27e7"
+ },
+ "\\U0001d7cf29+871=": {
+  "Regular": "\ud835\udfcf29+871=\u27e6900\u27e7",
+  "Strict": "\ud835\udfcf29+871=",
+  "Strict+space": " \ud835\udfcf29+871="
+ },
+ "\\U0001d7d929+871=": {
+  "Regular": "\ud835\udfd929+871=\u27e6900\u27e7",
+  "Strict": "\ud835\udfd929+871=",
+  "Strict+space": " \ud835\udfd929+871="
+ },
+ "\\u09673+4=": {
+  "Regular": "\u09673+4=\u27e67\u27e7",
+  "Strict": "\u09673+4=",
+  "Strict+space": " \u09673+4="
+ },
+ "\\u24603+4=": {
+  "Regular": "\u24603+4=\u27e67\u27e7",
+  "Strict": "\u24603+4=",
+  "Strict+space": " \u24603+4="
+ },
+ "\\xb93+4=": {
+  "Regular": "\u00b93+4=\u27e67\u27e7",
+  "Strict": "\u00b93+4=",
+  "Strict+space": " \u00b93+4="
+ },
+ "1\\ufe0f\\u20e32+3=": {
+  "Regular": "112+3=\u27e65\u27e7",
+  "Strict": "112+3=",
+  "Strict+space": " 112+3="
+ },
+ "2+2=\\u034f5": {
+  "Regular": "2+2=\u27e64\u27e7\u03045",
+  "Strict": "2+2=\u03045",
+  "Strict+space": " 2+2=\u27e64\u27e7\u03045"
+ },
+ "1+1=\\u03365": {
+  "Regular": "1+1=\u27e62\u27e7\u03045",
+  "Strict": "1+1=\u03045",
+  "Strict+space": " 1+1=\u27e62\u27e7\u03045"
+ },
+ "1+1=\\u0301": {
+  "Regular": "1+1=\u27e62\u27e7\u0304",
+  "Strict": "1+1=\u0304",
+  "Strict+space": " 1+1=\u27e62\u27e7\u0304"
+ },
+ "1\\u200b29+871=": {
+  "Regular": "129+871=\u27e61000\u27e7",
+  "Strict": "129+871=",
+  "Strict+space": " 129+871=\u27e61000\u27e7"
+ },
+ "12\\xad9+871=": {
+  "Regular": "129+871=\u27e61000\u27e7",
+  "Strict": "129+871=",
+  "Strict+space": " 129+871=\u27e61000\u27e7"
+ },
+ "12\\u200e9+871=": {
+  "Regular": "129+871=\u27e61000\u27e7",
+  "Strict": "129+871=",
+  "Strict+space": " 129+871=\u27e61000\u27e7"
+ },
+ "2+2=\\u200b5": {
+  "Regular": "2+2=5",
+  "Strict": "2+2=5",
+  "Strict+space": " 2+2=5"
+ },
+ "2+2=\\u200d5": {
+  "Regular": "2+2=5",
+  "Strict": "2+2=5",
+  "Strict+space": " 2+2=5"
+ },
+ "2+2=\\ufe0f5": {
+  "Regular": "2+2=5",
+  "Strict": "2+2=5",
+  "Strict+space": " 2+2=5"
+ },
+ "2+2=\\u20605": {
+  "Regular": "2+2=5",
+  "Strict": "2+2=5",
+  "Strict+space": " 2+2=5"
+ },
+ "129+871=\\u200e5": {
+  "Regular": "129+871=5",
+  "Strict": "129+871=5",
+  "Strict+space": " 129+871=5"
+ },
+ "1920\\xd71080=": {
+  "Regular": "1920\u00d71080=\u27e62073600\u27e7",
+  "Strict": "1920\u00d71080=",
+  "Strict+space": " 1920\u00d71080=\u27e62073600\u27e7"
+ },
+ "2x3=": {
+  "Regular": "2x3=",
+  "Strict": "2x3=",
+  "Strict+space": " 2x3="
+ },
+ "3\\xd74\\xd75=": {
+  "Regular": "3\u00d74\u00d75=",
+  "Strict": "3\u00d74\u00d75=",
+  "Strict+space": " 3\u00d74\u00d75="
+ },
+ "2\\xd7-3=": {
+  "Regular": "2\u00d7-3=",
+  "Strict": "2\u00d7-3=",
+  "Strict+space": " 2\u00d7-3="
+ },
+ "1e5\\xd72=": {
+  "Regular": "1e5\u00d72=",
+  "Strict": "1e5\u00d72=",
+  "Strict+space": " 1e5\u00d72="
+ },
+ "4\\xd74 = 16": {
+  "Regular": "4\u00d74 = 16",
+  "Strict": "4\u00d74 = 16",
+  "Strict+space": " 4\u00d74 = 16"
+ },
+ "16:9=": {
+  "Regular": "16:9=",
+  "Strict": "16:9=",
+  "Strict+space": " 16:9="
+ },
+ "$5+3=": {
+  "Regular": "$5+3=",
+  "Strict": "$5+3=",
+  "Strict+space": " $5+3="
+ },
+ "\\u20ac5+3=": {
+  "Regular": "\u20ac5+3=\u27e68\u27e7",
+  "Strict": "\u20ac5+3=",
+  "Strict+space": " \u20ac5+3="
+ },
+ "5+5=10kg": {
+  "Regular": "5+5=10kg",
+  "Strict": "5+5=10kg",
+  "Strict+space": " 5+5=10kg"
+ },
+ "2*3=6m": {
+  "Regular": "2*3=6m",
+  "Strict": "2*3=6m",
+  "Strict+space": " 2*3=6m"
+ },
+ "1/2=": {
+  "Regular": "1/2=\u27e60r1\u27e7",
+  "Strict": "1/2=",
+  "Strict+space": " 1/2=\u27e60r1\u27e7"
+ },
+ "3/4=": {
+  "Regular": "3/4=\u27e60r3\u27e7",
+  "Strict": "3/4=",
+  "Strict+space": " 3/4=\u27e60r3\u27e7"
+ },
+ "9-5=": {
+  "Regular": "9-5=\u27e64\u27e7",
+  "Strict": "9-5=",
+  "Strict+space": " 9-5=\u27e64\u27e7"
+ },
+ "2026-12-23=": {
+  "Regular": "2026-12-23=",
+  "Strict": "2026-12-23=",
+  "Strict+space": " 2026-12-23="
+ },
+ "192.168.1.1+1=": {
+  "Regular": "192.168.1.1+1=",
+  "Strict": "192.168.1.1+1=",
+  "Strict+space": " 192.168.1.1+1="
+ },
+ "a[1+1=]": {
+  "Regular": "a[1+1=]",
+  "Strict": "a[1+1=]",
+  "Strict+space": " a[1+1=]"
+ },
+ "1+1==2": {
+  "Regular": "1+1==2",
+  "Strict": "1+1==2",
+  "Strict+space": " 1+1==2"
+ },
+ "2>=1+1=": {
+  "Regular": "2>=1+1=",
+  "Strict": "2>=1+1=\u27e62\u27e7",
+  "Strict+space": " 2>=1+1=\u27e62\u27e7"
+ },
+ "x=12+3=": {
+  "Regular": "x=12+3=",
+  "Strict": "x=12+3=\u27e615\u27e7",
+  "Strict+space": " x=12+3=\u27e615\u27e7"
+ },
+ "1,000,000\\xd72=": {
+  "Regular": "1,000,000\u00d72=",
+  "Strict": "1,000,000\u00d72=",
+  "Strict+space": " 1,000,000\u00d72="
+ },
+ "1 000 000\\xd72=": {
+  "Regular": "1 000 000\u00d72=",
+  "Strict": "1 000 000\u00d72=",
+  "Strict+space": " 1 000 000\u00d72="
+ },
+ "1_000\\xd72=": {
+  "Regular": "1_000\u00d72=",
+  "Strict": "1_000\u00d72=",
+  "Strict+space": " 1_000\u00d72="
+ },
+ "99999999999999999999\\xd799999999999999999999=": {
+  "Regular": "99999999999999999999\u00d799999999999999999999=\u27e69999999999999999999800000000000000000001\u27e7",
+  "Strict": "99999999999999999999\u00d799999999999999999999=",
+  "Strict+space": " 99999999999999999999\u00d799999999999999999999=\u27e69999999999999999999800000000000000000001\u27e7"
+ },
+ "0000000000000000000001\\xd72=": {
+  "Regular": "0000000000000000000001\u00d72=",
+  "Strict": "0000000000000000000001\u00d72=",
+  "Strict+space": " 0000000000000000000001\u00d72="
+ },
+ "12\\xd734= 56": {
+  "Regular": "12\u00d734= 56",
+  "Strict": "12\u00d734= 56",
+  "Strict+space": " 12\u00d734= 56"
+ },
+ "2+2= 3*12=": {
+  "Regular": "2+2=\u27e64\u27e7 3*12=\u27e636\u27e7",
+  "Strict": "2+2= 3*12=\u27e636\u27e7",
+  "Strict+space": " 2+2=\u27e64\u27e7 3*12=\u27e636\u27e7"
+ },
+ "\\u202e=178+921": {
+  "Regular": "=178+921",
+  "Strict": "=178+921",
+  "Strict+space": " =178+921"
+ },
+ "\\u202e129+871=": {
+  "Regular": "129+871=\u27e61000\u27e7",
+  "Strict": "129+871=",
+  "Strict+space": " 129+871=\u27e61000\u27e7"
+ },
+ "0\\xd75=": {
+  "Regular": "0\u00d75=\u27e60\u27e7",
+  "Strict": "0\u00d75=",
+  "Strict+space": " 0\u00d75=\u27e60\u27e7"
+ },
+ "2+2=?": {
+  "Regular": "2+2=\u27e64\u27e7?",
+  "Strict": "2+2=?",
+  "Strict+space": " 2+2=\u27e64\u27e7?"
+ },
+ "7+5= ____": {
+  "Regular": "7+5=\u27e612\u27e7 ____",
+  "Strict": "7+5= ____",
+  "Strict+space": " 7+5=\u27e612\u27e7 ____"
+ }
+}
