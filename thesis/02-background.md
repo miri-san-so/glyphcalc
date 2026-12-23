@@ -45,18 +45,23 @@ independent implementations. CoreText is the only independent engine tested [RT3
 
 ## 2.2 The GSUB lookup types used
 
-Every lookup is one pass over the buffer. The types, with the role each plays in GlyphCalc:
+Every lookup is one pass over the buffer. The types, with the role each plays in the shipped fonts (D43
+build: 20 top-level lookups, 97 lookups in total; the lookup names are those of Chapter 4 §4.3):
 
-| Type | Name | Semantics (engine-accurate) | Role in GlyphCalc | Source |
+| Type | Name | Semantics (engine-accurate) | Role in the shipped fonts | Source |
 |---|---|---|---|---|
-| 1 | Single substitution | one glyph becomes one glyph | state changes, nested inside type 6 rules; Bv tagging (`BVAL`) | research/05 §1.2, §4.1 |
-| 2 | Multiple substitution | one glyph becomes a sequence; this is the only way to insert glyphs | inserts the result slots after `=` (`INS`) | research/01 §5; research/05 §4.1 |
-| 3 | Alternate substitution | one glyph becomes one of several alternates; with the default behaviour it does not change the buffer unless the application selects an alternate | not used by the constructions in research/05; listed for completeness | research/04 §3 row 4; research/05 §1.2 |
-| 4 | Ligature | several glyphs become one | not used by the arithmetic passes | research/05 §1.2 |
-| 5 | Contextual | rule with input and nested lookups | feaLib emits it when a rule has no backtrack or lookahead | research/01 §4 |
-| 6 | Chained contextual | rule with backtrack, input, lookahead and nested lookups | CONFIRM: forward pass that calls nested types 1 and 2 | research/05 §4.1 |
+| 1 | Single substitution | one glyph becomes one glyph | 77 lookups: the state changes nested inside type 6 rules, and BEADS (the `ss01` display, D39) | research/05 §1.2, §4.1; v2 §5 |
+| 2 | Multiple substitution | one glyph becomes a sequence; this is the only way to insert glyphs | 2 lookups: PAD inserts the rods, cells and slots after `=` and pads A; REMAINDER's nested lookup appends `r` and the remainder digit | research/01 §5; research/05 §4.1; v2 §3.3 |
+| 3 | Alternate substitution | one glyph becomes one of several alternates; with the default behaviour it does not change the buffer unless the application selects an alternate | 1 lookup: CLOSURE, a run-time no-op (`zero` to alternate 0, itself) whose alternate list names every glyph, so that `hb-subset`'s bounded closure keeps the deep pipeline glyphs (D34). The theory-track constructions of research/05 do not use type 3 | research/04 §3 row 4; research/05 §1.2; Chapter 4 §4.8.4 |
+| 4 | Ligature | several glyphs become one | not used | research/05 §1.2 |
+| 5 | Contextual | rule with input and nested lookups | not used in the shipped fonts (feaLib emits it when a rule has no backtrack or lookahead) | research/01 §4 |
+| 6 | Chained contextual | rule with backtrack, input, lookahead and nested lookups | 7 forward passes: GLUE, CONFIRM, COPY_A, LOCAL, REMAINDER, ZEROS, SEAL | research/05 §4.1; v2 §3.3 |
 | 7 | Extension | 32-bit offset wrapper; no semantics of its own | wraps every lookup so that 16-bit offsets do not overflow | D8; research/04 §3 row 4 |
-| 8 | Reverse chaining single | applied right to left; single substitution only; cannot be nested | TAG, FETCHB, ADD: the column fetch and the carry ripple | research/01 §2; research/05 §4.1 |
+| 8 | Reverse chaining single | applied right to left; single substitution only; cannot be nested | 10 passes: TAG, the operand fetches FETCH_B and FETCH_A, the five multiplication-grid passes (MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_CARRY, MUL_READ), the carry and borrow ripple RIPPLE, and REVEAL | research/01 §2; research/05 §4.1; D43 |
+
+Earlier drafts and research/05 name the theory-track passes differently (`BVAL`, `INS`, `FETCHB`, `ADD`).
+They are the predecessors of TAG, PAD, FETCH_B and FETCH_A/RIPPLE, but the shipped pipeline is the one in
+the table.
 
 Two engine facts matter for everything that follows.
 
@@ -90,7 +95,8 @@ this means caret, selection and hit-testing treat `=` plus its result as one cha
 A lookup flag makes a lookup ignore some glyphs. The flags used here are `IgnoreBaseGlyphs`,
 `IgnoreLigatures`, `IgnoreMarks`, `UseMarkFilteringSet` and `MarkAttachmentType` [research/05 §1.1].
 Which glyphs these hide depends on the glyph class that GDEF assigns to each glyph ID: base, ligature, mark
-or component.
+or component. The shipped fonts use only two flag values: `IgnoreLigatures` (FETCH_A, SEAL) and
+`IgnoreLigatures IgnoreMarks` (MUL_FILL_A0, MUL_READ) [Chapter 4 §4.3; D43].
 
 The thesis calls the subsequence of visible glyphs the **view** of a lookup. A rule that matches in a view
 jumps over the hidden glyphs, at any distance. HarfBuzz skipped 50,000 marks in one match
@@ -138,7 +144,7 @@ and the final wording is in PLAN §9 [D14; RT3-3].
 
 | Work | What it did | New here | Not claimed |
 |---|---|---|---|
-| **A. J. Atrubin**, "A One-Dimensional Real-Time Iterative Multiplier", *IEEE Trans. Electronic Computers* EC-14(3):394-399, 1965 [RT3-7; research/05 refs] | Multiplication on a one-dimensional array of identical finite-state cells in O(N) steps | A multiplier at 2N+O(N/C) passes that matches this order, and a 7-pass grid with expansion Θ(N) built on the raster-scan lemma [research/05 §6.2; D30] | A new asymptotic multiplier. The linear-pass multiplier is matched, not improved |
+| **A. J. Atrubin**, "A One-Dimensional Real-Time Iterative Multiplier", *IEEE Trans. Electronic Computers* EC-14(3):394-399, 1965 [RT3-7; research/05 refs] | Multiplication on a one-dimensional array of identical finite-state cells in O(N) steps | A multiplier at 2N+O(N/C) passes that matches this order, and a 7-pass grid with expansion Θ(N) built on the raster-scan lemma [research/05 §6.2; D30]. The shipped multiplier is a later grid of five type 8 passes at N = 20 (D43; Chapter 4 §4.6); the 7-pass grid is a superseded prototype | A new asymptotic multiplier. The linear-pass multiplier is matched, not improved |
 | Krohn and Rhodes 1965; Barrington 1989; Barrington and Thérien 1988; Hesse, Allender and Barrington 2002 [research/05 refs] | Algebraic and circuit complexity results | Used only in the conjectured circuit analogy (Section 3.9) | Any theorem about NC1 for fonts. That characterisation is CONJECTURED |
 
 ### Fonts that compute
@@ -194,8 +200,9 @@ Statements not traced to a research file:
 
 - The description of the cmap step in 2.1 step 2 is general background. The research files show only the
   consequence (missing characters end the run).
-- Type 3 is in the lead's list of used types but none of the constructions in research/05 uses it. Section
-  2.2 states this. Please confirm whether the shipped fonts use type 3.
+- Type 3: none of the constructions in research/05 uses it, but the shipped fonts do, for CLOSURE only (a
+  run-time no-op that keeps subsetters from dropping glyphs; D34, Chapter 4 §4.8.4). Section 2.2 now says
+  this. Confirmed against `glyphcalc/src/gsub_program.py` (`emit_closure`) and v2 §5 (Type 3 x1).
 - The table of lookup flags names five flags. Their numeric bit values are not given in the research files
   except in passing (0x02, 0x08, 0x10 in research/04 §1.1), so none are quoted.
 - Citation details for Johnson, Kaplan and Kay, Mohri and Sproat, Chandlee et al. come from RT3 §3, which

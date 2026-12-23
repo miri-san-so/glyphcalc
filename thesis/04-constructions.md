@@ -20,10 +20,10 @@ Status labels are those of Chapter 3:
 - **CONSTRUCTED**: an explicit construction on paper, not built.
 - **CONJECTURED**: believed, with an argument, but no proof.
 
-This chapter adds one label, **ARGUED**: an argument over the engine semantics of Chapter 3 §3.5 that is
-complete in outline but has not been written as a proof. It is used for the layout-safety and fail-closed
-claims, which depend on engine behaviour that is SOURCED from HarfBuzz code and VERIFIED by trace, not on the
-abstract model alone.
+It also uses the sixth label, **ARGUED**, defined at the head of Chapter 3: a claim that depends on documented
+or measured engine behaviour, not on the abstract model alone, supported by argument and tests but not by a
+proof. Here it is used for the layout-safety, column-locality and fail-closed claims, whose arguments run over
+the engine semantics of Chapter 3 §3.5 (SOURCED from HarfBuzz code and VERIFIED by trace).
 
 All counts in this chapter (glyphs, rules, bytes, test totals) are for the build at 80d0e45. The v2 syntax
 extensions (Section 4.11) will change them `[[v2: recount after the syntax extensions land]]`.
@@ -53,7 +53,9 @@ font uses all three:
 | Rods | insert a fixed number of result glyphs after `=`, so that rod k is a fixed distance from the `=` | + and − (W+1 rods), × (2N+1 rods) | D31; research/08 §1; research/05 §4 |
 | Views | give the glyphs that sit in the way a GDEF class that a lookup flag hides, so that they do not count | + and − (B hidden), × (row heads and some cells hidden) | D28, D36, D43; research/05 §4.1 |
 
-Lemma 5 of Chapter 3 is the rod-plus-view statement for addition. The rest of this chapter instantiates it
+Chapter 1 §1.1 introduces the idea and §1.5 states the contribution claims; this chapter gives the mechanisms
+behind C2 (constant-pass arithmetic for typed operands of unknown length) as they exist in the shipped font.
+Chapter 8 §8.1 summarises the results. Lemma 5 of Chapter 3 is the rod-plus-view statement for addition. The rest of this chapter instantiates it
 for the shipped engine, adds the multiplication grid (a two-dimensional use of the same idea) and the
 remainder transducer for division, and describes the parts that do not compute but are needed for a font that
 works in browsers: the guards, the display back end and the fail-closed reveal.
@@ -431,10 +433,17 @@ the first digit; that rod always exists because the top rod never holds a digit 
 | Time, HarfBuzz 15, median | `12+30=` 78 µs; 20 + 20 digits 537 µs; 169 + 169 digits 2.6 to 4.1 ms (run-dependent) | v2 §5; D36 |
 | Cost on modern HarfBuzz | O(W²) per expression: each rod's backtrack scans W+1 positions for each of 10 digit rules | D38; v2 §4 |
 
-**Why W = 169.** The CoreText growth cap is the binding constraint: CoreText skips every later lookup once the
-glyph count exceeds 128 times the input length, and the worst case is the shortest valid input `1+1=`
-[D29]. W = 169 keeps `1+1=` at 43.5× [D36]. The theory-track adder of Chapter 3 §3.7 runs to W = 32,000 in
-HarfBuzz but would break this cap.
+**Why W = 169.** The number comes from the CoreText growth cap as it applied to the v1 frame: CoreText skips
+every later lookup once the glyph count exceeds 128 times the input length, the worst case is the shortest
+valid input `1+1=` (512 glyphs allowed), and v1's padded frame grew 3N+4 glyphs, which gives N ≤ 169 [D29;
+D36]. D36 kept 169 for the rod design, where `1+1=` grows only to 4 + 170 glyphs, 43.5×, inside the 64×
+target. For the rods the growth cap is therefore not the binding limit at 169: by arithmetic alone
+(4 + W + 1 ≤ 256), the 64× target would allow W up to 251, which was not built or measured. Other costs
+grow with W first: every short sum carries W+1 rods (a short sum is about 2× slower than v1, v2 §5), the
+HarfBuzz 2.x buffer factor of 32× is already exceeded by packed one-digit sums at 35× (keeping them under
+32× would need W ≤ 154, not adopted, D38), and the cost per expression on modern HarfBuzz is O(W²). W = 169
+is a chosen width inside the measured limits, not the edge of one. The theory-track adder of Chapter 3 §3.7
+runs to W = 32,000 in HarfBuzz but would break the growth cap.
 
 **Correctness, summary.** PROVEN (sketch) by Claims 4.2 to 4.4 and the ripple argument, for all p, q ≤ W.
 VERIFIED-EMPIRICALLY: 321 smoke cases including 169-digit sums, negatives and 170-digit overflow [D36]; CoreText
@@ -1090,23 +1099,26 @@ from a reduced-width build of the same generator.
    formulas max(W+3, N+4) and max(W+4, N+5). For the shipped widths the backtrack value (172) is right, but
    the longest context is W+3 + 1 + 1 = 174 (FETCH_A's overflow rule has a one-glyph lookahead), not 173. The
    formula also predates D43: it ignores MUL_READ's 2N+2 backtrack, so for a build with 2N+2 > W+3 it
-   under-reports (N = 3, W = 4: reported 7, measured 8). v2 §5 ("longest backtrack 172, longest context 173")
-   inherits the 173.
+   under-reports (N = 3, W = 4: reported 7, measured 8). v2 §5 inherited the 173; corrected there to 174 with
+   this explanation. The code-side fix (measure instead of a formula) is open.
 3. *Chapter 6 §6.3.3* says "internal state glyphs are drawn as visible '?' boxes [D31]". D31 recorded that idea
    as adopted, but v1 §4 states the opposite invariant ("every internal glyph is zero-width and blank ... this
    is also why a '?' box was not built"), and the code draws every hidden state empty with zero advance
-   (`add_hidden_state`). "?" exists only as the test harness's display string `DISPLAY_UNFINISHED`.
+   (`add_hidden_state`). "?" exists only as the test harness's display string `DISPLAY_UNFINISHED`. Fixed in
+   Chapter 6.
 4. *Chapter 6 §6.1 row 24* (old HarfBuzz reverses RTL-script runs) describes the pre-D41 state ("Strict shows
    `=12+3=` as `42=12+3=`; Regular shows no result"). D41 measured that forward expressions show no result and
    backwards-typed ones compute in both fonts, and fixed Strict, which now never computes in RTL-script runs.
+   Fixed in Chapter 6 (row 24 and §6.4.3).
 5. *Chapter 2 §2.2 table, "Role in GlyphCalc"* names the theory-track lookups (BVAL, INS, FETCHB, ADD) and says
    Type 3 is "not used by the constructions". The shipped font has no lookups with those names and uses
    Type 3 (CLOSURE) and Type 1 (BEADS and nested bodies). This is correct for research/05 but not for the
-   shipped font; a sentence saying which one the table describes would avoid confusion.
+   shipped font. Fixed: the table now describes the shipped fonts and names the theory-track predecessors.
 6. *Chapter 3 §3.8 and its status table* describe the soroban grid as 7 passes, ≈ 880 + 20W glyphs, aborting
    from W ≈ 24. Those are the figures of the superseded 7-pass prototype (D30). The shipped grid is D43: 5 Type 8 passes, 702 added glyphs, within every
    measured budget for N = 2 … 24. Chapter 3's placeholder `[[v2: soroban-grid width limit, pass count and
    glyph count in the shipped font]]` can now be filled: N = 20, 5 passes, 2,239 glyphs in the whole font.
+   Fixed: Chapter 3 now lists the prototype and the shipped grid as separate rows.
 7. *Outline, Chapter 4 bullets* named the theory adder and the 7-pass grid; updated in this pass to the
    shipped constructions.
 8. *Module docstring of `gsub_program.py`.* Its pipeline list numbers the grid lookups 7a to 7e and then LOCAL
@@ -1114,10 +1126,22 @@ from a reduced-width build of the same generator.
    its TAG line does not mention the D42 sign guard (the function docstring and the rules do); it omits BEADS.
    Cosmetic.
 
-9. *Chapter 5 §5.5, threat 6* ("coverage is 85.7%, and the unobserved 14.3% is unexplained") is superseded by
-   D44 (baaa2ad), which lists 1,486 provably unreachable mappings and reports 100% reachable coverage. v2 §11
-   still carries the 85.7% wording in the D43 build's terms. This chapter cites D44 in Sections 4.6.3 and
-   4.9.4.
+9. *Coverage wording.* Chapter 5 §5.2.12 and §5.5 threat 6, Chapter 8 §8.1 row 8 and §8.3.2, and v2 §10 and §11
+   said "coverage is 85.7%, and the unobserved 14.3% is unexplained". D44 (baaa2ad) superseded this: 1,486
+   provably unreachable mappings and 100% reachable coverage. Resolved: all of them now give the D44 figures.
+
+10. *Status labels.* Chapter 1 §1.7 said the five labels of Chapter 3 "are used unchanged in every chapter",
+    while this chapter used a sixth, ARGUED. Resolved: ARGUED is kept, defined once in Chapter 3's label list,
+    and Chapter 1 §1.7 now says six labels.
+
+11. *Why W = 169.* v2 §5 ("This ratio is what limits W: it is the reason for 169") and v2 §9 ("W = 169 is a
+    CoreText growth limit") read as if the growth cap binds at 169. D36 derives 169 from the research/06
+    budget, which assumed v1's 3N+4 growth; with rods `1+1=` is at 43.5×, inside the 64× target. Section
+    4.5.9, Chapter 3 §3.7 and Chapter 6 now say that 169 is a chosen width inside the measured limits.
+
+12. *21.9× for products.* v2 §5 says "D43 gives at most 21.9× for any product"; D43 says the worst × in the
+    CoreText report is `1*2=` at 21.25× and that 21.9× was the prototype's CoreText worst. Chapter 6 follows
+    D43.
 
 **Observation, not an inconsistency.** In Strict, the sentinel `=` can be the guarded `=` of a preceding
 expression: `1+1=2+2=` shows `1+1=2+2=4` and `8/2=9/3=` shows `8/2=9/3=3` (Regular shows nothing for both).

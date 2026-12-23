@@ -88,7 +88,8 @@ Status of the chapters in this folder:
 - Results table with sources, and the cases where a document and a report differ.
 - What the tests taught the tests (D32, D37, D38, D42).
 - Threats to validity: DirectWrite, Safari not re-run, width-only browser checks, oracle shares policy and constants,
-  "exhaustive" is small-domain, coverage 85.7% `[[v2: coverage reachability]]`, abort-sweep sampling, six versions only,
+  "exhaustive" is small-domain, coverage (85.7% of mappings observed at D43; after D44 every unobserved mapping is
+  proven unreachable, 1,486 of them, and reachable coverage is 100%), abort-sweep sampling, six versions only,
   timing noise, untested invariants.
 - Formal verification route: decidable equivalence of rational transductions, not carried out [RT3-10; research/05
   Corollary 2c].
@@ -140,7 +141,8 @@ Status of the chapters in this folder:
    - deriving the alignment for variable-length operands (position tags with padding, or fixed rods with
      temporary mark-skipping)
    - a 4-pass adder correct to 32,000 digits
-   - 7-pass multiplication
+   - N×N multiplication in a constant number of passes: the shipped grid of five Type 8 lookups, N = 20 (D43);
+     the earlier 7-pass prototype (D30, research/08 §6.2) is superseded and is not in any shipped font
    - multi-board (limbs) for engines that cap reach.
 3. **The first width-N calculator font that works in unmodified browsers** (Chrome, Firefox, Safari). The only
    earlier adder font (Litherum, 2019) needed a patched HarfBuzz.
@@ -154,7 +156,7 @@ Status of the chapters in this folder:
 Not claimed: Turing completeness (it is not), arbitrary-size numbers (every font has a maximum N), speed
 (both designs take Θ(N²) time for full-width inputs; constant passes buy robustness inside the limits).
 
-[PLAN §9. Reproduced verbatim except that "128×" is written "128x" and "Θ(N²)" is kept.]
+[PLAN §9. Reproduced verbatim except that "128×" is written "128x", "Θ(N²)" is kept, and the bullet "7-pass multiplication" is replaced by the shipped D43 grid, with the 7-pass prototype marked as superseded (Chapter 1 §1.5, C2; Chapter 4 §4.6).]
 
 Notes for the author on this list:
 
