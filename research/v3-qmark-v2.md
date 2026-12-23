@@ -54,6 +54,11 @@ sum and `5×` a 21-digit B end as `eqDone` followed by `dead` glyphs; a 21-digit
    cell, zero advance, a component only, like `pendingBlock`).
 6. The default build is unchanged: without `--qmark` the generator emits exactly main's program and glyphs
    (checked by md5 of the release fonts rebuilt with `SOURCE_DATE_EPOCH=1798000000`).
+7. **Two drawings** (added after the PDF measurement, §9.6): `--qmark` / `--qmark wide` is the drawing above
+   (two cells); `--qmark stacked` draws a small `?` **above** the `=` in the same cell (like U+225F `≟`),
+   advance unchanged. The GSUB, GDEF, cmap, post and glyph order of the two are byte-identical (measured), so
+   every shaping result in §9 holds for both; only outlines and advances differ. The display map carries
+   `qmark_style` and `qmark_cells` (cells the mark adds: wide 1, stacked 0) for the width checks.
 
 Why REVEAL_EQ is safe: a plain `=` requires `eqDone` next to a visible result glyph. REVEAL makes a sealed glyph
 visible only when its right neighbour is visible (D36), starting from the END, so "the leftmost result glyph is
@@ -129,7 +134,7 @@ replaces the ÷ path) will change anyway.
   the expression moves by (k − 1) cells for a k-glyph result, instead of k cells without the mark: the mark makes
   the shift one cell smaller, never larger. In live typing of a valid expression the `=` never passes through
   `=?` (the shaping of the keystroke that types `=` finishes the result), so the mark only appears for operands
-  over their limit or after an abort. Measured in §8.
+  over their limit or after an abort. Measured in §9.5. (Stacked drawing: no shift at all, §9.6.)
 - **Copy, paste, PDF.** The text is the typed text: the `=?` glyph is the `=` character's glyph; its post name is
   `uni003D.<name>`, so Quartz PDFs and Chrome PDFs read `=`. The result is not in the text layer either (D49 C-1).
 - **Accessibility.** The mark is visual only. Screen readers, search, copy and paste see `=`, exactly as they do
@@ -168,4 +173,222 @@ replaces the ÷ path) will change anyway.
 | sanitizer | unchanged within noise |
 | CoreText growth | unchanged (no insertion) |
 
-Results: §9 (filled in after the measurements).
+Results: §9.
+
+## 9. Results (measured on this machine, 2026-12-23/24; reports in `research/artifacts/v3/qmark-v2/results/`)
+
+All runs: targeted, at most 2 processes. "main" = the v2.1 fonts rebuilt from this branch with
+`SOURCE_DATE_EPOCH=1798000000` (md5-identical to the repo fonts). "wide" / "stacked" = `--qmark` / `--qmark stacked`.
+Fonts and trees: `research/artifacts/v3/qmark-v2/make_test_tree.sh DEST [wide|stacked]`.
+
+### 9.1 Default build unchanged (measured)
+
+The branch's default build is byte-identical to main for TTF, WOFF2, FEA and display map, all three styles
+(md5, re-checked after the stacked change). `--qmark` (wide) is also byte-identical to the first prototype build.
+The default `tests/browser/test.html` regenerates byte-identical (106 rows).
+
+### 9.2 Cost (measured; `measure_qmark.py`, build statistics)
+
+| | main | wide | stacked |
+|---|---|---|---|
+| glyphs | 3,166 | 3,168 | 3,168 |
+| lookups (top level) | 137 (28) | 138 (29) | 138 (29) |
+| subtables Regular / Strict | 641 / 644 | 642 / 645 | 642 / 645 |
+| GSUB bytes Regular / Strict | 170,848 / 171,288 | 170,892 / 171,332 (+44) | same as wide |
+| TTF bytes Regular | 332,012 | 332,420 (+408) | 332,372 (+360) |
+| WOFF2 bytes Regular / Strict / LCD | 36,240 / 36,624 / 36,352 | 36,304 / 36,540 / 36,464 | 36,504 / 36,736 / 36,604 |
+| worst + − growth (D29) | 48.25× | 48.25× | 48.25× |
+
+WOFF2 moves by −84 to +264 B: the two outlines plus brotli noise (Strict wide is *smaller* than main).
+
+Speed, uharfbuzz 0.57 (HarfBuzz 15.0), main vs wide Regular shaped alternately in one process, median
+(measured; second run with 1,500 rounds, long lines 150):
+
+| line | main µs | wide µs | ratio (run 2) | ratio (run 1) |
+|---|---|---|---|---|
+| `1+1=` | 299.3 | 299.7 | 1.001 | 1.000 |
+| `129+871=` | 440.9 | 441.3 | 1.001 | 1.039 |
+| `22/7=` | 38.5 | 38.6 | 1.004 | 1.003 |
+| `512*512=` | 482.9 | 484.8 | 1.004 | 1.001 |
+| 160 + 160 digits | 15,713 | 16,257 | 1.035 | 1.084 |
+| 20 × 20 digits | 6,503 | 6,730 | 1.035 | 1.000 |
+| 50 × `12+30=` | 19,258 | 19,072 | 0.990 | 0.932 |
+| prose (no `=`) | 62.7 | 63.1 | 1.005 | 0.999 |
+
+Short lines: ≤ 0.5 %. Long lines: −7 % to +8 % between runs on a shared machine, i.e. no cost above the noise.
+Sanitizer budget (D21, `test_invariants` check 9 on the stacked build, uharfbuzz): 4.00 % of the binding limit,
+GSUB dropped after 25 extra full walks: the same as main (4.0 %, 25; `tests/reports/sanitizer_budget.json`).
+Subtables 642 / 16,384 (main 641).
+
+### 9.3 Correctness, no aborts (measured)
+
+| suite | main | wide |
+|---|---|---|
+| test_harfbuzz --exhaustive Regular | 471,909 / 471,909, 0 aborts | 471,909 / 471,909, 0 aborts; `=?` 1,992 seen = 1,992 expected, 0 next to a result, 0 mismatches (468,879 lines) |
+| test_harfbuzz --exhaustive Strict | 471,954 / 471,954, 0 aborts | 471,954 / 471,954, 0 aborts; 1,793 = 1,793, 0, 0 (468,924 lines) |
+| test_harfbuzz (3,000/operator) Regular, stacked | | 148,378 / 148,378, 0 aborts; 2,047 = 2,047, 0, 0 |
+| CoreText Regular | 3,163 / 3,163, streams = HarfBuzz 3,154 / 3,154 | 3,563 / 3,563 (+400 over-limit lines), streams = HarfBuzz 3,554 / 3,554; 645 = 645, 0, 0 |
+| CoreText Strict | 3,163 / 3,163, 3,154 / 3,154 | 3,563 / 3,563, 3,554 / 3,554; 245 = 245, 0, 0 |
+| CoreText growth (D29) | 48.25× / 38.8× | 48.25× / 38.8× |
+
+"`=?` seen = expected" means: every recognised `=` without a result draws `=?`, and no other `=` does (Oracle
+`unfinished_equals`, both decoders). The edited harness still passes on main's fonts (test_harfbuzz 200/operator
+92,066 / 92,066; CoreText 2,058 / 2,058).
+
+**CoreText cap** (`coretext_cap.py`, a W = 700 test build where `1+1=` grows past CoreText's ~128× cap, D29):
+main shows `1+1=` with nothing after it; wide shows `1+1=?`. Lines under the cap are unchanged.
+
+### 9.4 Abort sweeps (measured)
+
+Per-`=` states (§7): `MISLEADING` (plain `=` + blocks / partial / dead) and `FALSE_MARK` (`=?` on a non-expression)
+are failures; `no_result_unmarked` is the gap, attributed to the lookup at the cut.
+
+uharfbuzz forced aborts (HarfBuzz 15.0, class 12–15.1), wide:
+
+| font | aborted shapings | WRONG | result_plain | no_result_marked | no_result_unmarked | unfinished m / u | MISLEADING | FALSE_MARK | gap by lookup |
+|---|---|---|---|---|---|---|---|---|---|
+| Regular (main: 5,191, WRONG 0) | 5,821 | 0 | 380 | 7,758 | 928 | 411 / 37 | 0 | 0 | GLUE 295, TAG 224, CONFIRM 164, burners 282 |
+| Strict (main: 5,159, WRONG 0) | 5,856 | 0 | 353 | 7,684 | 946 | 609 / 61 | 0 | 0 | GLUE 307, TAG 237, CONFIRM 172, burners 291 |
+
+Real engines (`test_abort_engines`, budget cuts at every op, wide; main's cut counts in brackets; the qmark
+corpus adds 3 lines and sweeps REVEAL_EQ densely, so the counts grow):
+
+| engine, font | cuts | WRONG | result_plain | result_marked | pending_marked | no_result_marked | no_result_unmarked | MISLEADING / FALSE_MARK | gap by lookup |
+|---|---|---|---|---|---|---|---|---|---|
+| 2.6.4 Regular | 5,367 (5,113) | 0 | 552 | 0 | 0 | 5,535 | 2,464 | 0 / 0 | GLUE 1,421, CONFIRM 1,181 |
+| 2.6.4 Regular ss02 | 1,657 (1,530) | 0 | 65 | 0 | 0 | 2,080 | 777 | 0 / 0 | GLUE 494, CONFIRM 374 |
+| 14.2.1 Regular | 32,090 (24,917) | 0 | 20,826 | 0 | 0 | 30,248 | 4,480 | 0 / 0 | GLUE 1,641, TAG 1,642, CONFIRM 1,409 |
+| 14.2.1 Regular ss02 | 5,816 (4,372) | 0 | 3,886 | 0 | 0 | 7,435 | 1,419 | 0 / 0 | GLUE 552, TAG 570, CONFIRM 437 |
+| 15.2.0 Regular | 38,900 (30,116) | 0 | 9,752 | 7,088 | 14,283 | 30,993 | 4,487 | 0 / 0 | GLUE 1,641, TAG 1,642, CONFIRM 1,416 |
+| 15.2.0 Regular ss02 | 6,784 (5,001) | 0 | 2,228 | 1,202 | 2,173 | 8,171 | 1,423 | 0 / 0 | GLUE 552, TAG 570, CONFIRM 441 |
+| 2.6.4 Strict | 5,666 (5,364) | 0 | 552 | 0 | 0 | 5,805 | 2,540 | 0 / 0 | GLUE 1,524, CONFIRM 1,241 |
+| 2.6.4 Strict ss02 | 1,669 (1,542) | 0 | 65 | 0 | 0 | 2,080 | 789 | 0 / 0 | GLUE 506, CONFIRM 374 |
+| 14.2.1 Strict | 33,587 (26,250) | 0 | 21,168 | 0 | 0 | 31,302 | 4,653 | 0 / 0 | GLUE 1,764, TAG 1,749, CONFIRM 1,485 |
+| 14.2.1 Strict ss02 | 5,858 (4,414) | 0 | 3,886 | 0 | 0 | 7,435 | 1,461 | 0 / 0 | GLUE 573, TAG 584, CONFIRM 443 |
+| 15.2.0 Strict | 40,489 (31,405) | 0 | 9,783 | 7,202 | 15,408 | 31,541 | 4,660 | 0 / 0 | GLUE 1,764, TAG 1,749, CONFIRM 1,494 |
+| 15.2.0 Strict ss02 | 6,837 (5,052) | 0 | 2,228 | 1,202 | 2,173 | 8,220 | 1,464 | 0 / 0 | GLUE 573, TAG 584, CONFIRM 447 |
+
+All 12 sweeps and both uharfbuzz sweeps PASS. Against the cut-point table (§4), measured:
+- **A plain `=` next to anything but the full correct result: 0** on every engine (MISLEADING 0).
+- **`=?` on a non-expression: 0** (FALSE_MARK 0).
+- **`=?` + the full correct result** happens only on 15.2 (7,088 / 7,202 `=`; 1,202 with ss02), with the cut in
+  REVEAL or REVEAL_EQ, e.g. `129+871=?1000`, `17/5=?3r2`. Zero on 2.6.4 and 14.2.1, as predicted.
+- **The bare-`=` gap** occurs only with the cut in GLUE, TAG or CONFIRM (plus the uharfbuzz sweep's burner
+  lookups, which run before GLUE), as predicted. 2.6.4 shows no TAG gap (TAG has no nested calls there).
+  Share of no-result `=` that carry the mark (`no_result_marked` / all no-result): 87–89 % on 14.2.1, 15.2 and
+  uharfbuzz without ss02, 84–85 % with ss02, 69–73 % on 2.6.4.
+
+### 9.5 Layout: browsers, live typing (measured)
+
+Known-width rows (`make_test_page` + `run_browsers --no-safari`; 8 qmark rows added):
+
+| | main | wide | stacked |
+|---|---|---|---|
+| Chrome (headless) | 100 / 100 | 108 / 108 | 108 / 108 |
+| WebKit (WKWebView) | 89 / 89, 9 known | 97 / 97, same 9 known | 97 / 97, same 9 known |
+| Firefox 151 (stock, `--screenshot`) | "no report received" this session | no report (3 runs) | 106 / 106, 2 known |
+| Gecko 144 (Playwright build, `gecko_rows.py`) | 98 / 98, 2 known | 106 / 106, same 2 known | 106 / 106, same 2 known |
+
+Stock headless Firefox exits before `document.fonts.ready` on this loaded machine, intermittently and with main's
+fonts as well; `gecko_rows.py` measures the same page in Gecko by waiting for the page's own report. Safari was
+not run (shared machine).
+
+Live typing (Chrome, textarea / contenteditable / appended text node, character by character): wide 132 cases,
+stacked 132 cases, **0 genuine failures** each (main: 114 cases, 0); the bare-editor control still detects the
+bug. The new edit case types `3×` + 20 sevens + `= end` (product shown), inserts a 21st seven before `=`, then
+Backspace:
+
+| cells of the line | within limit | 21st seven typed (`=?`) | Backspace |
+|---|---|---|---|
+| wide Regular / Strict | 48 / 49 | 29 / 30 | 48 / 49 |
+| stacked Regular / Strict | 48 / 49 | 28 / 29 (= main's width) | 48 / 49 |
+
+So " end" jumps 19 cells with wide (20 without the mark) and exactly as on main with stacked. A valid expression
+never shows `=?` while typing: the keystroke that types `=` is shaped as a whole (by construction; every typing
+case's final state is checked, intermediate states with `=` are only the edit cases). A 161-digit line is wider
+than the page, so it is checked in the two width-measured editors only (the textarea pixel check cannot apply to
+a scrolled textarea; only this new case is affected).
+
+### 9.6 PDF text and copy (measured)
+
+`test_pdf_text --qmark-lines` (Chrome, WebKit, Firefox print to PDF; each text layer, and Apple PDFKit
+re-extraction of the WebKit and Firefox PDFs):
+
+| | main | wide | stacked |
+|---|---|---|---|
+| Chrome / WebKit / Firefox text layers, Regular / Strict | 30 / 30, 20 / 20 | 30 / 30, 20 / 20 | 30 / 30, 20 / 20 |
+| PDFKit (WebKit PDF, Firefox PDF) Regular | 30 / 30, 30 / 30 | **26 / 30, 26 / 30** | 30 / 30, 30 / 30 |
+| PDFKit Strict | 20 / 20 | 20 / 20 | 20 / 20 |
+| Preview select-all, Regular (lines) | 30 | **28** | 30 |
+
+Every `=?` copies as `=`: no text layer contains a `?` the user did not type. But with the **wide** drawing,
+PDFKit (what Preview copies) joins two pairs of lines: `sum …= 3×777…= end` and `12+30= 5*777…= 17/5= x=? 2+2=5`.
+The characters are right and in order; two line breaks are lost. PDFKit's own line selections
+(`selectionsByLine`) are correct; its text flow is not. Cause, measured: the same fonts with the `=?` glyphs'
+advance set back to 600 (the `?` overhanging) extract 30 / 30. A single `=` character drawn over two cells
+breaks PDFKit's text reconstruction. The stacked drawing keeps one cell and extracts exactly.
+
+(The 161-digit `+` line is not in the PDF set: wider than the page, Chrome clips it and PDFKit merges it with main's
+fonts too. Over-limit `+` ends in the same sealed glyph as `5×` 21 digits, which is in the set.)
+
+### 9.7 Not measured
+
+- DirectWrite (Windows), Safari (shared machine), Firefox print on Windows or Linux.
+- `test_hb_versions` (six HarfBuzz builds) on the qmark fonts.
+- `test_invariants` on the stacked tree (measured, `results/invariants-stacked.log`): 183 checks PASS (sanitizer
+  budget, subtable cap, coverage ranges, ...), 24 FAIL = 4 checks × 6 font files, all of them main's counts: the
+  top-level lookup count (28, now 29), glyph order equal to main's inventory (3,166, now 3,168) and the post-name
+  check over that inventory. They need qmark awareness, not a font change.
+- Screen readers: nothing to measure, the mark is not text (§6).
+
+## 10. Verdict: ADOPT WITH CHANGES
+
+The mechanism is right. On every engine class and in every sweep, a plain `=` stands only next to the full,
+correct result (0 MISLEADING in 14 sweeps), a `=?` stands only on a recognised expression (0 FALSE_MARK), and the
+shaping is unchanged everywhere else (all suites, CoreText streams identical). It costs 2 glyphs, 1 Type 8
+lookup, 44 GSUB bytes and no measurable time. It turns most fail-closed bare `=` into a visible "unsure": 84–89 %
+of no-result `=` on 14.2+ and 15.2, and the CoreText growth cap case.
+
+The changes:
+1. **Ship the stacked drawing (one cell), not the wide one.** The wide `=?` loses line breaks when a Quartz PDF
+   is copied in Preview (26 / 30, measured) and shifts layout by a cell. Stacked has zero layout change against
+   main and exact PDF text everywhere. Its weakness is size: the `?` is 265 units tall (5 px at 20 px, 6.4 px at
+   24 px; renders in `results/render-stacked-*.png`) and needs a design pass before shipping, e.g. a lower,
+   tighter `=` inside the marked glyph to give the `?` more height.
+2. **Make `test_invariants` qmark-aware** (29 top-level lookups, the inventory with eqShown and qmarkTail; 4
+   checks fail today for that reason only, §9.7) and run `test_hb_versions` on the shipped build.
+3. **Document the limits**: visual only (§6); a bare `=` remains for cuts in GLUE, TAG and CONFIRM and for ×/÷ with
+   A over 20 digits (§5.1, not built); on HarfBuzz ≥ 15.2 a `=?` may stand next to a full, correct result.
+
+`=?` can be made unambiguous on 15.2 in the sense of the goal (a plain `=` never sits next to anything else than
+the full correct result: measured). The mark itself is not complete on 15.2: it can stand next to a correct result
+(harmless) and is missing for cuts before CONFIRM (the old behaviour).
+
+## 11. Open risks
+
+- **Gap before CONFIRM**: 4,692–5,007 bare `=` per non-ss02 sweep on 14.2+ (12–13 % of the no-result and unfinished `=`),
+  all with the cut in GLUE, TAG or CONFIRM (measured, forced sweeps). Natural shapings exhaust the budget there
+  only for very long lines (estimated).
+- **× / ÷ with A over 20 digits**: bare `=` (§5.1). Not built; its left boundary cannot be checked.
+- **`=?` + correct result on ≥ 15.2** (7,088 / 7,202 `=` in the sweeps): harmless, possibly confusing.
+- **Visual only**: no signal for screen readers, search, copy and paste.
+- **Stacked `?` legibility** at text sizes (5–6 px tall at 20–24 px): unmeasured with readers.
+- **Typed `≟` / `=?`**: a typed `x=?` has no underline (wide) or is two glyphs (stacked); distinguishable by eye only.
+- **Not measured**: DirectWrite, Safari, `test_hb_versions` (§9.7). `test_invariants` fails 4 count checks
+  until it knows the qmark inventory.
+- **Stock headless Firefox** gave "no report received" intermittently on this machine (main's fonts too); Gecko
+  was measured through Playwright's build (144) instead.
+
+## 12. Draft decision-log entry (not in DECISION-LOG.md)
+
+> **D57 (draft) — `=?` for an unfinished expression (v3 item 2.8).** A recognised `=` (after CONFIRM: eqC, eqX,
+> eqD0..eqD9; and the sealed eqDone) draws `=` with a small `?` above it in its own cell ("stacked", advance
+> unchanged). REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL) turns a sealed `=` next to a visible result
+> glyph into the plain eqShown. The display text stays `=` (post name `uni003D.*`), so copy, paste and PDF text
+> read `=`. Measured (research/v3-qmark-v2.md §9, on the two-cell build; the stacked build's GSUB is
+> byte-identical): 0 plain `=` next to anything but the full correct result and
+> 0 `=?` on a non-expression in 14 abort sweeps (uharfbuzz; HarfBuzz 2.6.4, 14.2.1, 15.2.0; Regular and Strict;
+> ss02); all suites unchanged; +2 glyphs, +1 lookup, +44 GSUB bytes, no measurable time. The two-cell drawing
+> (`=` + underlined `?`) was rejected: Apple PDFKit loses line breaks around it (26 / 30 lines). Limits: visual
+> only; a bare `=` remains for cuts in GLUE, TAG and CONFIRM and for × / ÷ with A over 20 digits; on HarfBuzz
+> ≥ 15.2 a `=?` can stand next to the full, correct result.
