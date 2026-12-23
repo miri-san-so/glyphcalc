@@ -1,7 +1,7 @@
 {
-  "runtime_seconds": 64.5,
+  "runtime_seconds": 109.8,
   "genuine_failures": 0,
-  "control_failures": 32,
+  "control_failures": 33,
   "control_detects_bug": true,
   "control_first_case_failed": true,
   "informational_demo_control": {
@@ -306,6 +306,76 @@
       "expected_text": " -1.5+2.25-0.75=0.00"
     },
     {
+      "text": "3×777777777777777777777= end",
+      "expected_cells": 28,
+      "reference_cells": 28,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": null,
+      "pixels_match_reference": true,
+      "passed": true,
+      "font": "Regular",
+      "editor": "textarea",
+      "input": "3×777777777777777777777= end",
+      "expected_text": "3×777777777777777777777= end"
+    },
+    {
+      "text": "3×777777777777777777777= end",
+      "expected_cells": 28,
+      "reference_cells": 28,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 28,
+      "raw_width": 672,
+      "passed": true,
+      "font": "Regular",
+      "editor": "contenteditable",
+      "input": "3×777777777777777777777= end",
+      "expected_text": "3×777777777777777777777= end"
+    },
+    {
+      "text": "3×777777777777777777777= end",
+      "expected_cells": 28,
+      "reference_cells": 28,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 28,
+      "raw_width": 672,
+      "passed": true,
+      "font": "Regular",
+      "editor": "appenddiv",
+      "input": "3×777777777777777777777= end",
+      "expected_text": "3×777777777777777777777= end"
+    },
+    {
+      "text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_cells": 168,
+      "reference_cells": 168,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 168,
+      "raw_width": 4032,
+      "passed": true,
+      "font": "Regular",
+      "editor": "contenteditable",
+      "input": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end"
+    },
+    {
+      "text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_cells": 168,
+      "reference_cells": 168,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 168,
+      "raw_width": 4032,
+      "passed": true,
+      "font": "Regular",
+      "editor": "appenddiv",
+      "input": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end"
+    },
+    {
       "font": "Regular",
       "editor": "edit-backspace",
       "input": "129+871=",
@@ -360,6 +430,47 @@
       "arrow_presses": 5
     },
     {
+      "font": "Regular",
+      "editor": "edit-limit",
+      "input": "3×77777777777777777777= end",
+      "steps": {
+        "within_limit": {
+          "text": "3×77777777777777777777= end",
+          "expected_cells": 48,
+          "reference_cells": 48,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 48,
+          "raw_width": 1152,
+          "passed": true
+        },
+        "over_limit_qmark": {
+          "text": "3×777777777777777777777= end",
+          "expected_cells": 28,
+          "reference_cells": 28,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 28,
+          "raw_width": 672,
+          "passed": true
+        },
+        "back_within_limit": {
+          "text": "3×77777777777777777777= end",
+          "expected_cells": 48,
+          "reference_cells": 48,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 48,
+          "raw_width": 1152,
+          "passed": true
+        }
+      },
+      "arrow_presses": 10,
+      "expected_cells": 28,
+      "measured_cells": 28,
+      "passed": true
+    },
+    {
       "text": "=129+871=",
       "expected_cells": 13,
       "reference_cells": 13,
@@ -652,6 +763,76 @@
       "editor": "appenddiv",
       "input": "= -1.5+2.25-0.75=",
       "expected_text": "= -1.5+2.25-0.75=0.00"
+    },
+    {
+      "text": "=3×777777777777777777777= end",
+      "expected_cells": 29,
+      "reference_cells": 29,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": null,
+      "pixels_match_reference": true,
+      "passed": true,
+      "font": "Strict",
+      "editor": "textarea",
+      "input": "=3×777777777777777777777= end",
+      "expected_text": "=3×777777777777777777777= end"
+    },
+    {
+      "text": "=3×777777777777777777777= end",
+      "expected_cells": 29,
+      "reference_cells": 29,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 29,
+      "raw_width": 696,
+      "passed": true,
+      "font": "Strict",
+      "editor": "contenteditable",
+      "input": "=3×777777777777777777777= end",
+      "expected_text": "=3×777777777777777777777= end"
+    },
+    {
+      "text": "=3×777777777777777777777= end",
+      "expected_cells": 29,
+      "reference_cells": 29,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 29,
+      "raw_width": 696,
+      "passed": true,
+      "font": "Strict",
+      "editor": "appenddiv",
+      "input": "=3×777777777777777777777= end",
+      "expected_text": "=3×777777777777777777777= end"
+    },
+    {
+      "text": "=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_cells": 169,
+      "reference_cells": 169,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 169,
+      "raw_width": 4056,
+      "passed": true,
+      "font": "Strict",
+      "editor": "contenteditable",
+      "input": "=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_text": "=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end"
+    },
+    {
+      "text": "=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_cells": 169,
+      "reference_cells": 169,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 169,
+      "raw_width": 4056,
+      "passed": true,
+      "font": "Strict",
+      "editor": "appenddiv",
+      "input": "=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_text": "=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end"
     },
     {
       "font": "Strict",
@@ -708,6 +889,47 @@
       "arrow_presses": 5
     },
     {
+      "font": "Strict",
+      "editor": "edit-limit",
+      "input": "=3×77777777777777777777= end",
+      "steps": {
+        "within_limit": {
+          "text": "=3×77777777777777777777= end",
+          "expected_cells": 49,
+          "reference_cells": 49,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 49,
+          "raw_width": 1176,
+          "passed": true
+        },
+        "over_limit_qmark": {
+          "text": "=3×777777777777777777777= end",
+          "expected_cells": 29,
+          "reference_cells": 29,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 29,
+          "raw_width": 696,
+          "passed": true
+        },
+        "back_within_limit": {
+          "text": "=3×77777777777777777777= end",
+          "expected_cells": 49,
+          "reference_cells": 49,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 49,
+          "raw_width": 1176,
+          "passed": true
+        }
+      },
+      "arrow_presses": 10,
+      "expected_cells": 29,
+      "measured_cells": 29,
+      "passed": true
+    },
+    {
       "text": "129+871=",
       "expected_cells": 12,
       "reference_cells": 12,
@@ -1000,6 +1222,76 @@
       "editor": "appenddiv",
       "input": " -1.5+2.25-0.75=",
       "expected_text": " -1.5+2.25-0.75=0.00"
+    },
+    {
+      "text": "3×777777777777777777777= end",
+      "expected_cells": 28,
+      "reference_cells": 28,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": null,
+      "pixels_match_reference": true,
+      "passed": true,
+      "font": "Control",
+      "editor": "textarea",
+      "input": "3×777777777777777777777= end",
+      "expected_text": "3×777777777777777777777= end"
+    },
+    {
+      "text": "3×777777777777777777777= end",
+      "expected_cells": 28,
+      "reference_cells": 28,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 28,
+      "raw_width": 672,
+      "passed": true,
+      "font": "Control",
+      "editor": "contenteditable",
+      "input": "3×777777777777777777777= end",
+      "expected_text": "3×777777777777777777777= end"
+    },
+    {
+      "text": "3×777777777777777777777= end",
+      "expected_cells": 28,
+      "reference_cells": 28,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 28,
+      "raw_width": 672,
+      "passed": true,
+      "font": "Control",
+      "editor": "appenddiv",
+      "input": "3×777777777777777777777= end",
+      "expected_text": "3×777777777777777777777= end"
+    },
+    {
+      "text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_cells": 168,
+      "reference_cells": 168,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 168,
+      "raw_width": 4032,
+      "passed": true,
+      "font": "Control",
+      "editor": "contenteditable",
+      "input": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end"
+    },
+    {
+      "text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_cells": 168,
+      "reference_cells": 168,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 168,
+      "raw_width": 4032,
+      "passed": true,
+      "font": "Control",
+      "editor": "appenddiv",
+      "input": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end",
+      "expected_text": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end"
     },
     {
       "font": "Control",
@@ -1054,6 +1346,47 @@
       "editor": "edit-middle",
       "input": "1290+871=",
       "arrow_presses": 5
+    },
+    {
+      "font": "Control",
+      "editor": "edit-limit",
+      "input": "3×77777777777777777777= end",
+      "steps": {
+        "within_limit": {
+          "text": "3×77777777777777777777= end",
+          "expected_cells": 48,
+          "reference_cells": 48,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 27,
+          "raw_width": 648,
+          "passed": false
+        },
+        "over_limit_qmark": {
+          "text": "3×777777777777777777777= end",
+          "expected_cells": 28,
+          "reference_cells": 28,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 28,
+          "raw_width": 672,
+          "passed": true
+        },
+        "back_within_limit": {
+          "text": "3×77777777777777777777= end",
+          "expected_cells": 48,
+          "reference_cells": 48,
+          "reference_ok": true,
+          "text_ok": true,
+          "measured_cells": 27,
+          "raw_width": 648,
+          "passed": false
+        }
+      },
+      "arrow_presses": 10,
+      "expected_cells": 28,
+      "measured_cells": 28,
+      "passed": false
     },
     {
       "text": "129+871=",

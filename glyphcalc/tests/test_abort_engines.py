@@ -440,7 +440,7 @@ def sweep_font(task):
                    "lookup_hits": {}, "problems": []}
         if judge.has_qmark:
             summary.update({"qmark_states": dict.fromkeys(test_abort_safety.QMARK_STATES, 0),
-                            "qmark_gaps_by_lookup": {}, "qmark_examples": []})
+                            "qmark_gaps_by_lookup": {}, "qmark_states_by_lookup": {}, "qmark_examples": []})
         for line_index, text in enumerate(lines):
             costs = [per_prefix[count][line_index][1] for count in range(len(fonts))]
             full_ok, cost, full_names, full_clusters = per_prefix[-1][line_index]
@@ -472,6 +472,7 @@ def sweep_font(task):
                     if not marked_agree and len(mismatches) < EXAMPLES_KEPT:
                         mismatches.append({"budget": budget, "lookup": name, "seen": marked_seen[:160], "qmark": True})
                     if states is not None:
+                        test_abort_safety.add_states_by_lookup(summary["qmark_states_by_lookup"], name, states)
                         for state, count in states.items():
                             summary["qmark_states"][state] += count
                         gaps = sum(states[state] for state in test_abort_safety.QMARK_GAPS)

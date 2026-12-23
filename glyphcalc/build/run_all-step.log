@@ -1,3 +1,3 @@
-{"style": "Regular", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 743, "gsub_bytes": 189228, "ttf_bytes": 358536, "woff2_bytes": 38912, "colr_result_glyphs": 0, "seconds_total": 2.49}
-{"style": "Strict", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 746, "gsub_bytes": 189668, "ttf_bytes": 359012, "woff2_bytes": 39268, "colr_result_glyphs": 0, "seconds_total": 2.51}
-{"style": "LCD", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 743, "gsub_bytes": 189228, "ttf_bytes": 359056, "woff2_bytes": 39204, "colr_result_glyphs": 30, "seconds_total": 2.57}
+{"style": "Regular", "glyph_count": 3409, "lookup_count_total": 144, "subtable_count": 744, "gsub_bytes": 189272, "ttf_bytes": 358820, "woff2_bytes": 39336, "colr_result_glyphs": 0, "seconds_total": 2.62}
+{"style": "Strict", "glyph_count": 3409, "lookup_count_total": 144, "subtable_count": 747, "gsub_bytes": 189712, "ttf_bytes": 359296, "woff2_bytes": 39372, "colr_result_glyphs": 0, "seconds_total": 2.62}
+{"style": "LCD", "glyph_count": 3409, "lookup_count_total": 144, "subtable_count": 744, "gsub_bytes": 189272, "ttf_bytes": 359340, "woff2_bytes": 39328, "colr_result_glyphs": 30, "seconds_total": 2.59}

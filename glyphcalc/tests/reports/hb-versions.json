@@ -1,7 +1,7 @@
 {
  "fonts": [
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf"
+  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf"
  ],
  "versions_requested": [
   "2.6.4",
@@ -23,11 +23,11 @@
  "cases_per_family": 500,
  "limit_percent": 25.0,
  "worst_budget": {
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
+  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
    "percent": 7.901,
    "version": "2.6.4"
   },
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
+  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
    "percent": 7.905,
    "version": "2.6.4"
   }
@@ -35,15 +35,15 @@
  "entries": [
   {
    "version": "2.6.4",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189228,
-    "budget": 1513824,
-    "used": 119605,
+    "gsub_bytes": 189272,
+    "budget": 1514176,
+    "used": 119632,
     "percent": 7.901,
     "subtables": -1,
     "subtable_percent": null,
@@ -208,22 +208,22 @@
      }
     ]
    },
-   "seconds": 24.41
+   "seconds": 24.36
   },
   {
    "version": "3.4.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189228,
-    "budget": 12110592,
-    "used": 568806,
-    "percent": 4.697,
-    "subtables": 743,
-    "subtable_percent": 4.535,
+    "gsub_bytes": 189272,
+    "budget": 12113408,
+    "used": 568874,
+    "percent": 4.696,
+    "subtables": 744,
+    "subtable_percent": 4.541,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -366,22 +366,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 24.58
+   "seconds": 24.76
   },
   {
    "version": "8.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189228,
-    "budget": 12110592,
-    "used": 419181,
+    "gsub_bytes": 189272,
+    "budget": 12113408,
+    "used": 419205,
     "percent": 3.461,
-    "subtables": 743,
-    "subtable_percent": 4.535,
+    "subtables": 744,
+    "subtable_percent": 4.541,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -524,22 +524,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 21.93
+   "seconds": 22.84
   },
   {
    "version": "11.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189228,
-    "budget": 12110592,
-    "used": 419181,
+    "gsub_bytes": 189272,
+    "budget": 12113408,
+    "used": 419205,
     "percent": 3.461,
-    "subtables": 743,
-    "subtable_percent": 4.535,
+    "subtables": 744,
+    "subtable_percent": 4.541,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -682,22 +682,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 21.69
+   "seconds": 22.45
   },
   {
    "version": "14.2.1",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189228,
-    "budget": 12110592,
-    "used": 419181,
+    "gsub_bytes": 189272,
+    "budget": 12113408,
+    "used": 419205,
     "percent": 3.461,
-    "subtables": 743,
-    "subtable_percent": 4.535,
+    "subtables": 744,
+    "subtable_percent": 4.541,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -840,22 +840,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 22.17
+   "seconds": 26.57
   },
   {
    "version": "15.2.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189228,
-    "budget": 12110592,
-    "used": 419924,
+    "gsub_bytes": 189272,
+    "budget": 12113408,
+    "used": 419948,
     "percent": 3.467,
-    "subtables": 743,
-    "subtable_percent": 4.535,
+    "subtables": 744,
+    "subtable_percent": 4.541,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -998,19 +998,19 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 22.82
+   "seconds": 27.39
   },
   {
    "version": "2.6.4",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189668,
-    "budget": 1517344,
-    "used": 119951,
+    "gsub_bytes": 189712,
+    "budget": 1517696,
+    "used": 119978,
     "percent": 7.905,
     "subtables": -1,
     "subtable_percent": null,
@@ -1162,22 +1162,22 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs. Strict computes in no right-to-left-script run (D41): 0 WRONG and no result required on every line, the 10 backwards-typed lines included",
     "examples": []
    },
-   "seconds": 35.57
+   "seconds": 42.78
   },
   {
    "version": "3.4.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189668,
-    "budget": 12138752,
-    "used": 571348,
-    "percent": 4.707,
-    "subtables": 746,
-    "subtable_percent": 4.553,
+    "gsub_bytes": 189712,
+    "budget": 12141568,
+    "used": 571416,
+    "percent": 4.706,
+    "subtables": 747,
+    "subtable_percent": 4.559,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1326,22 +1326,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 37.7
+   "seconds": 43.13
   },
   {
    "version": "8.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189668,
-    "budget": 12138752,
-    "used": 420965,
-    "percent": 3.468,
-    "subtables": 746,
-    "subtable_percent": 4.553,
+    "gsub_bytes": 189712,
+    "budget": 12141568,
+    "used": 420989,
+    "percent": 3.467,
+    "subtables": 747,
+    "subtable_percent": 4.559,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1490,22 +1490,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 41.39
+   "seconds": 40.19
   },
   {
    "version": "11.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189668,
-    "budget": 12138752,
-    "used": 420965,
-    "percent": 3.468,
-    "subtables": 746,
-    "subtable_percent": 4.553,
+    "gsub_bytes": 189712,
+    "budget": 12141568,
+    "used": 420989,
+    "percent": 3.467,
+    "subtables": 747,
+    "subtable_percent": 4.559,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1654,22 +1654,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 40.74
+   "seconds": 40.08
   },
   {
    "version": "14.2.1",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189668,
-    "budget": 12138752,
-    "used": 420965,
-    "percent": 3.468,
-    "subtables": 746,
-    "subtable_percent": 4.553,
+    "gsub_bytes": 189712,
+    "budget": 12141568,
+    "used": 420989,
+    "percent": 3.467,
+    "subtables": 747,
+    "subtable_percent": 4.559,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1818,22 +1818,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 32.33
+   "seconds": 36.14
   },
   {
    "version": "15.2.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 189668,
-    "budget": 12138752,
-    "used": 421708,
-    "percent": 3.474,
-    "subtables": 746,
-    "subtable_percent": 4.553,
+    "gsub_bytes": 189712,
+    "budget": 12141568,
+    "used": 421732,
+    "percent": 3.473,
+    "subtables": 747,
+    "subtable_percent": 4.559,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1982,9 +1982,9 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 32.85
+   "seconds": 36.89
   }
  ],
  "verdict": "PASS",
- "seconds": 180.6
+ "seconds": 194.84
 }

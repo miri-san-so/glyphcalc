@@ -257,7 +257,7 @@ def decode_glyphs(model, display_map, glyph_ids):
         raise RuntimeError(f"decode_glyphs failed: {error}") from error
 
 
-def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, display_path=None):
+def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, display_path=None, qmark=False):
     """Prove every shape under one mutant; return its report.
 
     Args:
@@ -267,6 +267,8 @@ def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, d
         shapes: shapes to prove.
         oracle: testlib Oracle.
         reference_model: unmutated FontModel (to confirm spec counterexamples).
+        display_path: display map path (the model's lookup list).
+        qmark: True for a `=?` build (the oracle marks every '=' without a result, as the display map does).
     """
     try:
         name, kind, model_class, edit, ripple = mutant
@@ -302,7 +304,7 @@ def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, d
             result["counterexample"] = text
             result["mutant_shows"] = witness["counterexample_model"]
             result["spec_expects"] = witness["counterexample_expected"]
-            result["oracle"] = oracle.render(text)
+            result["oracle"] = oracle.render(text, mark_qmark=qmark)
             if kind == KIND_SPEC:
                 truth = decode_glyphs(reference_model, display_map, reference_model.shape_concrete(text))
                 result["confirmed"] = truth == result["oracle"] != result["spec_expects"]
@@ -333,12 +335,13 @@ def main(argv=None):
         arguments = parser.parse_args(argv)
         ttf_path, display_path = build_fonts.ensure_font(arguments.frame, tier1=arguments.tier1)
         display_map = prove_addsub.load_display(display_path)
-        shapes = spec.slice_shapes(arguments.width, arguments.frame)
+        qmark = prove_addsub.display_has_qmark(display_path)
+        shapes = spec.slice_shapes(arguments.width, arguments.frame, qmark=qmark)
         oracle = testlib.Oracle(testlib.OperandWidths(pc.constants.DEFAULT_MAX_DIGITS, arguments.frame))
         reference_model = gsub_model.FontModel(ttf_path, display_path)
         results = []
         for mutant in mutants():
-            result = run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, display_path)
+            result = run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, display_path, qmark)
             results.append(result)
             print(json.dumps(result, ensure_ascii=False), flush=True)
         summary = {"frame_W": arguments.frame, pc.KEY_WIDTH: arguments.width,

@@ -75,14 +75,35 @@ def cpu_seconds():
 def load_display(display_path):
     """Return the display map (internal glyph name -> text) of a build.
 
+    The `=?` glyphs of a build with the mark (v3 item 2.8, D57; the display map's qmark_glyphs) show '=' plus
+    constants.QMARK_SENTINEL, so a '=' still drawn as `=?` next to its result never matches the spec: every
+    proven line has a result, and its '=' must be the plain eqShown that REVEAL_EQ writes.
+
     Args:
         display_path: path of the .display.json file.
     """
     try:
         with open(display_path, encoding="utf-8") as display_file:
-            return json.load(display_file)["display"]
+            payload = json.load(display_file)
+        display_map = dict(payload["display"])
+        for name in payload.get(pc.constants.DISPLAY_KEY_QMARK_GLYPHS) or ():
+            display_map[name] = display_map[name] + pc.constants.QMARK_SENTINEL
+        return display_map
     except Exception as error:
         raise RuntimeError(f"load_display({display_path}) failed: {error}") from error
+
+
+def display_has_qmark(display_path):
+    """Return True if a build draws `=?` (v3 item 2.8, D57: its display map lists qmark_glyphs).
+
+    Args:
+        display_path: path of the .display.json file.
+    """
+    try:
+        with open(display_path, encoding="utf-8") as display_file:
+            return bool(json.load(display_file).get(pc.constants.DISPLAY_KEY_QMARK_GLYPHS))
+    except Exception as error:
+        raise RuntimeError(f"display_has_qmark({display_path}) failed: {error}") from error
 
 
 def display_text(model, display_map, glyph_id):
@@ -346,7 +367,8 @@ def main(argv=None):
         model = gsub_model.FontModel(ttf_path, display_path)
         display_map = load_display(display_path)
         load_seconds = time.perf_counter() - started
-        shapes = spec.slice_shapes(arguments.width, overflow_width, tuple(arguments.operators))
+        shapes = spec.slice_shapes(arguments.width, overflow_width, tuple(arguments.operators),
+                                   display_has_qmark(display_path))
         if arguments.diagonal:
             shapes = [shape for shape in shapes if shape.left_length == shape.right_length == arguments.width]
         reports = []

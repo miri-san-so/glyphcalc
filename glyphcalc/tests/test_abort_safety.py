@@ -496,6 +496,23 @@ def marked_equal_indexes(decoded_marked, text):
         raise RuntimeError(f"marked_equal_indexes failed: {error}") from error
 
 
+def add_states_by_lookup(by_lookup, lookup_name, states):
+    """Add one cut's per-'=' states under the lookup running at the cut (where `=?` lands, by lookup).
+
+    Args:
+        by_lookup: dict lookup name -> {state: count}, updated in place.
+        lookup_name: the lookup at the cut (LOOKUP_BURNERS for a burner-only cut).
+        states: {state: count} of one aborted shaping (qmark_states).
+    """
+    try:
+        lookup_states = by_lookup.setdefault(lookup_name, {})
+        for state, count in states.items():
+            if count:
+                lookup_states[state] = lookup_states.get(state, 0) + count
+    except Exception as error:
+        raise RuntimeError(f"add_states_by_lookup({lookup_name}) failed: {error}") from error
+
+
 def qmark_states(decoded_marked, text, oracle):
     """Return {state: count} of every '=' of one shaping of a `=?` font (v3 item 2.8; module docstring).
 
@@ -930,7 +947,7 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
         swept = text if truncated_fonts is None else text + FINE_CHAR
         has_qmark = testlib.has_qmark(display_map)
         qmark_totals = dict.fromkeys(QMARK_STATES, 0)
-        qmark_gaps_by_lookup, qmark_examples = {}, []
+        qmark_gaps_by_lookup, qmark_examples, qmark_by_lookup = {}, [], {}
 
         def run(burner_count, fine_count=0):
             """Shape the line with this many burners."""
@@ -963,6 +980,7 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
             aborted_runs += 1
             counts[outcome] += 1
             if qmark is not None and qmark["states"] is not None:
+                add_states_by_lookup(qmark_by_lookup, label or LOOKUP_BURNERS, qmark["states"])
                 for state, count in qmark["states"].items():
                     qmark_totals[state] += count
                 gaps = sum(qmark["states"][state] for state in QMARK_GAPS)
@@ -983,7 +1001,8 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
                    "largest_abort_free_burners": first - 1}
         if has_qmark:
             summary.update({"qmark_clean_ok": clean_qmark_ok, "qmark_states": qmark_totals,
-                            "qmark_gaps_by_lookup": qmark_gaps_by_lookup, "qmark_failure_examples": qmark_examples})
+                            "qmark_gaps_by_lookup": qmark_gaps_by_lookup, "qmark_states_by_lookup": qmark_by_lookup,
+                            "qmark_failure_examples": qmark_examples})
         if truncated_fonts is not None:
             summary.update({"lookup_hits": hits, "fine_hits": fine_hits, "coarse_steps_per_lookup": steps,
                             "expected_hits": expected, "zero_cost_lookups": zero_cost,
@@ -1169,7 +1188,7 @@ def main(argv=None):
         totals = {outcome: 0 for outcome in OUTCOMES}
         clean_failures = 0
         qmark_totals = dict.fromkeys(QMARK_STATES, 0)
-        qmark_gaps_total, qmark_clean_failures = {}, []
+        qmark_gaps_total, qmark_clean_failures, qmark_by_lookup_total = {}, [], {}
         for line_index, (text, variant) in enumerate(sweeps):
             if summaries:
                 summary = summaries[line_index]
@@ -1193,6 +1212,8 @@ def main(argv=None):
                     qmark_totals[state] += count
                 for name, count in summary["qmark_gaps_by_lookup"].items():
                     qmark_gaps_total[name] = qmark_gaps_total.get(name, 0) + count
+                for name, states in summary["qmark_states_by_lookup"].items():
+                    add_states_by_lookup(qmark_by_lookup_total, name, states)
                 if not summary["qmark_clean_ok"]:
                     qmark_clean_failures.append(text.strip()[:60] + variant)
                 for example in summary["qmark_failure_examples"][:2]:
@@ -1221,6 +1242,7 @@ def main(argv=None):
                   "long_lines_missing_expected_hits": missing_hits, "lines": results}
         if has_qmark:
             report.update({"qmark_states": qmark_totals, "qmark_gaps_by_lookup": qmark_gaps_total,
+                           "qmark_states_by_lookup": qmark_by_lookup_total,
                            "qmark_clean_failures": qmark_clean_failures})
         os.makedirs(os.path.dirname(report_path), exist_ok=True)
         with open(report_path, "w", encoding="utf-8") as report_file:

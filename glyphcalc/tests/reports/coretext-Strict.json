@@ -1,8 +1,8 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
  "style": "Strict",
- "cases": 3170,
- "passed": 3170,
+ "cases": 3570,
+ "passed": 3570,
  "growth_ratio_per_operator": {
   "+": {
    "ratio": 10.8,
@@ -44,7 +44,14 @@
  "growth_ratio_limit": 64,
  "coretext_growth_cap": 128,
  "oracle_failures": [],
- "glyph_streams_compared_with_harfbuzz": 3161,
- "glyph_streams_identical": 3161,
- "engine_mismatches": []
+ "glyph_streams_compared_with_harfbuzz": 3561,
+ "glyph_streams_identical": 3561,
+ "engine_mismatches": [],
+ "qmark": {
+  "lines": 3570,
+  "marks_expected": 245,
+  "marks_seen": 245,
+  "marks_next_to_result": 0,
+  "mismatches": 0
+ }
 }
