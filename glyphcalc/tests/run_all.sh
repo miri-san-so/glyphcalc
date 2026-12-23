@@ -12,7 +12,8 @@
 #                                    HarfBuzz version matrix (combine with --parallel)
 #   sh tests/run_all.sh --tiers-dir DIR ...
 #                                    a variant build (research/v3-tiers-v2.md): builds GlyphCalcTiers-{Regular,
-#                                    Strict,LCD} (W1 = $TIER1_DIGITS) into DIR and runs every step on them
+#                                    Strict,LCD} into DIR and runs every step on them; W1 is
+#                                    $GLYPHCALC_TIER1_DIGITS, default 20 as shipped (0: v2's single frame)
 #                                    (GLYPHCALC_TIERS_DIR: constants.font_paths names them, the browser servers
 #                                    serve them at the shipped fonts' URLs); reports go to DIR/reports unless
 #                                    GLYPHCALC_REPORTS_DIR is set. fonts/, build/ and tests/reports/ are untouched.
@@ -102,7 +103,7 @@ note() {
 
 if [ -n "$TIERS_DIR" ]; then
   step "build tiers W1=$TIER1_DIGITS (Regular loose, Strict, LCD) into $TIERS_DIR" 3 \
-    python3 src/build_font.py --tier1-digits "$TIER1_DIGITS" --output-dir "$TIERS_DIR"
+    python3 src/build_font.py --tier1-digits "$TIER1_DIGITS" --variant-name Tiers --output-dir "$TIERS_DIR"
   GLYPHCALC_TIERS_DIR=$TIERS_DIR
   export GLYPHCALC_TIERS_DIR
 else

@@ -5,9 +5,10 @@ Usage:
     python3 src/build_font.py                      # all three: Regular, Strict, LCD
     python3 src/build_font.py --boundary strict    # one font (style picked from the options)
     python3 src/build_font.py --boundary loose --colr --max-digits 4 --output-dir /tmp/x
-    python3 src/build_font.py --boundary loose --tier1-digits 20 --output-dir /tmp/tiers
-                                                   # v3 item 2.7 prototype (research/v3-tiers-v2.md):
-                                                   # tiered + / - rods, family "GlyphCalc Tiers"
+    python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain
+                                                   # a variant engine under its own family name: here
+                                                   # v2's single + / - frame ("GlyphCalc Chain"); the
+                                                   # shipped fonts have tiered rods, W1 = 20 (D56)
 
 Fonts (decisions RT1-1 and RT1-6):
     GlyphCalc-Regular  loose left boundary (`129+871=`), no COLR, underlined result digits
@@ -72,8 +73,12 @@ def parse_arguments(argv=None):
         parser.add_argument("--colr", action="store_true",
                             help="with --boundary: add the COLRv0 ghost-8 result layers (the LCD style)")
         parser.add_argument("--tier1-digits", type=int, default=constants.DEFAULT_TIER1_DIGITS,
-                            help="v3 prototype: tiered + / - rods with a short tier of W1 integer digits "
-                                 "(research/v3-tiers-v2.md; default: off, main's single frame)")
+                            help="tiered + / - rods with a short tier of W1 integer digits (D56, "
+                                 "research/v3-tiers-v2.md; default %(default)s); 0: v2's single frame. "
+                                 "Anything but the default needs --variant-name")
+        parser.add_argument("--variant-name", default=None,
+                            help="build a variant named GlyphCalc<NAME>-<style> (family 'GlyphCalc NAME') into "
+                                 "--output-dir, so it never replaces a shipped font (run_all.sh --tiers-dir: Tiers)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -324,6 +329,58 @@ def wrap_lookups_in_extension(font):
         raise RuntimeError(f"wrap_lookups_in_extension failed: {error}") from error
 
 
+def unwrap_subtables(lookup):
+    """Return (lookup type, subtables) of a GSUB lookup with any Extension (type 7) wrapper removed.
+
+    Args:
+        lookup: a fontTools otTables.Lookup.
+    """
+    try:
+        if lookup.LookupType != 7:
+            return lookup.LookupType, list(lookup.SubTable)
+        subtables = [subtable.ExtSubTable for subtable in lookup.SubTable]
+        return lookup.SubTable[0].ExtensionLookupType, subtables
+    except Exception as error:
+        raise RuntimeError(f"unwrap_subtables failed: {error}") from error
+
+
+def compiled_context_extent(gsub):
+    """Return (longest backtrack, longest context) in glyphs over every compiled contextual rule.
+
+    The context is backtrack + input + lookahead of one rule. Chaining contextual (type 6, formats 1-3) and
+    reverse chaining (type 8) rules have a backtrack; contextual (type 5) rules only an input.
+
+    Args:
+        gsub: the compiled GSUB table (font["GSUB"].table).
+    """
+    try:
+        longest_backtrack = 0
+        longest_context = 0
+        for lookup in gsub.LookupList.Lookup:
+            lookup_type, subtables = unwrap_subtables(lookup)
+            for subtable in subtables:
+                extents = []
+                if lookup_type == 8:
+                    extents.append((subtable.BacktrackGlyphCount, 1 + subtable.LookAheadGlyphCount))
+                elif lookup_type == 6 and subtable.Format == 3:
+                    extents.append((subtable.BacktrackGlyphCount,
+                                    subtable.InputGlyphCount + subtable.LookAheadGlyphCount))
+                elif lookup_type == 6:
+                    rule_sets = subtable.ChainSubRuleSet if subtable.Format == 1 else subtable.ChainSubClassSet
+                    rule_attribute = "ChainSubRule" if subtable.Format == 1 else "ChainSubClassRule"
+                    for rule_set in rule_sets or []:
+                        for rule in getattr(rule_set, rule_attribute, None) or []:
+                            extents.append((rule.BacktrackGlyphCount, rule.InputGlyphCount + rule.LookAheadGlyphCount))
+                elif lookup_type == 5 and subtable.Format == 3:
+                    extents.append((0, subtable.GlyphCount))
+                for backtrack, rest in extents:
+                    longest_backtrack = max(longest_backtrack, backtrack)
+                    longest_context = max(longest_context, backtrack + rest)
+        return longest_backtrack, longest_context
+    except Exception as error:
+        raise RuntimeError(f"compiled_context_extent failed: {error}") from error
+
+
 def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None):
     """Read back the compiled font and return counts and sizes.
 
@@ -332,7 +389,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
         writer: FeaWriter with per-lookup rule counts.
         max_digits: N (operand digits of x and /).
         addsub_digits: W (operand digits of + and -).
-        tier1_digits: W1 of the tiered-rod prototype, or None (main).
+        tier1_digits: W1 of a tiered build (the default), or None (the single-frame variant).
     """
     try:
         font = TTFont(font_path)
@@ -346,7 +403,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
         for feature_record in gsub.FeatureList.FeatureRecord:
             feature_lookups.setdefault(feature_record.FeatureTag, list(feature_record.Feature.LookupListIndex))
         chain_rods = gsub_program.rod_count(addsub_digits)
-        chain_backtrack = chain_rods + constants.DEFAULT_CHAIN_OPERANDS + 1
+        longest_backtrack, longest_context = compiled_context_extent(gsub)
         top_level = constants.top_level_lookups(tier1_digits)
         # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
         short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
@@ -365,14 +422,15 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
             "gsub_bytes": len(font.reader["GSUB"]),
             "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
             "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
-            # FETCH_M: R+M+1 wildcards and the digit (R = W+F+1 rods, D-CHAIN); x and / need N+4 at most.
-            "longest_backtrack": max(chain_backtrack, max_digits + 4),
-            "longest_context": max(chain_backtrack + 1, max_digits + 5),
+            # Measured on the compiled rules (FETCH_M's backtrack is the longest, R + M + 2 with R = W+F+1
+            # rods; it was a formula giving R + M + 1 before v3.0).
+            "longest_backtrack": longest_backtrack,
+            "longest_context": longest_context,
             # CoreText growth of the shortest + expression `1+1=` (D29 cap 128x, target 64x): the
             # typed 4 glyphs, F+1 padding glyphs per operand, the sign slot, the top rod and R rods.
             "worst_growth_ratio_addsub": round(
                 (4 + 2 * (constants.DEFAULT_FRACTION_DIGITS + 1) + 2 + short_rods) / 4, 2),
-            **({} if tier1_digits is None else {constants.DISPLAY_KEY_TIER1_DIGITS: tier1_digits}),
+            constants.DISPLAY_KEY_TIER1_DIGITS: tier1_digits,
         }
     except Exception as error:
         raise RuntimeError(f"collect_statistics failed: {error}") from error
@@ -398,16 +456,17 @@ def output_paths(style_name, output_dir):
         raise RuntimeError(f"output_paths failed: {error}") from error
 
 
-def tiers_basename(style_name):
-    """Return the file base name of a tiered-rod prototype font, e.g. GlyphCalcTiers-Regular.
+def variant_basename(style_name, variant_name):
+    """Return the file base name of a variant font, e.g. GlyphCalcTiers-Regular.
 
     Args:
         style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+        variant_name: the variant's name (no spaces), e.g. constants.TIERS_FAMILY_SUFFIX.
     """
     try:
-        return f"{constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-{style_name}"
+        return f"{constants.FAMILY_NAME}{variant_name}-{style_name}"
     except Exception as error:
-        raise RuntimeError(f"tiers_basename({style_name}) failed: {error}") from error
+        raise RuntimeError(f"variant_basename({style_name}) failed: {error}") from error
 
 
 def style_for(boundary_mode, use_colr):
@@ -427,7 +486,7 @@ def style_for(boundary_mode, use_colr):
 
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
-               tier1_digits=constants.DEFAULT_TIER1_DIGITS):
+               tier1_digits=constants.DEFAULT_TIER1_DIGITS, variant_name=None):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -436,23 +495,26 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         output_dir: None for the default layout, else a single output directory.
         use_colr: add the COLRv0 ghost-8 result layers (LCD style).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
-        tier1_digits: W1 of the tiered-rod prototype (research/v3-tiers-v2.md), or None (main). A
-            tiered build is named GlyphCalc Tiers and needs output_dir, so it never replaces a shipped font.
+        tier1_digits: W1 of the tiered + / - rods (D56, default 20), or None for v2's single frame.
+        variant_name: None for a shipped-name font (default engine only), else the variant's name: the
+            font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
     """
     try:
         started = time.perf_counter()
         style_name = style_for(boundary_mode, use_colr)
-        if tier1_digits is None:
+        if variant_name is None:
+            if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
+                raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
             basename = constants.font_basename(style_name)
             family_base = constants.FAMILY_NAME
         else:
             if output_dir is None:
-                raise ValueError("a tiered-rod prototype build needs --output-dir (it never replaces fonts/)")
-            basename = tiers_basename(style_name)
-            family_base = f"{constants.FAMILY_NAME} {constants.TIERS_FAMILY_SUFFIX}"
+                raise ValueError("a --variant-name build needs --output-dir (it never replaces fonts/)")
+            basename = variant_basename(style_name, variant_name)
+            family_base = f"{constants.FAMILY_NAME} {variant_name}"
         family_name = family_base if style_name == constants.STYLE_REGULAR else f"{family_base} {style_name}"
         paths = output_paths(style_name, output_dir)
-        if tier1_digits is not None:
+        if variant_name is not None:
             paths = {key: os.path.join(output_dir, os.path.basename(path).replace(constants.font_basename(style_name),
                                                                                   basename))
                      for key, path in paths.items()}
@@ -509,10 +571,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                            constants.DIVISION_FORM_KEY: constants.DIVISION_FORM_DECIMAL,
                            "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
                            "display": display_map}
-        if tier1_digits is not None:
-            # Tiered builds name their own lookup list (the test harness truncates fonts by it).
-            display_payload[constants.DISPLAY_KEY_TIER1_DIGITS] = tier1_digits
-            display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(tier1_digits))
+        # Every build names its engine and lookup list (the test harness truncates fonts by it).
+        display_payload[constants.DISPLAY_KEY_TIER1_DIGITS] = tier1_digits
+        display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(tier1_digits))
         with open(paths["display"], "w", encoding="utf-8") as display_file:
             json.dump(display_payload, display_file, indent=0, ensure_ascii=False)
 
@@ -549,10 +610,11 @@ def main(argv=None):
             variants = DEFAULT_VARIANTS
         else:
             variants = ((None, arguments.boundary, arguments.colr),)
+        tier1_digits = None if arguments.tier1_digits == constants.UNTIERED_TIER1_ARGUMENT else arguments.tier1_digits
         for _style, boundary_mode, use_colr in variants:
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
                                boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
-                               tier1_digits=arguments.tier1_digits)
+                               tier1_digits=tier1_digits, variant_name=arguments.variant_name)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

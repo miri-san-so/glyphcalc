@@ -945,7 +945,8 @@ def served_font_path(url_path):
 def build_options(display_path):
     """Return (top-level lookup names, W1) of a build from its display map (v3 tiered-rod prototype).
 
-    Main's display maps have neither key: their lookups are constants.TOP_LEVEL_LOOKUPS and W1 is None.
+    Every build since v3.0 writes both; a display map from before has neither: its lookups are
+    constants.CHAIN_TOP_LEVEL_LOOKUPS and W1 is None (the single frame).
 
     Args:
         display_path: path of the .display.json file.
@@ -953,7 +954,7 @@ def build_options(display_path):
     try:
         with open(display_path, encoding="utf-8") as display_file:
             payload = json.load(display_file)
-        names = tuple(payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS) or constants.TOP_LEVEL_LOOKUPS)
+        names = tuple(payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS) or constants.CHAIN_TOP_LEVEL_LOOKUPS)
         return names, payload.get(constants.DISPLAY_KEY_TIER1_DIGITS)
     except Exception as error:
         raise RuntimeError(f"build_options({display_path}) failed: {error}") from error

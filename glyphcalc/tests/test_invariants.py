@@ -59,13 +59,15 @@ sanitizer percentage, the end-to-end tests) or not at all:
 Every check prints PASS or FAIL with its numbers; the exit status is 1 if any check FAILed. The
 report is written to tests/reports/invariants.json (--report overrides).
 
---tiers-dir DIR checks the v3 tiered-rod prototype instead (research/v3-tiers-v2.md, D56 draft): the
-GlyphCalcTiers-<style> builds in DIR (`build_font.py --tier1-digits W1 --output-dir DIR`; the styles present,
-check 8 only when LCD is built too). GLYPHCALC_TIERS_DIR has the same effect. Two invariants differ
-there, by design: the top-level lookup list is constants.TIERED_TOP_LEVEL_LOOKUPS (EXPAND Type 2,
-UNHIDE Type 1, FETCH_1L..FETCH_ML Type 8 with IgnoreLigatures, between FETCH_M and NORMALIZE), and the
-GDEF ligature class also holds the short tier's hidden operands hd{t}*, hpt{t}, hpad{t}. Everything
-else (WILD_t in 2 ID ranges included) is held to the same bound as the default fonts.
+Tiered rods (D56, the default since v3.0; W1 is read from the build's stats): the top-level lookup list is
+constants.TIERED_TOP_LEVEL_LOOKUPS (EXPAND Type 2, UNHIDE Type 1, FETCH_1L..FETCH_ML Type 8 with
+IgnoreLigatures, between FETCH_M and NORMALIZE), and the GDEF ligature class also holds the short tier's
+hidden operands hd{t}*, hpt{t}, hpad{t}. A single-frame build (W1 None, `--tier1-digits 0`) is held to
+constants.CHAIN_TOP_LEVEL_LOOKUPS and the v2 ligature class.
+
+--tiers-dir DIR checks the variant builds GlyphCalcTiers-<style> in DIR instead (`build_font.py --variant-name
+Tiers --output-dir DIR [--tier1-digits W1]`; the styles present, check 8 only when LCD is built too).
+GLYPHCALC_TIERS_DIR has the same effect.
 """
 
 import argparse
@@ -121,7 +123,7 @@ EXPECTED_INNER_TYPES = {
     constants.LOOKUP_REMAINDER_FORM_JOIN: 4, constants.LOOKUP_REMAINDER_FORM_SPLIT: 2,
 }
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_PASSES})
-# Tiered-rod prototype only (--tiers-dir): EXPAND inserts the long frame, UNHIDE restores the operands.
+# Tiered builds (D56): EXPAND inserts the long frame, UNHIDE restores the operands.
 EXPECTED_INNER_TYPES.update({constants.LOOKUP_EXPAND: 2, constants.LOOKUP_UNHIDE: 1})
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_LONG_PASSES})
 TABLE_VHEA = "vhea"
@@ -167,7 +169,7 @@ FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
 # Independent name-pattern derivation of the GDEF classes (see glyph_inventory naming functions).
 LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d)$")
-# Tiered-rod prototype only: the short tier's per-operand hidden operands (glyph_inventory tier_hidden_*).
+# Tiered builds only: the short tier's per-operand hidden operands (glyph_inventory tier_hidden_*).
 TIER_LIGATURE_NAME_PATTERN = re.compile(r"^(hd\d[PN]_\d|hpt\d|hpad\d)$")
 MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
 GDEF_CLASS_BASE = 1
@@ -186,7 +188,8 @@ SANITY_RESULT_PREFIX = inventory.VISIBLE_PREFIX
 NO_RESULTS_ANYWHERE = "-"
 KEY_TIERS_DIR = "dir"
 KEY_TIER1_DIGITS = "tier1_digits"
-# Set once by main() from --tiers-dir; None / None checks the default fonts.
+# Set once by main() (configure_tiers): the --tiers-dir directory (None: the shipped fonts) and the W1 read
+# from the build's stats (None: a single-frame build).
 TIERS_BUILD = {KEY_TIERS_DIR: None, KEY_TIER1_DIGITS: None}
 REPORT_PATH_TIERS = os.path.join(constants.REPORTS_DIR, "invariants-tiers.json")
 
@@ -256,9 +259,7 @@ def expected_top_level_lookups():
 def expected_forward_lookups():
     """Return the forward (Type 1/2/6) top-level lookup names in order for the build under test."""
     try:
-        if TIERS_BUILD[KEY_TIER1_DIGITS] is None:
-            return constants.FORWARD_LOOKUPS
-        return constants.TIERED_FORWARD_LOOKUPS
+        return constants.forward_lookups(TIERS_BUILD[KEY_TIER1_DIGITS])
     except Exception as error:
         raise RuntimeError(f"expected_forward_lookups failed: {error}") from error
 
@@ -277,21 +278,18 @@ def glyph_specs(stats):
 
 
 def configure_tiers(build_dir):
-    """Point the checks at the tiered-rod prototype in build_dir; return the styles built there.
+    """Point the checks at the fonts under test and read their W1; return the styles present.
 
     Args:
-        build_dir: --output-dir of `build_font.py --tier1-digits W1`.
+        build_dir: None for the shipped fonts, else the --output-dir of a `--variant-name Tiers` build.
     """
     try:
-        TIERS_BUILD[KEY_TIERS_DIR] = os.path.abspath(build_dir)
+        TIERS_BUILD[KEY_TIERS_DIR] = None if build_dir is None else os.path.abspath(build_dir)
         styles = [style for style in STYLES if os.path.exists(artefact_paths(style)["ttf"])]
         if not styles:
             raise RuntimeError(f"no {constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-<style>.ttf in {build_dir}")
         with open(artefact_paths(styles[0])["stats"], encoding="utf-8") as stats_file:
-            tier1_digits = json.load(stats_file).get(constants.DISPLAY_KEY_TIER1_DIGITS)
-        if tier1_digits is None:
-            raise RuntimeError(f"{build_dir} holds no tiered build (no {constants.DISPLAY_KEY_TIER1_DIGITS} in stats)")
-        TIERS_BUILD[KEY_TIER1_DIGITS] = tier1_digits
+            TIERS_BUILD[KEY_TIER1_DIGITS] = json.load(stats_file).get(constants.DISPLAY_KEY_TIER1_DIGITS)
         return styles
     except Exception as error:
         raise RuntimeError(f"configure_tiers({build_dir}) failed: {error}") from error
@@ -1040,7 +1038,9 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         tiers_dir = arguments.tiers_dir or constants.TIERS_DIR
-        styles = STYLES if tiers_dir is None else tuple(configure_tiers(tiers_dir))
+        styles = tuple(configure_tiers(tiers_dir))
+        if tiers_dir is None and styles != STYLES:
+            raise RuntimeError(f"shipped fonts missing: only {styles} built")
         report_path = arguments.report or (REPORT_PATH if tiers_dir is None else REPORT_PATH_TIERS)
         results = []
         fonts = {}
@@ -1074,9 +1074,9 @@ def main(argv=None):
             "version_matrix_worst_budget_for_context": worst_version_matrix_percent(),
             "results": results,
         }
-        if TIERS_BUILD[KEY_TIER1_DIGITS] is not None:
+        report["tier1_digits"] = TIERS_BUILD[KEY_TIER1_DIGITS]
+        if TIERS_BUILD[KEY_TIERS_DIR] is not None:
             report["tiers_dir"] = TIERS_BUILD[KEY_TIERS_DIR]
-            report["tier1_digits"] = TIERS_BUILD[KEY_TIER1_DIGITS]
         os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
         with open(report_path, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=2)

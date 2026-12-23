@@ -958,7 +958,7 @@ def main(argv=None):
             paths = constants.font_paths(arguments.style)
             font_path, display_path = paths["ttf"], paths["display_map"]
             boundary_mode, label = test_harfbuzz.STYLE_BOUNDARY[arguments.style], arguments.style
-        top_level, tier1_digits = (constants.TOP_LEVEL_LOOKUPS, None) if arguments.control \
+        top_level, tier1_digits = (constants.CHAIN_TOP_LEVEL_LOOKUPS, None) if arguments.control \
             else testlib.build_options(display_path)
         report_path = arguments.report or os.path.join(constants.REPORTS_DIR, f"abort-safety-{label}.json")
         max_digits, display_map = testlib.load_display_map(display_path)

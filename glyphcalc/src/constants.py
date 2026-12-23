@@ -16,9 +16,9 @@ BUILD_DIR = os.path.join(PROJECT_DIR, "build")
 FONTS_DIR = os.path.join(PROJECT_DIR, "fonts")
 TESTS_DIR = os.path.join(PROJECT_DIR, "tests")
 # Test-run switches (environment, unset by default): GLYPHCALC_REPORTS_DIR sends every report elsewhere;
-# GLYPHCALC_TIERS_DIR makes font_paths() name the v3 tiered-rod prototype builds in that directory
-# (GlyphCalcTiers-<style>.*, research/v3-tiers-v2.md), so `tests/run_all.sh --tiers-dir DIR` runs every step
-# on them. Neither changes anything when unset.
+# GLYPHCALC_TIERS_DIR makes font_paths() name the variant builds in that directory (GlyphCalcTiers-<style>.*,
+# `build_font.py --variant-name Tiers --output-dir DIR`, any W1), so `tests/run_all.sh --tiers-dir DIR` runs
+# every step on them. Neither changes anything when unset.
 REPORTS_DIR_ENV = "GLYPHCALC_REPORTS_DIR"
 TIERS_DIR_ENV = "GLYPHCALC_TIERS_DIR"
 REPORTS_DIR = os.environ.get(REPORTS_DIR_ENV) or os.path.join(TESTS_DIR, "reports")
@@ -97,8 +97,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 2.100"
-FONT_VERSION_NUMBER = 2.1
+FONT_VERSION = "Version 3.000"
+FONT_VERSION_NUMBER = 3.0
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -511,7 +511,8 @@ LOOKUP_MUL_CSA = "MUL_CSA"
 LOOKUP_MUL_CARRY = "MUL_CARRY"
 LOOKUP_MUL_READ = "MUL_READ"
 MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKUP_MUL_CARRY, LOOKUP_MUL_READ)
-TOP_LEVEL_LOOKUPS = (
+# The single-frame (v2) pipeline. The shipped fonts are tiered (v3, D56): TOP_LEVEL_LOOKUPS below.
+CHAIN_TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
 ) + LOOKUP_FETCH_PASSES + (LOOKUP_NORMALIZE,) + MUL_GRID_LOOKUPS + (
     LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_REMAINDER_FORM_JOIN,
@@ -524,7 +525,7 @@ DISPLAY_LOOKUPS = (LOOKUP_REMAINDER_FORM_JOIN, LOOKUP_REMAINDER_FORM_SPLIT, LOOK
                    LOOKUP_CAPS_UPPER)
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
-FORWARD_LOOKUPS = (
+CHAIN_FORWARD_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_LOCAL,
     LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
 )
@@ -535,25 +536,28 @@ LOOKUP_FLAG_IGNORE_LIGATURES = "IgnoreLigatures"
 # The fill and read views of the multiplication grid (D43) also hide GDEF marks: the B row heads
 # are ligatures, the blank cells of rows above row 0 and the carry-save body cells are marks.
 LOOKUP_FLAG_GRID_VIEW = "IgnoreLigatures IgnoreMarks"
-# v3 item 2.7 prototype (research/v3-tiers-v2.md): tiered + / - rods, behind the build flag
-# --tier1-digits. None (the default) builds main's single 169-rod frame, byte for byte. With W1 set,
-# PAD gives every chain only the short tier (R1 = W1 + F + 1 rods), FETCH_1..FETCH_M read it, an
-# expression whose integer part is longer than W1 gets the rest of the frame from EXPAND, UNHIDE
-# makes the operands readable again, and FETCH_1L..FETCH_ML read the columns R1+1..R+1.
-DEFAULT_TIER1_DIGITS = None
-PROTOTYPE_TIER1_DIGITS = 20
+# v3 tiered + / - rods (D56, research/v3-tiers-v2.md), the default since v3.0 (W1 = 20): PAD gives every
+# chain only the short tier (R1 = W1 + F + 1 rods), FETCH_1..FETCH_M read it, an expression whose integer
+# part is longer than W1 gets the rest of the frame from EXPAND, UNHIDE makes the operands readable again,
+# and FETCH_1L..FETCH_ML read the columns R1+1..R+1. `build_font.py --tier1-digits 0` builds the v2
+# single frame (None here) for comparisons.
+DEFAULT_TIER1_DIGITS = 20
+UNTIERED_TIER1_ARGUMENT = 0
 LOOKUP_EXPAND = "EXPAND"
 LOOKUP_UNHIDE = "UNHIDE"
 LOOKUP_FETCH_LONG_SUFFIX = "L"
 LOOKUP_FETCH_LONG_PASSES = tuple(f"{name}{LOOKUP_FETCH_LONG_SUFFIX}" for name in LOOKUP_FETCH_PASSES)
-# Derived from main's lists, so every later change to them (e.g. D55's ss02 pair before SEAL) carries over:
+# Derived from the single-frame lists, so every change to them (e.g. D55's ss02 pair before SEAL) carries over:
 # EXPAND, UNHIDE and FETCH_1L..FETCH_ML follow the last short FETCH; EXPAND and UNHIDE are forward passes.
-_LAST_SHORT_FETCH = TOP_LEVEL_LOOKUPS.index(LOOKUP_FETCH_PASSES[-1]) + 1
-TIERED_TOP_LEVEL_LOOKUPS = (TOP_LEVEL_LOOKUPS[:_LAST_SHORT_FETCH] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
-                            + LOOKUP_FETCH_LONG_PASSES + TOP_LEVEL_LOOKUPS[_LAST_SHORT_FETCH:])
-_AFTER_COPY_A = FORWARD_LOOKUPS.index(LOOKUP_COPY_A) + 1
-TIERED_FORWARD_LOOKUPS = (FORWARD_LOOKUPS[:_AFTER_COPY_A] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
-                          + FORWARD_LOOKUPS[_AFTER_COPY_A:])
+_LAST_SHORT_FETCH = CHAIN_TOP_LEVEL_LOOKUPS.index(LOOKUP_FETCH_PASSES[-1]) + 1
+TIERED_TOP_LEVEL_LOOKUPS = (CHAIN_TOP_LEVEL_LOOKUPS[:_LAST_SHORT_FETCH] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                            + LOOKUP_FETCH_LONG_PASSES + CHAIN_TOP_LEVEL_LOOKUPS[_LAST_SHORT_FETCH:])
+_AFTER_COPY_A = CHAIN_FORWARD_LOOKUPS.index(LOOKUP_COPY_A) + 1
+TIERED_FORWARD_LOOKUPS = (CHAIN_FORWARD_LOOKUPS[:_AFTER_COPY_A] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                          + CHAIN_FORWARD_LOOKUPS[_AFTER_COPY_A:])
+# The shipped fonts' lists (tiered since v3.0).
+TOP_LEVEL_LOOKUPS = TIERED_TOP_LEVEL_LOOKUPS
+FORWARD_LOOKUPS = TIERED_FORWARD_LOOKUPS
 # Key of the display map that lists the top-level lookups of a build (tests name truncated fonts by it).
 DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
 DISPLAY_KEY_TIER1_DIGITS = "tier1_digits"
@@ -563,12 +567,24 @@ def top_level_lookups(tier1_digits=None):
     """Return the top-level lookup names, in LookupList order, of a build with or without tiers.
 
     Args:
-        tier1_digits: W1 of the tiered-rod prototype, or None for main's pipeline.
+        tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
     """
     try:
-        return TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS
+        return CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS
     except Exception as error:
         raise RuntimeError(f"top_level_lookups({tier1_digits}) failed: {error}") from error
+
+
+def forward_lookups(tier1_digits=None):
+    """Return the forward (Type 1/2/6) top-level lookup names, in order, of a build with or without tiers.
+
+    Args:
+        tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
+    """
+    try:
+        return CHAIN_FORWARD_LOOKUPS if tier1_digits is None else TIERED_FORWARD_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"forward_lookups({tier1_digits}) failed: {error}") from error
 
 
 GDEF_CLASS_BASE = "base"
