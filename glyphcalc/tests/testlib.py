@@ -109,7 +109,8 @@ class OperandWidths(int):
     below can size + / - operands by W and x / / operands by N."""
 
     def __new__(cls, max_digits, addsub_digits=None, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL):
+                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL,
+                div_digits=1):
         """Create the value.
 
         Args:
@@ -118,6 +119,8 @@ class OperandWidths(int):
             fraction_digits: F, fraction digits of a + / - operand (D-SYNTAX; 0: no decimals).
             chain_operands: M, operands of a + / - chain (D-SYNTAX; 2: pairs only).
             division_form: DIVISION_FORM_DECIMAL (D55) or DIVISION_FORM_REMAINDER (fonts before D55).
+            div_digits: K, the longest divisor of / (1 in the shipped fonts; the v3 prototype built with
+                --div-digits K divides by 2..K digits on a grid, research/v3-div-v2.md).
         """
         try:
             value = int.__new__(cls, max_digits)
@@ -125,6 +128,7 @@ class OperandWidths(int):
             value.fraction = int(fraction_digits)
             value.chain = int(chain_operands)
             value.division = division_form
+            value.divisor = int(div_digits)
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -143,11 +147,22 @@ def addsub_width(max_digits):
 
 
 def default_widths():
-    """Return the widths of the shipped fonts (N = 20, W = 169)."""
+    """Return the widths of the shipped fonts (N = 20, W = 169; K = constants.DEFAULT_DIV_DIGITS, 1 unless a
+    test tree makes the multi-digit division grid the default build, research/v3-div-v2.md)."""
     try:
-        return OperandWidths(constants.DEFAULT_MAX_DIGITS, constants.DEFAULT_ADDSUB_DIGITS)
+        return OperandWidths(constants.DEFAULT_MAX_DIGITS, constants.DEFAULT_ADDSUB_DIGITS,
+                             div_digits=constants.DEFAULT_DIV_DIGITS or 1)
     except Exception as error:
         raise RuntimeError(f"default_widths failed: {error}") from error
+
+
+def fonts_div_digits():
+    """Return K of the built fonts in fonts/ (their Regular display map), or 1 for main's build (v3 item 2.1)."""
+    try:
+        with open(constants.font_paths(constants.STYLE_REGULAR)["display_map"], encoding="utf-8") as display_file:
+            return json.load(display_file).get(constants.DISPLAY_KEY_DIV_DIGITS) or 1
+    except Exception as error:
+        raise RuntimeError(f"fonts_div_digits failed: {error}") from error
 
 
 def operand_width(max_digits, operator_char):
@@ -294,6 +309,7 @@ class Oracle:
         """
         try:
             self.max_digits = int(max_digits)
+            self.div_digits = getattr(max_digits, "divisor", 1)
             self.division_form = division_form or getattr(max_digits, "division", constants.DIVISION_FORM_DECIMAL)
             if self.division_form not in constants.DIVISION_FORMS:
                 raise ValueError(f"unknown division form {self.division_form!r}")
@@ -633,11 +649,27 @@ class Oracle:
             _start, left_text, operator_char, right_text = multiplicative
             if len(left_text) > self.max_digits:
                 return False
-            if operator_char in DIV_OPERATORS and len(right_text) != 1:
+            if operator_char in DIV_OPERATORS and not 1 <= len(right_text) <= self.div_digits:
                 return False
             return self.right_guard_ok(text, equal_index + 1)
         except Exception as error:
             raise RuntimeError(f"starts_expression failed: {error}") from error
+
+    def form_of(self, right_text):
+        """Return the division form of a divisor: the v3 grid (B of 2..K digits, research/v3-div-v2.md,
+        display option (c)) shows the decimal cut after KDIV_FRACTION_DIGITS digits unless it ends or
+        repeats within them (`1/97=0.01030927…`, `1000/37=27.0̅2̅7̅`), and the remainder form under ss02;
+        a one-digit B shows the oracle's form.
+
+        Args:
+            right_text: digits of B.
+        """
+        try:
+            if len(right_text) >= constants.KDIV_MIN_DIVISOR_DIGITS and self.division_form == constants.DIVISION_FORM_DECIMAL:
+                return constants.DIVISION_FORM_CUT
+            return self.division_form
+        except Exception as error:
+            raise RuntimeError(f"form_of({right_text!r}) failed: {error}") from error
 
     def operands_ok(self, left_text, operator_char, right_text):
         """Return True if the operand lengths of a two-operand integer expression are allowed.
@@ -652,7 +684,7 @@ class Oracle:
                 # The soroban grid (D43): A and B each 1..N digits.
                 return 1 <= len(left_text) <= self.max_digits and 1 <= len(right_text) <= self.max_digits
             if operator_char in DIV_OPERATORS:
-                return 1 <= len(left_text) <= self.max_digits and len(right_text) == 1
+                return 1 <= len(left_text) <= self.max_digits and 1 <= len(right_text) <= self.div_digits
             return 1 <= len(left_text) <= self.addsub_digits and 1 <= len(right_text) <= self.addsub_digits
         except Exception as error:
             raise RuntimeError(f"operands_ok failed: {error}") from error
@@ -696,7 +728,7 @@ class Oracle:
                             and self.left_boundary_ok(text, start) \
                             and self.right_guard_ok(text, equal_index + 1):
                         found.append((equal_index + 1, compute_result(left_text, operator_char, right_text,
-                                                                      self.division_form)))
+                                                                      self.form_of(right_text))))
                     continue
                 chain = self.parse_additive(text, equal_index)
                 if chain is None or not self.chain_is_valid(chain):
@@ -860,6 +892,55 @@ def multiplicative_order(base, modulus):
         raise RuntimeError(f"multiplicative_order({base}, {modulus}) failed: {error}") from error
 
 
+def decimal_periods(remainder, right_value):
+    """Return (pre-period, period) of remainder / right_value by number theory (D55): with
+    q = d / gcd(r, d), the pre-period is the larger exponent of 2 and 5 in q, the period the
+    multiplicative order of 10 modulo q without its factors 2 and 5 (0 when that part is 1).
+
+    Args:
+        remainder: 1 <= r < right_value.
+        right_value: B >= 2.
+    """
+    try:
+        reduced = right_value // math.gcd(remainder, right_value)
+        exponents, core = {}, reduced
+        for prime in PRE_PERIOD_PRIMES:
+            exponents[prime] = 0
+            while core % prime == 0:
+                core //= prime
+                exponents[prime] += 1
+        pre_period = max(exponents.values())
+        period = 0 if core == 1 else multiplicative_order(constants.RADIX, core)
+        return pre_period, period
+    except Exception as error:
+        raise RuntimeError(f"decimal_periods({remainder}, {right_value}) failed: {error}") from error
+
+
+def cut_decimal_quotient(left_value, right_value, fraction_digits=constants.KDIV_FRACTION_DIGITS):
+    """Return the display of left_value / right_value for a grid divisor (display option (c)).
+
+    The exact decimal of decimal_quotient when the expansion ends or repeats within ``fraction_digits``
+    digits (pre-period + period <= fraction_digits); otherwise the integer part, the point, the first
+    ``fraction_digits`` fraction digits truncated (not rounded) and CHAR_ELLIPSIS.
+
+    Args:
+        left_value: A >= 0.
+        right_value: B >= 1.
+        fraction_digits: F.
+    """
+    try:
+        quotient, remainder = divmod(left_value, right_value)
+        if not remainder:
+            return str(quotient)
+        pre_period, period = decimal_periods(remainder, right_value)
+        if pre_period + period <= fraction_digits:
+            return decimal_quotient(left_value, right_value)
+        digits = str(remainder * constants.RADIX ** fraction_digits // right_value).rjust(fraction_digits, "0")
+        return f"{quotient}{constants.CHAR_PERIOD}{digits}{constants.CHAR_ELLIPSIS}"
+    except Exception as error:
+        raise RuntimeError(f"cut_decimal_quotient({left_value}, {right_value}) failed: {error}") from error
+
+
 def decimal_quotient(left_value, right_value):
     """Return the exact decimal of left_value / right_value in standard form (D55), repetend digits
     each followed by U+0305.
@@ -917,7 +998,8 @@ def compute_result(left_text, operator_char, right_text, division_form=constants
         left_text: digits of A.
         operator_char: the operator character as typed.
         right_text: digits of B.
-        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
+        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55), DIVISION_FORM_CUT (a grid divisor of the
+            v3 prototype: cut_decimal_quotient) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
     """
     try:
         left_value, right_value = int(left_text), int(right_text)
@@ -932,6 +1014,8 @@ def compute_result(left_text, operator_char, right_text, division_form=constants
                 return constants.DISPLAY_ERROR
             if division_form == constants.DIVISION_FORM_DECIMAL:
                 return decimal_quotient(left_value, right_value)
+            if division_form == constants.DIVISION_FORM_CUT:
+                return cut_decimal_quotient(left_value, right_value)
             quotient, remainder = divmod(left_value, right_value)
             return str(quotient) + (f"{constants.DISPLAY_REMAINDER}{remainder}" if remainder else "")
         raise ValueError(f"unknown operator {operator_char!r}")
@@ -951,6 +1035,18 @@ def expected_rendering(text, oracle, mark_results=False):
         return oracle.render(text, mark_results)
     except Exception as error:
         raise RuntimeError(f"expected_rendering failed on {text!r}: {error}") from error
+
+
+def top_level_lookups(display_path):
+    """Return the top-level lookup names of a build, from its display map (build_options).
+
+    Args:
+        display_path: path of the .display.json file.
+    """
+    try:
+        return build_options(display_path)[0]
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({display_path}) failed: {error}") from error
 
 
 def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
@@ -978,7 +1074,8 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
         # written before D55 have no division form: those fonts show the remainder form (`17/5=3r2`).
         widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
                                payload.get("fraction_digits", 0), payload.get("chain_operands", 2),
-                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER))
+                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER),
+                               payload.get(constants.DISPLAY_KEY_DIV_DIGITS) or 1)
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error

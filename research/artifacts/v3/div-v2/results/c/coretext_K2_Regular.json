@@ -1,0 +1,50 @@
+{
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/c2/GlyphCalcDiv-Regular.ttf",
+ "style": "Regular",
+ "cases": 3432,
+ "passed": 3432,
+ "growth_ratio_per_operator": {
+  "+": {
+   "ratio": 48.25,
+   "input": "1+1=",
+   "output_glyphs": 193
+  },
+  "-": {
+   "ratio": 48.25,
+   "input": "1-2=",
+   "output_glyphs": 193
+  },
+  "−": {
+   "ratio": 48.25,
+   "input": "1−2=",
+   "output_glyphs": 193
+  },
+  "*": {
+   "ratio": 21.25,
+   "input": "1*2=",
+   "output_glyphs": 85
+  },
+  "×": {
+   "ratio": 21.25,
+   "input": "1×2=",
+   "output_glyphs": 85
+  },
+  "/": {
+   "ratio": 59.6,
+   "input": "1/10=",
+   "output_glyphs": 298
+  },
+  "÷": {
+   "ratio": 10.75,
+   "input": "9÷3=",
+   "output_glyphs": 43
+  }
+ },
+ "growth_ratio_worst": 59.6,
+ "growth_ratio_limit": 64,
+ "coretext_growth_cap": 128,
+ "oracle_failures": [],
+ "glyph_streams_compared_with_harfbuzz": 3423,
+ "glyph_streams_identical": 3423,
+ "engine_mismatches": []
+}

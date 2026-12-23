@@ -60,6 +60,13 @@ TASK_SUBSET = "subset"
 TASK_DISTINCT = "distinct"
 TASK_GLYPHS = "glyphs"
 REMAINDER_FORM_SUFFIX = " ss02"
+# Multi-digit division builds only (v3 item 2.1, option (c)): exact, repeating and cut decimals, and a typed
+# U+2026 next to a result, which must decode outside the result (no underline) while the cut marker decodes
+# inside it.
+SUITE_DIV_DECODER = "div grid"
+DIV_DECODER_LINES = ("1000/37=", "1/97=", "17/50=", "1/12=", "84/12=", "1/99=", "5/00=", "100/07=", "1/81=",
+                     "1/97=\u2026", "1/97= \u2026", "a\u2026 1/97=", "17/50=\u2026", "\u2026 1000/37=",
+                     "1/97= 1/12= 1000/37=", "12345678901234567890/77=")
 
 
 def parse_arguments(argv=None):
@@ -177,8 +184,13 @@ def full_font_lines(style, arguments):
             ["--style", style, "--cases-per-operator", str(arguments.cases_per_operator), "--seed", str(arguments.seed)])
         boundary = test_harfbuzz.STYLE_BOUNDARY[style]
         max_digits, _display_map = testlib.load_display_map(harfbuzz_arguments.display)
+        suites = [(suite_name, suite_lines) for suite_name, suite_lines, _ in
+                  test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary)]
+        if getattr(max_digits, "divisor", 1) > 1:
+            prefix = test_harfbuzz.sentinel_prefix(boundary)
+            suites.append((SUITE_DIV_DECODER, [prefix + line for line in DIV_DECODER_LINES]))
         lines = []
-        for suite_name, suite_lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary):
+        for suite_name, suite_lines in suites:
             for text in suite_lines:
                 lines.append((suite_name, text, False))
                 if test_harfbuzz.is_division_line(text):
@@ -252,7 +264,8 @@ def check_result_glyphs(shaper, decoder, display_map):
 
 def result_glyph_texts(display_map):
     """Return [(glyph name, display text)] of every result glyph drawn from components and every pending
-    (sealed) glyph: what each must decode to from its outline alone (D55: barred digits, division points).
+    (sealed) glyph: what each must decode to from its outline alone (D55: barred digits, division points; a
+    division build's cut marker `…` and its sealed three-square form `⋯`).
     Bead rods (ss01) are not text glyphs and are left out.
 
     Args:
@@ -263,7 +276,7 @@ def result_glyph_texts(display_map):
         return [(glyph_name, shown) for glyph_name, shown in display_map.items()
                 if glyph_name != testlib.RESULT_GLYPHS_KEY
                 and ((glyph_name in result_glyphs and not glyph_name.startswith(BEAD_GLYPH_PREFIX))
-                     or shown == constants.DISPLAY_PENDING)]
+                     or shown in (constants.DISPLAY_PENDING, constants.DISPLAY_PENDING_CUT))]
     except Exception as error:
         raise RuntimeError(f"result_glyph_texts failed: {error}") from error
 
@@ -285,7 +298,11 @@ def subset_lines(style, arguments, max_digits):
         pool = [text for _, lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary)
                 for text in lines]
         random_source = testlib.make_random_source(arguments.seed + 7)
-        return canary, random_source.sample(pool, RANDOM_SUBSET_LINES)
+        sampled = random_source.sample(pool, RANDOM_SUBSET_LINES)
+        if getattr(max_digits, "divisor", 1) > 1:
+            # Division build: the grid's result glyphs (barred 0 / 9, the cut marker) must survive subsetting.
+            sampled += [test_harfbuzz.sentinel_prefix(boundary) + line for line in DIV_DECODER_LINES]
+        return canary, sampled
     except Exception as error:
         raise RuntimeError(f"subset_lines failed: {error}") from error
 

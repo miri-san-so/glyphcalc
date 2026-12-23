@@ -19,7 +19,9 @@ mappings that really fired. Lines are shaped with ss01 on (BEADS); every divisio
 more with ss01 and ss02 on (D55: REMFORM_JOIN, REMFORM_SPLIT) and must decode as the remainder form.
 
 Length-pair coverage: per operator family, which (len(A), len(B)) pairs computed a result. Required:
-every pair in 1..N x 1..N for + and - and (decision D43) x, every (1..N, 1) for /.
+every pair in 1..N x 1..N for + and - and (decision D43) x, every (1..N, 1) for /, and every (1..N, 1..K)
+for / in a multi-digit division build (v3 item 2.1, K from the display map; its grid lines and claims are
+in coverage_div.py).
 
 Reachability (decision D44): every defined mapping must be either observed or listed in
 coverage_unreachable.py with a proof that no input can make it fire (observed U unreachable == defined).
@@ -44,6 +46,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import coverage_div  # noqa: E402
 import coverage_reach  # noqa: E402
 import coverage_unreachable  # noqa: E402
 import test_harfbuzz  # noqa: E402
@@ -269,12 +272,17 @@ def group_by_cluster(glyph_ids, clusters):
         raise RuntimeError(f"group_by_cluster failed: {error}") from error
 
 
-def diff_group(before, after):
+def diff_group(before, after, runs=None):
     """Return the (glyph, output tuple) mappings that turn one glyph group into another.
+
+    A changed run of several glyphs that became a run of another length is attributed to its first glyph;
+    when ``runs`` is a list, the run is also appended to it as (before ids, after ids), so that the observer can
+    split it by the lookup's defined sequences (LookupObserver.split_observed).
 
     Args:
         before: glyph IDs before the lookup.
         after: glyph IDs after the lookup.
+        runs: None, or a list that receives every such multi-glyph run.
     """
     try:
         if len(before) == 1:
@@ -293,17 +301,20 @@ def diff_group(before, after):
                 found.append((previous, (previous,) + tuple(after[after_start:after_end])))
             elif before_count:
                 found.append((before[before_start], tuple(after[after_start:after_end])))
+                if runs is not None and before_count > 1:
+                    runs.append((tuple(before[before_start:before_end]), tuple(after[after_start:after_end])))
         return found
     except Exception as error:
         raise RuntimeError(f"diff_group failed: {error}") from error
 
 
-def diff_snapshots(before, after):
+def diff_snapshots(before, after, runs=None):
     """Return the (glyph, output tuple) mappings between two (glyph ids, clusters) snapshots.
 
     Args:
         before: (glyph IDs, clusters) before a lookup.
         after: (glyph IDs, clusters) after the lookup.
+        runs: None, or a list that receives the multi-glyph runs (see diff_group).
     """
     try:
         before_ids, before_clusters = before
@@ -315,9 +326,9 @@ def diff_snapshots(before, after):
         if [cluster for cluster, _ in before_groups] == [cluster for cluster, _ in after_groups]:
             found = []
             for (_, old_group), (_, new_group) in zip(before_groups, after_groups):
-                found.extend(diff_group(old_group, new_group))
+                found.extend(diff_group(old_group, new_group, runs))
             return found
-        return diff_group(list(before_ids), list(after_ids))
+        return diff_group(list(before_ids), list(after_ids), runs)
     except Exception as error:
         raise RuntimeError(f"diff_snapshots failed: {error}") from error
 
@@ -325,14 +336,19 @@ def diff_snapshots(before, after):
 class LookupObserver:
     """Collects (lookup name, glyph id, output ids) mappings that fired, using the HarfBuzz message callback."""
 
-    def __init__(self, lookup_names):
+    def __init__(self, lookup_names, glyph_order=None, defined=None):
         """Create an empty observer.
 
         Args:
             lookup_names: dict lookup index -> top-level lookup name.
+            glyph_order: glyph names by glyph ID (with ``defined``: split multi-glyph runs, see split_observed).
+            defined: {lookup name: defined mappings} or None.
         """
         try:
             self.lookup_names = lookup_names
+            self.glyph_order = glyph_order
+            self.defined = defined or {}
+            self.glyph_ids = {glyph_name: glyph_id for glyph_id, glyph_name in enumerate(glyph_order or [])}
             self.observed = set()
             self.buffer = None
             self.last_snapshot = None
@@ -366,11 +382,45 @@ class LookupObserver:
                     self.last_snapshot = after
                     if before is not None and lookup_index in self.lookup_names \
                             and (before[0] != after[0]):
-                        for glyph_id, outputs in diff_snapshots(before, after):
+                        runs = []
+                        for glyph_id, outputs in diff_snapshots(before, after, runs):
                             self.observed.add((self.lookup_names[lookup_index], glyph_id, outputs))
+                        for before_run, after_run in runs:
+                            self.split_observed(self.lookup_names[lookup_index], before_run, after_run)
             return True
         except Exception as error:
             raise RuntimeError(f"on_message failed: {error}") from error
+
+    def split_observed(self, lookup_name, before_run, after_run):
+        """Replace the first-glyph attribution of a multi-glyph run (diff_group) by its glyph-by-glyph split.
+
+        HarfBuzz gives the outputs of a multiple substitution the cluster of its input; the grid's slots all
+        come from the operator (PAD), so KDIV_EXPAND rewrites a run of slots inside one cluster. Only a run
+        whose first-glyph attribution is no defined mapping is split (split_run); in main's fonts every such
+        attribution is a defined mapping, so nothing changes there.
+
+        Args:
+            lookup_name: the top-level lookup.
+            before_run: glyph IDs of the run before the lookup.
+            after_run: glyph IDs after it.
+        """
+        try:
+            defined_mappings = self.defined.get(lookup_name)
+            if not defined_mappings or not self.glyph_order:
+                return
+            before_names = [self.glyph_order[glyph_id] for glyph_id in before_run]
+            after_names = tuple(self.glyph_order[glyph_id] for glyph_id in after_run)
+            if (before_names[0], after_names) in defined_mappings:
+                return
+            pieces = split_run(before_names, after_names, defined_mappings)
+            if pieces is None:
+                return
+            self.observed.discard((lookup_name, before_run[0], tuple(after_run)))
+            self.observed.update((lookup_name, self.glyph_ids[glyph_name],
+                                  tuple(self.glyph_ids[output] for output in outputs))
+                                 for glyph_name, outputs in pieces)
+        except Exception as error:
+            raise RuntimeError(f"split_observed({lookup_name}) failed: {error}") from error
 
     def shape(self, uharfbuzz, font, text, features=None):
         """Shape one line with tracing; return (glyph ids, clusters) or None if shaping aborted.
@@ -438,6 +488,9 @@ def collect_lines(style, arguments, max_digits, tier1_digits=None):
             collected.extend((suite_name, text) for text in lines)
         collected.extend((SUITE_REACH, text) for text in coverage_reach.reach_lines(
             max_digits, test_harfbuzz.sentinel_prefix(boundary), arguments.seed, tier1_digits))
+        if getattr(max_digits, "divisor", 1) > 1:
+            collected.extend((coverage_div.SUITE_GRID, text) for text in coverage_div.grid_lines(
+                max_digits, test_harfbuzz.sentinel_prefix(boundary)))
         return collected
     except Exception as error:
         raise RuntimeError(f"collect_lines failed: {error}") from error
@@ -467,6 +520,41 @@ def record_length_pairs(text, oracle, families, pairs):
         raise RuntimeError(f"record_length_pairs failed: {error}") from error
 
 
+def split_run(before_names, after_names, defined_mappings):
+    """Return the (glyph, outputs) mappings that turn before_names into after_names, glyph by glyph, each
+    glyph either unchanged or replaced by one of its defined output sequences; None if there is no such split.
+
+    Args:
+        before_names: glyph names of the run before the lookup.
+        after_names: glyph names after it.
+        defined_mappings: the lookup's defined (glyph, outputs) set.
+    """
+    try:
+        candidates = {}
+        for glyph_name, outputs in defined_mappings:
+            candidates.setdefault(glyph_name, []).append(outputs)
+
+        def split_from(before_index, after_index):
+            """Return the split of before_names[before_index:] onto after_names[after_index:], or None."""
+            try:
+                if before_index == len(before_names):
+                    return [] if after_index == len(after_names) else None
+                glyph_name = before_names[before_index]
+                for outputs in [(glyph_name,)] + candidates.get(glyph_name, []):
+                    if tuple(after_names[after_index:after_index + len(outputs)]) != outputs:
+                        continue
+                    rest = split_from(before_index + 1, after_index + len(outputs))
+                    if rest is not None:
+                        return ([] if outputs == (glyph_name,) else [(glyph_name, outputs)]) + rest
+                return None
+            except Exception as error:
+                raise RuntimeError(f"split_from({before_index}, {after_index}) failed: {error}") from error
+
+        return split_from(0, 0)
+    except Exception as error:
+        raise RuntimeError(f"split_run failed: {error}") from error
+
+
 def missing_pairs(pairs, max_digits):
     """Return family -> sorted list of required (len(A), len(B)) pairs that never computed.
 
@@ -480,7 +568,8 @@ def missing_pairs(pairs, max_digits):
             if family in FAMILIES_FULL_GRID:
                 required = {(left, right) for left in range(1, max_digits + 1) for right in range(1, max_digits + 1)}
             else:
-                required = {(left, 1) for left in range(1, max_digits + 1)}
+                required = {(left, right) for left in range(1, max_digits + 1)
+                            for right in range(1, getattr(max_digits, "divisor", 1) + 1)}
             missing[family] = sorted(required - pairs[family])
         return missing
     except Exception as error:
@@ -523,7 +612,7 @@ def run_style(style, arguments):
         with open(paths["ttf"], "rb") as font_file:
             font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
         lines = collect_lines(style, arguments, max_digits, tier1_digits)
-        observer = LookupObserver(lookup_names)
+        observer = LookupObserver(lookup_names, glyph_order, defined)
         jobs = testpool.resolve_jobs(arguments.jobs)
         division_lines = [(suite_name, text) for suite_name, text in lines if test_harfbuzz.is_division_line(text)]
         if jobs <= 1:
@@ -534,7 +623,7 @@ def run_style(style, arguments):
                 division_lines)
         else:
             wrong, aborted, pairs, remainder_wrong, remainder_aborted = observe_lines_sharded(
-                style, lookup_names, glyph_order, lines, division_lines, observer, jobs)
+                style, lookup_names, glyph_order, defined, lines, division_lines, observer, jobs)
         if observer.shape(uharfbuzz, font, CAPS_LINE, CAPS_FEATURES) is None:
             aborted += 1
         wrong += remainder_wrong
@@ -544,7 +633,7 @@ def run_style(style, arguments):
         lookup_reports = {}
         total_defined = total_observed = 0
         total_unreachable = total_reachable_observed = total_reachable_unobserved = reach_failures = 0
-        unreachable = coverage_unreachable.unreachable_mappings(max_digits, tier1_digits)
+        unreachable = coverage_unreachable.unreachable_mappings(max_digits, tier1_digits, defined)
         for name in top_level:
             identity = {mapping for mapping in defined[name] if mapping[1] == (mapping[0],)}
             real = defined[name] - identity
@@ -686,13 +775,14 @@ def observe_remainder_lines(observer, uharfbuzz, font, glyph_order, display_map,
 _OBSERVER_WORKER = {}
 
 
-def _init_observer_worker(style, lookup_names, glyph_order):
+def _init_observer_worker(style, lookup_names, glyph_order, defined):
     """Open this worker's own uharfbuzz font, display map and oracle (testpool initializer).
 
     Args:
         style: STYLE_REGULAR or STYLE_STRICT.
         lookup_names: dict lookup index -> top-level lookup name.
         glyph_order: glyph names by glyph ID.
+        defined: {lookup name: defined mappings}.
     """
     try:
         import uharfbuzz
@@ -704,6 +794,7 @@ def _init_observer_worker(style, lookup_names, glyph_order):
         _OBSERVER_WORKER["uharfbuzz"] = uharfbuzz
         _OBSERVER_WORKER["lookup_names"] = lookup_names
         _OBSERVER_WORKER["glyph_order"] = glyph_order
+        _OBSERVER_WORKER["defined"] = defined
         _OBSERVER_WORKER["display_map"] = display_map
         _OBSERVER_WORKER["oracle"] = testlib.Oracle(max_digits, test_harfbuzz.STYLE_BOUNDARY[style])
         _OBSERVER_WORKER["remainder_oracle"] = remainder_form_oracle(max_digits, test_harfbuzz.STYLE_BOUNDARY[style])
@@ -721,7 +812,8 @@ def _observe_chunk(task):
     """
     try:
         remainder_form, lines = task
-        observer = LookupObserver(_OBSERVER_WORKER["lookup_names"])
+        observer = LookupObserver(_OBSERVER_WORKER["lookup_names"], _OBSERVER_WORKER["glyph_order"],
+                                  _OBSERVER_WORKER["defined"])
         if remainder_form:
             wrong, aborted = observe_remainder_lines(
                 observer, _OBSERVER_WORKER["uharfbuzz"], _OBSERVER_WORKER["font"], _OBSERVER_WORKER["glyph_order"],
@@ -735,7 +827,7 @@ def _observe_chunk(task):
         raise RuntimeError(f"_observe_chunk failed: {error}") from error
 
 
-def observe_lines_sharded(style, lookup_names, glyph_order, lines, division_lines, observer, jobs):
+def observe_lines_sharded(style, lookup_names, glyph_order, defined, lines, division_lines, observer, jobs):
     """Return observe_lines(lines) + observe_remainder_lines(division_lines) computed by ``jobs`` workers.
 
     Returns (wrong, aborted, pairs, remainder wrong, remainder aborted). Both runs are cut into contiguous
@@ -747,6 +839,7 @@ def observe_lines_sharded(style, lookup_names, glyph_order, lines, division_line
         style: STYLE_REGULAR or STYLE_STRICT.
         lookup_names: dict lookup index -> top-level lookup name.
         glyph_order: glyph names by glyph ID.
+        defined: {lookup name: defined mappings} (LookupObserver splits multi-glyph runs with it).
         lines: list of (suite name, line).
         division_lines: list of (suite name, division line), checked again with ss01 + ss02 (D55).
         observer: the LookupObserver of run_style.
@@ -758,7 +851,7 @@ def observe_lines_sharded(style, lookup_names, glyph_order, lines, division_line
         tasks = ([(False, chunk) for chunk in testpool.split_chunks(lines, jobs)]
                  + [(True, chunk) for chunk in testpool.split_chunks(division_lines, jobs)])
         for chunk_wrong, chunk_aborted, chunk_pairs, observed in testpool.map_ordered(
-                _observe_chunk, tasks, jobs, _init_observer_worker, (style, lookup_names, glyph_order)):
+                _observe_chunk, tasks, jobs, _init_observer_worker, (style, lookup_names, glyph_order, defined)):
             observer.observed |= observed
             if chunk_pairs is None:
                 remainder_wrong.extend(chunk_wrong)

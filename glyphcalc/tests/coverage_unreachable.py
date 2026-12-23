@@ -28,6 +28,9 @@ Families (lookup: input -> output, why it cannot happen):
                                            or a refused nested call (<= 11.x) does that, and this corpus never
                                            aborts. ABORT-ONLY, not impossible: tests/test_abort_engines.py
                                            exercises it (without it, blocks stay on 2.6.4 and 14.2.1)
+  KDIV_*, ZEROS, CONFIRM, PAD, SEAL, REVEAL  (multi-digit division build only, v3 item 2.1): the grid model
+                                           and claim families of coverage_div.py; the barred-digit families above
+                                           then also count the grid's decimals (every divisor up to K digits)
 """
 
 import os
@@ -38,6 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import testlib  # noqa: E402  (puts src/ on the path; decimal_quotient for the D55 claims)
 import constants  # noqa: E402
 import coverage_chain  # noqa: E402
+import coverage_div  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 
 LOOKUP_CONFIRM = constants.LOOKUP_CONFIRM
@@ -156,9 +160,13 @@ def zeros_family():
         raise RuntimeError(f"zeros_family failed: {error}") from error
 
 
-def seal_family():
+def seal_family(div_digits=1):
     """Return the SEAL and REVEAL mappings of result glyphs that are never the last or never sealed, and
-    REVEAL's abort-only re-hide mappings (D50)."""
+    REVEAL's abort-only re-hide mappings (D50).
+
+    Args:
+        div_digits: K of a multi-digit division build (its decimals have more repetends), else 1.
+    """
     try:
         seal = {
             (inventory.HIDDEN_ERROR, (inventory.HIDDEN_TO_SEALED[inventory.HIDDEN_ERROR],)): WHY_ERR_LAST,
@@ -172,7 +180,7 @@ def seal_family():
         for remainder in inventory.DIVISION_REMAINDERS:
             seal[(inventory.division_point_glyph(inventory.HIDDEN_PREFIX, remainder),
                   (inventory.division_point_glyph(inventory.VISIBLE_PREFIX, remainder),))] = WHY_DIVISION_POINT_LAST
-        for digit in repetend_digits_only_last():
+        for digit in repetend_digits_only_last(div_digits):
             seal[(inventory.barred_glyph(inventory.HIDDEN_PREFIX, digit),
                   (inventory.barred_glyph(inventory.SEALED_PREFIX, digit),))] = WHY_BARRED_ONLY_LAST
             reveal[(inventory.barred_glyph(inventory.SEALED_PREFIX, digit),
@@ -184,16 +192,27 @@ def seal_family():
         raise RuntimeError(f"seal_family failed: {error}") from error
 
 
-def repetend_digits_only_last():
-    """Return the digits that occur in some repetend of a single-digit division but only as its last digit.
+def repetend_digits_only_last(div_digits=1):
+    """Return the digits that occur in some repetend of a division but only as its last digit: single-digit
+    divisors (D55), and in a multi-digit division build every divisor up to K digits as the grid shows it
+    (testlib.cut_decimal_quotient: an expansion cut after F digits shows no bar).
 
     Computed with testlib.decimal_quotient (number theory), not with the font generator's long division.
+
+    Args:
+        div_digits: K of a multi-digit division build, else 1.
     """
     try:
         last_only, elsewhere = set(), set()
-        for divisor in range(2, RADIX):
+        shown = {divisor: testlib.decimal_quotient for divisor in range(2, RADIX)}
+        if div_digits > 1:
+            shown.update({divisor: testlib.cut_decimal_quotient for divisor in range(RADIX, RADIX ** div_digits)})
+        for divisor, quotient_text in shown.items():
             for remainder in range(1, divisor):
-                fraction = testlib.decimal_quotient(remainder, divisor).split(constants.CHAR_PERIOD, 1)[1]
+                text = quotient_text(remainder, divisor)
+                if constants.CHAR_PERIOD not in text:
+                    continue
+                fraction = text.split(constants.CHAR_PERIOD, 1)[1]
                 units = testlib.result_units(fraction)
                 for index, unit in enumerate(units):
                     if unit.endswith(constants.CHAR_COMBINING_OVERLINE):
@@ -203,15 +222,18 @@ def repetend_digits_only_last():
         raise RuntimeError(f"repetend_digits_only_last failed: {error}") from error
 
 
-def unreachable_mappings(max_digits, tier1_digits=None):
+def unreachable_mappings(max_digits, tier1_digits=None, defined=None):
     """Return {lookup name: {(input glyph, output glyph tuple): one-line justification}}.
 
     Args:
-        max_digits: N of the font (the widest operand position tag).
-        tier1_digits: W1 of a tiered-rod build (research/v3-tiers-v2.md), or None (main).
+        max_digits: N of the font (the widest operand position tag; testlib.OperandWidths carries K as .divisor).
+        tier1_digits: W1 of a tiered-rod build (research/v3-tiers-v2.md), or None (the single frame).
+        defined: {lookup name: defined mappings} (test_coverage.extract_program); only a multi-digit division
+            build uses it (coverage_div.div_claims claims what its grid model never writes).
     """
     try:
-        seal, reveal = seal_family()
+        div_digits = getattr(max_digits, "divisor", 1)
+        seal, reveal = seal_family(div_digits)
         claims = {
             LOOKUP_CONFIRM: confirm_family(int(max_digits)),
             LOOKUP_MUL_CSA: csa_family(),
@@ -223,6 +245,10 @@ def unreachable_mappings(max_digits, tier1_digits=None):
         claims.update(coverage_chain.chain_claims(tier1_digits))
         if tier1_digits is not None:
             claims[LOOKUP_ZEROS][(inventory.GLYPH_TIER1_OVERFLOW, (GLYPH_DEAD,))] = WHY_TIER1_OVERFLOW_DEAD
+        if div_digits > 1:
+            # Multi-digit division build (v3 item 2.1): the grid's claims (coverage_div.py), merged per lookup.
+            for lookup_name, lookup_claims in coverage_div.div_claims(max_digits, div_digits, defined or {}).items():
+                claims.setdefault(lookup_name, {}).update(lookup_claims)
         return claims
     except Exception as error:
         raise RuntimeError(f"unreachable_mappings failed: {error}") from error

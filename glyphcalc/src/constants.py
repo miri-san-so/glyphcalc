@@ -572,24 +572,6 @@ DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
 DISPLAY_KEY_TIER1_DIGITS = "tier1_digits"
 
 
-def top_level_lookups(tier1_digits=None, qmark=False):
-    """Return the top-level lookup names, in LookupList order, of a build with or without tiers and `=?`.
-
-    Args:
-        tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
-        qmark: truthy (a QMARK_STYLES name) for a `=?` build (v3 item 2.8, D57): REVEAL_EQ follows REVEAL.
-    """
-    try:
-        names = CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS
-        if not qmark:
-            return names
-        names = list(names)
-        names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
-        return tuple(names)
-    except Exception as error:
-        raise RuntimeError(f"top_level_lookups({tier1_digits}, {qmark}) failed: {error}") from error
-
-
 def forward_lookups(tier1_digits=None):
     """Return the forward (Type 1/2/6) top-level lookup names, in order, of a build with or without tiers.
 
@@ -652,6 +634,183 @@ GLYPH_EQ_MUL = "eqX"            # confirmed '=' of a multiplication
 GLYPH_ROD_MUL = "rodX"          # empty product rod
 GLYPH_TOP_ROD_MUL = "topX"      # rod of column 2N: overflow detector (B longer than N digits)
 GLYPH_OVERFLOW_MUL = "ovfX"
+
+# ---------------------------------------------------------------------------
+# v3 item 2.1 (D58 draft, research/v3-div-v2.md): division by a multi-digit divisor
+# ---------------------------------------------------------------------------
+# In the shipped fonts since v3.0 with K = 2 (DEFAULT_DIV_DIGITS); `build_font.py --div-digits 0` builds without it.
+# A / B with A of 1..N digits and B of 2..K digits runs on a grid of Type 8 passes: one phase block
+# of five rows per digit of A (non-restoring trial rows 8B, +-4B, +-2B, +-B and one correction row),
+# the first phase rightmost, so every read is a constant distance (research/v3-research.md §1). A
+# one-digit B keeps the v2.1 path (exact decimal, D55). Display option (c) (the user's decision): the
+# long division continues into KDIV_FRACTION_DIGITS fraction phases; the exact decimal (bar over the
+# repetend) when the expansion ends or repeats within them, else the truncated digits and the cut
+# marker `…`. Under ss02 every division shows `quotient r remainder`.
+# The shipped fonts divide by up to K = 2 digits since v3.0 (D58); `build_font.py --div-digits 0` builds
+# one-digit division only (None here), for comparisons.
+DEFAULT_DIV_DIGITS = 2
+NO_DIV_GRID_ARGUMENT = 0
+DISPLAY_KEY_DIV_DIGITS = "div_digits"
+KDIV_MIN_DIVISOR_DIGITS = 2
+KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
+KDIV_ROW_TRIAL_KINDS = ("1", "2", "3", "4")
+KDIV_ROW_CORRECTION = "5"
+KDIV_ROW_FINAL = "F"           # the correction row of slot 1 and of every fraction phase: GDEF marks
+KDIV_ROW_KINDS = KDIV_ROW_TRIAL_KINDS + (KDIV_ROW_CORRECTION, KDIV_ROW_FINAL)
+KDIV_ROW_WEIGHT = {"1": 8, "2": 4, "3": 2, "4": 1, KDIV_ROW_CORRECTION: 1, KDIV_ROW_FINAL: 1}
+KDIV_HEAD_KINDS = ("1", "2", "3", "4")
+KDIV_OP_SUB = "S"
+KDIV_OP_ADD = "A"
+KDIV_OP_IDLE = "I"
+KDIV_CARRY_MIN = -8
+KDIV_CARRY_MAX = 8
+KDIV_NEGATIVE_TOP_DIGIT = 5    # ten's complement over K+2 digits: a top digit >= 5 means negative
+# Glyph name prefixes of the grid (all start with "kd": no clash with the shipped families).
+KDIV_PREFIX_B_TAG = "kdT"           # kdT{v}_{p}: B digit with its position p from the right (TAG)
+KDIV_PREFIX_B_FIRST = "kdF"         # kdF{v}_{p}: confirmed first (leftmost) B digit, nonzero
+KDIV_PREFIX_B_FIRST_ZERO = "kdFz"   # kdFz{p}: confirmed first B digit 0
+KDIV_PREFIX_B_CONFIRMED = "kdV"     # kdV{v}: confirmed B digit (GDEF ligature, keeps its look)
+KDIV_GLYPH_B_ZERO_SO_FAR = "kdVz"   # confirmed B digit 0 with only zeros to its left
+KDIV_GLYPH_B_PAD = "kdpad"          # B padding up to K digits (counts as 0)
+KDIV_PREFIX_OPERATOR = "kdOp_"      # kdOp_{raw}: confirmed operator of a grid division
+KDIV_GLYPH_EQ_TAG = "kdEqT"         # tagged '=' of A / B with 2..K digits of B
+KDIV_GLYPH_EQ = "kdEq"              # confirmed '=' (B > 0)
+KDIV_GLYPH_EQ_ZERO = "kdEq0"        # confirmed '=' (B = 0): shows E
+KDIV_PREFIX_SLOT = "kdslot"         # kdslot{t}: slot t after the operator (reads A position t)
+KDIV_PREFIX_COPIED = "kdcp"         # kdcp{v}: slot that read digit v
+KDIV_PREFIX_COPIED_LAST = "kdcpL"   # kdcpL{v}: the same for slot 1 (its block has the final row)
+KDIV_GLYPH_NULL = "kdnull"          # slot that read A's padding: no phase (GDEF mark)
+KDIV_PREFIX_BLANK = "kdvb"          # kdvb{row}: blank cell
+KDIV_PREFIX_BLANK_TOP = "kdvbt"     # kdvbt{row}: blank top cell (b = 0)
+KDIV_PREFIX_FILLED = "kdvf"         # kdvf{row}_{b}: cell that knows its divisor digit
+KDIV_PREFIX_DIVIDEND = "kddvd"      # kddvd{a}: the phase's dividend digit
+KDIV_PREFIX_OUT = "kdvo"            # kdvo{d}_{op}{carry}: cell after CASCADE
+KDIV_PREFIX_FINAL_OUT = "kdvF"      # kdvF{d}_{op}{carry}: final-row cell after CASCADE (GDEF mark)
+KDIV_PREFIX_HEAD_BLANK = "kdhb"     # kdhb{r}: blank row head
+KDIV_PREFIX_HEAD = "kdhd"           # kdhd{r}_{partial}_{sign}
+KDIV_PREFIX_QUOTIENT_ROD = "kdqrod"  # kdqrod{p}: quotient rod of position p
+KDIV_PREFIX_QUOTIENT_DIGIT = "kdqr"  # kdqr{v}
+KDIV_GLYPH_REMAINDER_TOP = "kdrTop"  # becomes 'r' or a blank
+KDIV_GLYPH_REMAINDER_ROD = "kdrrod"
+KDIV_PREFIX_REMAINDER_DIGIT = "kdrr"  # kdrr{v}{flag}: flag n = a nonzero digit at or right of this rod
+KDIV_FLAG_NONZERO = "n"
+KDIV_FLAG_ZERO = "z"
+# An empty result glyph: a leading zero of the remainder after 'r'. It is sealed and revealed like a
+# digit, so a result is one unbroken run for SEAL and REVEAL; all three forms draw nothing (zero
+# advance), so a cut result shows exactly one D51 block per character still to be revealed.
+KDIV_HIDDEN_NULL = "hNull"
+KDIV_SEALED_NULL = "hsNull"
+KDIV_VISIBLE_NULL = "resNull"
+KDIV_CARRY_NEGATIVE = "m"
+LOOKUP_KDIV_COPY = "KDIV_COPY"
+LOOKUP_KDIV_EXPAND = "KDIV_EXPAND"
+LOOKUP_KDIV_FILL_B = "KDIV_FILL_B"
+LOOKUP_KDIV_CASCADE = "KDIV_CASCADE"
+LOOKUP_KDIV_QREAD = "KDIV_QREAD"
+LOOKUP_KDIV_RREAD = "KDIV_RREAD"
+# Display option (c): the fraction phases, the remainder comparisons and the fraction rods.
+KDIV_FRACTION_DIGITS = 8            # F: fraction phases after the last integer phase
+KDIV_GLYPH_EQ_REMAINDER = "kdEqR"   # confirmed '=' under ss02 (KDIV_FORM): the remainder form layout
+KDIV_PREFIX_CELL = "kdc"            # kdc{v}_{e}: remainder cell after an EQ pass (e: equal so far)
+KDIV_PREFIX_SUMMARY = "kdS"         # kdS{state}: the phase's c_K cell, which earlier remainder r_j equals
+KDIV_PREFIX_DECISION = "kdD"        # kdD{state}: the phase's c_{K+1} cell, first event so far
+KDIV_PREFIX_FRACTION_HOLDER = "kdfd"  # kdfd{v}{status}: a fraction phase's quotient holder with its status
+KDIV_PREFIX_POINT_HOLDER = "kdpt"   # kdpt{status}: slot 1's quotient holder, integer (I) or not (F)
+KDIV_GLYPH_POINT_ROD = "kdptrod"    # becomes the point or a blank
+KDIV_PREFIX_FRACTION_ROD = "kdfrod"  # kdfrod{k}: fraction digit k
+KDIV_GLYPH_MARKER_ROD = "kdmkrod"   # becomes the cut marker or a blank
+KDIV_SUMMARY_NONE = "n"             # r_j matches no earlier remainder and is not 0
+KDIV_SUMMARY_ZERO = "z"             # r_j = 0
+KDIV_DECISION_PRE = "pre"           # no event at or before this phase
+KDIV_DECISION_ZERO = "evZ"          # first event here: r_j = 0 (the decimal ends)
+KDIV_DECISION_REPEAT = "ev"         # ev{p}: first event here: r_j = r_{j-p} (repetend of p digits)
+KDIV_DECISION_POST = "post"         # the first event was at an earlier phase
+KDIV_STATUS_HIDDEN = "H"            # fraction digit after the end of the shown decimal: blank
+KDIV_STATUS_PLAIN = "P"             # shown digit
+KDIV_STATUS_BARRED = "B"            # shown digit of the repetend
+KDIV_STATUS_CUT = "C"               # last fraction digit, the expansion goes on: the marker follows
+KDIV_STATUSES = (KDIV_STATUS_HIDDEN, KDIV_STATUS_PLAIN, KDIV_STATUS_BARRED, KDIV_STATUS_CUT)
+KDIV_POINT_INTEGER = "I"
+KDIV_POINT_FRACTION = "F"
+# Barred digits v2.1 lacks (its repetends use 1..8 only); added to the hidden/sealed/visible families.
+KDIV_EXTRA_BARRED_DIGITS = (0, 9)
+# The cut marker (U+2026, drawn in the result style with the underline). Its sealed form draws three
+# small blocks (GLYPH_PENDING_CUT), never a digit-sized block or a point, and decodes as
+# DISPLAY_PENDING_CUT, so a cut REVEAL shows one block per hidden digit plus the pending marker.
+KDIV_HIDDEN_CUT = "hCut"
+KDIV_SEALED_CUT = "hsCut"
+KDIV_VISIBLE_CUT = "resCut"
+GLYPH_ELLIPSIS = "uni2026"
+CHAR_ELLIPSIS = "\u2026"
+GLYPH_PENDING_CUT = "pendingCut"
+DISPLAY_PENDING_CUT = "\u22ef"     # decoded text of the sealed marker (one pending unit)
+# Oracle form of a divisor of 2..K digits (testlib): exact decimal when the expansion ends or repeats
+# within KDIV_FRACTION_DIGITS digits, else those digits truncated plus CHAR_ELLIPSIS.
+DIVISION_FORM_CUT = "cut"
+LOOKUP_KDIV_FORM = "KDIV_FORM"      # ss02 only, between CONFIRM and PAD: kdEq -> kdEqR
+LOOKUP_KDIV_EQ_PREFIX = "KDIV_EQ"   # KDIV_EQ0 (r_j = 0?), KDIV_EQ1 .. KDIV_EQ8 (r_j = r_{j-p}?)
+LOOKUP_KDIV_DECIDE = "KDIV_DECIDE"
+LOOKUP_KDIV_STATUS = "KDIV_STATUS"
+LOOKUP_KDIV_FREAD = "KDIV_FREAD"
+KDIV_GRID_LOOKUPS = (LOOKUP_KDIV_COPY, LOOKUP_KDIV_EXPAND, LOOKUP_KDIV_FILL_B, LOOKUP_KDIV_CASCADE,
+                     LOOKUP_KDIV_QREAD, LOOKUP_KDIV_RREAD) + tuple(
+    f"{LOOKUP_KDIV_EQ_PREFIX}{shift}" for shift in range(KDIV_FRACTION_DIGITS + 1)) + (
+    LOOKUP_KDIV_DECIDE, LOOKUP_KDIV_STATUS, LOOKUP_KDIV_FREAD)
+# Display-only lookups of a grid build (registered under ss02, not rlig).
+KDIV_DISPLAY_LOOKUPS = (LOOKUP_KDIV_FORM,)
+LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
+
+
+def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None):
+    """Return the top-level lookup names, in LookupList order, of a build with or without tiers, `=?` and the
+    multi-digit division grid.
+
+    Args:
+        tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
+        qmark: truthy (a QMARK_STYLES name) for a `=?` build (v3 item 2.8, D57): REVEAL_EQ follows REVEAL.
+        div_digits: K of a grid build (v3 item 2.1, D58): KDIV_FORM follows CONFIRM and the grid passes come
+            right before LOCAL; None for one-digit division only.
+    """
+    try:
+        names = list(CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS)
+        if div_digits is not None:
+            form_at = names.index(LOOKUP_CONFIRM) + 1
+            names[form_at:form_at] = KDIV_DISPLAY_LOOKUPS
+            grid_at = names.index(LOOKUP_LOCAL)
+            names[grid_at:grid_at] = KDIV_GRID_LOOKUPS
+        if qmark:
+            names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
+        return tuple(names)
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({tier1_digits}, {qmark}, {div_digits}) failed: {error}") from error
+
+
+def display_lookups(div_digits=None):
+    """Return the display-only lookup names of a build (never under rlig).
+
+    Args:
+        div_digits: K of the multi-digit division grid (adds KDIV_FORM), or None (no grid).
+    """
+    try:
+        return DISPLAY_LOOKUPS if div_digits is None else DISPLAY_LOOKUPS + KDIV_DISPLAY_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"display_lookups({div_digits}) failed: {error}") from error
+
+
+def display_features(div_digits=None):
+    """Return (feature tag, lookup names) of the display features of a build.
+
+    Args:
+        div_digits: K of the multi-digit division grid (KDIV_FORM joins ss02, first), or None.
+    """
+    try:
+        if div_digits is None:
+            return DISPLAY_FEATURES
+        return tuple((feature_tag, KDIV_DISPLAY_LOOKUPS + lookup_names)
+                     if feature_tag == REMAINDER_FORM_FEATURE_TAG else (feature_tag, lookup_names)
+                     for feature_tag, lookup_names in DISPLAY_FEATURES)
+    except Exception as error:
+        raise RuntimeError(f"display_features({div_digits}) failed: {error}") from error
 
 # ---------------------------------------------------------------------------
 # HarfBuzz sanitizer limits (research/01 section 7.4)
@@ -835,5 +994,5 @@ DISPLAY_KEY_QMARK_CELLS = "qmark_cells"
 # Test decoders write this after a '=' drawn as `=?` (mark_qmark=True); the Oracle puts it after every
 # recognised '=' that has no result.
 QMARK_SENTINEL = "\ue000"
-# The shipped fonts' top-level lookups (tiered and `=?` since v3.0).
-TOP_LEVEL_LOOKUPS = top_level_lookups(DEFAULT_TIER1_DIGITS, DEFAULT_QMARK_STYLE)
+# The shipped fonts' top-level lookups (tiered, `=?` and the division grid since v3.0).
+TOP_LEVEL_LOOKUPS = top_level_lookups(DEFAULT_TIER1_DIGITS, DEFAULT_QMARK_STYLE, DEFAULT_DIV_DIGITS)

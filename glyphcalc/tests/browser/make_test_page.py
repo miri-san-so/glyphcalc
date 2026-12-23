@@ -225,6 +225,18 @@ def font_qmark_cells():
         raise RuntimeError(f"font_qmark_cells failed: {error}") from error
 
 
+# v3 item 2.1 (multi-digit division builds only, option (c)): exact, repeating and cut decimals, and the ss02
+# remainder form of a two-digit divisor.
+DIV_ROWS = [
+    ("1000/37=", "", None, CHECK_WIDTH, "div grid: repeating decimal 27.0(27)"),
+    ("1/97=", "", None, CHECK_WIDTH, "div grid: cut after 8 digits, marker \u2026"),
+    ("17/50=", "", None, CHECK_WIDTH, "div grid: exact decimal"),
+    ("84/12= 5/00=", "", None, CHECK_WIDTH, "div grid: integer result and zero divisor"),
+    ("1000/37=", REMAINDER_FORM_CSS_CLASS, None, CHECK_WIDTH, "div grid ss02: remainder form 27r1",
+     REGULAR_REMAINDER),
+    ("=1/97= =1000/37=", "", None, CHECK_WIDTH, "div grid strict: cut and repeating", STRICT),
+]
+
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -458,12 +470,13 @@ def main():
         advances = advance_table()
         qmark = font_has_qmark()
         qmark_cells = font_qmark_cells()
-        rows = ROWS + QMARK_ROWS if qmark else ROWS
+        div_build = testlib.fonts_div_digits() > 1
+        rows = ROWS + (QMARK_ROWS if qmark else []) + (DIV_ROWS if div_build else [])
         rows_html = "\n".join(build_row(index + 1, row, oracles, advances, qmark, qmark_cells)
                               for index, row in enumerate(rows))
         with open(PAGE_PATH, "w", encoding="utf-8") as page_file:
             page_file.write(PAGE_TEMPLATE.format(rows=rows_html, max_digits=constants.DEFAULT_MAX_DIGITS))
-        print(f"wrote {PAGE_PATH} ({len(rows)} rows{', =? font' if qmark else ''})")
+        print(f"wrote {PAGE_PATH} ({len(rows)} rows{', =? font' if qmark else ''}{', division grid' if div_build else ''})")
         return 0
     except Exception as error:
         raise RuntimeError(f"make_test_page main failed: {error}") from error

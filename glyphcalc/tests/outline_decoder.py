@@ -23,6 +23,11 @@ recognises a shaped glyph only by what it draws:
       drawings that include their own '=' (segment_glyphs.qmark_tail_contours, every constants.QMARK_STYLES) is
       the `=?` mark of a `=?` font (item 2.8): it decodes as '=', followed by
       constants.QMARK_SENTINEL when decode is asked to mark it;
+    * a multi-digit division build (v3 item 2.1) adds the cut marker: a result glyph whose body is the cmap
+      outline of U+2026 decodes to `…` inside the result, exactly as a result digit does, while a typed U+2026
+      (no underline) stays outside it; its sealed form (glyph_outlines.pending_cut_contours, three squares)
+      decodes to constants.DISPLAY_PENDING_CUT; the barred 0 and 9 follow the overline rule above, and the
+      empty result glyph (no outline, zero advance) decodes to "";
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
 Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts
@@ -106,6 +111,9 @@ class OutlineDecoder:
                 (0, glyph_outlines.UNDERBAR_BOTTOM), (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_BOTTOM),
                 (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_TOP), (0, glyph_outlines.UNDERBAR_TOP)))
             self.pending_signature = frozenset(frozenset(contour) for contour in glyph_outlines.pending_block_contours())
+            # v3 prototype (research/v3-div-v2.md, option (c)): the sealed cut marker.
+            self.pending_cut_signature = frozenset(frozenset(contour)
+                                                   for contour in glyph_outlines.pending_cut_contours())
             self.overbar_signature = frozenset(frozenset(contour) for contour in glyph_outlines.overbar_contours())
             # Every `=?` drawing: a tail drawn with the '=' glyph (wide, stacked) or a whole mark (one-cell variants).
             self.qmark_tail_signatures = tuple(
@@ -226,6 +234,8 @@ class OutlineDecoder:
                 glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING, False)
             elif not is_result and self.is_qmark_mark(body):
                 glyph_class = GlyphClass(KIND_TEXT, constants.CHAR_EQUAL, False, is_qmark=True)
+            elif body == self.pending_cut_signature:
+                glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING_CUT, False)
             elif body in self.reference:
                 characters = self.reference[body]
                 if barred:
@@ -293,6 +303,10 @@ class OutlineDecoder:
             previous_piece_is_base = False
             for glyph_id, cluster in zip(glyph_ids, clusters):
                 glyph_class = self.classify(glyph_id)
+                if glyph_class.kind == KIND_BLANK:
+                    # Draws nothing and takes no room: it neither ends nor starts a result (the grid's empty
+                    # result glyph hNull sits inside `71r5` under ss02).
+                    continue
                 if mark_results and glyph_class.is_result != inside_result:
                     pieces.append(RESULT_OPEN if glyph_class.is_result else RESULT_CLOSE)
                     inside_result = glyph_class.is_result
@@ -309,8 +323,6 @@ class OutlineDecoder:
                 elif glyph_class.kind == KIND_MARK:
                     mark_decoder.decode(pieces, cluster, previous_cluster, previous_piece_is_base)
                     piece_is_base = previous_piece_is_base
-                elif glyph_class.kind == KIND_BLANK:
-                    continue
                 else:
                     pieces.append(testlib.composed_source(glyph_class.text, text, cluster, spans[cluster]))
                     if mark_qmark and glyph_class.is_qmark:

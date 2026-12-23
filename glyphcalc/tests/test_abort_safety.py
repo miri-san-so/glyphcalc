@@ -345,6 +345,33 @@ def burner_features(burner_count, fine_count=0):
         raise RuntimeError(f"burner_features failed: {error}") from error
 
 
+def grid_division_lines(max_digits, prefix):
+    """Return the v3 multi-digit division lines (research/v3-div-v2.md) for a font whose display map
+    names K >= 2: B of 2..K digits, B = 0, the widest A, leading remainder zeros (ss02), decimals that
+    are cut (`1/97=`, `1/81=`), end (`17/50=`) or repeat (`1/12=`), several per line.
+
+    Args:
+        max_digits: OperandWidths (K is ``.divisor``).
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        div_digits = getattr(max_digits, "divisor", 1)
+        if div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
+            return []
+        longest = "9" * int(max_digits)
+        widest_b = "9" * div_digits
+        power_b = "1" + "0" * (div_digits - 1)
+        bodies = ["1000/37=", "1/10=", "84/12=", f"{longest}/{widest_b}=", f"{longest}÷{power_b}=",
+                  f"12345678901234567890/{'7' * div_digits}=", f"5/{'0' * div_digits}=", f"{power_b}1/{power_b}=",
+                  "007/03=", "1/97=", "1/12=", "17/50=", "1/81="]
+        lines = [prefix + body for body in bodies]
+        lines.append(f"{prefix}1000/37= {prefix}22/7= {prefix}129+871= {prefix}84/12= {prefix}1/10=")
+        lines.append(f"{prefix}1/97= {prefix}1/12= {prefix}1000/37=")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"grid_division_lines failed: {error}") from error
+
+
 def test_lines(max_digits, prefix, addsub_digits=None, tier1_digits=None):
     """Return representative lines: every operator, maximum lengths, negatives, several per line.
 
@@ -405,6 +432,7 @@ def test_lines(max_digits, prefix, addsub_digits=None, tier1_digits=None):
                       f"{prefix}1+{long_nines}+2\u22123=", f"{prefix}{long_nines}.5+0.5=",
                       f"{signed_prefix}-{'9' * (tier1_digits + 2)}+1=",
                       f"{prefix}1+1= {prefix}{long_nines}+1= {prefix}2-3= {prefix}{short_top}+{short_top}="]
+        lines += grid_division_lines(max_digits, prefix)
         return [line.ljust(MINIMUM_LINE_LENGTH) for line in lines]
     except Exception as error:
         raise RuntimeError(f"test_lines failed: {error}") from error
@@ -569,17 +597,20 @@ def pending_forms(result):
     stopped inside it on HarfBuzz >= 15.2.
 
     m blocks then the last k-m glyphs of the result (REVEAL stopped, 1 <= m <= k), and m blocks
-    alone (SEAL stopped after sealing m glyphs, 1 <= m < k). Longest first.
+    alone (SEAL stopped after sealing m glyphs, 1 <= m < k). Longest first. The cut marker of the v3
+    prototype (CHAR_ELLIPSIS, the last unit of a cut decimal) is pending as DISPLAY_PENDING_CUT, never
+    as a block.
 
     Args:
         result: the oracle's result text (testlib.result_units: one unit per result glyph, a barred
             digit being its digit + U+0305, D55).
     """
     try:
-        block = constants.DISPLAY_PENDING
         units = testlib.result_units(result)
-        revealing = [block * count + "".join(units[count:]) for count in range(1, len(units) + 1)]
-        sealing = [block * count for count in range(1, len(units))]
+        pending = "".join(constants.DISPLAY_PENDING_CUT if unit == constants.CHAR_ELLIPSIS else constants.DISPLAY_PENDING
+                          for unit in units)
+        revealing = [pending[:count] + "".join(units[count:]) for count in range(1, len(units) + 1)]
+        sealing = [pending[:count] for count in range(1, len(units))]
         return sorted(set(revealing + sealing), key=len, reverse=True)
     except Exception as error:
         raise RuntimeError(f"pending_forms({result!r}) failed: {error}") from error
@@ -653,7 +684,7 @@ def remainder_form_oracle(oracle):
     """
     try:
         widths = testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
-                                       oracle.chain_operands)
+                                       oracle.chain_operands, div_digits=oracle.div_digits)
         return testlib.Oracle(widths, oracle.boundary_mode, oracle.decomposes, oracle.skips_ignorables,
                               division_form=constants.DIVISION_FORM_REMAINDER)
     except Exception as error:
@@ -1025,6 +1056,18 @@ def engine_finishes_type8(version_string):
         raise RuntimeError(f"engine_finishes_type8({version_string!r}) failed: {error}") from error
 
 
+def rlig_lookup_names(top_level):
+    """Return the top-level lookups the burner fonts keep in rlig, in order (display lookups dropped).
+
+    Args:
+        top_level: the build's top-level lookup names (testlib.top_level_lookups).
+    """
+    try:
+        return [name for name in top_level if name not in constants.DISPLAY_LOOKUPS + constants.KDIV_DISPLAY_LOOKUPS]
+    except Exception as error:
+        raise RuntimeError(f"rlig_lookup_names failed: {error}") from error
+
+
 def build_truncated_fonts(shaper, font_path, top_level=constants.TOP_LEVEL_LOOKUPS):
     """Return ([uharfbuzz.Font for k = 0..n lookups of rlig], [lookup names]) for attributing aborts.
 
@@ -1034,7 +1077,7 @@ def build_truncated_fonts(shaper, font_path, top_level=constants.TOP_LEVEL_LOOKU
         top_level: the build's top-level lookup names (testlib.build_options; main's by default).
     """
     try:
-        names = [name for name in top_level if name not in constants.DISPLAY_LOOKUPS]
+        names = rlig_lookup_names(top_level)
         fonts = [shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path, lookup_limit)))
                  for lookup_limit in range(len(names) + 1)]
         return fonts, names
@@ -1125,8 +1168,7 @@ def sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, lines
     """
     try:
         # Same lookup list as build_truncated_fonts.
-        lookup_names = None if arguments.control else [
-            name for name in top_level if name not in constants.DISPLAY_LOOKUPS]
+        lookup_names = None if arguments.control else rlig_lookup_names(top_level)
         limits = [None] + ([] if arguments.control else list(range(len(lookup_names) + 1)))
         font_bytes = testpool.map_ordered(_build_burner_bytes, [(font_path, limit) for limit in limits], jobs)
         truncated_bytes = None if arguments.control else font_bytes[1:]

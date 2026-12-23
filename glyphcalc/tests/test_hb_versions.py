@@ -151,7 +151,7 @@ def style_of_font(font_path):
 def display_map_path(font_path):
     """Return the display-map path that belongs to a font (build/<basename>.display.json).
 
-    A display map next to the font (a build with --output-dir, e.g. the v3 tiered-rod prototype) wins.
+    A display map next to the font (a build with --output-dir, e.g. a v3 prototype) wins.
 
     Args:
         font_path: path of the TTF.
@@ -342,8 +342,10 @@ def length_corner_lines(random_source, max_digits, prefix):
         lines = []
         for operator_char in testlib.ALL_OPERATOR_CHARS:
             for left_length in lengths:
-                # x takes B of 1..N digits (the grid, D43); / takes one digit.
-                right_lengths = [1] if operator_char in testlib.DIV_OPERATORS else lengths
+                # x takes B of 1..N digits (the grid, D43); / takes one digit (1..K in the v3 prototype).
+                div_digits = getattr(max_digits, "divisor", 1)
+                right_lengths = sorted({1, min(2, div_digits), div_digits}) \
+                    if operator_char in testlib.DIV_OPERATORS else lengths
                 for right_length in right_lengths:
                     for left_text, right_text in (
                             ("9" * left_length, "9" * right_length),

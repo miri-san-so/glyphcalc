@@ -902,7 +902,7 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
         qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         remainder_oracle = testlib.build_oracle_pattern(
             testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
-                                  oracle.chain_operands), oracle.boundary_mode,
+                                  oracle.chain_operands, div_digits=oracle.div_digits), oracle.boundary_mode,
             division_form=constants.DIVISION_FORM_REMAINDER)
         leftover_glyphs = ({inventory.division_point_glyph(inventory.VISIBLE_PREFIX, remainder)
                             for remainder in inventory.DIVISION_REMAINDERS}
@@ -1060,7 +1060,9 @@ def run_feature_variants(shaper, display_map, oracle, prefix):
         else:
             rlig_indexes = lookups_by_tag[constants.FEATURE_TAGS[0]]
             display_indexes = set().union(*(lookups_by_tag[tag] for tag in constants.DISPLAY_FEATURE_TAGS))
-            display_count = len(constants.DISPLAY_LOOKUPS)
+            # The v3 prototype (display map K >= 2) adds KDIV_FORM under ss02 (research/v3-div-v2.md).
+            grid_digits = oracle.div_digits if oracle.div_digits > 1 else None
+            display_count = len(constants.display_lookups(grid_digits))
             checked += 1
             if len(display_indexes) != display_count or display_indexes & rlig_indexes:
                 failures.append({"variant": "display features must hold only the display lookups, none of them in rlig",

@@ -38,6 +38,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 
 import websockets
 
@@ -50,11 +51,16 @@ sys.path.insert(0, os.path.join(PROJECT_DIR, "src"))
 import constants  # noqa: E402
 import testlib  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent"
+# GLYPHCALC_TYPING_SCRATCH: a second run (a prototype's copy of the tree) gets its own Chrome profile.
+SCRATCH_DIR = os.environ.get("GLYPHCALC_TYPING_SCRATCH",
+                             "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent")
 # Per process (concurrent runs in other checkouts must not share a Chrome profile), removed at the end of main.
 PROFILE_DIR = os.path.join(SCRATCH_DIR, f"chrome-profile-{os.getpid()}")
 CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, f"GlyphCalc-Control-{os.getpid()}.woff2")
 SCRATCH_URL_PREFIX = "/__scratch__/"
+# typing.html loads the control font under this fixed name; the handler serves this process's file for it (without
+# that, a fresh scratch folder gives a NetworkError, and an old folder serves a stale control font).
+CONTROL_FONT_URL_NAME = "GlyphCalc-Control.woff2"
 PAGE_URL_PATH = "/tests/browser/typing.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
 REPORT_PATH = os.path.join(constants.REPORTS_DIR, "live-typing.json")
@@ -99,6 +105,8 @@ QMARK_TYPING_CASES = ("3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "="
                       "9" * (constants.DEFAULT_ADDSUB_DIGITS + 1) + "+1=" + QMARK_TAIL_TEXT)
 QMARK_EDIT_CASE = "3\u00d7" + "7" * constants.DEFAULT_MAX_DIGITS + "=" + QMARK_TAIL_TEXT
 KIND_EDIT_LIMIT = "edit-limit"
+# v3 item 2.1 (multi-digit division builds in fonts/ only): repeating, cut and exact decimals of the grid.
+DIV_TYPING_CASES = ("1000/37=", "1/97=", "17/50=")
 EDIT_OPERAND_END = 3
 
 DEMO_URL_PATH = "/demo/index.html"
@@ -201,6 +209,16 @@ def expected_rendering(oracle, text):
         raise RuntimeError(f"expected_rendering failed: {error}") from error
 
 
+def typing_cases():
+    """Return the typed cases: TYPING_CASES, plus QMARK_TYPING_CASES in a `=?` build and DIV_TYPING_CASES in a
+    multi-digit division build (both are the default since v3.0)."""
+    try:
+        return (TYPING_CASES + (QMARK_TYPING_CASES if QMARK else ())
+                + (DIV_TYPING_CASES if testlib.fonts_div_digits() > 1 else ()))
+    except Exception as error:
+        raise RuntimeError(f"typing_cases failed: {error}") from error
+
+
 def log(message):
     """Print a progress line immediately.
 
@@ -252,14 +270,15 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     """Static handler: project folder, plus the scratch folder under /__scratch__/."""
 
     def translate_path(self, path):
-        """Map /__scratch__/ URLs to the scratch folder.
+        """Map /__scratch__/ URLs to the scratch folder (the fixed control font name to this process's file).
 
         Args:
             path: request path.
         """
         try:
             if path.startswith(SCRATCH_URL_PREFIX):
-                return os.path.join(SCRATCH_DIR, path[len(SCRATCH_URL_PREFIX):].split("?")[0])
+                name = path[len(SCRATCH_URL_PREFIX):].split("?")[0]
+                return CONTROL_FONT_PATH if name == CONTROL_FONT_URL_NAME else os.path.join(SCRATCH_DIR, name)
             return testlib.served_font_path(path) or super().translate_path(path)
         except Exception as error:
             raise RuntimeError(f"translate_path failed: {error}") from error
@@ -486,6 +505,19 @@ async def measure(session, row_id):
         raise RuntimeError(f"measure failed: {error}") from error
 
 
+def display_cells(text):
+    """Return the 0.6 em cells a rendering takes: its characters without the combining marks (a repetend's
+    U+0305 overline is drawn over its digit, D55).
+
+    Args:
+        text: an oracle rendering.
+    """
+    try:
+        return sum(1 for character in text if not unicodedata.combining(character))
+    except Exception as error:
+        raise RuntimeError(f"display_cells failed: {error}") from error
+
+
 def to_cells(width):
     """Convert a pixel width to a whole number of 0.6 em cells (None stays None).
 
@@ -533,7 +565,7 @@ async def check_state(session, row_id, kind, typed_text, expected_text):
         await session.evaluate(f"window.typing.blurEditor({js_quote(row_id)})")
         await session.evaluate(JS_AWAIT_FRAMES, wait=True)
         data = await measure(session, row_id)
-        expected_cells = len(expected_text)
+        expected_cells = display_cells(expected_text)
         reference_cells = to_cells(data["referenceWidth"])
         outcome = {
             "text": data["text"], "expected_cells": expected_cells, "reference_cells": reference_cells,
@@ -756,8 +788,7 @@ async def run_font(session, base_url, font_name, family, boundary_mode, prefix, 
             raise RuntimeError(f"font {family} did not load")
         oracle = testlib.build_oracle_pattern(testlib.default_widths(), boundary_mode)
         results = []
-        cases = TYPING_CASES + (QMARK_TYPING_CASES if QMARK else ())
-        for case_text in cases:
+        for case_text in typing_cases():
             for kind in EDITOR_KINDS:
                 # A line wider than the page scrolls inside a textarea, so its pixel check against the
                 # reference cannot apply; such a (qmark-only, 161-digit) line is measured in the other editors.
@@ -885,7 +916,7 @@ async def demo_check_state(session, oracle, typed_text, crops, label):
         expects_result = expected_text != typed_text
         outcome = {
             "text": value, "text_ok": value == typed_text, "expected_text": expected_text,
-            "expected_cells": len(expected_text), "measured_cells": None,
+            "expected_cells": display_cells(expected_text), "measured_cells": None,
             "typed_matches_full_reshape": typed_png == reshaped_png,
             "result_drawn": reshaped_png != plain_png,
         }
@@ -972,7 +1003,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
         results = []
         crops = []
         report_name = (DEMO_STRIPPED_PREFIX if strip_media else DEMO_PREFIX) + font_name
-        for case_text in TYPING_CASES:
+        for case_text in typing_cases():
             typed_text = prefix + case_text
             await session.evaluate(JS_DEMO_CLEAR)
             await demo_type(session, typed_text)
@@ -991,7 +1022,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
         await demo_type(session, "=")
         steps["after_equals_again"] = await demo_check_state(session, oracle, typed_text, crops, "'=' typed again")
         results.append({"font": report_name, "editor": KIND_DEMO_BACKSPACE, "input": typed_text, "steps": steps,
-                        "expected_cells": len(expected_rendering(oracle, typed_text)), "measured_cells": None,
+                        "expected_cells": display_cells(expected_rendering(oracle, typed_text)), "measured_cells": None,
                         "passed": all(step["passed"] for step in steps.values())})
         await session.evaluate(JS_DEMO_CLEAR)
         await demo_type(session, typed_text)
