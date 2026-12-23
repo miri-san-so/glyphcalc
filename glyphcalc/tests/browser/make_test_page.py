@@ -183,6 +183,18 @@ ROWS = [
     ("=1\u00a0000+1=", "", None, CHECK_WIDTH, "strict: thousands NBSP (no result even when split)", STRICT),
 ]
 
+# v3 item 2.1 (multi-digit division builds only, option (c)): exact, repeating and cut decimals, and the ss02
+# remainder form of a two-digit divisor.
+DIV_ROWS = [
+    ("1000/37=", "", None, CHECK_WIDTH, "div grid: repeating decimal 27.0(27)"),
+    ("1/97=", "", None, CHECK_WIDTH, "div grid: cut after 8 digits, marker \u2026"),
+    ("17/50=", "", None, CHECK_WIDTH, "div grid: exact decimal"),
+    ("84/12= 5/00=", "", None, CHECK_WIDTH, "div grid: integer result and zero divisor"),
+    ("1000/37=", REMAINDER_FORM_CSS_CLASS, None, CHECK_WIDTH, "div grid ss02: remainder form 27r1",
+     REGULAR_REMAINDER),
+    ("=1/97= =1000/37=", "", None, CHECK_WIDTH, "div grid strict: cut and repeating", STRICT),
+]
+
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -408,10 +420,12 @@ def main():
                 division_form=constants.DIVISION_FORM_REMAINDER),
         }
         advances = advance_table()
-        rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(ROWS))
+        div_build = testlib.fonts_div_digits() > 1
+        rows = ROWS + DIV_ROWS if div_build else ROWS
+        rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(rows))
         with open(PAGE_PATH, "w", encoding="utf-8") as page_file:
             page_file.write(PAGE_TEMPLATE.format(rows=rows_html, max_digits=constants.DEFAULT_MAX_DIGITS))
-        print(f"wrote {PAGE_PATH} ({len(ROWS)} rows)")
+        print(f"wrote {PAGE_PATH} ({len(rows)} rows{', division grid' if div_build else ''})")
         return 0
     except Exception as error:
         raise RuntimeError(f"make_test_page main failed: {error}") from error

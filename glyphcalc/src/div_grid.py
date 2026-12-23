@@ -567,9 +567,6 @@ def inventory_entries(max_digits, div_digits):
         for name in remainder_digits():
             entries.append((name, inventory.GRID_ENTRY_BLANK, None))
         entries.append((constants.KDIV_GLYPH_EQ_ZERO, inventory.GRID_ENTRY_EQUAL, None))
-        entries.append((constants.KDIV_HIDDEN_NULL, inventory.GRID_ENTRY_BLANK, None))
-        entries.append((constants.KDIV_SEALED_NULL, inventory.GRID_ENTRY_SEALED, None))
-        entries.append((constants.KDIV_VISIBLE_NULL, inventory.GRID_ENTRY_RESULT_EMPTY, None))
         # Display option (c): appended after the option (a) glyphs.
         entries.append((constants.KDIV_GLYPH_EQ_REMAINDER, inventory.GRID_ENTRY_EQUAL, None))
         for value in DIGITS:
@@ -588,26 +585,40 @@ def inventory_entries(max_digits, div_digits):
         for position in range(1, constants.KDIV_FRACTION_DIGITS + 1):
             entries.append((fraction_rod(position), inventory.GRID_ENTRY_BLANK, None))
         entries.append((constants.KDIV_GLYPH_MARKER_ROD, inventory.GRID_ENTRY_BLANK, None))
-        # New final result glyphs: barred 0 and 9, the cut marker (hidden, sealed, visible).
-        for name in extra_barred(inventory.HIDDEN_PREFIX) + [constants.KDIV_HIDDEN_CUT]:
-            entries.append((name, inventory.GRID_ENTRY_HIDDEN_FINAL, None))
-        for name in extra_barred(inventory.SEALED_PREFIX):
-            entries.append((name, inventory.GRID_ENTRY_COMPOSITE,
-                            (constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, inventory.GLYPH_UNDERBAR),
-                             False)))
-        entries.append((constants.KDIV_SEALED_CUT, inventory.GRID_ENTRY_COMPOSITE,
-                        (constants.DISPLAY_PENDING_CUT, (constants.GLYPH_PENDING_CUT, inventory.GLYPH_UNDERBAR),
-                         False)))
-        for value, name in zip(constants.KDIV_EXTRA_BARRED_DIGITS, extra_barred(inventory.VISIBLE_PREFIX)):
-            entries.append((name, inventory.GRID_ENTRY_COMPOSITE,
-                            (str(value) + constants.CHAR_COMBINING_OVERLINE,
-                             (constants.DIGIT_NAMES[value], inventory.GLYPH_UNDERBAR, inventory.GLYPH_OVERBAR), True)))
-        entries.append((constants.KDIV_VISIBLE_CUT, inventory.GRID_ENTRY_COMPOSITE,
-                        (constants.CHAR_ELLIPSIS, (constants.GLYPH_ELLIPSIS, inventory.GLYPH_UNDERBAR), True)))
         entries.append((constants.GLYPH_PENDING_CUT, inventory.GRID_ENTRY_HELPER, None))
         return entries
     except Exception as error:
         raise RuntimeError(f"inventory_entries(N={max_digits}, K={div_digits}) failed: {error}") from error
+
+
+def result_family_entries():
+    """Return the grid's final result glyphs as {family: [(name, kind, argument)]} for the hidden, sealed
+    and visible families: the empty glyph, the barred 0 and 9 and the cut marker. build_inventory puts each
+    list right after the shipped glyphs of its family, so SEAL's and REVEAL's classes stay one ID range."""
+    try:
+        hidden, sealed, visible = final_glyph_extras()
+        barred_sealed = sealed[1:1 + len(constants.KDIV_EXTRA_BARRED_DIGITS)]
+        barred_visible = visible[1:1 + len(constants.KDIV_EXTRA_BARRED_DIGITS)]
+        return {
+            inventory.HIDDEN_PREFIX: [(name, inventory.GRID_ENTRY_HIDDEN_FINAL, None) for name in hidden],
+            inventory.SEALED_PREFIX: (
+                [(constants.KDIV_SEALED_NULL, inventory.GRID_ENTRY_SEALED, None)]
+                + [(name, inventory.GRID_ENTRY_COMPOSITE,
+                    (constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, inventory.GLYPH_UNDERBAR), False))
+                   for name in barred_sealed]
+                + [(constants.KDIV_SEALED_CUT, inventory.GRID_ENTRY_COMPOSITE,
+                    (constants.DISPLAY_PENDING_CUT, (constants.GLYPH_PENDING_CUT, inventory.GLYPH_UNDERBAR), False))]),
+            inventory.VISIBLE_PREFIX: (
+                [(constants.KDIV_VISIBLE_NULL, inventory.GRID_ENTRY_RESULT_EMPTY, None)]
+                + [(name, inventory.GRID_ENTRY_COMPOSITE,
+                    (str(value) + constants.CHAR_COMBINING_OVERLINE,
+                     (constants.DIGIT_NAMES[value], inventory.GLYPH_UNDERBAR, inventory.GLYPH_OVERBAR), True))
+                   for value, name in zip(constants.KDIV_EXTRA_BARRED_DIGITS, barred_visible)]
+                + [(constants.KDIV_VISIBLE_CUT, inventory.GRID_ENTRY_COMPOSITE,
+                    (constants.CHAR_ELLIPSIS, (constants.GLYPH_ELLIPSIS, inventory.GLYPH_UNDERBAR), True))]),
+        }
+    except Exception as error:
+        raise RuntimeError(f"result_family_entries failed: {error}") from error
 
 
 # ---------------------------------------------------------------------------

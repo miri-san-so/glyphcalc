@@ -147,11 +147,22 @@ def addsub_width(max_digits):
 
 
 def default_widths():
-    """Return the widths of the shipped fonts (N = 20, W = 169)."""
+    """Return the widths of the shipped fonts (N = 20, W = 169; K = constants.DEFAULT_DIV_DIGITS, 1 unless a
+    test tree makes the multi-digit division grid the default build, research/v3-div-v2.md)."""
     try:
-        return OperandWidths(constants.DEFAULT_MAX_DIGITS, constants.DEFAULT_ADDSUB_DIGITS)
+        return OperandWidths(constants.DEFAULT_MAX_DIGITS, constants.DEFAULT_ADDSUB_DIGITS,
+                             div_digits=constants.DEFAULT_DIV_DIGITS or 1)
     except Exception as error:
         raise RuntimeError(f"default_widths failed: {error}") from error
+
+
+def fonts_div_digits():
+    """Return K of the built fonts in fonts/ (their Regular display map), or 1 for main's build (v3 item 2.1)."""
+    try:
+        with open(constants.font_paths(constants.STYLE_REGULAR)["display_map"], encoding="utf-8") as display_file:
+            return json.load(display_file).get(constants.DISPLAY_KEY_DIV_DIGITS) or 1
+    except Exception as error:
+        raise RuntimeError(f"fonts_div_digits failed: {error}") from error
 
 
 def operand_width(max_digits, operator_char):

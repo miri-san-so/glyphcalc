@@ -45,7 +45,9 @@ sys.path.insert(0, os.path.join(PROJECT_DIR, "src"))
 import constants  # noqa: E402
 import testlib  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent"
+# GLYPHCALC_TYPING_SCRATCH: a second run (a prototype's copy of the tree) gets its own Chrome profile.
+SCRATCH_DIR = os.environ.get("GLYPHCALC_TYPING_SCRATCH",
+                             "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent")
 # Per process (concurrent runs in other checkouts must not share a Chrome profile), removed at the end of main.
 PROFILE_DIR = os.path.join(SCRATCH_DIR, f"chrome-profile-{os.getpid()}")
 CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, f"GlyphCalc-Control-{os.getpid()}.woff2")
@@ -88,6 +90,8 @@ KIND_EDIT_MIDDLE = "edit-middle"
 TYPING_CASES = ("129+871=", "9" * 20 + "+1=", "3-5=", "12\u00d79=", "17/5=", "512\u00d7512=",
                 " -1.5+2.25-0.75=")
 FIRST_CASE = TYPING_CASES[0]
+# v3 item 2.1 (multi-digit division builds in fonts/ only): repeating, cut and exact decimals of the grid.
+DIV_TYPING_CASES = ("1000/37=", "1/97=", "17/50=")
 EDIT_OPERAND_END = 3
 
 DEMO_URL_PATH = "/demo/index.html"
@@ -149,6 +153,14 @@ JS_DEMO_RLIG = ("(function setRlig(enabled) { document.getElementById('calculato
 JS_TYPING = "window.typing."
 JS_AWAIT_FRAMES = "window.typing.frames()"
 JS_CREATE_ROW = "window.typing.createRow({label}, {family}, {kind})"
+
+
+def typing_cases():
+    """Return the typed cases: TYPING_CASES, plus DIV_TYPING_CASES when fonts/ holds a division build."""
+    try:
+        return TYPING_CASES + (DIV_TYPING_CASES if testlib.fonts_div_digits() > 1 else ())
+    except Exception as error:
+        raise RuntimeError(f"typing_cases failed: {error}") from error
 
 
 def log(message):
@@ -644,7 +656,7 @@ async def run_font(session, base_url, font_name, family, boundary_mode, prefix, 
             raise RuntimeError(f"font {family} did not load")
         oracle = testlib.build_oracle_pattern(testlib.default_widths(), boundary_mode)
         results = []
-        for case_text in TYPING_CASES:
+        for case_text in typing_cases():
             for kind in EDITOR_KINDS:
                 results.append(await run_typing_case(session, font_name, family, oracle, prefix, kind, case_text))
         if with_edits:
@@ -853,7 +865,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
         results = []
         crops = []
         report_name = (DEMO_STRIPPED_PREFIX if strip_media else DEMO_PREFIX) + font_name
-        for case_text in TYPING_CASES:
+        for case_text in typing_cases():
             typed_text = prefix + case_text
             await session.evaluate(JS_DEMO_CLEAR)
             await demo_type(session, typed_text)

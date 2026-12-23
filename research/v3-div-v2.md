@@ -627,3 +627,130 @@ HarfBuzz versions, the uharfbuzz forced aborts (7,909 / 7,811, 0 WRONG) and the 
 also measured the cost of the fraction phases alone (`--div-cost-phases 8`, now removed): `1/10=` 58.2×
 / 362 µs at K = 2, 77.0× / 601 µs at K = 4; 14.2.1 11.3% / 20.4%; 2.6.4 packed 100 × `1000/37=` blank at
 K = 4 (fail-closed).
+
+
+## 10. Ready for v3-rc: the shipped harness on the K = 2 build
+
+After the coordinator accepted option (c) at K = 2, the shipped test harness was made aware of the grid
+on `v3-div`, without merging into `v3-rc` yet. Main's default fonts are unchanged: byte-identical with
+`SOURCE_DATE_EPOCH=1798000000` (TTF md5 Regular a068b1c4…, Strict 7aed02e2…, LCD c8f14a01…; MEASURED after
+every change below).
+
+### 10.1 How the K = 2 build is tested: a test tree
+
+`research/artifacts/v3/div-v2/make_test_tree.sh DEST [K]` copies `glyphcalc/` (no reports, builds or
+fonts) and sets `constants.DEFAULT_DIV_DIGITS = K` in the copy. `build_font.py` treats a K equal to
+`DEFAULT_DIV_DIGITS` as the shipped build (shipped names, written to `fonts/`; only another K is a
+`GlyphCalcDiv` prototype that needs `--output-dir`), so `run_all.sh` and every test run unchanged on the
+K = 2 fonts. On `v3-rc` the same one-line change (`DEFAULT_DIV_DIGITS = 2`) is the switch.
+
+### 10.2 Changes to the build (default build unchanged)
+
+- **Result-glyph order.** The grid's result glyphs (`hNull`, `hBar0`, `hBar9`, `hCut` and their sealed and
+  visible forms, `div_grid.result_family_entries`) now sit right after their v2.1 families in the
+  inventory (hidden, sealed, visible), not at the end. So `HIDDEN_FINAL`, `SEALED_DIGIT` and
+  `VISIBLE_FINAL` are one glyph-ID range each again (`test_invariants` check 5); every other `kd*` glyph
+  is still appended after all shipped glyphs.
+
+### 10.3 Tests made grid-aware (a default build gets exactly main's checks)
+
+Every test reads the build's lookup list and K from its display map (`top_level_lookups`, `div_digits`),
+the pattern `v3-qmark` used (d18fc48).
+
+- **`test_invariants`**: expected lookup list, inner types and flags of the 19 grid lookups (the
+  comparison views 0x14 with their mark filtering sets), GDEF classes, wildcard ID ranges, zero-advance
+  and D51 pending glyphs (`hsBar0`, `hsBar9`, `hsCut`), LCD layer count, and a new check 0d (K in font
+  and map agree; `hsCut` = pending cut + underbar at 600 units; `hsNull` draws nothing, advance 0). On
+  main's fonts its output is byte-identical to main's `test_invariants` (318/318).
+- **`test_coverage`**: the grid's lines and claims come from `tests/coverage_div.py`, a cell-level model
+  of the grid (§10.4). The tracer now splits a run of several glyphs that a multiple substitution
+  rewrote inside one cluster (KDIV_EXPAND's slots all carry the operator's cluster) by the lookup's
+  defined sequences; a run whose first-glyph attribution is already a defined mapping is left alone, so
+  main's observations do not change. `coverage_unreachable` takes the barred-digit claims from every
+  divisor the build shows (at K = 2 no barred digit is "only last", so main's `hBar3`/`hBar6` claims
+  drop out).
+- **Outline decoder**: decodes `…` (resCut) inside the result, the sealed `⋯` (three squares), the barred
+  0 and 9 and the empty `resNull`; a typed U+2026 has no underline and stays outside the result, like a
+  typed digit. `test_outline_decoder` adds a "div grid" suite (exact, repeating, cut, B = 00, typed `…`
+  before and after results, several on one line), each also under ss02, and the same lines on the subset
+  fonts; every grid result glyph is decoded alone from its outline.
+- **Browsers, PDF text, live typing**: option-(c) rows when the fonts in `fonts/` are a grid build
+  (`1000/37=`, `1/97=`, `17/50=`, `84/12= 5/00=`, ss02 `1000/37=`, Strict `=1/97= =1000/37=`; PDF:
+  the same plus Strict lines; live typing: `1000/37=`, `1/97=`, `17/50=` in every editor kind and the
+  demo). `live_typing` takes `GLYPHCALC_TYPING_SCRATCH` (same text as `v3-qmark`).
+
+### 10.4 The coverage model of the grid (`tests/coverage_div.py`)
+
+A phase is a function of (B, the K+2-digit remainder window it reads, its dividend digit, whether its
+correction row is the final row). The model recomputes every cell from the arithmetic of §1.2 (not from
+the generator's rules; only the glyph naming is shared), finds every window a dividend prefix can leave
+by a breadth-first search from window 0 for every B = 00..99 (B = 0 included: the grid runs there too),
+then runs the 8 fraction phases, EQ0..EQ8, DECIDE and STATUS on every slot-1 result it reaches, and the
+ss02 remainder rods. Each mapping it writes gets one witness line; every defined mapping of a modelled
+lookup it never writes is claimed unreachable. `test_coverage` checks both directions against the font
+(model mappings observed, claimed ones never), so a disagreement between model and font fails. Short
+claim families cover the rest: CONFIRM/PAD (position 1 never starts B, position K always does, a first
+0 is always `kdFz`), SEAL (`hCut` is always the END, `hNull` never last), REVEAL (`hsCut` never exists;
+re-hides are abort-only).
+
+| K = 2, `test_coverage --jobs 3` (MEASURED) | Regular | Strict |
+|---|---|---|
+| lines (incl. ss02 re-shaping of division lines) | 114,477 | 114,506 |
+| wrong / aborted | 0 / 0 | 0 / 0 |
+| defined (non-identity) mappings | 20,944 | 20,944 |
+| claimed unreachable | 4,780 | 4,780 |
+| reachable coverage | 16,164 / 16,164 = 100% | 16,164 / 16,164 = 100% |
+| reachability failures | 0 | 0 |
+| length pairs missing (/ now 1..20 × 1..2) | 0 | 0 |
+| time | 112 s | 172 s |
+
+The model itself runs in 27 s (MEASURED). Before the model and the tracer fix the same build had 1,763
+reachability failures, among them KDIV_EXPAND's 1,081 slot runs attributed to their first slot.
+
+### 10.6 Merge plan for v3-rc (after tiers and qmark are in)
+
+Facts from `origin/v3-rc` (tiers default ddc0a2b, keycap fix 459bfda), `origin/v3-qmark` (6188b14) and
+this branch; conflict counts are dry `git merge-file` runs, not a real merge.
+
+**Order of work.** v3-rc gets tiers (done) and then qmark; v3-div merges last, as a merge of `v3-div` into
+`v3-rc` (no rebase: `v3-div` is pushed and shared). Then set `DEFAULT_DIV_DIGITS = 2`, rebuild, and
+run the full `run_all.sh --parallel` on the real fonts (the test tree is no longer needed).
+
+**Lookup list (54 lookups with all three):**
+
+    GLUE, TAG, CONFIRM, KDIV_FORM (ss02), PAD_OPERANDS, PAD, COPY_A, FETCH_1..FETCH_4,
+    EXPAND, UNHIDE, FETCH_1L..FETCH_4L (tiers), NORMALIZE, MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_CARRY,
+    MUL_READ, KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_QREAD, KDIV_RREAD, KDIV_EQ0..EQ8,
+    KDIV_DECIDE, KDIV_STATUS, KDIV_FREAD, LOCAL, RIPPLE, REMAINDER, ZEROS, REMFORM_JOIN, REMFORM_SPLIT,
+    SEAL, REVEAL, REVEAL_EQ (qmark), BEADS, CAPS_LOWER, CAPS_UPPER, CLOSURE
+
+The grid passes stay between MUL_READ and LOCAL; the tier passes stay between FETCH_4 and NORMALIZE;
+REVEAL_EQ stays right after REVEAL. They are not interleaved.
+
+**Where the branches collide, and how to resolve each:**
+
+| Area | tiers (v3-rc) | qmark | div (this branch) | Resolution |
+|---|---|---|---|---|
+| `constants.top_level_lookups` | `(tier1_digits=None)`; main's lists renamed `CHAIN_*`, `TOP_LEVEL_LOOKUPS` = tiered | `(qmark=False)`, REVEAL_EQ after REVEAL | `(div_digits=None)`, splices after CONFIRM / before LOCAL | one function `top_level_lookups(tier1_digits=None, qmark=False, div_digits=None)`: tiered or chain base, then the grid splice (by name, so it works on either base), then REVEAL_EQ; `DISPLAY_KEY_TOP_LEVEL_LOOKUPS` is defined twice (rc, div) and must be defined once |
+| TAG, CONFIRM, '=' classes | untouched | no class change | adds grid rules; `EQD` += kdEq, kdEq0, kdEqR; `EQUAL_ANY` += kdEqT | clean. qmark draws `eqDone` as `=?`, and a sealed grid '=' becomes `eqDone`, so the grid gets `=?` after SEAL for free. Decision needed: also draw kdEq / kdEq0 / kdEqR as `=?` (they are the grid's '=' before SEAL; kdEqT stays plain like eqAT/eqDT) |
+| PAD | `generate_fea` passes W1 as `addsub_digits` | untouched | `emit_pad(…, div_digits)` adds the grid's rods | signature-only conflict |
+| FETCH, NORMALIZE, LOCAL, RIPPLE | long rods, `ovf1` in `UNDECIDED_LEFT`, `OVERFLOW_ANY` | untouched | untouched | clean; tiers do not reach a division's operands (the grid reads `aV` digits and `padA`), to be confirmed by the K = 2 coverage and abort runs after the merge |
+| ZEROS | `OVERFLOW_ANY` += `ovf1` | untouched | adds the grid's quotient/remainder rules | clean (different rules) |
+| SEAL / REVEAL classes | untouched | REVEAL_EQ reads `@VISIBLE_FINAL` | `HIDDEN_FINAL`, `SEALABLE`, `SEALED_DIGIT`, `VISIBLE_FINAL` from `final_glyph_families(K)`; `emit_reveal` rewritten to use them | keep div's families. `VISIBLE_FINAL` then also has resNull, resCut, resBar0/9; `eqDone' @VISIBLE_FINAL` is still right, because no result starts with resNull (it only follows 'r') or resCut (it only ends one) |
+| `glyph_inventory.build_inventory` | tier glyphs inside the chain frame and operand blocks; `tier1_digits` | `qmark_inventory` patches '=' specs and appends eqShown, qmarkTail last | result extras after each v2.1 result loop; kd* at the end | one signature; grid entries are appended before qmark's tail (qmark returns early today: restructure so its two glyphs come after kd*). No class range breaks: tiers stay in their blocks, the result families stay contiguous |
+| `build_font.py` (13 conflicts per pair) | `--tier1-digits`, `--variant-name`, `display_payload`, Version 3.000 | `--qmark`, `display_payload` | `--div-digits`, `div_basename` / `is_prototype`, inline display dict | take rc's `display_payload` and `--variant-name`; add `div_digits` (only when set) and qmark keys to it; drop `div_basename` in favour of `variant_basename`; keep div's growth stats |
+| `test_invariants` (11 conflicts with rc) | `expected_top_level_lookups()`, `expected_forward_lookups()`, `glyph_specs(stats)`, `--tiers-dir` | `expected_top_level(font)`, `style_inventory(style, stats)`, check 0q | the same two names with other bodies, check 0d, `check_div_views` | same names, different bodies: one `expected_top_level(font)` that reads tier1, qmark and K from the font and its map, one `style_inventory` calling `build_inventory(..., tier1_digits, qmark, div_digits)`; keep 0q and 0d; `check_lookup_order`'s tail is `[REVEAL, REVEAL_EQ?, CLOSURE]` and uses rc's `expected_forward_lookups()` |
+| `coverage_unreachable.unreachable_mappings` | `(max_digits, tier1_digits=None)` | untouched | `(max_digits, defined=None)` | the second positional parameter collides: make both keywords, `(max_digits, tier1_digits=None, defined=None)`, and update the one call in `test_coverage.run_style` |
+| `test_coverage` | `extract_program(…, top_level)`, `collect_lines(…, tier1_digits)`, `build_options` | untouched | the same `extract_program` change, `split_run`, `defined` to the workers, `coverage_div` | the `extract_program` change is identical; take both other sets |
+| `testlib` | `build_options`, `tiers_font_paths`; fallback `CHAIN_TOP_LEVEL_LOOKUPS` | `Oracle.unfinished_equals`, `mark_qmark`, `has_qmark` | `top_level_lookups(display_path)`, `fonts_div_digits`, `cut_decimal_quotient`, `OperandWidths.divisor` | no textual conflict; keep one map reader with rc's fallback; qmark's `unfinished_equals` must count a grid division (2..K digits of B) as finished |
+| browsers, PDF, live typing | `--tiers-dir`, keycap rows | `=?` rows, `GLYPHCALC_TYPING_SCRATCH` | grid rows, the same `GLYPHCALC_TYPING_SCRATCH` text | keep all rows. Grid rows' expected text with qmark needs `mark_qmark` (a grid result is a result) |
+| `test_abort_safety`, `test_abort_engines` | tier probes | per-'=' abort states | lookup list from the display map | 5 to 9 conflicts, mostly call sites; all three read the list from the display map |
+| `run_all.sh` | `--tiers-dir`, `--parallel` | (older base) | main's `--parallel` | take rc's |
+
+**What to measure again after the merge** (the combined font differs from each prototype):
+- K = 2 coverage, Regular and Strict.
+- `test_invariants`.
+- Growth and the 64× target. Tiers change + and −, not the grid's division lines (ESTIMATE: the 59.6× worst division stays).
+- The 14.2.1 ops share and the 2.6.4 packed-line limit. Six more passes (tiers) and REVEAL_EQ each walk the long grid buffers.
+- The abort sweeps.
+- Browsers, PDF and live typing on the final fonts.

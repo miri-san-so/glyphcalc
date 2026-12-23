@@ -15,6 +15,9 @@ exactly what was typed (never the result, never a lost character):
 
 A leg whose browser or tool is missing is SKIPPED LOUDLY; any mismatch exits non-zero.
 
+When fonts/ holds a multi-digit division build (v3 item 2.1), DIV_LINES are printed too: the grid's results,
+the cut marker `…` included, must stay out of the text layer like every other result.
+
 Usage: python3 tests/test_pdf_text.py
 """
 
@@ -53,6 +56,12 @@ TYPED_LINES = {
         "=2+2\u22605", "=\u20ac5+3=", "=10\u20133+2=", "=\u00b9+1=",
         "=1.5+2.25=", "=-3+5=", "=1-2+3-4=",
     ],
+}
+# v3 item 2.1 (multi-digit division builds in fonts/ only): grid results, incl. the cut marker, stay out of the
+# text layer too.
+DIV_LINES = {
+    constants.STYLE_REGULAR: ["1000/37=", "1/97=", "17/50=", "84/12= 5/00= x"],
+    constants.STYLE_STRICT: ["=1000/37=", "=1/97= =17/50="],
 }
 STYLES = (constants.STYLE_REGULAR, constants.STYLE_STRICT)
 FONT_FAMILY = "GlyphCalcPdf"
@@ -551,6 +560,15 @@ def parse_arguments(argv=None):
         raise RuntimeError(f"parse_arguments failed: {error}") from error
 
 
+def fonts_are_div_build():
+    """Return True if fonts/ holds a multi-digit division build (its Regular display map names K, v3 item 2.1)."""
+    try:
+        with open(constants.font_paths(constants.STYLE_REGULAR)["display_map"], encoding="utf-8") as display_file:
+            return bool(json.load(display_file).get(constants.DISPLAY_KEY_DIV_DIGITS))
+    except Exception as error:
+        raise RuntimeError(f"fonts_are_div_build failed: {error}") from error
+
+
 def main(argv=None):
     """Print every style page with Chrome, WebKit and Firefox, check each text layer, write the report.
 
@@ -560,6 +578,9 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         started = time.time()
+        if fonts_are_div_build():
+            for style in STYLES:
+                TYPED_LINES[style].extend(DIV_LINES[style])
         os.makedirs(constants.PDF_TEXT_SCRATCH_DIR, exist_ok=True)
         os.makedirs(constants.REPORTS_DIR, exist_ok=True)
         pages = {}

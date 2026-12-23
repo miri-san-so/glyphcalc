@@ -17,6 +17,12 @@ sanitizer percentage, the end-to-end tests) or not at all:
      never touch a visible glyph): JOIN joins exactly the hidden division point and fraction glyphs
      of every (divisor, remainder) pair, as the test oracle's own number theory writes them, into the
      hidden ligature of that remainder; SPLIT turns that ligature into hRem and the remainder digit.
+  0d. Multi-digit division builds only (v3 item 2.1, research/v3-div-v2.md): the font (its kdT glyphs) and
+     its display map agree on K. Such a build is then checked against its own lookup list
+     (constants.top_level_lookups(K)), display lookups (KDIV_FORM joins ss02), inventory (the grid's final
+     result glyphs inside the hidden / sealed / visible families), pending glyphs (the barred 0 and 9 are
+     D50 blocks; the cut marker's sealed form draws its own three squares, the empty one draws nothing),
+     GDEF sets and wildcard classes; a default build gets exactly main's checks.
   2. Lookup order (D26, D33, D34): the top-level lookups are the lookups the features reference;
      in index order they equal constants.TOP_LEVEL_LOOKUPS; GLUE is the first lookup of rlig; SEAL is
      the last forward (Type 1/2/6) pass and only REVEAL (Type 8) and CLOSURE (Type 3) follow it; each
@@ -71,6 +77,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
+import div_grid  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import gsub_program  # noqa: E402
 import measure_sanitizer_budget as sanitizer_budget  # noqa: E402
@@ -113,6 +120,11 @@ EXPECTED_INNER_TYPES = {
     constants.LOOKUP_REMAINDER_FORM_JOIN: 4, constants.LOOKUP_REMAINDER_FORM_SPLIT: 2,
 }
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_PASSES})
+# Multi-digit division builds only (main's fonts have none of these lookups): every grid pass is Type 8
+# except the context-free EXPAND; KDIV_FORM (ss02) is Type 1.
+EXPECTED_INNER_TYPES.update({name: 8 for name in constants.KDIV_GRID_LOOKUPS})
+EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_EXPAND] = 2
+EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_FORM] = 1
 TABLE_VHEA = "vhea"
 TABLE_VMTX = "vmtx"
 VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
@@ -125,6 +137,19 @@ EXPECTED_LOOKUP_FLAGS = {
     constants.LOOKUP_MUL_READ: FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS,
 }
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_PASSES})
+# Multi-digit division builds only: FILL_B hides the null slots (marks); the read and comparison views hide
+# the ligatures and show only the marks of their mark filtering set (research/v3-div-v2.md section 1.5).
+FLAG_USE_MARK_FILTERING_SET = 0x0010
+FLAG_GRID_VIEW = FLAG_IGNORE_LIGATURES | FLAG_USE_MARK_FILTERING_SET
+EXPECTED_LOOKUP_FLAGS[constants.LOOKUP_KDIV_FILL_B] = FLAG_IGNORE_MARKS
+EXPECTED_LOOKUP_FLAGS.update({name: FLAG_GRID_VIEW for name in constants.KDIV_GRID_LOOKUPS
+                              if name not in (constants.LOOKUP_KDIV_COPY, constants.LOOKUP_KDIV_EXPAND,
+                                              constants.LOOKUP_KDIV_FILL_B, constants.LOOKUP_KDIV_CASCADE)})
+# Mark filtering set of each grid view: only the null slot (QREAD, FREAD) or the null slot and the final-row
+# cell states (RREAD and the comparison passes).
+KDIV_VIEW_NULL_ONLY = (constants.LOOKUP_KDIV_QREAD, constants.LOOKUP_KDIV_FREAD)
+KDIV_GRID_PREFIX = "kd"
+KDIV_B_TAG_PATTERN = re.compile(r"^kdT\d_(\d+)$")
 # Wildcard classes of the long fixed-distance reads and the maximum number of contiguous
 # glyph-ID ranges each may occupy. "one or two contiguous ID ranges" is the documented design
 # (research/v2-multiply.md, glyph_inventory layout block); the one-range entries are the ones the
@@ -150,12 +175,29 @@ WILDCARD_MAX_RANGES = {
     "SEALED_DIGIT": 1,
     "VISIBLE_FINAL": 1,
 }
+# Multi-digit division builds only: the grid's long reads (measured at K = 2: 1 or 2 ranges each).
+KDIV_WILDCARD_MAX_RANGES = {
+    "WILD_KCOPY": MAX_DOCUMENTED_RANGES,
+    "WILD_KFILLB": 1,
+    "WILD_KFILLB_B": MAX_DOCUMENTED_RANGES,
+    "WILD_KCASC": 1,
+    "WILD_KQREAD": MAX_DOCUMENTED_RANGES,
+    "WILD_KRREAD": MAX_DOCUMENTED_RANGES,
+    "WILD_KFREAD": MAX_DOCUMENTED_RANGES,
+}
 COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAheadCoverage")
 FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
 # Independent name-pattern derivation of the GDEF classes (see glyph_inventory naming functions).
 LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d)$")
 MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
+# Multi-digit division builds only (independent of div_grid's GDEF functions): B digits and padding, the
+# cells, heads and dividends of rows 1..4 are ligatures; the null slot, the final-row cells and the
+# comparison states are marks; head 4 (the quotient holder) and the final-row blanks stay bases.
+KDIV_LIGATURE_NAME_PATTERN = re.compile(
+    r"^(kdpad|kdF\d_\d+|kdFz\d+|kdV(\d|z)|kddvd\d|kdhb[1-3]|kdhd[1-3]_\d+_[01]|kdvbt?[1-5]|kdvf[1-5]_\d"
+    r"|kdvo\d_(A|I|S|Sm)\d)$")
+KDIV_MARK_NAME_PATTERN = re.compile(r"^(kdnull|kdvF\d_[AI]\d|kdc\d_[01]|kdS(\d|n|z)|kdD(ev\d|evZ|pre|post))$")
 GDEF_CLASS_BASE = 1
 GDEF_CLASS_LIGATURE = 2
 GDEF_CLASS_MARK = 3
@@ -203,6 +245,140 @@ def record(results, label, check_name, passed, detail):
         print(f"{status} [{label}] {check_name}: {detail}")
     except Exception as error:
         raise RuntimeError(f"record({label}, {check_name}) failed: {error}") from error
+
+
+def build_div_digits(style):
+    """Return K of a multi-digit division build of one style (its display map), or None for main's build.
+
+    Args:
+        style: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        with open(constants.font_paths(style)["display_map"], encoding="utf-8") as display_file:
+            return json.load(display_file).get(constants.DISPLAY_KEY_DIV_DIGITS)
+    except Exception as error:
+        raise RuntimeError(f"build_div_digits({style}) failed: {error}") from error
+
+
+def font_div_digits(font):
+    """Return K of a font from its glyphs (the largest B position of a kdT tag glyph), or None (no grid).
+
+    Args:
+        font: TTFont.
+    """
+    try:
+        positions = [int(match.group(1)) for match in
+                     (KDIV_B_TAG_PATTERN.match(constants.internal_glyph_name(name)) for name in font.getGlyphOrder())
+                     if match]
+        return max(positions) if positions else None
+    except Exception as error:
+        raise RuntimeError(f"font_div_digits failed: {error}") from error
+
+
+def expected_top_level(font):
+    """Return the top-level lookup names a font must have (main's, or a division build's own list).
+
+    Args:
+        font: TTFont.
+    """
+    try:
+        return constants.top_level_lookups(font_div_digits(font))
+    except Exception as error:
+        raise RuntimeError(f"expected_top_level failed: {error}") from error
+
+
+def style_inventory(style, stats):
+    """Return the generator's inventory the built font of one style must match.
+
+    Args:
+        style: font style.
+        stats: build statistics (for N).
+    """
+    try:
+        return inventory.build_inventory(stats["max_digits"], div_digits=build_div_digits(style))
+    except Exception as error:
+        raise RuntimeError(f"style_inventory({style}) failed: {error}") from error
+
+
+def pending_glyphs(div_digits):
+    """Return the D50 allow-list: the sealed glyphs that draw the pending block at digit width (main's, plus
+    the barred 0 and 9 of a division build).
+
+    Args:
+        div_digits: K or None.
+    """
+    try:
+        if not div_digits:
+            return PENDING_GLYPHS
+        sealed_entries = div_grid.result_family_entries()[inventory.SEALED_PREFIX]
+        return PENDING_GLYPHS + tuple(name for name, kind, argument in sealed_entries
+                                      if kind == inventory.GRID_ENTRY_COMPOSITE
+                                      and argument[0] == constants.DISPLAY_PENDING)
+    except Exception as error:
+        raise RuntimeError(f"pending_glyphs({div_digits}) failed: {error}") from error
+
+
+def check_div_build(results, label, style, font):
+    """Check 0d (division builds only): the font and its display map agree on K; the cut marker's sealed form
+    draws its three squares and the underbar at digit width, the empty sealed glyph draws nothing.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        style: font style.
+        font: TTFont.
+    """
+    try:
+        map_digits, glyph_digits = build_div_digits(style), font_div_digits(font)
+        if map_digits is None and glyph_digits is None:
+            return
+        record(results, label, "0d division build: font (kdT glyphs) and display map agree on K",
+               map_digits == glyph_digits, f"display map K={map_digits}, glyphs K={glyph_digits}")
+        glyf_table = font["glyf"]
+        metrics = font[TABLE_HMTX].metrics
+        cut_components = [component.glyphName for component in
+                          getattr(glyf_table[constants.KDIV_SEALED_CUT], "components", [])]
+        record(results, label, "0d the cut marker's sealed form draws pendingCut + underbar at digit width (not a "
+               "block, not a point)",
+               cut_components == [constants.GLYPH_PENDING_CUT, inventory.GLYPH_UNDERBAR]
+               and metrics[constants.KDIV_SEALED_CUT][0] == constants.ADVANCE_WIDTH,
+               f"components={cut_components}, advance={metrics[constants.KDIV_SEALED_CUT][0]}")
+        null_glyph = glyf_table[constants.KDIV_SEALED_NULL]
+        record(results, label, "0d the empty sealed glyph draws nothing at zero width (a block would read as a digit)",
+               getattr(null_glyph, "numberOfContours", 0) == 0 and metrics[constants.KDIV_SEALED_NULL][0] == 0,
+               f"contours={getattr(null_glyph, 'numberOfContours', 0)}, advance={metrics[constants.KDIV_SEALED_NULL][0]}")
+    except Exception as error:
+        raise RuntimeError(f"check_div_build({label}) failed: {error}") from error
+
+
+def check_div_views(results, label, font, names):
+    """Check 2 (division builds only): each grid view's mark filtering set holds exactly its documented marks.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+        names: {top-level lookup name: lookup index}.
+    """
+    try:
+        if font_div_digits(font) is None:
+            return
+        lookups = font[TABLE_GSUB].table.LookupList.Lookup
+        mark_sets = [set(coverage.glyphs) for coverage in font[TABLE_GDEF].table.MarkGlyphSetsDef.Coverage]
+        grid_marks = set(div_grid.gdef_marks())
+        wrong = {}
+        for name, index in names.items():
+            if lookups[index].LookupFlag & FLAG_USE_MARK_FILTERING_SET == 0:
+                continue
+            shown = mark_sets[lookups[index].MarkFilteringSet]
+            expected = {constants.KDIV_GLYPH_NULL} if name in KDIV_VIEW_NULL_ONLY else grid_marks
+            if shown != expected:
+                wrong[name] = (len(shown), len(expected))
+        record(results, label, "2 grid views: QREAD and FREAD see only the null slot among the marks; RREAD and the "
+               "comparison passes see exactly the grid's marks (null slot, final-row cells, comparison states)",
+               not wrong, f"mismatches (shown, expected)={wrong}" if wrong else f"{len(mark_sets)} mark filtering sets")
+    except Exception as error:
+        raise RuntimeError(f"check_div_views({label}) failed: {error}") from error
 
 
 def load_stats(style):
@@ -257,9 +433,10 @@ def top_level_names(font):
     try:
         by_tag, _count = feature_lookup_lists(font)
         indexes = sorted({index for lookup_list in by_tag.values() for index in lookup_list})
-        if len(indexes) != len(constants.TOP_LEVEL_LOOKUPS):
+        expected = expected_top_level(font)
+        if len(indexes) != len(expected):
             return None
-        return dict(zip(constants.TOP_LEVEL_LOOKUPS, indexes))
+        return dict(zip(expected, indexes))
     except Exception as error:
         raise RuntimeError(f"top_level_names failed: {error}") from error
 
@@ -309,15 +486,17 @@ def check_features(results, label, font):
                f"tags={sorted(by_tag)} records={record_count}")
         if names is None:
             record(results, label, "1 top-level lookup count", False,
-                   f"lookups referenced by features != {len(constants.TOP_LEVEL_LOOKUPS)}")
+                   f"lookups referenced by features != {len(expected_top_level(font))}")
             return
-        computing = {names[name] for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS}
-        display = {names[name] for name in constants.DISPLAY_LOOKUPS}
+        div_digits = font_div_digits(font)
+        display_lookups = constants.display_lookups(div_digits)
+        computing = {names[name] for name in expected_top_level(font) if name not in display_lookups}
+        display = {names[name] for name in display_lookups}
         rlig_set = set(by_tag.get(constants.FEATURE_TAGS[0], []))
         record(results, label, "1 rlig holds every computing lookup and no display lookup",
                rlig_set == computing and not rlig_set & display,
                f"rlig={len(rlig_set)} expected computing={len(computing)} overlap with display={len(rlig_set & display)}")
-        for feature_tag, lookup_names in constants.DISPLAY_FEATURES:
+        for feature_tag, lookup_names in constants.display_features(div_digits):
             feature_set = set(by_tag.get(feature_tag, []))
             expected_set = {names[name] for name in lookup_names}
             record(results, label, f"1 {feature_tag} holds exactly its display lookups ({', '.join(lookup_names)})",
@@ -430,9 +609,10 @@ def check_lookup_order(results, label, font):
         by_tag, _count = feature_lookup_lists(font)
         lookups = font[TABLE_GSUB].table.LookupList.Lookup
         record(results, label, "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS", names is not None,
-               f"{len(constants.TOP_LEVEL_LOOKUPS)} expected")
+               f"{len(expected_top_level(font))} expected")
         if names is None:
             return
+        display_lookups = constants.display_lookups(font_div_digits(font))
         rlig_list = by_tag[constants.FEATURE_TAGS[0]]
         record(results, label, "2 rlig lists its lookups in strictly increasing index order",
                rlig_list == sorted(set(rlig_list)), f"first 5 = {rlig_list[:5]}")
@@ -445,8 +625,8 @@ def check_lookup_order(results, label, font):
         seal_index = names[constants.LOOKUP_SEAL]
         later_forward = [name for name, index in names.items()
                          if index > seal_index and inner_type(lookups[index]) in FORWARD_TYPES
-                         and name not in constants.DISPLAY_LOOKUPS]
-        after_seal = [name for name, index in names.items() if index > seal_index and name not in constants.DISPLAY_LOOKUPS]
+                         and name not in display_lookups]
+        after_seal = [name for name, index in names.items() if index > seal_index and name not in display_lookups]
         record(results, label, "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
                not later_forward and constants.FORWARD_LOOKUPS[-1] == constants.LOOKUP_SEAL
                and after_seal == [constants.LOOKUP_REVEAL, constants.LOOKUP_CLOSURE],
@@ -460,8 +640,9 @@ def check_lookup_order(results, label, font):
                        if lookups[index].LookupFlag != EXPECTED_LOOKUP_FLAGS.get(name, 0)}
         record(results, label, "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
                not wrong_flags, f"mismatches (actual, expected)={wrong_flags}" if wrong_flags else
-               f"flags {sorted(set(EXPECTED_LOOKUP_FLAGS))} as documented, others 0")
+               f"flags {sorted(name for name in names if name in EXPECTED_LOOKUP_FLAGS)} as documented, others 0")
         check_closure(results, label, font, names)
+        check_div_views(results, label, font, names)
     except Exception as error:
         raise RuntimeError(f"check_lookup_order({label}) failed: {error}") from error
 
@@ -509,8 +690,7 @@ def check_tables(results, label, style, font, stats):
         has_color = [tag for tag in COLOR_TABLES if tag in font]
         if style == constants.STYLE_LCD:
             layer_count = len(font["COLR"].ColorLayers) if "COLR" in font else -1
-            expected = sum(1 for spec in inventory.build_inventory(stats["max_digits"])
-                           if inventory.has_color_layers(spec))
+            expected = sum(1 for spec in style_inventory(style, stats) if inventory.has_color_layers(spec))
             record(results, label, "3 LCD has COLR + CPAL with the build's layer count",
                    len(has_color) == len(COLOR_TABLES) and layer_count == stats["colr_result_glyphs"] == expected,
                    f"COLR layers={layer_count}, stats colr_result_glyphs={stats['colr_result_glyphs']}, "
@@ -525,17 +705,19 @@ def check_tables(results, label, style, font, stats):
         raise RuntimeError(f"check_tables({label}) failed: {error}") from error
 
 
-def check_advances(results, label, font, stats):
+def check_advances(results, label, style, font, stats):
     """Check 4: every internal glyph has advance 0, and every advance equals the inventory's.
 
     Args:
         results: list collecting results.
         label: font label.
+        style: font style (a division build is compared with its own inventory).
         font: TTFont.
         stats: build statistics (for N).
     """
     try:
-        specs = inventory.build_inventory(stats["max_digits"])
+        specs = style_inventory(style, stats)
+        allowed_pending = pending_glyphs(build_div_digits(style))
         glyph_order = font.getGlyphOrder()
         record(results, label, "4 glyph order equals the generator's inventory order",
                glyph_order == [spec.name for spec in specs], f"{len(glyph_order)} glyphs vs {len(specs)} in the inventory")
@@ -545,20 +727,20 @@ def check_advances(results, label, font, stats):
                     if spec.display in (constants.DISPLAY_UNFINISHED, constants.DISPLAY_EMPTY, constants.DISPLAY_PENDING)
                     and spec.name not in typed and spec.name not in HELPER_LAYER_GLYPHS]
         nonzero = {name: metrics[name][0] for name in internal
-                   if metrics[name][0] != 0 and name not in PENDING_GLYPHS}
+                   if metrics[name][0] != 0 and name not in allowed_pending}
         record(results, label, "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 "
                "pending glyphs", not nonzero,
-               f"{len(internal)} internal glyphs ({len(PENDING_GLYPHS)} allow-listed pending), {len(nonzero)} other "
+               f"{len(internal)} internal glyphs ({len(allowed_pending)} allow-listed pending), {len(nonzero)} other "
                f"with a non-zero advance {dict(list(nonzero.items())[:5])}")
         pending_specs = [spec for spec in specs if spec.display == constants.DISPLAY_PENDING]
         glyf_table = font["glyf"]
-        bad_pending = [name for name in PENDING_GLYPHS
+        bad_pending = [name for name in allowed_pending
                        if metrics[name][0] != constants.ADVANCE_WIDTH
                        or [component.glyphName for component in getattr(glyf_table[name], "components", [])]
                        != PENDING_COMPONENTS]
         record(results, label, "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
-               not bad_pending and sorted(spec.name for spec in pending_specs) == sorted(PENDING_GLYPHS),
-               f"{len(PENDING_GLYPHS)} sealed glyphs, {len(pending_specs)} pending in the inventory, "
+               not bad_pending and sorted(spec.name for spec in pending_specs) == sorted(allowed_pending),
+               f"{len(allowed_pending)} sealed glyphs, {len(pending_specs)} pending in the inventory, "
                f"not block + underbar at {constants.ADVANCE_WIDTH}: {bad_pending[:5]}")
         mismatched = [spec.name for spec in specs if metrics[spec.name][0] != spec.advance]
         record(results, label, "4 every glyph's hmtx advance equals the inventory's", not mismatched,
@@ -566,10 +748,10 @@ def check_advances(results, label, font, stats):
         if TABLE_VMTX in font:
             vertical = font[TABLE_VMTX].metrics
             # The D50 pending glyphs are visible blocks: 1 em vertically too (the rule checked just below).
-            vertical_nonzero = [name for name in internal if vertical[name][0] != 0 and name not in PENDING_GLYPHS]
+            vertical_nonzero = [name for name in internal if vertical[name][0] != 0 and name not in allowed_pending]
             record(results, label, "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 "
                    "pending glyphs", not vertical_nonzero,
-                   f"{len(internal)} internal glyphs ({len(PENDING_GLYPHS)} allow-listed pending), "
+                   f"{len(internal)} internal glyphs ({len(allowed_pending)} allow-listed pending), "
                    f"{len(vertical_nonzero)} other non-zero {vertical_nonzero[:5]}")
             vertical_wrong = [spec.name for spec in specs
                               if vertical[spec.name][0] != (constants.VERTICAL_ADVANCE if spec.advance > 0 else 0)]
@@ -591,7 +773,7 @@ def check_export_names(results, label, style, source, stats):
     """
     try:
         raw_order = TTFont(constants.font_paths(style)[source]).getGlyphOrder()
-        specs = inventory.build_inventory(stats["max_digits"])
+        specs = style_inventory(style, stats)
         typed = set(constants.CMAP_ENTRIES.values())
         wrong = []
         result_digit_names = []
@@ -705,7 +887,10 @@ def check_wildcard_ranges(results, label, style, font):
         definitions = parse_fea_classes(constants.font_paths(style)["fea"])
         coverages = coverage_glyph_sets(font)
         glyph_ids = {name: glyph_id for glyph_id, name in enumerate(font.getGlyphOrder())}
-        for class_name, maximum in WILDCARD_MAX_RANGES.items():
+        limits = dict(WILDCARD_MAX_RANGES)
+        if font_div_digits(font) is not None:
+            limits.update(KDIV_WILDCARD_MAX_RANGES)
+        for class_name, maximum in limits.items():
             members = set(resolve_class(definitions, class_name))
             unknown = sorted(members - set(glyph_ids))
             ranges = count_ranges(glyph_ids[name] for name in members if name in glyph_ids)
@@ -736,6 +921,10 @@ def check_gdef(results, label, font):
                         + [inventory.GLYPH_HIDDEN_POINT, inventory.GLYPH_HIDDEN_PAD, gsub_program.BLANK]
                         + gsub_program.mul_b_digits())
         marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
+        div_digits = font_div_digits(font)
+        if div_digits is not None:
+            ligatures |= set(div_grid.gdef_ligatures(div_digits))
+            marks |= set(div_grid.gdef_marks())
         bases = set(glyph_order) - ligatures - marks - {constants.NOTDEF}
         record(results, label, "6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets)",
                actual[GDEF_CLASS_LIGATURE] == ligatures,
@@ -746,8 +935,10 @@ def check_gdef(results, label, font):
                actual[GDEF_CLASS_BASE] == bases and actual[0] == {constants.NOTDEF} and not actual[4],
                f"base {len(actual[GDEF_CLASS_BASE])} (expected {len(bases)}), unassigned={sorted(actual[0])}, "
                f"component class={len(actual[4])}")
-        pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)}
-        pattern_marks = {name for name in glyph_order if MARK_NAME_PATTERN.match(name)}
+        pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)
+                             or (div_digits is not None and KDIV_LIGATURE_NAME_PATTERN.match(name))}
+        pattern_marks = {name for name in glyph_order if MARK_NAME_PATTERN.match(name)
+                         or (div_digits is not None and KDIV_MARK_NAME_PATTERN.match(name))}
         record(results, label, "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
                actual[GDEF_CLASS_LIGATURE] == pattern_ligatures and actual[GDEF_CLASS_MARK] == pattern_marks,
                f"patterns give {len(pattern_ligatures)} ligatures / {len(pattern_marks)} marks")
@@ -948,10 +1139,11 @@ def main(argv=None):
                 fonts[(style, source)] = load_font(style, source)
                 label = f"{style}/{source}"
                 font = fonts[(style, source)]
+                check_div_build(results, label, style, font)
                 check_features(results, label, font)
                 check_lookup_order(results, label, font)
                 check_tables(results, label, style, font, stats)
-                check_advances(results, label, font, stats)
+                check_advances(results, label, style, font, stats)
                 check_export_names(results, label, style, source, stats)
                 check_wildcard_ranges(results, label, style, font)
                 check_gdef(results, label, font)

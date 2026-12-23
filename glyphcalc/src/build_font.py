@@ -457,14 +457,17 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         use_colr: add the COLRv0 ghost-8 result layers (LCD style).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
         div_digits: K of the multi-digit division prototype (research/v3-div-v2.md), or None (main). A
-            prototype build is named GlyphCalc Div and needs output_dir, so it never replaces a shipped font.
+            prototype build (K other than constants.DEFAULT_DIV_DIGITS) is named GlyphCalc Div and needs
+            output_dir, so it never replaces a shipped font; a build with the default K is the shipped font
+            (a test tree that sets DEFAULT_DIV_DIGITS, research/artifacts/v3/div-v2/make_test_tree.sh).
     """
     try:
         started = time.perf_counter()
         style_name = style_for(boundary_mode, use_colr)
         basename = constants.font_basename(style_name)
         family_base = constants.FAMILY_NAME
-        if div_digits is not None:
+        is_prototype = div_digits is not None and div_digits != constants.DEFAULT_DIV_DIGITS
+        if is_prototype:
             if output_dir is None:
                 raise ValueError("a multi-digit division prototype build needs --output-dir (it never replaces fonts/)")
             if div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
@@ -473,7 +476,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             family_base = f"{constants.FAMILY_NAME} {constants.DIV_FAMILY_SUFFIX}"
         family_name = family_base if style_name == constants.STYLE_REGULAR else f"{family_base} {style_name}"
         paths = output_paths(style_name, output_dir)
-        if div_digits is not None:
+        if is_prototype:
             paths = {key: os.path.join(output_dir, os.path.basename(path).replace(constants.font_basename(style_name),
                                                                                   basename))
                      for key, path in paths.items()}

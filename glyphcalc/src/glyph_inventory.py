@@ -823,8 +823,9 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         max_digits: maximum digits per operand of x and / (N).
         fraction_digits: F, fraction digits per + / - operand (D-SYNTAX).
         chain_operands: M, operands per + / - chain (D-SYNTAX).
-        div_digits: K of the multi-digit division prototype (research/v3-div-v2.md): its grid glyphs
-            are appended after every shipped glyph, so no shipped glyph ID moves. None: main.
+        div_digits: K of the multi-digit division prototype (research/v3-div-v2.md): its final result
+            glyphs join the hidden, sealed and visible families, every other grid glyph is appended after
+            every shipped glyph. None: main (byte-identical inventory).
     """
     try:
         inventory = []
@@ -1032,31 +1033,9 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                 for digit in DIGIT_VALUES:
                     add_hidden_state(quotient_glyph(divisor, remainder, digit))
 
-        # Back end: hidden final result (contiguous IDs next to each other so that the REVEAL
-        # wildcard class is one range), the sealed '=', and the visible underlined result.
-        for hidden_name in HIDDEN_TO_VISIBLE:
-            add_hidden_state(hidden_name)
-        for sealed_name in HIDDEN_TO_SEALED.values():
-            # D50: a pending block (digit width), not an empty glyph, so a reveal cut short shows blocks.
-            add(sealed_name, constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, GLYPH_UNDERBAR))
-        add(GLYPH_DEAD, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
-        add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
-        for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
-            add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR) + VISIBLE_EXTRA_COMPONENTS.get(visible_name, ()),
-                is_result=True)
-        # ss01 soroban rods (D39): raw outlines from bead_glyphs, shown in place of result digits.
-        for value in DIGIT_VALUES:
-            add(bead_glyphs.bead_glyph_name(value), str(value), None, is_result=True)
-        # Outline helper of the pending blocks (D50). Last, so that adding it moves no other glyph ID.
-        add(constants.GLYPH_PENDING_BLOCK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
-        # Outline helper of the barred digits (D55): the bar, a component only.
-        add(GLYPH_OVERBAR, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
-        # ss02 hidden remainder-form ligatures (D55): intermediate states, last for the same reason.
-        for remainder in DIVISION_REMAINDERS:
-            add_hidden_state(remainder_form_glyph(remainder))
-        if div_digits:
-            import div_grid  # only the prototype build needs it (div_grid imports this module)
-            for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits):
+        def add_grid_entry(name, kind, argument):
+            """Append one glyph of the multi-digit division prototype (div_grid entry kinds)."""
+            try:
                 if kind == GRID_ENTRY_DIGIT:
                     add_digit_state(name, argument)
                 elif kind == GRID_ENTRY_OPERATOR:
@@ -1078,6 +1057,47 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                     add(name, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
                 else:
                     add_grid_cell(name)
+            except Exception as inner_error:
+                raise RuntimeError(f"add_grid_entry({name}) failed: {inner_error}") from inner_error
+
+        # Multi-digit division prototype: its final result glyphs join each family right after the
+        # shipped ones (one ID range per family for SEAL and REVEAL); a default build has none.
+        result_extras = {}
+        if div_digits:
+            import div_grid  # only the prototype build needs it (div_grid imports this module)
+            result_extras = div_grid.result_family_entries()
+
+        # Back end: hidden final result (contiguous IDs next to each other so that the REVEAL
+        # wildcard class is one range), the sealed '=', and the visible underlined result.
+        for hidden_name in HIDDEN_TO_VISIBLE:
+            add_hidden_state(hidden_name)
+        for entry in result_extras.get(HIDDEN_PREFIX, ()):
+            add_grid_entry(*entry)
+        for sealed_name in HIDDEN_TO_SEALED.values():
+            # D50: a pending block (digit width), not an empty glyph, so a reveal cut short shows blocks.
+            add(sealed_name, constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, GLYPH_UNDERBAR))
+        for entry in result_extras.get(SEALED_PREFIX, ()):
+            add_grid_entry(*entry)
+        add(GLYPH_DEAD, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
+        add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+        for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
+            add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR) + VISIBLE_EXTRA_COMPONENTS.get(visible_name, ()),
+                is_result=True)
+        for entry in result_extras.get(VISIBLE_PREFIX, ()):
+            add_grid_entry(*entry)
+        # ss01 soroban rods (D39): raw outlines from bead_glyphs, shown in place of result digits.
+        for value in DIGIT_VALUES:
+            add(bead_glyphs.bead_glyph_name(value), str(value), None, is_result=True)
+        # Outline helper of the pending blocks (D50). Last, so that adding it moves no other glyph ID.
+        add(constants.GLYPH_PENDING_BLOCK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
+        # Outline helper of the barred digits (D55): the bar, a component only.
+        add(GLYPH_OVERBAR, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
+        # ss02 hidden remainder-form ligatures (D55): intermediate states, last for the same reason.
+        for remainder in DIVISION_REMAINDERS:
+            add_hidden_state(remainder_form_glyph(remainder))
+        if div_digits:
+            for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits):
+                add_grid_entry(name, kind, argument)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error

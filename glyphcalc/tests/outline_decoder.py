@@ -17,6 +17,11 @@ recognises a shaped glyph only by what it draws:
     * a result glyph whose outline also contains the full-width bar over the digit cell
       (glyph_outlines.overbar_contours) is a repeating result digit (D55): the bar is removed, the rest
       is looked up, and the text gets U+0305 COMBINING OVERLINE after it;
+    * a multi-digit division build (v3 item 2.1) adds the cut marker: a result glyph whose body is the cmap
+      outline of U+2026 decodes to `…` inside the result, exactly as a result digit does, while a typed U+2026
+      (no underline) stays outside it; its sealed form (glyph_outlines.pending_cut_contours, three squares)
+      decodes to constants.DISPLAY_PENDING_CUT; the barred 0 and 9 follow the overline rule above, and the
+      empty result glyph (no outline, zero advance) decodes to "";
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
 Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts
