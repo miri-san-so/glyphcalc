@@ -17,7 +17,7 @@ input, which masks a stale shaping even without GLUE. So the demo is typed twice
 which fails there; recorded for information only).
 Exit code 1 if any GlyphCalc case fails or the bare-editor control passes everything.
 
-v3 item 2.8: when fonts/ holds a qmark prototype (`build_font.py --qmark`), every expected rendering shows a
+v3 item 2.8: when fonts/ draws `=?` (D57, the default since v3.0), every expected rendering shows a
 recognised '=' without a result as `=?` (one more cell), QMARK_TYPING_CASES are typed too (over-limit operands
 followed by text), and an edit case crosses the limit: `3x` + N sevens + `= end` (result), insert a seventh
 digit before '=' (`=?`), Backspace (result again). Each state must equal the same text set in one go.
@@ -93,7 +93,7 @@ KIND_EDIT_MIDDLE = "edit-middle"
 TYPING_CASES = ("129+871=", "9" * 20 + "+1=", "3-5=", "12\u00d79=", "17/5=", "512\u00d7512=",
                 " -1.5+2.25-0.75=")
 FIRST_CASE = TYPING_CASES[0]
-# v3 item 2.8 (qmark prototype only): `=?` states while typing, with text after the expression.
+# v3 item 2.8 (`=?` fonts only): `=?` states while typing, with text after the expression.
 QMARK_TAIL_TEXT = " end"
 QMARK_TYPING_CASES = ("3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "=" + QMARK_TAIL_TEXT,
                       "9" * (constants.DEFAULT_ADDSUB_DIGITS + 1) + "+1=" + QMARK_TAIL_TEXT)
@@ -163,7 +163,7 @@ JS_CREATE_ROW = "window.typing.createRow({label}, {family}, {kind})"
 
 
 def fonts_have_qmark():
-    """Return True if fonts/ holds a v3 qmark prototype (its Regular display map lists `=?` glyphs)."""
+    """Return True if fonts/ holds a `=?` font (its Regular display map lists `=?` glyphs)."""
     try:
         return testlib.has_qmark(testlib.load_display_map(constants.font_paths(constants.STYLE_REGULAR)["display_map"])[1])
     except Exception as error:
@@ -186,7 +186,7 @@ QMARK_CELLS = fonts_qmark_cells()
 
 def expected_rendering(oracle, text):
     """Return the expected rendering of a state: a recognised '=' without a result shows `=?` (as many cells
-    as the mark adds: wide 1, stacked 0) when fonts/ holds a qmark prototype; otherwise the plain oracle
+    as the mark adds: wide 1, stacked 0) when fonts/ holds a `=?` font; otherwise the plain oracle
     rendering.
 
     Args:

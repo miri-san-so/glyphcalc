@@ -1,6 +1,8 @@
 # v3 item 2.8, round 2: `=?` for an aborted expression, on the v2.1 engine
 
-Branch `v3-qmark` (from `main` at tag `v2.1`). Status: **design + prototype behind a build flag; not shipped.**
+Branch `v3-qmark` (from `main` at tag `v2.1`). Status (2026-12-24): **merged onto `v3-rc` (the tiered v3.0 engine) as
+the default of all three fonts, drawing `stacked:D`; `--qmark off` builds the old `=` (§14). Not tagged.** Sections 1
+to 13 are the round-2 work on the v2.1 engine, kept as written.
 Every number in this note is marked **measured** (with the command or report that produced it) or
 **estimated**.
 
@@ -383,6 +385,9 @@ the full correct result: measured). The mark itself is not complete on 15.2: it 
 
 ## 12. Draft decision-log entry (not in DECISION-LOG.md)
 
+Status (2026-12-24): adopted on `v3-rc` as drafted, on the tiered engine (D56); the v3.0 figures are in §14. The entry
+is still a draft: DECISION-LOG.md is left to the orchestrator.
+
 > **D57 (draft) — `=?` for an unfinished expression (v3 item 2.8).** A recognised `=` (after CONFIRM: eqC, eqX,
 > eqD0..eqD9; and the sealed eqDone) draws `=?` inside the `=`'s own cell: a condensed `=` and a full-height `?`
 > side by side (`stacked:D`, advance unchanged). REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL) turns a
@@ -450,3 +455,86 @@ All five remain buildable for the choice.
 lookups come from the font (REVEAL_EQ present when the font holds eqShown), the inventory from the display map's
 `qmark_style`, REVEAL_EQ's inner type (8) and flag (IgnoreLigatures) are listed, and SEAL may be followed by
 REVEAL, REVEAL_EQ, CLOSURE in a qmark build only.
+
+## 14. The v3.0 default on the tiered engine (`v3-rc`, measured 2026-12-24)
+
+**Merge.** `v3-qmark` was merged onto `origin/v3-rc` at `23a84b7` (tiered rods W1 = 20 as the default engine, the
+keycap fix, the cmap-aware outline decoder, display-map lookup lists, the proof regression). Resolved conflicts:
+- `constants.top_level_lookups(tier1_digits, qmark)`: one function; REVEAL_EQ follows REVEAL in either engine.
+  `TOP_LEVEL_LOOKUPS` (the shipped list) is the tiered list with REVEAL_EQ, 35 entries.
+- `build_font.py --qmark STYLE|off`, default `stacked:D` (`constants.DEFAULT_QMARK_STYLE`). Like a non-default
+  `--tier1-digits`, anything but the default needs `--variant-name` (and `--output-dir`), so a variant never
+  replaces a shipped font; the "GlyphCalc Qmark" family of the prototype is gone. The display map lists the
+  lookups (`top_level_lookups`, with REVEAL_EQ) and the `=?` keys; the test tools take both from there.
+- Glyph order: the tier glyphs stay where v3-rc put them; `eqShown` and `qmarkTail` are appended last, so no
+  other glyph ID moves (3,409 glyphs).
+- `test_invariants`: v3-rc's build-aware approach is kept (`TIERS_BUILD`, set once from the build's stats and
+  display map); the `=?` drawing joins it (`KEY_QMARK_STYLE`), the inventory is built with tiers and the drawing,
+  and check 0q compares the font, its display map and the build.
+- `test_harfbuzz`: the sharded runners return each chunk's `=?` counters, merged into the report.
+- `test_abort_safety` / `test_abort_engines`: lookup lists from the display map; the qmark corpus lines when the map
+  has the mark; reports keep their style names (no `-qmark` suffix now that the mark is the default). New:
+  `qmark_states_by_lookup`, the per-'=' states of every cut keyed by the lookup at the cut.
+- Outline decoder: v3-rc's cmap-reached empty glyph rule and the `=?` recognition merged without a conflict.
+
+**Default build (measured).** `SOURCE_DATE_EPOCH=1798000000 python3 src/build_font.py` is reproducible (md5 equal
+over two builds, and equal to the font `run_all.sh` built). `--qmark off --variant-name Plain` gives GSUB, GDEF,
+glyf, hmtx, cmap, post and the glyph order byte-identical to v3-rc's committed Regular. Cost against that:
++2 glyphs, +1 lookup (144, 35 top-level), +1 rule, GSUB +44 B (189,272 B), TTF +284 B; WOFF2 39,336 B (+424 B against
+v3-rc's committed font; WOFF2 size moves by a few hundred bytes with the build timestamp, so this is loose).
+
+**Full run (measured).** `SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --no-safari --parallel`: ALL GREEN, 22
+steps, 0 skipped, 862 s for the parallel steps (log `research/artifacts/v3/rc/run_all-parallel-no-safari-qmark.log`;
+a first run had skipped the version matrix and the engine sweeps because the HarfBuzz builds were not linked into
+this worktree; they were linked from the main checkout and everything re-run). Invariants 324 / 324; HarfBuzz
+471,931 / 471,931 and 471,976 / 471,976 with the `=?` check on 468,901 / 468,946 lines (1,988 / 1,798 marks, all
+expected, none next to a result); CoreText 3,570 / 3,570 per font, streams identical to HarfBuzz; browsers Chrome
+108 / 108, Firefox 106 / 106, WebKit 97 / 97; live typing 0 genuine failures; PDF text 27 / 27 and 18 / 18 (with
+`--qmark-lines`, run separately: 30 / 30 and 20 / 20 on Chrome, WebKit, Firefox and PDFKit,
+`results/pdf-text-v3.0-default-qmark-lines.json`); hb-versions 12 / 12, worst sanitizer budget 7.90 % / 7.91 %
+(2.6.4, same as v3-rc); sanitizer headroom 22 / 21 re-walks; coverage 17,736 / 17,736 reachable.
+
+**Cut-point table on the tiered engine (measured).** The tiered pipeline adds EXPAND (Type 2), UNHIDE (Type 1) and
+FETCH_1L..FETCH_4L (Type 8) after the short FETCH_1..FETCH_4, all after CONFIRM. So the prediction of §4 carries
+over: a cut in any of them (or in NORMALIZE) leaves the recognised `=` drawn `=?` with no result, and the bare-`=`
+gap stays where it was, in GLUE, TAG and CONFIRM. `research/artifacts/v3/qmark-v2/tiers_cut_table.py` reads the
+run's reports (`results/tiers-cut-table.json`, `.log`); `tiered + NORMALIZE` counts the `=` at cuts in FETCH_1..4,
+EXPAND, UNHIDE, FETCH_1L..4L and NORMALIZE:
+
+| sweep | cuts | WRONG | result_plain | result_marked | pending_marked | no_result_marked | no_result_unmarked | unfinished m / u | MISLEADING / FALSE_MARK | tiered + NORMALIZE: `=` marked / bare | gap by lookup |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2.6.4 Regular | 6,215 | 0 | 647 | 0 | 0 | 6,326 | 2,888 | 231 / 138 | 0 / 0 | none cut | GLUE 1,657, CONFIRM 1,369 |
+| 2.6.4 Regular ss02 | 1,657 | 0 | 65 | 0 | 0 | 2,080 | 777 | 201 / 91 | 0 / 0 | none cut | GLUE 494, CONFIRM 374 |
+| 14.2.1 Regular | 30,139 | 0 | 14,191 | 0 | 0 | 31,085 | 5,149 | 1,354 / 212 | 0 / 0 | 10,038 / 0 (EXPAND, UNHIDE not cut) | GLUE 1,881, TAG 1,882, CONFIRM 1,598 |
+| 14.2.1 Regular ss02 | 5,136 | 0 | 2,346 | 0 | 0 | 6,583 | 1,419 | 1,202 / 140 | 0 / 0 | 1,724 / 0 (EXPAND, UNHIDE not cut) | GLUE 552, TAG 570, CONFIRM 437 |
+| 15.2.0 Regular | 36,616 | 0 | 4,633 | 5,724 | 14,088 | 32,062 | 5,157 | 2,202 / 212 | 0 / 0 | 14,105 / 0 (all 11 cut) | GLUE 1,881, TAG 1,882, CONFIRM 1,606 |
+| 15.2.0 Regular ss02 | 6,315 | 0 | 1,039 | 971 | 1,942 | 7,878 | 1,423 | 1,784 / 140 | 0 / 0 | 2,980 / 0 (all 11 cut) | GLUE 552, TAG 570, CONFIRM 441 |
+| 2.6.4 Strict | 6,517 | 0 | 647 | 0 | 0 | 6,596 | 2,967 | 355 / 225 | 0 / 0 | none cut | GLUE 1,763, CONFIRM 1,429 |
+| 2.6.4 Strict ss02 | 1,669 | 0 | 65 | 0 | 0 | 2,080 | 789 | 201 / 91 | 0 / 0 | none cut | GLUE 506, CONFIRM 374 |
+| 14.2.1 Strict | 31,806 | 0 | 14,533 | 0 | 0 | 32,309 | 5,322 | 2,259 / 345 | 0 / 0 | 10,760 / 0 (EXPAND, UNHIDE not cut) | GLUE 2,004, TAG 1,989, CONFIRM 1,674 |
+| 14.2.1 Strict ss02 | 5,178 | 0 | 2,346 | 0 | 0 | 6,583 | 1,461 | 1,203 / 139 | 0 / 0 | 1,724 / 0 (EXPAND, UNHIDE not cut) | GLUE 573, TAG 584, CONFIRM 443 |
+| 15.2.0 Strict | 38,514 | 0 | 4,676 | 5,845 | 15,218 | 32,939 | 5,331 | 3,770 / 347 | 0 / 0 | 14,985 / 0 (all 11 cut) | GLUE 2,004, TAG 1,989, CONFIRM 1,685 |
+| 15.2.0 Strict ss02 | 6,371 | 0 | 1,039 | 971 | 1,942 | 7,942 | 1,464 | 1,786 / 140 | 0 / 0 | 3,015 / 0 (all 11 cut) | GLUE 573, TAG 584, CONFIRM 447 |
+| uharfbuzz 15.0 Regular | 5,084 | 0 | 218 | 0 | 0 | 6,567 | 1,050 | 323 / 37 | 0 / 0 | 2,926 / 0 (EXPAND, UNHIDE not cut) | GLUE 335, TAG 254, CONFIRM 186, burners 312 |
+| uharfbuzz 15.0 Strict | 5,098 | 0 | 211 | 0 | 0 | 6,431 | 1,068 | 517 / 61 | 0 / 0 | 2,940 / 0 (EXPAND, UNHIDE not cut) | GLUE 347, TAG 267, CONFIRM 194, burners 321 |
+
+(3.4.0, 8.0.0 and 11.0.0 ran too, in the same step: their `=` state totals equal 2.6.4's, 0 / 0.) Reading it:
+- **MISLEADING 0 and FALSE_MARK 0 in every sweep.** WRONG 0 everywhere.
+- **Do the tiered FETCH and NORMALIZE add cut points before CONFIRM? No.** They run after CONFIRM, and every `=`
+  at a cut in them is `=?` (0 bare in 14 sweeps). On 2.6.4 to 11.x no cut lands in them at all: those engines
+  only refuse nested calls, and these lookups make none. EXPAND and UNHIDE are cut only on 15.2.0 (155 to 204
+  cuts per non-ss02 sweep, measured in `lookup_hits`); on 14.2.1 and uharfbuzz 15.0 the prefix costs show they
+  charge no ops there, so no budget can end inside them (the sweep requires a hit in every lookup that charges).
+- **`=?` + the full correct result** only on 15.2.0 (5,724 / 5,845 `=`; 971 with ss02), cuts in REVEAL or
+  REVEAL_EQ, as on v2.1.
+- **Mark coverage** (`no_result_marked` / all no-result `=`): 86 % on 14.2.1 and 15.2.0 without ss02, 82–85 % with
+  ss02, 69 % on 2.6.4, 86 % on uharfbuzz (v2.1 engine: 87–89 %, 84–85 %, 69–73 %); the tiered engine changes
+  the shares only through the different corpus.
+
+**Proof regression at n = 3 (measured; `research/v3-proof.md` §13).** The proof reads `=?` glyphs as `=` plus the
+mark, so a `=?` left next to a result is a broken cell. Shipped Regular PROVEN; small frames W3, W3/W1 1, W3/W1 2
+PROVEN with the overflow shapes expecting `=?`; mutation checks as expected; removing REVEAL_EQ from the model
+refutes all 27 shapes.
+
+**Not done.** Real Safari, DirectWrite, readers' legibility; `prove_chains.py` and the n = 8 proofs were not re-run.
+

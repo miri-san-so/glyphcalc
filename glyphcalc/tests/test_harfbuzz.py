@@ -37,7 +37,7 @@ Suites:
                       remainder form (`17/5=3r2`) and keep no division point, barred digit or hidden
                       remainder ligature; with ss01 + ss02 as well (the remainder digit as a bead rod); and
                       a sample of every other line must be unchanged by ss02
-    qmark             (v3 item 2.8 prototype, only for a font whose display map lists `=?` glyphs) every line
+    qmark             (v3 item 2.8, D57, only for a font whose display map lists `=?` glyphs) every line
                       checked above is decoded a second time with the `=?` glyphs marked and must equal the
                       Oracle's rendering with every recognised '=' without a result marked: `=?` exactly on
                       the over-limit expressions, never on a valid expression or on text that is not one

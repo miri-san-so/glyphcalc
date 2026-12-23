@@ -10,7 +10,7 @@ font's own advances), and a row whose result is missing or different has another
 result or no result, never with anything else.
 The page reports its results to the local test server (run_browsers.py) and shows a banner.
 
-For a v3 qmark prototype (fonts/ and build/ hold a `build_font.py --qmark` build, v3 item 2.8) every expected
+For a `=?` font (v3 item 2.8, D57: the default since v3.0) every expected
 rendering marks the recognised '=' without a result as `=?` (one more 0.6 em cell), and QMARK_ROWS are added:
 over-limit operands followed by text, next to the same line within the limit, so the width of each state
 (and the shift of the text after it) is measured. A main build writes the page unchanged.
@@ -188,7 +188,7 @@ ROWS = [
     ("=1\u00a0000+1=", "", None, CHECK_WIDTH, "strict: thousands NBSP (no result even when split)", STRICT),
 ]
 
-# v3 item 2.8 (qmark prototype only): `=?` states and the same lines within the limit, with text after them.
+# v3 item 2.8 (`=?` fonts only): `=?` states and the same lines within the limit, with text after them.
 QMARK_TAIL_TEXT = " end"
 QMARK_ROWS = [
     ("3\u00d7" + "7" * constants.DEFAULT_MAX_DIGITS + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
@@ -210,7 +210,7 @@ QMARK_ROWS = [
 
 
 def font_has_qmark():
-    """Return True if the built Regular font is a v3 qmark prototype (its display map lists `=?` glyphs)."""
+    """Return True if the built Regular font is a `=?` font (its display map lists `=?` glyphs)."""
     try:
         return testlib.has_qmark(testlib.load_display_map(constants.font_paths(REGULAR)["display_map"])[1])
     except Exception as error:
@@ -218,7 +218,7 @@ def font_has_qmark():
 
 
 def font_qmark_cells():
-    """Return the cells the `=?` mark of the built qmark prototype adds (wide 1, stacked 0; 0 for main)."""
+    """Return the cells the `=?` mark of the built `=?` font adds (wide 1, stacked 0; 0 without the mark)."""
     try:
         return testlib.qmark_cells(testlib.load_display_map(constants.font_paths(REGULAR)["display_map"])[1])
     except Exception as error:
@@ -419,7 +419,7 @@ def build_row(index, row, oracles, advances, qmark=False, qmark_cells=1):
         row: tuple (source, css class, inner html override, check mode, note[, style]).
         oracles: dict style -> testlib.Oracle.
         advances: from advance_table.
-        qmark: the fonts are a v3 qmark prototype: a recognised '=' without a result shows `=?`.
+        qmark: the fonts are a `=?` font: a recognised '=' without a result shows `=?`.
         qmark_cells: cells the mark adds (wide: the '?' takes one 0.6 em cell, like the '?' character;
             stacked: 0, the '?' sits above the '=').
     """
@@ -463,7 +463,7 @@ def main():
                               for index, row in enumerate(rows))
         with open(PAGE_PATH, "w", encoding="utf-8") as page_file:
             page_file.write(PAGE_TEMPLATE.format(rows=rows_html, max_digits=constants.DEFAULT_MAX_DIGITS))
-        print(f"wrote {PAGE_PATH} ({len(rows)} rows{', qmark prototype' if qmark else ''})")
+        print(f"wrote {PAGE_PATH} ({len(rows)} rows{', =? font' if qmark else ''})")
         return 0
     except Exception as error:
         raise RuntimeError(f"make_test_page main failed: {error}") from error

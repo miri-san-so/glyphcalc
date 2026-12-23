@@ -21,7 +21,7 @@ recognises a shaped glyph only by what it draws:
       is looked up, and the text gets U+0305 COMBINING OVERLINE after it;
     * '=' with the underlined '?' one cell to its right, '=' with the small '?' above it, or one of the one-cell
       drawings that include their own '=' (segment_glyphs.qmark_tail_contours, every constants.QMARK_STYLES) is
-      the `=?` mark of a v3 qmark prototype (item 2.8): it decodes as '=', followed by
+      the `=?` mark of a `=?` font (item 2.8): it decodes as '=', followed by
       constants.QMARK_SENTINEL when decode is asked to mark it;
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
@@ -75,7 +75,7 @@ class GlyphClass:
             kind: one of the KIND_* constants.
             text: decoded text for KIND_TEXT, otherwise "".
             is_result: True if the outline contains the underline bar.
-            is_qmark: True for the `=?` mark of a v3 qmark prototype ('=' plus the underlined '?' tail).
+            is_qmark: True for the `=?` mark of a `=?` font ('=' plus the underlined '?' tail).
         """
         try:
             self.kind = kind
@@ -278,7 +278,7 @@ class OutlineDecoder:
             clusters: cluster value (character index) per glyph.
             text: the input line.
             mark_results: wrap each run of result glyphs in RESULT_OPEN / RESULT_CLOSE.
-            mark_qmark: write constants.QMARK_SENTINEL after a `=?` mark (v3 qmark prototype, item 2.8).
+            mark_qmark: write constants.QMARK_SENTINEL after a `=?` mark (`=?` font, item 2.8).
         """
         try:
             # The same reading rules as testlib.decode_glyphs (RT4-A2/A11): logical order, honest

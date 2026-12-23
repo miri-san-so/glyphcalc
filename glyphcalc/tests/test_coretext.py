@@ -12,7 +12,7 @@ process, decodes the glyphs to text and checks:
     each operator (`1+1=`, `1-2=`, `1*2=`, `9/3=`, ...); its output/input glyph ratio is
     computed from CoreText's own output and must stay below GROWTH_RATIO_LIMIT (64, half the cap).
     Glyphs are only ever inserted, never deleted, so the final glyph count is the peak.
-For a v3 qmark prototype (--font/--display of a `build_font.py --qmark` build, item 2.8) the over-limit lines
+For a `=?` font (v3 item 2.8, D57: the default since v3.0) the over-limit lines
 of test_harfbuzz are added, and every line is also decoded with the `=?` glyphs marked and compared with the
 Oracle's marked rendering (test_harfbuzz.qmark_problem).
 Exits with status 1 on any failure.

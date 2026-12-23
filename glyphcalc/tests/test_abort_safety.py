@@ -53,7 +53,7 @@ division line is also swept with ss02 on (the remainder form, chosen on the stil
 SEAL): an expression then shows the remainder form, nothing, or the remainder form's pending forms; the
 decimal, or any mixture of the two forms, is WRONG.
 
-`=?` (v3 item 2.8 prototype, --font/--display of a font whose display map lists `=?` glyphs): every shaping
+`=?` (v3 item 2.8, D57: a font whose display map lists `=?` glyphs, the default since v3.0): every shaping
 is also decoded with the `=?` glyphs marked, and every '=' of the line gets a state (qmark_states). The
 outcome classes above are computed exactly as before, on the text without the marks. Per expression of the
 Oracle: result_plain (its result, a plain '='), result_marked (`=?` and its full, correct result: harmless),
@@ -128,7 +128,7 @@ OUTCOME_PARTIAL = "partial"
 OUTCOME_PENDING = "pending"
 OUTCOME_WRONG = "WRONG"
 OUTCOMES = (OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL, OUTCOME_PENDING, OUTCOME_WRONG)
-# `=?` states of one '=' (v3 item 2.8 prototype; see the module docstring).
+# `=?` states of one '=' (v3 item 2.8, D57; see the module docstring).
 QMARK_RESULT_PLAIN = "result_plain"
 QMARK_RESULT_MARKED = "result_marked"
 QMARK_PENDING_MARKED = "pending_marked"

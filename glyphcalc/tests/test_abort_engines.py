@@ -42,7 +42,7 @@ D55 (v2.1): every division line of the corpus (exact decimals with repetends: `2
 remainder form is chosen on the hidden result before SEAL, so an expression must show its remainder
 form, nothing, or the remainder form's pending forms (never the decimal, never a mixture).
 
-`=?` (v3 item 2.8 prototype, --font/--display of a font whose display map lists `=?` glyphs): REVEAL_EQ joins
+`=?` (v3 item 2.8, D57: a font whose display map lists `=?` glyphs, the default since v3.0): REVEAL_EQ joins
 the dense lookups, the corpus gains test_abort_safety.qmark_lines, and every shaping that is not WRONG also
 gets the per-'=' states of test_abort_safety.qmark_states, decoded from the display map AND from the outlines
 (they must agree). Fail on any MISLEADING (a plain '=' next to blocks) or FALSE_MARK (`=?` on an '=' the

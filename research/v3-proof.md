@@ -683,3 +683,46 @@ tiered lookup. `test_path_split.py` re-run: unchanged result.
 3. `contracts.py` (per-pass contracts) was not re-run on tiered builds; its pass names assume the single-frame
    pipeline.
 4. The W = 16 diagonal row was not re-run. The mutant checks above ran at the smallest size (W = 3, n = 2).
+
+## 13. Re-run on the v3.0 font with `=?` (2026-12-24, D57 draft)
+
+v3.0 on `v3-rc` now draws a recognised `=` without a result as `=?` (research/v3-qmark-v2.md §14): CONFIRM's `=`
+states and the sealed `eqDone` draw the mark, and REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL) turns a
+sealed `=` next to a visible result glyph into the plain `eqShown`. The display text of every `=` state is `=`, so
+the spec as it stood could not tell a `=?` left next to its result from a plain `=`. Generator tag `v3.0-qmark`
+(`proof_constants.GENERATOR_TAG`); the §12 result files are untouched.
+
+**Tooling changes.**
+- `prove_addsub.load_display`: the display map's `qmark_glyphs` show `=` followed by `constants.QMARK_SENTINEL`.
+  Every proven line of the slice has a result, so its `=` must be the plain `eqShown`; a mark left there is a
+  character the spec does not expect, a broken cell. `display_has_qmark(display_path)` tells the tools a build has
+  the mark.
+- `spec.Shape(..., qmark)` / `slice_shapes(..., qmark)`: in a `=?` build an overflow shape (an operand of W + 1
+  digits) expects exactly the sentinel after the `=` (recognised, no result), not nothing.
+- `validate_model.py` and `mutation_check.py`: the oracle renders with `mark_qmark` for a `=?` build.
+- The model needed no change: it takes the lookup list (30 rlig lookups now) from the display map, and REVEAL_EQ is
+  an ordinary Type 8 lookup with IgnoreLigatures.
+
+**Results (MEASURED; HarfBuzz 15.0.0, uharfbuzz; shared machine).**
+
+| Run (cd research/artifacts/v3/proof) | Verdict | Shapes | Inputs | Broken cells | Paths | Wall s |
+|---|---|---|---|---|---|---|
+| `prove_addsub.py --shipped --width 3` (W = 160, W1 = 20, `=?`) | PROVEN | 27 | 3,696,300 | 0 | 1 | 1.6 |
+| `validate_model.py --shipped --width 3 --trace 2000 --workers 2` | AGREE | 27 (all exhaustive, 3,696,300 shapings) | | | | 282 |
+| `prove_addsub.py --frame 3 --width 3` (single frame) | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 1.9 |
+| `prove_addsub.py --frame 3 --tier1 1 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.1 |
+| `prove_addsub.py --frame 3 --tier1 2 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.1 |
+| `validate_model.py --frame 3 --tier1 1 --width 3 --trace 4000 --workers 2` | AGREE | 45 (39 exhaustive, 10,416,312 shapings) | | | | 418 |
+| `mutation_check.py --frame 3 --width 2` | all 9 as expected | 24 | | | | not timed |
+| `mutation_check.py --frame 3 --tier1 1 --width 2` | all 9 as expected | 24 | | | | not timed |
+
+The shipped validation compared 60,000 per-lookup snapshots (2,000 lines x 30 lookups, REVEAL_EQ included), the
+W3 / W1 = 1 one 120,000; 0 model-vs-HarfBuzz glyph mismatches, 0 oracle mismatches (oracle with the mark), 0 aborts.
+Before the spec knew about the mark, the small frames were REFUTED on their overflow shapes only (`0000−00=` drew
+`=?`, the old spec expected nothing): that is the intended behaviour, now specified.
+
+**Does the proof see the mark? (MEASURED, ad hoc, not saved as a result file.)** With REVEAL_EQ removed from the
+shipped model, `12+34=` shows `=` + mark + `46`, and `prove_shape` REFUTES all 27 shapes of n = 3. So the PROVEN
+verdict above includes "no `=?` next to a result" for the slice.
+
+**Not re-run:** the n = 8 proofs, `prove_chains.py`, `contracts.py` and `check_expand.py` on the `=?` build.

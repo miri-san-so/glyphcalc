@@ -15,7 +15,7 @@ exactly what was typed (never the result, never a lost character):
 
 A leg whose browser or tool is missing is SKIPPED LOUDLY; any mismatch exits non-zero.
 
---qmark-lines (with --font-dir of a v3 qmark prototype, item 2.8) adds lines whose '=' draws `=?` (over-limit
+--qmark-lines (fonts that draw `=?`, v3 item 2.8, D57) adds lines whose '=' draws `=?` (over-limit
 operands) or the finished plain '=' of that build: their text layer must still be the typed text ('=', never
 '=?').
 
@@ -565,7 +565,7 @@ def parse_arguments(argv=None):
         parser.add_argument("--font-dir", default=None,
                             help="test the WOFF2 files in this directory instead of fonts/ (negative control)")
         parser.add_argument("--qmark-lines", action="store_true",
-                            help="also print the `=?` lines (v3 qmark prototype, item 2.8)")
+                            help="also print the `=?` lines (`=?` font, item 2.8)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error

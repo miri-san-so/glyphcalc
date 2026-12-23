@@ -959,7 +959,7 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
     ``widths`` is an OperandWidths: N as an int, W as ``.addsub`` (v1 maps have no W: W = N).
 
     The map gains the key RESULT_GLYPHS_KEY (a set of visible result glyph names) and QMARK_GLYPHS_KEY (the
-    glyphs a v3 qmark prototype draws as `=?`; empty for main's fonts).
+    glyphs a `=?` font draws as `=?`; empty for a `--qmark off` build).
 
     Args:
         display_path: path of the .display.json file.
@@ -969,7 +969,7 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             payload = json.load(display_file)
         display_map = dict(payload["display"])
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
-        # v3 item 2.8 prototype: the '=' glyphs a qmark build draws as `=?` (empty for every other font).
+        # v3 item 2.8, D57: the '=' glyphs a qmark build draws as `=?` (empty for a `--qmark off` build).
         display_map[QMARK_GLYPHS_KEY] = frozenset(payload.get(constants.DISPLAY_KEY_QMARK_GLYPHS, ()))
         # Cells the `=?` mark adds (wide 1, stacked 0); maps of the first, wide-only prototype lack the key.
         display_map[QMARK_CELLS_KEY] = payload.get(constants.DISPLAY_KEY_QMARK_CELLS,
@@ -1172,7 +1172,7 @@ class MarkDecoder:
 
 
 def qmark_cells(display_map):
-    """Return how many cells the `=?` mark of a v3 qmark prototype adds to a line (wide 1, stacked 0; 0 for
+    """Return how many cells the `=?` mark of a `=?` font adds to a line (wide 1, stacked 0; 0 for
     main's fonts).
 
     Args:
@@ -1199,7 +1199,7 @@ def qmark_width_text(marked_text, cells):
 
 
 def has_qmark(display_map):
-    """Return True if the font of this display map is a v3 qmark prototype (it draws `=?`, item 2.8).
+    """Return True if the font of this display map is a `=?` font (it draws `=?`, item 2.8).
 
     Args:
         display_map: from load_display_map.
@@ -1225,7 +1225,7 @@ def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False, 
         text: the input line.
         display_map: glyph name -> displayed text (from load_display_map).
         mark_results: wrap each run of visible result glyphs in RESULT_OPEN / RESULT_CLOSE.
-        mark_qmark: write QMARK_SENTINEL after a '=' glyph that a qmark prototype draws as `=?` (v3 item
+        mark_qmark: write QMARK_SENTINEL after a '=' glyph that a `=?` font draws as `=?` (v3 item
             2.8). Off, such a glyph decodes as '=', the character it stands for (copy and paste, PDF text).
     """
     try:

@@ -523,7 +523,7 @@ def qmark_shape_contour(shape):
 
 
 def qmark_tail_contours(style=constants.QMARK_STYLE_WIDE):
-    """Return the outline of the `=?` mark's tail (v3 item 2.8 prototype).
+    """Return the outline of the `=?` mark's tail (v3 item 2.8, D57).
 
     wide: the '?' text glyph with the result underbar, both one cell to the right, so that '=' + this tail
     draws `=?` over two cells; the underbar marks the '?' as the font's result slot, unlike a typed '?'.
