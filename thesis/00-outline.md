@@ -18,7 +18,7 @@ Status of the chapters in this folder:
 | 2 Background and prior art | `02-background.md` | drafted |
 | 3 Model and theorems | `03-model-and-theorems.md` | drafted |
 | 4 Constructions | none yet | outline only (depends on v2) |
-| 5 Implementation and verification | none yet | outline only (depends on v2) |
+| 5 Implementation and verification | `05-implementation-and-verification.md` | drafted (numbers are the D43 build; `[[v2: ...]]` placeholders remain) |
 | 6 Engine limits | `06-engine-limits.md` | drafted |
 | 7 Ethics and dual use | `07-ethics.md` | drafted |
 | 8 Conclusion and open problems | `08-conclusion.md` | drafted; `[[RT4: final red team results]]` pending |
@@ -67,19 +67,27 @@ Status of the chapters in this folder:
 - The capped-context conveyor and multi-board variants as insurance for engines that cap reach [D33].
 - Abort classes: every font is abort-exact or fail-closed, never unsafe [D33].
 
-## Chapter 5. Implementation and verification (outline only)
+## Chapter 5. Implementation and verification (drafted: `05-implementation-and-verification.md`)
 
-- Build toolchain: fontTools, programmatic GSUB generation, Type 7 wrapping, glyph-order control
-  [D8, D12; research/01 §11.2].
-- The two shipped fonts: Regular (loose syntax) and Strict (start marker) and why [RT1-1].
-- Test strategy: exhaustive small N, structured rule coverage, independent outline-based oracle, no-abort
-  assertions, forced-abort tests [RT3-9, RT3-12; D34].
-- Cross-engine matrix: HarfBuzz versions 2.6.4 to 15.2.0, Chrome, Firefox, Safari, CoreText
-  [RT2 follow-up; D35].
-- Canary and CI layers, and what the canary cannot see [RT2 "Canary limits"].
-- Results: `[[v2: case counts, coverage, engine matrix, timings]]`.
-- Formal verification route: decidable equivalence of rational transductions, not yet carried out [RT3-10;
-  research/05 Corollary 2c].
+- Generator architecture: Python to feature-file text to feaLib to fontTools post-processing (Type 7 wrapping,
+  RTL script tags off for Strict, COLR for LCD); one constants module; glyph inventory and glyph order as a design
+  parameter; the GDEF ligature and mark classes as lookup "views"; the three fonts [D8, D12, D25, D41].
+- Which invariants are enforced by construction, which by a test, and which by neither (Section 5.1.6).
+- Verification methodology: the independent Oracle and hand-written RT1 cases; the outline decoder; exhaustive
+  small-domain, random and length-pair HarfBuzz suites with abort assertions; CoreText glyph-stream comparison and
+  growth ratio; forced-abort sweeps with per-expression CORRECT / NO_RESULT / PARTIAL / WRONG and the v1 positive
+  control [D33, D37]; the six-version patched HarfBuzz matrix with packed lines and Arabic runs [D38, D41]; sanitizer
+  headroom; browser width checks and Chrome live typing with a negative control [D26, D34]; canary, OTS and
+  subsetting; mapping coverage; Windows kit; red-team process [RT1 to RT3].
+- Results table with sources, and the cases where a document and a report differ.
+- What the tests taught the tests (D32, D37, D38, D42).
+- Threats to validity: DirectWrite, Safari not re-run, width-only browser checks, oracle shares policy and constants,
+  "exhaustive" is small-domain, coverage 85.7% `[[v2: coverage reachability]]`, abort-sweep sampling, six versions only,
+  timing noise, untested invariants.
+- Formal verification route: decidable equivalence of rational transductions, not carried out [RT3-10; research/05
+  Corollary 2c].
+- Open placeholders: `[[v2: Windows DirectWrite results]]`, `[[v2: Safari re-run]]`, `[[v2: coverage reachability]]`,
+  `[[v2: syntax extension tests]]`, `[[v2: final red-team round]]`, `[[v2: final numbers]]`.
 
 ## Chapter 6. Engine limits (drafted: `06-engine-limits.md`)
 
