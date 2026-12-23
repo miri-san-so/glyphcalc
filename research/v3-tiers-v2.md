@@ -137,9 +137,9 @@ right after `rv*`, inside the block, so `frame + oV*` stays one range and operan
 
 | | main (D54) | tiered, W1 = 20 |
 |---|---|---|
-| glyphs | 3,109 | +240: long family 146 + `vL nrXL topL topLX ovf1` + 88 per-operand hidden − 0 (the 12 shared ones stay) |
+| glyphs | 3,109 | +240 (MEASURED +239): long family 146 + `vL nrXL topL topLX ovf1` + 88 per-operand hidden − 0 (the 12 shared ones stay) |
 | top-level lookups | 26 | 32 (+EXPAND, UNHIDE, FETCH_1L..4L) |
-| GSUB | 169,202 B | about +8 to +12 KB: the long FETCH rules have main's backtrack length; the short FETCH adds 4 × ~25 rules × 32 slots |
+| GSUB | 169,202 B | about +8 to +12 KB (MEASURED +18.4 KB): the long FETCH rules have main's backtrack length; the short FETCH adds 4 × ~25 rules × 32 slots |
 | growth `1+1=` | 48.25× (4 + 18 padding + 2 + 169) | (4 + 18 + 2 + 29) / 4 = **13.25×** |
 | worst +/− growth | 48.25× | 13.25× (`1+1=`); a 21-digit operand: (24 + 18 + 2 + 169)/24 = 8.9×; `1+1+1+1=`: 9.4× |
 | packed `1+1= ` on 2.x | 48.25× → blank from 43 units (D52) | ~10.8× per unit, under the 32× cap: should be all correct |
@@ -194,9 +194,10 @@ followed by the true last digits.
 - **NORMALIZE and carries across the tier boundary:** unchanged mechanism; one more rod family in
   its input classes (§2.4).
 - **D51 pending blocks, SEAL/REVEAL:** untouched (§2.5).
-- **WILD_t:** still 2 ID ranges, one class per t for both tiers (§2.6).
+- **WILD_t:** still 2 ID ranges, one class per t for both tiers (§2.6) MEASURED: WILD_1..4 = 2 ranges each (§6.2).
 - **Abort in the middle of EXPAND on 15.2:** every expression shows only its typed text (EXPAND's
-  outputs are empty and zero-width, and nothing after the cut runs) (§3).
+  outputs are empty and zero-width, and nothing after the cut runs) (§3). MEASURED: the 15.2.0 engine
+  sweep cut inside EXPAND 155 times and inside UNHIDE 367 times, 0 WRONG (§6.5).
 
 ## 5. Prototype
 
@@ -206,4 +207,111 @@ comparing the feature file and GSUB bytes with a main build). Details and comman
 
 ## 6. Results
 
-(Filled in by step 2.)
+All MEASURED on this machine (macOS, 10 cores, shared: load average 8 to 25 during the runs, so the
+timings are medians of interleaved runs, main and tiers alternating). Size, timing and ops were
+measured today for both fonts. The main column of the correctness and abort tables is main's committed
+report (`glyphcalc/tests/reports/`, D54, same machine); those suites were run today on the tiers font only. "main" is this branch built
+without `--tier1-digits` (FEA identical and GSUB/GDEF/glyf/hmtx/cmap/post byte-identical to a build of
+main); "tiers" is `--tier1-digits 20`. Raw reports: `research/artifacts/v3/tiers-v2/results/`.
+
+Build commands:
+
+    python3 glyphcalc/src/build_font.py --boundary loose --output-dir <dir>/default
+    python3 glyphcalc/src/build_font.py --boundary loose --tier1-digits 20 --output-dir <dir>/tiers
+
+### 6.1 Size (MEASURED, build statistics)
+
+| | main | tiers | change |
+|---|---|---|---|
+| glyphs | 3,109 | 3,348 | +239 (estimate +240) |
+| top-level lookups / all lookups | 26 / 135 | 32 / 141 | +6 |
+| subtables | 639 | 741 | +102 |
+| GSUB | 169,202 B | 187,578 B | +18,376 B (+10.9 %; estimate was +8 to +12 KB: too low) |
+| WOFF2 | 35,468 B | 38,248 B | +2,780 B (+7.8 %) |
+| worst sanitizer budget (6 HarfBuzz versions) | 8.12 % (2.6.4, main's D54 report) | 7.95 % (2.6.4) | the 2.x budget is 8 × table bytes, so it grows with the table |
+| Strict | 3,109 glyphs, GSUB 169,642 B | 3,348 glyphs, GSUB 188,018 B | same deltas |
+
+### 6.2 Correctness (MEASURED)
+
+| suite | main (D54) | tiers |
+|---|---|---|
+| test_harfbuzz `--exhaustive` (uharfbuzz 15.0.0) | 290,447 / 290,447 | **290,447 / 290,447**, 0 aborts (3 min 42 s) |
+| tier boundary suite (`test_tier_boundary.py`: operand lengths 1, W1−1, W1, W1+1, W1+2, 2·W1, W−1, W, W+1 for `+ - −`; 3/4-operand chains with the long operand in every position, with fractions and signs; packed lines; 2,000 random chains straddling W1) | (not run) | **2,930 / 2,930** |
+| test_coretext (macOS CoreText) | 3,163 / 3,163; streams = HarfBuzz 3,154 / 3,154 | **3,163 / 3,163; 3,154 / 3,154** |
+| test_hb_versions (2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0): 5,000 lines each | 5,000 / 5,000 each | **5,000 / 5,000 each, 6 / 6 PASS** |
+| packed lines, HarfBuzz 2.6.4 | 170 / 172 (2 blank over the 2.x buffer cap, D38) | **172 / 172** (no blank line) |
+| packed lines, 3.4.0 … 15.2.0 | 172 / 172 | 172 / 172 |
+| test_invariants checks (via `research/artifacts/v3/tiers-v2/invariants_tiers.py`: tier lookup list, types and flags, tier inventory; GDEF ligature class = main's set + `hd{t}*`, `hpt{t}`, `hpad{t}`) | 291 / 291 (3 styles) | **91 / 91** (Regular, TTF + WOFF2); WILD_1..4 still **2 ID ranges** (341..350 glyphs, main 190..); uharfbuzz sanitizer 4.55 % (main 4.00 %) |
+
+### 6.3 Speed and growth (MEASURED, uharfbuzz 15.0.0 in process, median of 41 interleaved runs)
+
+| line | main µs | tiers µs | speed-up | main glyphs/char | tiers glyphs/char |
+|---|---|---|---|---|---|
+| `1+1=` | 253.0 | 57.6 | 4.4× | 48.25× | 13.25× |
+| `12+30=` | 294.2 | 68.1 | 4.3× | 32.50× | 9.17× |
+| 20 + 20 digits | 1,463 | 280 | 5.2× (main's min 1,174: 4.2×) | 5.50× | 2.17× |
+| 21 + 21 digits (long tier) | 1,229 | 484 | 2.5× | 5.30× | 5.30× |
+| `123+456-789−1011=` (4 operands) | 464.8 | 118.2 | 3.9× | 13.18× | 4.94× |
+| ` -12.5+3.25-0.75−1.125=` | 442.3 | 118.4 | 3.7× | 9.48× | 3.39× |
+| 160 + 160 digits | 9,018 | 7,507 | 1.2× | 1.59× | 1.59× |
+| `12+30=` × 50 in one line | 15,976 | 3,562 | 4.5× | 28.08× | 8.02× |
+| `1+1=` × 50 in one line | 14,659 | 3,041 | 4.8× | 38.95× | 10.84× |
+
+A second run (`results/measure_tiers_v2-run2.json`) under heavier load (load average ~22, every time 1.3× to
+2.4× higher) gave the same picture: speed-up by median 3.6× to 4.8× for the short lines and chains, 2.7× for
+21 + 21, 1.2× for 160 + 160 (by minimum 3.8× to 5.7×, 2.6×, 1.1×).
+
+CoreText worst growth per operator (test_coretext): `+ - −` 48.25× → **13.25×**; `* ×` 21.25× and
+`/ ÷` unchanged (not tiered).
+
+### 6.4 HarfBuzz op budget (MEASURED with the rt4probe binaries, unlimited budget)
+
+Ops the engine charges, and the share of its default budget max(FACTOR × length, MIN):
+
+| line | 2.6.4 … 11.0.0 (nested calls only) | 14.2.1 main → tiers | 15.2.0 main → tiers |
+|---|---|---|---|
+| `1+1=` | 13 → 13 | 5,283 (8.1 %) → 1,103 (1.7 %) | 5,433 → 1,149 |
+| `12+30=` | 20 → 20 | 5,676 (8.7 %) → 1,218 (1.9 %) | 5,838 → 1,270 |
+| 4-operand chain | 52 → 52 | 11,282 (16.2 %) → 3,071 (4.4 %) | 11,475 → 3,168 |
+| 160 + 160 digits | 1,126 → 1,126 | 35,025 (2.7 %) → 37,221 (2.8 %) | 48,729 → 50,720 |
+| `1+1=` × 50 | 748 → 748 | 264,346 (25.9 %) → 55,346 (5.4 %) | 271,999 (1.7 %) → 57,997 (0.4 %) |
+
+On ≤ 11.x the counter only charges nested calls, which the tiers do not add (EXPAND, UNHIDE and
+FETCH_tL make none), so the budget there is unchanged; on 14.2.1 a line of short sums now uses about a
+fifth of the budget it used.
+
+### 6.5 Abort safety (MEASURED)
+
+| sweep | main (D54 report) | tiers |
+|---|---|---|
+| test_abort_safety (uharfbuzz 15.0.0, a cut after every lookup; tier lines added: 99…9 (W1 nines)+1, 10^W1 − 1, 1 − 10^W1, a 4-operand chain with a long second operand, a long decimal, a signed long first operand, a mixed line) | 4,115 aborts: correct 146, no result 3,949, partial 20, pending 0, **WRONG 0** | 3,695 aborts: correct 150, no result 3,526, partial 19, pending 0, **WRONG 0**; every new lookup hit (FETCH_1L 169, FETCH_2L 77, FETCH_3L 34, FETCH_4L 32; EXPAND and UNHIDE are plain Type 2 / Type 1 lookups that charge no ops, so no abort lands inside them; a cut before them skips them on 12–15.1, and the Type 8 FETCH_tL that still run then find no long rod) |
+| test_abort_engines, HarfBuzz 15.2.0 (stops every lookup at the abort; per-op cuts, 24 samples per lookup; main's 43 lines + 7 tier lines) | 27,861 aborts: correct 1,158, no result 16,500, pending 10,203, **WRONG 0** | 29,386 aborts: correct 1,047, no result 17,977, partial 150, pending 10,212, **WRONG 0**; cuts inside EXPAND 155, UNHIDE 367, FETCH_1L..4L 684 / 714 / 468 / 604 |
+| test_abort_engines, HarfBuzz 2.6.4 (refuses nested calls once the budget is spent) and 14.2.1 (skips forward lookups, finishes Type 8) | 2.6.4: 4,310 aborts, WRONG 0; 14.2.1: 22,917 aborts, WRONG 0 | 2.6.4: 5,158 aborts (correct 120, no result 4,728, partial 310), **WRONG 0**; 14.2.1: 24,727 aborts (correct 3,298, no result 19,584, partial 1,845), **WRONG 0**, pending 0 on both; cuts inside FETCH_1L..4L on 14.2.1: 616 / 658 / 329 / 318 |
+
+### 6.6 Verdict
+
+**ADOPT WITH CHANGES.** It pays off with chains, not only for A + B:
+
+- Short sums and chains are **3.7× to 4.8× faster** in uharfbuzz (`1+1=` 253 → 58 µs, a 4-operand chain
+  465 → 118 µs, 50 sums in a line 16.0 → 3.6 ms) and cost **~4.7× fewer ops** on HarfBuzz 14.2.1 / 15.2.0
+  (50 × `1+1=` used 25.9 % of the 14.2.1 budget, now 5.4 %). MEASURED.
+- Worst + / − growth **48.25× → 13.25×** on HarfBuzz and CoreText, and the two HarfBuzz 2.6.4 packed lines
+  that main blanks over the 2.x buffer cap now show their results (172 / 172). MEASURED.
+- Long operands are not slower: 21-digit operands are 2.5× faster than main, 160 + 160 digits 1.2× faster
+  in time, with +4 % ops on 14.2.1 / 15.2.0 (EXPAND + UNHIDE + the second FETCH family). MEASURED.
+- Cost: +239 glyphs, +6 top-level lookups, GSUB +18.4 KB (+10.9 %), WOFF2 +2.8 KB (+7.8 %). MEASURED.
+- Correctness and fail-closed hold on everything run: exhaustive 290,447 / 290,447, CoreText, six HarfBuzz
+  versions, the tier boundary suite, the forced-abort sweep and the engine sweeps on 2.6.4, 14.2.1 and 15.2.0 (0 WRONG). MEASURED.
+
+Changes needed before it can ship as the default (none of them done on this branch):
+
+1. Decision-log entry and HANDOFF §2 invariant update: the GDEF ligature class grows by the short tier's
+   hidden operands (`hd{t}*`, `hpt{t}`, `hpad{t}`), and the top-level lookup list gains EXPAND, UNHIDE,
+   FETCH_1L..4L; then fold `invariants_tiers.py`'s expectations into `tests/test_invariants.py`.
+2. Make the tier the default (W1 = 20, or tuned),
+   then remove the flag, and keep the tier lines added to test_abort_safety / test_abort_engines.
+3. The full `tests/run_all.sh` (not run here, by instruction), including Strict and LCD exhaustive, browsers
+   (DirectWrite / Chrome / Firefox / Safari are untested here), the engine sweep on 3.4.0, 8.0.0, 11.0.0 and on Strict, and
+   the docs, explainer and release figures (growth, sizes, timings).
+4. Optional, separate: the fraction padding (F + 1 = 9 glyphs per operand) is now the bigger part of a
+   short sum's growth (18 of 53 glyphs in `1+1=`); tiering it is not attempted here.
