@@ -1,0 +1,1165 @@
+{
+ "engine": "firefox",
+ "scenarios": {
+  "T1-prefix-digit/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "129+871=",
+   "planned_text": "129+871=",
+   "steps": [
+    [
+     "type",
+     "29+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T1-prefix-digit/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "129+871=",
+   "planned_text": "129+871=",
+   "steps": [
+    [
+     "type",
+     "29+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T1-prefix-digit/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "129+871=",
+   "planned_text": "129+871=",
+   "steps": [
+    [
+     "type",
+     "29+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T2-prefix-letter/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "a12+30=",
+   "planned_text": "a12+30=",
+   "steps": [
+    [
+     "type",
+     "12+30="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "a"
+    ]
+   ],
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "a12+30="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T2-prefix-letter/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "a12+30=",
+   "planned_text": "a12+30=",
+   "steps": [
+    [
+     "type",
+     "12+30="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "a"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T2-prefix-letter/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "a12+30=",
+   "planned_text": "a12+30=",
+   "steps": [
+    [
+     "type",
+     "12+30="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "a"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T3-append-guard/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "12+30= 5",
+   "planned_text": "12+30= 5",
+   "steps": [
+    [
+     "type",
+     "12+30="
+    ],
+    [
+     "type",
+     " 5"
+    ]
+   ],
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "12+30= 5"
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T3-append-guard/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "12+30= 5",
+   "planned_text": "12+30= 5",
+   "steps": [
+    [
+     "type",
+     "12+30="
+    ],
+    [
+     "type",
+     " 5"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T3-append-guard/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "12+30= 5",
+   "planned_text": "12+30= 5",
+   "steps": [
+    [
+     "type",
+     "12+30="
+    ],
+    [
+     "type",
+     " 5"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T4-append-signed/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "7-9=-2",
+   "planned_text": "7-9=-2",
+   "steps": [
+    [
+     "type",
+     "7-9="
+    ],
+    [
+     "type",
+     "-2"
+    ]
+   ],
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "7-9=-2"
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T4-append-signed/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "7-9=-2",
+   "planned_text": "7-9=-2",
+   "steps": [
+    [
+     "type",
+     "7-9="
+    ],
+    [
+     "type",
+     "-2"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T4-append-signed/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "7-9=-2",
+   "planned_text": "7-9=-2",
+   "steps": [
+    [
+     "type",
+     "7-9="
+    ],
+    [
+     "type",
+     "-2"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T5-prefix-mul/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "1512*512=",
+   "planned_text": "1512*512=",
+   "steps": [
+    [
+     "type",
+     "512*512="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "expected_shown": [
+    "774144"
+   ],
+   "expected_units": 3930,
+   "hb_whole_shown": [
+    "774144"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 3930.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "774144"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "1512*512="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T5-prefix-mul/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "1512*512=",
+   "planned_text": "1512*512=",
+   "steps": [
+    [
+     "type",
+     "512*512="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T5-prefix-mul/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "1512*512=",
+   "planned_text": "1512*512=",
+   "steps": [
+    [
+     "type",
+     "512*512="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T6-strict-after-eq/contenteditable": {
+   "style": "Strict",
+   "editor": "contenteditable",
+   "final_text": "=129+871=",
+   "planned_text": "=129+871=",
+   "steps": [
+    [
+     "type",
+     "=29+871="
+    ],
+    [
+     "caret",
+     1
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "=129+871="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T6-strict-after-eq/textarea": {
+   "style": "Strict",
+   "editor": "textarea",
+   "final_text": "=129+871=",
+   "planned_text": "=129+871=",
+   "steps": [
+    [
+     "type",
+     "=29+871="
+    ],
+    [
+     "caret",
+     1
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T6-strict-after-eq/input": {
+   "style": "Strict",
+   "editor": "input",
+   "final_text": "=129+871=",
+   "planned_text": "=129+871=",
+   "steps": [
+    [
+     "type",
+     "=29+871="
+    ],
+    [
+     "caret",
+     1
+    ],
+    [
+     "type",
+     "1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T7-replace-operator/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "129×871=",
+   "planned_text": "129×871=",
+   "steps": [
+    [
+     "type",
+     "129+871="
+    ],
+    [
+     "select",
+     3,
+     4
+    ],
+    [
+     "type",
+     "×"
+    ]
+   ],
+   "expected_shown": [
+    "112359"
+   ],
+   "expected_units": 3870,
+   "hb_whole_shown": [
+    "112359"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 3870.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "112359"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129×871="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T7-replace-operator/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "129×871=",
+   "planned_text": "129×871=",
+   "steps": [
+    [
+     "type",
+     "129+871="
+    ],
+    [
+     "select",
+     3,
+     4
+    ],
+    [
+     "type",
+     "×"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T7-replace-operator/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "129×871=",
+   "planned_text": "129×871=",
+   "steps": [
+    [
+     "type",
+     "129+871="
+    ],
+    [
+     "select",
+     3,
+     4
+    ],
+    [
+     "type",
+     "×"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T8-undo-middle/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "129+871=",
+   "planned_text": null,
+   "steps": [
+    [
+     "type",
+     "129+871="
+    ],
+    [
+     "caret",
+     3
+    ],
+    [
+     "type",
+     "0"
+    ],
+    [
+     "undo"
+    ]
+   ],
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T8-undo-middle/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "129+871=",
+   "planned_text": null,
+   "steps": [
+    [
+     "type",
+     "129+871="
+    ],
+    [
+     "caret",
+     3
+    ],
+    [
+     "type",
+     "0"
+    ],
+    [
+     "undo"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T8-undo-middle/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "129+871=",
+   "planned_text": null,
+   "steps": [
+    [
+     "type",
+     "129+871="
+    ],
+    [
+     "caret",
+     3
+    ],
+    [
+     "type",
+     "0"
+    ],
+    [
+     "undo"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T9-delete-forward/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "129+871=",
+   "planned_text": "129+871=",
+   "steps": [
+    [
+     "type",
+     "9129+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "key",
+     "Delete"
+    ]
+   ],
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T9-delete-forward/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "129+871=",
+   "planned_text": "129+871=",
+   "steps": [
+    [
+     "type",
+     "9129+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "key",
+     "Delete"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T9-delete-forward/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "129+871=",
+   "planned_text": "129+871=",
+   "steps": [
+    [
+     "type",
+     "9129+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "key",
+     "Delete"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T10-select-all/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "2+2=",
+   "planned_text": "2+2=",
+   "steps": [
+    [
+     "type",
+     "1+1="
+    ],
+    [
+     "selectall"
+    ],
+    [
+     "type",
+     "2+2="
+    ]
+   ],
+   "expected_shown": [
+    "4"
+   ],
+   "expected_units": 650,
+   "hb_whole_shown": [
+    "4"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 650.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "4"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "2+2="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T10-select-all/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "2+2=",
+   "planned_text": "2+2=",
+   "steps": [
+    [
+     "type",
+     "1+1="
+    ],
+    [
+     "selectall"
+    ],
+    [
+     "type",
+     "2+2="
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T10-select-all/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "2+2=",
+   "planned_text": "2+2=",
+   "steps": [
+    [
+     "type",
+     "1+1="
+    ],
+    [
+     "selectall"
+    ],
+    [
+     "type",
+     "2+2="
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T11-insert-space/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "1 000+1=",
+   "planned_text": "1 000+1=",
+   "steps": [
+    [
+     "type",
+     "1000+1="
+    ],
+    [
+     "caret",
+     1
+    ],
+    [
+     "type",
+     " "
+    ]
+   ],
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "1 000+1="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T11-insert-space/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "1 000+1=",
+   "planned_text": "1 000+1=",
+   "steps": [
+    [
+     "type",
+     "1000+1="
+    ],
+    [
+     "caret",
+     1
+    ],
+    [
+     "type",
+     " "
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T11-insert-space/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "1 000+1=",
+   "planned_text": "1 000+1=",
+   "steps": [
+    [
+     "type",
+     "1000+1="
+    ],
+    [
+     "caret",
+     1
+    ],
+    [
+     "type",
+     " "
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T12-remove-space/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "1000+1=",
+   "planned_text": "1000+1=",
+   "steps": [
+    [
+     "type",
+     "1 000+1="
+    ],
+    [
+     "caret",
+     2
+    ],
+    [
+     "key",
+     "Backspace"
+    ]
+   ],
+   "expected_shown": [
+    "1001"
+   ],
+   "expected_units": 2460,
+   "hb_whole_shown": [
+    "1001"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2460.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1001"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "1000+1="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T12-remove-space/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "1000+1=",
+   "planned_text": "1000+1=",
+   "steps": [
+    [
+     "type",
+     "1 000+1="
+    ],
+    [
+     "caret",
+     2
+    ],
+    [
+     "key",
+     "Backspace"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T12-remove-space/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "1000+1=",
+   "planned_text": "1000+1=",
+   "steps": [
+    [
+     "type",
+     "1 000+1="
+    ],
+    [
+     "caret",
+     2
+    ],
+    [
+     "key",
+     "Backspace"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T13-prefix-strict-space/contenteditable": {
+   "style": "Strict",
+   "editor": "contenteditable",
+   "final_text": " 129+871=",
+   "planned_text": " 129+871=",
+   "steps": [
+    [
+     "type",
+     "29+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     " 1"
+    ]
+   ],
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      " 129+871="
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T13-prefix-strict-space/textarea": {
+   "style": "Strict",
+   "editor": "textarea",
+   "final_text": " 129+871=",
+   "planned_text": " 129+871=",
+   "steps": [
+    [
+     "type",
+     "29+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     " 1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T13-prefix-strict-space/input": {
+   "style": "Strict",
+   "editor": "input",
+   "final_text": " 129+871=",
+   "planned_text": " 129+871=",
+   "steps": [
+    [
+     "type",
+     "29+871="
+    ],
+    [
+     "caret",
+     0
+    ],
+    [
+     "type",
+     " 1"
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T14-second-sum/contenteditable": {
+   "style": "Regular",
+   "editor": "contenteditable",
+   "final_text": "1+1= 3+3=2",
+   "planned_text": "1+1= 3+3=2",
+   "steps": [
+    [
+     "type",
+     "1+1=2"
+    ],
+    [
+     "caret",
+     4
+    ],
+    [
+     "type",
+     " 3+3="
+    ]
+   ],
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "1+1= 3+3=2"
+     ]
+    }
+   ],
+   "matches_fresh": true
+  },
+  "T14-second-sum/textarea": {
+   "style": "Regular",
+   "editor": "textarea",
+   "final_text": "1+1= 3+3=2",
+   "planned_text": "1+1= 3+3=2",
+   "steps": [
+    [
+     "type",
+     "1+1=2"
+    ],
+    [
+     "caret",
+     4
+    ],
+    [
+     "type",
+     " 3+3="
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  },
+  "T14-second-sum/input": {
+   "style": "Regular",
+   "editor": "input",
+   "final_text": "1+1= 3+3=2",
+   "planned_text": "1+1= 3+3=2",
+   "steps": [
+    [
+     "type",
+     "1+1=2"
+    ],
+    [
+     "caret",
+     4
+    ],
+    [
+     "type",
+     " 3+3="
+    ]
+   ],
+   "matches_fresh": true,
+   "verdict": "SAME-AS-FRESH"
+  }
+ },
+ "browser_version": "144.0.2"
+}

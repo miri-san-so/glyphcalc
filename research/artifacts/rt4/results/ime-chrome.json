@@ -1,0 +1,155 @@
+{
+ "engine": "chrome",
+ "scenarios": {
+  "I1-compose-all": {
+   "during_text": "129+871=",
+   "during": {
+    "expected_shown": [
+     "1000"
+    ],
+    "expected_units": 2450,
+    "hb_whole_shown": [
+     "1000"
+    ],
+    "hb_whole_matches_oracle": true,
+    "measured_units": 2450.0,
+    "verdict": "CORRECT",
+    "consistent_with": [
+     {
+      "shown": [
+       "1000"
+      ],
+      "example_cuts": [],
+      "pieces": [
+       "129+871="
+      ]
+     }
+    ]
+   },
+   "final_text": "129+871=",
+   "final": {
+    "expected_shown": [
+     "1000"
+    ],
+    "expected_units": 2450,
+    "hb_whole_shown": [
+     "1000"
+    ],
+    "hb_whole_matches_oracle": true,
+    "measured_units": 2450.0,
+    "verdict": "CORRECT",
+    "consistent_with": [
+     {
+      "shown": [
+       "1000"
+      ],
+      "example_cuts": [],
+      "pieces": [
+       "129+871="
+      ]
+     }
+    ]
+   }
+  },
+  "I2-compose-equals": {
+   "during_text": "129+871=",
+   "during": {
+    "expected_shown": [
+     "1000"
+    ],
+    "expected_units": 2450,
+    "hb_whole_shown": [
+     "1000"
+    ],
+    "hb_whole_matches_oracle": true,
+    "measured_units": 2450.0,
+    "verdict": "CORRECT",
+    "consistent_with": [
+     {
+      "shown": [
+       "1000"
+      ],
+      "example_cuts": [],
+      "pieces": [
+       "129+871="
+      ]
+     }
+    ]
+   },
+   "final_text": "129+871=",
+   "final": {
+    "expected_shown": [
+     "1000"
+    ],
+    "expected_units": 2450,
+    "hb_whole_shown": [
+     "1000"
+    ],
+    "hb_whole_matches_oracle": true,
+    "measured_units": 2450.0,
+    "verdict": "CORRECT",
+    "consistent_with": [
+     {
+      "shown": [
+       "1000"
+      ],
+      "example_cuts": [],
+      "pieces": [
+       "129+871="
+      ]
+     }
+    ]
+   }
+  },
+  "I3-compose-prefix": {
+   "during_text": "129+871=",
+   "during": {
+    "expected_shown": [
+     "1000"
+    ],
+    "expected_units": 2450,
+    "hb_whole_shown": [
+     "1000"
+    ],
+    "hb_whole_matches_oracle": true,
+    "measured_units": 2450.0,
+    "verdict": "CORRECT",
+    "consistent_with": [
+     {
+      "shown": [
+       "1000"
+      ],
+      "example_cuts": [],
+      "pieces": [
+       "129+871="
+      ]
+     }
+    ]
+   },
+   "final_text": "129+871=",
+   "final": {
+    "expected_shown": [
+     "1000"
+    ],
+    "expected_units": 2450,
+    "hb_whole_shown": [
+     "1000"
+    ],
+    "hb_whole_matches_oracle": true,
+    "measured_units": 2450.0,
+    "verdict": "CORRECT",
+    "consistent_with": [
+     {
+      "shown": [
+       "1000"
+      ],
+      "example_cuts": [],
+      "pieces": [
+       "129+871="
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

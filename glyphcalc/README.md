@@ -180,8 +180,14 @@ growth cap (128× the input length) has the same effect, and the worst growth (4
 "burner" lookup groups in front of the program (1, 2, 4, … 4096 aliased passes, under the feature
 tags `cv01` to `cv13`; they were `ss01` to `ss13` before `ss01` became a real feature), so a single font
 can burn any budget from 0 to 8,191 passes. For 26 lines (all four operators, maximum lengths,
-several expressions per line), the test finds the largest budget without abort and then shapes every
-one of the next 600 budgets, each of which aborts. Each expression on a line is classified on its own:
+several expressions per line, plus 169-digit `+` / `-` lines and a 20 x 20 `x` line), the shipped fonts
+are swept through EVERY lookup of the pipeline (D46): truncated copies of the font give the burner count at
+which the abort first lands in each lookup, up to 32 budgets per lookup are shaped, and 10 extra "fine"
+burner groups (`cv14` to `cv23`, which match only a trailing `~`) place aborts inside lookups cheaper than
+one coarse step. The report lists the hits per lookup, and every long line must hit each lookup that
+charges ops for it. The v1 control keeps the old sweep (the next 600 budgets above the first abort).
+Each expression on a line is classified on its own. Table from the pre-D46 sweep (the shipped fonts
+now show 2,412 / 2,386 aborted shapings, still 0 wrong; see `tests/reports/abort-safety-*.json`):
 
 | font | aborted shapings | correct | no result | partial | **wrong** | class |
 |---|---|---|---|---|---|---|
