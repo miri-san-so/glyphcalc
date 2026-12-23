@@ -1153,8 +1153,9 @@ keep the cost per character low on every engine generation.
 
 Release candidate: worst sanitizer use 8.15% (Regular) and 8.16% (Strict), both on 2.6.4, and 3.50 to 4.78%
 on the other five versions [report: hb-versions.json]; the subtable cap is 3.79% used, so 26 complete walks
-would fit before the GSUB is dropped [report: sanitizer_budget.json]. `@WILD_READ` occupies 3 glyph-ID ranges,
-and the bound for it was amended to 3 (D45); each FETCH_t wildcard is 2 ranges [D53]. On HarfBuzz 15, a packed
+would fit before the GSUB is dropped [report: sanitizer_budget.json]. `@WILD_READ` occupied 3 glyph-ID ranges at
+80d0e45 (bound amended to 3 in D45); the release-candidate glyph order puts it back in 2, and each FETCH_t
+wildcard is 2 ranges [D45 update; D53; `tests/test_invariants.py`]. On HarfBuzz 15, a packed
 `1+1=` now uses 25.8% of the op budget per expression, against 6.7% before the chain passes [D53]: the four
 fetch passes each match a span of about R glyphs per column read (Section 4.11.8).
 
