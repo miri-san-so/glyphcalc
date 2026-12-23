@@ -38,9 +38,13 @@ For every built version and every font:
                   blank_over_hb2_buffer_cap. One-digit + - units grow about 39x, so ~43 or more of them
                   per line can hit the cap.
     arabic        a separate check: the same expressions as an LTR run with script=Arab, lang=ar (what a browser
-                  hands the font after Arabic text). KNOWN DIFFERENCE: HarfBuzz <= 2.7 reverses Arabic-script
-                  LTR runs, so Strict shows a wrong order there (RT2); that is recorded as informational for
-                  those versions. On >= 2.8 any mismatch fails (the rlig-only invariant, decision D25).
+                  hands the font after Arabic text), plus hb_constants.ARABIC_REVERSED_LINES (expressions typed
+                  backwards, e.g. ` =99+21 `). KNOWN DIFFERENCE (RT2, D41): HarfBuzz <= 2.7 reverses
+                  Arabic-script LTR runs, so the forward expressions do not match and nothing computes, while
+                  the backwards-typed lines reach the font in forward order. Regular computes those: on <= 2.7
+                  a WRONG outcome is tolerated on those lines only (at most len(ARABIC_REVERSED_LINES)); any
+                  WRONG on another line fails. Strict never computes in these runs (D41), 0 WRONG on every
+                  line. On >= 2.8 any mismatch fails (the rlig-only invariant, decision D25).
 
 The JSON report goes to tests/reports/hb-versions.json. Exit status 1 if any check fails.
 """
@@ -586,6 +590,29 @@ def check_lines(shaped, lines, expected_lines, display_map, oracle):
         raise RuntimeError(f"check_lines failed: {error}") from error
 
 
+def arabic_note(known_difference, strict_font, reversed_count):
+    """Return the report note of the Arabic-script check: exactly what is required and what is tolerated.
+
+    Args:
+        known_difference: True on HarfBuzz <= 2.7 (Arabic-script LTR runs reversed, RT2).
+        strict_font: True for the Strict font.
+        reversed_count: len(hb_constants.ARABIC_REVERSED_LINES).
+    """
+    try:
+        if not known_difference:
+            return "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)"
+        if strict_font:
+            return ("KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs. Strict computes in no "
+                    "right-to-left-script run (D41): 0 WRONG and no result required on every line, the "
+                    f"{reversed_count} backwards-typed lines included")
+        return ("KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so the forward expressions "
+                f"show no result; the {reversed_count} backwards-typed lines (ARABIC_REVERSED_LINES) reach the font "
+                f"in forward order and compute (D41's documented exception): up to {reversed_count} WRONG tolerated, "
+                "on those lines only (reversed_wrong_known_limit); a WRONG on any other line fails")
+    except Exception as error:
+        raise RuntimeError(f"arabic_note failed: {error}") from error
+
+
 def test_one(version, font_path, arguments, scratch_dir):
     """Run the budget, correctness and Arabic checks of one font on one built version.
 
@@ -682,9 +709,7 @@ def test_one(version, font_path, arguments, scratch_dir):
                                "outcomes": arabic_outcomes, "reversed_lines": reversed_count,
                                "reversed_wrong_known_limit": tolerated,
                                "expected_difference": known_difference,
-                               "note": ("KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so "
-                                        "nothing computes there; 0 WRONG is required" if known_difference else
-                                        "must be 0 on >= 2.8 (rlig-only invariant, D25)"),
+                               "note": arabic_note(known_difference, strict_font, reversed_count),
                                "examples": arabic_failures[:3]}
         if not known_difference and not strict_font and (arabic_failures or arabic_aborts):
             entry["problems"].append(f"{len(arabic_failures)} Arabic-script LTR mismatches on a version "
