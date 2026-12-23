@@ -67,7 +67,7 @@ no apps. v1 is tagged and verified. v2 is partly built on `main` (see §1 and §
 | Nested lookup calls per expression grow with its digits, not with W | HarfBuzz 2.6.4 allows `64 × length` calls and then refuses further ones silently | D38 |
 | Strict registers every RTL script tag with an empty language system | HarfBuzz 2.7 and older reverse RTL-script runs, so a backwards-typed expression would compute a false line | D41 |
 | Few passes; sanitizer use < 25% on the worst formula (including HarfBuzz ≤ 2.7's 8× budget; v2 uses 6.38% on 2.6.4, `hb-versions.json`) | Otherwise the WHOLE GSUB is silently dropped | D21, D23, RT2 |
-| Glyph order keeps wildcard classes in contiguous ID ranges | Glyph order alone can push a font over the sanitizer budget | RT2 |
+| Glyph order keeps wildcard classes in contiguous ID ranges (per-class bounds asserted by `tests/test_invariants.py`; WILD_READ ≤ 3) | Glyph order alone can push a font over the sanitizer budget | RT2, D45 |
 | CoreText growth stays under 128× the input length (target ≤ 64×) | Past that, CoreText skips all later lookups | D29 |
 | Keep the CLOSURE lookup | Without it, hb-subset drops deep glyphs | D34 |
 | Tests assert no aborts; the abort test classifies per expression (PARTIAL is allowed, WRONG is not) | An earlier "50×50 multiply works" claim was a masked abort | D32, D37 |
