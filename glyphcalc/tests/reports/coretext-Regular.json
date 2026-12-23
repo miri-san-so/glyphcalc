@@ -1,23 +1,23 @@
 {
  "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
  "style": "Regular",
- "cases": 1936,
- "passed": 1936,
+ "cases": 1978,
+ "passed": 1978,
  "growth_ratio_per_operator": {
   "+": {
-   "ratio": 15.75,
+   "ratio": 43.5,
    "input": "1+1=",
-   "output_glyphs": 63
+   "output_glyphs": 174
   },
   "-": {
-   "ratio": 15.75,
+   "ratio": 43.5,
    "input": "1-2=",
-   "output_glyphs": 63
+   "output_glyphs": 174
   },
   "−": {
-   "ratio": 15.75,
+   "ratio": 43.5,
    "input": "1−2=",
-   "output_glyphs": 63
+   "output_glyphs": 174
   },
   "*": {
    "ratio": 11.0,
@@ -40,11 +40,11 @@
    "output_glyphs": 43
   }
  },
- "growth_ratio_worst": 15.75,
+ "growth_ratio_worst": 43.5,
  "growth_ratio_limit": 64,
  "coretext_growth_cap": 128,
  "oracle_failures": [],
- "glyph_streams_compared_with_harfbuzz": 1856,
- "glyph_streams_identical": 1856,
+ "glyph_streams_compared_with_harfbuzz": 1900,
+ "glyph_streams_identical": 1900,
  "engine_mismatches": []
 }

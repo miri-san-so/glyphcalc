@@ -39,6 +39,8 @@ CLI_SAMPLE_SIZE = 2500
 SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
 MAX_FAILURES_SHOWN = 8
 CASES_PER_LENGTH_PAIR = 3
+OVERFLOW_SEED = 36
+OVERFLOW_RANDOM_LINES = 120
 STYLE_BOUNDARY = {
     constants.STYLE_REGULAR: constants.BOUNDARY_LOOSE,
     constants.STYLE_STRICT: constants.BOUNDARY_STRICT,
@@ -174,6 +176,16 @@ def over_limit_lines(max_digits):
                 for operator in ("+", "-", "\u2212"):
                     too_long = leading_digit + "7" * (testlib.addsub_width(max_digits) + extra_digits - 1)
                     lines.append(f"3{operator}{too_long}=")
+        # + / - overflow with random digits on both sides (D36): every rod state must turn dead.
+        random_source = testlib.make_random_source(OVERFLOW_SEED)
+        width = testlib.addsub_width(max_digits)
+        for _ in range(OVERFLOW_RANDOM_LINES):
+            long_side = testlib.random_number_text(random_source, width + random_source.randint(1, 3))
+            short_side = testlib.random_number_text(random_source, random_source.randint(1, width))
+            operator = random_source.choice(("+", "-", "\u2212"))
+            pair = (long_side, short_side) if random_source.random() < 0.5 else (short_side, long_side)
+            # A leading space is a valid start in both fonts, so Strict exercises overflow too.
+            lines.append(f" {pair[0]}{operator}{pair[1]}=")
         return lines
     except Exception as error:
         raise RuntimeError(f"over_limit_lines failed: {error}") from error

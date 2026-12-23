@@ -44,8 +44,8 @@
   "ttf_bytes": 95900,
   "woff2_bytes": 15420,
   "fea_bytes": 255127,
-  "seconds_feaLib_compile": 0.13,
-  "seconds_total": 0.49,
+  "seconds_feaLib_compile": 0.19,
+  "seconds_total": 0.55,
   "paths": {
     "ttf": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-LCD.ttf",
     "woff2": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-LCD.woff2",

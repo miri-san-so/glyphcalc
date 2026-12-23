@@ -31,8 +31,8 @@
    "failures": []
   },
   "lengths": {
-   "cases": 8400,
-   "passed": 8400,
+   "cases": 10425,
+   "passed": 10425,
    "aborts": 0,
    "failures": []
   },
@@ -43,14 +43,14 @@
    "failures": []
   },
   "edge": {
-   "cases": 336,
-   "passed": 336,
+   "cases": 492,
+   "passed": 492,
    "aborts": 0,
    "failures": []
   },
   "rt1": {
-   "cases": 67,
-   "passed": 67,
+   "cases": 70,
+   "passed": 70,
    "aborts": 0,
    "failures": []
   },
@@ -83,15 +83,9 @@
    "passed": 3000,
    "aborts": 0,
    "failures": []
-  },
-  "exhaustive": {
-   "cases": 124700,
-   "passed": 124700,
-   "aborts": 0,
-   "failures": []
   }
  },
- "seconds_in_process": 6.35,
+ "seconds_in_process": 20.8,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -102,13 +96,13 @@
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 155.6,
-  "sub": 90.0,
-  "mul": 101.2,
-  "div": 100.0,
-  "short_add": 35.9
+  "add": 561.8,
+  "sub": 336.0,
+  "mul": 81.0,
+  "div": 76.8,
+  "short_add": 96.5
  },
- "total_cases": 162117,
+ "total_cases": 39601,
  "total_failures": 0,
  "total_aborts": 0
 }

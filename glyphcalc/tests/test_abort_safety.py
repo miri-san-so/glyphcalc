@@ -19,7 +19,12 @@ number of ops per glyph and changes nothing. The burners are split into 13 group
 number B = 0..8191 of passes just by switching features on. For every test line we find the
 largest B without an abort (binary search), then sweep B upward: each step moves the abort point
 a few ops earlier through the pipeline, from REVEAL back to the burners themselves. Every output
-is classified as CORRECT (the oracle's rendering), NO RESULT (exactly the typed text) or WRONG.
+is classified as CORRECT (the oracle's rendering), NO RESULT (exactly the typed text), PARTIAL
+(every expression shows either its exact result or no result, at least one of each) or WRONG
+(any other output, i.e. some expression shows digits that are not its result). Classification is
+per expression (v2, decision D37): an abort inside SEAL, which since D36 walks every result rod,
+seals the expressions left of the abort point and none to its right, so a line of several
+expressions can legitimately end up PARTIAL; fail-closed means no expression is ever WRONG.
 
 --control runs the same sweep on the v1 build from before this rework (results revealed by the
 Type 8 RIPPLE pass and finished by forward passes), which is expected to be UNSAFE: it shows the
@@ -50,6 +55,7 @@ DEFAULT_SWEEP = 600
 MINIMUM_LINE_LENGTH = 8
 OUTCOME_CORRECT = "correct"
 OUTCOME_NO_RESULT = "no_result"
+OUTCOME_PARTIAL = "partial"
 OUTCOME_WRONG = "WRONG"
 # Negative control: the pre-rework v1 font (no SEAL/REVEAL), kept as a test fixture.
 CONTROL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "v1-control")
@@ -268,8 +274,41 @@ def visible_text(decoded, hidden_advances):
         raise RuntimeError(f"visible_text failed: {error}") from error
 
 
+def matches_some_results(decoded, text, expressions):
+    """Return True if ``decoded`` is ``text`` with each expression's result either inserted
+    exactly after its '=' or left out (per-expression fail-closed, decision D37).
+
+    Args:
+        decoded: visible text.
+        text: the input line.
+        expressions: oracle list of (end index after '=', result text), in order.
+    """
+    try:
+        def match_from(expression_index, text_cursor, decoded_cursor):
+            """Match the rest of the line from these positions, trying 'shown' then 'not shown'."""
+            try:
+                if expression_index == len(expressions):
+                    return decoded[decoded_cursor:] == text[text_cursor:]
+                end, result = expressions[expression_index]
+                segment = text[text_cursor:end]
+                if decoded[decoded_cursor:decoded_cursor + len(segment)] != segment:
+                    return False
+                after_segment = decoded_cursor + len(segment)
+                if decoded[after_segment:after_segment + len(result)] == result \
+                        and match_from(expression_index + 1, end, after_segment + len(result)):
+                    return True
+                return match_from(expression_index + 1, end, after_segment)
+            except Exception as inner_error:
+                raise RuntimeError(f"match_from failed: {inner_error}") from inner_error
+
+        return match_from(0, 0, 0)
+    except Exception as error:
+        raise RuntimeError(f"matches_some_results failed: {error}") from error
+
+
 def classify(decoded, text, oracle):
-    """Return OUTCOME_CORRECT, OUTCOME_NO_RESULT or OUTCOME_WRONG for one line as a reader sees it.
+    """Return OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL or OUTCOME_WRONG for one line
+    as a reader sees it (see the module docstring).
 
     Args:
         decoded: visible text (results unmarked, hidden glyphs already removed).
@@ -281,6 +320,8 @@ def classify(decoded, text, oracle):
             return OUTCOME_CORRECT
         if decoded == text:
             return OUTCOME_NO_RESULT
+        if matches_some_results(decoded, text, oracle.expressions(text)):
+            return OUTCOME_PARTIAL
         return OUTCOME_WRONG
     except Exception as error:
         raise RuntimeError(f"classify failed: {error}") from error
@@ -321,7 +362,7 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
                 low = middle
             else:
                 high = middle
-        counts = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_WRONG: 0}
+        counts = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_PARTIAL: 0, OUTCOME_WRONG: 0}
         wrong_examples = []
         aborted_runs = 0
         for burner_count in range(high, min(burner_limit, high + sweep_count) + 1):
@@ -361,7 +402,7 @@ def main(argv=None):
         burner_font = shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
         prefix = "" if arguments.control else test_harfbuzz.sentinel_prefix(boundary_mode)
         results = []
-        totals = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_WRONG: 0}
+        totals = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_PARTIAL: 0, OUTCOME_WRONG: 0}
         clean_failures = 0
         for text in test_lines(max_digits, prefix):
             summary = sweep_line(shaper, burner_font, display_map, oracle, text, arguments.sweep,
@@ -374,12 +415,13 @@ def main(argv=None):
             print(f"[abort {label}] {text.strip()[:44]:44s} aborted {summary['aborted_runs']:4d}: "
                   f"correct {summary['outcomes_after_abort'][OUTCOME_CORRECT]:4d} "
                   f"no-result {summary['outcomes_after_abort'][OUTCOME_NO_RESULT]:4d} "
+                  f"partial {summary['outcomes_after_abort'][OUTCOME_PARTIAL]:4d} "
                   f"WRONG {summary['outcomes_after_abort'][OUTCOME_WRONG]:4d}")
             for example in summary["wrong_examples"][:2]:
                 print(f"      wrong with {example['burners']} burners: {example['shown']!r}")
         if totals[OUTCOME_WRONG]:
             verdict = "unsafe"
-        elif totals[OUTCOME_NO_RESULT]:
+        elif totals[OUTCOME_NO_RESULT] or totals[OUTCOME_PARTIAL]:
             verdict = "fail-closed"
         else:
             verdict = "abort-exact"
@@ -391,7 +433,8 @@ def main(argv=None):
         with open(report_path, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=1, ensure_ascii=False)
         print(f"ABORT SAFETY {label}: {sum(totals.values())} aborted shapings -> correct {totals[OUTCOME_CORRECT]}, "
-              f"no result {totals[OUTCOME_NO_RESULT]}, WRONG {totals[OUTCOME_WRONG]} => {verdict.upper()} "
+              f"no result {totals[OUTCOME_NO_RESULT]}, partial {totals[OUTCOME_PARTIAL]}, "
+              f"WRONG {totals[OUTCOME_WRONG]} => {verdict.upper()} "
               f"-> {report_path}")
         if arguments.control:
             return 0 if verdict == "unsafe" else 1

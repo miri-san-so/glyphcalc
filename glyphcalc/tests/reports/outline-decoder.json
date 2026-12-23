@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 11448,
-   "passed": 11448,
+   "cases": 13512,
+   "passed": 13512,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 11488,
-   "passed": 11488,
+   "cases": 13552,
+   "passed": 13552,
    "failures": [],
    "failure_count": 0
   }
@@ -19,7 +19,7 @@
    "skipped": null,
    "cases": 207,
    "passed": 207,
-   "glyph_count": 2074,
+   "glyph_count": 1524,
    "failures": [],
    "failure_count": 0
   },
@@ -28,7 +28,7 @@
    "skipped": null,
    "cases": 207,
    "passed": 207,
-   "glyph_count": 2074,
+   "glyph_count": 1524,
    "failures": [],
    "failure_count": 0
   },
@@ -37,7 +37,7 @@
    "skipped": null,
    "cases": 207,
    "passed": 207,
-   "glyph_count": 2074,
+   "glyph_count": 1524,
    "failures": [],
    "failure_count": 0
   },
@@ -46,11 +46,11 @@
    "skipped": null,
    "cases": 207,
    "passed": 207,
-   "glyph_count": 2074,
+   "glyph_count": 1524,
    "failures": [],
    "failure_count": 0
   }
  },
- "seconds": 2.5,
+ "seconds": 18.7,
  "total_failures": 0
 }

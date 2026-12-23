@@ -485,6 +485,80 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     - Chrome 53/53, Firefox 52/52, WebKit and Safari 48/48
     - live typing: the control is detected.
 
+## D36. v2 adder: rods read at constant distances for + and − (W = 169), O(1) SEAL/REVEAL
+- **Before (v1, D19):** + and − padded both operands to N = 20 with invisible zeros (position tags
+  `aT/bT{v}_{p}`, 600 B-side glyphs), then COPY_A/COPY_B read each column at a fixed distance. Width cost
+  glyphs (~100 per extra digit) and CoreText growth (3N+4), capping + and − at N ≈ 169 in theory and 20
+  in practice. REVEAL tried one rule per distance from `=`: O(N²) work per result glyph.
+- **After:**
+  - + and − use the research/05 §4.1 idea, adapted to the v1 pipeline. PAD inserts a top rod and W
+    rods after `=`, with no operand padding. **FETCH_B** (Type 8) has rod k read b_k at the constant
+    distance W+2. **FETCH_A** (Type 8, `IgnoreLigatures`) has rod k read a_k at W+3, because the
+    confirmed B digits are GDEF **ligatures** and are invisible to it. The rods then hold exactly the
+    v1 column states (`s{t}`, `sd{v}`), so v1's LOCAL (sign), RIPPLE (carry/borrow) and ZEROS run
+    unchanged.
+  - Exhaustion chains: once a rod finds no digit, every rod to its left is told so by its processed
+    right neighbour. So no read ever leaves its own expression.
+  - The top rod (column W+1) can only read a digit when an operand has more than W digits, so it is
+    the overflow detector. Overflow turns the expression's rods into `dead`, which is never sealed:
+    no result, as v1's revert gave.
+  - + and − tags carry no position (`aP{v}`, `bT{v}`), so **W costs no glyphs**. × and ÷ keep the padded
+    frame at N = 20.
+  - **SEAL** (still the last forward pass) seals the result from its `=` rightwards and makes only the
+    LAST glyph visible. **REVEAL** (Type 8) uncovers sealed glyphs right to left from that end. Both
+    cost O(1) per glyph. Fail-closed still holds: an abort before or inside SEAL leaves no visible end
+    glyph, so REVEAL has nothing to start from.
+- **Why W = 169:** the research/06 CoreText budget for + and −. With rods, `1+1=` grows to 4 + 170
+  glyphs, which is 43.5× (target ≤ 64×, cap 128×, D29). The width is now a build option
+  (`--addsub-digits`).
+- **Guard policy change (consequence, ADOPTED):** a position-free tag cannot know that a + / − operand is
+  too long. So `2+2=  1-<170 digits>=` now computes `2+2=4`: a well-formed + / − expression after
+  `= spaces` releases the RT1-3 guard even when it is too long to compute itself. The guard exists for
+  `2+2= 5`, which is unchanged. × and ÷ keep the v1 rule: A over N digits is an overflow tag, and the
+  guard holds. The oracle (`testlib.Oracle.starts_expression`) states the new rule. Two hand-written RT1
+  cases changed because 21-digit sums now compute. Three cases were added (170 digits, and 21 digits
+  with ×).
+- **Evidence (2026-12-23):**
+  - **Engine probe:** CoreText honours `IgnoreLigatures`. Theory's `adder_W20.ttf` gave identical,
+    correct glyph streams in CoreText and HarfBuzz.
+  - **First build:** 321/321 smoke cases, including 169-digit sums, negatives, overflow at 170 digits
+    and the guards.
+  - **HarfBuzz suite** (uharfbuzz 15.0, exhaustive), 0 aborts:
+    - Regular 164,136/164,138 before the RT1 update, then 39,441/39,441 (non-exhaustive) after it
+    - Strict the same
+    - the 77 first-run failures were all the guard policy above.
+  - **CoreText vs hb-shape 14.2.1:** 69/69 glyph streams identical (random 1–169-digit sums).
+  - **Size:** 1,524 glyphs (v1 2,074), 14 top-level lookups (v1 13), 101 lookups in total, GSUB 54,120 B
+    (v1 59,854), WOFF2 15.3 KB (v1 19.2 KB).
+  - **Speed** (HarfBuzz 15, median per line):
+    - `12+30=` 75 µs (v1 35 µs)
+    - 20+20 digits 535 µs (v1 155 µs)
+    - 169+169 digits 4.1 ms
+    - ×/÷ unchanged, 70–80 µs.
+
+    Short sums cost 2–3× v1 because every sum now carries 170 rods. That is the price of W = 169.
+  - **Full suite:** pending; the next entry records it.
+- **Status:** ADOPTED (v2 engine for + and −).
+
+## D37. Abort test classifies per expression (found by the v2 run)
+- **Before:** `test_abort_safety.py` classified each LINE as correct (the oracle's rendering), no result
+  (exactly the typed text), or WRONG (anything else).
+- **Trigger:** the first full v2 run reported Regular "UNSAFE: 22 WRONG of 12,020". In every case the
+  abort landed inside SEAL on a line of several expressions. The expressions left of the abort point
+  showed their correct results and the ones to the right showed none, e.g.
+  `129+871=1000 3-5=-2 12×9= 17/5=`.
+  - v1's SEAL was a one-glyph substitution per `=`, which a forced abort almost never hit.
+  - v2's SEAL walks every result rod (D36), so aborts land inside it often.
+  - No digit shown was wrong.
+- **After:** a fourth class, **PARTIAL**: every expression shows either its exact result or no result,
+  with at least one of each. WRONG now means "some expression shows digits that are not its result",
+  which is the property D33 promises. The verdict is fail-closed when WRONG = 0.
+- **Evidence:**
+  - Regular: 12,020 aborted shapings: correct 10, no result 11,988, partial 22, **wrong 0**.
+  - Strict: correct 9, no result 11,992, partial 19, **wrong 0**.
+  - The v1 negative control is still UNSAFE with 779 wrong, so the test still detects wrong digits.
+- **Status:** ADOPTED (test methodology; the README abort table gains the partial column).
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
