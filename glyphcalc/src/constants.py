@@ -158,7 +158,7 @@ CHAR_NBSP = "\u00a0"
 CHAR_NNBSP = "\u202f"
 CHAR_TAB = "\t"
 # Every space-like character maps to the one space glyph (research/03 rule 4.1.2, RT1-2):
-# a font fallback at NBSP/NNBSP would otherwise split the run there. D45 (RT4-A6/A7) adds the
+# a font fallback at NBSP/NNBSP would otherwise split the run there. RT4-A6/A7 adds the
 # other Zs spaces (U+2000-2006, U+205F, U+3000: HarfBuzz already drew them with the space glyph,
 # Firefox and CoreText fell back to another font and split the run) and the TAB.
 SPACE_LIKE_CHARS = (CHAR_SPACE + CHAR_NBSP + CHAR_NNBSP + "\u2007\u2008\u2009\u200a" + CHAR_TAB
@@ -180,7 +180,7 @@ def codepoint_glyph_name(code_point):
         raise RuntimeError(f"codepoint_glyph_name({code_point}) failed: {error}") from error
 
 
-# Decision D45 (RT4-A): look-alike characters get visible glyphs, so they stay in the run (no
+# RT4-A: look-alike characters get visible glyphs, so they stay in the run (no
 # fallback split) and never compute. Each one is a bad predecessor of A like every covered glyph.
 # Operator look-alikes (A4): `2·3+4=`, `10–3+2=`, `1⁄2+1=` showed the last link alone.
 LOOKALIKE_OPERATOR_CHARS = "\u00b7\u22c5\u2219\u2044\u2215\u2217\u2715\u2a2f\uff0b\uff0d\uff0a\uff0f"
@@ -287,12 +287,12 @@ TEXT_GLYPH_CHARS = {
        if glyph_name not in RAW_GLYPH_CHARS},
     **dict(zip(FULLWIDTH_DIGIT_NAMES, FULLWIDTH_DIGIT_CHARS)),
     **APOSTROPHE_LIKE,
-    # D45: look-alikes, then the foreign digits (one contiguous glyph-ID range, class FOREIGN_DIGIT).
+    # RT4-A: look-alikes, then the foreign digits (one contiguous glyph-ID range, class FOREIGN_DIGIT).
     **LOOKALIKE_GLYPH_NAMES,
     **dict(zip(FOREIGN_DIGIT_NAMES, FOREIGN_DIGIT_CHARS)),
 }
 
-# Decision D42, widened by D45 (RT4-A3): '=' followed across spaces by one of these and then a
+# Decision D42, widened by RT4-A3: '=' followed across spaces by one of these and then a
 # digit is an answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`, `7-9= –2`, `5+3= $9`): no
 # result, like `2+2=4`. Directly after '=' EVERY visible glyph followed by a digit guards it
 # (`5+3=$9`, `2+2=,5`, `1+1=>2`), see GUARD_VISIBLE in gsub_program.
@@ -301,7 +301,7 @@ SIGN_POINT_GLYPHS = tuple(
     {**{character: name for name, character in RAW_GLYPH_CHARS.items()},
      **{character: name for name, character in TEXT_GLYPH_CHARS.items()}}[character]
     for character in SIGN_POINT_CHARS)
-# Decision D45 (RT4-A1): a space run that follows one of these cannot be the left boundary of A,
+# RT4-A1: a space run that follows one of these cannot be the left boundary of A,
 # like a run after a digit (D40): `1 + 2*3=` and `10 - 3+2=` showed the last link alone. '=' and
 # its full-width look-alike are not in it: `1+1= 2+2=` computes both (D35).
 SPACE_RUN_BLOCKER_CHARS = "".join(OPERATOR_CHARS.values()) + LOOKALIKE_OPERATOR_CHARS + DASH_CHARS + MATH_SIGN_CHARS

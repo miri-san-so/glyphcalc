@@ -353,7 +353,7 @@ def emit_classes(writer, max_digits, boundary_mode):
         # Guard and boundary classes.
         writer.define_class("GLUE_ALL", covered_glyphs())
         writer.define_class("FW_DIGIT", constants.FULLWIDTH_DIGIT_NAMES)
-        # Digits of other notations (D45, RT4-A9): never computed, but digit-like for every guard.
+        # Digits of other notations (RT4-A9): never computed, but digit-like for every guard.
         writer.define_class("FOREIGN_DIGIT", constants.FOREIGN_DIGIT_NAMES)
         writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@ALL_AT", "@AP", "@AO",
                                            "@BT", "@DT"])
@@ -361,10 +361,10 @@ def emit_classes(writer, max_digits, boundary_mode):
         # expression, e.g. "1+1= 2+2=") lets the '=' compute.
         writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@AO", "@BT", "@DT"])
         writer.define_class("SIGN_POINT", list(constants.SIGN_POINT_GLYPHS))
-        # D45 (RT4-A3): directly after '=', every visible glyph followed by a digit is a written answer.
+        # RT4-A3: directly after '=', every visible glyph followed by a digit is a written answer.
         writer.define_class("GUARD_VISIBLE", [glyph for glyph in covered_glyphs() if glyph != constants.GLYPH_SPACE])
         writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@BAV", "@BSV", "@DV", "@BX_ALL"])
-        # D45 (RT4-A1): a space run after one of these is never the left boundary of A (spD chain).
+        # RT4-A1: a space run after one of these is never the left boundary of A (spD chain).
         writer.define_class("SPACE_RUN_BLOCKER", ["@DIGIT_ANY"] + list(constants.SPACE_RUN_BLOCKER_GLYPHS))
         writer.define_class("TIMES_LETTER", list(constants.TIMES_LETTER_GLYPHS))
         writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
@@ -471,11 +471,11 @@ def emit_tag(writer, max_digits):
         writer.begin_lookup(constants.LOOKUP_TAG)
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @EQUAL_ANY by {constants.GLYPH_EQUAL}")
-        # D45 (RT4-A2/A10): '=' followed by a combining mark ('=' + U+0338 is a decomposed U+2260;
+        # RT4-A2/A10: '=' followed by a combining mark ('=' + U+0338 is a decomposed U+2260;
         # CGJ, a strike-through) is not an '=' a reader sees: it stays untouched.
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' {constants.GLYPH_COMBINING_MARK} by {constants.GLYPH_EQUAL}")
         # A signed or decimal number after '=' is a written answer (D42): '=' stays untouched,
-        # directly or across spaces. D45 (RT4-A3) widens the direct case to ANY visible glyph then
+        # directly or across spaces. RT4-A3 widens the direct case to ANY visible glyph then
         # a digit (`5+3=$9`, `2+2=,5`, `1+1=>2`, `3-5=–2`). Such a glyph is a bad predecessor of A,
         # so even an A tag after it guards.
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @GUARD_VISIBLE @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
@@ -528,7 +528,7 @@ def emit_confirm(writer, max_digits, boundary_mode):
         # Space runs of any length (D40): a space after a digit (or after such a space) becomes spD,
         # so an A tag only has to look at the glyph next to it. TAG's spG goes back to a space.
         space_raw = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_SPACE_BEFORE_DIGIT])
-        # D45 (RT4-A1): an operator (or look-alike) starts the chain too: `1 + 2*3=` is no expression;
+        # RT4-A1: an operator (or look-alike) starts the chain too: `1 + 2*3=` is no expression;
         # so does a letter x / X after a digit, an operator or such a run (`2 x 3+4=`).
         writer.rule(f"sub @SPACE_RUN_BLOCKER {space_raw}' by {constants.GLYPH_SPACE_AFTER_DIGIT}")
         writer.rule(f"sub {glyph_list(['@SPACE_RUN_BLOCKER', constants.GLYPH_SPACE_AFTER_DIGIT])} @TIMES_LETTER "
@@ -538,7 +538,7 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule(f"sub {constants.GLYPH_SPACE_AFTER_DIGIT} @A_TAGS' by {raw_per_tag}")
         writer.rule(f"sub @A_VALID @A_TAGS' by {valid_per_tag}")
         if boundary_mode == constants.BOUNDARY_STRICT:
-            # D45 (RT4-A8): an '=' right after a digit ends an earlier equation (` 2+2=5+1=`,
+            # RT4-A8: an '=' right after a digit ends an earlier equation (` 2+2=5+1=`,
             # ` 1+1=2+2=`, ` 8/2=9/3=`); it is not the start marker.
             writer.rule(f"sub @DIGIT_ANY {constants.GLYPH_EQUAL} @A_TAGS' by {raw_per_tag}")
             sentinels = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_EQUAL])

@@ -1,12 +1,12 @@
 """Outlines for the text glyphs (printable ASCII, full-width digits, quotes, combining mark, and
-the look-alike operators, dashes, currency signs and foreign digits of decision D45).
+the look-alike operators, dashes, currency signs and foreign digits of RT4-A).
 
 A 14-segment LCD look that matches the 7-segment digits of glyph_outlines.py: the same
 segment thickness, the same cell (x 90..510, y 0..700) and the same hexagonal bar tips.
 Every glyph is a list of named segments (SEGMENT_SPECS) drawn on top of each other; the
 letters and punctuation are table-driven (CHARACTER_SEGMENTS, keyed by the character).
 
-No letter may look like a digit (D45, RT4-A5: `2+2=OK` read `2+2=40K`): O and Q have large
+No letter may look like a digit (RT4-A5: `2+2=OK` read `2+2=40K`): O and Q have large
 rounded corners, S a diagonal lower stroke, G a low spur, l and i a foot. The digits themselves
 are unchanged. tests/test_outline_decoder.py checks it from the outlines.
 """
@@ -59,12 +59,12 @@ COMMA_HEAD_BOTTOM = 620
 COMMA_HALF_WIDTH = 40
 BRACE_AXIS = AXIS_CENTER - 20
 SEGMENT_SEPARATOR = " "
-# D45 letter shapes (RT4-A5).
+# RT4-A5 letter shapes (RT4-A5).
 ROUND_CORNER = 150
 G_SPUR_HEIGHT = 280
 L_STEM_X = AXIS_CENTER - 60
 I_SERIF_HALF = 140
-# D45 look-alike glyphs (RT4-A2/A3/A4).
+# RT4-A look-alike glyphs (RT4-A2/A3/A4).
 FULLWIDTH_OPERATOR_SHIFT = FULLWIDTH_SHIFT
 MIDDLE_DOT_HALF = 40
 OPERATOR_DOT_HALF = 32
@@ -499,7 +499,7 @@ def text_glyph_contours(glyph_name):
 
 
 def boxed_digit_contours(digit_value, box, half_thickness, gap=GAP):
-    """Return a 7-segment digit drawn in any box, with any bar thickness (foreign digits, D45).
+    """Return a 7-segment digit drawn in any box, with any bar thickness (foreign digits, RT4-A9).
 
     The geometry is glyph_outlines.segment_polygon's, with the box and thickness as parameters.
 
@@ -642,7 +642,7 @@ def thin_bar(left_x, right_x, center_y):
 
 
 def lookalike_contours(character):
-    """Return the outline of a D45 look-alike glyph (operators, dashes, currency, negated relations).
+    """Return the outline of an RT4-A look-alike glyph (operators, dashes, currency, negated relations).
 
     Args:
         character: one of constants.LOOKALIKE_CHARS.
