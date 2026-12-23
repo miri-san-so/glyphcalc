@@ -1,14 +1,14 @@
 {
  "style": "Regular",
  "max_digits": 20,
- "lines": 88937,
+ "lines": 89129,
  "aborted_lines": 0,
  "wrong_lines": 0,
  "wrong_examples": [],
  "lookups": {
   "GLUE": {
    "defined_non_identity": 0,
-   "identity_mappings": 111,
+   "identity_mappings": 273,
    "observed": 0,
    "fraction": null,
    "fired": true,
@@ -3756,19 +3756,47 @@
    "reachable_but_unobserved": []
   },
   "REVEAL": {
-   "defined_non_identity": 14,
+   "defined_non_identity": 28,
    "identity_mappings": 0,
    "observed": 13,
-   "fraction": 0.9286,
+   "fraction": 0.4643,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
-    "hsErr -> resErr"
+    "hs0 -> h0",
+    "hs1 -> h1",
+    "hs2 -> h2",
+    "hs3 -> h3",
+    "hs4 -> h4",
+    "hs5 -> h5",
+    "hs6 -> h6",
+    "hs7 -> h7",
+    "hs8 -> h8",
+    "hs9 -> h9",
+    "hsErr -> hErr",
+    "hsErr -> resErr",
+    "hsMinus -> hMinus",
+    "hsPoint -> hPoint",
+    "hsRem -> hRem"
    ],
    "unobserved_all": [
-    "hsErr -> resErr"
+    "hs0 -> h0",
+    "hs1 -> h1",
+    "hs2 -> h2",
+    "hs3 -> h3",
+    "hs4 -> h4",
+    "hs5 -> h5",
+    "hs6 -> h6",
+    "hs7 -> h7",
+    "hs8 -> h8",
+    "hs9 -> h9",
+    "hsErr -> hErr",
+    "hsErr -> resErr",
+    "hsMinus -> hMinus",
+    "hsPoint -> hPoint",
+    "hsRem -> hRem"
    ],
-   "unreachable": 1,
+   "unreachable": 15,
    "reachable_defined": 13,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
@@ -3791,6 +3819,38 @@
    "unreachable_claimed_but_not_defined": [],
    "reachable_but_unobserved": []
   },
+  "CAPS_LOWER": {
+   "defined_non_identity": 26,
+   "identity_mappings": 0,
+   "observed": 26,
+   "fraction": 1.0,
+   "fired": true,
+   "observed_not_in_program_extraction": 0,
+   "unobserved_examples": [],
+   "unobserved_all": [],
+   "unreachable": 0,
+   "reachable_defined": 26,
+   "reachable_fraction": 1.0,
+   "unreachable_claimed_but_observed": [],
+   "unreachable_claimed_but_not_defined": [],
+   "reachable_but_unobserved": []
+  },
+  "CAPS_UPPER": {
+   "defined_non_identity": 0,
+   "identity_mappings": 26,
+   "observed": 0,
+   "fraction": null,
+   "fired": true,
+   "observed_not_in_program_extraction": 0,
+   "unobserved_examples": [],
+   "unobserved_all": [],
+   "unreachable": 0,
+   "reachable_defined": 0,
+   "reachable_fraction": null,
+   "unreachable_claimed_but_observed": [],
+   "unreachable_claimed_but_not_defined": [],
+   "reachable_but_unobserved": []
+  },
   "CLOSURE": {
    "defined_non_identity": 0,
    "identity_mappings": 0,
@@ -3809,12 +3869,12 @@
   }
  },
  "never_fired": [],
- "overall_defined": 16653,
- "overall_observed": 13582,
- "overall_fraction": 0.8156,
- "overall_unreachable": 3071,
- "overall_reachable_defined": 13582,
- "overall_reachable_observed": 13582,
+ "overall_defined": 16693,
+ "overall_observed": 13608,
+ "overall_fraction": 0.8152,
+ "overall_unreachable": 3085,
+ "overall_reachable_defined": 13608,
+ "overall_reachable_observed": 13608,
  "overall_reachable_fraction": 1.0,
  "reachability_failures": 0,
  "length_pairs_observed": {
@@ -4490,10 +4550,6 @@
    [
     3,
     40
-   ],
-   [
-    3,
-    76
    ],
    [
     3,
@@ -8192,10 +8248,6 @@
     148
    ],
    [
-    49,
-    160
-   ],
-   [
     50,
     1
    ],
@@ -8242,10 +8294,6 @@
    [
     51,
     65
-   ],
-   [
-    51,
-    71
    ],
    [
     51,
@@ -17411,10 +17459,6 @@
    ],
    [
     32,
-    42
-   ],
-   [
-    32,
     44
    ],
    [
@@ -19071,10 +19115,6 @@
    ],
    [
     63,
-    74
-   ],
-   [
-    63,
     91
    ],
    [
@@ -19656,10 +19696,6 @@
    [
     75,
     120
-   ],
-   [
-    75,
-    131
    ],
    [
     75,
@@ -20980,10 +21016,6 @@
    [
     100,
     160
-   ],
-   [
-    101,
-    21
    ],
    [
     101,
@@ -23019,10 +23051,6 @@
    ],
    [
     140,
-    146
-   ],
-   [
-    140,
     160
    ],
    [
@@ -23424,10 +23452,6 @@
    [
     150,
     5
-   ],
-   [
-    150,
-    22
    ],
    [
     150,
@@ -26345,5 +26369,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 141.0
+ "seconds": 136.1
 }

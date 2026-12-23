@@ -4,29 +4,30 @@
  "harfbuzz": "15.0.0",
  "burner_groups": 13,
  "sweep_per_line": 600,
- "aborted_runs_total": 3951,
+ "aborted_runs_total": 4150,
  "outcomes_after_abort": {
-  "correct": 131,
-  "no_result": 3800,
+  "correct": 132,
+  "no_result": 3998,
   "partial": 20,
+  "pending": 0,
   "WRONG": 0
  },
  "lines_wrong_without_abort": 0,
  "verdict": "fail-closed",
  "lookup_hits_total": {
-  "GLUE": 114,
-  "TAG": 86,
-  "CONFIRM": 89,
-  "FETCH_1": 783,
-  "FETCH_2": 687,
-  "FETCH_3": 328,
-  "FETCH_4": 283,
-  "NORMALIZE": 153,
-  "LOCAL": 31,
-  "ZEROS": 105,
-  "SEAL": 194,
-  "REVEAL": 19,
-  "burners": 117,
+  "GLUE": 119,
+  "TAG": 90,
+  "CONFIRM": 94,
+  "FETCH_1": 837,
+  "FETCH_2": 719,
+  "FETCH_3": 360,
+  "FETCH_4": 315,
+  "NORMALIZE": 164,
+  "LOCAL": 33,
+  "ZEROS": 107,
+  "SEAL": 206,
+  "REVEAL": 20,
+  "burners": 123,
   "MUL_FILL_A0": 156,
   "MUL_CSA": 195,
   "MUL_CARRY": 14,
@@ -34,7 +35,7 @@
   "COPY_A": 71,
   "REMAINDER": 7,
   "RIPPLE": 8,
-  "PAD_OPERANDS": 3,
+  "PAD_OPERANDS": 4,
   "MUL_FILL_A": 192
  },
  "long_lines_missing_expected_hits": [],
@@ -47,6 +48,7 @@
     "correct": 1,
     "no_result": 128,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -119,6 +121,7 @@
     "correct": 0,
     "no_result": 126,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -185,6 +188,7 @@
     "correct": 0,
     "no_result": 126,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -251,6 +255,7 @@
     "correct": 0,
     "no_result": 79,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -315,6 +320,7 @@
     "correct": 0,
     "no_result": 46,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -377,6 +383,7 @@
     "correct": 0,
     "no_result": 5,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -429,6 +436,7 @@
     "correct": 0,
     "no_result": 126,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -495,6 +503,7 @@
     "correct": 0,
     "no_result": 94,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -573,6 +582,7 @@
     "correct": 1,
     "no_result": 104,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -655,6 +665,7 @@
     "correct": 0,
     "no_result": 104,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -735,6 +746,7 @@
     "correct": 1,
     "no_result": 104,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -817,6 +829,7 @@
     "correct": 1,
     "no_result": 97,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -897,6 +910,7 @@
     "correct": 1,
     "no_result": 65,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -973,6 +987,7 @@
     "correct": 1,
     "no_result": 65,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1049,6 +1064,7 @@
     "correct": 1,
     "no_result": 35,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1123,6 +1139,7 @@
     "correct": 1,
     "no_result": 35,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1197,6 +1214,7 @@
     "correct": 0,
     "no_result": 96,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1275,6 +1293,7 @@
     "correct": 1,
     "no_result": 35,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1349,6 +1368,7 @@
     "correct": 0,
     "no_result": 124,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1417,6 +1437,7 @@
     "correct": 0,
     "no_result": 127,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1483,6 +1504,7 @@
     "correct": 1,
     "no_result": 128,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1555,6 +1577,7 @@
     "correct": 1,
     "no_result": 115,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1625,6 +1648,7 @@
     "correct": 0,
     "no_result": 141,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1693,6 +1717,7 @@
     "correct": 0,
     "no_result": 154,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1756,6 +1781,79 @@
    "missing_hits": []
   },
   {
+   "input": "1+2+3+4=",
+   "clean_outcome": "correct",
+   "aborted_runs": 155,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 154,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": [],
+   "largest_abort_free_burners": 3122,
+   "lookup_hits": {
+    "GLUE": 1,
+    "TAG": 1,
+    "CONFIRM": 1,
+    "PAD_OPERANDS": 1,
+    "FETCH_1": 32,
+    "FETCH_2": 32,
+    "FETCH_3": 32,
+    "FETCH_4": 32,
+    "NORMALIZE": 9,
+    "LOCAL": 1,
+    "SEAL": 9,
+    "REVEAL": 1,
+    "burners": 3
+   },
+   "fine_hits": {
+    "GLUE": 0,
+    "TAG": 0,
+    "CONFIRM": 0,
+    "PAD_OPERANDS": 0,
+    "FETCH_1": 0,
+    "FETCH_2": 0,
+    "FETCH_3": 0,
+    "FETCH_4": 0,
+    "NORMALIZE": 0,
+    "LOCAL": 0,
+    "SEAL": 0,
+    "REVEAL": 0,
+    "burners": 0
+   },
+   "coarse_steps_per_lookup": {
+    "GLUE": 1,
+    "TAG": 1,
+    "CONFIRM": 1,
+    "PAD_OPERANDS": 1,
+    "PAD": 0,
+    "COPY_A": 0,
+    "FETCH_1": 114,
+    "FETCH_2": 120,
+    "FETCH_3": 127,
+    "FETCH_4": 133,
+    "NORMALIZE": 9,
+    "MUL_FILL_A0": 0,
+    "MUL_FILL_A": 0,
+    "MUL_CSA": 0,
+    "MUL_CARRY": 0,
+    "MUL_READ": 0,
+    "LOCAL": 1,
+    "RIPPLE": 0,
+    "REMAINDER": 0,
+    "ZEROS": 0,
+    "SEAL": 9,
+    "REVEAL": 1,
+    "CLOSURE": 0,
+    "burners": 3
+   },
+   "expected_hits": [],
+   "zero_cost_lookups": [],
+   "missing_hits": []
+  },
+  {
    "input": "-99999999999999999999.99999999-99999999999999999999.99999999+99999999999999999999.5−10000000000000000000.00000001=",
    "clean_outcome": "correct",
    "aborted_runs": 105,
@@ -1763,6 +1861,7 @@
     "correct": 0,
     "no_result": 105,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1839,6 +1938,7 @@
     "correct": 1,
     "no_result": 89,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1919,6 +2019,7 @@
     "correct": 0,
     "no_result": 175,
     "partial": 5,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2013,6 +2114,7 @@
     "correct": 1,
     "no_result": 106,
     "partial": 2,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2099,6 +2201,7 @@
     "correct": 0,
     "no_result": 158,
     "partial": 8,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2177,6 +2280,7 @@
     "correct": 1,
     "no_result": 103,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2257,6 +2361,7 @@
     "correct": 0,
     "no_result": 117,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2335,6 +2440,7 @@
     "correct": 1,
     "no_result": 147,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2405,6 +2511,7 @@
     "correct": 0,
     "no_result": 149,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2483,6 +2590,7 @@
     "correct": 112,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2557,6 +2665,7 @@
     "correct": 0,
     "no_result": 154,
     "partial": 3,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2635,6 +2744,7 @@
     "correct": 1,
     "no_result": 55,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2711,6 +2821,7 @@
     "correct": 1,
     "no_result": 55,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2787,6 +2898,7 @@
     "correct": 1,
     "no_result": 55,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2863,6 +2975,7 @@
     "correct": 1,
     "no_result": 73,
     "partial": 2,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2920,6 +3033,79 @@
     "ZEROS": 0,
     "SEAL": 1,
     "REVEAL": 1,
+    "CLOSURE": 0,
+    "burners": 3
+   },
+   "expected_hits": [
+    "GLUE",
+    "TAG",
+    "CONFIRM",
+    "ZEROS",
+    "SEAL",
+    "FETCH_1",
+    "NORMALIZE"
+   ],
+   "zero_cost_lookups": [],
+   "missing_hits": []
+  },
+  {
+   "input": "-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999+1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111.5−9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111.00000001=",
+   "clean_outcome": "correct",
+   "aborted_runs": 44,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 44,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2018,
+   "lookup_hits": {
+    "GLUE": 4,
+    "TAG": 3,
+    "CONFIRM": 4,
+    "FETCH_1": 22,
+    "NORMALIZE": 2,
+    "LOCAL": 1,
+    "ZEROS": 2,
+    "SEAL": 3,
+    "burners": 3
+   },
+   "fine_hits": {
+    "GLUE": 2,
+    "TAG": 2,
+    "CONFIRM": 2,
+    "FETCH_1": 0,
+    "NORMALIZE": 2,
+    "LOCAL": 0,
+    "ZEROS": 2,
+    "SEAL": 2,
+    "burners": 0
+   },
+   "coarse_steps_per_lookup": {
+    "GLUE": 2,
+    "TAG": 1,
+    "CONFIRM": 2,
+    "PAD_OPERANDS": 0,
+    "PAD": 0,
+    "COPY_A": 0,
+    "FETCH_1": 22,
+    "FETCH_2": 0,
+    "FETCH_3": 0,
+    "FETCH_4": 0,
+    "NORMALIZE": 0,
+    "MUL_FILL_A0": 0,
+    "MUL_FILL_A": 0,
+    "MUL_CSA": 0,
+    "MUL_CARRY": 0,
+    "MUL_READ": 0,
+    "LOCAL": 1,
+    "RIPPLE": 0,
+    "REMAINDER": 0,
+    "ZEROS": 0,
+    "SEAL": 1,
+    "REVEAL": 0,
     "CLOSURE": 0,
     "burners": 3
    },

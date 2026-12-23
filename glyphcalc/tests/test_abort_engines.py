@@ -91,6 +91,13 @@ CONTROL_DIR = os.path.join(TESTS_DIR, "fixtures", "d50-control")
 CONTROL_FONT = os.path.join(CONTROL_DIR, "GlyphCalc-preD50-Regular.ttf")
 CONTROL_DISPLAY = os.path.join(CONTROL_DIR, "GlyphCalc-preD50-Regular.display.json")
 CONTROL_LABEL = "pre-D50-control"
+# rlig of the control font, in order: the pipeline before the v2 syntax (D-CHAIN replaced FETCH_B /
+# FETCH_A with PAD_OPERANDS, FETCH_1..FETCH_M and NORMALIZE), so the control keeps its own lookup list.
+CONTROL_RLIG_LOOKUPS = (
+    constants.LOOKUP_GLUE, constants.LOOKUP_TAG, constants.LOOKUP_CONFIRM, constants.LOOKUP_PAD,
+    constants.LOOKUP_COPY_A, "FETCH_B", "FETCH_A") + constants.MUL_GRID_LOOKUPS + (
+    constants.LOOKUP_LOCAL, constants.LOOKUP_RIPPLE, constants.LOOKUP_REMAINDER, constants.LOOKUP_ZEROS,
+    constants.LOOKUP_SEAL, constants.LOOKUP_REVEAL, constants.LOOKUP_CLOSURE)
 REPORT_NAME = "abort-engines.json"
 CONTROL_REPORT_NAME = "abort-engines-control.json"
 OUTCOMES = test_abort_safety.OUTCOMES
@@ -201,23 +208,30 @@ def run_probe(probe_path, font_path, cases):
         raise RuntimeError(f"run_probe({os.path.basename(probe_path)}, {len(cases)} cases) failed: {error}") from error
 
 
-def rlig_lookup_names():
-    """Return the names of the lookups of rlig, in order (every top-level lookup but the display ones)."""
+def rlig_lookup_names(control=False):
+    """Return the names of the lookups of rlig, in order (every top-level lookup but the display ones).
+
+    Args:
+        control: True for the pre-D50 control font, which has the pipeline before the v2 syntax.
+    """
     try:
+        if control:
+            return list(CONTROL_RLIG_LOOKUPS)
         return [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
     except Exception as error:
         raise RuntimeError(f"rlig_lookup_names failed: {error}") from error
 
 
-def truncated_fonts(font_path, label):
+def truncated_fonts(font_path, label, control=False):
     """Write copies of the font whose rlig keeps only its first k lookups (k = 0..n); return their paths.
 
     Args:
         font_path: TTF path.
         label: name of the work subdirectory.
+        control: True for the pre-D50 control font (its own lookup list).
     """
     try:
-        names = rlig_lookup_names()
+        names = rlig_lookup_names(control)
         directory = os.path.join(WORK_DIR, label)
         os.makedirs(directory, exist_ok=True)
         paths = []
@@ -358,13 +372,13 @@ def sweep_font(task):
     """Sweep every corpus line of one font on one engine version; return a summary dict.
 
     Args:
-        task: dict with version, probe, label, font, display, boundary, samples, full and prefix_fonts
-            (the truncated copies of the font, k = 0..n lookups of rlig).
+        task: dict with version, probe, label, font, display, boundary, samples, full, prefix_fonts
+            (the truncated copies of the font, k = 0..n lookups of rlig) and control.
     """
     try:
         judge = Judge(task["font"], task["display"], task["boundary"])
         lines = corpus(judge.max_digits, task["boundary"])
-        lookup_names = rlig_lookup_names()
+        lookup_names = rlig_lookup_names(task["control"])
         fonts = task["prefix_fonts"]
         per_prefix = [run_probe(task["probe"], path, [(text, UNLIMITED) for text in lines]) for path in fonts]
         summary = {"version": task["version"], "font": task["label"], "lines": [], "totals": dict.fromkeys(OUTCOMES, 0),
@@ -430,7 +444,8 @@ def make_tasks(arguments):
             for style in arguments.styles.split(","):
                 paths = constants.font_paths(style)
                 fonts.append((style, paths["ttf"], paths["display_map"], test_harfbuzz.STYLE_BOUNDARY[style]))
-        prefix_fonts = {label: truncated_fonts(font_path, label) for label, font_path, _display, _boundary in fonts}
+        prefix_fonts = {label: truncated_fonts(font_path, label, arguments.control)
+                        for label, font_path, _display, _boundary in fonts}
         versions = arguments.versions.split(",") if arguments.versions else list(VERSIONS)
         for version in versions:
             if arguments.control and not arguments.versions \
@@ -443,7 +458,8 @@ def make_tasks(arguments):
             for label, font_path, display_path, boundary in fonts:
                 tasks.append({"version": version, "probe": probe, "label": label, "font": font_path,
                               "display": display_path, "boundary": boundary, "samples": arguments.samples,
-                              "full": arguments.full, "prefix_fonts": prefix_fonts[label]})
+                              "full": arguments.full, "prefix_fonts": prefix_fonts[label],
+                              "control": arguments.control})
         return tasks, skipped
     except Exception as error:
         raise RuntimeError(f"make_tasks failed: {error}") from error

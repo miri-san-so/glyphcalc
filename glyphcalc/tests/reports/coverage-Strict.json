@@ -1,14 +1,14 @@
 {
  "style": "Strict",
  "max_digits": 20,
- "lines": 88981,
+ "lines": 89173,
  "aborted_lines": 0,
  "wrong_lines": 0,
  "wrong_examples": [],
  "lookups": {
   "GLUE": {
    "defined_non_identity": 0,
-   "identity_mappings": 111,
+   "identity_mappings": 273,
    "observed": 0,
    "fraction": null,
    "fired": true,
@@ -3756,19 +3756,47 @@
    "reachable_but_unobserved": []
   },
   "REVEAL": {
-   "defined_non_identity": 14,
+   "defined_non_identity": 28,
    "identity_mappings": 0,
    "observed": 13,
-   "fraction": 0.9286,
+   "fraction": 0.4643,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
-    "hsErr -> resErr"
+    "hs0 -> h0",
+    "hs1 -> h1",
+    "hs2 -> h2",
+    "hs3 -> h3",
+    "hs4 -> h4",
+    "hs5 -> h5",
+    "hs6 -> h6",
+    "hs7 -> h7",
+    "hs8 -> h8",
+    "hs9 -> h9",
+    "hsErr -> hErr",
+    "hsErr -> resErr",
+    "hsMinus -> hMinus",
+    "hsPoint -> hPoint",
+    "hsRem -> hRem"
    ],
    "unobserved_all": [
-    "hsErr -> resErr"
+    "hs0 -> h0",
+    "hs1 -> h1",
+    "hs2 -> h2",
+    "hs3 -> h3",
+    "hs4 -> h4",
+    "hs5 -> h5",
+    "hs6 -> h6",
+    "hs7 -> h7",
+    "hs8 -> h8",
+    "hs9 -> h9",
+    "hsErr -> hErr",
+    "hsErr -> resErr",
+    "hsMinus -> hMinus",
+    "hsPoint -> hPoint",
+    "hsRem -> hRem"
    ],
-   "unreachable": 1,
+   "unreachable": 15,
    "reachable_defined": 13,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
@@ -3791,6 +3819,38 @@
    "unreachable_claimed_but_not_defined": [],
    "reachable_but_unobserved": []
   },
+  "CAPS_LOWER": {
+   "defined_non_identity": 26,
+   "identity_mappings": 0,
+   "observed": 26,
+   "fraction": 1.0,
+   "fired": true,
+   "observed_not_in_program_extraction": 0,
+   "unobserved_examples": [],
+   "unobserved_all": [],
+   "unreachable": 0,
+   "reachable_defined": 26,
+   "reachable_fraction": 1.0,
+   "unreachable_claimed_but_observed": [],
+   "unreachable_claimed_but_not_defined": [],
+   "reachable_but_unobserved": []
+  },
+  "CAPS_UPPER": {
+   "defined_non_identity": 0,
+   "identity_mappings": 26,
+   "observed": 0,
+   "fraction": null,
+   "fired": true,
+   "observed_not_in_program_extraction": 0,
+   "unobserved_examples": [],
+   "unobserved_all": [],
+   "unreachable": 0,
+   "reachable_defined": 0,
+   "reachable_fraction": null,
+   "unreachable_claimed_but_observed": [],
+   "unreachable_claimed_but_not_defined": [],
+   "reachable_but_unobserved": []
+  },
   "CLOSURE": {
    "defined_non_identity": 0,
    "identity_mappings": 0,
@@ -3809,12 +3869,12 @@
   }
  },
  "never_fired": [],
- "overall_defined": 16653,
- "overall_observed": 13582,
- "overall_fraction": 0.8156,
- "overall_unreachable": 3071,
- "overall_reachable_defined": 13582,
- "overall_reachable_observed": 13582,
+ "overall_defined": 16693,
+ "overall_observed": 13608,
+ "overall_fraction": 0.8152,
+ "overall_unreachable": 3085,
+ "overall_reachable_defined": 13608,
+ "overall_reachable_observed": 13608,
  "overall_reachable_fraction": 1.0,
  "reachability_failures": 0,
  "length_pairs_observed": {
@@ -4497,10 +4557,6 @@
    ],
    [
     3,
-    76
-   ],
-   [
-    3,
     80
    ],
    [
@@ -4870,6 +4926,10 @@
    [
     6,
     20
+   ],
+   [
+    6,
+    31
    ],
    [
     6,
@@ -5637,6 +5697,10 @@
    ],
    [
     12,
+    150
+   ],
+   [
+    12,
     158
    ],
    [
@@ -6285,6 +6349,10 @@
    ],
    [
     17,
+    126
+   ],
+   [
+    17,
     138
    ],
    [
@@ -6526,6 +6594,10 @@
    [
     19,
     53
+   ],
+   [
+    19,
+    58
    ],
    [
     19,
@@ -6830,6 +6902,10 @@
    [
     23,
     12
+   ],
+   [
+    23,
+    23
    ],
    [
     23,
@@ -7326,6 +7402,10 @@
    [
     32,
     33
+   ],
+   [
+    32,
+    65
    ],
    [
     32,
@@ -9493,6 +9573,10 @@
    ],
    [
     79,
+    4
+   ],
+   [
+    79,
     12
    ],
    [
@@ -10146,6 +10230,10 @@
    [
     91,
     21
+   ],
+   [
+    91,
+    23
    ],
    [
     91,
@@ -11870,6 +11958,10 @@
    [
     130,
     108
+   ],
+   [
+    130,
+    130
    ],
    [
     130,
@@ -14435,6 +14527,10 @@
    ],
    [
     2,
+    24
+   ],
+   [
+    2,
     40
    ],
    [
@@ -15564,6 +15660,10 @@
    [
     10,
     115
+   ],
+   [
+    10,
+    130
    ],
    [
     10,
@@ -17339,6 +17439,14 @@
    ],
    [
     29,
+    70
+   ],
+   [
+    29,
+    88
+   ],
+   [
+    29,
     116
    ],
    [
@@ -18143,6 +18251,10 @@
    ],
    [
     44,
+    154
+   ],
+   [
+    44,
     155
    ],
    [
@@ -18183,6 +18295,10 @@
    ],
    [
     45,
+    128
+   ],
+   [
+    45,
     158
    ],
    [
@@ -18371,6 +18487,10 @@
    ],
    [
     49,
+    145
+   ],
+   [
+    49,
     154
    ],
    [
@@ -19059,6 +19179,10 @@
    ],
    [
     62,
+    46
+   ],
+   [
+    62,
     50
    ],
    [
@@ -19224,6 +19348,10 @@
    [
     65,
     102
+   ],
+   [
+    65,
+    115
    ],
    [
     65,
@@ -19643,6 +19771,10 @@
    ],
    [
     73,
+    35
+   ],
+   [
+    73,
     56
    ],
    [
@@ -19691,6 +19823,10 @@
    ],
    [
     74,
+    57
+   ],
+   [
+    74,
     74
    ],
    [
@@ -19731,7 +19867,7 @@
    ],
    [
     75,
-    131
+    120
    ],
    [
     75,
@@ -20240,6 +20376,10 @@
    [
     83,
     160
+   ],
+   [
+    84,
+    24
    ],
    [
     84,
@@ -20835,6 +20975,10 @@
    ],
    [
     96,
+    68
+   ],
+   [
+    96,
     69
    ],
    [
@@ -20908,6 +21052,10 @@
    [
     97,
     103
+   ],
+   [
+    97,
+    104
    ],
    [
     97,
@@ -21072,6 +21220,10 @@
    [
     101,
     62
+   ],
+   [
+    101,
+    66
    ],
    [
     101,
@@ -21939,6 +22091,10 @@
    ],
    [
     118,
+    94
+   ],
+   [
+    118,
     117
    ],
    [
@@ -22156,6 +22312,10 @@
    [
     123,
     1
+   ],
+   [
+    123,
+    26
    ],
    [
     123,
@@ -22911,6 +23071,10 @@
    ],
    [
     136,
+    97
+   ],
+   [
+    136,
     100
    ],
    [
@@ -23132,10 +23296,6 @@
    [
     140,
     140
-   ],
-   [
-    140,
-    146
    ],
    [
     140,
@@ -23411,6 +23571,10 @@
    ],
    [
     147,
+    107
+   ],
+   [
+    147,
     110
    ],
    [
@@ -23552,6 +23716,10 @@
    [
     150,
     5
+   ],
+   [
+    150,
+    83
    ],
    [
     150,
@@ -23748,6 +23916,10 @@
    [
     154,
     72
+   ],
+   [
+    154,
+    111
    ],
    [
     154,
@@ -26469,5 +26641,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 136.8
+ "seconds": 138.7
 }

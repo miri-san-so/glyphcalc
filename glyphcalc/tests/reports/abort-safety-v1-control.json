@@ -4,890 +4,1142 @@
  "harfbuzz": "15.0.0",
  "burner_groups": 13,
  "sweep_per_line": 600,
- "aborted_runs_total": 21035,
+ "aborted_runs_total": 21636,
  "outcomes_after_abort": {
-  "correct": 5415,
+  "correct": 6016,
   "no_result": 14830,
   "partial": 0,
+  "pending": 0,
   "WRONG": 790
  },
  "lines_wrong_without_abort": 6,
  "verdict": "unsafe",
+ "lookup_hits_total": {},
+ "long_lines_missing_expected_hits": [],
  "lines": [
   {
    "input": "129+871=",
-   "largest_abort_free_burners": 4001,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 509,
     "partial": 0,
+    "pending": 0,
     "WRONG": 92
    },
    "wrong_examples": [
     {
      "burners": 4002,
-     "shown": "129+871=001000"
+     "fine": 0,
+     "shown": "129+871=001000",
+     "outcome": "WRONG"
     },
     {
      "burners": 4003,
-     "shown": "129+871=0000001000"
+     "fine": 0,
+     "shown": "129+871=0000001000",
+     "outcome": "WRONG"
     },
     {
      "burners": 4004,
-     "shown": "129+871=00000000001000"
+     "fine": 0,
+     "shown": "129+871=00000000001000",
+     "outcome": "WRONG"
     },
     {
      "burners": 4005,
-     "shown": "129+871=000000000000001000"
+     "fine": 0,
+     "shown": "129+871=000000000000001000",
+     "outcome": "WRONG"
     },
     {
      "burners": 4006,
-     "shown": "129+871=000000000000000001000"
+     "fine": 0,
+     "shown": "129+871=000000000000000001000",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 4001
   },
   {
    "input": "3-5=    ",
-   "largest_abort_free_burners": 3998,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 505,
     "partial": 0,
+    "pending": 0,
     "WRONG": 96
    },
    "wrong_examples": [
     {
      "burners": 3999,
-     "shown": "3-5=002    "
+     "fine": 0,
+     "shown": "3-5=002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4000,
-     "shown": "3-5=0000002    "
+     "fine": 0,
+     "shown": "3-5=0000002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4001,
-     "shown": "3-5=00000000002    "
+     "fine": 0,
+     "shown": "3-5=00000000002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4002,
-     "shown": "3-5=000000000000002    "
+     "fine": 0,
+     "shown": "3-5=000000000000002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4003,
-     "shown": "3-5=0000000000000000002    "
+     "fine": 0,
+     "shown": "3-5=0000000000000000002    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 3998
   },
   {
    "input": "1−2=    ",
-   "largest_abort_free_burners": 3998,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 505,
     "partial": 0,
+    "pending": 0,
     "WRONG": 96
    },
    "wrong_examples": [
     {
      "burners": 3999,
-     "shown": "1−2=001    "
+     "fine": 0,
+     "shown": "1−2=001    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4000,
-     "shown": "1−2=0000001    "
+     "fine": 0,
+     "shown": "1−2=0000001    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4001,
-     "shown": "1−2=00000000001    "
+     "fine": 0,
+     "shown": "1−2=00000000001    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4002,
-     "shown": "1−2=000000000000001    "
+     "fine": 0,
+     "shown": "1−2=000000000000001    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4003,
-     "shown": "1−2=0000000000000000001    "
+     "fine": 0,
+     "shown": "1−2=0000000000000000001    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 3998
   },
   {
    "input": "12×9=   ",
-   "largest_abort_free_burners": 4051,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 558,
     "partial": 0,
+    "pending": 0,
     "WRONG": 43
    },
    "wrong_examples": [
     {
      "burners": 4052,
-     "shown": "12×9=0108   "
+     "fine": 0,
+     "shown": "12×9=0108   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4053,
-     "shown": "12×9=00000108   "
+     "fine": 0,
+     "shown": "12×9=00000108   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4054,
-     "shown": "12×9=000000000108   "
+     "fine": 0,
+     "shown": "12×9=000000000108   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4055,
-     "shown": "12×9=0000000000000108   "
+     "fine": 0,
+     "shown": "12×9=0000000000000108   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4056,
-     "shown": "12×9=00000000000000000108   "
+     "fine": 0,
+     "shown": "12×9=00000000000000000108   ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 4051
   },
   {
    "input": "17/5=   ",
-   "largest_abort_free_burners": 4050,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 557,
     "partial": 0,
+    "pending": 0,
     "WRONG": 44
    },
    "wrong_examples": [
     {
      "burners": 4051,
-     "shown": "17/5=03r2   "
+     "fine": 0,
+     "shown": "17/5=03r2   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4052,
-     "shown": "17/5=000003r2   "
+     "fine": 0,
+     "shown": "17/5=000003r2   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4053,
-     "shown": "17/5=0000000003r2   "
+     "fine": 0,
+     "shown": "17/5=0000000003r2   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4054,
-     "shown": "17/5=00000000000003r2   "
+     "fine": 0,
+     "shown": "17/5=00000000000003r2   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4055,
-     "shown": "17/5=000000000000000003r2   "
+     "fine": 0,
+     "shown": "17/5=000000000000000003r2   ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 4050
   },
   {
    "input": "7÷0=    ",
-   "largest_abort_free_burners": 4094,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 601,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 4094
   },
   {
    "input": "1+1=    ",
-   "largest_abort_free_burners": 4002,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 509,
     "partial": 0,
+    "pending": 0,
     "WRONG": 92
    },
    "wrong_examples": [
     {
      "burners": 4003,
-     "shown": "1+1=0002    "
+     "fine": 0,
+     "shown": "1+1=0002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4004,
-     "shown": "1+1=00000002    "
+     "fine": 0,
+     "shown": "1+1=00000002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4005,
-     "shown": "1+1=000000000002    "
+     "fine": 0,
+     "shown": "1+1=000000000002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4006,
-     "shown": "1+1=0000000000000002    "
+     "fine": 0,
+     "shown": "1+1=0000000000000002    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 4007,
-     "shown": "1+1=00000000000000000002    "
+     "fine": 0,
+     "shown": "1+1=00000000000000000002    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 4002
   },
   {
    "input": "99999999999999999999+99999999999999999999=",
-   "largest_abort_free_burners": 2028,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 1,
     "no_result": 584,
     "partial": 0,
+    "pending": 0,
     "WRONG": 16
    },
    "wrong_examples": [
     {
      "burners": 2030,
-     "shown": "99999999999999999999+99999999999999999999=19999999999999998    "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=19999999999999998    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2031,
-     "shown": "99999999999999999999+99999999999999999999=19999999999998       "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=19999999999998       ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2032,
-     "shown": "99999999999999999999+99999999999999999999=1999999998           "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=1999999998           ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2033,
-     "shown": "99999999999999999999+99999999999999999999=1999998              "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=1999998              ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2034,
-     "shown": "99999999999999999999+99999999999999999999=198                  "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=198                  ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2028
   },
   {
    "input": "99999999999999999999+1=",
-   "largest_abort_free_burners": 2014,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 1,
     "no_result": 570,
     "partial": 0,
+    "pending": 0,
     "WRONG": 30
    },
    "wrong_examples": [
     {
      "burners": 2016,
-     "shown": "99999999999999999999+1=09999999999999999999 "
+     "fine": 0,
+     "shown": "99999999999999999999+1=09999999999999999999 ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2017,
-     "shown": "99999999999999999999+1=099999999999999999   "
+     "fine": 0,
+     "shown": "99999999999999999999+1=099999999999999999   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2018,
-     "shown": "99999999999999999999+1=0999999999999999     "
+     "fine": 0,
+     "shown": "99999999999999999999+1=0999999999999999     ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2019,
-     "shown": "99999999999999999999+1=09999999999999       "
+     "fine": 0,
+     "shown": "99999999999999999999+1=09999999999999       ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2020,
-     "shown": "99999999999999999999+1=099999999999         "
+     "fine": 0,
+     "shown": "99999999999999999999+1=099999999999         ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2014
   },
   {
    "input": "1-99999999999999999999=",
-   "largest_abort_free_burners": 2013,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 569,
     "partial": 0,
+    "pending": 0,
     "WRONG": 32
    },
    "wrong_examples": [
     {
      "burners": 2014,
-     "shown": "1-99999999999999999999=099999999999999999998"
+     "fine": 0,
+     "shown": "1-99999999999999999999=099999999999999999998",
+     "outcome": "WRONG"
     },
     {
      "burners": 2015,
-     "shown": "1-99999999999999999999=099999999            "
+     "fine": 0,
+     "shown": "1-99999999999999999999=099999999            ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2016,
-     "shown": "1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2017,
-     "shown": "1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2018,
-     "shown": "1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2013
   },
   {
    "input": "10000000000000000000-1=",
-   "largest_abort_free_burners": 2013,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 569,
     "partial": 0,
+    "pending": 0,
     "WRONG": 32
    },
    "wrong_examples": [
     {
      "burners": 2014,
-     "shown": "10000000000000000000-1=009999999999999999999"
+     "fine": 0,
+     "shown": "10000000000000000000-1=009999999999999999999",
+     "outcome": "WRONG"
     },
     {
      "burners": 2015,
-     "shown": "10000000000000000000-1=010000000            "
+     "fine": 0,
+     "shown": "10000000000000000000-1=010000000            ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2016,
-     "shown": "10000000000000000000-1=0                    "
+     "fine": 0,
+     "shown": "10000000000000000000-1=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2017,
-     "shown": "10000000000000000000-1=0                    "
+     "fine": 0,
+     "shown": "10000000000000000000-1=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2018,
-     "shown": "10000000000000000000-1=0                    "
+     "fine": 0,
+     "shown": "10000000000000000000-1=0                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2013
   },
   {
    "input": "99999999999999999999-10000000000000000000=",
-   "largest_abort_free_burners": 2028,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 584,
     "partial": 0,
+    "pending": 0,
     "WRONG": 17
    },
    "wrong_examples": [
     {
      "burners": 2029,
-     "shown": "99999999999999999999-10000000000000000000=089                  "
+     "fine": 0,
+     "shown": "99999999999999999999-10000000000000000000=089                  ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2030,
-     "shown": "99999999999999999999-10000000000000000000=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999-10000000000000000000=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2031,
-     "shown": "99999999999999999999-10000000000000000000=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999-10000000000000000000=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2032,
-     "shown": "99999999999999999999-10000000000000000000=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999-10000000000000000000=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2033,
-     "shown": "99999999999999999999-10000000000000000000=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999-10000000000000000000=0                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2028
   },
   {
    "input": "99999999999999999999*9=",
-   "largest_abort_free_burners": 2031,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 1,
     "no_result": 587,
     "partial": 0,
+    "pending": 0,
     "WRONG": 13
    },
    "wrong_examples": [
     {
      "burners": 2033,
-     "shown": "99999999999999999999*9=89999999999999991    "
+     "fine": 0,
+     "shown": "99999999999999999999*9=89999999999999991    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2034,
-     "shown": "99999999999999999999*9=81                   "
+     "fine": 0,
+     "shown": "99999999999999999999*9=81                   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2035,
-     "shown": "99999999999999999999*9=                     "
+     "fine": 0,
+     "shown": "99999999999999999999*9=                     ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2036,
-     "shown": "99999999999999999999*9=                     "
+     "fine": 0,
+     "shown": "99999999999999999999*9=                     ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2037,
-     "shown": "99999999999999999999*9=                     "
+     "fine": 0,
+     "shown": "99999999999999999999*9=                     ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2031
   },
   {
    "input": "99999999999999999999×7=",
-   "largest_abort_free_burners": 2031,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 1,
     "no_result": 587,
     "partial": 0,
+    "pending": 0,
     "WRONG": 13
    },
    "wrong_examples": [
     {
      "burners": 2033,
-     "shown": "99999999999999999999×7=69999999999999993    "
+     "fine": 0,
+     "shown": "99999999999999999999×7=69999999999999993    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2034,
-     "shown": "99999999999999999999×7=63                   "
+     "fine": 0,
+     "shown": "99999999999999999999×7=63                   ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2035,
-     "shown": "99999999999999999999×7=                     "
+     "fine": 0,
+     "shown": "99999999999999999999×7=                     ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2036,
-     "shown": "99999999999999999999×7=                     "
+     "fine": 0,
+     "shown": "99999999999999999999×7=                     ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2037,
-     "shown": "99999999999999999999×7=                     "
+     "fine": 0,
+     "shown": "99999999999999999999×7=                     ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2031
   },
   {
    "input": "99999999999999999999/7=",
-   "largest_abort_free_burners": 2032,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 588,
     "partial": 0,
+    "pending": 0,
     "WRONG": 13
    },
    "wrong_examples": [
     {
      "burners": 2033,
-     "shown": "99999999999999999999/7=14285714285714285714"
+     "fine": 0,
+     "shown": "99999999999999999999/7=14285714285714285714",
+     "outcome": "WRONG"
     },
     {
      "burners": 2034,
-     "shown": "99999999999999999999/7=142857142           "
+     "fine": 0,
+     "shown": "99999999999999999999/7=142857142           ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2035,
-     "shown": "99999999999999999999/7=                    "
+     "fine": 0,
+     "shown": "99999999999999999999/7=                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2036,
-     "shown": "99999999999999999999/7=                    "
+     "fine": 0,
+     "shown": "99999999999999999999/7=                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2037,
-     "shown": "99999999999999999999/7=                    "
+     "fine": 0,
+     "shown": "99999999999999999999/7=                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2032
   },
   {
    "input": "10000000000000000000÷9=",
-   "largest_abort_free_burners": 2031,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 587,
     "partial": 0,
+    "pending": 0,
     "WRONG": 14
    },
    "wrong_examples": [
     {
      "burners": 2032,
-     "shown": "10000000000000000000÷9=01111111111111111111r1"
+     "fine": 0,
+     "shown": "10000000000000000000÷9=01111111111111111111r1",
+     "outcome": "WRONG"
     },
     {
      "burners": 2033,
-     "shown": "10000000000000000000÷9=01111111111111111111"
+     "fine": 0,
+     "shown": "10000000000000000000÷9=01111111111111111111",
+     "outcome": "WRONG"
     },
     {
      "burners": 2034,
-     "shown": "10000000000000000000÷9=011111111           "
+     "fine": 0,
+     "shown": "10000000000000000000÷9=011111111           ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2035,
-     "shown": "10000000000000000000÷9=                    "
+     "fine": 0,
+     "shown": "10000000000000000000÷9=                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2036,
-     "shown": "10000000000000000000÷9=                    "
+     "fine": 0,
+     "shown": "10000000000000000000÷9=                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2031
   },
   {
    "input": "12345678901234567890-98765432109876543210=",
-   "largest_abort_free_burners": 2027,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 583,
     "partial": 0,
+    "pending": 0,
     "WRONG": 18
    },
    "wrong_examples": [
     {
      "burners": 2028,
-     "shown": "12345678901234567890-98765432109876543210=086419753208641975320"
+     "fine": 0,
+     "shown": "12345678901234567890-98765432109876543210=086419753208641975320",
+     "outcome": "WRONG"
     },
     {
      "burners": 2029,
-     "shown": "12345678901234567890-98765432109876543210=086                  "
+     "fine": 0,
+     "shown": "12345678901234567890-98765432109876543210=086                  ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2030,
-     "shown": "12345678901234567890-98765432109876543210=0                    "
+     "fine": 0,
+     "shown": "12345678901234567890-98765432109876543210=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2031,
-     "shown": "12345678901234567890-98765432109876543210=0                    "
+     "fine": 0,
+     "shown": "12345678901234567890-98765432109876543210=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2032,
-     "shown": "12345678901234567890-98765432109876543210=0                    "
+     "fine": 0,
+     "shown": "12345678901234567890-98765432109876543210=0                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2027
   },
   {
    "input": "98765432109876543210/3=",
-   "largest_abort_free_burners": 2031,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 2,
     "no_result": 587,
     "partial": 0,
+    "pending": 0,
     "WRONG": 12
    },
    "wrong_examples": [
     {
      "burners": 2034,
-     "shown": "98765432109876543210/3=329218107           "
+     "fine": 0,
+     "shown": "98765432109876543210/3=329218107           ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2035,
-     "shown": "98765432109876543210/3=                    "
+     "fine": 0,
+     "shown": "98765432109876543210/3=                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2036,
-     "shown": "98765432109876543210/3=                    "
+     "fine": 0,
+     "shown": "98765432109876543210/3=                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2037,
-     "shown": "98765432109876543210/3=                    "
+     "fine": 0,
+     "shown": "98765432109876543210/3=                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2038,
-     "shown": "98765432109876543210/3=                    "
+     "fine": 0,
+     "shown": "98765432109876543210/3=                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2031
   },
   {
    "input": "1.5+2.25=",
-   "largest_abort_free_burners": 3640,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 3640
   },
   {
    "input": "-3+5=   ",
-   "largest_abort_free_burners": 4094,
    "clean_outcome": "no_result",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 601,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 4094
   },
   {
    "input": "0.5-0.5=",
-   "largest_abort_free_burners": 4095,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 4095
   },
   {
    "input": "-1.25-0.75=",
-   "largest_abort_free_burners": 2978,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2978
   },
   {
    "input": "10−2−3= ",
-   "largest_abort_free_burners": 4094,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 4094
   },
   {
    "input": "1-2+3-4=",
-   "largest_abort_free_burners": 4094,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 4094
+  },
+  {
+   "input": "1+2+3+4=",
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 601,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": [],
+   "largest_abort_free_burners": 4094
   },
   {
    "input": "-99999999999999999999.99999999-99999999999999999999.99999999+99999999999999999999.5−10000000000000000000.00000001=",
-   "largest_abort_free_burners": 2047,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2047
   },
   {
    "input": "99999999999999999999.99999999+0.00000001=",
-   "largest_abort_free_burners": 2047,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2047
   },
   {
    "input": "129+871= 3-5= 12×9= 17/5=",
-   "largest_abort_free_burners": 1958,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 514,
     "partial": 0,
+    "pending": 0,
     "WRONG": 87
    },
    "wrong_examples": [
     {
      "burners": 1959,
-     "shown": "129+871=1000 3-5=-2 12×9=108 17/5=0000000000003r2"
+     "fine": 0,
+     "shown": "129+871=1000 3-5=-2 12×9=108 17/5=0000000000003r2",
+     "outcome": "WRONG"
     },
     {
      "burners": 1960,
-     "shown": "129+871=1000 3-5=-2 12×9=000000108 17/5=00000000000000000003r2"
+     "fine": 0,
+     "shown": "129+871=1000 3-5=-2 12×9=000000108 17/5=00000000000000000003r2",
+     "outcome": "WRONG"
     },
     {
      "burners": 1961,
-     "shown": "129+871=1000 3-5=-2 12×9=000000000000000000108 17/5=00000000000000000003r2"
+     "fine": 0,
+     "shown": "129+871=1000 3-5=-2 12×9=000000000000000000108 17/5=00000000000000000003r2",
+     "outcome": "WRONG"
     },
     {
      "burners": 1962,
-     "shown": "129+871=1000 3-5=00000000000002 12×9=000000000000000000108 17/5=00000000000000000003r2"
+     "fine": 0,
+     "shown": "129+871=1000 3-5=00000000000002 12×9=000000000000000000108 17/5=00000000000000000003r2",
+     "outcome": "WRONG"
     },
     {
      "burners": 1963,
-     "shown": "129+871=000001000 3-5=000000000000000000002 12×9=000000000000000000108 17/5=00000000000000000003r2"
+     "fine": 0,
+     "shown": "129+871=000001000 3-5=000000000000000000002 12×9=000000000000000000108 17/5=00000000000000000003r2",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 1958
   },
   {
    "input": "99999999999999999999+99999999999999999999= 99999999999999999999*9= 1-99999999999999999999=",
-   "largest_abort_free_burners": 2026,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 582,
     "partial": 0,
+    "pending": 0,
     "WRONG": 19
    },
    "wrong_examples": [
     {
      "burners": 2027,
-     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=89999999999999999991  1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=89999999999999999991  1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2028,
-     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2029,
-     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2030,
-     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     },
     {
      "burners": 2031,
-     "shown": "99999999999999999999+99999999999999999999=1999999999998         99999999999999999999*9=                      1-99999999999999999999=0                    "
+     "fine": 0,
+     "shown": "99999999999999999999+99999999999999999999=1999999999998         99999999999999999999*9=                      1-99999999999999999999=0                    ",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2026
   },
   {
    "input": "1.5+2= -3+5= 1-2+3-4= 0.1+0.2=",
-   "largest_abort_free_burners": 2046,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2046
   },
   {
    "input": "99999999999999999999×99999999999999999999=",
-   "largest_abort_free_burners": 2047,
    "clean_outcome": "no_result",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 601,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2047
   },
   {
    "input": "1×99999999999999999999=",
-   "largest_abort_free_burners": 2046,
    "clean_outcome": "no_result",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 601,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2046
   },
   {
    "input": "512*512=",
-   "largest_abort_free_burners": 4095,
    "clean_outcome": "no_result",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 601,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 4095
   },
   {
    "input": "7777777777×77777777779=",
-   "largest_abort_free_burners": 2046,
    "clean_outcome": "no_result",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 601,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2046
   },
   {
    "input": "1×999999999999999999999=",
-   "largest_abort_free_burners": 2046,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 601,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
-   "wrong_examples": []
+   "wrong_examples": [],
+   "largest_abort_free_burners": 2046
   },
   {
    "input": "3×7= 45×67= 891×234= 5678*9012=",
-   "largest_abort_free_burners": 2035,
    "clean_outcome": "partial",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 590,
     "partial": 0,
+    "pending": 0,
     "WRONG": 11
    },
    "wrong_examples": [
     {
      "burners": 2036,
-     "shown": "3×7=0021 45×67= 891×234= 5678*9012="
+     "fine": 0,
+     "shown": "3×7=0021 45×67= 891×234= 5678*9012=",
+     "outcome": "WRONG"
     },
     {
      "burners": 2037,
-     "shown": "3×7=00000000000000000021 45×67= 891×234= 5678*9012="
+     "fine": 0,
+     "shown": "3×7=00000000000000000021 45×67= 891×234= 5678*9012=",
+     "outcome": "WRONG"
     },
     {
      "burners": 2038,
-     "shown": "3×7=0000000000            45×67= 891×234= 5678*9012="
+     "fine": 0,
+     "shown": "3×7=0000000000            45×67= 891×234= 5678*9012=",
+     "outcome": "WRONG"
     },
     {
      "burners": 2039,
-     "shown": "3×7=                      45×67= 891×234= 5678*9012="
+     "fine": 0,
+     "shown": "3×7=                      45×67= 891×234= 5678*9012=",
+     "outcome": "WRONG"
     },
     {
      "burners": 2040,
-     "shown": "3×7=                      45×67= 891×234= 5678*9012="
+     "fine": 0,
+     "shown": "3×7=                      45×67= 891×234= 5678*9012=",
+     "outcome": "WRONG"
     }
-   ]
+   ],
+   "largest_abort_free_burners": 2035
   }
  ]
 }
