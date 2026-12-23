@@ -255,13 +255,14 @@ def bad_predecessors(boundary_mode):
         raise RuntimeError(f"bad_predecessors({boundary_mode}) failed: {error}") from error
 
 
-def emit_classes(writer, max_digits, boundary_mode):
+def emit_classes(writer, max_digits, boundary_mode, glyph_order):
     """Emit every named glyph class used by the lookups.
 
     Args:
         writer: FeaWriter.
         max_digits: N (x and / operand width; + and - have no per-width classes).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        glyph_order: every glyph name of the font, in order (RT5-A1's catch-all classes).
     """
     try:
         mul_ops = operator_raw_glyphs(constants.OPERATOR_MUL)
@@ -323,7 +324,8 @@ def emit_classes(writer, max_digits, boundary_mode):
         writer.define_class("GLUE_ALL", covered_glyphs())
         writer.define_class("FW_DIGIT", constants.FULLWIDTH_DIGIT_NAMES)
         # Digits of other notations (RT4-A9): never computed, but digit-like for every guard.
-        writer.define_class("FOREIGN_DIGIT", constants.FOREIGN_DIGIT_NAMES)
+        # RT5-A2: the number forms (vulgar fractions, Roman numerals, infinity) are digit-like too.
+        writer.define_class("FOREIGN_DIGIT", constants.FOREIGN_DIGIT_NAMES + constants.NUMBER_FORM_NAMES)
         writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@ALL_AT", "@AO", "@DT",
                                            "@XANY_ALL"])
         # '=' + spaces + one of these stays untouched. The leftmost element of another expression
@@ -340,11 +342,29 @@ def emit_classes(writer, max_digits, boundary_mode):
         # predecessor; strict: RT4-A8, '=' after a digit is no sentinel).
         writer.define_class("GUARD_VISIBLE", [glyph for glyph in covered_glyphs() if glyph != constants.GLYPH_SPACE]
                             + ["@SGT"])
+        # RT5-A4: '=', one visible glyph, then a sign or point and a digit is a written answer too
+        # (`7-9=(-2)`, `2+2=$-3+5=`, `7-9=–.5`). A tagged sign there starts no expression either.
+        writer.define_class("GUARD_SECOND", ["@SIGN_POINT", "@SGT"])
+        writer.define_class("GUARD_SIGN_ANY", ["@GUARD_SIGN_RAW", "@SGT"])
+        writer.define_class("POINT_LIKE", list(constants.POINT_LIKE_GLYPHS))
         writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@DV", "@BX_ALL", "@CD_ALL"])
         # RT4-A1: a space run after one of these is never the left boundary of an expression (spD chain);
         # this also covers a chain's leading sign (`- 5+3=`, `10 - 3+2=`, `1 - -3+5=` do not compute).
         writer.define_class("SPACE_RUN_BLOCKER", ["@DIGIT_ANY"] + list(constants.SPACE_RUN_BLOCKER_GLYPHS))
         writer.define_class("TIMES_LETTER", list(constants.TIMES_LETTER_GLYPHS))
+        # RT5-A1: what may stand before the space run in front of a chain's leading sign.
+        space_states = [constants.GLYPH_SPACE] + list(constants.SPACE_STATE_GLYPHS)
+        equal_forms = [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL, "@EQD"]
+        writer.define_class("WORD_LETTER", list(constants.WORD_LETTER_GLYPHS))
+        # .notdef is in none of these classes: an uncovered default-ignorable (ZWSP, a .notdef glyph) must
+        # stay transparent to the context match, and any other uncovered glyph matches no rule, so the
+        # catch-all treats it as a hard boundary (a browser starts a new run there).
+        writer.define_class("SIGN_HARD", space_states + equal_forms + list(constants.HARD_PUNCTUATION_GLYPHS))
+        word_start = set([constants.NOTDEF] + space_states + list(constants.HARD_PUNCTUATION_GLYPHS)
+                         + list(constants.WORD_LETTER_GLYPHS) + [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_CHAIN,
+                                                               constants.GLYPH_EQ_MUL] + inventory.family("eqD"))
+        writer.define_class("NOT_WORD_START", [name for name in glyph_order if name not in word_start])
+        writer.define_class("ANY_GLYPH", [name for name in glyph_order if name != constants.NOTDEF])
         writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
                                           inventory.GLYPH_EQ_TAG_DIV])
         writer.define_class("BAD_PREDECESSOR", bad_predecessors(boundary_mode) + [
@@ -395,6 +415,7 @@ def emit_tag(writer, max_digits):
         equal = constants.GLYPH_EQUAL
         space = constants.GLYPH_SPACE
         space_guard = constants.GLYPH_SPACE_BEFORE_DIGIT
+        space_sign = constants.GLYPH_SPACE_BEFORE_SIGN
         period = constants.GLYPH_PERIOD
         writer.begin_lookup(constants.LOOKUP_TAG)
         writer.rule(f"rsub {equal}' @DIGIT_LIKE by {equal}")
@@ -406,13 +427,20 @@ def emit_tag(writer, max_digits):
         # directly or across spaces. RT4-A3 widens the direct case to ANY visible glyph then a
         # digit (`5+3=$9`, `2+2=,5`, `1+1=>2`, `3-5=–2`); D-SYNTAX adds [sign]point digit (`2+2=-.5`).
         writer.rule(f"rsub {equal}' @GUARD_VISIBLE @DIGIT_LIKE by {equal}")
-        writer.rule(f"rsub {equal}' @GUARD_SIGN_RAW {period} @DIGIT_LIKE by {equal}")
+        writer.rule(f"rsub {equal}' @GUARD_SIGN_RAW @POINT_LIKE @DIGIT_LIKE by {equal}")
+        # RT5-A4: one visible glyph, then [sign] or [sign]point, then a digit (`7-9=(-2)`, `=(−.5)`).
+        writer.rule(f"rsub {equal}' @GUARD_VISIBLE @GUARD_SECOND @DIGIT_LIKE by {equal}")
+        writer.rule(f"rsub {equal}' @GUARD_VISIBLE @GUARD_SIGN_ANY @POINT_LIKE @DIGIT_LIKE by {equal}")
         writer.rule(f"rsub {space}' @SIGN_POINT @DIGIT_LIKE by {space_guard}")
-        writer.rule(f"rsub {space}' @GUARD_SIGN_RAW {period} @DIGIT_LIKE by {space_guard}")
+        writer.rule(f"rsub {space}' @GUARD_SIGN_RAW @POINT_LIKE @DIGIT_LIKE by {space_guard}")
         # Space runs of any length (D40): every space with a guard digit to its right across spaces
         # becomes spG, so '=' only has to look at the glyph next to it.
         writer.rule(f"rsub {space}' @GUARD_AFTER_SPACES by {space_guard}")
         writer.rule(f"rsub {space}' {space_guard} by {space_guard}")
+        # RT5-A1: every space of a run right before a tagged sign becomes spS; CONFIRM decides from
+        # the glyph before the run whether the signed chain may start there.
+        writer.rule(f"rsub {space}' @SGT by {space_sign}")
+        writer.rule(f"rsub {space}' {space_sign} by {space_sign}")
         writer.rule(f"rsub {equal}' {space_guard} by {equal}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_DIV @RAW_DIGIT {equal}' by {inventory.GLYPH_EQ_TAG_DIV}")
         writer.rule(f"rsub @RAW_DIGIT {equal}' by {inventory.GLYPH_EQ_TAG_ADDSUB}")
@@ -461,7 +489,8 @@ def emit_confirm(writer, max_digits, boundary_mode):
         valid_per_tag = glyph_list(inventory.repeated_family("aV", max_digits))
         first_per_tag = "@AF_ALL"
         raw_digits = glyph_list(constants.DIGIT_NAMES)
-        space_raw = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_SPACE_BEFORE_DIGIT])
+        space_sign = constants.GLYPH_SPACE_BEFORE_SIGN
+        space_raw = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_SPACE_BEFORE_DIGIT, space_sign])
         space_after = constants.GLYPH_SPACE_AFTER_DIGIT
         strict = boundary_mode == constants.BOUNDARY_STRICT
         sentinels = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_EQUAL])
@@ -474,7 +503,20 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule(f"sub @SPACE_RUN_BLOCKER {space_raw}' by {space_after}")
         writer.rule(f"sub {glyph_list(['@SPACE_RUN_BLOCKER', space_after])} @TIMES_LETTER {space_raw}' by {space_after}")
         writer.rule(f"sub {space_after} {space_raw}' by {space_after}")
+        # RT5-A5: '=' after a space run that follows a digit is a prose equality (`2+2 = 5+1=`): the
+        # spaces after it block like spD, so the expression after it does not compute.
+        writer.rule(f"sub {space_after} {constants.GLYPH_EQUAL} {space_raw}' by {space_after}")
         writer.rule(f"sub {constants.GLYPH_SPACE_BEFORE_DIGIT}' by {constants.GLYPH_SPACE}")
+        # RT5-A1: a space run before a chain's leading sign is a boundary only after a hard boundary:
+        # the run start, '=', clause punctuation, an uncovered glyph (.notdef), or a word of 2+ letters
+        # whose own left neighbour (within WORD_LOOKBACK_LETTERS letters) starts a word.
+        writer.rule(f"sub @SIGN_HARD {space_sign}' by {constants.GLYPH_SPACE}")
+        for letter_count in range(2, constants.WORD_LOOKBACK_LETTERS + 1):
+            writer.rule(f"sub @NOT_WORD_START {repeat_class('WORD_LETTER', letter_count)} {space_sign}' "
+                        f"by {space_after}")
+        writer.rule(f"sub @WORD_LETTER @WORD_LETTER {space_sign}' by {constants.GLYPH_SPACE}")
+        writer.rule(f"sub @ANY_GLYPH {space_sign}' by {space_after}")
+        writer.rule(f"sub {space_sign}' by {constants.GLYPH_SPACE}")
         # + - chains: continuations first (their left neighbour proves they are not leftmost).
         for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
             tag_count = len(operand_tag_glyphs(operand_index))
@@ -516,10 +558,16 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule("sub @BAD_PREDECESSOR @FIRSTABLE' by @FIRSTABLE_RAW")
         writer.rule(f"sub {space_after} @FIRSTABLE' by @FIRSTABLE_RAW")
         if strict:
-            # RT4-A8 for chains: '=' after a digit is no sentinel (` 2+2=-3+5=`, ` 1+1=2+2-1=`).
+            # RT4-A8 for chains: '=' after a digit is no sentinel (` 2+2=-3+5=`, ` 1+1=2+2-1=`); RT5-A5:
+            # nor is '=' after a space run that follows a digit (` 1+1 =2+3=`).
             writer.rule(f"sub @DIGIT_ANY {constants.GLYPH_EQUAL} @FIRSTABLE' by @FIRSTABLE_RAW")
+            writer.rule(f"sub {space_after} {constants.GLYPH_EQUAL} @FIRSTABLE' by @FIRSTABLE_RAW")
             writer.rule(f"sub {sentinels} @FIRSTABLE' by @FIRSTABLE_OK")
         else:
+            # RT5-B1: a leading sign needs a space inside the run before it. At the run start it may
+            # follow a run split (Firefox at NBSP: `5 -1.5+2=`), so it does not start a chain.
+            writer.rule(f"sub {constants.GLYPH_SPACE} @SGT' by @SGV")
+            writer.rule("sub @SGT' by @SIGN_RAW")
             writer.rule("sub @FIRSTABLE' by @FIRSTABLE_OK")
         writer.rule("sub @CHAIN_TAGS' by @CHAIN_TAGS_RAW")
         writer.rule(f"sub {inventory.GLYPH_EQ_TAG_ADDSUB}' by {constants.GLYPH_EQUAL}")
@@ -531,6 +579,7 @@ def emit_confirm(writer, max_digits, boundary_mode):
             # RT4-A8: an '=' right after a digit ends an earlier equation (` 2+2=5+1=`,
             # ` 1+1=2+2=`, ` 8/2=9/3=`); it is not the start marker.
             writer.rule(f"sub @DIGIT_ANY {constants.GLYPH_EQUAL} @A_TAGS' by {raw_per_tag}")
+            writer.rule(f"sub {space_after} {constants.GLYPH_EQUAL} @A_TAGS' by {raw_per_tag}")
             writer.rule(f"sub {sentinels} @A_TAGS' by {first_per_tag}")
             writer.rule(f"sub @A_TAGS' by {raw_per_tag}")
         else:
@@ -1710,7 +1759,8 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         writer = FeaWriter()
         for script_tag, language_tag in constants.LANGUAGE_SYSTEMS:
             writer.line(f"languagesystem {script_tag} {language_tag};")
-        emit_classes(writer, max_digits, boundary_mode)
+        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
+        emit_classes(writer, max_digits, boundary_mode, glyph_order)
         emit_nested_lookups(writer)
         emit_padding_nested(writer)
         emit_glue(writer)
@@ -1735,7 +1785,6 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_reveal(writer)
         emit_beads(writer)
         emit_caps(writer)
-        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
         emit_closure(writer, glyph_order)
         emit_gdef(writer, glyph_order)
         emit_features(writer)

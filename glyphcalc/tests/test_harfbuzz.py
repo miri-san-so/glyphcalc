@@ -17,6 +17,7 @@ Suites:
     edge              hand-written boundary and malformed inputs (research/06, research/07)
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     rt4               red-team RT4-A misread regressions with hand-written expectations (rt4_cases.py)
+    rt5               red-team RT5 v2-syntax misread regressions with hand-written expectations (rt5_cases.py)
     strict-splits     (Strict only) runs that start inside A must show no result
     chain chain-short random + - chains (D-SYNTAX): decimals of 1..F digits, a leading sign, 2..M operands,
                       over-long chains and fractions, consecutive ASCII hyphens (hyphen guard)
@@ -40,6 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
+import rt5_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
@@ -444,6 +446,26 @@ def exhaustive_lines(prefix):
         raise RuntimeError(f"exhaustive_lines failed: {error}") from error
 
 
+def signed_chain_prefix(prefix, expression, random_source=None):
+    """Return the text to put before a chain: the Strict sentinel, or in Regular a space before a
+    signed chain (RT5-B1, D54: a leading sign at the run start starts no chain), for every signed
+    chain, or for a random half of them when a random source is given (the rest test the run start).
+
+    Args:
+        prefix: strict sentinel or nothing.
+        expression: the chain text.
+        random_source: random.Random or None.
+    """
+    try:
+        if prefix or not expression.startswith(tuple(constants.LEADING_SIGN_CHARS)):
+            return prefix
+        if random_source is not None and random_source.random() < 0.5:
+            return prefix
+        return constants.CHAR_SPACE
+    except Exception as error:
+        raise RuntimeError(f"signed_chain_prefix failed: {error}") from error
+
+
 def chain_lines(random_source, widths, count, prefix, integer_cap=None):
     """Return random + - chains (D-SYNTAX): decimals, a leading sign, 2..M operands, invalid ones.
 
@@ -455,7 +477,8 @@ def chain_lines(random_source, widths, count, prefix, integer_cap=None):
         integer_cap: optional cap on integer digits per operand.
     """
     try:
-        return [prefix + testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
+        expressions = [testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
+        return [signed_chain_prefix(prefix, expression, random_source) + expression for expression in expressions]
     except Exception as error:
         raise RuntimeError(f"chain_lines failed: {error}") from error
 
@@ -486,7 +509,7 @@ def answer_guard_lines(random_source, widths, count, prefix):
             else:
                 follower = " " + testlib.random_expression(random_source, 4, testlib.MUL_OPERATORS
                                                            + testlib.DIV_OPERATORS)
-            lines.append(prefix + first + follower)
+            lines.append(signed_chain_prefix(prefix, first, random_source) + first + follower)
         return lines
     except Exception as error:
         raise RuntimeError(f"answer_guard_lines failed: {error}") from error
@@ -540,20 +563,22 @@ def exhaustive_chain_lines(prefix):
             for left in pair_numbers:
                 for operator_char in testlib.ADD_SUB_OPERATORS:
                     for right in pair_numbers:
-                        lines.append(f"{prefix}{sign}{left}{operator_char}{right}=")
+                        lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{left}{operator_char}{right}=")
         for sign in signs:
             for first in triple_numbers:
                 for first_operator in testlib.ADD_SUB_OPERATORS:
                     for second in triple_numbers:
                         for second_operator in testlib.ADD_SUB_OPERATORS:
                             for third in triple_numbers:
-                                lines.append(f"{prefix}{sign}{first}{first_operator}{second}{second_operator}{third}=")
+                                lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{first}{first_operator}{second}"
+                                             f"{second_operator}{third}=")
         operands = ("7", "0.25", "30", "1.5")
         for sign in signs:
             for first_operator in testlib.ADD_SUB_OPERATORS:
                 for second_operator in testlib.ADD_SUB_OPERATORS:
                     for third_operator in testlib.ADD_SUB_OPERATORS:
-                        lines.append(f"{prefix}{sign}{operands[0]}{first_operator}{operands[1]}{second_operator}"
+                        lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{operands[0]}{first_operator}"
+                                     f"{operands[1]}{second_operator}"
                                      f"{operands[2]}{third_operator}{operands[3]}=")
         return lines
     except Exception as error:
@@ -585,6 +610,7 @@ def build_suites(arguments, max_digits, boundary_mode):
         rt1_lines = [case[0] for case in rt1_cases.RT1_CASES]
         rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
         rt4_lines, rt4_expected = rt4_cases.rt4_lines_and_expected(mode)
+        rt5_lines, rt5_expected = rt5_cases.rt5_lines_and_expected(mode)
         suites = [
             ("add", random_suite("+"), None),
             ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
@@ -595,6 +621,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("edge", edge_case_lines(max_digits), None),
             ("rt1", rt1_lines, rt1_expected),
             ("rt4", rt4_lines, rt4_expected),
+            ("rt5", rt5_lines, rt5_expected),
         ]
         if boundary_mode == constants.BOUNDARY_STRICT:
             split_lines = rt1_cases.strict_split_lines()
@@ -603,7 +630,9 @@ def build_suites(arguments, max_digits, boundary_mode):
             # + - chains (D-SYNTAX): decimals, signs, 2..M operands, the hyphen guard, the answer guard.
             ("chain", chain_lines(random_source, max_digits, count, prefix), None),
             ("chain-short", chain_lines(random_source, max_digits, count, prefix, integer_cap=6), None),
-            ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)], None),
+            ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)]
+             + [signed_chain_prefix(prefix, line) + line for line in chain_edge_lines(max_digits)
+                if signed_chain_prefix(prefix, line) != prefix], None),
             ("answer-guard", answer_guard_lines(random_source, max_digits, count, prefix), None),
             ("multi", multi_expression_lines(random_source, max_digits, count // 3, prefix), None),
             ("guard", space_guard_lines(random_source, max_digits, count * 3, prefix), None),

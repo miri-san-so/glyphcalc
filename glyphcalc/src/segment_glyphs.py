@@ -15,6 +15,7 @@ import math
 
 import constants
 import glyph_outlines as outlines
+import script_glyphs
 
 # Segment kinds of SEGMENT_SPECS.
 KIND_CLASSIC = "classic"
@@ -490,6 +491,8 @@ def text_glyph_contours(glyph_name):
             return lookalike_contours(constants.LOOKALIKE_GLYPH_NAMES[glyph_name])
         if glyph_name in constants.FOREIGN_DIGIT_NAMES:
             return foreign_digit_contours(constants.FOREIGN_DIGIT_CHARS[constants.FOREIGN_DIGIT_NAMES.index(glyph_name)])
+        if glyph_name in constants.INERT_TEXT_GLYPH_NAMES:
+            return script_glyphs.inert_glyph_contours(constants.INERT_TEXT_GLYPH_NAMES[glyph_name])
         character = constants.TEXT_GLYPH_CHARS.get(glyph_name)
         if character not in CHARACTER_SEGMENTS:
             raise KeyError(f"{ERROR_UNKNOWN_GLYPH} {glyph_name!r}")
@@ -648,6 +651,8 @@ def lookalike_contours(character):
         character: one of constants.LOOKALIKE_CHARS.
     """
     try:
+        if character in constants.POINT_LOOKALIKE_CHARS + constants.DIGIT_SEPARATOR_LOOKALIKE_CHARS:
+            return script_glyphs.separator_lookalike_contours(character)
         if character in DASH_SPECS:
             half_length, half_thickness = DASH_SPECS[character]
             return [outlines.horizontal_segment(AXIS_CENTER - half_length, AXIS_CENTER + half_length,

@@ -1,7 +1,7 @@
 {
   "max_digits": 20,
   "addsub_digits": 160,
-  "glyph_count": 2812,
+  "glyph_count": 3109,
   "lookup_count_total": 135,
   "lookup_count_top_level": 26,
   "lookup_types_inside_extension": {
@@ -12,12 +12,12 @@
     "3": 1
   },
   "all_lookups_extension": true,
-  "subtable_count": 624,
-  "rule_count_total": 1751,
+  "subtable_count": 642,
+  "rule_count_total": 1769,
   "rule_counts_top_level": {
     "GLUE": 1,
-    "TAG": 80,
-    "CONFIRM": 80,
+    "TAG": 84,
+    "CONFIRM": 94,
     "PAD_OPERANDS": 36,
     "PAD": 252,
     "COPY_A": 10,
@@ -50,7 +50,7 @@
     "smcp": 1,
     "ss01": 1
   },
-  "gsub_bytes": 168086,
+  "gsub_bytes": 169642,
   "fraction_digits": 8,
   "chain_operands": 4,
   "longest_backtrack": 174,
@@ -59,18 +59,18 @@
   "style": "Strict",
   "boundary": "strict",
   "colr_result_glyphs": 0,
-  "export_named_glyphs": 2538,
+  "export_named_glyphs": 2539,
   "lookups_wrapped_in_extension": 135,
-  "ttf_bytes": 289612,
-  "woff2_bytes": 30552,
-  "fea_bytes": 703119,
-  "seconds_feaLib_compile": 0.57,
-  "seconds_total": 1.69,
+  "ttf_bytes": 328488,
+  "woff2_bytes": 35608,
+  "fea_bytes": 762547,
+  "seconds_feaLib_compile": 0.6,
+  "seconds_total": 1.86,
   "paths": {
-    "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Strict.ttf",
-    "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Strict.woff2",
-    "fea": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/build/GlyphCalc-Strict.fea",
-    "display": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/build/GlyphCalc-Strict.display.json",
-    "stats": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/build/GlyphCalc-Strict.stats.json"
+    "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+    "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/fonts/GlyphCalc-Strict.woff2",
+    "fea": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/build/GlyphCalc-Strict.fea",
+    "display": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/build/GlyphCalc-Strict.display.json",
+    "stats": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/build/GlyphCalc-Strict.stats.json"
   }
 }
