@@ -16,6 +16,10 @@ Families (lookup: input -> output, why it cannot happen):
   ZEROS    <state> -> dead                 RIPPLE rewrites every state but the ones after an overflow
   SEAL     hErr / hMinus / hRem -> sealed  these glyphs are never the last result glyph
   REVEAL   hsErr -> resErr                 hErr is never sealed (see SEAL)
+  REVEAL   hs{x} -> h{x}  (re-hide, D49)   needs SEAL stopped inside an expression: only an ops abort (12.0-15.1)
+                                           or a refused nested call (<= 11.x) does that, and this corpus never
+                                           aborts. ABORT-ONLY, not impossible: tests/test_abort_engines.py
+                                           exercises it (without it, blocks stay on 2.6.4 and 14.2.1)
 """
 
 import os
@@ -74,6 +78,9 @@ WHY_SEAL_LAST = ("{glyph} is always followed by a result glyph ({reason}), so it
 WHY_ERR_LAST = ("division by zero ends in hErr (eqD0 -> eqD0 hErr), and no sealable glyph can follow it: a "
                 "digit after '=' guards the '=', so hErr is always last and never takes the sealed form")
 WHY_REVEAL = "hsErr only exists if hErr is sealed, which never happens (see SEAL)"
+WHY_REHIDE = ("abort-only (D49): a sealed glyph has a hidden right neighbour only when SEAL stopped inside its "
+              "expression, i.e. after an ops abort (HarfBuzz 12.0-15.1) or a refused nested call (<= 11.x); "
+              "an unaborted shaping seals every result to its END. Exercised by tests/test_abort_engines.py")
 
 
 def signed_glyph_names():
@@ -148,7 +155,8 @@ def zeros_family():
 
 
 def seal_family():
-    """Return the SEAL and REVEAL mappings of result glyphs that are never the last or never sealed."""
+    """Return the SEAL and REVEAL mappings of result glyphs that are never the last or never sealed, and
+    REVEAL's abort-only re-hide mappings (D49)."""
     try:
         seal = {
             (inventory.HIDDEN_ERROR, (inventory.HIDDEN_TO_SEALED[inventory.HIDDEN_ERROR],)): WHY_ERR_LAST,
@@ -158,6 +166,8 @@ def seal_family():
                 glyph=inventory.HIDDEN_REMAINDER, reason="the nonzero remainder digit"),
         }
         reveal = {(inventory.HIDDEN_TO_SEALED[inventory.HIDDEN_ERROR], (inventory.VISIBLE_ERROR,)): WHY_REVEAL}
+        for hidden_name, sealed_name in inventory.HIDDEN_TO_SEALED.items():
+            reveal[(sealed_name, (hidden_name,))] = WHY_REHIDE
         return seal, reveal
     except Exception as error:
         raise RuntimeError(f"seal_family failed: {error}") from error

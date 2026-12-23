@@ -12,6 +12,8 @@ recognises a shaped glyph only by what it draws:
       outlines shared by several unrelated code points (the generic text box) decode to the
       source character, text[cluster];
     * an outline shared only by combining characters is the combining-mark glyph;
+    * the pending block (glyph_outlines.pending_block_contours, with or without the underline bar) is a
+      sealed result glyph that REVEAL has not uncovered (D49) and decodes to constants.DISPLAY_PENDING;
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
 Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts
@@ -40,6 +42,7 @@ KIND_SOURCE = "source"
 KIND_MARK = "mark"
 KIND_TEXT = "text"
 KIND_UNKNOWN = "unknown"
+KIND_PENDING = "pending"
 CURVE_OPERATIONS = ("qCurveTo", "curveTo")
 START_OPERATION = "moveTo"
 LINE_OPERATION = "lineTo"
@@ -85,6 +88,7 @@ class OutlineDecoder:
             self.bar_signature = frozenset((
                 (0, glyph_outlines.UNDERBAR_BOTTOM), (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_BOTTOM),
                 (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_TOP), (0, glyph_outlines.UNDERBAR_TOP)))
+            self.pending_signature = frozenset(frozenset(contour) for contour in glyph_outlines.pending_block_contours())
             self.signature_cache = {}
             self.class_cache = {}
             self.reference = {}
@@ -157,6 +161,8 @@ class OutlineDecoder:
                     glyph_class = GlyphClass(KIND_BLANK, "", False)
                 else:
                     glyph_class = GlyphClass(KIND_SOURCE, "", False)
+            elif body == self.pending_signature:
+                glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING, False)
             elif body in self.reference:
                 characters = self.reference[body]
                 if len(characters) == 1:

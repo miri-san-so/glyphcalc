@@ -473,8 +473,7 @@ def run_packed_suite(version, font_path, scratch_dir, random_source, max_digits,
         lines = packed_lines(random_source, max_digits)
         _, shaped, _ = run_driver(version, font_path, lines, scratch_dir)
         failures, aborts = check_lines(shaped, lines, None, display_map, oracle)
-        outcomes = {test_abort_safety.OUTCOME_CORRECT: 0, test_abort_safety.OUTCOME_NO_RESULT: 0,
-                    test_abort_safety.OUTCOME_PARTIAL: 0, test_abort_safety.OUTCOME_WRONG: 0}
+        outcomes = dict.fromkeys(test_abort_safety.OUTCOMES, 0)
         wrong_examples = []
         for index, text in enumerate(lines):
             _, names, clusters = shaped[index]
@@ -606,10 +605,7 @@ def test_one(version, font_path, arguments, scratch_dir):
         # Safety holds on EVERY version (residual from RT2 closed, D41): HarfBuzz <= 2.7 hands the font
         # an Arabic-script LTR run reversed, so expressions do not match and nothing computes, but no
         # expression may ever show digits that are not its result.
-        arabic_outcomes = {outcome: 0 for outcome in (test_abort_safety.OUTCOME_CORRECT,
-                                                      test_abort_safety.OUTCOME_NO_RESULT,
-                                                      test_abort_safety.OUTCOME_PARTIAL,
-                                                      test_abort_safety.OUTCOME_WRONG)}
+        arabic_outcomes = dict.fromkeys(test_abort_safety.OUTCOMES, 0)
         reversed_wrong = 0
         for index, text in enumerate(arabic):
             _, names, clusters = shaped[index]

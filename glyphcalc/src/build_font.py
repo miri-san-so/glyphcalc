@@ -88,6 +88,8 @@ def build_raw_outline(glyph_name):
             return outlines.draw_contours(outlines.ghost_eight_contours())
         if glyph_name == inventory.GLYPH_UNDERBAR:
             return outlines.draw_contours(outlines.underbar_contours())
+        if glyph_name == constants.GLYPH_PENDING_BLOCK:
+            return outlines.draw_contours(outlines.pending_block_contours())
         if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
             return outlines.draw_contours(segment_glyphs.text_glyph_contours(glyph_name))
         return outlines.draw_contours(outlines.symbol_contours(glyph_name))

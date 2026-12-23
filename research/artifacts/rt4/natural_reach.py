@@ -26,6 +26,8 @@ DEFAULT_REPS = 43780
 CLAMPED_BUDGET = 0x3FFFFFFF
 CALIBRATION_REPS = 40
 RESULT_PREFIX = "res"
+# D49: sealed glyphs that REVEAL has not reached draw a pending block (hs*); print them too.
+VISIBLE_PREFIXES = "res,hs"
 ONLY_VARIABLE = "RT4_ONLY"
 
 
@@ -85,7 +87,7 @@ def shape_long_line(version, unit, reps, judge):
         # The oracle recurses once per chained expression, so evaluate one unit and repeat it.
         unit_expressions = judge.oracle.expressions(unit)
         expected = {index * len(unit) + end: result for index in range(reps) for end, result in unit_expressions}
-        os.environ[ONLY_VARIABLE] = RESULT_PREFIX
+        os.environ[ONLY_VARIABLE] = VISIBLE_PREFIXES
         started = time.time()
         try:
             shaped = rt4lib.run_probe(version, rt4lib.STYLE_REGULAR, [text], timeout=7200)[0]
@@ -95,14 +97,20 @@ def shape_long_line(version, unit, reps, judge):
         shown = {}
         for name, cluster in zip(shaped.names, shaped.clusters):
             shown.setdefault(cluster, []).append(judge.display_map.get(name, "?"))
-        counts = {"full": 0, "truncated": 0, "none": 0}
+        counts = {"full": 0, "truncated": 0, "pending": 0, "none": 0}
         samples = []
+        pending_samples = []
         for end, result in expected.items():
             visible = "".join(shown.get(end - 1, []))
             if visible == result:
                 counts["full"] += 1
             elif not visible:
                 counts["none"] += 1
+            elif visible in rt4lib.test_abort_safety.pending_forms(result):
+                # D49: blocks, then (possibly) the true last digits: a pending result, not a wrong one.
+                counts["pending"] += 1
+                if len(pending_samples) < 3:
+                    pending_samples.append(f"{unit.strip()}{visible}  (true {result})")
             else:
                 counts["truncated"] += 1
                 if len(samples) < 5:
@@ -111,6 +119,8 @@ def shape_long_line(version, unit, reps, judge):
               f"ops left={shaped.ops_left}, {elapsed:.1f} s; expressions: {counts}")
         for sample in samples:
             print("   shown:", sample)
+        for sample in pending_samples:
+            print("   pending:", sample)
         return counts
     except Exception as error:
         raise RuntimeError(f"shape_long_line failed: {error}") from error
