@@ -36,6 +36,10 @@ Suites:
                       remainder form (`17/5=3r2`) and keep no division point, barred digit or hidden
                       remainder ligature; with ss01 + ss02 as well (the remainder digit as a bead rod); and
                       a sample of every other line must be unchanged by ss02
+    qmark             (v3 item 2.8 prototype, only for a font whose display map lists `=?` glyphs) every line
+                      checked above is decoded a second time with the `=?` glyphs marked and must equal the
+                      Oracle's rendering with every recognised '=' without a result marked: `=?` exactly on
+                      the over-limit expressions, never on a valid expression or on text that is not one
 Exits with status 1 if anything fails or any shaping call aborts.
 """
 
@@ -743,6 +747,48 @@ def build_suites(arguments, max_digits, boundary_mode):
         raise RuntimeError(f"build_suites failed: {error}") from error
 
 
+QMARK_COUNT_KEYS = ("lines", "marks_expected", "marks_seen", "marks_next_to_result", "mismatches")
+
+
+def new_qmark_counts():
+    """Return zeroed counters of the `=?` checks (v3 item 2.8)."""
+    try:
+        return dict.fromkeys(QMARK_COUNT_KEYS, 0)
+    except Exception as error:
+        raise RuntimeError(f"new_qmark_counts failed: {error}") from error
+
+
+def qmark_problem(names, clusters, text, display_map, oracle, counts):
+    """Check the `=?` signal of one shaping (v3 item 2.8); return None or a problem string.
+
+    The line is decoded with the `=?` glyphs marked and compared with the Oracle's rendering with every
+    recognised '=' without a result marked. A font without `=?` glyphs is not checked (returns None).
+
+    Args:
+        names: shaped glyph names.
+        clusters: clusters.
+        text: input line.
+        display_map: from testlib.load_display_map.
+        oracle: testlib.Oracle for this shaping (decimal or remainder form).
+        counts: dict from new_qmark_counts, updated in place.
+    """
+    try:
+        if not testlib.has_qmark(display_map):
+            return None
+        expected = oracle.render(text, mark_results=True, mark_qmark=True)
+        actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True, mark_qmark=True)
+        counts["lines"] += 1
+        counts["marks_expected"] += expected.count(constants.QMARK_SENTINEL)
+        counts["marks_seen"] += actual.count(constants.QMARK_SENTINEL)
+        counts["marks_next_to_result"] += actual.count(constants.QMARK_SENTINEL + testlib.RESULT_OPEN)
+        if actual != expected:
+            counts["mismatches"] += 1
+            return f"`=?` signal differs from the marked oracle: expected {expected!r}, shown {actual!r}"
+        return None
+    except Exception as error:
+        raise RuntimeError(f"qmark_problem({text!r}) failed: {error}") from error
+
+
 def strip_marks(text):
     """Remove the result markers from a decoded or expected line.
 
@@ -755,7 +801,7 @@ def strip_marks(text):
         raise RuntimeError(f"strip_marks failed: {error}") from error
 
 
-def run_bead_checks(shaper, display_map, oracle, lines):
+def run_bead_checks(shaper, display_map, oracle, lines, qmark_counts=None):
     """Check the ss01 soroban display (D39) on a sample of lines; return (cases, failures).
 
     With ss01 on, every line must still decode to the oracle's rendering (bead rods display as
@@ -766,9 +812,11 @@ def run_bead_checks(shaper, display_map, oracle, lines):
         display_map: from testlib.load_display_map.
         oracle: testlib.Oracle.
         lines: input lines to check.
+        qmark_counts: counters of the `=?` checks of a qmark font (v3 item 2.8), or None.
     """
     try:
         failures = []
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         visible_digits = {f"{VISIBLE_RESULT_PREFIX}{value}" for value in range(testlib.constants.RADIX)}
         for text in lines:
             expected = oracle.render(text, mark_results=True)
@@ -781,6 +829,8 @@ def run_bead_checks(shaper, display_map, oracle, lines):
                 problem = "ss01 differs from oracle"
             elif visible_digits.intersection(names):
                 problem = "ss01 left a 7-segment result digit"
+            elif qmark_problem(names, clusters, text, display_map, oracle, qmark_counts):
+                problem = "ss01: " + qmark_problem(names, clusters, text, display_map, oracle, new_qmark_counts())
             else:
                 plain_names, _plain_clusters, _plain_ok = shaper.shape_full(text)
                 if any(name.startswith(BEAD_PREFIX) for name in plain_names):
@@ -804,7 +854,7 @@ def is_division_line(text):
         raise RuntimeError(f"is_division_line failed: {error}") from error
 
 
-def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines):
+def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines, qmark_counts=None):
     """Check the ss02 remainder form (D55); return (cases, failures).
 
     With ss02 on (alone and with ss01), every division line must decode to the remainder-form oracle
@@ -818,8 +868,10 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
         oracle: testlib.Oracle of the font (decimal division form).
         division_lines: lines holding a division.
         other_lines: a sample of the other lines.
+        qmark_counts: counters of the `=?` checks of a qmark font (v3 item 2.8), or None.
     """
     try:
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         remainder_oracle = testlib.build_oracle_pattern(
             testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
                                   oracle.chain_operands), oracle.boundary_mode,
@@ -847,6 +899,8 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
                     problem = f"{sorted(features)} left a division point, fraction or two-cell glyph"
                 elif beads and visible_digits.intersection(names):
                     problem = "ss01 + ss02 left a 7-segment result digit"
+                elif qmark_problem(names, clusters, text, display_map, remainder_oracle, qmark_counts):
+                    problem = f"{sorted(features)}: `=?` signal differs from the marked remainder-form oracle"
                 if problem:
                     failures.append({"input": text, "problem": problem, "expected": expected, "actual": actual})
         for text in other_lines:
@@ -862,7 +916,7 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
         raise RuntimeError(f"run_remainder_form_checks failed: {error}") from error
 
 
-def run_suite(shaper, display_map, oracle, lines, expected_lines):
+def run_suite(shaper, display_map, oracle, lines, expected_lines, qmark_counts=None):
     """Shape and check one suite; return (failures, abort count, oracle disagreements).
 
     A line passes when the decoded text (results marked) equals the oracle's rendering, and, for
@@ -874,10 +928,12 @@ def run_suite(shaper, display_map, oracle, lines, expected_lines):
         oracle: testlib.Oracle.
         lines: input lines.
         expected_lines: None, or the hand-written expected rendering (unmarked) per line.
+        qmark_counts: counters of the `=?` checks of a qmark font (v3 item 2.8), or None.
     """
     try:
         failures = []
         abort_count = 0
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         for index, text in enumerate(lines):
             names, clusters, succeeded = shaper.shape_full(text)
             if not succeeded:
@@ -891,6 +947,8 @@ def run_suite(shaper, display_map, oracle, lines, expected_lines):
                 problem = "differs from oracle"
             elif expected_lines is not None and strip_marks(actual) != expected_lines[index]:
                 problem = "differs from hand-written expectation"
+            else:
+                problem = qmark_problem(names, clusters, text, display_map, oracle, qmark_counts)
             if problem:
                 failures.append({"input": text, "problem": problem, "expected": expected,
                                  "hand_written": None if expected_lines is None else expected_lines[index],
@@ -1049,10 +1107,11 @@ def main(argv=None):
         total_cases = 0
         total_failures = 0
         total_aborts = 0
+        qmark_counts = new_qmark_counts()
         started = time.perf_counter()
         label = f"[{arguments.style} hb {report['harfbuzz_in_process']}]"
         for suite_name, lines, expected_lines in suites:
-            failures, abort_count = run_suite(shaper, display_map, oracle, lines, expected_lines)
+            failures, abort_count = run_suite(shaper, display_map, oracle, lines, expected_lines, qmark_counts)
             report["suites"][suite_name] = {"cases": len(lines), "passed": len(lines) - len(failures),
                                             "aborts": abort_count, "failures": failures[:50]}
             total_cases += len(lines)
@@ -1075,6 +1134,9 @@ def main(argv=None):
             expected = oracle.render(text, mark_results=True)
             if actual != expected:
                 cli_failures.append({"input": text, "expected": expected, "actual": actual})
+            elif qmark_problem(names, clusters, text, display_map, oracle, qmark_counts):
+                cli_failures.append({"input": text, "expected": oracle.render(text, True, True),
+                                     "actual": testlib.decode_glyphs(names, clusters, text, display_map, True, True)})
         report["hb_shape_cli"] = {"cases": len(cli_lines), "passed": len(cli_lines) - len(cli_failures),
                                   "failures": cli_failures[:50]}
         print(f"[hb-shape CLI] sample      {len(cli_lines) - len(cli_failures):7d}/{len(cli_lines):<7d}")
@@ -1089,7 +1151,7 @@ def main(argv=None):
             print(f"    FAIL {failure}")
         bead_source = testlib.make_random_source(arguments.seed + 2)
         bead_lines = bead_source.sample(all_lines, min(BEAD_SAMPLE_SIZE, len(all_lines)))
-        bead_cases, bead_failures = run_bead_checks(shaper, display_map, oracle, bead_lines)
+        bead_cases, bead_failures = run_bead_checks(shaper, display_map, oracle, bead_lines, qmark_counts)
         report["bead_display"] = {"cases": bead_cases, "passed": bead_cases - len(bead_failures),
                                   "failures": bead_failures[:50]}
         total_failures += len(bead_failures)
@@ -1100,12 +1162,17 @@ def main(argv=None):
         remainder_source = testlib.make_random_source(arguments.seed + 3)
         other_sample = remainder_source.sample(other_lines, min(REMAINDER_SAMPLE_SIZE, len(other_lines)))
         remainder_cases, remainder_failures = run_remainder_form_checks(shaper, display_map, oracle, division_lines,
-                                                                        other_sample)
+                                                                        other_sample, qmark_counts)
         report["remainder_form"] = {"cases": remainder_cases, "passed": remainder_cases - len(remainder_failures),
                                     "failures": remainder_failures[:50]}
         total_failures += len(remainder_failures)
         print(f"[ss02 remainder] all /      {remainder_cases - len(remainder_failures):7d}/{remainder_cases:<7d}")
         print_failures(remainder_failures)
+        if testlib.has_qmark(display_map):
+            report["qmark"] = qmark_counts
+            print(f"[qmark] `=?` checks: {qmark_counts['lines']} lines, {qmark_counts['marks_seen']} marks seen, "
+                  f"{qmark_counts['marks_expected']} expected, {qmark_counts['marks_next_to_result']} next to a "
+                  f"result, {qmark_counts['mismatches']} mismatches")
         report["median_shaping_microseconds"] = measure_timing(shaper, max_digits, prefix)
         print(f"[timing] median microseconds per line: {report['median_shaping_microseconds']}")
         report["total_cases"] = total_cases + len(cli_lines) + variants["cases"] + bead_cases + remainder_cases

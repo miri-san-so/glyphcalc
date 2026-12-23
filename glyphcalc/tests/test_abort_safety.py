@@ -53,6 +53,16 @@ division line is also swept with ss02 on (the remainder form, chosen on the stil
 SEAL): an expression then shows the remainder form, nothing, or the remainder form's pending forms; the
 decimal, or any mixture of the two forms, is WRONG.
 
+`=?` (v3 item 2.8 prototype, --font/--display of a font whose display map lists `=?` glyphs): every shaping
+is also decoded with the `=?` glyphs marked, and every '=' of the line gets a state (qmark_states). The
+outcome classes above are computed exactly as before, on the text without the marks. Per expression of the
+Oracle: result_plain (its result, a plain '='), result_marked (`=?` and its full, correct result: harmless),
+pending_marked (`=?` and blocks), no_result_marked (`=?`, nothing: the signal works), no_result_unmarked (a
+bare '=', nothing: a gap, counted per lookup), and MISLEADING (a plain '=' next to blocks). Per recognised
+'=' without a result (Oracle.unfinished_equals): unfinished_marked or unfinished_unmarked (a gap). Any other
+'=' drawn as `=?` is a FALSE_MARK. MISLEADING and FALSE_MARK fail the test; the clean shaping must match
+the marked Oracle exactly. The corpus gains QMARK lines (written answers, dates, over-limit operands).
+
 --control runs the same sweep on the v1 build from before this rework (results revealed by the
 Type 8 RIPPLE pass and finished by forward passes), which is expected to be UNSAFE: it shows the
 test can detect the failure it looks for.
@@ -117,6 +127,24 @@ OUTCOME_PARTIAL = "partial"
 OUTCOME_PENDING = "pending"
 OUTCOME_WRONG = "WRONG"
 OUTCOMES = (OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL, OUTCOME_PENDING, OUTCOME_WRONG)
+# `=?` states of one '=' (v3 item 2.8 prototype; see the module docstring).
+QMARK_RESULT_PLAIN = "result_plain"
+QMARK_RESULT_MARKED = "result_marked"
+QMARK_PENDING_MARKED = "pending_marked"
+QMARK_NO_RESULT_MARKED = "no_result_marked"
+QMARK_NO_RESULT_UNMARKED = "no_result_unmarked"
+QMARK_UNFINISHED_MARKED = "unfinished_marked"
+QMARK_UNFINISHED_UNMARKED = "unfinished_unmarked"
+QMARK_MISLEADING = "MISLEADING"
+QMARK_FALSE_MARK = "FALSE_MARK"
+QMARK_STATES = (QMARK_RESULT_PLAIN, QMARK_RESULT_MARKED, QMARK_PENDING_MARKED, QMARK_NO_RESULT_MARKED,
+                QMARK_NO_RESULT_UNMARKED, QMARK_UNFINISHED_MARKED, QMARK_UNFINISHED_UNMARKED, QMARK_MISLEADING,
+                QMARK_FALSE_MARK)
+QMARK_FAILURES = (QMARK_MISLEADING, QMARK_FALSE_MARK)
+QMARK_GAPS = (QMARK_NO_RESULT_UNMARKED, QMARK_UNFINISHED_UNMARKED)
+FORM_RESULT = "result"
+FORM_PENDING = "pending"
+FORM_NONE = "none"
 REMAINDER_FORM_FEATURES = {constants.REMAINDER_FORM_FEATURE_TAG: True}
 REMAINDER_FORM_LABEL = " [ss02]"
 # Negative control: the pre-rework v1 font (no SEAL/REVEAL), kept as a test fixture.
@@ -138,6 +166,8 @@ def parse_arguments(argv=None):
                             help="--control only: burner counts tested above the first abort (the shipped fonts are swept "
                                  "from the first abort to the burner-only threshold, D46)")
         parser.add_argument("--control", action="store_true", help="run on the pre-rework v1 font instead")
+        parser.add_argument("--font", default=None, help="override the TTF path of the style (e.g. a qmark prototype)")
+        parser.add_argument("--display", default=None, help="override the display-map path of the style")
         parser.add_argument("--report", default=None)
         return parser.parse_args(argv)
     except Exception as error:
@@ -365,6 +395,130 @@ def test_lines(max_digits, prefix, addsub_digits=None):
         raise RuntimeError(f"test_lines failed: {error}") from error
 
 
+def qmark_lines(max_digits, prefix, addsub_digits):
+    """Return the extra corpus lines of a `=?` font (v3 item 2.8): written answers, dates and other '=' that
+    must never be marked, next to over-limit operands that must be, and valid expressions.
+
+    Args:
+        max_digits: N.
+        prefix: strict sentinel or nothing.
+        addsub_digits: W.
+    """
+    try:
+        too_wide = "9" * (addsub_digits + 1)
+        too_long_b = "7" * (max_digits + 1)
+        too_long_a = "8" * (max_digits + 1)
+        lines = [f"{prefix}2+2=5 x1= 2024-12-23= 10-2-3= {prefix}129+871=",
+                 f"{prefix}{too_wide}+1= {prefix}3\u00d7{too_long_b}= {prefix}{too_long_a}\u00d75= {prefix}12+30=",
+                 f"{prefix}7-9=(-2) {prefix}1.5+2= {prefix}5*{too_long_b}= {prefix}22/7="]
+        return [line.ljust(MINIMUM_LINE_LENGTH) for line in lines]
+    except Exception as error:
+        raise RuntimeError(f"qmark_lines failed: {error}") from error
+
+
+def expression_forms(decoded, text, expressions):
+    """Return what each Oracle expression shows in ``decoded`` (FORM_RESULT, FORM_PENDING or FORM_NONE), in the
+    first match that matches_some_results would find (shown, then pending, then nothing), or None.
+
+    Args:
+        decoded: visible text without `=?` marks.
+        text: the input line.
+        expressions: oracle list of (end index after '=', result text), in order.
+    """
+    try:
+        def match_from(expression_index, text_cursor, decoded_cursor):
+            """Return the list of forms of the remaining expressions, or None."""
+            try:
+                if expression_index == len(expressions):
+                    return [] if decoded[decoded_cursor:] == text[text_cursor:] else None
+                end, result = expressions[expression_index]
+                segment = text[text_cursor:end]
+                if decoded[decoded_cursor:decoded_cursor + len(segment)] != segment:
+                    return None
+                after_segment = decoded_cursor + len(segment)
+                if decoded[after_segment:after_segment + len(result)] == result:
+                    rest = match_from(expression_index + 1, end, after_segment + len(result))
+                    if rest is not None:
+                        return [FORM_RESULT] + rest
+                if decoded.startswith(constants.DISPLAY_PENDING, after_segment):
+                    for form in pending_forms(result):
+                        if decoded.startswith(form, after_segment):
+                            rest = match_from(expression_index + 1, end, after_segment + len(form))
+                            if rest is not None:
+                                return [FORM_PENDING] + rest
+                rest = match_from(expression_index + 1, end, after_segment)
+                return None if rest is None else [FORM_NONE] + rest
+            except Exception as inner_error:
+                raise RuntimeError(f"match_from failed: {inner_error}") from inner_error
+
+        return match_from(0, 0, 0)
+    except Exception as error:
+        raise RuntimeError(f"expression_forms failed: {error}") from error
+
+
+def marked_equal_indexes(decoded_marked, text):
+    """Return the indexes in ``text`` of the '=' that ``decoded_marked`` shows as `=?`.
+
+    A result never holds '=', and the decoder shows every typed '=' as '=', so the k-th '=' of the decoded
+    text is the k-th '=' of the input line.
+
+    Args:
+        decoded_marked: visible text with QMARK_SENTINEL after every `=?` glyph.
+        text: the input line.
+    """
+    try:
+        text_equals = [index for index, character in enumerate(text) if character == constants.CHAR_EQUAL]
+        marked, equal_count = set(), 0
+        for index, character in enumerate(decoded_marked):
+            if character == constants.CHAR_EQUAL:
+                equal_count += 1
+            elif character == constants.QMARK_SENTINEL:
+                if index == 0 or decoded_marked[index - 1] != constants.CHAR_EQUAL or equal_count > len(text_equals):
+                    raise ValueError(f"a `=?` mark not right after an '=' in {decoded_marked!r}")
+                marked.add(text_equals[equal_count - 1])
+        return marked
+    except Exception as error:
+        raise RuntimeError(f"marked_equal_indexes failed: {error}") from error
+
+
+def qmark_states(decoded_marked, text, oracle):
+    """Return {state: count} of every '=' of one shaping of a `=?` font (v3 item 2.8; module docstring).
+
+    Lines classified WRONG are skipped by the caller (their expressions cannot be aligned).
+
+    Args:
+        decoded_marked: visible text with QMARK_SENTINEL after every `=?` glyph.
+        text: the input line.
+        oracle: testlib.Oracle.
+    """
+    try:
+        states = dict.fromkeys(QMARK_STATES, 0)
+        marked = marked_equal_indexes(decoded_marked, text)
+        expressions = oracle.expressions(text)
+        forms = expression_forms(decoded_marked.replace(constants.QMARK_SENTINEL, ""), text, expressions)
+        if forms is None:
+            raise ValueError(f"no alignment of {decoded_marked!r} with {text!r}")
+        accounted = set()
+        for (end, _result), form in zip(expressions, forms):
+            equal_index = end - 1
+            accounted.add(equal_index)
+            is_marked = equal_index in marked
+            if form == FORM_RESULT:
+                state = QMARK_RESULT_MARKED if is_marked else QMARK_RESULT_PLAIN
+            elif form == FORM_PENDING:
+                state = QMARK_PENDING_MARKED if is_marked else QMARK_MISLEADING
+            else:
+                state = QMARK_NO_RESULT_MARKED if is_marked else QMARK_NO_RESULT_UNMARKED
+            states[state] += 1
+        for equal_index in oracle.unfinished_equals(text):
+            accounted.add(equal_index)
+            states[QMARK_UNFINISHED_MARKED if equal_index in marked else QMARK_UNFINISHED_UNMARKED] += 1
+        states[QMARK_FALSE_MARK] += len(marked - accounted)
+        return states
+    except Exception as error:
+        raise RuntimeError(f"qmark_states({text!r}) failed: {error}") from error
+
+
 def visible_text(decoded, hidden_advances):
     """Return what a reader sees: hidden state glyphs (decoded as DISPLAY_UNFINISHED) are empty.
 
@@ -519,11 +673,21 @@ def run_burners(shaper, burner_font, display_map, oracle, text, burner_count, hi
         burner_count: number of burner passes switched on.
         hidden_advances: True for the v1 control, whose hidden glyphs are blank 600-unit cells.
         fine_count: number of fine burner passes switched on.
+
+    Returns (succeeded, outcome, decoded, qmark): qmark is None for a font without `=?` glyphs, else
+    {"shown": the visible text with `=?` marked, "states": qmark_states, or None when the line is WRONG}.
     """
     try:
         names, clusters, succeeded = shaper.shape_full(text, burner_features(burner_count, fine_count), font=burner_font)
         decoded = visible_text(testlib.decode_glyphs(names, clusters, text, display_map), hidden_advances)
-        return succeeded, classify(decoded, text, oracle), decoded
+        outcome = classify(decoded, text, oracle)
+        qmark = None
+        if testlib.has_qmark(display_map):
+            shown = visible_text(testlib.decode_glyphs(names, clusters, text, display_map, mark_qmark=True),
+                                 hidden_advances)
+            states = None if outcome == OUTCOME_WRONG else qmark_states(shown, text, oracle)
+            qmark = {"shown": shown, "states": states}
+        return succeeded, outcome, decoded, qmark
     except Exception as error:
         raise RuntimeError(f"run_burners({text!r}, {burner_count}) failed: {error}") from error
 
@@ -731,6 +895,9 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
         wrong_examples = []
         hits, fine_hits = {}, {}
         swept = text if truncated_fonts is None else text + FINE_CHAR
+        has_qmark = testlib.has_qmark(display_map)
+        qmark_totals = dict.fromkeys(QMARK_STATES, 0)
+        qmark_gaps_by_lookup, qmark_examples = {}, []
 
         def run(burner_count, fine_count=0):
             """Shape the line with this many burners."""
@@ -739,9 +906,11 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
             except Exception as inner_error:
                 raise RuntimeError(f"run({burner_count}, {fine_count}) failed: {inner_error}") from inner_error
 
-        if not run(0)[0]:
+        clean_run = run(0)
+        if not clean_run[0]:
             raise RuntimeError(f"{swept!r} aborts even without burners")
-        clean_outcome = run(0)[1]
+        clean_outcome = clean_run[1]
+        clean_qmark_ok = (not has_qmark) or clean_run[3]["shown"] == oracle.render(swept, mark_qmark=True)
         steps, zero_cost = {}, []
         if truncated_fonts is None:
             if run(BURNER_LIMIT)[0]:
@@ -755,11 +924,21 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
             first = min(burner_count for _label, burner_count, _fine in plan)
         aborted_runs = 0
         for label, burner_count, fine_count in plan:
-            succeeded, outcome, decoded = run(burner_count, fine_count)
+            succeeded, outcome, decoded, qmark = run(burner_count, fine_count)
             if succeeded:
                 continue
             aborted_runs += 1
             counts[outcome] += 1
+            if qmark is not None and qmark["states"] is not None:
+                for state, count in qmark["states"].items():
+                    qmark_totals[state] += count
+                gaps = sum(qmark["states"][state] for state in QMARK_GAPS)
+                if gaps:
+                    gap_label = label or LOOKUP_BURNERS
+                    qmark_gaps_by_lookup[gap_label] = qmark_gaps_by_lookup.get(gap_label, 0) + gaps
+                if any(qmark["states"][state] for state in QMARK_FAILURES) and len(qmark_examples) < 5:
+                    qmark_examples.append({"burners": burner_count, "fine": fine_count, "lookup": label,
+                                           "shown": qmark["shown"], "states": qmark["states"]})
             if label is not None:
                 hits[label] = hits.get(label, 0) + 1
                 fine_hits[label] = fine_hits.get(label, 0) + (1 if fine_count else 0)
@@ -769,6 +948,9 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
         summary = {"input": text, "clean_outcome": clean_outcome, "aborted_runs": aborted_runs,
                    "outcomes_after_abort": counts, "wrong_examples": wrong_examples,
                    "largest_abort_free_burners": first - 1}
+        if has_qmark:
+            summary.update({"qmark_clean_ok": clean_qmark_ok, "qmark_states": qmark_totals,
+                            "qmark_gaps_by_lookup": qmark_gaps_by_lookup, "qmark_failure_examples": qmark_examples})
         if truncated_fonts is not None:
             summary.update({"lookup_hits": hits, "fine_hits": fine_hits, "coarse_steps_per_lookup": steps,
                             "expected_hits": expected, "zero_cost_lookups": zero_cost,
@@ -791,15 +973,16 @@ def engine_finishes_type8(version_string):
         raise RuntimeError(f"engine_finishes_type8({version_string!r}) failed: {error}") from error
 
 
-def build_truncated_fonts(shaper, font_path):
+def build_truncated_fonts(shaper, font_path, qmark=False):
     """Return ([uharfbuzz.Font for k = 0..n lookups of rlig], [lookup names]) for attributing aborts.
 
     Args:
         shaper: HarfBuzzShaper.
         font_path: path of the TTF.
+        qmark: True for a `=?` prototype font (REVEAL_EQ after REVEAL, v3 item 2.8).
     """
     try:
-        names = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+        names = [name for name in constants.top_level_lookups(qmark) if name not in constants.DISPLAY_LOOKUPS]
         fonts = [shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path, lookup_limit)))
                  for lookup_limit in range(len(names) + 1)]
         return fonts, names
@@ -820,7 +1003,8 @@ def main(argv=None):
                                                              constants.BOUNDARY_LOOSE, "v1-control")
         else:
             paths = constants.font_paths(arguments.style)
-            font_path, display_path = paths["ttf"], paths["display_map"]
+            font_path = arguments.font or paths["ttf"]
+            display_path = arguments.display or paths["display_map"]
             boundary_mode, label = test_harfbuzz.STYLE_BOUNDARY[arguments.style], arguments.style
         report_path = arguments.report or os.path.join(constants.REPORTS_DIR, f"abort-safety-{label}.json")
         max_digits, display_map = testlib.load_display_map(display_path)
@@ -828,14 +1012,23 @@ def main(argv=None):
         shaper = testlib.HarfBuzzShaper(font_path)
         burner_font = shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
         prefix = "" if arguments.control else test_harfbuzz.sentinel_prefix(boundary_mode)
-        truncated_fonts, lookup_names = (None, None) if arguments.control else build_truncated_fonts(shaper, font_path)
+        has_qmark = testlib.has_qmark(display_map)
+        if has_qmark:
+            label += "-qmark"
+        truncated_fonts, lookup_names = ((None, None) if arguments.control
+                                         else build_truncated_fonts(shaper, font_path, has_qmark))
         addsub_digits = None if arguments.control else constants.DEFAULT_ADDSUB_DIGITS
         hits_total = {}
         missing_hits = []
         results = []
         totals = {outcome: 0 for outcome in OUTCOMES}
         clean_failures = 0
-        sweeps = [(text, shaper, oracle, "") for text in test_lines(max_digits, prefix, addsub_digits)]
+        corpus_lines = test_lines(max_digits, prefix, addsub_digits)
+        if has_qmark:
+            corpus_lines += qmark_lines(max_digits, prefix, addsub_digits)
+        sweeps = [(text, shaper, oracle, "") for text in corpus_lines]
+        qmark_totals = dict.fromkeys(QMARK_STATES, 0)
+        qmark_gaps_total, qmark_clean_failures = {}, []
         if not arguments.control:
             # D55: every division line again with ss02 on (the remainder form, display only).
             display_shaper = FeatureShaper(shaper, REMAINDER_FORM_FEATURES)
@@ -856,6 +1049,16 @@ def main(argv=None):
                 totals[outcome] += count
             if summary["clean_outcome"] != OUTCOME_CORRECT:
                 clean_failures += 1
+            if has_qmark:
+                for state, count in summary["qmark_states"].items():
+                    qmark_totals[state] += count
+                for name, count in summary["qmark_gaps_by_lookup"].items():
+                    qmark_gaps_total[name] = qmark_gaps_total.get(name, 0) + count
+                if not summary["qmark_clean_ok"]:
+                    qmark_clean_failures.append(text.strip()[:60] + variant)
+                for example in summary["qmark_failure_examples"][:2]:
+                    print(f"      QMARK FAILURE with {example['burners']} burners in {example['lookup']}: "
+                          f"{example['shown']!r} {example['states']}")
             print(f"[abort {label}{variant}] {text.strip()[:44]:44s} aborted {summary['aborted_runs']:4d}: "
                   f"correct {summary['outcomes_after_abort'][OUTCOME_CORRECT]:4d} "
                   f"no-result {summary['outcomes_after_abort'][OUTCOME_NO_RESULT]:4d} "
@@ -877,6 +1080,9 @@ def main(argv=None):
                   "lines_wrong_without_abort": clean_failures, "verdict": verdict,
                   "lookup_hits_total": hits_total,
                   "long_lines_missing_expected_hits": missing_hits, "lines": results}
+        if has_qmark:
+            report.update({"qmark_states": qmark_totals, "qmark_gaps_by_lookup": qmark_gaps_total,
+                           "qmark_clean_failures": qmark_clean_failures})
         os.makedirs(os.path.dirname(report_path), exist_ok=True)
         with open(report_path, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=1, ensure_ascii=False)
@@ -896,7 +1102,14 @@ def main(argv=None):
         if arguments.control:
             return 0 if verdict == "unsafe" else 1
         pending_left = blocks_must_vanish and totals[OUTCOME_PENDING]
-        return 0 if verdict != "unsafe" and clean_failures == 0 and not missing_hits and not pending_left else 1
+        qmark_failed = False
+        if has_qmark:
+            qmark_failed = bool(qmark_clean_failures) or any(qmark_totals[state] for state in QMARK_FAILURES)
+            print(f"QMARK {label}: '=' states over all aborted shapings {qmark_totals}; gaps by lookup "
+                  f"{qmark_gaps_total}; clean mismatches {len(qmark_clean_failures)} => "
+                  f"{'FAIL' if qmark_failed else 'PASS'}")
+        return 0 if (verdict != "unsafe" and clean_failures == 0 and not missing_hits and not pending_left
+                     and not qmark_failed) else 1
     except Exception as error:
         raise RuntimeError(f"test_abort_safety main failed: {error}") from error
 

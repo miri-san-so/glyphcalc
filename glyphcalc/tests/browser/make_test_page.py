@@ -10,6 +10,11 @@ font's own advances), and a row whose result is missing or different has another
 result or no result, never with anything else.
 The page reports its results to the local test server (run_browsers.py) and shows a banner.
 
+For a v3 qmark prototype (fonts/ and build/ hold a `build_font.py --qmark` build, v3 item 2.8) every expected
+rendering marks the recognised '=' without a result as `=?` (one more 0.6 em cell), and QMARK_ROWS are added:
+over-limit operands followed by text, next to the same line within the limit, so the width of each state
+(and the shift of the text after it) is measured. A main build writes the page unchanged.
+
 Usage: python3 tests/browser/make_test_page.py
 """
 
@@ -182,6 +187,35 @@ ROWS = [
     ("=1 000+1=", "", None, CHECK_WIDTH, "strict: thousands space", STRICT),
     ("=1\u00a0000+1=", "", None, CHECK_WIDTH, "strict: thousands NBSP (no result even when split)", STRICT),
 ]
+
+# v3 item 2.8 (qmark prototype only): `=?` states and the same lines within the limit, with text after them.
+QMARK_TAIL_TEXT = " end"
+QMARK_ROWS = [
+    ("3\u00d7" + "7" * constants.DEFAULT_MAX_DIGITS + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: x within the limit, text after it"),
+    ("3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: x with B over N digits shows =?"),
+    ("9" * constants.DEFAULT_ADDSUB_DIGITS + "+1=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: + within the limit"),
+    ("9" * (constants.DEFAULT_ADDSUB_DIGITS + 1) + "+1=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: + over W digits shows =?"),
+    ("8" * (constants.DEFAULT_MAX_DIGITS + 1) + "\u00d75=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: x with A over N digits is not recognised (bare =)"),
+    ("2+2=5 x1=? 2024-12-23=", "", None, CHECK_WIDTH, "qmark: written answer, typed ?, date: never marked"),
+    ("=3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark strict: B over N digits shows =?", STRICT),
+    ("=3\u00d7" + "7" * constants.DEFAULT_MAX_DIGITS + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark strict: within the limit", STRICT),
+]
+
+
+def font_has_qmark():
+    """Return True if the built Regular font is a v3 qmark prototype (its display map lists `=?` glyphs)."""
+    try:
+        return testlib.has_qmark(testlib.load_display_map(constants.font_paths(REGULAR)["display_map"])[1])
+    except Exception as error:
+        raise RuntimeError(f"font_has_qmark failed: {error}") from error
+
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -369,7 +403,7 @@ def text_width_em(text, advances):
         raise RuntimeError(f"text_width_em failed: {error}") from error
 
 
-def build_row(index, row, oracles, advances):
+def build_row(index, row, oracles, advances, qmark=False):
     """Return the HTML of one table row.
 
     Args:
@@ -377,12 +411,17 @@ def build_row(index, row, oracles, advances):
         row: tuple (source, css class, inner html override, check mode, note[, style]).
         oracles: dict style -> testlib.Oracle.
         advances: from advance_table.
+        qmark: the fonts are a v3 qmark prototype: a recognised '=' without a result shows `=?` (the '?'
+            takes one 0.6 em cell, like the '?' character).
     """
     try:
         source, css_class, inner_html, check_mode, note = row[:5]
         style_name = row[5] if len(row) > 5 else REGULAR
         known_engines = row[6] if len(row) > 6 else ()
-        expected = testlib.expected_rendering(source, oracles[style_name])
+        if qmark:
+            expected = oracles[style_name].render(source, mark_qmark=True).replace(constants.QMARK_SENTINEL, "?")
+        else:
+            expected = testlib.expected_rendering(source, oracles[style_name])
         content = inner_html if inner_html is not None else html.escape(source)
         classes = " ".join(part for part in ("calc", STYLE_CSS_CLASS[style_name], css_class) if part)
         return (
@@ -408,10 +447,12 @@ def main():
                 division_form=constants.DIVISION_FORM_REMAINDER),
         }
         advances = advance_table()
-        rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(ROWS))
+        qmark = font_has_qmark()
+        rows = ROWS + QMARK_ROWS if qmark else ROWS
+        rows_html = "\n".join(build_row(index + 1, row, oracles, advances, qmark) for index, row in enumerate(rows))
         with open(PAGE_PATH, "w", encoding="utf-8") as page_file:
             page_file.write(PAGE_TEMPLATE.format(rows=rows_html, max_digits=constants.DEFAULT_MAX_DIGITS))
-        print(f"wrote {PAGE_PATH} ({len(ROWS)} rows)")
+        print(f"wrote {PAGE_PATH} ({len(rows)} rows{', qmark prototype' if qmark else ''})")
         return 0
     except Exception as error:
         raise RuntimeError(f"make_test_page main failed: {error}") from error

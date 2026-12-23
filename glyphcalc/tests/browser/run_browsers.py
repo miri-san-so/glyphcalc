@@ -31,12 +31,15 @@ import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import make_test_page  # noqa: E402
 
-SERVER_PORT = 18941
+# GLYPHCALC_BROWSER_PORT and GLYPHCALC_BROWSER_SCRATCH let a second run (a prototype's copy of the tree) use its
+# own port and throwaway profiles while another run is going on.
+SERVER_PORT = int(os.environ.get("GLYPHCALC_BROWSER_PORT", "18941"))
 BASE_URL = f"http://localhost:{SERVER_PORT}"
 TEST_PAGE_PATH = "/tests/browser/test.html"
 DEMO_PAGE_PATH = "/demo/index.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers"
+SCRATCH_DIR = os.environ.get("GLYPHCALC_BROWSER_SCRATCH",
+                             "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers")
 WINDOW_SIZE = (1300, 2000)
 REPORT_TIMEOUT_SECONDS = 40
 # Grace period for the page's POSTed report after a headless browser has exited. It returns as soon as

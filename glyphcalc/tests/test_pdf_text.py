@@ -15,7 +15,11 @@ exactly what was typed (never the result, never a lost character):
 
 A leg whose browser or tool is missing is SKIPPED LOUDLY; any mismatch exits non-zero.
 
-Usage: python3 tests/test_pdf_text.py
+--qmark-lines (with --font-dir of a v3 qmark prototype, item 2.8) adds lines whose '=' draws `=?` (over-limit
+operands) or the finished plain '=' of that build: their text layer must still be the typed text ('=', never
+'=?').
+
+Usage: python3 tests/test_pdf_text.py [--font-dir DIR] [--qmark-lines]
 """
 
 import argparse
@@ -52,6 +56,19 @@ TYPED_LINES = {
         "total 64+36= ok", "=2+2= 5", "129+871=", "hello world",
         "=2+2\u22605", "=\u20ac5+3=", "=10\u20133+2=", "=\u00b9+1=",
         "=1.5+2.25=", "=-3+5=", "=1-2+3-4=",
+    ],
+}
+# v3 item 2.8 (--qmark-lines): `=?` states (B of x over N digits, + over W digits) next to finished lines.
+QMARK_LINES = {
+    constants.STYLE_REGULAR: [
+        "3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "= end",
+        "9" * (constants.DEFAULT_ADDSUB_DIGITS + 1) + "+1= end",
+        "12+30= 5*" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "= 17/5=",
+        "x=? 2+2=5",
+    ],
+    constants.STYLE_STRICT: [
+        "=3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "= end",
+        "=12+30= =5*" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "= =17/5=",
     ],
 }
 STYLES = (constants.STYLE_REGULAR, constants.STYLE_STRICT)
@@ -546,6 +563,8 @@ def parse_arguments(argv=None):
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
         parser.add_argument("--font-dir", default=None,
                             help="test the WOFF2 files in this directory instead of fonts/ (negative control)")
+        parser.add_argument("--qmark-lines", action="store_true",
+                            help="also print the `=?` lines (v3 qmark prototype, item 2.8)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -560,6 +579,9 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         started = time.time()
+        if arguments.qmark_lines:
+            for style in STYLES:
+                TYPED_LINES[style].extend(QMARK_LINES[style])
         os.makedirs(constants.PDF_TEXT_SCRATCH_DIR, exist_ok=True)
         os.makedirs(constants.REPORTS_DIR, exist_ok=True)
         pages = {}
