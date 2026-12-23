@@ -950,14 +950,15 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   when merged.
 - **Verified by the orchestrator before acting:**
   - A1, A2 and A3 in both fonts.
-  - C-1, by its own Chrome print-to-PDF run with pdfminer.
+  - C-1, by its own Chrome print-to-PDF run with pdfminer. That check was itself flawed: the PDF was untagged and
+    pdfminer ignores ActualText. See D49.
   - F1, in the HarfBuzz 15.2.0 source (`apply_backward` and the stage loop now stop when `!buffer->successful`;
     14.2.1 has neither check).
 
 | ID | Finding | Fonts | Disposition |
 |---|---|---|---|
 | B-F1 | HarfBuzz 15.2: an abort stops every later lookup including Type 8 REVEAL, so a partial reveal shows truncated numbers (`129+871=000`); natural on lines > 16,384 chars | both | **fix** (rt4b-fix): visible pending glyph for sealed-unrevealed digits; abort sweep on real 14.2.1/15.2.0 |
-| C-1 | Chrome print-to-PDF: text layer loses typed characters (NULs) for computed lines | both | **fix** (rt4c-fix): investigate Skia PDF clusters; PDF text test |
+| C-1 | print-to-PDF text layer. Reported for Chrome; **corrected in D49**: Chrome writes /ActualText for every multi-glyph cluster (the NULs were an untagged `page.pdf()` read with pdfminer, which ignores ActualText). The real breakage was in Quartz PDFs from WebKit/Safari and Firefox on macOS | both | **fixed** (D49) |
 | A1 | operator + spaces before A: `10 - 3+2=5`, `1 + 2*3=6` | both | **fix** (rt4a-fix) |
 | A2/A10 | `≠` decomposed to `=` + mark: `2+2≠5` draws 2+2=4 with a slash, then 5; marks after `=` | both | **fix** (rt4a-fix); decoder honesty |
 | A3 | written answer after `=` starting with `– $ , >` etc. | both | **fix** (rt4a-fix): generalise D42 |
@@ -983,6 +984,69 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     per engine version.
 - **Status:** OPEN until the fix branches merge; a second, shorter red-team round follows the fixes and the syntax
   extensions.
+
+## D49. RT4-C fixes: PDF text layer, small caps, vertical metrics; app limits documented
+- **Source:** Opus sub-agent, branch `rt4c-fix`. Evidence in research/artifacts/rt4/rt4c-fix/.
+- **C-1, print to PDF. Mechanism (Skia source plus measurements):**
+  - Skia writes a cluster through the ToUnicode map only when the cluster has one glyph. Every multi-glyph cluster is
+    wrapped in `/Span <</ActualText (text)>>`.
+  - Chrome's PDFs (Ctrl+P and `--print-to-pdf` are tagged by default) are therefore correct in PDFium, PDFKit, Acrobat and
+    MuPDF, with the old fonts too.
+  - pdfminer and pypdf ignore ActualText, so they show NULs. No font can fix that, because every drawn result glyph adds
+    at least one character to a ToUnicode-only text layer.
+  - Orchestrator re-check: a tagged Chrome PDF made with the old fonts carries ActualText spans holding the typed
+    characters.
+  - The real breakage was Quartz-made PDFs (WebKit/Safari createPDF and print; Firefox on macOS). They have no
+    ActualText and build ToUnicode from the cmap, then from post glyph names (AGL rules).
+  - Old fonts: WebKit 4/16 lines correct, Firefox 4/16, PDFKit 0/16. Computed lines became garbage, typed digits
+    included.
+  - **Fix:** every glyph the cmap does not reach is exported as `uniXXXX.<internal name>`.
+    - A state of a typed character uses that character's code point.
+    - Rods, padding, grid cells and all result glyphs use U+0020, so a drawn result never enters the text layer.
+    - Shaping never reads names. Tools map names back with `constants.internal_glyph_name()` and
+      `testlib.open_font()`.
+  - After the fix: WebKit 16/16 and 10/10, Firefox 16/16 and 10/10, PDFKit exact. On Quartz PDFs this holds after
+    collapsing whitespace, because result positions are spaces.
+  - **New test** `tests/test_pdf_text.py` in run_all:
+    - Chrome CLI, WKWebView createPDF and Firefox BiDi print, for Regular (16 lines) and Strict (10 lines).
+    - The extractor reads ActualText.
+    - Negative control: the old fonts give 94 mismatches.
+- **C-2, synthesized small caps:**
+  - Display-only Type 1 lookups: CAPS_LOWER (a–z → A–Z) under `smcp`/`pcap`, CAPS_UPPER (A–Z identity) under
+    `c2sc`/`c2pc`.
+  - D25 is refined. `rlig` holds every computing lookup. Display features come from the `constants.DISPLAY_FEATURES`
+    allow-list, each holding only its own letters-only lookups, disjoint from `rlig`. This is asserted in
+    test_invariants and test_harfbuzz.
+  - `0x10+1=`, `1e5+1=`, `a1+1=` with small caps, petite caps, all-small-caps, `::first-line` and canvas: before WRONG,
+    after no result, in Chrome, Firefox and WebKit. `total 64+36= ok` still computes.
+  - Cosmetic: small caps draw full-size capitals.
+- **C-7 and B-F3, vertical text:**
+  - vhea/vmtx: vertical advance is 1 em if and only if the horizontal advance is above 0.
+  - `12+30=` at 40 px is 7,040 px tall before, 320 px after, with the result directly under `=`. The × B operand is
+    intact.
+  - Chrome and Firefox are fixed. WebKit draws this font sideways in upright vertical text for any string, including
+    plain digits. That is cosmetic and documented.
+- **Documented, not fixable from the font (host rules):**
+  - **C-4:** ship one file and never slice by `unicode-range`; use `font-synthesis: none`.
+  - **C-5:** Chrome canvas shapes word by word unless `ctx.textRendering = "optimizeLegibility"` or
+    `"geometricPrecision"`. Measured: with it, guards work; with `auto`/`optimizeSpeed`, `2+2= 5` shows 4 in both fonts.
+  - **C-6:** WebKit shapes each wrapped line alone and drops the trailing space, so the run end carries no
+    information. Use `white-space: nowrap` (host rule 2), or join answers to `=` with NBSP.
+  - **C-8, C-9:** caret placement and cosmetics.
+- **Evidence:** the sub-agent's full run on main 1edbd7f merged: **ALL GREEN**.
+  - Invariants 282/282.
+  - Exhaustive HarfBuzz: Regular 267,574/267,574, Strict 267,618/267,618.
+  - Abort sweep 0 wrong; v1 control 790 wrong.
+  - Coverage reachable 9,307/9,307.
+  - Version matrix 12/12.
+  - Browsers: Chrome 56/56, Firefox 55/55, WebKit 51/51.
+  - PDF text: all legs.
+  - Live typing: 0 failures.
+  - Orchestrator re-run on merged main: **ALL GREEN**, with the same totals. Invariants 282/282, coverage
+    9,307/9,307, PDF text on all legs, version matrix 12/12.
+- **Size (Regular):** WOFF2 20,776 → 21,984 B; TTF 182,724 → 208,896 B (post names +17 KB, vhea/vmtx +8.9 KB);
+  GSUB +176 B; 22 top-level lookups.
+- **Status:** ADOPTED.
 
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,

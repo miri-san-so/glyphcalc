@@ -5,11 +5,11 @@
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
     "GlyphCalc-Regular.ttf": {
-      "percent": 6.362,
+      "percent": 6.359,
       "version": "2.6.4"
     },
     "GlyphCalc-Strict.ttf": {
-      "percent": 6.377,
+      "percent": 6.374,
       "version": "2.6.4"
     }
   },
