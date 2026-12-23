@@ -53,7 +53,7 @@
  },
  "distinctness": {
   "Regular": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -108,7 +108,7 @@
    "failures": []
   },
   "Strict": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -163,6 +163,6 @@
    "failures": []
   }
  },
- "seconds": 517.8,
+ "seconds": 186.1,
  "total_failures": 0
 }
