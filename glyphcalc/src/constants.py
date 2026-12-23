@@ -137,10 +137,6 @@ GLYPH_SLASH = "slash"
 GLYPH_DIVIDE = "divide"
 GLYPH_EQUAL = "equal"
 GLYPH_PERIOD = "period"
-# Decision D42: '=' followed (directly or across spaces) by one of these and then a digit is an
-# answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`): no result, like `2+2=4`.
-SIGN_POINT_GLYPHS = ("plus", "hyphen", "minus", "period")
-SIGN_POINT_CHARS = "+-\u2212."
 GLYPH_COMMA = "comma"
 GLYPH_SPACE = "space"
 GLYPH_LETTER_R = "r"
@@ -160,12 +156,67 @@ CHAR_COMMA = ","
 CHAR_SPACE = " "
 CHAR_NBSP = "\u00a0"
 CHAR_NNBSP = "\u202f"
+CHAR_TAB = "\t"
 # Every space-like character maps to the one space glyph (research/03 rule 4.1.2, RT1-2):
-# a font fallback at NBSP/NNBSP would otherwise split the run there.
-SPACE_LIKE_CHARS = CHAR_SPACE + CHAR_NBSP + CHAR_NNBSP + "\u2007\u2008\u2009\u200a"
+# a font fallback at NBSP/NNBSP would otherwise split the run there. D45 (RT4-A6/A7) adds the
+# other Zs spaces (U+2000-2006, U+205F, U+3000: HarfBuzz already drew them with the space glyph,
+# Firefox and CoreText fell back to another font and split the run) and the TAB.
+SPACE_LIKE_CHARS = (CHAR_SPACE + CHAR_NBSP + CHAR_NNBSP + "\u2007\u2008\u2009\u200a" + CHAR_TAB
+                    + "".join(chr(code) for code in range(0x2000, 0x2007)) + "\u205f\u3000")
 FULLWIDTH_DIGIT_CHARS = "".join(chr(0xFF10 + value) for value in range(10))
 FULLWIDTH_DIGIT_NAMES = tuple(f"uni{0xFF10 + value:04X}" for value in range(10))
 APOSTROPHE_LIKE = {"quoteleft": "\u2018", "quoteright": "\u2019"}
+
+
+def codepoint_glyph_name(code_point):
+    """Return the AGL-style glyph name of a code point: uniXXXX, or uXXXXX above the BMP.
+
+    Args:
+        code_point: integer code point.
+    """
+    try:
+        return f"uni{code_point:04X}" if code_point <= 0xFFFF else f"u{code_point:05X}"
+    except Exception as error:
+        raise RuntimeError(f"codepoint_glyph_name({code_point}) failed: {error}") from error
+
+
+# Decision D45 (RT4-A): look-alike characters get visible glyphs, so they stay in the run (no
+# fallback split) and never compute. Each one is a bad predecessor of A like every covered glyph.
+# Operator look-alikes (A4): `2·3+4=`, `10–3+2=`, `1⁄2+1=` showed the last link alone.
+LOOKALIKE_OPERATOR_CHARS = "\u00b7\u22c5\u2219\u2044\u2215\u2217\u2715\u2a2f\uff0b\uff0d\uff0a\uff0f"
+# Dashes used as a minus (A3/A4): U+2010-2015 and the small hyphen-minus U+FE63.
+DASH_CHARS = "".join(chr(code) for code in range(0x2010, 0x2016)) + "\ufe63"
+CHAR_FULLWIDTH_EQUAL = "\uff1d"
+# Currency signs (A3): `5+3=$9` and `5+3= €9` are written answers. '$' is ASCII and already covered.
+CHAR_DOLLAR = "$"
+CURRENCY_CHARS = CHAR_DOLLAR + "\u20ac\u00a3\u00a5\u00a2\u20b9\u20a9\u20bd"
+# Negated relations (A2): HarfBuzz decomposed an uncovered U+2260 into '=' + U+0338 and computed.
+NEGATED_RELATION_CHARS = "\u2260\u226e\u226f"
+# A modifier apostrophe used as a thousands separator (`1ʼ000+1=`).
+SEPARATOR_LOOKALIKE_CHARS = "\u02bc"
+# Math signs, primes and number suffixes (RT4-C): `√4+1=5`, `4′30+1=31`, `±2+1=` showed a result.
+MATH_SIGN_CHARS = "\u221a\u221b\u221c\u00b1\u2213\u2032\u2033\u2034\u00b0\u2030"
+# Digits of other notations (A9): drawn like the matching digit, never computed. They are
+# digit-like everywhere a guard reads a digit: `𝟏 000+1=`, `2+2=𝟓`, `2+2= ٥` stay untouched.
+MATH_DIGIT_FIRST = 0x1D7CE
+MATH_DIGIT_STYLES = 5
+MATH_DIGIT_CHARS = "".join(chr(MATH_DIGIT_FIRST + index) for index in range(10 * MATH_DIGIT_STYLES))
+SUPERSCRIPT_DIGIT_CHARS = "\u2070\u00b9\u00b2\u00b3" + "".join(chr(code) for code in range(0x2074, 0x207A))
+SUBSCRIPT_DIGIT_CHARS = "".join(chr(code) for code in range(0x2080, 0x208A))
+ARABIC_INDIC_DIGIT_CHARS = "".join(chr(code) for code in range(0x0660, 0x066A))
+EXTENDED_ARABIC_INDIC_DIGIT_CHARS = "".join(chr(code) for code in range(0x06F0, 0x06FA))
+DEVANAGARI_DIGIT_CHARS = "".join(chr(code) for code in range(0x0966, 0x0970))
+# Circled numbers 0..20 (`①3+4=` read 13+4=7 in Regular).
+CIRCLED_NUMBER_CHARS = "\u24ea" + "".join(chr(code) for code in range(0x2460, 0x2474))
+FOREIGN_DIGIT_CHARS = (MATH_DIGIT_CHARS + SUPERSCRIPT_DIGIT_CHARS + SUBSCRIPT_DIGIT_CHARS
+                       + ARABIC_INDIC_DIGIT_CHARS + EXTENDED_ARABIC_INDIC_DIGIT_CHARS + DEVANAGARI_DIGIT_CHARS
+                       + CIRCLED_NUMBER_CHARS)
+FOREIGN_DIGIT_NAMES = tuple(codepoint_glyph_name(ord(character)) for character in FOREIGN_DIGIT_CHARS)
+LOOKALIKE_CHARS = (LOOKALIKE_OPERATOR_CHARS + DASH_CHARS + CHAR_FULLWIDTH_EQUAL + CURRENCY_CHARS[1:]
+                   + NEGATED_RELATION_CHARS + SEPARATOR_LOOKALIKE_CHARS + MATH_SIGN_CHARS)
+LOOKALIKE_GLYPH_NAMES = {codepoint_glyph_name(ord(character)): character for character in LOOKALIKE_CHARS}
+# Glyphs drawn on a full-width (1000 unit) advance.
+FULLWIDTH_ADVANCE_CHARS = FULLWIDTH_DIGIT_CHARS + "\uff0b\uff0d\uff0a\uff0f" + CHAR_FULLWIDTH_EQUAL
 GLYPH_COMBINING_MARK = "combiningmark"
 COMBINING_MARK_RANGE = range(0x0300, 0x0370)
 # Space runs of ANY length are looked through (no bound): `1 000+1=` (a digit, spaces, then A) is
@@ -236,7 +287,27 @@ TEXT_GLYPH_CHARS = {
        if glyph_name not in RAW_GLYPH_CHARS},
     **dict(zip(FULLWIDTH_DIGIT_NAMES, FULLWIDTH_DIGIT_CHARS)),
     **APOSTROPHE_LIKE,
+    # D45: look-alikes, then the foreign digits (one contiguous glyph-ID range, class FOREIGN_DIGIT).
+    **LOOKALIKE_GLYPH_NAMES,
+    **dict(zip(FOREIGN_DIGIT_NAMES, FOREIGN_DIGIT_CHARS)),
 }
+
+# Decision D42, widened by D45 (RT4-A3): '=' followed across spaces by one of these and then a
+# digit is an answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`, `7-9= –2`, `5+3= $9`): no
+# result, like `2+2=4`. Directly after '=' EVERY visible glyph followed by a digit guards it
+# (`5+3=$9`, `2+2=,5`, `1+1=>2`), see GUARD_VISIBLE in gsub_program.
+SIGN_POINT_CHARS = CHAR_PLUS + CHAR_HYPHEN + CHAR_MINUS + CHAR_PERIOD + DASH_CHARS + "\uff0b\uff0d" + CURRENCY_CHARS
+SIGN_POINT_GLYPHS = tuple(
+    {**{character: name for name, character in RAW_GLYPH_CHARS.items()},
+     **{character: name for name, character in TEXT_GLYPH_CHARS.items()}}[character]
+    for character in SIGN_POINT_CHARS)
+# Decision D45 (RT4-A1): a space run that follows one of these cannot be the left boundary of A,
+# like a run after a digit (D40): `1 + 2*3=` and `10 - 3+2=` showed the last link alone. '=' and
+# its full-width look-alike are not in it: `1+1= 2+2=` computes both (D35).
+SPACE_RUN_BLOCKER_CHARS = "".join(OPERATOR_CHARS.values()) + LOOKALIKE_OPERATOR_CHARS + DASH_CHARS + MATH_SIGN_CHARS
+# A letter x / X used as "times" blocks the run after it when a blocker or a blocked space run
+# stands right before it (`2 x 3+4=`, `2x 3+4=`): the same chain, one more context glyph.
+TIMES_LETTER_CHARS = "xX"
 
 # Characters that, directly before the first digit of A, make the expression invalid in the
 # loose font: every character the font covers except the spaces (a space is a valid boundary
@@ -255,6 +326,8 @@ CMAP_ENTRIES = {
     **{ord(character): GLYPH_SPACE for character in SPACE_LIKE_CHARS},
     **{code: GLYPH_COMBINING_MARK for code in COMBINING_MARK_RANGE},
 }
+SPACE_RUN_BLOCKER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in SPACE_RUN_BLOCKER_CHARS)
+TIMES_LETTER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in TIMES_LETTER_CHARS)
 
 # ---------------------------------------------------------------------------
 # Display strings used by the test harness

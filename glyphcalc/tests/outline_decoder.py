@@ -31,6 +31,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "src"))
 import constants  # noqa: E402
 import glyph_outlines  # noqa: E402
 
+sys.path.insert(0, TESTS_DIR)
+import testlib  # noqa: E402
+
 RESULT_OPEN = "\u27e6"
 RESULT_CLOSE = "\u27e7"
 NOTDEF_GLYPH_ID = 0
@@ -185,29 +188,37 @@ class OutlineDecoder:
             mark_results: wrap each run of result glyphs in RESULT_OPEN / RESULT_CLOSE.
         """
         try:
+            # The same reading rules as testlib.decode_glyphs (RT4-A2/A11): logical order, honest
+            # marks, one source character per source glyph of a cluster, composed typed text.
+            glyph_ids, clusters = testlib.logical_order(glyph_ids, clusters)
+            spans = testlib.cluster_spans(clusters, len(text))
+            pending_sources = {}
+            mark_decoder = testlib.MarkDecoder(text)
             pieces = []
-            marks_seen = {}
             inside_result = False
+            previous_cluster = None
+            previous_piece_is_base = False
             for glyph_id, cluster in zip(glyph_ids, clusters):
                 glyph_class = self.classify(glyph_id)
                 if mark_results and glyph_class.is_result != inside_result:
                     pieces.append(RESULT_OPEN if glyph_class.is_result else RESULT_CLOSE)
                     inside_result = glyph_class.is_result
+                piece_is_base = False
                 if glyph_class.kind == KIND_SOURCE:
-                    pieces.append(text[cluster])
+                    if cluster not in pending_sources:
+                        pending_sources[cluster] = testlib.source_characters(text, cluster, spans[cluster])
+                    queue = pending_sources[cluster]
+                    pieces.append(queue.pop(0) if queue else text[cluster])
                 elif glyph_class.kind == KIND_MARK:
-                    source_character = text[cluster]
-                    if unicodedata.normalize(NFD_FORM, source_character) != source_character:
-                        if pieces:
-                            pieces[-1] = source_character
-                    else:
-                        marks_seen[cluster] = marks_seen.get(cluster, 0) + 1
-                        mark_index = cluster + marks_seen[cluster]
-                        pieces.append(text[mark_index] if mark_index < len(text) else "")
+                    mark_decoder.decode(pieces, cluster, previous_cluster, previous_piece_is_base)
+                    piece_is_base = previous_piece_is_base
                 elif glyph_class.kind == KIND_BLANK:
                     continue
                 else:
-                    pieces.append(glyph_class.text)
+                    pieces.append(testlib.composed_source(glyph_class.text, text, cluster, spans[cluster]))
+                    piece_is_base = not glyph_class.is_result
+                previous_cluster = cluster
+                previous_piece_is_base = piece_is_base
             if mark_results and inside_result:
                 pieces.append(RESULT_CLOSE)
             return "".join(pieces)

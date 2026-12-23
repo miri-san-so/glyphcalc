@@ -32,7 +32,7 @@ for style in $STYLES; do
   step "forced-abort safety $style" 1 python3 tests/test_abort_safety.py --style "$style"
 done
 step "forced-abort negative control (pre-rework v1 font must be UNSAFE)" 1 python3 tests/test_abort_safety.py --control
-step "independent outline decoder (full fonts and subsets)" 7 python3 tests/test_outline_decoder.py
+step "independent outline decoder (full fonts, subsets, letter shapes)" 9 python3 tests/test_outline_decoder.py
 step "lookup / rule coverage and (|A|,|B|) length pairs" 12 python3 tests/test_coverage.py
 step "sanitizer budget Regular" 16 python3 tests/measure_sanitizer_budget.py
 step "sanitizer budget Strict" 16 python3 tests/measure_sanitizer_budget.py --font fonts/GlyphCalc-Strict.ttf \

@@ -56,7 +56,7 @@ LOOKUP_TYPE_SINGLE = 1
 LOOKUP_TYPE_MULTIPLE = 2
 LOOKUP_TYPE_CHAIN = 6
 LOOKUP_TYPE_REVERSE = 8
-ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1", "reach")
+ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1", "rt4", "reach")
 MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '(?:" + FEATURE_TAG + "|"
                              + constants.BEAD_FEATURE_TAG + ")'$")
 MESSAGE_START = "start"

@@ -16,6 +16,7 @@ Suites:
     maxlen            maximum-length operands for every operator (abort count must be 0)
     edge              hand-written boundary and malformed inputs (research/06, research/07)
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
+    rt4               red-team RT4-A misread regressions with hand-written expectations (rt4_cases.py)
     strict-splits     (Strict only) runs that start inside A must show no result
     multi text noise  several expressions per line, expressions in text, random noise
     exhaustive        (--exhaustive) every operand pair of 1-2 digits for all seven operator
@@ -33,6 +34,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import rt1_cases  # noqa: E402
+import rt4_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
@@ -461,6 +463,7 @@ def build_suites(arguments, max_digits, boundary_mode):
         mode = rt1_cases.STRICT if boundary_mode == constants.BOUNDARY_STRICT else rt1_cases.LOOSE
         rt1_lines = [case[0] for case in rt1_cases.RT1_CASES]
         rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
+        rt4_lines, rt4_expected = rt4_cases.rt4_lines_and_expected(mode)
         suites = [
             ("add", random_suite("+"), None),
             ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
@@ -470,6 +473,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("maxlen", max_length_lines(max_digits, prefix), None),
             ("edge", edge_case_lines(max_digits), None),
             ("rt1", rt1_lines, rt1_expected),
+            ("rt4", rt4_lines, rt4_expected),
         ]
         if boundary_mode == constants.BOUNDARY_STRICT:
             split_lines = rt1_cases.strict_split_lines()
