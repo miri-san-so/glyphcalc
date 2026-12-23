@@ -708,9 +708,37 @@ QMARK_TAIL_OFFSET = ADVANCE_WIDTH
 #   stacked: a small '?' above the '=' in the same cell (like U+225F QUESTIONED EQUAL TO), advance unchanged.
 QMARK_STYLE_WIDE = "wide"
 QMARK_STYLE_STACKED = "stacked"
-QMARK_STYLES = (QMARK_STYLE_WIDE, QMARK_STYLE_STACKED)
+# One-cell design variants (research/v3-qmark-v2.md section 13): each draws its whole mark (its own '=' and '?')
+# in the qmarkTail outline, advance one cell. Shapes: ("h", left, right, center_y, half) a hexagonal bar,
+# ("v", center_x, bottom, top, half) a vertical bar, ("r", left, bottom, right, top) a square dot.
+QMARK_STYLE_STACKED_A = "stacked:A"
+QMARK_STYLE_STACKED_B = "stacked:B"
+QMARK_STYLE_STACKED_C = "stacked:C"
+QMARK_STYLE_STACKED_D = "stacked:D"
+QMARK_VARIANT_SHAPES = {
+    # A: a lowered, tighter '=' (lower 55 % of the cap height) with a tall '?' above it.
+    QMARK_STYLE_STACKED_A: (("h", 120, 480, 70, 35), ("h", 120, 480, 220, 35),
+                            ("h", 170, 430, 765, 32), ("v", 445, 610, 765, 32), ("h", 300, 445, 600, 32),
+                            ("v", 300, 450, 600, 32), ("r", 268, 330, 332, 394)),
+    # B: U+225F proportions: a slightly lowered '=' and a '?' of about 45 % of the cap height.
+    QMARK_STYLE_STACKED_B: (("h", 120, 480, 175, 35), ("h", 120, 480, 335, 35),
+                            ("h", 200, 400, 762, 28), ("v", 372, 650, 762, 28), ("h", 300, 372, 640, 28),
+                            ("v", 300, 545, 640, 28), ("r", 272, 455, 328, 511)),
+    # C: a dashed '=' (each bar in two pieces), lowered, with a medium '?'.
+    QMARK_STYLE_STACKED_C: (("h", 120, 270, 100, 35), ("h", 330, 480, 100, 35),
+                            ("h", 120, 270, 250, 35), ("h", 330, 480, 250, 35),
+                            ("h", 185, 415, 760, 30), ("v", 415, 620, 760, 30), ("h", 300, 415, 590, 30),
+                            ("v", 300, 480, 590, 30), ("r", 270, 370, 330, 430)),
+    # D: '=' and '?' side by side, both condensed into the one cell, the '?' at full digit height.
+    QMARK_STYLE_STACKED_D: (("h", 40, 250, 255, 35), ("h", 40, 250, 445, 35),
+                            ("h", 310, 560, 668, 32), ("v", 528, 430, 668, 32), ("h", 435, 528, 400, 32),
+                            ("v", 435, 170, 400, 32), ("r", 403, 0, 467, 64)),
+}
+QMARK_VARIANT_STYLES = tuple(QMARK_VARIANT_SHAPES)
+QMARK_STYLES = (QMARK_STYLE_WIDE, QMARK_STYLE_STACKED) + QMARK_VARIANT_STYLES
 # Cells the mark adds to the line (the Oracle's sentinel counts as this many cells in width checks).
-QMARK_EXTRA_CELLS = {QMARK_STYLE_WIDE: 1, QMARK_STYLE_STACKED: 0}
+QMARK_EXTRA_CELLS = dict({QMARK_STYLE_WIDE: 1, QMARK_STYLE_STACKED: 0},
+                         **{style: 0 for style in QMARK_VARIANT_STYLES})
 # The stacked '?': solid bars (left, bottom, right, top) above the '=' bars (which end at y 480), under the
 # ascent (800): top bar, right bar, middle bar, stem, dot.
 QMARK_STACKED_RECTANGLES = ((210, 745, 390, 795), (340, 665, 390, 795), (275, 665, 390, 715),

@@ -59,6 +59,8 @@ sum and `5×` a 21-digit B end as `eqDone` followed by `dead` glyphs; a 21-digit
    advance unchanged. The GSUB, GDEF, cmap, post and glyph order of the two are byte-identical (measured), so
    every shaping result in §9 holds for both; only outlines and advances differ. The display map carries
    `qmark_style` and `qmark_cells` (cells the mark adds: wide 1, stacked 0) for the width checks.
+8. **One-cell design variants** `--qmark stacked:A` .. `stacked:D` (§13): the qmarkTail outline draws the whole
+   mark, its own `=` included, in one cell; the same GSUB again. **D is the recommended drawing.**
 
 Why REVEAL_EQ is safe: a plain `=` requires `eqDone` next to a visible result glyph. REVEAL makes a sealed glyph
 visible only when its right neighbour is visible (D36), starting from the END, so "the leftmost result glyph is
@@ -334,11 +336,9 @@ fonts too. Over-limit `+` ends in the same sealed glyph as `5×` 21 digits, whic
 ### 9.7 Not measured
 
 - DirectWrite (Windows), Safari (shared machine), Firefox print on Windows or Linux.
-- `test_hb_versions` (six HarfBuzz builds) on the qmark fonts.
-- `test_invariants` on the stacked tree (measured, `results/invariants-stacked.log`): 183 checks PASS (sanitizer
-  budget, subtable cap, coverage ranges, ...), 24 FAIL = 4 checks × 6 font files, all of them main's counts: the
-  top-level lookup count (28, now 29), glyph order equal to main's inventory (3,166, now 3,168) and the post-name
-  check over that inventory. They need qmark awareness, not a font change.
+- `test_invariants` before it knew the qmark build (stacked tree, `results/invariants-stacked.log`): 24 FAIL =
+  4 checks × 6 font files, all of them main's counts (28 top-level lookups, main's 3,166-glyph inventory and its
+  post names). Fixed in §13.3; `test_hb_versions` measured in §13.3.
 - Screen readers: nothing to measure, the mark is not text (§6).
 
 ## 10. Verdict: ADOPT WITH CHANGES
@@ -346,17 +346,18 @@ fonts too. Over-limit `+` ends in the same sealed glyph as `5×` 21 digits, whic
 The mechanism is right. On every engine class and in every sweep, a plain `=` stands only next to the full,
 correct result (0 MISLEADING in 14 sweeps), a `=?` stands only on a recognised expression (0 FALSE_MARK), and the
 shaping is unchanged everywhere else (all suites, CoreText streams identical). It costs 2 glyphs, 1 Type 8
-lookup, 44 GSUB bytes and no measurable time. It turns most fail-closed bare `=` into a visible "unsure": 84–89 %
-of no-result `=` on 14.2+ and 15.2, and the CoreText growth cap case.
+lookup, 44 GSUB bytes and no measurable time; the sanitizer budget is unchanged on all six HarfBuzz builds. It
+turns most fail-closed bare `=` into a visible "unsure": 84–89 % of no-result `=` on 14.2+ and 15.2, and the
+CoreText growth cap case.
 
 The changes:
-1. **Ship the stacked drawing (one cell), not the wide one.** The wide `=?` loses line breaks when a Quartz PDF
-   is copied in Preview (26 / 30, measured) and shifts layout by a cell. Stacked has zero layout change against
-   main and exact PDF text everywhere. Its weakness is size: the `?` is 265 units tall (5 px at 20 px, 6.4 px at
-   24 px; renders in `results/render-stacked-*.png`) and needs a design pass before shipping, e.g. a lower,
-   tighter `=` inside the marked glyph to give the `?` more height.
-2. **Make `test_invariants` qmark-aware** (29 top-level lookups, the inventory with eqShown and qmarkTail; 4
-   checks fail today for that reason only, §9.7) and run `test_hb_versions` on the shipped build.
+1. **Ship a one-cell drawing, and of those `stacked:D`** (§13): `=` and `?` side by side, condensed into the `=`'s
+   own cell, the `?` at full digit height. The two-cell drawing loses line breaks when a Quartz PDF is copied in
+   Preview (26 / 30, measured) and shifts layout by a cell; every one-cell drawing has zero layout change against
+   main and exact PDF text (D measured: §13.3). Of the one-cell drawings, D has the tallest `?` (700 units,
+   9.8 px at 14 px) and reads as `=?` at 12–14 px in both colour schemes (contact sheet). The first stacked
+   drawing (a 265-unit `?` above the `=`) reads as a dot at 20 px and is not recommended.
+2. Done in this round: `test_invariants` follows the build (§13.3); `test_hb_versions` passes on D.
 3. **Document the limits**: visual only (§6); a bare `=` remains for cuts in GLUE, TAG and CONFIRM and for ×/÷ with
    A over 20 digits (§5.1, not built); on HarfBuzz ≥ 15.2 a `=?` may stand next to a full, correct result.
 
@@ -372,23 +373,79 @@ the full correct result: measured). The mark itself is not complete on 15.2: it 
 - **× / ÷ with A over 20 digits**: bare `=` (§5.1). Not built; its left boundary cannot be checked.
 - **`=?` + correct result on ≥ 15.2** (7,088 / 7,202 `=` in the sweeps): harmless, possibly confusing.
 - **Visual only**: no signal for screen readers, search, copy and paste.
-- **Stacked `?` legibility** at text sizes (5–6 px tall at 20–24 px): unmeasured with readers.
-- **Typed `≟` / `=?`**: a typed `x=?` has no underline (wide) or is two glyphs (stacked); distinguishable by eye only.
-- **Not measured**: DirectWrite, Safari, `test_hb_versions` (§9.7). `test_invariants` fails 4 count checks
-  until it knows the qmark inventory.
+- **D's look**: its `=` is narrower (210 vs 360 units) and starts nearer the previous glyph (x 40 vs 120) than
+  every other `=`; it reads as the two characters `=?`, which is the meaning, but a typed `=?` (two cells) and the
+  mark (one cell) differ only in width and the underline-free `?`. Judged by eye on the contact sheet, not with
+  readers.
+- **Not measured**: DirectWrite, Safari, readers' legibility.
 - **Stock headless Firefox** gave "no report received" intermittently on this machine (main's fonts too); Gecko
-  was measured through Playwright's build (144) instead.
+  was also measured through Playwright's build (144).
 
 ## 12. Draft decision-log entry (not in DECISION-LOG.md)
 
 > **D57 (draft) — `=?` for an unfinished expression (v3 item 2.8).** A recognised `=` (after CONFIRM: eqC, eqX,
-> eqD0..eqD9; and the sealed eqDone) draws `=` with a small `?` above it in its own cell ("stacked", advance
-> unchanged). REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL) turns a sealed `=` next to a visible result
-> glyph into the plain eqShown. The display text stays `=` (post name `uni003D.*`), so copy, paste and PDF text
-> read `=`. Measured (research/v3-qmark-v2.md §9, on the two-cell build; the stacked build's GSUB is
-> byte-identical): 0 plain `=` next to anything but the full correct result and
-> 0 `=?` on a non-expression in 14 abort sweeps (uharfbuzz; HarfBuzz 2.6.4, 14.2.1, 15.2.0; Regular and Strict;
-> ss02); all suites unchanged; +2 glyphs, +1 lookup, +44 GSUB bytes, no measurable time. The two-cell drawing
-> (`=` + underlined `?`) was rejected: Apple PDFKit loses line breaks around it (26 / 30 lines). Limits: visual
-> only; a bare `=` remains for cuts in GLUE, TAG and CONFIRM and for × / ÷ with A over 20 digits; on HarfBuzz
-> ≥ 15.2 a `=?` can stand next to the full, correct result.
+> eqD0..eqD9; and the sealed eqDone) draws `=?` inside the `=`'s own cell: a condensed `=` and a full-height `?`
+> side by side (`stacked:D`, advance unchanged). REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL) turns a
+> sealed `=` next to a visible result glyph into the plain eqShown. The display text stays `=` (post name
+> `uni003D.*`), so copy, paste and PDF text read `=`. Measured (research/v3-qmark-v2.md §9 and §13; the sweeps on
+> the two-cell build, whose GSUB is byte-identical to D's): 0 plain `=` next to anything but the full correct
+> result and 0 `=?` on a non-expression in 14 abort sweeps (uharfbuzz; HarfBuzz 2.6.4, 14.2.1, 15.2.0; Regular
+> and Strict; ss02); all suites, invariants (327 / 327) and the six-version matrix pass; +2 glyphs, +1 lookup,
+> +44 GSUB bytes, no measurable time, sanitizer budget unchanged; PDF text exact on Chrome, WebKit, Firefox and
+> PDFKit; no layout change. Rejected: the two-cell drawing (`=` + underlined `?`: Apple PDFKit loses line breaks
+> around it, 26 / 30 lines) and the small `?` above the `=` (a dot at 20 px). Limits: visual only; a bare `=`
+> remains for cuts in GLUE, TAG and CONFIRM and for × / ÷ with A over 20 digits; on HarfBuzz ≥ 15.2 a `=?` can
+> stand next to the full, correct result.
+
+## 13. Design pass on the one-cell mark (measured)
+
+### 13.1 Drawings
+
+All are one cell (advance 600, like `=`), built with `build_font.py --qmark STYLE`, and share the GSUB of §9
+(byte-identical). Shapes in `constants.QMARK_VARIANT_SHAPES`, drawn with the font's hexagonal segment bars.
+
+| style | drawing |
+|---|---|
+| `stacked` | the plain `=` plus a 265-unit `?` of thin solid bars above it (§3, item 7) |
+| `stacked:A` | a lowered, tighter `=` (bars centred at 70 and 220, lower 55 % of the cap height) and a 467-unit `?` above it |
+| `stacked:B` | `≟` proportions: the `=` slightly lowered (175 / 335), a 335-unit `?` (about 45 % of the cap height) |
+| `stacked:C` | a dashed `=` (each bar in two pieces, centred at 100 / 250) and a 420-unit `?` |
+| `stacked:D` | a condensed `=` (x 40–250, at the plain `=`'s heights) and a full-height `?` (x 310–560, 0–700) side by side |
+
+### 13.2 Legibility (`design_sheet.py`; `results/design_sheet.png`, `results/design_sheet_14px_zoom.png`, `results/design_metrics.json`)
+
+Contact sheet: the line `x1=y 129+871= 3×777777777777777777777= end` (a plain `=`, a correct result, the mark) in
+each drawing at 12, 14, 16, 20, 24 and 48 px, black on white and white on black (hb-view: HarfBuzz + FreeType).
+Metrics at 14 px (own rasterizer: 16× supersampled, box-filtered, no hinting); "diff" is the summed coverage
+difference from the plain `=` in fully-different pixels (the plain `=` itself has 9.5 px of ink):
+
+| drawing | diff vs `=` (px) | diff / `=` ink | `?` height (units / px) | ink rows | at 14 px, by eye |
+|---|---|---|---|---|---|
+| main `=` | 0 | 0 | – | 3 | – |
+| wide (two cells) | 20.2 | 2.13 | 830 / 11.6 (with the underbar) | 10 | clear `=?` |
+| stacked | 4.6 | 0.49 | 265 / 3.7 | 7 | a dot over `=`; easy to miss |
+| A | 21.4 | 2.26 | 467 / 6.5 | 11 | clear `?`; the two `=` bars nearly merge into one thick bar |
+| B | 20.9 | 2.20 | 335 / 4.7 | 8 | small `?`; readable at 16 px and up |
+| C | 14.9 | 1.57 | 420 / 5.9 | 8 | the dashed `=` reads as dots |
+| **D** | 16.1 | 1.70 | **700 / 9.8** | 9 | **reads `=?` at 12 px and up, both schemes** |
+
+Every drawing differs from the `?` glyph by 19.6–22.2 px. A and B differ most from `=` in pixels because they move
+the `=` bars; D keeps the `=` where it is and adds the tallest `?`, and is the only one whose `?` is a full-size
+`?` at 12–14 px. **Recommendation: D** (A second, if a `=` of normal width matters more than the `?`).
+All five remain buildable for the choice.
+
+### 13.3 D measured (fonts from `make_test_tree.sh DEST stacked:D`)
+
+| test | result |
+|---|---|
+| PDF text (`test_pdf_text --qmark-lines`) | Chrome, WebKit, Firefox text layers 30 / 30 and 20 / 20; PDFKit 30 / 30 and 20 / 20; Preview select-all 30 lines; the only `?` is the typed one |
+| browser rows | Chrome 108 / 108; WebKit 97 / 97 (main's 9 known rows); stock Firefox 151 106 / 106 (2 known); Gecko 144 106 / 106 |
+| live typing (Chrome) | 132 cases, 0 genuine failures; edit-limit 48 → 28 → 48 cells (Regular), 49 → 29 → 49 (Strict): main's widths |
+| outline decoder (`decoder_check.py`) | all 13 marked glyphs decode as `=` + mark; `=`, `?`, `≠` decode as themselves, unmarked, with outlines unlike the mark; a typed `≟` (U+225F, not in the font) decodes to its source character; mixed lines (`x=? 1≟2 2≠3 1=1`, over-limit + and ×) equal the Oracle. Same for wide, stacked, A, B, C |
+| `test_invariants` (now qmark-aware) | D: 327 / 327 (main's checks, plus one `0q` check per font file that the font and its display map agree); main's fonts with the new test: 321 / 321 = the committed 318 + the 3 sanitizer checks that report skipped; default build unchanged (md5) |
+| `test_hb_versions` (2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0) | 12 / 12 version-font runs PASS; worst sanitizer budget 8.063 % / 8.068 % (Regular / Strict, 2.6.4), identical to main |
+
+`test_invariants` changes (conditional on the build; main's fonts give main's results): the expected top-level
+lookups come from the font (REVEAL_EQ present when the font holds eqShown), the inventory from the display map's
+`qmark_style`, REVEAL_EQ's inner type (8) and flag (IgnoreLigatures) are listed, and SEAL may be followed by
+REVEAL, REVEAL_EQ, CLOSURE in a qmark build only.

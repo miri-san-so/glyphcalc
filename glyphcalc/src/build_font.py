@@ -8,6 +8,8 @@ Usage:
     python3 src/build_font.py --qmark --output-dir /tmp/qmark
                                                    # v3 item 2.8 prototype (research/v3-qmark-v2.md):
                                                    # `=?` until the result is revealed, family "GlyphCalc Qmark"
+    python3 src/build_font.py --qmark stacked:D --output-dir /tmp/qmark-d
+                                                   # the one-cell drawing recommended in section 13
 
 Fonts (decisions RT1-1 and RT1-6):
     GlyphCalc-Regular  loose left boundary (`129+871=`), no COLR, underlined result digits
@@ -75,7 +77,8 @@ def parse_arguments(argv=None):
                             choices=constants.QMARK_STYLES,
                             help="v3 prototype: a recognised '=' draws `=?` until its result is revealed; "
                                  "wide (default): '=' + underlined '?' over two cells; stacked: a small '?' "
-                                 "above the '=' in one cell (research/v3-qmark-v2.md; needs --output-dir; "
+                                 "above the '=' in one cell; stacked:A..D: one-cell design variants, D "
+                                 "recommended (research/v3-qmark-v2.md section 13; needs --output-dir; "
                                  "default: off, main's font)")
         return parser.parse_args(argv)
     except Exception as error:

@@ -17,9 +17,10 @@ recognises a shaped glyph only by what it draws:
     * a result glyph whose outline also contains the full-width bar over the digit cell
       (glyph_outlines.overbar_contours) is a repeating result digit (D55): the bar is removed, the rest
       is looked up, and the text gets U+0305 COMBINING OVERLINE after it;
-    * '=' with the underlined '?' one cell to its right (segment_glyphs.qmark_tail_contours) is the `=?` mark of
-      a v3 qmark prototype (item 2.8): it decodes as '=', followed by constants.QMARK_SENTINEL when decode is
-      asked to mark it;
+    * '=' with the underlined '?' one cell to its right, '=' with the small '?' above it, or one of the one-cell
+      drawings that include their own '=' (segment_glyphs.qmark_tail_contours, every constants.QMARK_STYLES) is
+      the `=?` mark of a v3 qmark prototype (item 2.8): it decodes as '=', followed by
+      constants.QMARK_SENTINEL when decode is asked to mark it;
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
 Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts
@@ -104,7 +105,13 @@ class OutlineDecoder:
                 (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_TOP), (0, glyph_outlines.UNDERBAR_TOP)))
             self.pending_signature = frozenset(frozenset(contour) for contour in glyph_outlines.pending_block_contours())
             self.overbar_signature = frozenset(frozenset(contour) for contour in glyph_outlines.overbar_contours())
-            self.qmark_tail_signature = frozenset(frozenset(contour) for contour in segment_glyphs.qmark_tail_contours())
+            # Every `=?` drawing: a tail drawn with the '=' glyph (wide, stacked) or a whole mark (one-cell variants).
+            self.qmark_tail_signatures = tuple(
+                frozenset(frozenset(contour) for contour in segment_glyphs.qmark_tail_contours(style))
+                for style in constants.QMARK_STYLES)
+            self.qmark_whole_signatures = frozenset(
+                frozenset(frozenset(contour) for contour in segment_glyphs.qmark_tail_contours(style))
+                for style in constants.QMARK_VARIANT_STYLES)
             self.signature_cache = {}
             self.class_cache = {}
             self.reference = {}
@@ -175,6 +182,21 @@ class OutlineDecoder:
         except Exception as error:
             raise RuntimeError(f"classify({glyph_id}) failed: {error}") from error
 
+    def is_qmark_mark(self, body):
+        """Return True if an outline is a `=?` mark: a whole one-cell drawing that no cmap glyph draws, or the
+        cmap '=' outline plus a qmark tail.
+
+        Args:
+            body: outline signature without result bars.
+        """
+        try:
+            if body in self.qmark_whole_signatures and body not in self.reference:
+                return True
+            return any(tail < body and self.reference.get(body - tail) == [constants.CHAR_EQUAL]
+                       for tail in self.qmark_tail_signatures)
+        except Exception as error:
+            raise RuntimeError(f"is_qmark_mark failed: {error}") from error
+
     def classify_signature(self, glyph_id, signature, advance):
         """Return the GlyphClass of one glyph's outline signature.
 
@@ -198,8 +220,7 @@ class OutlineDecoder:
                     glyph_class = GlyphClass(KIND_SOURCE, "", False)
             elif body == self.pending_signature:
                 glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING, False)
-            elif not is_result and self.qmark_tail_signature < body \
-                    and self.reference.get(body - self.qmark_tail_signature) == [constants.CHAR_EQUAL]:
+            elif not is_result and self.is_qmark_mark(body):
                 glyph_class = GlyphClass(KIND_TEXT, constants.CHAR_EQUAL, False, is_qmark=True)
             elif body in self.reference:
                 characters = self.reference[body]

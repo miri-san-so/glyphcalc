@@ -1,0 +1,142 @@
+server :54146, chrome pid 44552, devtools :54149
+running Regular ...
+running Strict ...
+running Control ...
+running demo page with Regular ...
+running demo page with Strict ...
+running demo page without its @media rule, Regular ...
+running demo page without its @media rule, Strict ...
+running demo page without its @media rule, Control ...
+PASS Regular  textarea         '129+871='                     expected=12 measured=None
+PASS Regular  contenteditable  '129+871='                     expected=12 measured=12
+PASS Regular  appenddiv        '129+871='                     expected=12 measured=12
+PASS Regular  textarea         '99999999999999999999+1='      expected=44 measured=None
+PASS Regular  contenteditable  '99999999999999999999+1='      expected=44 measured=44
+PASS Regular  appenddiv        '99999999999999999999+1='      expected=44 measured=44
+PASS Regular  textarea         '3-5='                         expected=6 measured=None
+PASS Regular  contenteditable  '3-5='                         expected=6 measured=6
+PASS Regular  appenddiv        '3-5='                         expected=6 measured=6
+PASS Regular  textarea         '12×9='                        expected=8 measured=None
+PASS Regular  contenteditable  '12×9='                        expected=8 measured=8
+PASS Regular  appenddiv        '12×9='                        expected=8 measured=8
+PASS Regular  textarea         '17/5='                        expected=8 measured=None
+PASS Regular  contenteditable  '17/5='                        expected=8 measured=8
+PASS Regular  appenddiv        '17/5='                        expected=8 measured=8
+PASS Regular  textarea         '512×512='                     expected=14 measured=None
+PASS Regular  contenteditable  '512×512='                     expected=14 measured=14
+PASS Regular  appenddiv        '512×512='                     expected=14 measured=14
+PASS Regular  textarea         ' -1.5+2.25-0.75='             expected=20 measured=None
+PASS Regular  contenteditable  ' -1.5+2.25-0.75='             expected=20 measured=20
+PASS Regular  appenddiv        ' -1.5+2.25-0.75='             expected=20 measured=20
+PASS Regular  textarea         '3×777777777777777777777= end' expected=28 measured=None
+PASS Regular  contenteditable  '3×777777777777777777777= end' expected=28 measured=28
+PASS Regular  appenddiv        '3×777777777777777777777= end' expected=28 measured=28
+PASS Regular  contenteditable  '99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end' expected=168 measured=168
+PASS Regular  appenddiv        '99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end' expected=168 measured=168
+PASS Regular  edit-backspace   '129+871='                     expected=12 measured=12
+PASS Regular  edit-middle      '1290+871='                    expected=13 measured=13
+PASS Regular  edit-limit       '3×77777777777777777777= end'  expected=28 measured=28
+PASS Strict   textarea         '=129+871='                    expected=13 measured=None
+PASS Strict   contenteditable  '=129+871='                    expected=13 measured=13
+PASS Strict   appenddiv        '=129+871='                    expected=13 measured=13
+PASS Strict   textarea         '=99999999999999999999+1='     expected=45 measured=None
+PASS Strict   contenteditable  '=99999999999999999999+1='     expected=45 measured=45
+PASS Strict   appenddiv        '=99999999999999999999+1='     expected=45 measured=45
+PASS Strict   textarea         '=3-5='                        expected=7 measured=None
+PASS Strict   contenteditable  '=3-5='                        expected=7 measured=7
+PASS Strict   appenddiv        '=3-5='                        expected=7 measured=7
+PASS Strict   textarea         '=12×9='                       expected=9 measured=None
+PASS Strict   contenteditable  '=12×9='                       expected=9 measured=9
+PASS Strict   appenddiv        '=12×9='                       expected=9 measured=9
+PASS Strict   textarea         '=17/5='                       expected=9 measured=None
+PASS Strict   contenteditable  '=17/5='                       expected=9 measured=9
+PASS Strict   appenddiv        '=17/5='                       expected=9 measured=9
+PASS Strict   textarea         '=512×512='                    expected=15 measured=None
+PASS Strict   contenteditable  '=512×512='                    expected=15 measured=15
+PASS Strict   appenddiv        '=512×512='                    expected=15 measured=15
+PASS Strict   textarea         '= -1.5+2.25-0.75='            expected=21 measured=None
+PASS Strict   contenteditable  '= -1.5+2.25-0.75='            expected=21 measured=21
+PASS Strict   appenddiv        '= -1.5+2.25-0.75='            expected=21 measured=21
+PASS Strict   textarea         '=3×777777777777777777777= end' expected=29 measured=None
+PASS Strict   contenteditable  '=3×777777777777777777777= end' expected=29 measured=29
+PASS Strict   appenddiv        '=3×777777777777777777777= end' expected=29 measured=29
+PASS Strict   contenteditable  '=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end' expected=169 measured=169
+PASS Strict   appenddiv        '=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end' expected=169 measured=169
+PASS Strict   edit-backspace   '=129+871='                    expected=13 measured=13
+PASS Strict   edit-middle      '=1290+871='                   expected=14 measured=14
+PASS Strict   edit-limit       '=3×77777777777777777777= end' expected=29 measured=29
+FAIL Control  textarea         '129+871='                     expected=12 measured=None
+FAIL Control  contenteditable  '129+871='                     expected=12 measured=8
+FAIL Control  appenddiv        '129+871='                     expected=12 measured=8
+FAIL Control  textarea         '99999999999999999999+1='      expected=44 measured=None
+FAIL Control  contenteditable  '99999999999999999999+1='      expected=44 measured=23
+FAIL Control  appenddiv        '99999999999999999999+1='      expected=44 measured=23
+FAIL Control  textarea         '3-5='                         expected=6 measured=None
+FAIL Control  contenteditable  '3-5='                         expected=6 measured=4
+FAIL Control  appenddiv        '3-5='                         expected=6 measured=4
+FAIL Control  textarea         '12×9='                        expected=8 measured=None
+FAIL Control  contenteditable  '12×9='                        expected=8 measured=5
+FAIL Control  appenddiv        '12×9='                        expected=8 measured=5
+FAIL Control  textarea         '17/5='                        expected=8 measured=None
+FAIL Control  contenteditable  '17/5='                        expected=8 measured=5
+FAIL Control  appenddiv        '17/5='                        expected=8 measured=5
+FAIL Control  textarea         '512×512='                     expected=14 measured=None
+FAIL Control  contenteditable  '512×512='                     expected=14 measured=8
+FAIL Control  appenddiv        '512×512='                     expected=14 measured=8
+FAIL Control  textarea         ' -1.5+2.25-0.75='             expected=20 measured=None
+FAIL Control  contenteditable  ' -1.5+2.25-0.75='             expected=20 measured=16
+FAIL Control  appenddiv        ' -1.5+2.25-0.75='             expected=20 measured=16
+FAIL Control  textarea         '3×777777777777777777777= end' expected=28 measured=None
+PASS Control  contenteditable  '3×777777777777777777777= end' expected=28 measured=28
+PASS Control  appenddiv        '3×777777777777777777777= end' expected=28 measured=28
+PASS Control  contenteditable  '99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end' expected=168 measured=168
+PASS Control  appenddiv        '99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1= end' expected=168 measured=168
+FAIL Control  edit-backspace   '129+871='                     expected=12 measured=8
+FAIL Control  edit-middle      '1290+871='                    expected=13 measured=9
+FAIL Control  edit-limit       '3×77777777777777777777= end'  expected=28 measured=28
+PASS Demo-Regular demo-textarea    '129+871='                     expected=12 measured=None
+PASS Demo-Regular demo-textarea    '99999999999999999999+1='      expected=44 measured=None
+PASS Demo-Regular demo-textarea    '3-5='                         expected=6 measured=None
+PASS Demo-Regular demo-textarea    '12×9='                        expected=8 measured=None
+PASS Demo-Regular demo-textarea    '17/5='                        expected=8 measured=None
+PASS Demo-Regular demo-textarea    '512×512='                     expected=14 measured=None
+PASS Demo-Regular demo-textarea    ' -1.5+2.25-0.75='             expected=20 measured=None
+PASS Demo-Regular demo-backspace   '129+871='                     expected=12 measured=None
+PASS Demo-Regular demo-edit-middle '1290+871='                    expected=13 measured=None
+PASS Demo-Strict demo-textarea    '=129+871='                    expected=13 measured=None
+PASS Demo-Strict demo-textarea    '=99999999999999999999+1='     expected=45 measured=None
+PASS Demo-Strict demo-textarea    '=3-5='                        expected=7 measured=None
+PASS Demo-Strict demo-textarea    '=12×9='                       expected=9 measured=None
+PASS Demo-Strict demo-textarea    '=17/5='                       expected=9 measured=None
+PASS Demo-Strict demo-textarea    '=512×512='                    expected=15 measured=None
+PASS Demo-Strict demo-textarea    '= -1.5+2.25-0.75='            expected=21 measured=None
+PASS Demo-Strict demo-backspace   '=129+871='                    expected=13 measured=None
+PASS Demo-Strict demo-edit-middle '=1290+871='                   expected=14 measured=None
+PASS Demo-no-media-rule-Regular demo-textarea    '129+871='                     expected=12 measured=None
+PASS Demo-no-media-rule-Regular demo-textarea    '99999999999999999999+1='      expected=44 measured=None
+PASS Demo-no-media-rule-Regular demo-textarea    '3-5='                         expected=6 measured=None
+PASS Demo-no-media-rule-Regular demo-textarea    '12×9='                        expected=8 measured=None
+PASS Demo-no-media-rule-Regular demo-textarea    '17/5='                        expected=8 measured=None
+PASS Demo-no-media-rule-Regular demo-textarea    '512×512='                     expected=14 measured=None
+PASS Demo-no-media-rule-Regular demo-textarea    ' -1.5+2.25-0.75='             expected=20 measured=None
+PASS Demo-no-media-rule-Regular demo-backspace   '129+871='                     expected=12 measured=None
+PASS Demo-no-media-rule-Regular demo-edit-middle '1290+871='                    expected=13 measured=None
+PASS Demo-no-media-rule-Strict demo-textarea    '=129+871='                    expected=13 measured=None
+PASS Demo-no-media-rule-Strict demo-textarea    '=99999999999999999999+1='     expected=45 measured=None
+PASS Demo-no-media-rule-Strict demo-textarea    '=3-5='                        expected=7 measured=None
+PASS Demo-no-media-rule-Strict demo-textarea    '=12×9='                       expected=9 measured=None
+PASS Demo-no-media-rule-Strict demo-textarea    '=17/5='                       expected=9 measured=None
+PASS Demo-no-media-rule-Strict demo-textarea    '=512×512='                    expected=15 measured=None
+PASS Demo-no-media-rule-Strict demo-textarea    '= -1.5+2.25-0.75='            expected=21 measured=None
+PASS Demo-no-media-rule-Strict demo-backspace   '=129+871='                    expected=13 measured=None
+PASS Demo-no-media-rule-Strict demo-edit-middle '=1290+871='                   expected=14 measured=None
+FAIL Demo-no-media-rule-Control demo-textarea    '129+871='                     expected=12 measured=None
+FAIL Demo-no-media-rule-Control demo-textarea    '99999999999999999999+1='      expected=44 measured=None
+FAIL Demo-no-media-rule-Control demo-textarea    '3-5='                         expected=6 measured=None
+FAIL Demo-no-media-rule-Control demo-textarea    '12×9='                        expected=8 measured=None
+FAIL Demo-no-media-rule-Control demo-textarea    '17/5='                        expected=8 measured=None
+FAIL Demo-no-media-rule-Control demo-textarea    '512×512='                     expected=14 measured=None
+FAIL Demo-no-media-rule-Control demo-textarea    ' -1.5+2.25-0.75='             expected=20 measured=None
+FAIL Demo-no-media-rule-Control demo-backspace   '129+871='                     expected=12 measured=None
+FAIL Demo-no-media-rule-Control demo-edit-middle '1290+871='                    expected=13 measured=None
+genuine failures: 0; bare-editor control detects the bug: True; demo control (informational) failed 9/9; runtime 113.3s

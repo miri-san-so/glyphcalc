@@ -1072,17 +1072,21 @@ def qmark_inventory(inventory, style=constants.QMARK_STYLE_WIDE):
 
     Args:
         inventory: main's list of GlyphSpec.
-        style: constants.QMARK_STYLE_WIDE (two cells) or QMARK_STYLE_STACKED (the '?' above the '=', one
-            cell); True (the plain --qmark of the first prototype) means wide.
+        style: constants.QMARK_STYLE_WIDE (two cells), QMARK_STYLE_STACKED (the '?' above the '=', one cell)
+            or a one-cell variant (QMARK_VARIANT_STYLES: qmarkTail draws the whole mark, its own '=' included);
+            True (the plain --qmark of the first prototype) means wide.
     """
     try:
         marked = set(qmark_glyph_names())
-        advance = constants.ADVANCE_WIDTH if style == constants.QMARK_STYLE_STACKED else constants.QMARK_ADVANCE
+        is_variant = style in constants.QMARK_VARIANT_STYLES
+        advance = (constants.ADVANCE_WIDTH if is_variant or style == constants.QMARK_STYLE_STACKED
+                   else constants.QMARK_ADVANCE)
+        components = ((constants.GLYPH_QMARK_TAIL,) if is_variant
+                      else (constants.GLYPH_EQUAL, constants.GLYPH_QMARK_TAIL))
         patched = []
         for spec in inventory:
             if spec.name in marked:
-                spec = dataclasses.replace(spec, component=(constants.GLYPH_EQUAL, constants.GLYPH_QMARK_TAIL),
-                                           advance=advance)
+                spec = dataclasses.replace(spec, component=components, advance=advance)
                 marked.discard(spec.name)
             patched.append(spec)
         if marked:

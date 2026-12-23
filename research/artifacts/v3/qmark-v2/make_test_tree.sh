@@ -3,7 +3,7 @@
 # glyphcalc/ whose fonts/ and build/ hold them, so the browser, live-typing and PDF tests (which read fonts/)
 # run on the prototype without touching the worktree's shipped fonts.
 #
-# Usage: sh research/artifacts/v3/qmark-v2/make_test_tree.sh DEST_DIR [wide|stacked]   (default wide)
+# Usage: sh research/artifacts/v3/qmark-v2/make_test_tree.sh DEST_DIR [wide|stacked|stacked:A..D]   (default wide)
 # Then, from anywhere (own port and profiles, so another run may go on at the same time):
 #   GLYPHCALC_BROWSER_PORT=18961 GLYPHCALC_BROWSER_SCRATCH=DEST_DIR/../browsers python3 DEST_DIR/tests/browser/run_browsers.py --no-safari
 #   GLYPHCALC_TYPING_SCRATCH=DEST_DIR/../typing python3 DEST_DIR/tests/browser/live_typing.py

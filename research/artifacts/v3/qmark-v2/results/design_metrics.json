@@ -1,0 +1,85 @@
+{
+ "line": "x1=y 129+871= 3×777777777777777777777= end",
+ "metric_size_px": 14,
+ "metrics": {
+  "main": {
+   "advance": 600,
+   "diff_vs_equal_px": 0.0,
+   "diff_ratio": 0.0,
+   "diff_vs_question_px": 19.1,
+   "question_ink_height_units": 0,
+   "question_ink_height_px": 0.0,
+   "ink_height_px": 3,
+   "equal_ink_px": 9.5
+  },
+  "wide": {
+   "advance": 1200,
+   "diff_vs_equal_px": 20.2,
+   "diff_ratio": 2.13,
+   "diff_vs_question_px": null,
+   "question_ink_height_units": 830,
+   "question_ink_height_px": 11.6,
+   "ink_height_px": 10,
+   "equal_ink_px": 9.5
+  },
+  "stacked": {
+   "advance": 600,
+   "diff_vs_equal_px": 4.6,
+   "diff_ratio": 0.49,
+   "diff_vs_question_px": 20.1,
+   "question_ink_height_units": 265,
+   "question_ink_height_px": 3.7,
+   "ink_height_px": 7,
+   "equal_ink_px": 9.5
+  },
+  "stacked:A": {
+   "advance": 600,
+   "diff_vs_equal_px": 21.4,
+   "diff_ratio": 2.26,
+   "diff_vs_question_px": 21.9,
+   "question_ink_height_units": 467,
+   "question_ink_height_px": 6.5,
+   "ink_height_px": 11,
+   "equal_ink_px": 9.5
+  },
+  "stacked:B": {
+   "advance": 600,
+   "diff_vs_equal_px": 20.9,
+   "diff_ratio": 2.2,
+   "diff_vs_question_px": 19.6,
+   "question_ink_height_units": 335,
+   "question_ink_height_px": 4.7,
+   "ink_height_px": 8,
+   "equal_ink_px": 9.5
+  },
+  "stacked:C": {
+   "advance": 600,
+   "diff_vs_equal_px": 14.9,
+   "diff_ratio": 1.57,
+   "diff_vs_question_px": 22.2,
+   "question_ink_height_units": 420,
+   "question_ink_height_px": 5.9,
+   "ink_height_px": 8,
+   "equal_ink_px": 9.5
+  },
+  "stacked:D": {
+   "advance": 600,
+   "diff_vs_equal_px": 16.1,
+   "diff_ratio": 1.7,
+   "diff_vs_question_px": 20.0,
+   "question_ink_height_units": 700,
+   "question_ink_height_px": 9.8,
+   "ink_height_px": 9,
+   "equal_ink_px": 9.5
+  }
+ },
+ "fonts": {
+  "main": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/design/main/GlyphCalc-Regular.ttf",
+  "wide": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/design/wide/GlyphCalc-Regular.ttf",
+  "stacked": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/design/stacked/GlyphCalc-Regular.ttf",
+  "stacked:A": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/design/stacked-A/GlyphCalc-Regular.ttf",
+  "stacked:B": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/design/stacked-B/GlyphCalc-Regular.ttf",
+  "stacked:C": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/design/stacked-C/GlyphCalc-Regular.ttf",
+  "stacked:D": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/design/stacked-D/GlyphCalc-Regular.ttf"
+ }
+}
