@@ -74,6 +74,19 @@ are registered under the rlig feature only (decision D25).
                                hb-subset's GSUB closure is bounded in depth and otherwise drops
                                ~400 deep pipeline glyphs, which silently loses long results
 
+Tiered rods (v3 item 2.7 prototype, research/v3-tiers-v2.md; only with tier1_digits = W1, off by
+default, and then the program is main's unchanged):
+
+    3  PAD        + and -: the sign slot, the top rod and only R1 = W1+F+1 value rods (short tier)
+    5  FETCH_t    as above with W = W1 (distance R1+t+2); the top rod reading a digit writes ovf1
+                  (the expression needs the long tier); operand t is hidden as its own hd{t}* family
+   5c EXPAND     Type 2: ovf1 -> topL vL x (R-R1); rod k is then at '=' + R+3-k, as in main
+   5d UNHIDE     Type 1: hd{t}* -> the confirmed glyphs again (same look), every operand
+   5e FETCH_tL   Type 8, IgnoreLigatures: main's FETCH_t on the long rod family only (columns
+                  R1+1..R, topL = column R+1 reads the real overflow ovfC); re-hides operand t
+   5b NORMALIZE  also normalises the long rod family; ZEROS kills, and LOCAL treats as undecided, an
+                  ovf1 that EXPAND never replaced
+
 Abort safety (decision D33, revised by D51): every computed glyph is empty and zero-width until
 SEAL. HarfBuzz 12.0-15.1 stop forward lookups after a budget abort but still run Type 8 lookups, so
 REVEAL still runs; it only uncovers glyphs to the left of a visible END glyph, which only SEAL (the

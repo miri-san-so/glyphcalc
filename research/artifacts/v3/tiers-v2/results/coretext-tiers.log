@@ -1,0 +1,9 @@
+[CoreText Regular] oracle 3163/3163; glyph streams identical to HarfBuzz 3154/3154; worst growth ratio 21.25x (limit 64x, cap 128x)
+    growth '*': '1*2=' -> 85 glyphs = 21.25x
+    growth '+': '1+1=' -> 53 glyphs = 13.25x
+    growth '-': '1-2=' -> 53 glyphs = 13.25x
+    growth '/': '7/3=' -> 45 glyphs = 11.25x
+    growth '×': '1×2=' -> 85 glyphs = 21.25x
+    growth '÷': '9÷3=' -> 43 glyphs = 10.75x
+    growth '−': '1−2=' -> 53 glyphs = 13.25x
+python3 glyphcalc/tests/test_coretext.py --font  --display  --report   28.16s user 1.24s system 54% cpu 53.836 total

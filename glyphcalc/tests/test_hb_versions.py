@@ -145,11 +145,16 @@ def style_of_font(font_path):
 def display_map_path(font_path):
     """Return the display-map path that belongs to a font (build/<basename>.display.json).
 
+    A display map next to the font (a build with --output-dir, e.g. the v3 tiered-rod prototype) wins.
+
     Args:
         font_path: path of the TTF.
     """
     try:
         basename = os.path.splitext(os.path.basename(font_path))[0]
+        sibling = os.path.join(os.path.dirname(os.path.abspath(font_path)), basename + ".display.json")
+        if os.path.exists(sibling):
+            return sibling
         return os.path.join(constants.BUILD_DIR, basename + ".display.json")
     except Exception as error:
         raise RuntimeError(f"display_map_path({font_path}) failed: {error}") from error

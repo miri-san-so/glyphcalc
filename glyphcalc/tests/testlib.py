@@ -809,6 +809,23 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
 
 
+def build_options(display_path):
+    """Return (top-level lookup names, W1) of a build from its display map (v3 tiered-rod prototype).
+
+    Main's display maps have neither key: their lookups are constants.TOP_LEVEL_LOOKUPS and W1 is None.
+
+    Args:
+        display_path: path of the .display.json file.
+    """
+    try:
+        with open(display_path, encoding="utf-8") as display_file:
+            payload = json.load(display_file)
+        names = tuple(payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS) or constants.TOP_LEVEL_LOOKUPS)
+        return names, payload.get(constants.DISPLAY_KEY_TIER1_DIGITS)
+    except Exception as error:
+        raise RuntimeError(f"build_options({display_path}) failed: {error}") from error
+
+
 RESULT_GLYPHS_KEY = "__result_glyphs__"
 SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE) + constants.SPACE_STATE_GLYPHS)
 

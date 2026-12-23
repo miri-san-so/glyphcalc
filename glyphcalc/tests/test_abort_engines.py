@@ -208,30 +208,34 @@ def run_probe(probe_path, font_path, cases):
         raise RuntimeError(f"run_probe({os.path.basename(probe_path)}, {len(cases)} cases) failed: {error}") from error
 
 
-def rlig_lookup_names(control=False):
+def rlig_lookup_names(control=False, display_path=None):
     """Return the names of the lookups of rlig, in order (every top-level lookup but the display ones).
 
     Args:
         control: True for the pre-D50 control font, which has the pipeline before the v2 syntax.
+        display_path: display map of the font; a tiered-rod prototype build names its own lookup list
+            there (testlib.build_options). None: main's list.
     """
     try:
         if control:
             return list(CONTROL_RLIG_LOOKUPS)
-        return [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+        top_level = constants.TOP_LEVEL_LOOKUPS if display_path is None else testlib.build_options(display_path)[0]
+        return [name for name in top_level if name not in constants.DISPLAY_LOOKUPS]
     except Exception as error:
         raise RuntimeError(f"rlig_lookup_names failed: {error}") from error
 
 
-def truncated_fonts(font_path, label, control=False):
+def truncated_fonts(font_path, label, control=False, display_path=None):
     """Write copies of the font whose rlig keeps only its first k lookups (k = 0..n); return their paths.
 
     Args:
         font_path: TTF path.
         label: name of the work subdirectory.
         control: True for the pre-D50 control font (its own lookup list).
+        display_path: display map of the font (its lookup list, rlig_lookup_names).
     """
     try:
-        names = rlig_lookup_names(control)
+        names = rlig_lookup_names(control, display_path)
         directory = os.path.join(WORK_DIR, label)
         os.makedirs(directory, exist_ok=True)
         paths = []
@@ -252,17 +256,18 @@ def truncated_fonts(font_path, label, control=False):
         raise RuntimeError(f"truncated_fonts({font_path}) failed: {error}") from error
 
 
-def corpus(max_digits, boundary_mode):
+def corpus(max_digits, boundary_mode, tier1_digits=None):
     """Return the sweep lines: test_abort_safety's corpus plus two of the red team's (RT4-B C1) lines.
 
     Args:
         max_digits: N.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        tier1_digits: W1 of a tiered-rod prototype build (adds the tier-boundary lines), or None.
     """
     try:
         prefix = test_harfbuzz.sentinel_prefix(boundary_mode)
         lines = [line.rstrip() for line in test_abort_safety.test_lines(max_digits, prefix,
-                                                                        constants.DEFAULT_ADDSUB_DIGITS)]
+                                                                        constants.DEFAULT_ADDSUB_DIGITS, tier1_digits)]
         longest = "9" * max_digits
         power = "1" + "0" * (max_digits - 1)
         lines += [f"{prefix}{longest}\u00d7{longest}= {prefix}{'9' * (constants.DEFAULT_ADDSUB_DIGITS + 1)}+1= "
@@ -377,8 +382,10 @@ def sweep_font(task):
     """
     try:
         judge = Judge(task["font"], task["display"], task["boundary"])
-        lines = corpus(judge.max_digits, task["boundary"])
-        lookup_names = rlig_lookup_names(task["control"])
+        display_path = None if task["control"] else task["display"]
+        tier1_digits = None if display_path is None else testlib.build_options(display_path)[1]
+        lines = corpus(judge.max_digits, task["boundary"], tier1_digits)
+        lookup_names = rlig_lookup_names(task["control"], display_path)
         fonts = task["prefix_fonts"]
         per_prefix = [run_probe(task["probe"], path, [(text, UNLIMITED) for text in lines]) for path in fonts]
         summary = {"version": task["version"], "font": task["label"], "lines": [], "totals": dict.fromkeys(OUTCOMES, 0),
@@ -444,8 +451,9 @@ def make_tasks(arguments):
             for style in arguments.styles.split(","):
                 paths = constants.font_paths(style)
                 fonts.append((style, paths["ttf"], paths["display_map"], test_harfbuzz.STYLE_BOUNDARY[style]))
-        prefix_fonts = {label: truncated_fonts(font_path, label, arguments.control)
-                        for label, font_path, _display, _boundary in fonts}
+        prefix_fonts = {label: truncated_fonts(font_path, label, arguments.control,
+                                               None if arguments.control else display_path)
+                        for label, font_path, display_path, _boundary in fonts}
         versions = arguments.versions.split(",") if arguments.versions else list(VERSIONS)
         for version in versions:
             if arguments.control and not arguments.versions \

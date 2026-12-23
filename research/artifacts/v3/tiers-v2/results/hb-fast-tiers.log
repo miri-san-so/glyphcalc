@@ -1,0 +1,25 @@
+[Regular hb 15.0.0] add               300/300     aborts 0
+[Regular hb 15.0.0] sub               300/300     aborts 0
+[Regular hb 15.0.0] mul               300/300     aborts 0
+[Regular hb 15.0.0] div               300/300     aborts 0
+[Regular hb 15.0.0] lengths         10425/10425   aborts 0
+[Regular hb 15.0.0] maxlen             60/60      aborts 0
+[Regular hb 15.0.0] edge              776/776     aborts 0
+[Regular hb 15.0.0] rt1               153/153     aborts 0
+[Regular hb 15.0.0] rt4               185/185     aborts 0
+[Regular hb 15.0.0] rt5               110/110     aborts 0
+[Regular hb 15.0.0] chain             300/300     aborts 0
+[Regular hb 15.0.0] chain-short       300/300     aborts 0
+[Regular hb 15.0.0] chain-edge         77/77      aborts 0
+[Regular hb 15.0.0] answer-guard      300/300     aborts 0
+[Regular hb 15.0.0] multi             100/100     aborts 0
+[Regular hb 15.0.0] guard             900/900     aborts 0
+[Regular hb 15.0.0] text              100/100     aborts 0
+[Regular hb 15.0.0] sign-context      300/300     aborts 0
+[Regular hb 15.0.0] noise             300/300     aborts 0
+[hb-shape CLI] sample         2500/2500   
+[features] rlig-only checks 30/30
+[ss01 beads] sample           3000/3000   
+[timing] median microseconds per line: {'add': 487.0, 'sub': 91.8, 'mul': 718.4, 'div': 96.2, 'mul_grid': 6354.5, 'mul_512': 453.5, 'short_add': 78.4}
+TOTAL Regular: 21116/21116 passed, 0 aborts -> <scratch>/reports/hb-fast-tiers.json
+python3 glyphcalc/tests/test_harfbuzz.py --font  --display   300 --report   33.77s user 0.81s system 83% cpu 41.335 total

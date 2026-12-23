@@ -1,0 +1,30 @@
+{
+ "font": "<scratch>/build/tiers/GlyphCalcTiers-Regular.ttf",
+ "tier1_digits": 20,
+ "addsub_digits": 160,
+ "harfbuzz": "15.0.0",
+ "groups": {
+  "pairs": {
+   "passed": 843,
+   "cases": 843,
+   "failures": []
+  },
+  "chains": {
+   "passed": 84,
+   "cases": 84,
+   "failures": []
+  },
+  "packed": {
+   "passed": 3,
+   "cases": 3,
+   "failures": []
+  },
+  "random": {
+   "passed": 2000,
+   "cases": 2000,
+   "failures": []
+  }
+ },
+ "passed": 2930,
+ "cases": 2930
+}

@@ -39,6 +39,11 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
               ne{e}_{c} ptc{c}                            NORMALIZE: signed digit e and carry c
               sgU sg{n9..p9}{P|M} pU pP pM                LOCAL: sign of the result (first non-zero digit)
               rs{v}_{b} rn{v}_{b} rnz pR{U|P|M}{b}        RIPPLE: magnitude digit + borrow out
+  tiers       ovf1 topL topLX vL nrXL rvL{a}_{L|X}        v3 prototype (--tier1-digits, research/v3-tiers-v2.md):
+                                                          short top rod saw a digit, long top rod, long
+                                                          slot, long rod family
+              hd{t}{P|N}_{v} hpt{t} hpad{t}               operand t hidden by the short tier (GDEF
+                                                          LIGATURE; UNHIDE restores it)
   overflow    dead                                        every rod of a too-long + / - expression
   mul (grid)  bx{K}{v}                                    confirmed B digit of x = row head of row kind
                                                           K in L M T U (GDEF LIGATURE: the grid views

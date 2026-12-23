@@ -128,6 +128,8 @@ def parse_arguments(argv=None):
                             help="--control only: burner counts tested above the first abort (the shipped fonts are swept "
                                  "from the first abort to the burner-only threshold, D46)")
         parser.add_argument("--control", action="store_true", help="run on the pre-rework v1 font instead")
+        parser.add_argument("--font", default=None, help="sweep this TTF instead of the style's (with --display)")
+        parser.add_argument("--display", default=None, help="display map of --font")
         parser.add_argument("--report", default=None)
         return parser.parse_args(argv)
     except Exception as error:
@@ -303,7 +305,7 @@ def burner_features(burner_count, fine_count=0):
         raise RuntimeError(f"burner_features failed: {error}") from error
 
 
-def test_lines(max_digits, prefix, addsub_digits=None):
+def test_lines(max_digits, prefix, addsub_digits=None, tier1_digits=None):
     """Return representative lines: every operator, maximum lengths, negatives, several per line.
 
     Short lines are padded with trailing spaces so the burner groups can exhaust the budget.
@@ -313,6 +315,8 @@ def test_lines(max_digits, prefix, addsub_digits=None):
         prefix: strict sentinel or nothing.
         addsub_digits: W; when given, also add the W-digit + and - lines and a multi-expression
             W-digit line (D46). None for the v1 control, which has no such widths.
+        tier1_digits: W1 of a tiered-rod prototype build (research/v3-tiers-v2.md): adds lines whose
+            operands sit on both sides of the tier boundary. None for main's fonts (no extra lines).
     """
     try:
         longest = "9" * max_digits
@@ -346,6 +350,17 @@ def test_lines(max_digits, prefix, addsub_digits=None):
                       f"{prefix}{wide}+1= {prefix}{wide_low}-{wide_low}= {prefix}{wide}+{wide}=",
                       # A W-digit four-operand chain with a sign and full fractions (D-SYNTAX / D-CHAIN).
                       f"{prefix}-{wide}.99999999+{wide_low}.5\u2212{wide}+{wide_low}.00000001="]
+        if tier1_digits is not None:
+            # Tiered rods: a carry into the short top rod, borrows across the boundary, a long middle
+            # operand of a chain, a long decimal, a long signed first operand, short and long together.
+            signed_prefix = prefix or constants.CHAR_SPACE
+            short_top = "9" * tier1_digits
+            just_long = "1" + "0" * tier1_digits
+            long_nines = "9" * (tier1_digits + 1)
+            lines += [f"{prefix}{short_top}+1=", f"{prefix}{just_long}-1=", f"{prefix}1-{just_long}=",
+                      f"{prefix}1+{long_nines}+2\u22123=", f"{prefix}{long_nines}.5+0.5=",
+                      f"{signed_prefix}-{'9' * (tier1_digits + 2)}+1=",
+                      f"{prefix}1+1= {prefix}{long_nines}+1= {prefix}2-3= {prefix}{short_top}+{short_top}="]
         return [line.ljust(MINIMUM_LINE_LENGTH) for line in lines]
     except Exception as error:
         raise RuntimeError(f"test_lines failed: {error}") from error
@@ -727,15 +742,16 @@ def engine_finishes_type8(version_string):
         raise RuntimeError(f"engine_finishes_type8({version_string!r}) failed: {error}") from error
 
 
-def build_truncated_fonts(shaper, font_path):
+def build_truncated_fonts(shaper, font_path, top_level=constants.TOP_LEVEL_LOOKUPS):
     """Return ([uharfbuzz.Font for k = 0..n lookups of rlig], [lookup names]) for attributing aborts.
 
     Args:
         shaper: HarfBuzzShaper.
         font_path: path of the TTF.
+        top_level: the build's top-level lookup names (testlib.build_options; main's by default).
     """
     try:
-        names = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+        names = [name for name in top_level if name not in constants.DISPLAY_LOOKUPS]
         fonts = [shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path, lookup_limit)))
                  for lookup_limit in range(len(names) + 1)]
         return fonts, names
@@ -754,24 +770,31 @@ def main(argv=None):
         if arguments.control:
             font_path, display_path, boundary_mode, label = (CONTROL_FONT, CONTROL_DISPLAY,
                                                              constants.BOUNDARY_LOOSE, "v1-control")
+        elif arguments.font:
+            font_path, display_path = arguments.font, arguments.display
+            boundary_mode = test_harfbuzz.STYLE_BOUNDARY[arguments.style]
+            label = os.path.splitext(os.path.basename(arguments.font))[0]
         else:
             paths = constants.font_paths(arguments.style)
             font_path, display_path = paths["ttf"], paths["display_map"]
             boundary_mode, label = test_harfbuzz.STYLE_BOUNDARY[arguments.style], arguments.style
+        top_level, tier1_digits = (constants.TOP_LEVEL_LOOKUPS, None) if arguments.control \
+            else testlib.build_options(display_path)
         report_path = arguments.report or os.path.join(constants.REPORTS_DIR, f"abort-safety-{label}.json")
         max_digits, display_map = testlib.load_display_map(display_path)
         oracle = testlib.build_oracle_pattern(max_digits, boundary_mode)
         shaper = testlib.HarfBuzzShaper(font_path)
         burner_font = shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
         prefix = "" if arguments.control else test_harfbuzz.sentinel_prefix(boundary_mode)
-        truncated_fonts, lookup_names = (None, None) if arguments.control else build_truncated_fonts(shaper, font_path)
+        truncated_fonts, lookup_names = (None, None) if arguments.control else build_truncated_fonts(shaper, font_path,
+                                                                                                    top_level)
         addsub_digits = None if arguments.control else constants.DEFAULT_ADDSUB_DIGITS
         hits_total = {}
         missing_hits = []
         results = []
         totals = {outcome: 0 for outcome in OUTCOMES}
         clean_failures = 0
-        for text in test_lines(max_digits, prefix, addsub_digits):
+        for text in test_lines(max_digits, prefix, addsub_digits, tier1_digits):
             summary = sweep_line(shaper, burner_font, display_map, oracle, text, arguments.sweep,
                                  hidden_advances=arguments.control, truncated_fonts=truncated_fonts,
                                  lookup_names=lookup_names)
