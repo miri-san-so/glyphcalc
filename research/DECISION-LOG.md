@@ -731,6 +731,73 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Status:** ADOPTED. When the v2 syntax lands (negative first operand), "unless it starts another
   expression" will release the guard for signed operands, as research/v2-syntax.md specifies.
 
+## D43. v2 multiplication: an N×N soroban grid of Type 8 passes (N = 20, shared with ÷)
+- **Before:** × took a one-digit B only (the v1 path: `eqM*` tags, `slotM` rods, `ma*`/`sm*`/`rm*` states, a
+  forward LOCAL pass broadcasting the multiplier through nested MB_* calls, RIPPLE for the carries).
+  `12×34=` and `512*512=` stayed untouched.
+- **After** (designed, prototyped and integrated by an Opus sub-agent; research/v2-multiply.md):
+  - **Tagging.** B of × is tagged without positions, like + and −. CONFIRM gives each B digit a row
+    kind: L (next to `=`), M, T (next to the operator) or U (single row).
+  - **Row heads.** The head of each row (`bx*`) is a GDEF ligature.
+  - **PAD.** It inserts N+1 grid cells after each row head, with the multiplier digit baked in. `=`
+    becomes `eqX` + `topX` + 2N `rodX`.
+  - **Five new Type 8 lookups**, the same five for every N, all run after FETCH_A:
+
+    | Lookup | Flags | What it does |
+    |---|---|---|
+    | MUL_FILL_A0 | IgnoreLigatures, IgnoreMarks | Row 0 reads each A digit at a fixed view distance |
+    | MUL_FILL_A | | Every other row copies A from the row to its right |
+    | MUL_CSA | | Carry-save cell sums, each ≤ 99 (101 rules) |
+    | MUL_CARRY | | Ripples the carries along the top row (21 rules) |
+    | MUL_READ | | Rod c reads column c at distance 2N+2 (13 rules) |
+
+  - **Marks.** Blank upper cells and carry-save body cells are GDEF marks, so the fill and read
+    lookups see the rows at fixed distances.
+  - **Overflow.** The top rod reads a cell only when B has more than N digits. That gives overflow,
+    then `dead`, then no result.
+  - **Unchanged.** ZEROS, SEAL and REVEAL work as before. Leading product zeros become the D38 blank
+    `bq`, which SEAL skips.
+  - **Engine cost.** No grid lookup makes a nested call, so HarfBuzz ≤ 11 charges the grid nothing.
+  - **Removed.** The v1 one-digit multiply path. A ≤ 20 is shared with ÷ through the existing
+    position tags.
+  - **Oracle.** × takes A and B of 1..N digits each. For the space guard, × needs only A ≤ N.
+    `2+2= 3*12=` now computes 36, and in Regular also 4.
+- **Why this design and not the D30 abacus grid:** the D30 grid, measured at N = 16, needs 174% of
+  HarfBuzz 2.6.4's budget (125% already at N = 12). This design stays within every budget for
+  N = 2…24, and is about 3× faster.
+- **Evidence (2026-12-23):**
+  - **Sub-agent's full run on the rebased branch:** `run_all --no-safari` ALL GREEN.
+    - HarfBuzz exhaustive: Regular 267,574/267,574 and Strict 267,618/267,618, 0 aborts. This includes
+      every 3-digit × 2-digit pair and all 400 × length pairs.
+    - CoreText 2,402/2,402 per style, with glyph streams identical to HarfBuzz.
+    - Abort sweeps: 0 wrong of 15,626 per style; the v1 control is still unsafe.
+    - Browsers: Chrome 56/56, Firefox 55/55, WebKit 51/51.
+    - Version matrix: 12/12, packed lines 132/132 per run.
+  - **Orchestrator re-check after the merge:**
+    - Rebuilt from source: identical sizes.
+    - 3,000 random A×B products (1–20 digits each) all equal to Python's.
+    - Correct: `512*512=262144`, and 20 nines × 20 nines gives the full 40 digits.
+    - No result, as intended: operands over 20 digits, `3×4×5=`, `1.5×2=`, `-3×4=`, `12×34= 56`.
+    - Full suite re-run on merged main: **ALL GREEN**.
+      - Exhaustive HarfBuzz: Regular 267,574/267,574, Strict 267,618/267,618.
+      - Abort sweeps: 0 wrong (Regular partial 10, Strict partial 9); v1 control 790 wrong.
+      - Browsers: Chrome 56/56, Firefox 55/55, WebKit 51/51.
+      - Live typing: 0 genuine failures.
+      - Version matrix: 12/12.
+  - **Size:** 2,239 glyphs (was 1,537), 97 lookups, 400 subtables, GSUB 127,548 B, WOFF2 20.9 KB.
+  - **Budgets:**
+    - Worst sanitizer use: 6.38%, on HarfBuzz 2.6.4.
+    - HarfBuzz 2.6.4 nested calls per character: `1×1=` 19.5%, `512*512=` 12.3%, 20×20 6.1%. The
+      worst line in the whole font is now ÷ `17/5=` at 23.1%.
+    - HarfBuzz 14.2.1 ops peak: 42.2% of its budget (`9×` followed by 11 digits).
+    - Growth: at most 21.9×.
+  - **Chrome layout time:** `512*512=` 0.33 ms, 20×20 3.8 ms.
+- **Limits:**
+  - DirectWrite is untested; the Windows kit now includes `512*512=` and 20×20.
+  - Cost on modern HarfBuzz is O(q·N²), mostly from MUL_CSA. A cheaper version is described in
+    research/v2-multiply.md §7.
+- **Status:** ADOPTED.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

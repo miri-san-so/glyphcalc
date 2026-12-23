@@ -12,5 +12,5 @@
 [hb  15.2.0 GlyphCalc-Strict.ttf] budget  2.46% (201304/8178304 ops, GSUB 127786 B)  correct 4679/4679 aborts 0  packed 132/132 correct=132/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
 worst sanitizer budget for GlyphCalc-Regular.ttf: 6.36% on HarfBuzz 2.6.4 (limit 25.0%)
 worst sanitizer budget for GlyphCalc-Strict.ttf: 6.38% on HarfBuzz 2.6.4 (limit 25.0%)
-hb-versions: 12/12 version-font runs passed, 0 SKIPPED, 139.91 s -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ab14a85869d1b6179/glyphcalc/tests/reports/hb-versions.json
+hb-versions: 12/12 version-font runs passed, 0 SKIPPED, 227.4 s -> /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/hb-versions.json
 PASS
