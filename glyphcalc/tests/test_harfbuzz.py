@@ -18,6 +18,7 @@ Suites:
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     rt4               red-team RT4-A misread regressions with hand-written expectations (rt4_cases.py)
     rt5               red-team RT5 v2-syntax misread regressions with hand-written expectations (rt5_cases.py)
+    sign-context      RT5 (D54): random left / right contexts around short (often signed) chains, vs the oracle
     strict-splits     (Strict only) runs that start inside A must show no result
     chain chain-short random + - chains (D-SYNTAX): decimals of 1..F digits, a leading sign, 2..M operands,
                       over-long chains and fractions, consecutive ASCII hyphens (hyphen guard)
@@ -313,6 +314,59 @@ def text_context_lines(random_source, max_digits, count):
         return lines
     except Exception as error:
         raise RuntimeError(f"text_context_lines failed: {error}") from error
+
+
+# RT5 (D54): what may stand before a signed chain's space run, and what may follow '=' (sign-context suite).
+SIGN_CONTEXT_LEFT = ("a", "x", "X", "ab", "Balance", "Total", "abcdefgh", "abcdefghi", "2ab", "2abcdefghi", "a+bc",
+                     "(x)", ")", "]", "}", "!", "|", "%", "'", '"', "\u201d", "5", "12", "3.", "e.g.", ",", ";", ":", "?",
+                     "=", "x=", "2+2 =", "2+2=", "1+1=", "\u00bd", "\u03c0", "\u0445", "\u0416\u0416", "\u03b1\u03b2",
+                     "\u216b", "\u221e", "\uff09", "\uff0c", "\uff0e", "\u3002", "\u5b57", "caf\u00e9", "a\u200b", "$",
+                     "\u20ac", "(", "[", "-", "\u2212", "\u2013", "*", "/", "x\u00b2", "5\u00b0", "", "\u00a0")
+SIGN_CONTEXT_SPACES = ("", " ", "  ", "\u00a0", " \u00a0 ", "\t")
+SIGN_CONTEXT_RIGHT = ("", " ", "5", "(-2)", "(\u22122)", "[-3]", "$-3+5=", "\u20ac-3", "\u2013.5", "\uff0d.5", "-\uff0e5",
+                      "\uff0e5", " \uff0e5", " -2", " 2+2=", " -3+5=", "(2)", ".5", "x-1", " = 5+1=", "\u00bd", " \u00bd",
+                      "\u216b")
+SIGN_CONTEXT_SIGNS = ("", "", "-", "\u2212", "+")
+SIGN_CONTEXT_OPERATORS = ("+", "-", "\u2212", "*", "\u00d7", "/")
+
+
+def sign_context_lines(random_source, count):
+    """Return RT5 context lines (D54): a random left context, spaces, a short chain (often signed),
+    and a random right context, so that the signed-chain boundary (RT5-A1), the covered inert glyphs
+    (RT5-A2), the look-alike separators (RT5-A3), the written-answer guard (RT5-A4) and the prose
+    equality (RT5-A5) are checked against the oracle in every combination.
+
+    Args:
+        random_source: random.Random.
+        count: number of lines.
+    """
+    try:
+        def short_number():
+            """Return 1..4 digits, sometimes with 1..3 fraction digits."""
+            try:
+                integer = "".join(random_source.choice(constants.DIGIT_CHARS) for _ in range(random_source.randint(1, 4)))
+                if random_source.random() < 0.3:
+                    integer += constants.CHAR_PERIOD + "".join(random_source.choice(constants.DIGIT_CHARS)
+                                                               for _ in range(random_source.randint(1, 3)))
+                return integer
+            except Exception as inner_error:
+                raise RuntimeError(f"short_number failed: {inner_error}") from inner_error
+
+        lines = []
+        for _ in range(count):
+            operators = [random_source.choice(SIGN_CONTEXT_OPERATORS) for _ in range(random_source.randint(1, 4))]
+            chain = random_source.choice(SIGN_CONTEXT_SIGNS) + short_number() + "".join(
+                operator + short_number() for operator in operators) + constants.CHAR_EQUAL
+            line = (random_source.choice(SIGN_CONTEXT_LEFT) + random_source.choice(SIGN_CONTEXT_SPACES)
+                    + random_source.choice(("", constants.CHAR_SPACE)) + chain + random_source.choice(SIGN_CONTEXT_RIGHT))
+            if random_source.random() < 0.3:
+                line = random_source.choice(SIGN_CONTEXT_LEFT) + random_source.choice(SIGN_CONTEXT_SPACES) + line
+            if random_source.random() < 0.5:
+                line = constants.CHAR_SPACE + line
+            lines.append(line)
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"sign_context_lines failed: {error}") from error
 
 
 def noise_lines(random_source, count):
@@ -637,6 +691,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("multi", multi_expression_lines(random_source, max_digits, count // 3, prefix), None),
             ("guard", space_guard_lines(random_source, max_digits, count * 3, prefix), None),
             ("text", text_context_lines(random_source, max_digits, count // 3), None),
+            ("sign-context", sign_context_lines(random_source, count), None),
             ("noise", noise_lines(random_source, count), None),
         ]
         if arguments.exhaustive:
