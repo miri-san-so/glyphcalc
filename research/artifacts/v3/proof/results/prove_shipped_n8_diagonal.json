@@ -8,15 +8,15 @@
  "operators": "+-−",
  "shape_count": 3,
  "inputs_covered": 30000000000000000,
- "seconds_load": 4.53,
- "seconds": 32.57,
- "cpu_seconds": 11.3,
- "peak_rss_mb": 175.5,
+ "seconds_load": 0.31,
+ "seconds": 4.37,
+ "cpu_seconds": 4.37,
+ "peak_rss_mb": 276.0,
  "max_cell_nodes": 1711,
  "max_paths": 1,
  "max_mdd_nodes_result": 8355,
  "max_mdd_nodes_total": 338181,
- "max_shape_seconds": 12.929,
+ "max_shape_seconds": 1.68,
  "verdict": "PROVEN",
  "shapes": [
   {
@@ -33,8 +33,8 @@
    "max_cell_nodes": 858,
    "mdd_nodes": 186377,
    "paths_cover_all_inputs": true,
-   "seconds_simulation": 2.996,
-   "seconds": 4.478,
+   "seconds_simulation": 0.557,
+   "seconds": 0.833,
    "counterexamples": 0,
    "verdict": "PROVEN"
   },
@@ -52,8 +52,8 @@
    "max_cell_nodes": 1711,
    "mdd_nodes": 338181,
    "paths_cover_all_inputs": true,
-   "seconds_simulation": 5.738,
-   "seconds": 10.628,
+   "seconds_simulation": 0.872,
+   "seconds": 1.546,
    "counterexamples": 0,
    "verdict": "PROVEN"
   },
@@ -71,8 +71,8 @@
    "max_cell_nodes": 1711,
    "mdd_nodes": 338181,
    "paths_cover_all_inputs": true,
-   "seconds_simulation": 7.758,
-   "seconds": 12.929,
+   "seconds_simulation": 0.912,
+   "seconds": 1.68,
    "counterexamples": 0,
    "verdict": "PROVEN"
   }
