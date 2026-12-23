@@ -45,6 +45,14 @@ uharfbuzz, and on a version before 15.2 any PENDING outcome is a failure: REVEAL
 re-hide every sealed glyph there. tests/test_abort_engines.py runs the per-op sweep on the real
 engine versions, 15.2.0 included.
 
+Division (D55, v2.1): the corpus holds exact decimal divisions with a repetend (`22/7=`, `1/7=`, `10/3=`,
+a 20-digit dividend by 7). A barred digit is ONE glyph (decoded as the digit + U+0305), so pending forms
+are cut by glyph, not by character: `22/7=` can show blocks followed by `5\u03057\u0305`, never `3.1`
+without its bars (a sealed barred digit draws a block, a revealed one always shows its bar). Every
+division line is also swept with ss02 on (the remainder form, chosen on the still hidden result before
+SEAL): an expression then shows the remainder form, nothing, or the remainder form's pending forms; the
+decimal, or any mixture of the two forms, is WRONG.
+
 --control runs the same sweep on the v1 build from before this rework (results revealed by the
 Type 8 RIPPLE pass and finished by forward passes), which is expected to be UNSAFE: it shows the
 test can detect the failure it looks for.
@@ -109,6 +117,8 @@ OUTCOME_PARTIAL = "partial"
 OUTCOME_PENDING = "pending"
 OUTCOME_WRONG = "WRONG"
 OUTCOMES = (OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL, OUTCOME_PENDING, OUTCOME_WRONG)
+REMAINDER_FORM_FEATURES = {constants.REMAINDER_FORM_FEATURE_TAG: True}
+REMAINDER_FORM_LABEL = " [ss02]"
 # Negative control: the pre-rework v1 font (no SEAL/REVEAL), kept as a test fixture.
 CONTROL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "v1-control")
 CONTROL_FONT = os.path.join(CONTROL_DIR, "GlyphCalc-v1-Regular.ttf")
@@ -324,11 +334,15 @@ def test_lines(max_digits, prefix, addsub_digits=None):
             "12345678901234567890-98765432109876543210=", "98765432109876543210/3=",
             # v2 syntax (D-SYNTAX): decimals, a negative first operand, chains of up to M = 4 operands.
             "1.5+2.25=", "-3+5=", "0.5-0.5=", "-1.25-0.75=", "10\u22122\u22123=", "1-2+3-4=", "1+2+3+4=",
+            # v2.1 exact decimal division (D55): repetends of 6, 1 and 1 barred digits, a pre-period, a
+            # terminating fraction, and a 20-digit dividend whose result ends in a 6-digit repetend.
+            "22/7=", "1/7=", "10/3=", "1/6=", "7/8=", f"{longest}\u00f77=", f"{power}/7=",
             f"-{longest}.99999999-{longest}.99999999+{longest}.5\u2212{power}.00000001=",
             f"{longest}.99999999+0.00000001=",
         ]
         lines = [prefix + body for body in bodies]
         lines.append(f"{prefix}129+871= {prefix}3-5= {prefix}12\u00d79= {prefix}17/5=")
+        lines.append(f"{prefix}22/7= {prefix}1/7= {prefix}10/3= {prefix}7/8= {prefix}15/5=")
         lines.append(f"{prefix}{longest}+{longest}= {prefix}{longest}*9= {prefix}1-{longest}=")
         lines.append(f"{prefix}1.5+2= {prefix}-3+5= {prefix}1-2+3-4= {prefix}0.1+0.2=")
         # The multiplication grid (D43): full N x N, the 2N-digit product, B too long, several grids.
@@ -369,12 +383,14 @@ def pending_forms(result):
     alone (SEAL stopped after sealing m glyphs, 1 <= m < k). Longest first.
 
     Args:
-        result: the oracle's result text (one character per result glyph).
+        result: the oracle's result text (testlib.result_units: one unit per result glyph, a barred
+            digit being its digit + U+0305, D55).
     """
     try:
         block = constants.DISPLAY_PENDING
-        revealing = [block * count + result[count:] for count in range(1, len(result) + 1)]
-        sealing = [block * count for count in range(1, len(result))]
+        units = testlib.result_units(result)
+        revealing = [block * count + "".join(units[count:]) for count in range(1, len(units) + 1)]
+        sealing = [block * count for count in range(1, len(units))]
         return sorted(set(revealing + sealing), key=len, reverse=True)
     except Exception as error:
         raise RuntimeError(f"pending_forms({result!r}) failed: {error}") from error
@@ -438,6 +454,54 @@ def classify(decoded, text, oracle):
         return OUTCOME_WRONG
     except Exception as error:
         raise RuntimeError(f"classify failed: {error}") from error
+
+
+def remainder_form_oracle(oracle):
+    """Return the ss02 (remainder form, D55) Oracle of a font's Oracle: the same widths and boundary.
+
+    Args:
+        oracle: testlib.Oracle of the font (decimal division form).
+    """
+    try:
+        widths = testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
+                                       oracle.chain_operands)
+        return testlib.Oracle(widths, oracle.boundary_mode, oracle.decomposes, oracle.skips_ignorables,
+                              division_form=constants.DIVISION_FORM_REMAINDER)
+    except Exception as error:
+        raise RuntimeError(f"remainder_form_oracle failed: {error}") from error
+
+
+class FeatureShaper:
+    """A HarfBuzzShaper that also switches on fixed features in every shaping (the ss02 sweep, D55)."""
+
+    def __init__(self, shaper, extra_features):
+        """Wrap a shaper.
+
+        Args:
+            shaper: testlib.HarfBuzzShaper.
+            extra_features: dict of feature tag -> bool added to every shaping.
+        """
+        try:
+            self.shaper = shaper
+            self.extra_features = dict(extra_features)
+            self.uharfbuzz = shaper.uharfbuzz
+        except Exception as error:
+            raise RuntimeError(f"FeatureShaper init failed: {error}") from error
+
+    def shape_full(self, text, features=None, font=None):
+        """Shape like HarfBuzzShaper.shape_full, with the extra features on.
+
+        Args:
+            text: input line.
+            features: feature settings of the caller (burner groups).
+            font: optional uharfbuzz.Font.
+        """
+        try:
+            merged = dict(features or {})
+            merged.update(self.extra_features)
+            return self.shaper.shape_full(text, merged, font)
+        except Exception as error:
+            raise RuntimeError(f"FeatureShaper.shape_full failed: {error}") from error
 
 
 def run_burners(shaper, burner_font, display_map, oracle, text, burner_count, hidden_advances=False, fine_count=0):
@@ -768,10 +832,18 @@ def main(argv=None):
         results = []
         totals = {outcome: 0 for outcome in OUTCOMES}
         clean_failures = 0
-        for text in test_lines(max_digits, prefix, addsub_digits):
-            summary = sweep_line(shaper, burner_font, display_map, oracle, text, arguments.sweep,
+        sweeps = [(text, shaper, oracle, "") for text in test_lines(max_digits, prefix, addsub_digits)]
+        if not arguments.control:
+            # D55: every division line again with ss02 on (the remainder form, display only).
+            display_shaper = FeatureShaper(shaper, REMAINDER_FORM_FEATURES)
+            display_oracle = remainder_form_oracle(oracle)
+            sweeps += [(text, display_shaper, display_oracle, REMAINDER_FORM_LABEL)
+                       for text, _shaper, _oracle, _label in list(sweeps) if test_harfbuzz.is_division_line(text)]
+        for text, line_shaper, line_oracle, variant in sweeps:
+            summary = sweep_line(line_shaper, burner_font, display_map, line_oracle, text, arguments.sweep,
                                  hidden_advances=arguments.control, truncated_fonts=truncated_fonts,
                                  lookup_names=lookup_names)
+            summary["variant"] = variant.strip()
             results.append(summary)
             for name, count in summary.get("lookup_hits", {}).items():
                 hits_total[name] = hits_total.get(name, 0) + count
@@ -781,7 +853,7 @@ def main(argv=None):
                 totals[outcome] += count
             if summary["clean_outcome"] != OUTCOME_CORRECT:
                 clean_failures += 1
-            print(f"[abort {label}] {text.strip()[:44]:44s} aborted {summary['aborted_runs']:4d}: "
+            print(f"[abort {label}{variant}] {text.strip()[:44]:44s} aborted {summary['aborted_runs']:4d}: "
                   f"correct {summary['outcomes_after_abort'][OUTCOME_CORRECT]:4d} "
                   f"no-result {summary['outcomes_after_abort'][OUTCOME_NO_RESULT]:4d} "
                   f"partial {summary['outcomes_after_abort'][OUTCOME_PARTIAL]:4d} "

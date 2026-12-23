@@ -14,6 +14,9 @@ recognises a shaped glyph only by what it draws:
     * an outline shared only by combining characters is the combining-mark glyph;
     * the pending block (glyph_outlines.pending_block_contours, with or without the underline bar) is a
       sealed result glyph that REVEAL has not uncovered (D50) and decodes to constants.DISPLAY_PENDING;
+    * a result glyph whose outline also contains the full-width bar over the digit cell
+      (glyph_outlines.overbar_contours) is a repeating result digit (D55): the bar is removed, the rest
+      is looked up, and the text gets U+0305 COMBINING OVERLINE after it;
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
 Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts
@@ -94,6 +97,7 @@ class OutlineDecoder:
                 (0, glyph_outlines.UNDERBAR_BOTTOM), (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_BOTTOM),
                 (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_TOP), (0, glyph_outlines.UNDERBAR_TOP)))
             self.pending_signature = frozenset(frozenset(contour) for contour in glyph_outlines.pending_block_contours())
+            self.overbar_signature = frozenset(frozenset(contour) for contour in glyph_outlines.overbar_contours())
             self.signature_cache = {}
             self.class_cache = {}
             self.reference = {}
@@ -155,11 +159,30 @@ class OutlineDecoder:
                 return self.class_cache[glyph_id]
             signature = self.glyph_signature(glyph_id)
             advance = self.advances[self.glyph_order[glyph_id]][0]
-            is_result = self.bar_signature in signature
-            body = signature - {self.bar_signature} if is_result else signature
             if glyph_id == NOTDEF_GLYPH_ID:
                 glyph_class = GlyphClass(KIND_SOURCE, "", False)
-            elif not body:
+            else:
+                glyph_class = self.classify_signature(glyph_id, signature, advance)
+            self.class_cache[glyph_id] = glyph_class
+            return glyph_class
+        except Exception as error:
+            raise RuntimeError(f"classify({glyph_id}) failed: {error}") from error
+
+    def classify_signature(self, glyph_id, signature, advance):
+        """Return the GlyphClass of one glyph's outline signature.
+
+        Args:
+            glyph_id: glyph ID (for the unknown marker).
+            signature: outline signature of the glyph.
+            advance: advance width of the glyph.
+        """
+        try:
+            is_result = self.bar_signature in signature
+            body = signature - {self.bar_signature} if is_result else signature
+            barred = is_result and self.overbar_signature <= body and body != self.overbar_signature
+            if barred:
+                body = body - self.overbar_signature
+            if not body:
                 if is_result:
                     glyph_class = GlyphClass(KIND_TEXT, "", True)
                 elif advance == 0:
@@ -170,7 +193,11 @@ class OutlineDecoder:
                 glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING, False)
             elif body in self.reference:
                 characters = self.reference[body]
-                if len(characters) == 1:
+                if barred:
+                    glyph_class = (GlyphClass(KIND_TEXT, characters[0] + constants.CHAR_COMBINING_OVERLINE, True)
+                                   if characters[0] in constants.DIGIT_CHARS else
+                                   GlyphClass(KIND_UNKNOWN, UNKNOWN_TEMPLATE.format(glyph_id=glyph_id), True))
+                elif len(characters) == 1:
                     glyph_class = GlyphClass(KIND_TEXT, characters[0], is_result)
                 elif all(unicodedata.category(character).startswith(UNICODE_MARK_CATEGORY_PREFIX)
                          for character in characters):
@@ -181,10 +208,9 @@ class OutlineDecoder:
                     glyph_class = GlyphClass(KIND_SOURCE, "", False)
             else:
                 glyph_class = GlyphClass(KIND_UNKNOWN, UNKNOWN_TEMPLATE.format(glyph_id=glyph_id), is_result)
-            self.class_cache[glyph_id] = glyph_class
             return glyph_class
         except Exception as error:
-            raise RuntimeError(f"classify({glyph_id}) failed: {error}") from error
+            raise RuntimeError(f"classify_signature({glyph_id}) failed: {error}") from error
 
     def decode(self, glyph_ids, clusters, text, mark_results=True):
         """Turn shaped glyph IDs into the text a reader would see (same format as testlib.decode_glyphs).

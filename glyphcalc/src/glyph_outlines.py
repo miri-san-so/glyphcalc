@@ -30,6 +30,10 @@ DOT_HALF = 42
 # COLR). It spans the whole advance so that the bars of neighbouring result glyphs join.
 UNDERBAR_BOTTOM = -130
 UNDERBAR_TOP = -80
+# D55: the bar over a repeating result digit. Full cell width, so the bars of a repetend join into one
+# line; 50 units above the digit top and inside the ascent (no clipping by winAscent).
+OVERBAR_BOTTOM = 750
+OVERBAR_TOP = 800
 
 # Classic 7-segment assignment: a=top, b=upper right, c=lower right, d=bottom,
 # e=lower left, f=upper left, g=middle.
@@ -321,6 +325,14 @@ def underbar_contours():
         return [rectangle(0, UNDERBAR_BOTTOM, constants.ADVANCE_WIDTH, UNDERBAR_TOP)]
     except Exception as error:
         raise RuntimeError(f"underbar_contours failed: {error}") from error
+
+
+def overbar_contours():
+    """Return the full-width bar drawn over a repeating (repetend) result digit (D55)."""
+    try:
+        return [rectangle(0, OVERBAR_BOTTOM, constants.ADVANCE_WIDTH, OVERBAR_TOP)]
+    except Exception as error:
+        raise RuntimeError(f"overbar_contours failed: {error}") from error
 
 
 def pending_block_contours():
