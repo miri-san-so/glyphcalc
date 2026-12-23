@@ -14,18 +14,18 @@ Status of the chapters in this folder:
 
 | Chapter | File | Status |
 |---|---|---|
-| 1 Introduction | none yet | outline only |
+| 1 Introduction | `01-introduction.md` | drafted |
 | 2 Background and prior art | `02-background.md` | drafted |
 | 3 Model and theorems | `03-model-and-theorems.md` | drafted |
 | 4 Constructions | none yet | outline only (depends on v2) |
 | 5 Implementation and verification | none yet | outline only (depends on v2) |
 | 6 Engine limits | `06-engine-limits.md` | drafted |
 | 7 Ethics and dual use | `07-ethics.md` | drafted |
-| 8 Conclusion and open problems | none yet | outline only |
+| 8 Conclusion and open problems | `08-conclusion.md` | drafted; `[[RT4: final red team results]]` pending |
 
 ---
 
-## Chapter 1. Introduction
+## Chapter 1. Introduction (drafted: `01-introduction.md`)
 
 - The idea: type `129+871=` and the font draws `1000` after the `=`. The answer is drawn, not stored in
   the text. Copy gives `129+871=` [PLAN §1].
@@ -34,7 +34,8 @@ Status of the chapters in this folder:
 - Why arithmetic: it is a benchmark workload that needs carries (a right-to-left dependency) and column
   alignment (a variable-distance dependency) [D1, D2].
 - Honest scope: width-N, not arbitrary precision; not Turing complete; no speed claim [PLAN §9 "Not claimed"].
-- Contributions, stated in the narrowed form (see the list below), and a reading guide.
+- Contributions, stated in the narrowed form (see the list below), each with a pointer and its evidence.
+- What the artifact does today (capability table), and a reading guide.
 
 ## Chapter 2. Background and prior art
 
@@ -96,7 +97,7 @@ Status of the chapters in this folder:
 - Mitigations built in, and mitigations proposed.
 - A proposal: renderers or validators flag fonts whose substitutions insert digit glyphs.
 
-## Chapter 8. Conclusion and open problems (outline only)
+## Chapter 8. Conclusion and open problems (drafted: `08-conclusion.md`)
 
 - Summary of what was shown, with the status labels of the theorems.
 - Open problem: addition in 2 passes with O(1) glyphs and O(W) bytes [research/05 §12.1].
@@ -106,6 +107,8 @@ Status of the chapters in this folder:
 - Open problem: formal verification by transducer equivalence [RT3-10].
 - Future work: long division in a raster grid (conjectured), precedence and brackets (design only)
   [PLAN §4; research/05 §7, §8].
+- What was not shown, platform limits, limits of the tests, lessons (D32, D37, D38, D42), and a placeholder
+  for the final red team `[[RT4: final red team results]]`.
 
 ---
 
