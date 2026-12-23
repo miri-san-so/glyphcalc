@@ -3,7 +3,7 @@
 
 Usage: python3 tests/browser/run_browsers.py [--no-safari] [--no-demo]
 
-* Serves the glyphcalc/ folder on http://localhost:18941 (the page POSTs its width checks here).
+* Serves the glyphcalc/ folder on a free http://localhost port (the page POSTs its width checks here).
 * Chrome and Firefox run headless with throwaway profiles in the scratch folder, so the user's
   own browser windows and profiles are never touched.
 * System WebKit (the engine inside Safari) renders the pages off-screen through
@@ -18,6 +18,7 @@ import http.server
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -31,12 +32,25 @@ import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import make_test_page  # noqa: E402
 
-SERVER_PORT = 18941
+
+
+def free_local_port():
+    """Return a free localhost TCP port (concurrent runs in other checkouts must not collide on a fixed one)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("localhost", 0))
+            return probe.getsockname()[1]
+    except Exception as error:
+        raise RuntimeError(f"free_local_port failed: {error}") from error
+
+
+SERVER_PORT = free_local_port()
 BASE_URL = f"http://localhost:{SERVER_PORT}"
 TEST_PAGE_PATH = "/tests/browser/test.html"
 DEMO_PAGE_PATH = "/demo/index.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers"
+# Per process (throwaway browser profiles), removed at the end of main.
+SCRATCH_DIR = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers-{os.getpid()}"
 WINDOW_SIZE = (1300, 2000)
 REPORT_TIMEOUT_SECONDS = 40
 BROWSER_CHROME = "chrome"
@@ -305,6 +319,7 @@ def main(argv=None):
                 run_webkit_snapshot(DEMO_PAGE_PATH, "webkit-demo.png", "webkit-demo")
         finally:
             server.shutdown()
+            shutil.rmtree(SCRATCH_DIR, ignore_errors=True)
         for browser_name, report in results.items():
             print(summarise(browser_name, report))
         with open(os.path.join(constants.REPORTS_DIR, "browsers.json"), "w", encoding="utf-8") as report_file:

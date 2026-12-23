@@ -32,7 +32,8 @@ from testlib import constants  # noqa: E402
 
 from fontTools.ttLib import TTFont  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/canary"
+# Per process, removed at the end of main: a concurrent run (other checkout) must not clear it under this one.
+SCRATCH_DIR = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/canary-{os.getpid()}"
 BANNER = "!" * 72
 PYFTSUBSET = "pyftsubset"
 HB_SUBSET = "/opt/homebrew/bin/hb-subset"
@@ -289,6 +290,8 @@ def main(argv=None):
         return 0
     except Exception as error:
         raise RuntimeError(f"test_canary main failed: {error}") from error
+    finally:
+        shutil.rmtree(SCRATCH_DIR, ignore_errors=True)
 
 
 if __name__ == "__main__":
