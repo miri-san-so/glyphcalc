@@ -3,8 +3,8 @@
 Source convention as in Chapter 1: `[research/NN §x]`, `[Dn]` (DECISION-LOG), `[RTn-m]` (red team),
 `[PLAN §x]`, `[v2 §x]` and `[v3 §x]` (`docs/versions/`). Status labels are those of Chapter 3 and are copied,
 not upgraded. `[[v2: ...]]` marks results that do not exist yet. Numbers are those of the v2.0 release
-candidate (main 26f049f: D43 plus D49 to D53) unless marked D43 or 80d0e45; the second red team's fixes (D54)
-are pending and may change them.
+(main 5d98de4: D43 plus D49 to D54) unless marked D43, 80d0e45 or RC; the second red team's fixes (D54)
+are in them.
 
 ---
 
@@ -22,8 +22,8 @@ which limits, and where they disagree (Section 1.2). The results, each with its 
 | 5 | Raster-scan lemma: one forward pass evaluates a 2-D causal grid, so multiplication needs a constant number of passes once a grid with expansion Θ(N) exists | PROVEN | proof [research/05 §6.3]. The shipped grid (D43) uses the mirrored, type 8 form of the lemma, whose proof carries over but is not written separately (Ch. 3 §3.8) | Ch. 3, 4 |
 | 6 | Constant-offset lemma: with the other operand hidden by a GDEF class, every answer slot is at a fixed distance from its digit | Lemma 5: PROVEN | proof; shipped as FETCH_B and FETCH_A [research/05 §4; D36], and in the release candidate as one fetch pass per chain operand at distance R + t + 2, with the operands already read hidden as ligatures (Lemma 4.7: PROVEN) [D53] | Ch. 3, 4 |
 | 7 | A theory-track adder with 4 passes, 106 glyphs and 62 subtables, correct to 32,000 digits | correctness PROVEN from Lemma 5; VERIFIED-EMPIRICALLY (3 cases from W = 1,000 up) | `hb-shape` 14.2.1 and uharfbuzz 15.0.0 [research/05 §4.1; D32] | Ch. 3 |
-| 8 | Shipped + and − chains of up to 4 operands with up to 160 integer and 8 fraction digits each and a signed first operand, and an N × N multiplier to 20 × 20 digits, in unmodified HarfBuzz and CoreText | correctness of chains: PROVEN (sketch), Claims 4.8 and 4.9, not independently reviewed; VERIFIED-EMPIRICALLY | release candidate: 287,320 of 287,320 HarfBuzz 15 cases correct and abort-free in Regular (Strict 287,364 of 287,364) `[[v2.0-final: confirm after D54]]`; CoreText 3,055 of 3,055 per font; six HarfBuzz versions 2.6.4 to 15.2.0 pass (12 / 12); 13,608 of 16,693 mappings observed and the other 3,085 proven unreachable by the column model of `tests/coverage_chain.py`, so reachable coverage is 13,608 / 13,608; the test fails if an "unreachable" mapping is ever observed, and it depends on the default corpus size. At D43 and D44 (two-operand integer adder to 169 digits): 267,574 of 267,574, CoreText 2,402 of 2,402, 9,281 of 9,281 reachable [D43; D44; D53] | Ch. 4, 5 |
-| 9 | Fail-closed or abort-exact under every engine limit tested, never unsafe; on HarfBuzz 15.2 and newer, a cut reveal shows pending blocks (▮), never a number that is not the result | ARGUED (Ch. 4 §4.10, over the engine semantics of Ch. 3 §3.5); VERIFIED-EMPIRICALLY. That no atomic reveal exists: ARGUED (Ch. 6 §6.3.4) | release candidate: 4,150 forced aborts in Regular (132 correct, 3,998 no result, 20 partial, 0 wrong) and 4,102 in Strict, plus 141,092 aborts on six real HarfBuzz versions, 0 wrong, pending outcomes only on 15.2.0; RT5-B's 481,283 per-op cuts, 0 wrong. Negative controls: the v1 font 790 wrong, the pre-D50 font 5,948 wrong on 15.2.0 [D51; D53; RT5-B]. At D43: 15,626 per font, 0 wrong [v2 §10; D37] | Ch. 4, 5, 6 |
+| 8 | Shipped + and − chains of up to 4 operands with up to 160 integer and 8 fraction digits each and a signed first operand, and an N × N multiplier to 20 × 20 digits, in unmodified HarfBuzz and CoreText | correctness of chains: PROVEN (sketch), Claims 4.8 and 4.9, not independently reviewed; VERIFIED-EMPIRICALLY | release after D54: 290,447 of 290,447 HarfBuzz 15 cases correct and abort-free in Regular (Strict 290,476 of 290,476; orchestrator's full run on merged main `5d98de4` ALL GREEN); CoreText 3,163 of 3,163 per font; six HarfBuzz versions 2.6.4 to 15.2.0 pass (12 / 12); 13,611 of 16,696 mappings observed and the other 3,085 proven unreachable by the column model of `tests/coverage_chain.py`, so reachable coverage is 13,611 / 13,611; the test fails if an "unreachable" mapping is ever observed, and it depends on the default corpus size. At D43 and D44 (two-operand integer adder to 169 digits): 267,574 of 267,574, CoreText 2,402 of 2,402, 9,281 of 9,281 reachable [D43; D44; D54] | Ch. 4, 5 |
+| 9 | Fail-closed or abort-exact under every engine limit tested, never unsafe; on HarfBuzz 15.2 and newer, a cut reveal shows pending blocks (▮), never a number that is not the result | ARGUED (Ch. 4 §4.10, over the engine semantics of Ch. 3 §3.5); VERIFIED-EMPIRICALLY. That no atomic reveal exists: ARGUED (Ch. 6 §6.3.4) | release candidate: 4,115 forced aborts in Regular (146 correct, 3,949 no result, 20 partial, 0 wrong) and 4,102 in Strict, plus 139,561 budget-cut shapings on six real HarfBuzz versions, 0 wrong, pending outcomes only on 15.2.0; RT5-B's 481,283 per-op cuts, 0 wrong. Negative controls: the v1 font 790 wrong, the pre-D50 font 5,948 wrong on 15.2.0 [D51; D53; RT5-B]. At D43: 15,626 per font, 0 wrong [v2 §10; D37] | Ch. 4, 5, 6 |
 | 10 | A map of engine limits and disagreements | Findings, each labelled VERIFIED, SOURCED or INFERRED in Chapter 6 | 26-row table [Ch. 6 §6.1] | Ch. 6 |
 | 11 | The specification is silent on the behaviours that the constructions need (same-pass backtrack, context length caps, budget exhaustion, run splitting) | a finding about the standard | [RT3-8; research/04 §3 row 5; research/01 §7] | Ch. 3, 6 |
 
@@ -58,19 +58,18 @@ Collected so that the summary cannot be read more strongly than the evidence:
   match to the span of the outer match [research/02 §6; research/04 §1.2]. No D-entry for Windows exists [v2 §11].
 - **No Android test, no test inside TextEdit, Pages or Keynote** (engine-level CoreText tests pass; the apps were
   not tried) [PLAN §6; v2 §11].
-- **Only one Safari version was tested, and not on the release candidate.** A D43-era build (main `c3d29e9`)
-  passed in real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit. The release candidate,
-  with the chain passes, was checked in WebKit (Playwright, 82 / 82 + 7 known rows) and in macOS CoreText, not
-  in Safari; other Safari versions are untested.
+- **Only one Safari version was tested.** The release build passed in real Safari 17.6 (macOS 14.6.1), 86 / 86,
+  and in WebKit (Playwright, 86 / 86) and macOS CoreText; other Safari versions are untested.
 - **The independence of the engines is limited.** hb-shape, uharfbuzz, Chrome and Firefox are one engine at
   different versions and wrappers. CoreText is the only independent implementation tested [RT3-11; Ch. 2 §2.1].
 - **No performance comparison against any other way of adding.** No JavaScript or native baseline was measured,
   and the thesis does not claim one.
 - **No user study.** The accessibility consequences (Chapter 7) were derived from the structure of the browsers
   and not tested with a screen reader [Ch. 7, author notes].
-- **The second red-team round's findings are not fixed in the release candidate.** RT5 found seven misread
-  policy gaps and six engine and application findings, some of which show a wrong-looking number in Regular
-  (Section 8.7). Their fixes (D54) were in progress and unverified when these numbers were taken.
+- **Some second-round residuals remain.** RT5 found seven misread policy gaps and six engine and application
+  findings (Section 8.7). D54 fixed the misreads; documented residuals: an uncovered character (CJK, emoji) still
+  ends the run (`字 -3+5=` computes), Firefox's unsigned NBSP split (`1\u00a0000.5+1=` shows `1.5` in Regular), an
+  8-letter word look-back, and `(2+3) = 5+1=`.
 
 ## 8.3 Limits of the artifact and of the evidence
 
@@ -86,7 +85,7 @@ none was found to show a wrong answer by itself except where marked.
 | HarfBuzz 2.7 and older reverse a right-to-left-script run before the font sees it (Ubuntu 22.04 ships 2.7.4, an inference) | Strict never computes in such a run. **Regular shows a false line** for an expression typed backwards after RTL text: 10 of 10 test lines on 2.6.4. Correct from 2.8; 3.4.0 to 15.2.0 tested. Browsers are not affected | [D41; v2 §8] |
 | CoreText growth cap of 128 times the input length (the count that matters is the largest count at any stage) | all later lookups skipped; raw intermediate glyphs shown. Bounds the rod frame of addition (169 rods): `1+1=` grows 48.25 times in the release candidate (43.5 at D43), under the 64-times target. The formula is INFERRED from data points | [D29; D53; research/02 §4.3] |
 | CoreText raw typesetter cutoff at 10,240 UTF-16 units | no GSUB at all in `CTTypesetter`, `CTLine`, `CTFramesetter`. Not Safari, not TextKit 1 | [research/02 §0.6] |
-| Sanitizer budgets (16,384 subtables; 64 times GSUB bytes, 8 times in 2.7 and older) | the whole GSUB is dropped. The release candidate uses 3.79% of the subtable cap and 8.15% of the byte budget on the tightest version (2.6.4); 2.44% and 6.38% at D43; the CI limit is 25% | [research/01 §7.4; v2 §10; D53] |
+| Sanitizer budgets (16,384 subtables; 64 times GSUB bytes, 8 times in 2.7 and older) | the whole GSUB is dropped. The release uses 3.9% of the subtable cap and 8.12% of the byte budget on the tightest version (2.6.4); 2.44% and 6.38% at D43; the CI limit is 25% | [research/01 §7.4; v2 §10; D53] |
 | Glyph order changes sanitizer cost by an order of magnitude (a random order was 10.8 times over budget on the old multiplier) | the font depends on a build-time ordering that must be checked in CI | [RT2 "Biggest lever"] |
 | Run splitting (inline markup, line wrap, bidi, fallback, `<wbr>`, ZWJ, NBSP in Firefox, every inline element in WebKit) | missing result, or **a wrong answer in Regular** when a valid-looking suffix remains. Strict converts this to no result. Right-side splits (`1+1=<b>3</b>`) remain | [RT1-1; Ch. 6 §6.4] |
 | Overflow of an operand shows no result and no message | a 161-digit integer part, or a fraction of more than 8 digits, looks like bad input | [v2 §11; D52] |
@@ -102,8 +101,8 @@ none was found to show a wrong answer by itself except where marked.
   the same team as the font. D34 added an independent outline-based decoder (10,331 of 10,331 agreement), which
   checks that glyphs draw the digits they claim. It does not check policy. See Section 8.6, lesson 1 [RT3-12;
   D34; D42].
-- **Coverage is reachability by argument and corpus.** In the release candidate 13,608 of 16,693 mappings are
-  observed and the other 3,085 are proven unreachable by a column model of the chain (D53; at D44, 9,281 and
+- **Coverage is reachability by argument and corpus.** In the release 13,611 of 16,696 mappings are
+  observed and the other 3,085 are proven unreachable by a column model of the chain (D54; at D44, 9,281 and
   1,486); reachable coverage is 100% and the test fails if an "unreachable" mapping is ever observed. The
   reasons are arguments checked by simulation, not machine-checked proofs, and the result depends on the default
   corpus size [D44; D53].
@@ -172,9 +171,9 @@ and a result that would decide it. The first step is a measurement, not a build 
 | Multi-board fallback | already built (Section 8.1) | VERIFIED as insurance | more lookups; slower short sums | only the DirectWrite study; if long backtrack works there, boards stay archived |
 | DirectWrite study | run the Windows kit (including the multiplier, which needs `IgnoreLigatures IgnoreMarks` on type 8 and a backtrack of 42 glyphs) | not run | none; it gates the multi-board decision | the results and a D-entry |
 
-The syntax extensions that this list once carried (decimals, a signed first operand, chains) are in the v2.0
-release candidate (D52, D53; Chapter 4 §4.11), with the misread cases they needed; the second red team then
-found the gaps listed in Section 8.7, whose fixes (D54) are pending.
+The syntax extensions that this list once carried (decimals, a signed first operand, chains) are in v2.0
+(D52, D53; Chapter 4 §4.11), with the misread cases they needed; the second red team then
+found the gaps listed in Section 8.7, whose misread fixes are D54.
 
 **v2.1: exact decimal division (planned, D55 in progress).** The plan is to make ÷ answer with an exact
 decimal by default and to mark the repeating digits with a bar (`10/3=3.3̅`, `22/7=3.1̅4̅2̅8̅5̅7̅`), keeping the
@@ -281,9 +280,9 @@ reported; every fix went through its own branch and DECISION-LOG entry.
 
 The lesson the round recorded: two engine facts the project relied on had changed or had never been tested
 (Type 8 continuing after an abort; the print path's text extraction), so the abort sweep must run per engine
-version [D48]. It now does: 141,092 aborts on six versions, 0 WRONG [D53].
+version [D48]. It now does: 139,561 budget-cut shapings on six versions, 0 WRONG (141,092 at the pre-D54 RC) [D54].
 
-**Round 2 (RT5): two attackers on main 97d7099**, which has the release candidate's fonts.
+**Round 2 (RT5): two attackers on main 97d7099**, which has the release candidate's fonts (D54 then fixed the misreads).
 
 - **RT5-A (misreads in the v2 syntax)** found seven items, R5-A1 to R5-A7, every one with the font equal to the
   oracle: policy gaps, not implementation errors. The most serious: `(2+3) -3+5=` shows `2` (a signed chain
@@ -300,10 +299,10 @@ version [D48]. It now does: 141,092 aborts on six versions, 0 WRONG [D53].
   glyph count (13, really 14). What held: 481,283 per-op cuts on 14.2.1 and 15.2.0 in both fonts, 0 WRONG;
   length-cap probes on all six engines, 0 WRONG; the PDF text layer in all three engines [RT5-B]. RT5-B did not
   re-run CoreText, the LCD font's abort sweep or a full per-op sweep on 2.6.4 to 11.
-- **Disposition: D54, pending.** The fixes (signed-chain boundary, covered inert glyphs, look-alike separators,
-  written-answer guard, a leading sign needing an in-run space, the crossed pending block) are work in
-  progress on branch `rt5a-fix` and have not been verified or merged. Every number in this thesis is from
-  before them.
+- **Disposition: D54, adopted.** The fixes (signed-chain boundary, covered inert glyphs, look-alike separators,
+  written-answer guard, a leading sign needing an in-run space, the crossed pending block) are on `main`
+  (`ff9d695`, merged as `5d98de4`) and verified by the orchestrator's full run (ALL GREEN, 2,415 s). The numbers in
+  this thesis are from the fixed build unless marked RC.
 
 What the two rounds show together: the arithmetic held under attack in both rounds; the failures were in what
 counts as an expression and in what an engine does after it gives up. Both are places where the specification

@@ -1273,6 +1273,97 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - CoreText growth: 48.25× Regular, 38.8× Strict (cap 64×).
 - **Status:** ADOPTED.
 
+## D54. RT5 round-2 red team: misread fixes (RT5-A, RT5-B1, RT5-B4)
+- **Source:** RT5-A (syntax misreads, branch rt5-syntax) and RT5-B (engines and apps, branch rt5-engines). Fixed on
+  `rt5a-fix` (ff9d695), merged to main as 5d98de4.
+- **Before:**
+  - A signed chain started after any space run: after `(2+3)`, `a`, `5`, `x!`, and at the very start of a run. With
+    Firefox's NBSP run split (B1), `5\u00a0-1.5+2=` computed `-1.5+2=`.
+  - Greek, Cyrillic, `∞`, vulgar fractions, Roman numerals, full-width punctuation and curly quotes were uncovered.
+    They ended the run, so an expression touching them computed (A2).
+  - Full-width, ideographic and Arabic points and separators (`．`, `，`, `、`, `٫`, `٬`, ...) were not guarded (A3).
+  - Written-answer variants `7-9=(-2)`, `5-8=[-3]`, `2+2=$-3+5=` and `7-9=–.5` computed (A4).
+  - Prose equality `1 = 2+3=` computed. In Strict, `2 = 3+4=` used the `=` as a start marker (A5).
+  - The pending block was solid, so `▮.5` could pass for a digit beside a point (B4).
+- **After (both fonts unless noted; the Oracle in `tests/testlib.py` matches all of it):**
+  - **A signed first operand needs a licensing glyph inside the run.** That means a space or `=` right before the
+    sign. A space run licenses only after a hard boundary:
+    - text start
+    - `=`
+    - a word of 2 or more letters with no digits (8-letter look-back; Greek and Cyrillic count as letters)
+    - `, ; : ?`
+
+    New TAG state glyph `spS` (a space run right before a tagged sign), which CONFIRM resolves to a space or to `spD`.
+    In Regular, `-3+5=` at the very start of a run shows nothing; ` -3+5=`, `Balance -3+5=` and `1+1= -3+5=` compute.
+  - **285 inert covered glyphs** (Greek, Cyrillic 0400–045F and 0490/0491, `∞`, vulgar fractions, Roman numerals,
+    full-width and half-width punctuation, curly quotes, guillemets, `…`, `·`) and **11 look-alike points and
+    separators** (U+FF0E, FF0C, 3001, 3002, 066B, 066C, 060C, 2024, FE52, FE50, 201A).
+    - They never compute, are never a point or separator, and join the written-answer guard.
+    - Each has its own outline. `glyph_distinctness.py` now checks Greek, Cyrillic and Roman numerals against the
+      digits.
+  - **Written-answer guard:** `=` + a visible glyph + an optional sign or point + a digit gives no result.
+  - **Prose equality (D35 refined):** "digit, spaces, `=`" is not a start marker. New CONFIRM rule
+    `spD equal space' → spD`.
+  - **Pending block:** `pendingBlock` is redrawn as a block crossed by a white X (four triangles), with the same
+    advance. It is distinct from the 7-segment 0, `.notdef` and the digits. The decoder takes its signature from
+    `pending_block_contours()`.
+- **Test-side changes:**
+  - Signed chains in Regular get a leading space in the canary, the random, exhaustive and edge generators
+    (`signed_chain_prefix`), the coverage witnesses (`coverage_chain.signed_line_start`), the abort corpus, live
+    typing, browser rows and PDF lines.
+  - New suites: `rt5` (110 hand-written cases, `tests/rt5_cases.py`) and `sign-context` (random contexts around
+    signed chains vs the Oracle).
+  - The outline decoder reads a decomposed base out of a shared homoglyph outline: Latin `e` shares its outline with
+    Cyrillic `е`, so `é` had decoded as `é́`.
+  - **PDF fixture:** the line with compatibility and fallback characters (`π-3+5= ½ Ⅻ ж 1，000+1=`) is not in the PDF
+    test. PDFKit applies NFKC on extraction (½ → 1⁄2, Ⅻ → XII) and merged the line into the one above; neither is a
+    font effect. test_harfbuzz covers those glyphs. The checks on GlyphCalc's own glyphs are unchanged.
+  - WebKit rows ` -1.25-0.75=` and ` -3+5=` are `KNOWN_WEBKIT_WORD_WIDTHS`. WebKit draws the result correctly but
+    measures the leading space as a separate word (B3).
+- **Evidence (sub-agent, on ff9d695):**
+  - attack_a: 163/163 lines with font == Oracle; Decimal fuzz 20,000 with 0 wrong.
+  - Context fuzz: 100,000 lines × 2 fonts, 0 mismatches.
+  - attack_b: nbsp lines give no result as the Oracle says; per-op sweep on 14.2.1 and 15.2.0, 0 WRONG in all 4 runs.
+  - Every run_all step green, split over run_all4 and a step-by-step tail after two WebKit rows were marked known:
+    - invariants 288/288
+    - HarfBuzz Regular 290,447/290,447, Strict 290,476/290,476
+    - coverage 13,611/13,611
+    - browsers 97/95/86
+    - version matrix 12/12, worst sanitizer 8.12% on 2.6.4
+    - abort engines ran: 12 sweeps, 0 WRONG; pending on 15.2.0 only (Regular 10,203, Strict 11,277); control 5,948 WRONG
+  - **Orchestrator verification on merged main (5d98de4), `sh tests/run_all.sh` including real Safari: ALL GREEN in
+    2,415 s.**
+    - invariants 288/288; HarfBuzz Regular 290,447/290,447, Strict 290,476/290,476, 0 aborts.
+    - CoreText 3,163/3,163 per style, 3,154 streams identical to HarfBuzz; growth 48.25× / 38.8×.
+    - Forced-abort safety fail-closed (Regular 4,115 and Strict 4,102 aborted runs); v1 control 790 WRONG.
+    - Outline decoder 0 failures; coverage 13,611/13,611 (3,085 unreachable); sanitizer upper bound 4.0%.
+    - Browsers Chrome 97/97, Firefox 95/95, WebKit 86/86, Safari 86/86. PDF text and live typing pass.
+    - Version matrix 12/12, worst sanitizer 8.12% on 2.6.4.
+    - The abort-engines step **ran**: 12 sweeps, 139,561 budget-cut shapings, 0 WRONG. Pending blocks only on
+      15.2.0 (Regular 10,203, Strict 11,277). The pre-D50 control shows 5,948 WRONG.
+    - Extra sampled per-op sweep (attack_b) on 2.6.4, 3.4.0, 8.0.0 and 11.0.0: 0 WRONG in both fonts.
+  - **Release build (v2.0):** `FONT_VERSION` 2.000, built with `SOURCE_DATE_EPOCH=1798000000`. Two builds are
+    byte-identical. Against the tested fonts only `head` and `name` differ; every other table is byte-identical.
+    On the release fonts: OTS clean for all three WOFF2, canary OK, invariants 291/291. That is 288 plus three
+    sanitizer-budget checks, which only run when `sanitizer_budget*.json` already exists; inside run_all they are
+    written after the invariants step.
+- **Cost:**
+  - Glyphs 2,812 → 3,109.
+  - GSUB Regular 167,644 → 169,202 B, Strict 168,086 → 169,642 B.
+  - TAG 80 → 84 rules; CONFIRM 77 → 91 (Regular), 80 → 94 (Strict).
+  - WOFF2 (release build) Regular 35,416 B, Strict 35,448 B, LCD 35,540 B; was 30,236 B (Regular, at 97d7099). Most of
+    the growth is outlines. A build without `SOURCE_DATE_EPOCH` varies by about 150 B in WOFF2 because `head.modified` changes.
+  - Speed within noise (≤ 6%). CoreText growth unchanged (48.25×).
+- **Residuals (documented, not fixed):**
+  - An uncovered character (CJK, emoji, `➖`, accented letters in CoreText) is still a hard boundary: `字 -3+5=`
+    computes.
+  - Firefox's unsigned NBSP split: `1\u00a0000.5+1=` shows `1.5` in Regular (nothing in Strict).
+  - The word look-back is 8 letters.
+  - `(2+3) = 5+1=` and `2*3*4= 5+1=` still compute: only "digit, spaces, `=`" is prose equality.
+  - WebKit box widths on leading-space signed rows (B3; host rule: `word-break: keep-all`).
+  - B5: a word joiner inside a decimal fails closed (no result). B6: docs only.
+- **Status:** ADOPTED.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

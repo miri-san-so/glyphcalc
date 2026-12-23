@@ -2,7 +2,7 @@
 import json
 import os
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+from common import WORK
 PIPELINE_EXAMPLES = ["129+871=", "12+30=", "3-5=", "1.5+2.25=", "12-4+7=", "17/5=", "12*34=", "2024-12-23="]
 GRID_STAGES = [5, 12, 13, 14, 15, 16, 20, 21, 22]
 GALLERY_RT4 = [" 10 - 3+2=", " 2 x 3+4=", " 2+2= –3+5=", "2+2≠5", " 3-5=–2", " 5+3=$9", " 2+2=(5)", "2·3+4=",
@@ -11,13 +11,13 @@ GALLERY_V1 = ["2+2= 5", "1 000+1=", "0x10+1=", "l29+871="]
 
 
 def load(name):
-    """Return parsed JSON from a file next to this script.
+    """Return parsed JSON from a file in WORK.
 
     Args:
-        name: file name.
+        name: file name relative to WORK.
     """
     try:
-        with open(os.path.join(HERE, name), encoding="utf-8") as handle:
+        with open(os.path.join(WORK, name), encoding="utf-8") as handle:
             return json.load(handle)
     except Exception as error:
         raise RuntimeError(f"load({name}) failed: {error}") from error
@@ -27,7 +27,7 @@ def main():
     """Write explainer-data.json."""
     try:
         data = load("data.json")
-        grids = load(os.path.join("work", "grid_streams.json"))
+        grids = load("grid_streams.json")
         pipe = {}
         for text in PIPELINE_EXAMPLES:
             entry = data["pipeline"][text]
@@ -60,7 +60,7 @@ def main():
                "glossary": glossary}
         text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
         text = text.replace("</", "<\\/")
-        with open(os.path.join(HERE, "explainer-data.json"), "w", encoding="utf-8") as handle:
+        with open(os.path.join(WORK, "explainer-data.json"), "w", encoding="utf-8") as handle:
             handle.write(text)
         print(len(text.encode("utf-8")), "bytes")
     except Exception as error:

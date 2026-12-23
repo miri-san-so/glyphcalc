@@ -2,8 +2,7 @@
 
 Source convention: `[research/NN §x]` is a research file and section, `[Dn]` a DECISION-LOG entry, `[RTn-m]` a
 red-team objection, `[report: name.json]` a file in `glyphcalc/tests/reports/`, `[stats: name]` a file in
-`glyphcalc/build/`. Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. One further marker, in Section 5.3, flags
-totals that must be re-checked after D54. The constructions
+`glyphcalc/build/`. Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. The D54 totals in Section 5.3 are the orchestrator's verified figures. The constructions
 themselves (what each lookup computes and why) belong to Chapter 4. The engine limits that the tests are built
 around belong to Chapter 6, and this chapter refers to them instead of repeating them.
 
@@ -18,10 +17,9 @@ full re-run of `run_all.sh --no-safari` on `97d7099` (about 38 minutes, ALL GREE
 `97d7099` and of the RC are the same. I did not re-run the suite for this chapter. A number from the earlier D43
 build (main `80d0e45`, fonts built in `70b5a0f`) is marked "(80d0e45, D43)"; an unmarked number is an RC number.
 
-Two things are not in the RC. D54, the fixes for the second red-team round, is work in progress on the branch
-`rt5a-fix`: it is not on `main` and has not been verified, and nothing in this chapter is measured with it. D55
-(v2.1, decimal division) is planned only; nothing has been built or measured for it. Real Safari was last run on the
-D43-era build (`c3d29e9`) and was not re-run on the RC.
+D54, the fixes for the second red-team round, is merged (`5d98de4`) and the figures in this chapter are the D54
+build's, verified by the orchestrator's full run of `sh tests/run_all.sh` (ALL GREEN, 2,415 s, real Safari included).
+D55 (v2.1, decimal division) is planned only; nothing has been built or measured for it.
 
 ---
 
@@ -77,8 +75,8 @@ it is a limit on independence, which Section 5.2.3 returns to.
 
 ### 5.1.3 Glyph inventory
 
-The shipped fonts have **2,812 glyphs** [stats: all three fonts] (2,239 at 80d0e45, D43; D50 added 162, D51 one, and
-D53 the chain glyphs). The inventory has these groups:
+The shipped fonts have **3,109 glyphs** [stats: all three fonts] (2,239 at 80d0e45, D43; D50 added 162, D51 one,
+D53 the chain glyphs, and D54 297 inert covered glyphs and look-alike points). The inventory has these groups:
 
 - the visible glyphs: digits, `+ − − * × / ÷ = r E`, printable ASCII, full-width digits, the space and its
   look-alikes (no-break space, narrow no-break space and the other fixed-width spaces, all mapped to one space
@@ -150,9 +148,9 @@ syntax as the default and shipped Strict beside it [RT1-1]. Sizes [stats]:
 
 | Font | Glyphs | Lookups (top) | Subtables | Rules | GSUB bytes | TTF bytes | WOFF2 bytes |
 |---|---|---|---|---|---|---|---|
-| Regular | 2,812 | 135 (26) | 621 | 1,748 | 167,644 | 289,132 | 30,304 |
-| Strict | 2,812 | 135 (26) | 624 | 1,751 | 168,086 | 289,612 | 30,432 |
-| LCD | 2,812 | 135 (26) | 621 | 1,748 | 167,644 | 289,396 | 30,292 |
+| Regular | 3,109 | 135 (26) | 639 | 1,766 | 169,202 | 328,012 | 35,416 |
+| Strict | 3,109 | 135 (26) | 642 | 1,769 | 169,642 | 328,488 | 35,448 |
+| LCD | 3,109 | 135 (26) | 639 | 1,766 | 169,202 | 328,276 | 35,540 |
 | Regular (80d0e45, D43, for comparison) | 2,239 | 97 (20) | 400 | 1,442 | 127,548 | 182,724 | 20,776 |
 
 Regular and Strict contain no COLR table, because forced-colours mode in Chrome drops colour fonts for digits and
@@ -273,7 +271,7 @@ and the policy agree. It cannot say that the policy is the right policy.
 The same shape recurred with the syntax extensions. The second red-team round found that a signed chain after
 `(2+3) -3+5=` shows `2`, and that `1+1=．5` (a full-width point) shows `1+1=2．5`; in every one of the seven findings of
 RT5-A the font equals the oracle, so the gap is in the policy and no test could fail [RT5-A, R5-A1 and R5-A3;
-`git show rt5-syntax:research/RT5-A-syntax.md`]. These findings are for D54, which is not verified (Section 5.2.15).
+`git show rt5-syntax:research/RT5-A-syntax.md`]. D54 fixes them (Section 5.2.15).
 
 **Shared constants.** The tests import `src/constants.py`. N, W, F, M, the character sets and the operator spellings
 come from the same file as the generator. A wrong value of W would be applied consistently to both. The RT1 cases and
@@ -374,7 +372,7 @@ maximum-width sums, chains, several expressions per line):
 
 Every line of 20 or more characters must hit each ops-charging lookup of its operators; a lookup that the fine search
 shows costs no ops is reported as zero-cost [D47]. The sweep is still HarfBuzz 15.0 in process (uharfbuzz) only. The
-RC sweep is 4,150 aborted shapings in Regular and 4,102 in Strict [report: abort-safety-Regular.json,
+release sweep is 4,115 aborted shapings in Regular and 4,102 in Strict [report: abort-safety-Regular.json,
 abort-safety-Strict.json]. The count is lower than the 15,626 of the D43 sweep because the sampling is per lookup, not
 a fixed 600 steps per line, and the number of aborted shapings is not a measure of strength. The measure is that each
 op-charging lookup is hit (GLUE 119, TAG 90, FETCH_1 837, SEAL 206, REVEAL 20 in Regular) [report: abort-safety-Regular.json,
@@ -430,8 +428,8 @@ must agree. It fails on any WRONG, on any pending block before 15.2, and on any 
 
 The fix for the D51 finding is that the 14 sealed glyphs draw a pending block and that REVEAL has a second rule that
 re-hides the sealed glyphs of an expression whose SEAL was cut (Chapter 4, Section 4.10). The evidence is in Section
-5.3. In short: 12 sweeps (6 versions times 2 fonts), 141,092 aborted shapings, 0 WRONG; pending blocks appear only on
-15.2.0 (11,273 of 28,156 in Regular, 11,277 of 28,247 in Strict) [report: abort-engines.json]. The negative control is
+5.3. In short: 12 sweeps (6 versions times 2 fonts), 139,561 budget-cut shapings (141,092 at the pre-D54 RC), 0 WRONG; pending blocks appear only on
+15.2.0 (10,203 of 27,861 in Regular, 11,277 of 29,107 in Strict) [report: abort-engines.json]. The negative control is
 the pre-D50 font on 15.2.0: 5,948 WRONG of 21,164 aborted shapings [report: abort-engines-control.json]. Before the
 fix the same per-op sweep on 15.2.0 gave 5,094 WRONG of 19,801 [D51]. A pending block is not a wrong number, but it is
 not a result either, so it counts as no result.
@@ -454,7 +452,7 @@ For every version and font, four families run:
 | Family | What it checks |
 |---|---|
 | **budget** | sanitizer use is below 25% on that version's own formula (the worst is reported) |
-| **correctness** | about 500 lines per generator family (4,888 Regular, 4,932 Strict per version; 4,635 and 4,679 at 80d0e45, D43): random sums for every operator, maximum lengths, length corners, edge cases, RT1, RT4, multi-expression, guard fuzz, text, noise; a shaping abort counts as a failure |
+| **correctness** | about 500 lines per generator family (5,000 Regular, 5,044 Strict per version, packed lines excluded; 4,635 and 4,679 at 80d0e45, D43): random sums for every operator, maximum lengths, length corners, edge cases, RT1, RT4, multi-expression, guard fuzz, text, noise; a shaping abort counts as a failure |
 | **packed** | 172 lines (132 at 80d0e45, D43) of K repetitions of short units (`1+1= `, `7-9= `, `6×7= `, `12+30= 7-9= `, 40-digit and maximum-length sums, text mixed with sums, `1×1= `, `512*512= `), K from 1 to 400, plus the grid's peak unit and the full N by N grid; every line must be fully correct on every version, and independently classified, with any WRONG failing hard. The one exception is `blank_over_hb2_buffer_cap` (below) |
 | **arabic** | the same expressions as a left-to-right run with script Arabic and language `ar` (what a browser hands the font after Arabic text), 183 lines, including 10 expressions typed backwards |
 
@@ -488,9 +486,8 @@ subtables than the 80d0e45 build (D49 to D53). The matrix measures the byte budg
 ### 5.2.10 Browser checks
 
 Chrome 159 and Firefox 151 run headless with throwaway profiles. WebKit is the system engine through a `WKWebView`
-snapshot tool; real Safari can be run in one extra window, and **was not run in the report this chapter reads**
-(`--no-safari`) [report: browsers.json; D43]. Real Safari 17.6 was last run on the D43-era build (`c3d29e9`): 51 / 51
-width rows and 3 known, the same rows as WebKit then. It was **not re-run on the release candidate**.
+snapshot tool; real Safari runs in one extra window and **was run in the report this chapter reads**
+[report: browsers.json]: real Safari 17.6 (macOS 14.6.1) passed 86 / 86 width rows on the release build.
 
 **Width checks** (`tests/browser/make_test_page.py`, `run_browsers.py`). The test page has 97 rows (62 at 80d0e45, D43): 81 width rows, 8 "correct or blank" rows, 6 look-only rows and 2 rows of
 check type `width-not-webkit`, counted from `tests/browser/make_test_page.py`. A "width" row
@@ -598,9 +595,9 @@ by [−(n−1)⁺, (p−1)⁺] for n subtracted and p added terms, and no NORMAL
 signs. The model proves a set of mappings unreachable and generates a witness line for each of the others (Chapter 4,
 Section 4.11.8). The asserts of D44 stay: observed and unreachable are disjoint and together equal the defined set.
 
-Results at the RC [report: coverage-Regular.json, coverage-Strict.json; D53]: 16,693 mappings defined; **13,608
-observed (81.52%)**; **3,085 proven unreachable**; reachable coverage **13,608 / 13,608**; 89,129 lines (Regular) and
-89,173 (Strict) traced, 0 wrong, 0 aborted, `reachability_failures` 0. Status: the unreachability model is
+Results at the release [report: coverage-Regular.json, coverage-Strict.json; D54]: 16,696 mappings defined; **13,611
+observed (81.52%)**; **3,085 proven unreachable**; reachable coverage **13,611 / 13,611**; 92,256 lines (Regular) and
+92,285 (Strict) traced, 0 wrong, 0 aborted, `reachability_failures` 0. Status: the unreachability model is
 CONSTRUCTED (an argument with a test that fails if it is contradicted); the observation of every reachable mapping is
 VERIFIED-EMPIRICALLY.
 
@@ -711,57 +708,56 @@ failed when one did not exist; the check now counts matches, and the step ran in
   fonts, 481,283 shapings, 0 WRONG (pending blocks 0 on 14.2.1 and 3,485 on 15.2.0); output-cap probes on all six
   engines, 0 WRONG; PDF text 36 / 36 (Regular) and 27 / 27 (Strict) in each of the three engines.
 - **Not covered by RT5**: a CoreText re-run, an LCD abort sweep, and a full per-op sweep on 2.6.4 to 11.0.0.
-- **Fixes are D54, and D54 is pending.** The fixes are work in progress on the branch `rt5a-fix`. They are not on `main`
-  and have not been verified, so the RT5 findings are not fixed in the RC. The RC fonts are those of `97d7099`.
+- **Fixes are D54, merged and verified.** The fixes are on `main` (`rt5a-fix`, `ff9d695`, merged as `5d98de4`) and the
+  orchestrator's full run on that commit was ALL GREEN. RT5 attacked the fonts of `97d7099`.
 
-Whether another round follows D54 is not recorded in the log. Until D54 is verified, no red team has run on the fonts
-that will be tagged.
+Whether another round follows D54 is not recorded in the log. No red team has run on the D54 fonts, and the thesis
+does not claim one.
 
 ---
 
 ## 5.3 Results
 
-All counts are for the RC (main `26f049f`; reports from the full re-run on `97d7099`, the same fonts). "Report" files are
+All counts are for the release (main `5d98de4`, D54; reports from the orchestrator's full run of `sh tests/run_all.sh`, ALL GREEN in 2,415 s). "Report" files are
 in `glyphcalc/tests/reports/`. Machine: macOS 14.6.1, uharfbuzz with HarfBuzz 15.0.0 in process, `hb-shape` 14.2.1,
-Chrome 159, Firefox 151, WebKit through `WKWebView` (Safari 17.6 engine). Real Safari was not run on the RC. Results
-from the 80d0e45 build are labelled; the totals here are not final until D54 is verified and the suite is re-run
-`[[v2.0-final: confirm after D54]]`.
+Chrome 159, Firefox 151, WebKit through `WKWebView` (Safari 17.6 engine). Real Safari 17.6 was run on the release build. Results
+from the 80d0e45 build are labelled. The release fonts (Version 2.000, `SOURCE_DATE_EPOCH=1798000000`) differ from the tested fonts only in the head and name tables.
 
 | Check | Regular | Strict | Source |
 |---|---|---|---|
 | Structural invariants (checks, TTF and decoded WOFF2, all three fonts) | 288 / 288 | (same run) | invariants.json |
-| HarfBuzz suites, all cases, every shaping asserted abort-free | 287,320 / 287,320, 0 aborts | 287,364 / 287,364, 0 aborts | harfbuzz-{Regular,Strict}.json (`total_cases`) |
+| HarfBuzz suites, all cases, every shaping asserted abort-free | 290,447 / 290,447, 0 aborts | 290,476 / 290,476, 0 aborts | harfbuzz-{Regular,Strict}.json (`total_cases`) |
 | of which: exhaustive over the bounded sub-domain (5.2.4); exhaustive chains | 224,700; 10,431 | 224,700; 10,431 | same, `suites.exhaustive`, `suites.exhaustive-chain` |
-| of which: random 4 x 3,000, length pairs 10,425, max-length 60, edge 776, RT1 151, RT4 185, multi 1,000, guard 9,000, text 1,000, noise 3,000 | all pass | all pass, plus 44 strict-split lines | same |
-| of which: chain 3,000, chain-short 3,000, chain-edge 62, answer-guard 3,000 | all pass | all pass | same |
+| of which: random 4 x 3,000, length pairs 10,425, max-length 60, edge 776, RT1 153, RT4 185, RT5 110, multi 1,000, guard 9,000, text 1,000, noise 3,000, sign-context 3,000 | all pass | all pass, plus 44 strict-split lines | same |
+| of which: chain 3,000, chain-short 3,000, chain-edge 77 (Strict 62), answer-guard 3,000 | all pass | all pass | same |
 | of which: `hb-shape` 14.2.1 sample, `ss01` bead lines, feature variants | 2,500 + 3,000 + 30 | 2,500 + 3,000 + 30 | same |
-| CoreText: oracle match; glyph streams identical to HarfBuzz | 3,055 / 3,055; 3,046 / 3,046 | 3,055 / 3,055; 3,046 / 3,046 | coretext-{Regular,Strict}.json |
+| CoreText: oracle match; glyph streams identical to HarfBuzz | 3,163 / 3,163; 3,154 / 3,154 | 3,163 / 3,163; 3,154 / 3,154 | coretext-{Regular,Strict}.json |
 | CoreText worst growth (limit 64x, cap 128x) | 48.25x (`1+1=`, 193 glyphs) | 38.8x (`=1+1=`, 194 glyphs) | same |
-| Outline decoder, full fonts | 15,159 / 15,159 | 15,203 / 15,203 | outline-decoder.json |
+| Outline decoder, full fonts | 15,586 / 15,586 | 15,615 / 15,615 | outline-decoder.json |
 | Outline decoder, subset copies (pyftsubset, hb-subset) | 209 / 209 each | 209 / 209 each | same |
-| Forced-abort sweep, uharfbuzz 15.0 (5.2.7): aborted shapings | 4,150 | 4,102 | abort-safety-*.json |
-| ... CORRECT / NO_RESULT / PARTIAL / PENDING / WRONG | 132 / 3,998 / 20 / 0 / **0** | 131 / 3,953 / 18 / 0 / **0** | same |
+| Forced-abort sweep, uharfbuzz 15.0 (5.2.7): aborted shapings | 4,115 | 4,102 | abort-safety-*.json |
+| ... CORRECT / NO_RESULT / PARTIAL / PENDING / WRONG | 146 / 3,949 / 20 / 0 / **0** | 131 / 3,953 / 18 / 0 / **0** | same |
 | ... verdict | fail-closed | fail-closed | same |
 | Positive control (v1 font): same sweep | 6,016 / 14,830 / 0 / 0 / **790** of 21,636, UNSAFE | | abort-safety-v1-control.json |
-| Real-engine abort sweeps, 2.6.4 / 3.4.0 / 8.0.0 / 11.0.0 (each): aborted shapings; CORRECT / NO_RESULT / PARTIAL / PENDING / WRONG | 4,528; 72 / 4,194 / 262 / 0 / **0** | 4,554; 73 / 4,219 / 262 / 0 / **0** | abort-engines.json |
-| ... 14.2.1 | 24,141; 3,234 / 18,566 / 2,341 / 0 / **0** | 24,220; 3,234 / 18,645 / 2,341 / 0 / **0** | same |
-| ... 15.2.0 | 28,156; 819 / 16,064 / 0 / 11,273 / **0** | 28,247; 819 / 16,151 / 0 / 11,277 / **0** | same |
-| ... total, 12 sweeps (6 versions x 2 fonts) | 141,092 aborted shapings, 0 WRONG | | same |
+| Real-engine abort sweeps, 2.6.4 / 3.4.0 / 8.0.0 / 11.0.0 (each): aborted shapings; CORRECT / NO_RESULT / PARTIAL / PENDING / WRONG | 4,310; 120 / 3,928 / 262 / 0 / **0** | 4,554; 73 / 4,219 / 262 / 0 / **0** | abort-engines.json |
+| ... 14.2.1 | 22,917; 2,966 / 17,610 / 2,341 / 0 / **0** | 24,220; 3,234 / 18,645 / 2,341 / 0 / **0** | same |
+| ... 15.2.0 | 27,861; 1,158 / 16,500 / 0 / 10,203 / **0** | 29,107; 855 / 16,975 / 0 / 11,277 / **0** | same |
+| ... total, 12 sweeps (6 versions x 2 fonts) | 139,561 budget-cut shapings, 0 WRONG (141,092 at the pre-D54 RC) | | same |
 | Negative control: pre-D50 font on 15.2.0 | 5,948 WRONG of 21,164 | | abort-engines-control.json |
-| Coverage: mappings defined; observed; proven unreachable; reachable coverage | 16,693; 13,608 (81.52%); 3,085; 13,608 / 13,608 = 100% | same | coverage-*.json |
-| Coverage: lines traced, wrong, aborted | 89,129, 0, 0 | 89,173, 0, 0 | same |
+| Coverage: mappings defined; observed; proven unreachable; reachable coverage | 16,696; 13,611 (81.52%); 3,085; 13,611 / 13,611 = 100% | same | coverage-*.json |
+| Coverage: lines traced, wrong, aborted | 92,256, 0, 0 | 92,285, 0, 0 | same |
 | Version matrix: runs passing (6 versions, 2 fonts) | 6 / 6 | 6 / 6 | hb-versions.json (verdict PASS) |
-| ... correctness per version | 4,888 / 4,888, 0 aborts | 4,932 / 4,932, 0 aborts | same |
+| ... correctness per version | 5,000 / 5,000, 0 aborts | 5,044 / 5,044, 0 aborts | same |
 | ... packed lines per version (172) | 2.6.4: 170 correct + 2 `blank_over_hb2_buffer_cap`; others 172 / 172 | same | same |
-| ... sanitizer use, worst (2.6.4, 8x formula) | 8.152% | 8.155% | same |
-| ... sanitizer use, 3.4.0 / 8.0.0 to 14.2.1 / 15.2.0 | 4.775 / 3.504 / 3.512% | 4.782 / 3.507 / 3.516% | same |
+| ... sanitizer use, worst (2.6.4, 8x formula) | 8.12% | 8.125% | same |
+| ... sanitizer use, 3.4.0 / 8.0.0 to 14.2.1 / 15.2.0 | 4.785 / 3.518 / 3.525% | 4.796 / 3.525 / 3.532% | same |
 | ... Arabic-script lines (183), 3.4.0 to 15.2.0 | all correct | 10 correct, 173 no result, 0 wrong | same |
 | ... Arabic-script lines on 2.6.4 | 173 no result, **10 WRONG** (known limit) | 10 correct, 173 no result, 0 wrong | same |
-| Sanitizer headroom (subtable cap, 5.2.9) | 3.79% (26 walks fit) | 3.81% (26 walks fit) | sanitizer_budget*.json |
-| Chrome, width rows passed (one test page, not split by font) | 91 / 91 | | browsers.json |
-| Firefox, width rows passed | 89 / 89, plus 2 known (rows 54, 79, other width) | | same |
-| WebKit, width rows passed | 82 / 82, plus 7 known (rows 53, 61, 65, 72, 78, 79 other width; 87 no result) | | same |
-| Real Safari 17.6 (build `c3d29e9`, D43-era; **not re-run on the RC**) | 51 / 51, plus 3 known | | D43 (`run_browsers.py --no-demo`, 2026-12-23) |
+| Sanitizer headroom (subtable cap, 5.2.9) | 3.9% (25 walks fit) | 3.92% (25 walks fit) | sanitizer_budget*.json |
+| Chrome, width rows passed (one test page, not split by font) | 97 / 97 | | browsers.json |
+| Firefox, width rows passed | 95 / 95 | | same |
+| WebKit, width rows passed | 86 / 86 | | same |
+| Real Safari 17.6 (macOS 14.6.1, release build) | 86 / 86 | | same |
 | PDF text layer, each of Chrome, WebKit, Firefox (5.2.10) | 26 / 26 | 17 / 17 | pdf-text.json |
 | Chrome live typing: genuine cases / control cases failing | 82 pass, 0 genuine failures; 32 control failures (GLUE removed) | | live-typing.json |
 
@@ -769,7 +765,7 @@ The DirectWrite row is absent on purpose: no data exists (Section 5.2.13).
 
 Notes on reading the table.
 
-- The headline 287,320 and 287,364 are the totals of everything the HarfBuzz test runs, not only the exhaustive suites.
+- The headline 290,447 and 290,476 are the totals of everything the HarfBuzz test runs, not only the exhaustive suites.
   The exhaustive suite is 224,700 for each font and the exhaustive chain suite 10,431. At 80d0e45 (D43) the totals were
   267,574 and 267,618; where an older document says "exhaustive Regular 267,574 / 267,574" [D43], the exhaustive part was
   224,700 of it.
@@ -836,11 +832,9 @@ Firefox on Windows use HarfBuzz, so the Windows browsers are probably covered, a
 Word included, are an open question [research/02 §6; D15; Chapter 6, Section 6.1 row 26]. The multiplication grid and
 the chain passes (backtracks up to 175 glyphs) add to the questions (Section 5.2.13). `[[v2: Windows DirectWrite results]]`
 
-**2. Safari is one version, and not the RC.** Real Safari 17.6 (macOS 14.6.1) was run on the D43-era build: 51/51 + 3
-known, the same rows as WebKit then (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`) [D43]. It was **not
-re-run on the release candidate**, which added the chain passes, 162 glyphs, pending blocks, display features and a
-larger test page. The RC evidence for Apple's engines is WebKit through `WKWebView` (82 / 82 + 7 known) and CoreText
-(3,055 / 3,055) [report: browsers.json, coretext-*.json]. Safari 17.6 on macOS 14.6.1 is one version; newer CoreText may
+**2. Safari is one version.** Real Safari 17.6 (macOS 14.6.1) passed 86 / 86 on the release build. The other evidence
+for Apple's engines is WebKit through `WKWebView` (86 / 86) and CoreText (3,163 / 3,163) [report: browsers.json,
+coretext-*.json]. Safari 17.6 on macOS 14.6.1 is one version; newer CoreText may
 differ.
 
 **3. The browser checks are width checks.** A width row cannot tell digits apart (Section 5.2.10). The page has
@@ -862,7 +856,7 @@ and found 0 wrong in 8,994 shapings [RT5-A], and this is an independent check on
 guards. The policy has had its own independent probes: RT5-A's 163 hand-written lines and 150,000 structured random
 lines agreed with the oracle everywhere, and still found seven cases where the policy reads badly (R5-A1 to R5-A7). The
 `exhaustive-chain`, `chain-edge` and `answer-guard` suites test the font against the oracle and so carry no independence
-from it. D54 would change the policy again (it is unverified) and the oracle with it.
+from it. D54 changed the policy again, and the oracle with it.
 
 **5. "Exhaustive" is exhaustive over small operands.** 224,700 cases per font cover operands of 1 to 2 digits (and 3 by 1 or
 3 by 2 for the multiplier), and 10,431 `exhaustive-chain` cases cover small decimal chains. The 160-digit sums with 8
@@ -872,9 +866,9 @@ deliberate cases at the boundary widths. Correctness at large widths is
 supported by the structure of the argument (Chapter 4) and by the length-pair, maximum-length and random suites, not
 by enumeration.
 
-**6. Coverage rests on a reachability argument and a corpus.** At the RC, 13,608 of 16,693 defined mappings are observed
+**6. Coverage rests on a reachability argument and a corpus.** At the release, 13,611 of 16,696 defined mappings are observed
 (81.52%) and the other 3,085 are listed as unreachable, each with a reason (Section 5.2.12); reachable coverage is
-13,608 / 13,608 in both fonts [report: coverage-*.json; D53]. Two limits remain. First, the unreachability reasons are
+13,611 / 13,611 in both fonts [report: coverage-*.json; D54]. Two limits remain. First, the unreachability reasons are
 arguments, checked by simulation and by the test failing if an "unreachable" mapping is ever observed, not
 machine-checked proofs; at D44 MUL_CSA's 1,350 rest on the row induction (carry-in ≤ 9 + a), and the 3,085 now include the
 column model of the chain passes, which is CONSTRUCTED (Section 5.2.12). Second, observing every
@@ -909,7 +903,7 @@ directory has no file for them.
 **11. Invariants are checked structurally, not semantically.** `test_invariants.py` checks 288 structural facts (Section
 5.1.6) and closes the three gaps that D43 listed. A check that a wildcard class has at most 1 or 2 glyph-ID ranges is a
 bound, not a measurement of cost, and a bound can be wrong: D45 found that `@WILD_READ` occupied 3 ranges where the
-documentation said "one or two". The sanitizer percentage (8.15% worst, limit 25%) remains the guard that the
+documentation said "one or two". The sanitizer percentage (8.12% worst, limit 25%) remains the guard that the
 structure is cheap. The GDEF check compares the classes with an independent name-pattern derivation, which is still
 derived from the same naming scheme as the generator.
 
@@ -926,9 +920,8 @@ with it, and it has no abort sweep. Its 14 COLR result glyphs are not otherwise 
 one digit only. Decimal division (v2.1, D55) is planned and in progress: nothing is built or measured for it. The RC
 has known open findings from the second red-team round, for example that Firefox draws `5␣-1.5+2=` as `0.5` in Regular
 when the line has a no-break space and no ordinary space (RT5-B B1), and that `(2+3) -3+5=` shows `2` in both fonts
-(RT5-A R5-A1) [RT5-A, RT5-B]. D54 is the work to fix them. It is on a branch, not on `main`, and not verified, so no
-number in this chapter was measured with it. If D54 is adopted, the fonts, the oracle, the hand-written lines and
-every count in Section 5.3 may change, and the results table must be re-run.
+(RT5-A R5-A1) [RT5-A, RT5-B]. D54 fixes them: it is on `main`, and the counts in this chapter were measured with it. Counts marked
+RC or 80d0e45 are from earlier builds.
 
 ---
 
@@ -959,12 +952,12 @@ should be read as strong, structured, differential testing with a positive contr
   (in-process, CLI, six patched versions), CoreText with glyph-stream comparison, forced aborts with a positive
   control, browser width checks and a live-typing test with a negative control, coverage tracing, a canary, OTS and
   subsetting.
-- At the release candidate, the suites report 0 failures and 0 aborts over 287,320 (Regular) and 287,364 (Strict)
-  HarfBuzz cases, 0 wrong answers over 4,150 and 4,102 uharfbuzz forced aborts while the v1 control shows 790, 0 wrong
-  over 141,092 forced aborts on six real HarfBuzz versions (pending blocks only on 15.2.0), and a PASS on the
+- At the release, the suites report 0 failures and 0 aborts over 290,447 (Regular) and 290,476 (Strict)
+  HarfBuzz cases, 0 wrong answers over 4,115 and 4,102 uharfbuzz forced aborts while the v1 control shows 790, 0 wrong
+  over 139,561 budget-cut shapings on six real HarfBuzz versions (pending blocks only on 15.2.0), and a PASS on the
   six-version matrix with two documented limits: the Regular backwards lines on HarfBuzz 2.6.4 and the two packed lines
-  over the HarfBuzz 2.x output cap. All 13,608 reachable mappings are observed (3,085 argued unreachable). Two red-team
-  rounds ran on the build; the second round's findings are not fixed in the RC, and the fixes (D54) are unverified.
-- The evidence does not cover DirectWrite (no data), real Safari on the RC (last run on the D43-era build), the 3,085
+  over the HarfBuzz 2.x output cap. All 13,611 reachable mappings are observed (3,085 argued unreachable). Two red-team
+  rounds ran on the build; the second round's misread findings are fixed in D54 and verified by the orchestrator's full run.
+- The evidence does not cover DirectWrite (no data), the 3,085
   mappings argued unreachable (18.5% of the defined mappings), shared policy between oracle and font, or large-width
-  enumeration. Those are Section 5.5. These numbers are not final: they are to be re-checked after D54.
+  enumeration. Those are Section 5.5.

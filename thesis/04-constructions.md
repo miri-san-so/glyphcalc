@@ -33,10 +33,10 @@ the engine semantics of Chapter 3 §3.5 (SOURCED from HarfBuzz code and VERIFIED
 Counts in Sections 4.2 to 4.10 that carry no other mark are for the build at 80d0e45 (D43). The release
 candidate replaced the two-operand + and − front end and fetch passes of Section 4.5 by the chain mechanism of
 Section 4.11 (D52, D53), and added the RT4 fixes (D49 to D51). Its totals, from
-`glyphcalc/build/GlyphCalc-Regular.stats.json` and checked against the compiled font: **2,812 glyphs, 135
+`glyphcalc/build/GlyphCalc-Regular.stats.json` and checked against the compiled font: **3,109 glyphs, 135
 lookups (26 top-level: 23 under `rlig`, plus BEADS under `ss01` and CAPS_LOWER and CAPS_UPPER under the
-small-caps features), 621 subtables, 1,748 rules, GSUB 167,644 bytes, WOFF2 30,304 bytes** (Strict: 624
-subtables, 1,751 rules, GSUB 168,086 bytes, WOFF2 30,432 bytes) [D53; stats; v2 §5]. Section 4.3 gives them
+small-caps features), 639 subtables, 1,766 rules, GSUB 169,202 bytes, WOFF2 35,416 bytes** (Strict: 642
+subtables, 1,769 rules, GSUB 169,642 bytes, WOFF2 35,448 bytes) [D54; stats; v2 §5]. Section 4.3 gives them
 per lookup.
 
 ---
@@ -126,7 +126,7 @@ GDEF classes in the shipped font [measured, §4.A]: 2,046 base glyphs, 61 ligatu
 `bx*`) and 131 marks (the combining-mark glyph, the 30 blank cells `xbMb`, `xbMt`, `xbT`, and the 100
 carry-save body cells `xsR`), plus `.notdef`: 2,239 glyphs. Release candidate [measured RC, §4.A]: 2,627 base
 glyphs, 53 ligatures (the 40 row heads `bx{L,M,T,U}*`, the 10 hidden chain digits `dH*`, `ptH`, `padH` and
-`bq`), the same 131 marks, and one unclassified glyph: 2,812 glyphs.
+`bq`), the same 131 marks, and one unclassified glyph: 2,812 glyphs (the pre-D54 count; D54 adds 297 inert glyphs, 3,109 in all).
 
 ---
 
@@ -173,8 +173,8 @@ rules and subtables).
 | 24 | CAPS_UPPER | 1 | – (`c2sc`, `c2pc`) | 1 | 1 | – | letters | A–Z to themselves (display only, D49) |
 | 25 | CLOSURE | 3 | – | 1 | 1 | – | – | no-op in shaping; keeps subsetters from dropping glyphs |
 
-Totals: 135 lookups (26 top-level, the other 109 nested Type 1 and Type 2 bodies), 621 subtables, 1,748
-rules, GSUB 167,644 bytes [stats; D53]. Nesting depth is 1 [measured RC, §4.A]: the forward chain passes
+Totals: 135 lookups (26 top-level, the other 109 nested Type 1 and Type 2 bodies), 639 subtables, 1,766
+rules, GSUB 169,202 bytes [stats; D54]. Nesting depth is 1 [measured RC, §4.A]: the forward chain passes
 (GLUE, CONFIRM, PAD_OPERANDS, COPY_A, LOCAL, REMAINDER, ZEROS, SEAL) call nested Type 1 or Type 2 lookups, and
 those call nothing. Type 8 lookups cannot call nested lookups at all [Chapter 2 §2.2]. The longest backtrack
 is FETCH_4's 175 glyphs (`build/*.stats.json` writes 174 and 175 for "longest backtrack" and "longest
@@ -1107,10 +1107,10 @@ The rows above are the 80d0e45 build. Release candidate [D53; the report files n
 
 | Run | Result | Source |
 |---|---|---|
-| Forced-abort sweep, uharfbuzz 15.0, per-lookup thresholds (D47), 41 lines: Regular 4,150 aborted shapings | correct 132, no result 3,998, PARTIAL 20, pending 0, **WRONG 0** | abort-safety-Regular.json |
+| Forced-abort sweep, uharfbuzz 15.0, per-lookup thresholds (D47), 41 lines: Regular 4,115 aborted shapings | correct 146, no result 3,949, PARTIAL 20, pending 0, **WRONG 0** | abort-safety-Regular.json |
 | Same, Strict: 4,102 | 131 / 3,953 / 18 / 0 / **0** | abort-safety-Strict.json |
 | Negative control: the v1 font before the SEAL/REVEAL rework, same harness | **790 WRONG** of 21,636, verdict unsafe | abort-safety-v1-control.json |
-| Real engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 (budget-override probes, every op in SEAL and REVEAL, 24 samples in every other op-charging lookup, 43 lines), both fonts: 141,092 aborted shapings over 12 sweeps | **WRONG 0** in every sweep; pending blocks only on 15.2.0 (Regular 11,273 of 28,156; Strict 11,277 of 28,247) | abort-engines.json |
+| Real engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 (budget-override probes, every op in SEAL and REVEAL, 24 samples in every other op-charging lookup, 43 lines), both fonts: 139,561 budget-cut shapings over 12 sweeps (141,092 at the pre-D54 RC) | **WRONG 0** in every sweep; pending blocks only on 15.2.0 (Regular 10,203 of 27,861; Strict 11,277 of 29,107) | abort-engines.json |
 | Negative control: the pre-D50 font (`tests/fixtures/d50-control`, before the D51 blocks) on 15.2.0 | **5,948 WRONG** of 21,164 | abort-engines-control.json |
 | RT5-B, per-op cuts at every budget on 14.2.1 and 15.2.0, 12 v2-syntax lines, both fonts | 481,283 cuts, **WRONG 0**; pending 0 on 14.2.1, 3,485 on 15.2.0 | RT5-B §"Abort safety"; Section 4.11.8 |
 | HarfBuzz 2.x output cap, six versions, packed lines | 2.6.4: 170 of 172 packed lines correct, 2 blank (`blank_over_hb2_buffer_cap`); 3.4.0 and later 172 of 172 | hb-versions.json; D52 |
@@ -1151,8 +1151,8 @@ keep the cost per character low on every engine generation.
 - **Sanitizer.** Worst 6.38% of the 2.6.4 sanitizer budget; wildcard classes are kept to one or two
   contiguous glyph-ID ranges [D43; RT2; Chapter 6 §6.2].
 
-Release candidate: worst sanitizer use 8.15% (Regular) and 8.16% (Strict), both on 2.6.4, and 3.50 to 4.78%
-on the other five versions [report: hb-versions.json]; the subtable cap is 3.79% used, so 26 complete walks
+Release (D54): worst sanitizer use 8.12% (Regular) and 8.125% (Strict), both on 2.6.4, and 3.52 to 4.80%
+on the other five versions [report: hb-versions.json]; the subtable cap is 3.9% used, so 25 complete walks
 would fit before the GSUB is dropped [report: sanitizer_budget.json]. `@WILD_READ` occupied 3 glyph-ID ranges at
 80d0e45 (bound amended to 3 in D45); the release-candidate glyph order puts it back in 2, and each FETCH_t
 wildcard is 2 ranges [D45 update; D53; `tests/test_invariants.py`]. On HarfBuzz 15, a packed
@@ -1448,16 +1448,16 @@ D54 is the fix round for these (Section 4.11.9).
   adder [D53]: each fetch pass matches a window of about R glyphs per rod.
 - *Time (HarfBuzz 15, D53).* `1+1=` 51 → 208 µs, `12+30=` 58 → 238 µs, a 160-digit sum 3,985 → 9,015 µs. × and ÷
   are unchanged. The suite medians are in Chapter 5.
-- *Sanitizer.* Worst 8.15% on 2.6.4 (Section 4.10.5).
-- *Size.* GSUB 127,548 bytes at 80d0e45 and 167,644 in the release candidate; WOFF2 20,776 and 30,304 bytes.
+- *Sanitizer.* Worst 8.12% on 2.6.4 (Section 4.10.5).
+- *Size.* GSUB 127,548 bytes at 80d0e45 and 169,202 in the release (167,644 before D54); WOFF2 20,776 and 35,416 bytes (30,304 before D54).
   Most of the growth is the chain passes: WOFF2 went from about 25.6 KB after D51 to 30.3 KB [v2 §5; D53;
   stats].
 
 **Coverage (D44 model extended, D53).** `tests/coverage_chain.py` models a chain column by column: which
 operands reach the column, carries bounded by [−(n−1)⁺, (p−1)⁺] for n subtracted and p added terms, and no
-NORMALIZE output whose digit and carry have opposite signs. It proves 3,085 of the 16,693 defined substitution
-mappings unreachable and generates a witness line for each of the others. All 13,608 reachable mappings are
-observed in the suites: 13,608 / 13,608 [D53; report: coverage-Regular.json]. Status: the model is CONSTRUCTED;
+NORMALIZE output whose digit and carry have opposite signs. It proves 3,085 of the 16,696 defined substitution
+mappings unreachable and generates a witness line for each of the others. All 13,611 reachable mappings are
+observed in the suites: 13,611 / 13,611 [D54; report: coverage-Regular.json]. Status: the model is CONSTRUCTED;
 the observation is VERIFIED-EMPIRICALLY.
 
 **Evidence.** All for the release candidate, HarfBuzz 15 (uharfbuzz) unless named; every line compared with the
@@ -1466,10 +1466,10 @@ Python oracle.
 | Run | Result | Source |
 |---|---|---|
 | Chain suites: `chain` 3,000, `chain-short` 3,000, `chain-edge` 62, `answer-guard` 3,000, `exhaustive-chain` 10,431 (every `[sign] a op b` over 11 numbers, every `[sign] a op b op c` over 7, every operator triple of one 4-operand chain) | all pass, both fonts, 0 aborts | harfbuzz-*.json |
-| All HarfBuzz suites | Regular 287,320 / 287,320, Strict 287,364 / 287,364, 0 aborts `[[v2.0-final: confirm after D54]]` | D53; harfbuzz-*.json |
-| CoreText (macOS) | 3,055 / 3,055 lines per font; glyph streams equal to HarfBuzz on 3,046 / 3,046 | coretext-*.json |
-| Six HarfBuzz versions 2.6.4 to 15.2.0 | 12 / 12 PASS (4,888 Regular and 4,932 Strict lines each) | hb-versions.json |
-| Browsers (Playwright) | Chrome 91 / 91, Firefox 89 / 89, WebKit 82 / 82, plus their documented known rows | browsers-*.json; D53 |
+| All HarfBuzz suites | Regular 290,447 / 290,447, Strict 290,476 / 290,476, 0 aborts (orchestrator's full run on merged main `5d98de4`, ALL GREEN) | D54; harfbuzz-*.json |
+| CoreText (macOS) | 3,163 / 3,163 lines per font; glyph streams equal to HarfBuzz on 3,154 / 3,154 | coretext-*.json |
+| Six HarfBuzz versions 2.6.4 to 15.2.0 | 12 / 12 PASS (5,000 Regular and 5,044 Strict lines each, packed lines excluded) | hb-versions.json |
+| Browsers (Playwright) | Chrome 97 / 97, Firefox 95 / 95, WebKit 86 / 86, real Safari 86 / 86 | browsers.json; D54 |
 | Abort safety | Section 4.10.3: 0 WRONG on every sweep | abort-*.json |
 | RT5-A (main 97d7099) | 163 hand lines on six HarfBuzz versions, 0 disagreements; 150,000 structured random lines, 0 font-versus-oracle mismatches; 8,994 random signed decimal chains against Python's `Decimal`, 0 wrong | RT5-A |
 | RT5-B (main 97d7099) | per-op cuts on 14.2.1 and 15.2.0, both fonts, 481,283 shapings, 0 WRONG | RT5-B |
@@ -1479,14 +1479,16 @@ Python oracle.
 - **Not built:** × and ÷ with decimals or signs, mixed chains and precedence, more than 4 operands, comma
   decimals, unary `+` [D52]. These are v3 questions (Chapter 8 §8.5).
 - **The hyphen guard costs real chains:** `10-2-3=` needs `−` (U+2212) [D52; research/v2-syntax §6].
-- **The second red-team round's findings are not fixed in the release candidate.** RT5-A found seven policy
-  gaps (R5-A1 to R5-A7) and RT5-B six engine and application findings (B1 to B6) on main 97d7099; the
-  release candidate's font is the same. The fixes are D54, in progress on branch `rt5a-fix` (work-in-progress
-  commit 748d4c1: "signed-chain boundary, covered inert glyphs, look-alike separators, written-answer guard,
-  prose equality, sign needs an in-run space, crossed pending block"). D54 is not on main and has not been
-  verified; nothing in this chapter is measured with it. If it adopts RT5-B's suggested rule that a leading
-  sign needs an in-run space, `-3+5=` at the very start of a line will no longer compute in Regular.
-- **Untested:** DirectWrite, and real Safari on the release candidate (Chapter 5 §5.5).
+- **The second red-team round's misread findings are fixed in D54.** RT5-A found seven policy
+  gaps (R5-A1 to R5-A7) and RT5-B six engine and application findings (B1 to B6) on main 97d7099. D54 (branch
+  `rt5a-fix`, `ff9d695`, merged as `5d98de4`) fixes the signed-chain boundary (a signed first operand needs a space
+  or `=` right before it, after the text start, `=`, a word of 2 or more letters, or `, ; : ?`), covers 285 inert
+  glyphs and 11 look-alike points and separators, guards written answers such as `7-9=(-2)`, makes
+  "digit, spaces, `=`" prose equality, and redraws the pending block crossed by a white X. In Regular, `-3+5=` at
+  the very start of a run no longer computes. Residuals documented, not fixed: an uncovered character (CJK, emoji)
+  still ends the run (`字 -3+5=` computes), Firefox's unsigned no-break-space split, an 8-letter word look-back,
+  and `(2+3) = 5+1=`. The orchestrator's full run on merged main `5d98de4` was ALL GREEN.
+- **Untested:** DirectWrite (Chapter 5 §5.5). Real Safari 17.6 passed on the release build (86 / 86).
 
 ---
 
@@ -1525,15 +1527,15 @@ because some are insurance for engines that behave differently.
 | ÷ by one digit correct for A ≤ N | PROVEN (sketch); VERIFIED-EMPIRICALLY |
 | Layout safety: no read leaves its expression | ARGUED per lookup; exercised by multi-expression suites |
 | Column locality: behaviour depends on digit values and local state, not on width | ARGUED; mapping-level reachability in D44 |
-| Fail-closed per expression on HarfBuzz and CoreText | ARGUED; VERIFIED-EMPIRICALLY (80d0e45: 0 WRONG in 15,626 forced aborts per style; release candidate: 0 WRONG in 4,150 and 4,102 uharfbuzz aborts and 141,092 aborts on six HarfBuzz versions; controls 790 and 5,948 WRONG) |
+| Fail-closed per expression on HarfBuzz and CoreText | ARGUED; VERIFIED-EMPIRICALLY (80d0e45: 0 WRONG in 15,626 forced aborts per style; release candidate: 0 WRONG in 4,115 and 4,102 uharfbuzz aborts and 139,561 budget-cut shapings on six HarfBuzz versions (141,092 at the pre-D54 RC); controls 790 and 5,948 WRONG) |
 | HarfBuzz 15.2 and newer: correct, nothing, or pending blocks, never a wrong number (D51) | ARGUED; VERIFIED-EMPIRICALLY (0 WRONG; pending only on 15.2.0) |
 | No atomic reveal exists, so intermediate states must look non-numeric (D51) | ARGUED (Chapter 6 §6.3.4) |
 | Fail-closed on DirectWrite | unknown, untested |
 | Lemma 4.7: fetch distance R+t+2 | PROVEN |
 | Claim 4.8: the signed accumulator; exhaustion and overflow | PROVEN (sketch), not independently reviewed |
 | Claim 4.9: + − chains with decimals and a signed first operand correct, W = 160, F = 8, M = 4 | PROVEN (sketch); VERIFIED-EMPIRICALLY (chain suites, CoreText, six HarfBuzz versions, RT5-A fuzz) |
-| Chain coverage: 13,608 / 13,608 reachable mappings observed; 3,085 unreachable by the column model | model CONSTRUCTED; observation VERIFIED-EMPIRICALLY |
-| Guards of the new syntax (hyphen guard, sign and written-answer guards, sign release) | VERIFIED-EMPIRICALLY on the listed cases; RT5-A and RT5-B residuals open (D54 pending) |
+| Chain coverage: 13,611 / 13,611 reachable mappings observed; 3,085 unreachable by the column model | model CONSTRUCTED; observation VERIFIED-EMPIRICALLY |
+| Guards of the new syntax (hyphen guard, sign and written-answer guards, sign release) | VERIFIED-EMPIRICALLY on the listed cases; RT5-A and RT5-B misreads fixed in D54; residuals documented (uncovered characters, Firefox unsigned NBSP split, 8-letter look-back) |
 
 ---
 
@@ -1661,12 +1663,12 @@ found the residual with spaces (R5-A5: ` 1+1 =2+3=` shows `5` in Strict), open i
     B6). The log's D51 entry now carries that note, but its allow-list sentence still says "13-glyph". Section
     4.2 uses 14.
 14. *Pending count in D53.* D53's evidence gives "pending blocks only on 15.2.0 (11,277)". That is the Strict
-    sweep; Regular has 11,273 [report: abort-engines.json]. Section 4.10.3 gives both.
+    sweep; Regular had 11,273 then and has 10,203 after D54 [report: abort-engines.json]. Section 4.10.3 gives both.
 15. *Longest backtrack.* `build/*.stats.json` reports `longest_backtrack` 174 and `longest_context` 175 from its
     formula; the compiled font's longest backtrack is 175 (FETCH_4, R + 4 + 2) [measured RC, §4.A]. Item 2's
     code-side fix (measure, not compute) is still open.
 16. *WOFF2 size.* D53 and v2 §5 give "about 30.4 KB"; the stats file gives 30,304 B (30.3 KB). This chapter
-    uses the byte count.
+    uses the byte count. At D54 the Regular WOFF2 is 35,416 B (release build).
 17. *Prototype versus integrated back end.* research/v2-syntax §3.5 describes GDEF marks `trl`, `byd`, `blk` and
     IgnoreMarks on LOCAL, RIPPLE, ZEROS and SEAL. The integrated font has none of these: the blank is the
     ligature `bq`, LOCAL and ZEROS have no flag and SEAL keeps IgnoreLigatures (Section 4.3). research/v2-syntax

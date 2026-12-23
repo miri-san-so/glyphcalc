@@ -3,8 +3,8 @@
 Source convention: `[research/NN §x]` is a research file, `[Dn]` a DECISION-LOG entry, `[RTn-m]` a red-team
 objection, `[PLAN §x]` the project plan, `[v1 §x]` and `[v2 §x]` the version documents in `docs/versions/`.
 Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. Numbers are those of the v2.0
-release candidate (`main` 26f049f: the D43 build plus D49 to D53) unless marked D43 or 80d0e45. The fixes for
-the second red-team round (D54) are pending; a marker in Section 1.6 flags the totals they may change.
+release (`main` 5d98de4: the D43 build plus D49 to D54) unless marked D43, 80d0e45 or RC. The fixes for
+the second red-team round (D54) are in these numbers.
 
 ---
 
@@ -29,7 +29,7 @@ glyph's identity can serve as memory (for example "digit 7, column 3, carry 1"),
 the line can add, subtract, multiply and divide [PLAN §2; research/05 §1, §4].
 
 The font is a fixed cascade of passes. It has no loop. The release candidate has 26 top-level lookups, 135 lookups
-in all, 2,812 glyphs and 1,748 rules, and the Regular font is 30,304 bytes as WOFF2 [D53; v2 §5; build stats]. How such a
+in all, 3,109 glyphs and 1,766 rules, and the Regular font is 35,416 bytes as WOFF2 [D54; v2 §5; build stats]. How such a
 cascade can line up the columns of numbers whose lengths are not known when the font is built is the technical
 core of Chapters 3 and 4.
 
@@ -115,11 +115,10 @@ that no later chapter has to be read with a larger claim in mind.
 - **The model is of engines, not of OpenType** [RT3-8].
 - **Not tested on DirectWrite.** No Windows machine has run these fonts. Word and native Windows applications
   are therefore unsupported until tested [research/02 §6; D15; v2 §11].
-- **Safari is one version, and not the release candidate.** For the release candidate the evidence is CoreText
-  through a Swift harness (3,055 of 3,055 oracle checks per font; 3,046 of 3,046 glyph streams identical to
-  HarfBuzz) and WebKit in Playwright (82 of 82 plus 7 known rows) [D53; report: coretext-*.json, browsers-*.json].
-  Real Safari 17.6 (macOS 14.6.1) was run on a D43-era build only (main `c3d29e9`: 51/51 + 3 known, the same rows
-  as WebKit then) [v2 §10; PLAN §6]. Other Safari and macOS versions are untested.
+- **Safari is one version.** The release evidence is CoreText through a Swift harness (3,163 of 3,163 oracle checks
+  per font; 3,154 of 3,154 glyph streams identical to HarfBuzz), WebKit in Playwright (86 of 86) and real Safari 17.6
+  (macOS 14.6.1) on the release build (86 of 86) [D54; report: coretext-*.json, browsers.json]. Other Safari and macOS
+  versions are untested.
 - **A wrong answer is possible in one way that cannot be removed.** If a host splits the shaping run inside the
   first number, the font sees a valid-looking suffix and shows a plausible wrong sum. No font can see across a
   style change. The project ships a second font (Strict) that turns such splits into "no result", and states the
@@ -160,9 +159,9 @@ temporarily hides the other operand (Lemma 5, PROVEN). What was built:
 - division by one digit, and, as insurance for engines that might cap context, a multi-board variant built and
   verified (D33; research/08 §6A).
 
-Evidence for the release candidate is in Chapter 5: 287,320 of 287,320 HarfBuzz 15 cases in Regular and 287,364
-of 287,364 in Strict, 0 aborts; reachable rule coverage 13,608 of 13,608, with 3,085 mappings proven
-unreachable; the six-version HarfBuzz matrix 12 of 12; timings as above [D53]. The
+Evidence for the release candidate is in Chapter 5: 290,447 of 290,447 HarfBuzz 15 cases in Regular and 290,476
+of 290,476 in Strict, 0 aborts; reachable rule coverage 13,611 of 13,611, with 3,085 mappings proven
+unreachable; the six-version HarfBuzz matrix 12 of 12; timings as above [D54]. The
 claim is about the *number of passes*, which is constant in the width; the cost in glyphs, bytes and time is
 reported in the same chapters and is not constant [RT3-4].
 
@@ -204,14 +203,17 @@ Decimals, a signed first number and chains work for + and − only; × and ÷ ta
 brackets, decimal quotients (planned for v2.1) and division by a multi-digit divisor are not built (Chapter 8,
 Section 8.5).
 
-Verification on the same build, from `glyphcalc/tests/reports/` (the orchestrator's full re-run, D53): 287,320
-of 287,320 HarfBuzz 15 cases correct and abort-free in Regular (including every 3-digit by 2-digit product and
-10,431 small chains) `[[v2.0-final: confirm after D54]]`; CoreText 3,055 of 3,055; six HarfBuzz versions from
+Verification on the same build, from `glyphcalc/tests/reports/` (the orchestrator's full run on merged main `5d98de4`, D54,
+ALL GREEN in 2,415 s): 290,447
+of 290,447 HarfBuzz 15 cases correct and abort-free in Regular (including every 3-digit by 2-digit product and
+10,431 small chains; Strict 290,476 of 290,476) [D54]; CoreText 3,163 of 3,163; six HarfBuzz versions from
 2.6.4 to 15.2.0 all pass; forced-abort sweeps in uharfbuzz and in the six real versions show 0 wrong results.
 Chapter 5 gives the definitions and the limits of these numbers. Two red-team rounds attacked the finished
 fonts (Chapter 8, Section 8.7). The first (D48) led to the fixes D49 to D51, all in these numbers. The second
 (RT5) found no arithmetic error but seven misread policy gaps and six engine and application findings, some
-of which show a wrong-looking number in Regular; their fixes (D54) are pending and not in these numbers.
+of which show a wrong-looking number in Regular; their misread fixes (D54: signed chains need an in-run space, 285 inert
+covered glyphs and 11 look-alike points, the written-answer guard, prose equality, a pending block crossed by a white X)
+are in these numbers.
 
 ## 1.7 Reading guide
 

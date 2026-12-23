@@ -7,8 +7,7 @@ shaping engines, and where those engines disagree. The calculator font is the be
 product claim [PLAN §8; RT3-14 in research/DECISION-LOG.md].
 
 Convention. Placeholders of the form `[[v2: ...]]` mark results that do not exist yet; numbers are those of
-the v2.0 release candidate (main 26f049f) unless marked D43 or 80d0e45, and one marker per chapter flags totals
-to confirm after D54. Claims carry a source in brackets: `[research/05 §4.1]` is a research file and
+the v2.0 release (main 5d98de4, D54 verified) unless marked D43, 80d0e45 or RC. Claims carry a source in brackets: `[research/05 §4.1]` is a research file and
 section, `[D29]` is a DECISION-LOG entry, `[RT3-6]` is a red-team objection.
 
 Status of the chapters in this folder:
@@ -19,10 +18,10 @@ Status of the chapters in this folder:
 | 2 Background and prior art | `02-background.md` | drafted |
 | 3 Model and theorems | `03-model-and-theorems.md` | drafted |
 | 4 Constructions | `04-constructions.md` | drafted; Sections 4.2 to 4.10 at 80d0e45 with release-candidate notes, Section 4.11 (decimals, signed first operand, chains) at the v2.0 release candidate 26f049f; totals to confirm after D54 |
-| 5 Implementation and verification | `05-implementation-and-verification.md` | drafted (numbers are the v2.0 release candidate; totals to confirm after D54; DirectWrite placeholder remains) |
+| 5 Implementation and verification | `05-implementation-and-verification.md` | drafted (numbers are the v2.0 release, D54 verified; DirectWrite placeholder remains) |
 | 6 Engine limits | `06-engine-limits.md` | drafted |
 | 7 Ethics and dual use | `07-ethics.md` | drafted |
-| 8 Conclusion and open problems | `08-conclusion.md` | drafted (release candidate; both red-team rounds described; D54 fixes pending) |
+| 8 Conclusion and open problems | `08-conclusion.md` | drafted (release candidate; both red-team rounds described; D54 fixes adopted) |
 
 ---
 
@@ -90,16 +89,15 @@ Status of the chapters in this folder:
   subsetting; mapping coverage; Windows kit; red-team process [RT1 to RT3].
 - Results table with sources, and the cases where a document and a report differ.
 - What the tests taught the tests (D32, D37, D38, D42).
-- Threats to validity: DirectWrite, Safari not re-run, width-only browser checks, oracle shares policy and constants,
+- Threats to validity: DirectWrite, one Safari version, width-only browser checks, oracle shares policy and constants,
   "exhaustive" is small-domain, coverage (85.7% of mappings observed at D43; after D44 every unobserved mapping is
-  proven unreachable, 1,486 of them, and reachable coverage is 100%; release candidate 13,608 observed, 3,085
-  proven unreachable, D53), abort-sweep sampling, six versions only,
+  proven unreachable, 1,486 of them, and reachable coverage is 100%; release 13,611 observed, 3,085
+  proven unreachable, D54), abort-sweep sampling, six versions only,
   timing noise, untested invariants.
 - Formal verification route: decidable equivalence of rational transductions, not carried out [RT3-10; research/05
   Corollary 2c].
 - Open placeholders: `[[v2: Windows DirectWrite results]]` (no Windows data exists). Filled for the release
-  candidate: syntax-extension tests, the red-team rounds (RT4 and RT5; D54 pending), final numbers (marked to
-  confirm after D54).
+  candidate: syntax-extension tests, the red-team rounds (RT4 and RT5; D54 adopted and verified), final numbers (D54, verified).
 
 ## Chapter 6. Engine limits (drafted: `06-engine-limits.md`)
 
@@ -130,7 +128,7 @@ Status of the chapters in this folder:
 - Future work: v2.1 exact decimal division with a repetend bar (planned, D55 in progress); v3 prototypes of D46
   (multi-digit ÷ with K = 4, tiered rods W1 = 20, `=?`).
 - What was not shown, platform limits, limits of the tests, lessons (D32, D37, D38, D42, D51), and the two
-  red-team rounds on the finished fonts (RT4: D48 to D51; RT5: D54 pending).
+  red-team rounds on the finished fonts (RT4: D48 to D51; RT5: D54, verified).
 
 ---
 

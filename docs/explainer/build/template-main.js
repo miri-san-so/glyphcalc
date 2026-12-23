@@ -12,21 +12,24 @@
   const EVENT_CHANGE = "change";
   const EVENT_CLICK = "click";
   const BLOCK = "▮";
+  /* The font's pending block (D54): the digit cell cut into four solid triangles by a white X, over the result underline. */
+  const PENDING_TRIANGLES = "1,0 9,0 5,6|1,14 9,14 5,8|0,1 0,13 4,7|10,1 10,13 6,7";
+  const PENDING_LABEL = "pending block";
   const PLAY_LABEL = "Play";
   const PAUSE_LABEL = "Pause";
   const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
   const PRESETS = [
-    ["129+871=", ""], ["512*512=", ""], ["17/5=", ""], ["1.5+2.25=", ""], ["-3+5=", ""], ["12-4+7=", ""],
+    ["129+871=", ""], ["512*512=", ""], ["17/5=", ""], ["1.5+2.25=", ""], ["Balance -3+5=", "space before a signed chain"], ["12-4+7=", ""],
     ["2024-12-23=", "left alone"], ["2+2=5", "written answer, left alone"]
   ];
   const FONT_LABELS = {
-    regular: "GlyphCalc Regular · woff2 · 30,304 bytes",
-    strict: "GlyphCalc Strict · woff2 · 30,432 bytes"
+    regular: "GlyphCalc Regular 2.000 · woff2 · 35,416 bytes",
+    strict: "GlyphCalc Strict 2.000 · woff2 · 35,448 bytes"
   };
   const LOOKUP_INFO = {
-    GLUE: ["6", "", 1], TAG: ["8", "", 80], CONFIRM: ["6", "", 77], PAD_OPERANDS: ["6", "", 36], PAD: ["2", "", 252],
+    GLUE: ["6", "", 1], TAG: ["8", "", 84], CONFIRM: ["6", "", 91], PAD_OPERANDS: ["6", "", 36], PAD: ["2", "", 252],
     COPY_A: ["6", "", 10], FETCH_1: ["8", "IgnoreLigatures", 29], FETCH_2: ["8", "IgnoreLigatures", 29],
     FETCH_3: ["8", "IgnoreLigatures", 29], FETCH_4: ["8", "IgnoreLigatures", 29], NORMALIZE: ["8", "", 31],
     MUL_FILL_A0: ["8", "IgnoreLigatures IgnoreMarks", 10], MUL_FILL_A: ["8", "", 10], MUL_CSA: ["8", "", 101],
@@ -84,7 +87,7 @@
   const ABORT_FULL = {
     "129+871=": "129+871=1000", "512*512=": "512*512=262144", "129+871= 3-5= 17/5=": "129+871=1000 3-5=-2 17/5=3r2"
   };
-  const OUTCOME_NAMES = { correct: "correct", no_result: "no result", partial: "partial", pending: "pending ▮", WRONG: "WRONG" };
+  const OUTCOME_NAMES = { correct: "correct", no_result: "no result", partial: "partial", pending: "pending", WRONG: "WRONG" };
   const OUTCOME_ORDER = ["correct", "partial", "no_result", "pending", "WRONG"];
   const GUARD_FILTERS = [["all", "All"], ["written", "Written answers"], ["lookalike", "Look-alikes"], ["format", "Number formats"], ["spaces", "Spaces and signs"]];
   const GUARD_V1_KIND = { "2+2= 5": "written", "1 000+1=": "format", "0x10+1=": "format", "l29+871=": "lookalike" };
@@ -94,22 +97,29 @@
     ["10-2-3=", "two ASCII hyphens: left alone"], ["10−2−3=", "U+2212 minus: computes"],
     ["2024−12−23=", "U+2212 minus: a real subtraction"]
   ];
+  /* D54 no-result cases, shown live from the undergrad level up. */
+  const GUARD_LIVE_D54 = [
+    ["-3+5=", "signed chain at the very start: left alone in Regular"], [" -3+5=", "a space before the sign: computes"],
+    ["7-9=(-2)", "written answer in brackets"], ["(2+3) -3+5=", "sign after a bracket: not licensed"],
+    ["2 = 3+4=", "prose equality: digit, spaces, ="], ["1，000+1=", "full-width comma: a look-alike separator"]
+  ];
+  const LEVEL_D54_CASES = 3;
   const PROOF_FIGS = [
-    { num: ["287,320 / 287,320", "287,364 / 287,364"], label: "lines shaped on HarfBuzz 15.0, all correct, 0 aborts (includes 224,700 exhaustive cases and 10,431 exhaustive chains)", src: "tests/reports/harfbuzz-*.json" },
-    { num: ["13,608 / 13,608", "13,608 / 13,608"], label: "reachable rule mappings observed; 3,085 more of the 16,693 are proven unreachable", src: "coverage-*.json (D44, D53)" },
-    { num: ["4,888 / 4,888", "4,932 / 4,932"], label: "correct on each of six HarfBuzz builds: 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 (12 / 12 runs PASS)", src: "hb-versions.json" },
-    { num: ["3,055 / 3,055", "3,055 / 3,055"], label: "CoreText (macOS) lines correct; glyph streams identical to HarfBuzz on 3,046 / 3,046", src: "coretext-*.json" },
-    { num: ["91 · 89 · 82", "91 · 89 · 82"], label: "browser test rows passed in Chrome, Firefox and WebKit (plus 2 and 7 rows of documented known limits)", src: "browsers.json" },
-    { num: ["15,159 / 15,159", "15,203 / 15,203"], label: "lines decoded from glyph outlines alone, with no glyph names or tables", src: "outline-decoder.json" },
-    { num: ["151 + 185", "151 + 185"], label: "red-team inputs (RT1, RT4) kept as regression tests with the exact expected line", src: "tests/rt1_cases.py, rt4_cases.py" },
-    { num: ["0 wrong", "0 wrong"], label: "in 12 forced-abort sweeps on the real HarfBuzz 2.6.4 to 15.2.0 engines", src: "abort-engines.json" },
+    { num: ["290,447 / 290,447", "290,476 / 290,476"], label: "lines shaped on HarfBuzz 15.0, all correct, 0 aborts (includes 224,700 exhaustive cases and 10,431 exhaustive chains)", src: "tests/reports/harfbuzz-*.json" },
+    { num: ["13,611 / 13,611", "13,611 / 13,611"], label: "reachable rule mappings observed; 3,085 more of the 16,696 are proven unreachable", src: "coverage-*.json (D44, D53)" },
+    { num: ["12 / 12", "12 / 12"], label: "HarfBuzz builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 × both fonts PASS (5,172 Regular / 5,216 Strict lines per build; on 2.6.4, 2 packed lines per font are blank over the HarfBuzz 2.x output cap, a documented limit; worst sanitizer budget 8.12%)", src: "hb-versions.json" },
+    { num: ["3,163 / 3,163", "3,163 / 3,163"], label: "CoreText (macOS) lines correct; glyph streams identical to HarfBuzz on 3,154 / 3,154", src: "coretext-*.json" },
+    { num: ["97 · 95 · 86 · 86", "97 · 95 · 86 · 86"], label: "browser test rows passed in Chrome, Firefox, WebKit and Safari (plus 2, 9 and 9 rows of documented known limits)", src: "browsers.json" },
+    { num: ["15,586 / 15,586", "15,615 / 15,615"], label: "lines decoded from glyph outlines alone, with no glyph names or tables", src: "outline-decoder.json" },
+    { num: ["151 + 185 + 110", "151 + 185 + 110"], label: "red-team inputs (RT1, RT4, RT5) kept as regression tests with the exact expected line", src: "tests/rt1_cases.py, rt4_cases.py, rt5_cases.py" },
+    { num: ["0 wrong", "0 wrong"], label: "in 12 forced-abort sweeps (139,561 budget-cut shapings) on the real HarfBuzz 2.6.4 to 15.2.0 engines", src: "abort-engines.json" },
     { num: ["790 · 5,948", "790 · 5,948"], label: "wrong results the abort tests catch in two older control fonts, as they must", src: "abort-safety-v1-control.json, abort-engines-control.json" }
   ];
   const PROOF_CHART = [
-    { name: "uharfbuzz 15.0", sub: "burner-lookup sweep", data: [[132, 3998, 20, 0, 0], [131, 3953, 18, 0, 0]] },
-    { name: "HarfBuzz 2.6.4–11.0.0", sub: "same on each of 4", data: [[72, 4194, 262, 0, 0], [73, 4219, 262, 0, 0]] },
-    { name: "HarfBuzz 14.2.1", sub: "real engine", data: [[3234, 18566, 2341, 0, 0], [3234, 18645, 2341, 0, 0]] },
-    { name: "HarfBuzz 15.2.0", sub: "real engine", data: [[819, 16064, 0, 11273, 0], [819, 16151, 0, 11277, 0]] }
+    { name: "uharfbuzz 15.0", sub: "burner-lookup sweep", data: [[146, 3949, 20, 0, 0], [131, 3953, 18, 0, 0]] },
+    { name: "HarfBuzz 2.6.4–11.0.0", sub: "same on each of 4", data: [[120, 3928, 262, 0, 0], [73, 4219, 262, 0, 0]] },
+    { name: "HarfBuzz 14.2.1", sub: "real engine", data: [[2966, 17610, 2341, 0, 0], [3234, 18645, 2341, 0, 0]] },
+    { name: "HarfBuzz 15.2.0", sub: "real engine", data: [[1158, 16500, 0, 10203, 0], [855, 16975, 0, 11277, 0]] }
   ];
   const PROOF_CHART_KEYS = ["correct", "no_result", "partial", "pending", "WRONG"];
 
@@ -237,7 +247,7 @@
    */
   function levelText(key) {
     try {
-      return TEXT[key]?.[state.level] ?? "";
+      return (TEXT[key]?.[state.level] ?? "").replaceAll(BLOCK, pendingHtml());
     } catch (error) {
       reportError("levelText", error);
       return "";
@@ -281,6 +291,7 @@
       renderRods();
       renderGrid();
       renderAbort();
+      renderGuardLive();
       if (fromUser) {
         storeLevel(state.level);
         if (window.history?.replaceState) {
@@ -396,6 +407,49 @@
   }
 
   /**
+   * SVG polygons of the font's pending block: four triangles cut by a white X, plus the result underline.
+   * @returns {string} SVG child markup in a 10 × 17 box.
+   */
+  function pendingShapes() {
+    try {
+      const triangles = PENDING_TRIANGLES.split("|").map((points) => `<polygon points="${points}"/>`).join("");
+      return `${triangles}<rect x="-0.5" y="15.4" width="11" height="1.3"/>`;
+    } catch (error) {
+      reportError("pendingShapes", error);
+      return "";
+    }
+  }
+
+  /**
+   * Inline HTML drawing of one pending block, sized to the surrounding text.
+   * @returns {string} HTML.
+   */
+  function pendingHtml() {
+    try {
+      return `<svg class="pend" viewBox="-0.5 0 11 17" role="img" aria-label="${PENDING_LABEL}">${pendingShapes()}</svg>`;
+    } catch (error) {
+      reportError("pendingHtml", error);
+      return escapeHtml(BLOCK);
+    }
+  }
+
+  /**
+   * The pending block as an SVG group for the rods drawing.
+   * @param {number} left - x of the cell's left edge.
+   * @param {number} top - y of the cell's top edge.
+   * @param {number} scale - size factor (1 = 10 × 17 units).
+   * @returns {string} SVG markup.
+   */
+  function pendingSvgGroup(left, top, scale) {
+    try {
+      return `<g transform="translate(${left} ${top}) scale(${scale})" style="fill:var(--accent)" aria-label="${PENDING_LABEL}">${pendingShapes()}</g>`;
+    } catch (error) {
+      reportError("pendingSvgGroup", error);
+      return "";
+    }
+  }
+
+  /**
    * Build the "on screen" line of a stage: visible glyphs, results styled.
    * @param {Array} glyphs - expanded stage.
    * @returns {string} HTML.
@@ -404,7 +458,7 @@
     try {
       return glyphs.filter((glyph) => glyph.visible).map((glyph) => {
         if (glyph.shown === BLOCK) {
-          return `<span class="blk">${BLOCK}</span>`;
+          return pendingHtml();
         }
         return isResultGlyph(glyph.name) ? `<span class="res">${escapeHtml(glyph.shown)}</span>` : escapeHtml(glyph.shown);
       }).join("");
@@ -575,7 +629,8 @@
         sub = state.level === 0 ? "helper" : (KIND_WORDS[info.kind] ?? KIND_WORDS.other);
       }
       const count = run.count > 1 ? `<span class="ct">×${run.count}</span>` : "";
-      return `<div class="${classes}" title="${escapeHtml(title)}">${main ? `<span class="gl">${escapeHtml(main)}</span>` : ""}${sub ? `<span class="nm">${escapeHtml(sub)}</span>` : ""}${count}</div>`;
+      const mainHtml = main === BLOCK ? pendingHtml() : escapeHtml(main);
+      return `<div class="${classes}" title="${escapeHtml(title)}">${main ? `<span class="gl">${mainHtml}</span>` : ""}${sub ? `<span class="nm">${escapeHtml(sub)}</span>` : ""}${count}</div>`;
     } catch (error) {
       reportError("tileHtml", error);
       return "";
@@ -614,7 +669,7 @@
       } else {
         const lookup = DATA.lookups[step - 1];
         const prefix = isNoop(state.pipeExample, step) ? NOOP_PREFIX[state.level] : "";
-        line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[lookup] : lookup)}</span>${escapeHtml(prefix + stepText(lookup))}`;
+        line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[lookup] : lookup)}</span>${escapeHtml(prefix + stepText(lookup)).replaceAll(BLOCK, pendingHtml())}`;
       }
       const visibleCount = current.filter((glyph) => glyph.visible).length;
       const parts = [`<span>after <b>${step}</b> of 23 lookups</span>`, `<span><b>${formatNumber(current.length)}</b> glyphs, <b>${visibleCount}</b> drawn</span>`];
@@ -868,7 +923,7 @@
       }
       let screen = "";
       if (rod.state === "sealed") {
-        screen = `<text x="${centerX}" y="306" text-anchor="middle" style="fill:var(--accent);font-size:26px">${BLOCK}</text>`;
+        screen = pendingSvgGroup(centerX - 8, 284, 1.6);
       } else if (rod.state === "visible") {
         screen = `<text x="${centerX}" y="306" text-anchor="middle" style="fill:var(--accent);font-size:26px;text-decoration:underline">${rod.value}</text>`;
       }
@@ -1058,7 +1113,7 @@
       }
       match = /^hs(\d)$/.exec(name);
       if (match) {
-        return { cls: "on", html: `<span class="v blk">${BLOCK}</span>` };
+        return { cls: "on", html: `<span class="v">${pendingHtml()}</span>` };
       }
       match = /^res(\d)$/.exec(name);
       if (match) {
@@ -1211,7 +1266,7 @@
           return escapeHtml(token);
         }
         const extra = token.slice(base.length);
-        const extraHtml = Array.from(extra).map((character) => (character === BLOCK ? `<span class="blk">${BLOCK}</span>` : `<span class="res">${escapeHtml(character)}</span>`)).join("");
+        const extraHtml = Array.from(extra).map((character) => (character === BLOCK ? pendingHtml() : `<span class="res">${escapeHtml(character)}</span>`)).join("");
         return escapeHtml(base) + extraHtml;
       }).join(" ");
     } catch (error) {
@@ -1278,7 +1333,7 @@
       const totals = info.totals;
       const totalCount = OUTCOME_ORDER.reduce((sum, key) => sum + (totals[key] ?? 0), 0);
       byId("abort-stack").innerHTML = OUTCOME_ORDER.map((key) => (totals[key] ? `<span class="k-${key}" style="flex-grow:${totals[key]}"></span>` : "")).join("");
-      byId("abort-keys").innerHTML = OUTCOME_ORDER.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])} ${formatNumber(totals[key] ?? 0)}</span>`).join("") + `<span>${formatNumber(totalCount)} budgets tried${info.exhaustive ? " (every budget)" : " (sampled; every one in SEAL and REVEAL)"}</span>`;
+      byId("abort-keys").innerHTML = OUTCOME_ORDER.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])}${key === "pending" ? ` ${pendingHtml()}` : ""} ${formatNumber(totals[key] ?? 0)}</span>`).join("") + `<span>${formatNumber(totalCount)} budgets tried${info.exhaustive ? " (every budget)" : " (sampled; every one in SEAL and REVEAL)"}</span>`;
       document.querySelectorAll("#abort-versions input").forEach((input) => {
         input.checked = input.value === state.abortVersion;
       });
@@ -1450,7 +1505,8 @@
    */
   function renderGuardLive() {
     try {
-      byId("guard-live").innerHTML = GUARD_LIVE.map((item) => `<figure><div class="drawn" dir="ltr" style="font-size:28px">${escapeHtml(item[0])}</div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join("");
+      const cases = state.level >= LEVEL_D54_CASES ? GUARD_LIVE.concat(GUARD_LIVE_D54) : GUARD_LIVE;
+      byId("guard-live").innerHTML = cases.map((item) => `<figure><div class="drawn" dir="ltr" style="font-size:28px">${escapeHtml(item[0])}</div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join("");
     } catch (error) {
       reportError("renderGuardLive", error);
     }
@@ -1491,9 +1547,9 @@
         const bars = counts.map((value, index) => (value ? `<span class="k-${PROOF_CHART_KEYS[index]}" style="flex-grow:${value}" title="${escapeHtml(`${OUTCOME_NAMES[PROOF_CHART_KEYS[index]]}: ${formatNumber(value)}`)}"></span>` : "")).join("");
         return `<div class="chart-row"><div><div class="nm">${escapeHtml(row.name)}</div><div class="sub">${escapeHtml(row.sub)} · ${formatNumber(total)} aborts · <b>${formatNumber(counts[4])} wrong</b></div></div><div class="stack">${bars}</div></div>`;
       }).join("");
-      byId("proof-keys").innerHTML = PROOF_CHART_KEYS.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])}</span>`).join("");
-      byId("proof-coverage").innerHTML = `<span class="k-correct" style="flex-grow:13608"></span><span class="k-unreach" style="flex-grow:3085"></span>`;
-      byId("proof-coverage-keys").innerHTML = `<span><i class="k-correct"></i>observed in tests 13,608</span><span><i class="k-unreach"></i>proven unreachable 3,085</span><span>of 16,693 defined mappings; reachable coverage 100%</span>`;
+      byId("proof-keys").innerHTML = PROOF_CHART_KEYS.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])}${key === "pending" ? ` ${pendingHtml()}` : ""}</span>`).join("");
+      byId("proof-coverage").innerHTML = `<span class="k-correct" style="flex-grow:13611"></span><span class="k-unreach" style="flex-grow:3085"></span>`;
+      byId("proof-coverage-keys").innerHTML = `<span><i class="k-correct"></i>observed in tests 13,611</span><span><i class="k-unreach"></i>proven unreachable 3,085</span><span>of 16,696 defined mappings; reachable coverage 100%</span>`;
     } catch (error) {
       reportError("renderProof", error);
     }

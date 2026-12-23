@@ -429,7 +429,7 @@ cover the whole calculator (+, −, ×, ÷, guards and display), not the adder a
 top-level lookups, 97 lookups, 400 subtables, 1,442 rules, GSUB 127,548 bytes (D43 build) [D43; v2 §5]. The
 v2.0 release candidate replaces FETCH_B and FETCH_A by one Type 8 fetch pass per chain operand, reading at
 R+t+2 in a view where the operands already read are hidden ligatures (Chapter 4 §4.11, Lemma 4.7): 2,812
-glyphs, 26 top-level and 135 lookups, GSUB 167,644 bytes [D53].
+glyphs, 26 top-level and 135 lookups, GSUB 167,644 bytes [D53]; D54 raised these to 3,109 glyphs and 169,202 bytes.
 The + and − rods add no glyphs that depend on W [D36].
 
 **Correctness** [research/05 §4.1, PROVEN by Lemma 5 and induction from k = 1 leftwards in ADD]. Slot r_k
@@ -463,9 +463,9 @@ adds exhaustive small cases: all 2,464,200 add and subtract cases at W = 3, 0 fa
 research/05 §5 update]. For the shipped fonts (D43 build): the exhaustive HarfBuzz suite gives Regular
 267,574 / 267,574 and Strict 267,618 / 267,618 lines correct with 0 aborts, CoreText 2,402 / 2,402 per
 style, and every defined GSUB mapping is either observed (9,281) or proven unreachable (1,486), so reachable
-coverage is 100 % [D43; D44]. For the release candidate: Regular 287,320 / 287,320 and Strict 287,364 /
-287,364, CoreText 3,055 / 3,055, reachable coverage 13,608 / 13,608 with 3,085 mappings proven unreachable
-[D53]. Chapter 5 gives the suites.
+coverage is 100 % [D43; D44]. For the release (D54): Regular 290,447 / 290,447 and Strict 290,476 /
+290,476, CoreText 3,163 / 3,163, reachable coverage 13,611 / 13,611 with 3,085 mappings proven unreachable
+[D54]. Chapter 5 gives the suites.
 
 **Limits** [research/05 §9; D29]. Offset16 in type 8 and format-3 subtables caps the span at about 32,700
 glyphs (W = 32,000 builds, W = 33,000 did not). Within the 12.0 to 15.1 budget, K ≲ 16,000 for short inputs.

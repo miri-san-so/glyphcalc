@@ -33,17 +33,17 @@ Operations (v2 release candidate, not tagged):
 
 ## What's been checked, and how
 
-Figures are D53's and `glyphcalc/tests/reports/`; they come from the sub-agent's full run (ALL GREEN). **The orchestrator's full re-run on merged main was still in progress**, and a new `run_all.sh` overwrites the reports.
+Figures are D53's and D54's and `glyphcalc/tests/reports/`; they come from the sub-agent's full run (ALL GREEN). The orchestrator's full re-run on merged main `5d98de4` was ALL GREEN (2,415 s, real Safari included). A new `run_all.sh` overwrites the reports.
 
-- **Shaping tests:** 287,320 (Regular) and 287,364 (Strict) HarfBuzz cases, 3,055 CoreText cases per font, 288 structural invariants. **0 wrong.**
-  CoreText's glyph output is identical to HarfBuzz's (3,046 of 3,046 streams).
-- **Browsers:** in-page checks pass in Chrome (91/91), Firefox (89/89 + 2 known) and WebKit (82/82 + 7 known). Real Safari 17.6 was last run on the D43 build (51/51 + 3 known), not on the release candidate.
+- **Shaping tests:** 290,447 (Regular) and 290,476 (Strict) HarfBuzz cases, 3,163 CoreText cases per font, 288 structural invariants. **0 wrong.**
+  CoreText's glyph output is identical to HarfBuzz's (3,154 of 3,154 streams).
+- **Browsers:** in-page checks pass in Chrome (97/97), Firefox (95/95) and WebKit (86/86). Real Safari 17.6 passes 86/86.
 - **Live typing in Chrome:** automated keystrokes, backspace, editing in the middle. All pass (0 failures). A control font without the fix fails, which proves the test works.
 - **PDF text layer:** printing to PDF from Chrome, WebKit and Firefox gives the typed text back (Regular 26/26, Strict 17/17 on each). The result is never in the text layer.
 - **Abort safety:** forced aborts on uharfbuzz 15.0 gave 0 wrong answers (blank, or on a line of several sums, some sums answered and some blank). The same sweep on the real HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0: 0 wrong. Pending blocks (▮) appear on 15.2.0 only. A font from before the fix shows 5,948 wrong on 15.2.0, so the test sees the bug.
-- **Red team:** RT1 to RT3 answered; RT4 (3 attackers on the finished multiplication build) found misreads (`10 - 3+2=5`, `2+2≠5`, look-alike characters), a PDF text-layer problem, small-caps splits, vertical-text metrics and HarfBuzz 15.2's changed abort rule; all fixed (D49 to D51) or documented as host rules. **RT5, a second round on the fixed build, is in progress.**
+- **Red team:** RT1 to RT3 answered; RT4 (3 attackers on the finished multiplication build) found misreads (`10 - 3+2=5`, `2+2≠5`, look-alike characters), a PDF text-layer problem, small-caps splits, vertical-text metrics and HarfBuzz 15.2's changed abort rule; all fixed (D49 to D51) or documented as host rules. **RT5, a second round on the fixed build, is done: misread fixes in D54 (done and verified, ALL GREEN on merged main).**
   - The GSUB-drop risk you asked about is measured on 6 HarfBuzz versions on every full run. v2 uses 3.5 to 4.8% of the budget on 3.4.0 and later, and 8.2% on HarfBuzz 2.6.4 (`hb-versions.json`).
-- **Coverage:** every mapping in the font is either observed (13,608) or proven unreachable (3,085); 13,608 of 13,608 reachable (D44, D53).
+- **Coverage:** every mapping in the font is either observed (13,611) or proven unreachable (3,085); 13,611 of 13,611 reachable (D44, D53, D54).
 - **Fuzzing:** about 1.9M random strings, 0 wrong answers from the arithmetic logic (a v1-build figure; not repeated for v2).
 
 ## Known limits (documented, not bugs we can fix in a font)
@@ -77,7 +77,7 @@ Limits:
 
 1. **Windows / DirectWrite:** not tested; no Windows machine here. The multiplication grid and the chain passes are untested there too.
 2. **The repo is private:** https://github.com/miri-san-so/glyphcalc. Make it public when you're ready.
-3. **Release v2:** wait for the orchestrator's full re-run and RT5, then tag `v2.0`. v2 is the release candidate; decimals, a signed first number and chains (D52, D53), N×N multiplication (D43) and the `ss01` bead digits (D39) are built.
+3. **Release v2:** the orchestrator's full re-run after D54 is done (ALL GREEN); tag `v2.0` (dated 2026-12-23). v2 is the release candidate; decimals, a signed first number and chains (D52, D53), N×N multiplication (D43) and the `ss01` bead digits (D39) are built.
 4. **Not in v2 (v3 candidates, D46):** a visible `=?` for an expression without a result (it conflicted with abort safety until the prototype showed how to keep it fail-closed), tiered rods, multi-digit division. The demo page has no `ss01` switch yet.
 
 ## Where to read more
