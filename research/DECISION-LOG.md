@@ -784,13 +784,15 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
       - Browsers: Chrome 56/56, Firefox 55/55, WebKit 51/51.
       - Live typing: 0 genuine failures.
       - Version matrix: 12/12.
-  - **Size:** 2,239 glyphs (was 1,537), 97 lookups, 400 subtables, GSUB 127,548 B, WOFF2 20.9 KB.
+  - **Size:** 2,239 glyphs (was 1,537), 97 lookups, 400 subtables, GSUB 127,548 B. WOFF2 per
+    `build/*.stats.json`: Regular 20,776 B, Strict 20,984 B, LCD 20,872 B.
   - **Budgets:**
     - Worst sanitizer use: 6.38%, on HarfBuzz 2.6.4.
     - HarfBuzz 2.6.4 nested calls per character: `1×1=` 19.5%, `512*512=` 12.3%, 20×20 6.1%. The
       worst line in the whole font is now ÷ `17/5=` at 23.1%.
     - HarfBuzz 14.2.1 ops peak: 42.2% of its budget (`9×` followed by 11 digits).
-    - Growth: at most 21.9×.
+    - Growth: worst × in the CoreText report is `1*2=` at 21.25× (Strict 17.2×); the prototype's
+      CoreText worst was 21.9×.
   - **Chrome layout time:** `512*512=` 0.33 ms, 20×20 3.8 ms.
 - **Limits:**
   - DirectWrite is untested; the Windows kit now includes `512*512=` and 20×20.
