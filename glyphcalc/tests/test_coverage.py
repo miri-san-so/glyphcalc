@@ -48,6 +48,7 @@ import coverage_reach  # noqa: E402
 import coverage_unreachable  # noqa: E402
 import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
+import testpool  # noqa: E402
 from testlib import constants  # noqa: E402
 
 STYLE_BOTH = "both"
@@ -101,6 +102,7 @@ def parse_arguments(argv=None):
                             help="sample every suite except lengths/maxlen/edge/rt1 down to this many lines")
         parser.add_argument("--cases-per-operator", type=int, default=3000)
         parser.add_argument("--seed", type=int, default=20261223)
+        testpool.add_jobs_argument(parser)
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -519,39 +521,21 @@ def run_style(style, arguments):
             font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
         lines = collect_lines(style, arguments, max_digits)
         observer = LookupObserver(lookup_names)
-        families = operator_families()
-        pairs = {family: set() for family in FAMILY_ORDER}
-        wrong, aborted = [], 0
-        for suite_name, text in lines:
-            snapshot = observer.shape(uharfbuzz, font, text)
-            if snapshot is None:
-                aborted += 1
-                continue
-            glyph_ids, clusters = snapshot
-            actual = testlib.decode_glyphs([glyph_order[glyph_id] for glyph_id in glyph_ids], clusters, text,
-                                           display_map, mark_results=True)
-            expected = oracle.render(text, mark_results=True)
-            if actual != expected:
-                wrong.append({"suite": suite_name, "input": text, "expected": expected, "actual": actual})
-            else:
-                record_length_pairs(text, oracle, families, pairs)
+        jobs = testpool.resolve_jobs(arguments.jobs)
+        division_lines = [(suite_name, text) for suite_name, text in lines if test_harfbuzz.is_division_line(text)]
+        if jobs <= 1:
+            wrong, aborted, pairs = observe_lines(observer, uharfbuzz, font, glyph_order, display_map, oracle, lines)
+            # D55: the ss02 remainder form (with ss01, so REMFORM_SPLIT's digit is also drawn by BEADS).
+            remainder_wrong, remainder_aborted = observe_remainder_lines(
+                observer, uharfbuzz, font, glyph_order, display_map, remainder_form_oracle(max_digits, boundary),
+                division_lines)
+        else:
+            wrong, aborted, pairs, remainder_wrong, remainder_aborted = observe_lines_sharded(
+                style, lookup_names, glyph_order, lines, division_lines, observer, jobs)
         if observer.shape(uharfbuzz, font, CAPS_LINE, CAPS_FEATURES) is None:
             aborted += 1
-        # D55: the ss02 remainder form (with ss01, so REMFORM_SPLIT's digit is also drawn by BEADS).
-        remainder_oracle = testlib.Oracle(max_digits, boundary, division_form=constants.DIVISION_FORM_REMAINDER)
-        for suite_name, text in lines:
-            if not test_harfbuzz.is_division_line(text):
-                continue
-            snapshot = observer.shape(uharfbuzz, font, text, REMAINDER_FORM_FEATURES)
-            if snapshot is None:
-                aborted += 1
-                continue
-            glyph_ids, clusters = snapshot
-            actual = testlib.decode_glyphs([glyph_order[glyph_id] for glyph_id in glyph_ids], clusters, text,
-                                           display_map, mark_results=True)
-            expected = remainder_oracle.render(text, mark_results=True)
-            if actual != expected:
-                wrong.append({"suite": f"{suite_name} ss02", "input": text, "expected": expected, "actual": actual})
+        wrong += remainder_wrong
+        aborted += remainder_aborted
         observed_named = {(name, glyph_order[glyph_id], tuple(glyph_order[out] for out in outputs))
                           for name, glyph_id, outputs in observer.observed}
         lookup_reports = {}
@@ -616,6 +600,174 @@ def run_style(style, arguments):
         return report, failed
     except Exception as error:
         raise RuntimeError(f"run_style({style}) failed: {error}") from error
+
+
+def observe_lines(observer, uharfbuzz, font, glyph_order, display_map, oracle, lines):
+    """Shape, trace and check (suite name, line) pairs in order; return (wrong lines, aborted count, length pairs).
+
+    Args:
+        observer: LookupObserver (collects the mappings that fired).
+        uharfbuzz: the uharfbuzz module.
+        font: uharfbuzz.Font.
+        glyph_order: glyph names by glyph ID.
+        display_map: display map of the font.
+        oracle: testlib.Oracle.
+        lines: list of (suite name, line).
+    """
+    try:
+        families = operator_families()
+        pairs = {family: set() for family in FAMILY_ORDER}
+        wrong, aborted = [], 0
+        for suite_name, text in lines:
+            snapshot = observer.shape(uharfbuzz, font, text)
+            if snapshot is None:
+                aborted += 1
+                continue
+            glyph_ids, clusters = snapshot
+            actual = testlib.decode_glyphs([glyph_order[glyph_id] for glyph_id in glyph_ids], clusters, text,
+                                           display_map, mark_results=True)
+            expected = oracle.render(text, mark_results=True)
+            if actual != expected:
+                wrong.append({"suite": suite_name, "input": text, "expected": expected, "actual": actual})
+            else:
+                record_length_pairs(text, oracle, families, pairs)
+        return wrong, aborted, pairs
+    except Exception as error:
+        raise RuntimeError(f"observe_lines failed: {error}") from error
+
+
+def remainder_form_oracle(max_digits, boundary):
+    """Return the ss02 remainder-form Oracle (D55) of a style.
+
+    Args:
+        max_digits: operand width of the font.
+        boundary: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+    """
+    try:
+        return testlib.Oracle(max_digits, boundary, division_form=constants.DIVISION_FORM_REMAINDER)
+    except Exception as error:
+        raise RuntimeError(f"remainder_form_oracle failed: {error}") from error
+
+
+def observe_remainder_lines(observer, uharfbuzz, font, glyph_order, display_map, remainder_oracle, lines):
+    """Shape, trace and check division lines with ss01 + ss02 on (D55); return (wrong lines, aborted count).
+
+    Args:
+        observer: LookupObserver (collects the mappings that fired).
+        uharfbuzz: the uharfbuzz module.
+        font: uharfbuzz.Font.
+        glyph_order: glyph names by glyph ID.
+        display_map: display map of the font.
+        remainder_oracle: from remainder_form_oracle.
+        lines: list of (suite name, division line).
+    """
+    try:
+        wrong, aborted = [], 0
+        for suite_name, text in lines:
+            snapshot = observer.shape(uharfbuzz, font, text, REMAINDER_FORM_FEATURES)
+            if snapshot is None:
+                aborted += 1
+                continue
+            glyph_ids, clusters = snapshot
+            actual = testlib.decode_glyphs([glyph_order[glyph_id] for glyph_id in glyph_ids], clusters, text,
+                                           display_map, mark_results=True)
+            expected = remainder_oracle.render(text, mark_results=True)
+            if actual != expected:
+                wrong.append({"suite": f"{suite_name} ss02", "input": text, "expected": expected, "actual": actual})
+        return wrong, aborted
+    except Exception as error:
+        raise RuntimeError(f"observe_remainder_lines failed: {error}") from error
+
+
+# Per-worker state of the sharded observation (filled by _init_observer_worker in each spawned worker).
+_OBSERVER_WORKER = {}
+
+
+def _init_observer_worker(style, lookup_names, glyph_order):
+    """Open this worker's own uharfbuzz font, display map and oracle (testpool initializer).
+
+    Args:
+        style: STYLE_REGULAR or STYLE_STRICT.
+        lookup_names: dict lookup index -> top-level lookup name.
+        glyph_order: glyph names by glyph ID.
+    """
+    try:
+        import uharfbuzz
+
+        paths = constants.font_paths(style)
+        max_digits, display_map = testlib.load_display_map(paths["display_map"])
+        with open(paths["ttf"], "rb") as font_file:
+            _OBSERVER_WORKER["font"] = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
+        _OBSERVER_WORKER["uharfbuzz"] = uharfbuzz
+        _OBSERVER_WORKER["lookup_names"] = lookup_names
+        _OBSERVER_WORKER["glyph_order"] = glyph_order
+        _OBSERVER_WORKER["display_map"] = display_map
+        _OBSERVER_WORKER["oracle"] = testlib.Oracle(max_digits, test_harfbuzz.STYLE_BOUNDARY[style])
+        _OBSERVER_WORKER["remainder_oracle"] = remainder_form_oracle(max_digits, test_harfbuzz.STYLE_BOUNDARY[style])
+    except Exception as error:
+        raise RuntimeError(f"_init_observer_worker failed: {error}") from error
+
+
+def _observe_chunk(task):
+    """Run observe_lines (or, for ss02, observe_remainder_lines) on one contiguous chunk in a worker.
+
+    Returns (wrong, aborted, length pairs or None, observed mappings).
+
+    Args:
+        task: (remainder form, list of (suite name, line)).
+    """
+    try:
+        remainder_form, lines = task
+        observer = LookupObserver(_OBSERVER_WORKER["lookup_names"])
+        if remainder_form:
+            wrong, aborted = observe_remainder_lines(
+                observer, _OBSERVER_WORKER["uharfbuzz"], _OBSERVER_WORKER["font"], _OBSERVER_WORKER["glyph_order"],
+                _OBSERVER_WORKER["display_map"], _OBSERVER_WORKER["remainder_oracle"], lines)
+            return wrong, aborted, None, observer.observed
+        wrong, aborted, pairs = observe_lines(observer, _OBSERVER_WORKER["uharfbuzz"], _OBSERVER_WORKER["font"],
+                                              _OBSERVER_WORKER["glyph_order"], _OBSERVER_WORKER["display_map"],
+                                              _OBSERVER_WORKER["oracle"], lines)
+        return wrong, aborted, pairs, observer.observed
+    except Exception as error:
+        raise RuntimeError(f"_observe_chunk failed: {error}") from error
+
+
+def observe_lines_sharded(style, lookup_names, glyph_order, lines, division_lines, observer, jobs):
+    """Return observe_lines(lines) + observe_remainder_lines(division_lines) computed by ``jobs`` workers.
+
+    Returns (wrong, aborted, pairs, remainder wrong, remainder aborted). Both runs are cut into contiguous
+    chunks of one task list. Wrong lines are concatenated in chunk order (the sequential order); aborted
+    counts add up; length pairs and the observed mappings (added to ``observer.observed``) are sets, so
+    their union does not depend on the order.
+
+    Args:
+        style: STYLE_REGULAR or STYLE_STRICT.
+        lookup_names: dict lookup index -> top-level lookup name.
+        glyph_order: glyph names by glyph ID.
+        lines: list of (suite name, line).
+        division_lines: list of (suite name, division line), checked again with ss01 + ss02 (D55).
+        observer: the LookupObserver of run_style.
+        jobs: worker count.
+    """
+    try:
+        pairs = {family: set() for family in FAMILY_ORDER}
+        wrong, aborted, remainder_wrong, remainder_aborted = [], 0, [], 0
+        tasks = ([(False, chunk) for chunk in testpool.split_chunks(lines, jobs)]
+                 + [(True, chunk) for chunk in testpool.split_chunks(division_lines, jobs)])
+        for chunk_wrong, chunk_aborted, chunk_pairs, observed in testpool.map_ordered(
+                _observe_chunk, tasks, jobs, _init_observer_worker, (style, lookup_names, glyph_order)):
+            observer.observed |= observed
+            if chunk_pairs is None:
+                remainder_wrong.extend(chunk_wrong)
+                remainder_aborted += chunk_aborted
+                continue
+            wrong.extend(chunk_wrong)
+            aborted += chunk_aborted
+            for family, family_pairs in chunk_pairs.items():
+                pairs[family] |= family_pairs
+        return wrong, aborted, pairs, remainder_wrong, remainder_aborted
+    except Exception as error:
+        raise RuntimeError(f"observe_lines_sharded failed: {error}") from error
 
 
 def print_summary(report):

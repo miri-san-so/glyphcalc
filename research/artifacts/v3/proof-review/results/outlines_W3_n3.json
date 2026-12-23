@@ -1,0 +1,25 @@
+{
+ "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a320b862e8f216cad/research/artifacts/v3/proof/build/W3/GlyphCalc-Regular.ttf",
+ "width": 3,
+ "frame": 3,
+ "final_glyphs": 28,
+ "marked_results_digit_plus_underbar": 11,
+ "problems": [],
+ "display_texts": {
+  "": 3,
+  "+": 1,
+  "-": 2,
+  "0": 2,
+  "1": 2,
+  "2": 2,
+  "3": 2,
+  "4": 2,
+  "5": 2,
+  "6": 2,
+  "7": 2,
+  "8": 2,
+  "9": 2,
+  "=": 1,
+  "−": 1
+ }
+}

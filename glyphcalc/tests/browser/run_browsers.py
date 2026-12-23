@@ -3,9 +3,11 @@
 
 Usage: python3 tests/browser/run_browsers.py [--no-safari] [--no-demo]
 
-* Serves the glyphcalc/ folder on http://localhost:18941 (the page POSTs its width checks here).
+* Serves the glyphcalc/ folder on a free http://localhost port (the page POSTs its width checks here).
 * Chrome and Firefox run headless with throwaway profiles in the scratch folder, so the user's
-  own browser windows and profiles are never touched.
+  own browser windows and profiles are never touched. Firefox's width report comes from a headless
+  run kept open until the page posts it (its --screenshot run exits at the load event, which under
+  load is before the page's checks finish); the screenshot is a second run.
 * System WebKit (the engine inside Safari) renders the pages off-screen through
   webkit_snapshot.swift (WKWebView): screenshots without needing Screen Recording permission.
 * Real Safari: the script opens ONE new Safari window, waits for the page's own width report,
@@ -18,6 +20,7 @@ import http.server
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -31,17 +34,32 @@ import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import make_test_page  # noqa: E402
 
-SERVER_PORT = 18941
+
+
+def free_local_port():
+    """Return a free localhost TCP port (concurrent runs in other checkouts must not collide on a fixed one)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("localhost", 0))
+            return probe.getsockname()[1]
+    except Exception as error:
+        raise RuntimeError(f"free_local_port failed: {error}") from error
+
+
+SERVER_PORT = free_local_port()
 BASE_URL = f"http://localhost:{SERVER_PORT}"
 TEST_PAGE_PATH = "/tests/browser/test.html"
 DEMO_PAGE_PATH = "/demo/index.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers"
+# Per process (throwaway browser profiles), removed at the end of main.
+SCRATCH_DIR = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers-{os.getpid()}"
 WINDOW_SIZE = (1300, 2000)
 REPORT_TIMEOUT_SECONDS = 40
-# Grace period for the page's POSTed report after a headless browser has exited. It returns as soon as
-# the report arrives, so a green run is no slower; 5 s was too short under load (Firefox flaked).
+# Grace period for the page's POSTed report after a headless Chrome / WebKit run has exited. It returns
+# as soon as the report arrives, so a green run is no slower.
 POST_RUN_REPORT_TIMEOUT_SECONDS = 30
+FIREFOX_STOP_TIMEOUT_SECONDS = 15
+FIREFOX_PROFILE_NAME = "firefox-profile"
 BROWSER_CHROME = "chrome"
 BROWSER_FIREFOX = "firefox"
 BROWSER_SAFARI = "safari"
@@ -184,7 +202,7 @@ def run_firefox(page_path, screenshot_name, browser_key):
         browser_key: ?browser= value for the report.
     """
     try:
-        profile_dir = fresh_directory(os.path.join(SCRATCH_DIR, "firefox-profile"))
+        profile_dir = fresh_directory(os.path.join(SCRATCH_DIR, FIREFOX_PROFILE_NAME))
         screenshot_path = os.path.join(SCREENS_DIR, screenshot_name)
         subprocess.run([
             constants.FIREFOX_BINARY, "--headless", "--no-remote", "--profile", profile_dir,
@@ -194,6 +212,35 @@ def run_firefox(page_path, screenshot_name, browser_key):
         return screenshot_path
     except Exception as error:
         raise RuntimeError(f"run_firefox failed: {error}") from error
+
+
+def collect_firefox_report(page_path, browser_key):
+    """Keep a headless Firefox on a page until it posts its report (or the timeout); return the report or None.
+
+    Firefox's --screenshot mode exits at the load event, which under load comes before the page's
+    asynchronous font and width checks have posted their report; this run stays open until they have.
+
+    Args:
+        page_path: URL path on the local server.
+        browser_key: ?browser= value for the report.
+    """
+    try:
+        profile_dir = fresh_directory(os.path.join(SCRATCH_DIR, FIREFOX_PROFILE_NAME))
+        process = subprocess.Popen([
+            constants.FIREFOX_BINARY, "--headless", "--no-remote", "--profile", profile_dir,
+            "--window-size", f"{WINDOW_SIZE[0]},{WINDOW_SIZE[1]}", f"{BASE_URL}{page_path}?browser={browser_key}",
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            return wait_for_report(browser_key)
+        finally:
+            process.terminate()
+            try:
+                process.wait(timeout=FIREFOX_STOP_TIMEOUT_SECONDS)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+    except Exception as error:
+        raise RuntimeError(f"collect_firefox_report failed: {error}") from error
 
 
 def run_applescript(script_text):
@@ -296,8 +343,8 @@ def main(argv=None):
         try:
             run_chrome(TEST_PAGE_PATH, "chrome-test.png", BROWSER_CHROME)
             results[BROWSER_CHROME] = wait_for_report(BROWSER_CHROME, POST_RUN_REPORT_TIMEOUT_SECONDS)
+            results[BROWSER_FIREFOX] = collect_firefox_report(TEST_PAGE_PATH, BROWSER_FIREFOX)
             run_firefox(TEST_PAGE_PATH, "firefox-test.png", BROWSER_FIREFOX)
-            results[BROWSER_FIREFOX] = wait_for_report(BROWSER_FIREFOX, POST_RUN_REPORT_TIMEOUT_SECONDS)
             run_webkit_snapshot(TEST_PAGE_PATH, "webkit-test.png", BROWSER_WEBKIT)
             results[BROWSER_WEBKIT] = wait_for_report(BROWSER_WEBKIT, POST_RUN_REPORT_TIMEOUT_SECONDS)
             if not arguments.no_safari:
@@ -308,6 +355,7 @@ def main(argv=None):
                 run_webkit_snapshot(DEMO_PAGE_PATH, "webkit-demo.png", "webkit-demo")
         finally:
             server.shutdown()
+            shutil.rmtree(SCRATCH_DIR, ignore_errors=True)
         for browser_name, report in results.items():
             print(summarise(browser_name, report))
         with open(os.path.join(constants.REPORTS_DIR, "browsers.json"), "w", encoding="utf-8") as report_file:

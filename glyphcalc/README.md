@@ -402,7 +402,30 @@ python3 src/build_font.py                       # all three fonts -> fonts/, bui
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]
 sh tests/run_all.sh                             # build + every test below (a few minutes)
 sh tests/run_all.sh --no-safari                 # skip the one Safari window
+sh tests/run_all.sh --no-safari --parallel      # same checks and reports, steps run concurrently (see below)
+sh tests/run_all.sh --no-safari --parallel --quick   # ITERATION ONLY, NOT A RELEASE CHECK
 ```
+
+Faster runs. `--parallel` builds first, then `tests/run_parallel.py` runs the independent steps
+concurrently with N worker slots in all (`--jobs=N`). The default is CPU count - 2, capped by the
+available RAM at 400 MB a slot. A step starts only if its estimated memory peak fits in the RAM that the running
+steps leave free. `measure_sanitizer_budget.py` alone peaks above 1.5 GB. Each step's output goes to
+its own log in a temp folder, and at the end the steps are printed in the original order. The first
+failing step stops the run and its full log is printed. Steps that share state run one after the other
+in one lane: everything that launches Chrome, the three OTS steps, the CoreText users, and the
+invariants before the version matrix. The big per-line loops are sharded over spawned worker processes,
+each with its own uharfbuzz font: the suites, bead sample and ss02 remainder-form checks of
+`test_harfbuzz.py`, the observation loops (with the ss02 pass) of `test_coverage.py`,
+`test_outline_decoder.py` (with its ss02 lines), the sweeps (with the ss02 sweeps) and burner-font builds of
+`test_abort_safety.py`, and the engines of `test_hb_versions.py`. Each of these scripts takes `--jobs N`, and `GLYPHCALC_JOBS`
+sets the default. The default is 1, which is the old in-process loop. Chunks are contiguous and merged
+in order, so the reports match the sequential run's, timing fields aside.
+`python3 tests/compare_reports.py DIR_A DIR_B --logs LOG_A LOG_B` checks that, ignoring timing keys and path
+prefixes. With `--logs` it refuses to compare unless both runs printed ALL GREEN, because a failed run
+leaves stale reports that can compare equal.
+`--quick` keeps every 10th exhaustive HarfBuzz line and skips the HarfBuzz version matrix. It writes
+`exhaustive_sample_every` into `harfbuzz-*.json` and prints NOT A RELEASE CHECK. Never commit its reports.
+Rewriting the tests in a compiled language would not pay. A `test_harfbuzz.py` line spends about 710-760 µs in HarfBuzz's shaping (C++) and about 60 µs in the Python decoder and oracle. Python is about 8% of the time, so even free Python would be at most about 1.1x faster.
 
 Individual steps (each writes a JSON report to `tests/reports/`):
 `tests/test_invariants.py [--skip-sanitizer]` (structural invariants of every font, TTF and WOFF2: runs right after the OTS step),

@@ -46,8 +46,9 @@ import constants  # noqa: E402
 import testlib  # noqa: E402
 
 SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent"
-PROFILE_DIR = os.path.join(SCRATCH_DIR, "chrome-profile")
-CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, "GlyphCalc-Control.woff2")
+# Per process (concurrent runs in other checkouts must not share a Chrome profile), removed at the end of main.
+PROFILE_DIR = os.path.join(SCRATCH_DIR, f"chrome-profile-{os.getpid()}")
+CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, f"GlyphCalc-Control-{os.getpid()}.woff2")
 SCRATCH_URL_PREFIX = "/__scratch__/"
 PAGE_URL_PATH = "/tests/browser/typing.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
@@ -971,6 +972,9 @@ def main():
                 process.kill()
         if server is not None:
             server.shutdown()
+        shutil.rmtree(PROFILE_DIR, ignore_errors=True)
+        if os.path.exists(CONTROL_FONT_PATH):
+            os.remove(CONTROL_FONT_PATH)
 
 
 if __name__ == "__main__":

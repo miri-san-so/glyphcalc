@@ -3,25 +3,71 @@
 # that step's full output.
 #   sh tests/run_all.sh              everything (opens and closes one Safari window; ~6 minutes)
 #   sh tests/run_all.sh --no-safari  skip Safari (WebKit is still covered by WKWebView)
+#   sh tests/run_all.sh --parallel [--jobs=N] ...
+#                                    build first, then run the independent steps concurrently (tests/run_parallel.py:
+#                                    N worker slots in all, default CPU count - 2; the big per-line loops are sharded
+#                                    over GLYPHCALC_JOBS workers); same checks, same reports, output printed in the
+#                                    original order at the end, stops at the first failing step
+#   sh tests/run_all.sh --quick ...  ITERATION ONLY, NOT A RELEASE CHECK: every 10th exhaustive HarfBuzz line, no
+#                                    HarfBuzz version matrix (combine with --parallel)
+# Other arguments go to tests/browser/run_browsers.py.
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p build
 STEP_LOG=build/run_all-step.log
 STYLES="Regular Strict"
+PARALLEL=0
+QUICK=0
+QUICK_SAMPLE_EVERY=10
+HARFBUZZ_SAMPLE_ARGS=""
+JOB_SLOTS=""
+QUEUE=""
+for argument do
+  shift
+  case $argument in
+    --parallel) PARALLEL=1 ;;
+    --quick) QUICK=1; HARFBUZZ_SAMPLE_ARGS="--sample-every $QUICK_SAMPLE_EVERY" ;;
+    --jobs=*) JOB_SLOTS=${argument#--jobs=} ;;
+    *) set -- "$@" "$argument" ;;
+  esac
+done
+QUICK_BANNER="!!!!!! QUICK MODE: every ${QUICK_SAMPLE_EVERY}th exhaustive line, no HarfBuzz version matrix - NOT A RELEASE CHECK !!!!!!"
+[ "$QUICK" = 1 ] && echo "$QUICK_BANNER"
 
 # step TITLE LINES COMMAND...: run COMMAND, stop with its full log if it fails, else show its last LINES lines.
+# Under --parallel (after the build) the step is only queued for tests/run_parallel.py.
 step() {
   title=$1; lines=$2; shift 2
+  if [ -n "$QUEUE" ]; then
+    printf '%s\0' "$title" "$lines" "$#" "$@" >> "$QUEUE"
+    return 0
+  fi
   echo "== $title"
+  step_started=$(date +%s)
   if ! "$@" > "$STEP_LOG" 2>&1; then
     cat "$STEP_LOG"
     echo "FAILED: $title"
     exit 1
   fi
   tail -n "$lines" "$STEP_LOG"
+  echo "-- step seconds: $(( $(date +%s) - step_started ))"
+}
+
+# note TEXT: print TEXT, or under --parallel queue it to be printed in its place among the steps.
+note() {
+  if [ -n "$QUEUE" ]; then
+    printf '%s\0' "$1" "-" "0" >> "$QUEUE"
+  else
+    echo "$1"
+  fi
 }
 
 step "build (Regular loose, Strict, LCD)" 3 python3 src/build_font.py
+if [ "$PARALLEL" = 1 ]; then
+  RUN_DIR=$(mktemp -d "${TMPDIR:-/tmp}/glyphcalc-run_all.XXXXXX")
+  QUEUE="$RUN_DIR/steps"
+  : > "$QUEUE"
+fi
 for font in fonts/GlyphCalc-Regular.woff2 fonts/GlyphCalc-Strict.woff2 fonts/GlyphCalc-LCD.woff2; do
   step "OTS sanitizer $font" 1 python3 -m ots "$font" build/ots-check.ttf
 done
@@ -32,7 +78,7 @@ step "structural invariants (features, lookup order, tables, advances, ID ranges
   python3 tests/test_invariants.py --skip-sanitizer
 step "canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText)" 1 python3 tests/test_canary.py
 for style in $STYLES; do
-  step "HarfBuzz $style (exhaustive)" 1 python3 tests/test_harfbuzz.py --style "$style" --exhaustive
+  step "HarfBuzz $style (exhaustive)" 1 python3 tests/test_harfbuzz.py --style "$style" --exhaustive $HARFBUZZ_SAMPLE_ARGS
   step "CoreText $style" 1 python3 tests/test_coretext.py --style "$style"
   step "forced-abort safety $style" 1 python3 tests/test_abort_safety.py --style "$style"
 done
@@ -45,11 +91,14 @@ step "sanitizer budget Strict" 16 python3 tests/measure_sanitizer_budget.py --fo
 step "browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots" 5 python3 tests/browser/run_browsers.py "$@"
 step "PDF text layer (Chrome, WebKit, Firefox print to PDF)" 8 python3 tests/test_pdf_text.py
 step "Chrome live typing (CDP) with GLUE-less negative control" 1 python3 tests/browser/live_typing.py
-if [ -x tests/hb_versions/build/bin/hbshape-2.6.4 ]; then
+if [ "$QUICK" = 1 ]; then
+  note "== HarfBuzz version matrix"
+  note "!!!!!! SKIPPED: --quick (NOT A RELEASE CHECK) !!!!!!"
+elif [ -x tests/hb_versions/build/bin/hbshape-2.6.4 ]; then
   step "HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic)" 4 python3 tests/test_hb_versions.py
 else
-  echo "== HarfBuzz version matrix"
-  echo "!!!!!! SKIPPED: tests/hb_versions/build/bin/hbshape-* not built (run tests/hb_versions/build_harfbuzz.sh) !!!!!!"
+  note "== HarfBuzz version matrix"
+  note "!!!!!! SKIPPED: tests/hb_versions/build/bin/hbshape-* not built (run tests/hb_versions/build_harfbuzz.sh) !!!!!!"
 fi
 # D50 (RT4-B F1): the abort sweep at every op of SEAL and REVEAL on the real engines, whose abort semantics
 # differ (<= 11.x refuses nested calls, 12-15.1 finish Type 8 passes, >= 15.2 stop every pass). The probes are
@@ -63,7 +112,15 @@ if [ "$(ls tests/hb_versions/build/abort/bin/rt4probe-* ../research/artifacts/rt
   step "abort sweep negative control (pre-D50 font must show WRONG on HarfBuzz >= 15.2)" 1 \
     python3 tests/test_abort_engines.py --control
 else
-  echo "== abort sweep on real HarfBuzz versions"
-  echo "!!!!!! SKIPPED: no rt4probe-* built (run tests/hb_versions/build_abort_probes.sh) !!!!!!"
+  note "== abort sweep on real HarfBuzz versions"
+  note "!!!!!! SKIPPED: no rt4probe-* built (run tests/hb_versions/build_abort_probes.sh) !!!!!!"
 fi
-echo "ALL GREEN"
+if [ -n "$QUEUE" ]; then
+  python3 tests/run_parallel.py "$QUEUE" "$RUN_DIR" ${JOB_SLOTS:+--jobs "$JOB_SLOTS"} || exit 1
+fi
+if [ "$QUICK" = 1 ]; then
+  echo "$QUICK_BANNER"
+  echo "ALL GREEN (QUICK MODE - NOT A RELEASE CHECK)"
+else
+  echo "ALL GREEN"
+fi

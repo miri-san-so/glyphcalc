@@ -30,7 +30,6 @@ import rt5_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import test_harfbuzz  # noqa: E402
-import test_abort_safety  # noqa: E402
 
 GROWTH_RATIO_LIMIT = 64
 CORETEXT_GROWTH_CAP = 128
@@ -38,7 +37,7 @@ MINIMAL_INPUTS = ("1+1=", "1-2=", "1\u22122=", "1*2=", "1\u00d72=", "9/3=", "7/3
 
 SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
-# One case file per process, so parallel runs (Regular, Strict, prototype fonts) never share it.
+# Per process: concurrent runs (run_all.sh --parallel, other checkouts) must not share it.
 SCRATCH_TEXT_FILE = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/ct_cases-{os.getpid()}.txt"
 MAX_FAILURES_SHOWN = 8
 BMP_LIMIT = 0xFFFF
@@ -157,53 +156,9 @@ def build_lines(max_digits, count, seed, prefix):
         lines += test_harfbuzz.multi_expression_lines(random_source, max_digits, count // 2, prefix)
         lines += test_harfbuzz.text_context_lines(random_source, max_digits, count // 2)
         lines += test_harfbuzz.noise_lines(random_source, count)
-        lines += grid_division_lines(random_source, max_digits, count, prefix)
         return [line for line in lines if "\t" not in line]
     except Exception as error:
         raise RuntimeError(f"build_lines failed: {error}") from error
-
-
-def grid_division_lines(random_source, max_digits, count, prefix):
-    """Return the v3 multi-digit division lines (research/v3-div-v2.md) when the display map names
-    K >= 2: test_abort_safety's grid lines, one-character-short growth lines and ``count`` random
-    divisions with B of 2..K digits. Empty for main's fonts.
-
-    Args:
-        random_source: random.Random.
-        max_digits: OperandWidths (K is ``.divisor``).
-        count: random divisions.
-        prefix: strict sentinel or nothing.
-    """
-    try:
-        div_digits = getattr(max_digits, "divisor", 1)
-        if div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
-            return []
-        lines = test_abort_safety.grid_division_lines(max_digits, prefix)
-        lines += [prefix + text for text in grid_growth_inputs(int(max_digits), div_digits)]
-        for _index in range(count):
-            left = testlib.random_number_text(random_source, testlib.random_length(random_source, int(max_digits)))
-            right = testlib.random_number_text(random_source, random_source.randint(2, div_digits))
-            lines.append(f"{prefix}{left}{random_source.choice(testlib.DIV_OPERATORS)}{right}=")
-        return lines
-    except Exception as error:
-        raise RuntimeError(f"grid_division_lines failed: {error}") from error
-
-
-def grid_growth_inputs(max_digits, div_digits):
-    """Return the division lines whose growth the v3 grid prototype must report: the shortest (one
-    digit by two digits) and the widest (N digits by K digits). Empty for main's fonts.
-
-    Args:
-        max_digits: N.
-        div_digits: K (1 for main's fonts).
-    """
-    try:
-        if div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
-            return []
-        return ["1/10=", "9/99=", f"{'9' * int(max_digits)}/{'7' * div_digits}=",
-                f"{'9' * int(max_digits)}/{'7' * constants.KDIV_MIN_DIVISOR_DIGITS}="]
-    except Exception as error:
-        raise RuntimeError(f"grid_growth_inputs failed: {error}") from error
 
 
 def growth_ratios(lines, coretext_results, oracle, prefix):
@@ -217,7 +172,7 @@ def growth_ratios(lines, coretext_results, oracle, prefix):
     """
     try:
         ratios = {}
-        minimal_lines = {prefix + text for text in MINIMAL_INPUTS + tuple(grid_growth_inputs(oracle.max_digits, oracle.div_digits))}
+        minimal_lines = {prefix + text for text in MINIMAL_INPUTS}
         for text, (names, _clusters) in zip(lines, coretext_results):
             if text not in minimal_lines or not oracle.expressions(text):
                 continue
