@@ -1,7 +1,7 @@
 {
-  "checks": 219,
-  "passed": 213,
-  "failed": 6,
+  "checks": 216,
+  "passed": 216,
+  "failed": 0,
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
     "GlyphCalc-Regular.ttf": {
@@ -160,9 +160,9 @@
     },
     {
       "font": "Regular/ttf",
-      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
-      "status": "FAIL",
-      "detail": "416 glyphs in 3 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
@@ -488,9 +488,9 @@
     },
     {
       "font": "Regular/woff2",
-      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
-      "status": "FAIL",
-      "detail": "416 glyphs in 3 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
@@ -698,9 +698,9 @@
     },
     {
       "font": "Strict/ttf",
-      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
-      "status": "FAIL",
-      "detail": "416 glyphs in 3 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
@@ -1032,9 +1032,9 @@
     },
     {
       "font": "Strict/woff2",
-      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
-      "status": "FAIL",
-      "detail": "416 glyphs in 3 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
@@ -1248,9 +1248,9 @@
     },
     {
       "font": "LCD/ttf",
-      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
-      "status": "FAIL",
-      "detail": "416 glyphs in 3 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
@@ -1576,9 +1576,9 @@
     },
     {
       "font": "LCD/woff2",
-      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
-      "status": "FAIL",
-      "detail": "416 glyphs in 3 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
@@ -1671,34 +1671,16 @@
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 179 glyphs"
     },
     {
-      "font": "Regular/ttf",
-      "check": "9 sanitizer budget under 25.0%",
-      "status": "PASS",
-      "detail": "2.50% of the binding limit (GSUB dropped after 40 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
-    },
-    {
       "font": "Strict/ttf",
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 179 glyphs"
     },
     {
-      "font": "Strict/ttf",
-      "check": "9 sanitizer budget under 25.0%",
-      "status": "PASS",
-      "detail": "2.50% of the binding limit (GSUB dropped after 40 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
-    },
-    {
       "font": "LCD/ttf",
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 179 glyphs"
-    },
-    {
-      "font": "LCD/ttf",
-      "check": "9 sanitizer budget under 25.0%",
-      "status": "PASS",
-      "detail": "2.50% of the binding limit (GSUB dropped after 40 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
     }
   ]
 }

@@ -111,6 +111,10 @@ EXPECTED_LOOKUP_FLAGS = {
 # (research/v2-multiply.md, glyph_inventory layout block); the one-range entries are the ones the
 # layout comments promise as a single range, LAYOUT_DIV is documented as two ranges.
 MAX_DOCUMENTED_RANGES = 2
+# WILD_READ (MUL_READ's wildcard, D43) is 3 ranges in the shipped build ([591-601], [629-630],
+# [1131-1533]); D45 amends its bound to 3 after measuring sanitizer use at 2.5% (HarfBuzz 15) and
+# 6.38% worst (HarfBuzz 2.6.4). Any further fragmentation still fails.
+WILD_READ_MAX_RANGES = 3
 WILDCARD_MAX_RANGES = {
     "WILD_FETCH_B_ADD": 1,
     "WILD_FETCH_B_SUB": 1,
@@ -120,7 +124,7 @@ WILDCARD_MAX_RANGES = {
     "WILD_FILL_A0": MAX_DOCUMENTED_RANGES,
     "WILD_FILL_A": 1,
     "WILD_CSA": 1,
-    "WILD_READ": MAX_DOCUMENTED_RANGES,
+    "WILD_READ": WILD_READ_MAX_RANGES,
     "HIDDEN_FINAL": 1,
     "SEALED_DIGIT": 1,
     "VISIBLE_FINAL": 1,

@@ -842,6 +842,37 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   then fails. That is a sampling gap, so the default corpus size is part of the test.
 - **Status:** ADOPTED.
 
+## D45. Structural invariants test; WILD_READ's range bound amended to 3
+- **Before:** several HANDOFF §2 invariants had no direct test.
+  - Some were guarded only indirectly, by the sanitizer percentage or end-to-end tests.
+  - Others were stated only in prose: feature registration (the D25 check sat inside test_harfbuzz),
+    GLUE first and SEAL last, no morx/COLR, zero advances, contiguous wildcard ID ranges (RT2), the GDEF
+    classes (D36/D38/D43), Strict's empty RTL ScriptRecords (D41), and LCD = Regular.
+  - The thesis chapter 5 review found the gap: HANDOFF said "checked in CI".
+- **After:** `tests/test_invariants.py` (Sonnet sub-agent, branch `invariants-test`) checks all of these with
+  fontTools.
+  - It runs on Regular, Strict and LCD, from the TTF and from the decoded WOFF2: 216 checks.
+  - It confirms the WOFF2 round trip is byte-identical, and that LCD's GSUB, GDEF and cmap are
+    byte-identical to Regular's.
+  - It runs in `run_all.sh` right after OTS (`--skip-sanitizer`, about 1 s), writes `reports/invariants.json`,
+    and fails on any violation.
+- **Finding:** `@WILD_READ`, MUL_READ's wildcard of 416 glyphs, occupies 3 glyph-ID ranges ([591-601],
+  [629-630], [1131-1533]); research/v2-multiply.md said "one or two".
+  - Sanitizer use is unaffected: 2.50% on HarfBuzz 15 and 6.38% worst on 2.6.4, against the 25% invariant.
+  - The bound for WILD_READ is amended to 3. Every other class keeps its documented bound (1, or 2 for
+    LAYOUT_DIV and WILD_FILL_A0).
+  - Re-ordering glyph IDs was deferred because two fix branches add glyphs. The test catches any further
+    fragmentation they cause.
+- **Abort-sweep review** (same sub-agent; truncated-pipeline thresholds, all 28 corpus lines plus two
+  169-digit lines). The 600-step sweep does reach every lookup that charges ops, but thinly:
+  - 70–90% of the steps abort inside the burners before GLUE.
+  - GLUE, TAG and CONFIRM get 1–2 samples each; SEAL gets 1–7 and REVEAL 0–1.
+  - The widest pipeline uses 528 of the 600 steps.
+  - The corpus has no W-length line.
+  - Improvements follow in their own entry.
+- **Evidence:** `test_invariants.py` 216/216 PASS; `test_harfbuzz.py` Regular 42,874/42,874.
+- **Status:** ADOPTED.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
