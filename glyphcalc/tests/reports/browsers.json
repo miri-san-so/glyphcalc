@@ -25,16 +25,5 @@
    "row 65: no result"
   ],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)"
- },
- "safari": {
-  "passed": 51,
-  "total": 51,
-  "failures": [],
-  "known": [
-   "row 42: other width",
-   "row 50: other width",
-   "row 54: no result"
-  ],
-  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15"
  }
 }

@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 14005,
-   "passed": 14005,
+   "cases": 14967,
+   "passed": 14967,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 14049,
-   "passed": 14049,
+   "cases": 15011,
+   "passed": 15011,
    "failures": [],
    "failure_count": 0
   }
@@ -17,8 +17,8 @@
   "Regular/pyftsubset": {
    "tool": "pyftsubset",
    "skipped": null,
-   "cases": 208,
-   "passed": 208,
+   "cases": 209,
+   "passed": 209,
    "glyph_count": 2649,
    "failures": [],
    "failure_count": 0
@@ -26,8 +26,8 @@
   "Regular/hb-subset": {
    "tool": "hb-subset",
    "skipped": null,
-   "cases": 208,
-   "passed": 208,
+   "cases": 209,
+   "passed": 209,
    "glyph_count": 2649,
    "failures": [],
    "failure_count": 0
@@ -35,8 +35,8 @@
   "Strict/pyftsubset": {
    "tool": "pyftsubset",
    "skipped": null,
-   "cases": 208,
-   "passed": 208,
+   "cases": 209,
+   "passed": 209,
    "glyph_count": 2649,
    "failures": [],
    "failure_count": 0
@@ -44,13 +44,13 @@
   "Strict/hb-subset": {
    "tool": "hb-subset",
    "skipped": null,
-   "cases": 208,
-   "passed": 208,
+   "cases": 209,
+   "passed": 209,
    "glyph_count": 2649,
    "failures": [],
    "failure_count": 0
   }
  },
- "seconds": 65.9,
+ "seconds": 50.2,
  "total_failures": 0
 }

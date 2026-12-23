@@ -55,10 +55,10 @@
   "colr_result_glyphs": 0,
   "lookups_wrapped_in_extension": 133,
   "ttf_bytes": 231824,
-  "woff2_bytes": 25496,
+  "woff2_bytes": 25548,
   "fea_bytes": 693083,
-  "seconds_feaLib_compile": 0.77,
-  "seconds_total": 2.87,
+  "seconds_feaLib_compile": 0.6,
+  "seconds_total": 1.92,
   "paths": {
     "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Strict.ttf",
     "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Strict.woff2",
