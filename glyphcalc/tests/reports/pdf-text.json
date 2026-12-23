@@ -3,7 +3,7 @@
     "Chrome": {
       "Regular": {
         "pdf": "build/pdf_text/Regular-chrome.pdf",
-        "actual_text_spans": 54,
+        "actual_text_spans": 56,
         "lines": [
           {
             "typed": "129+871=",
@@ -43,6 +43,11 @@
           {
             "typed": "17/5=",
             "extracted": "17/5=",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=",
             "ok": true
           },
           {
@@ -138,7 +143,6 @@
         ],
         "pdfminer_plain_extract_text_informational": {
           "lines_with_text": [
-            "<NUL><NUL>1<NUL>",
             "<NUL><NUL>×<NUL><NUL>",
             "<NUL><NUL>9<NUL>",
             "<NUL>\tok",
@@ -153,11 +157,12 @@
             "<NUL><NUL>12*<NUL><NUL>",
             "<NUL><NUL>4÷4<NUL><NUL>",
             "<NUL>17/5<NUL><NUL>",
+            "<NUL>22/7<NUL><NUL>",
             "<NUL>\t7<NUL>",
-            "12<NUL>",
             "<NUL><NUL>30<NUL>",
-            "<NUL><NUL>36<NUL>",
+            "12<NUL>",
             "total\t64<NUL>",
+            "<NUL><NUL>36<NUL>",
             "99999999999999999999<NUL>",
             "2+2=\t5",
             "7-9=\t-2",
@@ -170,25 +175,26 @@
             "3-5=–2",
             "2²+1=",
             "१3+4=",
-            "<NUL><NUL>2.25<NUL>",
             "1.5<NUL>",
+            "<NUL><NUL>2.25<NUL>",
             "Balance\t-3<NUL>",
-            "<NUL><NUL>3<NUL>",
             "1<NUL>",
+            "<NUL><NUL>3<NUL>",
             "sum\t-1.25<NUL>",
             "<NUL><NUL>5<NUL>",
             "<NUL><NUL>0.5<NUL>",
             "<NUL><NUL>2<NUL>",
             "<NUL><NUL>4<NUL>",
             "<NUL><NUL>3<NUL>",
+            "<NUL><NUL>1<NUL>",
             "<NUL><NUL>9.99999999<NUL><NUL>"
           ],
-          "nul_only_lines": 2396
+          "nul_only_lines": 2431
         }
       },
       "Strict": {
         "pdf": "build/pdf_text/Strict-chrome.pdf",
-        "actual_text_spans": 33,
+        "actual_text_spans": 35,
         "lines": [
           {
             "typed": "=129+871=",
@@ -213,6 +219,11 @@
           {
             "typed": "=17/5=",
             "extracted": "=17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=",
             "ok": true
           },
           {
@@ -292,8 +303,10 @@
             "=<NUL>",
             "<NUL>17/5<NUL><NUL>",
             "=<NUL>",
-            "<NUL><NUL>30<NUL>",
+            "<NUL>1/7<NUL><NUL>",
+            "=<NUL>",
             "=12<NUL>",
+            "<NUL><NUL>30<NUL>",
             "total\t64<NUL>",
             "=2+2=\t5",
             "129+871=",
@@ -311,7 +324,7 @@
             "<NUL><NUL>5<NUL>",
             "<NUL><NUL>2<NUL>"
           ],
-          "nul_only_lines": 1677
+          "nul_only_lines": 1712
         }
       }
     },
@@ -358,6 +371,11 @@
           {
             "typed": "17/5=",
             "extracted": "17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=        ",
             "ok": true
           },
           {
@@ -493,6 +511,11 @@
             "ok": true
           },
           {
+            "typed": "22/7=",
+            "extracted": "22/7=",
+            "ok": true
+          },
+          {
             "typed": "12+30= 7-9= 6×7=",
             "extracted": "12+30=   7-9=   6×7=",
             "ok": true
@@ -614,6 +637,11 @@
             "ok": true
           },
           {
+            "typed": "=1/7=",
+            "extracted": "=1/7=        ",
+            "ok": true
+          },
+          {
             "typed": "=12+30= 7-9=",
             "extracted": "=12+30=   7-9=  ",
             "ok": true
@@ -698,6 +726,11 @@
           {
             "typed": "=17/5=",
             "extracted": "=17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=",
             "ok": true
           },
           {
@@ -806,6 +839,11 @@
           {
             "typed": "17/5=",
             "extracted": "17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=        ",
             "ok": true
           },
           {
@@ -941,6 +979,11 @@
             "ok": true
           },
           {
+            "typed": "22/7=",
+            "extracted": "22/7=",
+            "ok": true
+          },
+          {
             "typed": "12+30= 7-9= 6×7=",
             "extracted": "12+30=   7-9=   6×7=",
             "ok": true
@@ -1062,6 +1105,11 @@
             "ok": true
           },
           {
+            "typed": "=1/7=",
+            "extracted": "=1/7=        ",
+            "ok": true
+          },
+          {
             "typed": "=12+30= 7-9=",
             "extracted": "=12+30=   7-9=  ",
             "ok": true
@@ -1146,6 +1194,11 @@
           {
             "typed": "=17/5=",
             "extracted": "=17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=",
             "ok": true
           },
           {

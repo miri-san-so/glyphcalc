@@ -33,7 +33,10 @@ CHECK_CORRECT_OR_BLANK = "correct-or-blank"
 LONGEST = "9" * constants.DEFAULT_MAX_DIGITS
 REGULAR = constants.STYLE_REGULAR
 STRICT = constants.STYLE_STRICT
-STYLE_CSS_CLASS = {REGULAR: "", STRICT: "strict"}
+# Pseudo style: the Regular font read with the remainder-form feature (ss02); its oracle is the remainder form.
+REGULAR_REMAINDER = "regular-remainder"
+REMAINDER_FORM_CSS_CLASS = "ss02"
+STYLE_CSS_CLASS = {REGULAR: "", STRICT: "strict", REGULAR_REMAINDER: ""}
 # Documented engine behaviour, verified on the screenshots. In these engines the row is measured
 # and classified (correct / no result / other) but reported as a known limitation, not a pass.
 WEBKIT_ENGINES = ("webkit", "safari")
@@ -66,6 +69,10 @@ ROWS = [
     (f"{LONGEST}\u00d79=", "", None, CHECK_WIDTH, "20 digits x 9"),
     ("0\u00d77=", "", None, CHECK_WIDTH, "zero product"),
     ("17/5=", "", None, CHECK_WIDTH, "remainder"),
+    ("22/7=", "", None, CHECK_WIDTH, "repeating decimal, barred digits (D55)"),
+    ("22/7=", REMAINDER_FORM_CSS_CLASS, None, CHECK_WIDTH, "ss02: remainder form 3r1 (D55)", REGULAR_REMAINDER),
+    ("17/5= 1/7=", REMAINDER_FORM_CSS_CLASS, None, CHECK_WIDTH, "ss02: two remainder forms (D55)",
+     REGULAR_REMAINDER, KNOWN_WEBKIT_WORD_WIDTHS),
     ("84\u00f74=", "", None, CHECK_WIDTH, "exact division"),
     ("3/7=", "", None, CHECK_WIDTH, "quotient 0"),
     ("7\u00f70=", "", None, CHECK_WIDTH, "division by zero"),
@@ -216,6 +223,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .no-calt {{ font-feature-settings: "calt" 0; }}
   .no-ligatures {{ font-variant-ligatures: none; }}
   .speed {{ text-rendering: optimizeSpeed; }}
+  .ss02 {{ font-feature-settings: "ss02"; }}
   .colored {{ color: #c0392b; }}
   .small {{ font-size: 12px; }}
 </style>
@@ -395,6 +403,9 @@ def main():
         oracles = {
             REGULAR: testlib.build_oracle_pattern(testlib.default_widths(), constants.BOUNDARY_LOOSE),
             STRICT: testlib.build_oracle_pattern(testlib.default_widths(), constants.BOUNDARY_STRICT),
+            REGULAR_REMAINDER: testlib.build_oracle_pattern(
+                testlib.default_widths(), constants.BOUNDARY_LOOSE,
+                division_form=constants.DIVISION_FORM_REMAINDER),
         }
         advances = advance_table()
         rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(ROWS))

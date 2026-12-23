@@ -317,6 +317,25 @@ Changes needed before it can ship as the default (none of them done on this bran
 4. Optional, separate: the fraction padding (F + 1 = 9 glyphs per operand) is now the bigger part of a
    short sum's growth (18 of 53 glyphs in `1+1=`); tiering it is not attempted here.
 
+### 6.7 After merging main v2.1 (D55, b2920fe) into `v3-tiers` (MEASURED, cheap checks only)
+
+- The tiered lookup lists are now derived from main's (`constants.TIERED_TOP_LEVEL_LOOKUPS`,
+  `TIERED_FORWARD_LOOKUPS`), so D55's ss02 pair REMFORM_JOIN / REMFORM_SPLIT sits between ZEROS and SEAL
+  in both builds (34 top-level lookups with tiers, 28 without). They are display lookups, so, as in main,
+  they are not in the forward list.
+- Default build with `SOURCE_DATE_EPOCH=1798000000`: all six fonts (Regular, Strict, LCD; TTF and WOFF2)
+  are md5-identical to main's committed v2.1 fonts.
+- Sizes: main 3,166 glyphs, GSUB 170,848 B, WOFF2 36,240 B; tiers 3,405 glyphs, GSUB 189,224 B, WOFF2
+  38,904 B. The deltas are unchanged: +239 glyphs, +6 lookups, +102 subtables, GSUB +18,376 B.
+- test_invariants `--skip-sanitizer`: default 318 / 318, the same names, statuses and detail text as main's
+  committed report; tiers (Regular + Strict) 210 / 210.
+- test_canary: default (Regular, Strict, LCD) and `--tiers-dir` (Regular, Strict) OK on every path: uharfbuzz
+  TTF / WOFF2, the hb-shape CLI, OTS, the outline decoder, pyftsubset, hb-subset and CoreText.
+- Spot check, default and tiers, uharfbuzz and CoreText: `22/7=`, `17/5=` (and `3r2` with ss02),
+  ` -3+5=`, 21 + 21 digits, a 4-operand chain, a signed decimal chain, `99999999999999999999+1=`, `1+1=`,
+  and an ss02 line `22/7= 17/5= -3+5=`. 0 mismatches.
+- Tier boundary suite on the merged tiers build: 2,930 / 2,930.
+
 ## 7. Draft decision-log entry (D56)
 
 For the orchestrator to copy into DECISION-LOG.md; not entered there from this branch.

@@ -10,8 +10,13 @@ sanitizer percentage, the end-to-end tests) or not at all:
 
   1. Feature registration (D25, D39, RT4-C): exactly `rlig` (every computing lookup) and the
      display features of constants.DISPLAY_FEATURES (an explicit allow-list: `ss01` holds only
-     BEADS, `smcp`/`pcap` only CAPS_LOWER, `c2sc`/`c2pc` only CAPS_UPPER), none of them in rlig,
-     nothing else. The caps lookups map letters to letters and nothing else.
+     BEADS, `ss02` only REMFORM_JOIN and REMFORM_SPLIT (D55), `smcp`/`pcap` only CAPS_LOWER,
+     `c2sc`/`c2pc` only CAPS_UPPER), none of them in rlig, nothing else. The caps lookups map letters
+     to letters and nothing else. The ss02 lookups read and write hidden result glyphs only and run
+     after ZEROS and before SEAL (a ligature is not atomic under a HarfBuzz >= 12 abort, so it must
+     never touch a visible glyph): JOIN joins exactly the hidden division point and fraction glyphs
+     of every (divisor, remainder) pair, as the test oracle's own number theory writes them, into the
+     hidden ligature of that remainder; SPLIT turns that ligature into hRem and the remainder digit.
   2. Lookup order (D26, D33, D34): the top-level lookups are the lookups the features reference;
      in index order they equal constants.TOP_LEVEL_LOOKUPS; GLUE is the first lookup of rlig; SEAL is
      the last forward (Type 1/2/6) pass and only REVEAL (Type 8) and CLOSURE (Type 3) follow it; each
@@ -113,6 +118,7 @@ EXPECTED_INNER_TYPES = {
     constants.LOOKUP_RIPPLE: 8, constants.LOOKUP_REMAINDER: 6, constants.LOOKUP_ZEROS: 6,
     constants.LOOKUP_SEAL: 6, constants.LOOKUP_REVEAL: 8, constants.LOOKUP_BEADS: 1,
     constants.LOOKUP_CAPS_LOWER: 1, constants.LOOKUP_CAPS_UPPER: 1, constants.LOOKUP_CLOSURE: 3,
+    constants.LOOKUP_REMAINDER_FORM_JOIN: 4, constants.LOOKUP_REMAINDER_FORM_SPLIT: 2,
 }
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_PASSES})
 # Tiered-rod prototype only (--tiers-dir): EXPAND inserts the long frame, UNHIDE restores the operands.
@@ -234,9 +240,7 @@ def artefact_paths(style):
         build_dir = TIERS_BUILD[KEY_TIERS_DIR]
         if build_dir is None:
             return constants.font_paths(style)
-        stem = os.path.join(build_dir, f"{constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-{style}")
-        return {"ttf": stem + ".ttf", "woff2": stem + ".woff2", "fea": stem + ".fea",
-                "display_map": stem + ".display.json", "stats": stem + ".stats.json"}
+        return testlib.tiers_font_paths(build_dir, style)
     except Exception as error:
         raise RuntimeError(f"artefact_paths({style}) failed: {error}") from error
 
@@ -414,8 +418,70 @@ def check_features(results, label, font):
                    feature_set == expected_set and not feature_set & rlig_set,
                    f"{feature_tag}={sorted(feature_set)} expected={sorted(expected_set)}")
         check_caps_lookups(results, label, font, names)
+        check_remainder_form_lookups(results, label, font, names)
     except Exception as error:
         raise RuntimeError(f"check_features({label}) failed: {error}") from error
+
+
+def expected_remainder_form_joins():
+    """Return {component tuple: output glyph} that REMFORM_JOIN must hold (D55), built from the test
+    oracle's decimal quotients (testlib.decimal_quotient, number theory) and the visible glyph names."""
+    try:
+        expected = {}
+        for divisor in range(2, constants.RADIX):
+            for remainder in range(1, divisor):
+                fraction = testlib.decimal_quotient(remainder, divisor).split(constants.CHAR_PERIOD, 1)[1]
+                components = [inventory.division_point_glyph(inventory.HIDDEN_PREFIX, remainder)]
+                for unit in testlib.result_units(fraction):
+                    digit = int(unit[0])
+                    components.append(inventory.barred_glyph(inventory.HIDDEN_PREFIX, digit)
+                                      if unit.endswith(constants.CHAR_COMBINING_OVERLINE)
+                                      else f"{inventory.HIDDEN_PREFIX}{digit}")
+                expected[tuple(components)] = inventory.remainder_form_glyph(remainder)
+        return expected
+    except Exception as error:
+        raise RuntimeError(f"expected_remainder_form_joins failed: {error}") from error
+
+
+def check_remainder_form_lookups(results, label, font, names):
+    """Check 1 (D55): the ss02 lookups touch hidden result glyphs only, sit between ZEROS and SEAL, and map
+    exactly as specified.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+        names: {top-level lookup name: lookup index}.
+    """
+    try:
+        lookups = font[TABLE_GSUB].table.LookupList.Lookup
+        joins = {}
+        for subtable in inner_subtables(lookups[names[constants.LOOKUP_REMAINDER_FORM_JOIN]]):
+            for first_glyph, ligatures in subtable.ligatures.items():
+                for ligature in ligatures:
+                    joins[(first_glyph,) + tuple(ligature.Component)] = ligature.LigGlyph
+        splits = {}
+        for subtable in inner_subtables(lookups[names[constants.LOOKUP_REMAINDER_FORM_SPLIT]]):
+            splits.update({glyph: tuple(outputs) for glyph, outputs in subtable.mapping.items()})
+        ligatures = {inventory.remainder_form_glyph(remainder) for remainder in range(1, constants.RADIX - 1)}
+        expected_splits = {inventory.remainder_form_glyph(remainder): (
+            inventory.HIDDEN_REMAINDER, f"{inventory.HIDDEN_PREFIX}{remainder}") for remainder in range(1, constants.RADIX - 1)}
+        hidden_glyphs = set(inventory.HIDDEN_TO_VISIBLE) | ligatures
+        touched = {glyph for components, output in joins.items() for glyph in components + (output,)}
+        touched |= {glyph for source, outputs in splits.items() for glyph in (source,) + outputs}
+        record(results, label, "1 REMFORM_JOIN joins exactly every division point + fraction (oracle digits) into its "
+               "remainder glyph", joins == expected_remainder_form_joins(),
+               f"{len(joins)} ligatures, expected {len(expected_remainder_form_joins())}")
+        record(results, label, "1 REMFORM_SPLIT maps each remainder glyph to r + the remainder digit",
+               splits == expected_splits, f"{len(splits)} mappings, expected {len(expected_splits)}")
+        record(results, label, "1 the ss02 lookups read and write hidden result glyphs (and their ligatures) only",
+               touched <= hidden_glyphs, f"other glyphs: {sorted(touched - hidden_glyphs)[:5]}")
+        order = [names[name] for name in (constants.LOOKUP_ZEROS, constants.LOOKUP_REMAINDER_FORM_JOIN,
+                                           constants.LOOKUP_REMAINDER_FORM_SPLIT, constants.LOOKUP_SEAL)]
+        record(results, label, "1 the ss02 lookups run after ZEROS and before SEAL, JOIN then SPLIT",
+               order == sorted(order) and len(set(order)) == len(order), f"indexes ZEROS, JOIN, SPLIT, SEAL = {order}")
+    except Exception as error:
+        raise RuntimeError(f"check_remainder_form_lookups({label}) failed: {error}") from error
 
 
 def check_caps_lookups(results, label, font, names):
@@ -538,11 +604,11 @@ def check_tables(results, label, style, font, stats):
         if style == constants.STYLE_LCD:
             layer_count = len(font["COLR"].ColorLayers) if "COLR" in font else -1
             expected = sum(1 for spec in glyph_specs(stats)
-                           if spec.is_result and spec.component is not None)
+                           if inventory.has_color_layers(spec))
             record(results, label, "3 LCD has COLR + CPAL with the build's layer count",
                    len(has_color) == len(COLOR_TABLES) and layer_count == stats["colr_result_glyphs"] == expected,
                    f"COLR layers={layer_count}, stats colr_result_glyphs={stats['colr_result_glyphs']}, "
-                   f"inventory result glyphs with outlines={expected}")
+                   f"inventory result glyphs with component layers={expected}")
         else:
             record(results, label, "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)", not has_color,
                    f"colour tables present={has_color}" if has_color else "none")

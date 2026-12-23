@@ -48,6 +48,7 @@ research/03; RT2]. DirectWrite was **not tested**.
 | 24 | Old system HarfBuzz (2.7 and earlier) reverses Arabic-script LTR runs | HarfBuzz 2.7.x, e.g. Ubuntu 22.04, Debian 11, RHEL 9 (an inference) | A forward expression shows no result (fail-closed). A backwards-typed one computes a false line: `=99+21` reaches the font as `12+99=` and shows `111=99+21`. Before D41, Strict also showed `=12+3=` as `42=12+3=` (wrong on 4,481 of 10,296 lines) | Yes | D41: Strict registers all 31 RTL script tags with an empty default language system, so it never computes in an RTL-script run on any engine. Regular keeps computing (correct from 2.8); the backwards-typed case on 2.7 and earlier is a documented limit of Regular (10 of 10 such lines on 2.6.4). No browser ships HarfBuzz 2.7 or older | RT2 follow-up residual 1; D41; v2 §8 |
 | 25 | OTS validation | Chrome passes GSUB and GDEF through. Firefox release does not validate OTL tables; Nightly validates and may drop the table | Possible silent GSUB loss on Nightly (INFERRED, not tested) | Yes | OTS check (`python -m ots`) in CI | research/03 §2.6 |
 | 26 | DirectWrite: type 8 support, context caps, default features | Windows native apps, Word | **Unknown** | n/a | Listed as unsupported until tested. The shipped multiplier needs `IgnoreLigatures IgnoreMarks` on Type 8 lookups and a 42-glyph backtrack; the chain passes need `IgnoreLigatures` on Type 8 lookups and backtracks of 172 to 175 glyphs. A Windows test kit exists, no results yet `[[v2: Windows DirectWrite results]]` | research/02 §6; D15; v2 §11 |
+| 27 | **A Type 4 ligature is not abort-atomic**: from HarfBuzz 12, `ligate_input` charges the op budget, and a cut leaves the ligature glyph plus the leftover components | HarfBuzz 12.0 to 15.2 (not 2.6.4 to 11.x) | A visible ligature shows a wrong-looking line (72 WRONG on 15.2.0 with the first `ss02` design) | Yes | No ligature and no multi-glyph Type 4 on visible glyphs: `ss02` joins hidden glyphs before SEAL (Section 6.3.5) | D55a |
 
 ---
 
@@ -239,6 +240,33 @@ proof that no cleverer encoding exists, which is why the claim is ARGUED and not
 
 **Test requirement (D32).** Harnesses must assert that `hb_shape_full` succeeded. An earlier "0 failures at
 50×50" was masked by aborts that still printed correct digits, and was withdrawn.
+
+### 6.3.5 A Type 4 ligature is not abort-atomic (D55a)
+
+Section 6.3.4 argued that a reveal made of many substitutions cannot be atomic. It is natural to ask whether one
+Type 4 ligature, a single substitution, is. On HarfBuzz 12 and newer it is not.
+
+**Finding (D55a).** The first design of `ss02` (the remainder form of v2.1) joined the *visible* decimal point and
+fraction of a division result into one glyph after REVEAL. The engine sweep (`test_abort_engines`) showed 72 WRONG
+on 15.2.0. In uharfbuzz, `99999999999999999999÷7=` gave `14285714285714285714r11̅4̅2̅8̅5̅7̅`: the ligature glyph for `r1`, then the
+barred fraction digits that should have been consumed.
+
+**Cause, from the HarfBuzz source.** From 12.0, `ligate_input` charges `max_ops` through `merge_clusters` and the
+glyph-flag code. An abort there sets `successful = false`, and `sync()` resets the pass while keeping the input
+array. The ligature glyph has already been written in place over the first component, so it stays; the removal of
+the other components is lost. A cut ligature therefore shows its ligature glyph followed by the leftover components.
+HarfBuzz 11 and older charge `max_ops` only on nested calls, so a direct ligature is never cut there; HarfBuzz
+2.6.4 showed 0 WRONG.
+
+**Consequence for design.** A ligature, or any multi-glyph Type 4, must never act on visible glyphs. GlyphCalc
+runs `ss02` (REMFORM_JOIN, Type 4, and REMFORM_SPLIT, Type 2) on hidden glyphs between ZEROS and SEAL. A cut there
+leaves only invisible glyphs, and the abort also stops SEAL, so the expression shows nothing. With this change the
+sweep gives 0 WRONG on all six versions, plain and with `ss02`.
+
+**Status:** MEASURED (an engine sweep on six versions plus a reading of the source), not PROVEN: the argument about
+`ligate_input` is from reading the code of the versions listed, and no theorem covers other engines. This is a
+general result about the engine, not about division; it extends Claim 6.1's lesson that every intermediate state
+must be non-numeric. The rule is in HANDOFF §2.
 
 ---
 

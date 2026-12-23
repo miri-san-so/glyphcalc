@@ -13,7 +13,10 @@ in every font (Regular, Strict, LCD) through every path we can reach:
   * HarfBuzz on a pyftsubset copy (default options) and an hb-subset copy: glyph names and IDs
     change, so these are decoded by OUTLINE (tests/outline_decoder.py), not by glyph name
 
-Usage: python3 tests/test_canary.py [--styles Regular Strict LCD]
+Usage: python3 tests/test_canary.py [--styles Regular Strict LCD] [--tiers-dir DIR]
+
+--tiers-dir DIR runs the same canary on the v3 tiered-rod prototype builds DIR/GlyphCalcTiers-<style>.*
+(research/v3-tiers-v2.md; Regular and Strict, LCD is not built for the prototype).
 """
 
 import argparse
@@ -32,7 +35,9 @@ from testlib import constants  # noqa: E402
 
 from fontTools.ttLib import TTFont  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/canary"
+# The run wipes this directory first; GLYPHCALC_CANARY_SCRATCH gives a concurrent run its own one.
+SCRATCH_ENV = "GLYPHCALC_CANARY_SCRATCH"
+SCRATCH_DIR = os.environ.get(SCRATCH_ENV, "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/canary")
 BANNER = "!" * 72
 PYFTSUBSET = "pyftsubset"
 HB_SUBSET = "/opt/homebrew/bin/hb-subset"
@@ -47,8 +52,14 @@ def parse_arguments(argv=None):
     """
     try:
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-        parser.add_argument("--styles", nargs="+", default=list(test_harfbuzz.STYLE_BOUNDARY))
-        return parser.parse_args(argv)
+        parser.add_argument("--styles", nargs="+", default=None,
+                            help="default: every style, or Regular and Strict with --tiers-dir")
+        parser.add_argument("--tiers-dir", default=None, help="canary the tiered-rod prototype builds in this directory")
+        arguments = parser.parse_args(argv)
+        if arguments.styles is None:
+            arguments.styles = (list(test_harfbuzz.STYLE_BOUNDARY) if arguments.tiers_dir is None
+                                else [constants.STYLE_REGULAR, constants.STYLE_STRICT])
+        return arguments
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
 
@@ -227,18 +238,19 @@ def check_path(label, render_function, cases):
         return [f"{label}: engine error {error}"]
 
 
-def check_style(style_name):
+def check_style(style_name, tiers_dir=None):
     """Run the canary for one font style through every path; return the failure list.
 
     Args:
         style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+        tiers_dir: build directory of the tiered-rod prototype, or None for the default fonts.
     """
     try:
-        paths = constants.font_paths(style_name)
+        paths = constants.font_paths(style_name) if tiers_dir is None else testlib.tiers_font_paths(tiers_dir, style_name)
         _, display_map = testlib.load_display_map(paths["display_map"])
         cases = canary_cases(style_name)
         failures = []
-        tag = f"{style_name}:"
+        tag = f"{style_name}:" if tiers_dir is None else f"{style_name} (tiers):"
         failures += check_path(f"{tag} HarfBuzz TTF", name_decoder(in_process_shaper(paths["ttf"]), display_map), cases)
         failures += check_path(f"{tag} HarfBuzz WOFF2",
                                name_decoder(in_process_shaper(decoded_woff2_path(paths["woff2"])), display_map), cases)
@@ -275,7 +287,7 @@ def main(argv=None):
         print("GSUB-drop canary")
         failures = []
         for style_name in arguments.styles:
-            failures += check_style(style_name)
+            failures += check_style(style_name, arguments.tiers_dir)
         if failures:
             print(BANNER)
             print("CANARY FAILED: a font does NOT compute on some path. The GSUB was probably dropped by")

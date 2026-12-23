@@ -52,7 +52,8 @@ Type `129+871=`. The font should draw `1000` after the `=`, underlined.
 | `129+871=` | `129+871=1000` | nothing added | the main test |
 | `3-5=` | `3-5=-2` | nothing added | negative result |
 | `12×9=` | `12×9=108` | nothing added | multiplication |
-| `17÷5=` | `17÷5=3r2` | nothing added | division with remainder |
+| `17÷5=` | `17÷5=3.4` | nothing added | division, exact decimal |
+| `22÷7=` | `22÷7=3.1̅4̅2̅8̅5̅7̅` (each repeating digit has a bar over it) | nothing added | repeating decimal |
 | `7÷0=` | `7÷0=E` | nothing added | division by zero |
 | 20 digits + 20 digits | `...=111111111011111111100` | nothing added | long context, Type 8 and growth limits |
 | 160 nines + 1 | `...=1` followed by 160 zeros | nothing added | maximum integer width for + and − |
@@ -70,6 +71,7 @@ Type `129+871=`. The font should draw `1000` after the `=`, underlined.
 | `1.50+2.5=` | `1.50+2.5=4.00` | nothing added | decimals: the result keeps the longest fraction |
 | `0.1+0.2=` | `0.1+0.2=0.3` | nothing added | exact decimals |
 | `-3+5=` | `-3+5=2` | nothing added | negative first number |
+| `22÷7=` with the stylistic set `ss02` on (Word: Font > Advanced > Stylistic set 2; CSS: `font-feature-settings: "ss02"`) | `22÷7=3r1` | nothing added | remainder form (ss02) |
 | `1-2+3-4=` | `1-2+3-4=-2` | nothing added | chain of four numbers, left to right |
 | `10−2−3=` | `10−2−3=5` | nothing added | chain with real minus signs |
 | `10-2-3=` | unchanged | unchanged | must stay untouched (two ASCII hyphens in a row) |

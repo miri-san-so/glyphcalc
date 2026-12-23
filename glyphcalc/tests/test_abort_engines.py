@@ -37,6 +37,11 @@ the red team's sweep):
 Pass: 0 WRONG everywhere; 0 pending on every version before 15.2 (there REVEAL finishes, so it must
 uncover or re-hide every block); every lookup that charges ops for a line is hit; decoders agree.
 
+D55 (v2.1): every division line of the corpus (exact decimals with repetends: `22/7=`, `1/7=`, `10/3=`, a
+20-digit dividend by 7, ...) is swept a second time with ss02 on (the probe's feature argument): the
+remainder form is chosen on the hidden result before SEAL, so an expression must show its remainder
+form, nothing, or the remainder form's pending forms (never the decimal, never a mixture).
+
 --control sweeps the pre-D50 Regular font (tests/fixtures/d50-control) on the versions >= 15.2 and must
 find WRONG results there: it shows the sweep detects RT4-B F1.
 
@@ -101,6 +106,7 @@ CONTROL_RLIG_LOOKUPS = (
 REPORT_NAME = "abort-engines.json"
 CONTROL_REPORT_NAME = "abort-engines-control.json"
 OUTCOMES = test_abort_safety.OUTCOMES
+REMAINDER_FORM_FEATURE = constants.REMAINDER_FORM_FEATURE_TAG
 
 
 def parse_arguments(argv=None):
@@ -172,21 +178,22 @@ def case_line(text, max_ops):
         raise RuntimeError(f"case_line failed: {error}") from error
 
 
-def run_probe(probe_path, font_path, cases):
+def run_probe(probe_path, font_path, cases, features=""):
     """Shape (text, max_ops) cases with one probe process; return [(ok, ops used, names, clusters)].
 
     Args:
         probe_path: probe binary.
         font_path: TTF to shape with.
         cases: list of (text, max_ops).
+        features: comma-separated hb_feature_from_string items for every shaping ("" = defaults).
     """
     try:
         with tempfile.NamedTemporaryFile("w", suffix=".txt", dir=WORK_DIR, delete=False, encoding="utf-8") as handle:
             handle.write("\n".join(case_line(text, max_ops) for text, max_ops in cases) + "\n")
             cases_path = handle.name
         try:
-            completed = subprocess.run([probe_path, font_path, cases_path], capture_output=True, text=True,
-                                       check=True)
+            command = [probe_path, font_path, cases_path] + ([features] if features else [])
+            completed = subprocess.run(command, capture_output=True, text=True, check=True)
         finally:
             os.unlink(cases_path)
         results = []
@@ -321,17 +328,20 @@ def internal_name(glyph_name):
 class Judge:
     """Decode a shaping twice (display map, outlines) and classify it per expression (D37, D50)."""
 
-    def __init__(self, font_path, display_path, boundary_mode):
+    def __init__(self, font_path, display_path, boundary_mode, remainder_form=False):
         """Load the display map, the oracle and the outline decoder of one font.
 
         Args:
             font_path: TTF path.
             display_path: display map path.
             boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+            remainder_form: True when ss02 is on (D55): judge by the remainder-form oracle.
         """
         try:
             self.max_digits, self.display_map = testlib.load_display_map(display_path)
             self.oracle = testlib.build_oracle_pattern(self.max_digits, boundary_mode)
+            if remainder_form:
+                self.oracle = test_abort_safety.remainder_form_oracle(self.oracle)
             self.decoder = outline_decoder.OutlineDecoder(font_path)
             self.name_to_id = {internal_name(name): glyph_id for glyph_id, name in enumerate(self.decoder.glyph_order)}
         except Exception as error:
@@ -381,14 +391,18 @@ def sweep_font(task):
             (the truncated copies of the font, k = 0..n lookups of rlig) and control.
     """
     try:
-        judge = Judge(task["font"], task["display"], task["boundary"])
+        features = task.get("features", "")
+        judge = Judge(task["font"], task["display"], task["boundary"], remainder_form=bool(features))
         display_path = None if task["control"] else task["display"]
         tier1_digits = None if display_path is None else testlib.build_options(display_path)[1]
         lines = corpus(judge.max_digits, task["boundary"], tier1_digits)
+        if features:
+            lines = [text for text in lines if test_harfbuzz.is_division_line(text)]
         lookup_names = rlig_lookup_names(task["control"], display_path)
         fonts = task["prefix_fonts"]
-        per_prefix = [run_probe(task["probe"], path, [(text, UNLIMITED) for text in lines]) for path in fonts]
-        summary = {"version": task["version"], "font": task["label"], "lines": [], "totals": dict.fromkeys(OUTCOMES, 0),
+        per_prefix = [run_probe(task["probe"], path, [(text, UNLIMITED) for text in lines], features) for path in fonts]
+        label = task["label"] + (f" {features}" if features else "")
+        summary = {"version": task["version"], "font": label, "lines": [], "totals": dict.fromkeys(OUTCOMES, 0),
                    "lookup_hits": {}, "problems": []}
         for line_index, text in enumerate(lines):
             costs = [per_prefix[count][line_index][1] for count in range(len(fonts))]
@@ -399,7 +413,7 @@ def sweep_font(task):
             if any(later < earlier for earlier, later in zip(costs, costs[1:])):
                 summary["problems"].append(f"{text[:40]!r}: prefix costs not monotone {costs}")
             plan = plan_budgets(costs, lookup_names, task["samples"], task["full"])
-            shaped = run_probe(task["probe"], task["font"], [(text, budget) for budget, _name in plan])
+            shaped = run_probe(task["probe"], task["font"], [(text, budget) for budget, _name in plan], features)
             counts = dict.fromkeys(OUTCOMES, 0)
             hits, examples, mismatches = {}, [], []
             for (budget, name), (_ok, _used, names, clusters) in zip(plan, shaped):
@@ -464,10 +478,12 @@ def make_tasks(arguments):
                 skipped.append(version)
                 continue
             for label, font_path, display_path, boundary in fonts:
-                tasks.append({"version": version, "probe": probe, "label": label, "font": font_path,
-                              "display": display_path, "boundary": boundary, "samples": arguments.samples,
-                              "full": arguments.full, "prefix_fonts": prefix_fonts[label],
-                              "control": arguments.control})
+                # D55: the shipped fonts are swept again with ss02 on (division lines only).
+                for features in ("",) if arguments.control else ("", REMAINDER_FORM_FEATURE):
+                    tasks.append({"version": version, "probe": probe, "label": label, "font": font_path,
+                                  "display": display_path, "boundary": boundary, "samples": arguments.samples,
+                                  "full": arguments.full, "prefix_fonts": prefix_fonts[label],
+                                  "control": arguments.control, "features": features})
         return tasks, skipped
     except Exception as error:
         raise RuntimeError(f"make_tasks failed: {error}") from error

@@ -29,6 +29,13 @@ Suites:
                       characters, every 3-digit A with a 1-digit B for x * / and the divide sign,
                       and every 3-digit A with a 2-digit B for * (the multiplication grid, D43)
     exhaustive-chain  (--exhaustive) every small [sign] a op b and a op b op c over decimal operands
+    div-decimal       exact decimal division (D55): every A in 0..999 (as typed, no padding) by every
+                      digit with / and the divide sign, every (divisor, remainder) ending of a 20-digit
+                      dividend, the 20-digit dividends A = d...d, and several divisions per line
+    ss02 remainder    (D55) every division line of the suites above with ss02 on must decode as the v2
+                      remainder form (`17/5=3r2`) and keep no division point, barred digit or hidden
+                      remainder ligature; with ss01 + ss02 as well (the remainder digit as a bead rod); and
+                      a sample of every other line must be unchanged by ss02
 Exits with status 1 if anything fails or any shaping call aborts.
 """
 
@@ -46,6 +53,8 @@ import rt5_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
+import glyph_inventory as inventory  # noqa: E402
+
 CLI_SAMPLE_SIZE = 2500
 SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
 MAX_FAILURES_SHOWN = 8
@@ -54,6 +63,8 @@ OVERFLOW_SEED = 36
 BEAD_SAMPLE_SIZE = 3000
 BEAD_FEATURE = "ss01"
 BEAD_PREFIX = "bead"
+REMAINDER_FEATURE = constants.REMAINDER_FORM_FEATURE_TAG
+REMAINDER_SAMPLE_SIZE = 3000
 VISIBLE_RESULT_PREFIX = "res"
 OVERFLOW_RANDOM_LINES = 120
 STYLE_BOUNDARY = {
@@ -639,6 +650,35 @@ def exhaustive_chain_lines(prefix):
         raise RuntimeError(f"exhaustive_chain_lines failed: {error}") from error
 
 
+def division_decimal_lines(max_digits, prefix):
+    """Return the exact-decimal division suite (D55): every A in 0..999 as typed by every digit for both
+    division signs, every (divisor, remainder, last quotient digit) ending behind an N-digit dividend, the
+    N-digit dividends d...d, and lines with several divisions.
+
+    Args:
+        max_digits: N.
+        prefix: text put before each expression.
+    """
+    try:
+        lines = []
+        for operator_char in testlib.DIV_OPERATORS:
+            for left_value in range(1000):
+                for digit in testlib.DIGITS:
+                    lines.append(f"{prefix}{left_value}{operator_char}{digit}=")
+        head = "9" * (max_digits - 2)
+        for divisor in range(1, constants.RADIX):
+            for tail in range(100):
+                lines.append(f"{prefix}{head}{tail:02d}/{divisor}=")
+            lines.append(f"{prefix}{str(divisor) * max_digits}\u00f7{divisor}=")
+            lines.append(f"{prefix}{'1' + '0' * (max_digits - 1)}/{divisor}=")
+        lines.append(" ".join(f"{prefix}{numerator}/{denominator}=" for numerator, denominator in
+                              ((22, 7), (1, 7), (10, 3), (1, 6), (7, 8), (17, 5), (15, 5), (7, 0))))
+        lines.append(f"{prefix}1/7= {prefix}129+871= {prefix}1/3= {prefix}12\u00d79= {prefix}5/6=")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"division_decimal_lines failed: {error}") from error
+
+
 def build_suites(arguments, max_digits, boundary_mode):
     """Return the ordered list of (suite name, lines, expected-or-None per line).
 
@@ -693,6 +733,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("text", text_context_lines(random_source, max_digits, count // 3), None),
             ("sign-context", sign_context_lines(random_source, count), None),
             ("noise", noise_lines(random_source, count), None),
+            ("div-decimal", division_decimal_lines(max_digits, prefix), None),
         ]
         if arguments.exhaustive:
             suites.append(("exhaustive", exhaustive_lines(prefix), None))
@@ -749,6 +790,76 @@ def run_bead_checks(shaper, display_map, oracle, lines):
         return len(lines), failures
     except Exception as error:
         raise RuntimeError(f"run_bead_checks failed: {error}") from error
+
+
+def is_division_line(text):
+    """Return True if a line holds a division operator (a candidate for the ss02 remainder form).
+
+    Args:
+        text: input line.
+    """
+    try:
+        return any(operator_char in text for operator_char in testlib.DIV_OPERATORS)
+    except Exception as error:
+        raise RuntimeError(f"is_division_line failed: {error}") from error
+
+
+def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines):
+    """Check the ss02 remainder form (D55); return (cases, failures).
+
+    With ss02 on (alone and with ss01), every division line must decode to the remainder-form oracle
+    (`17/5=3r2`) and keep no division point, barred digit or hidden remainder ligature (REMFORM_JOIN and
+    REMFORM_SPLIT ran to the end); with ss01 too, no 7-segment result digit may remain. Every other line
+    must be unchanged by ss02 (it touches division results only).
+
+    Args:
+        shaper: HarfBuzzShaper.
+        display_map: from testlib.load_display_map.
+        oracle: testlib.Oracle of the font (decimal division form).
+        division_lines: lines holding a division.
+        other_lines: a sample of the other lines.
+    """
+    try:
+        remainder_oracle = testlib.build_oracle_pattern(
+            testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
+                                  oracle.chain_operands), oracle.boundary_mode,
+            division_form=constants.DIVISION_FORM_REMAINDER)
+        leftover_glyphs = ({inventory.division_point_glyph(inventory.VISIBLE_PREFIX, remainder)
+                            for remainder in inventory.DIVISION_REMAINDERS}
+                           | {inventory.barred_glyph(inventory.VISIBLE_PREFIX, value) for value in inventory.REPETEND_DIGITS}
+                           | {inventory.remainder_form_glyph(remainder) for remainder in inventory.DIVISION_REMAINDERS})
+        visible_digits = {f"{VISIBLE_RESULT_PREFIX}{value}" for value in range(constants.RADIX)}
+        failures = []
+        cases = 0
+        variants = (({REMAINDER_FEATURE: True}, False), ({REMAINDER_FEATURE: True, BEAD_FEATURE: True}, True))
+        for features, beads in variants:
+            for text in division_lines:
+                cases += 1
+                expected = remainder_oracle.render(text, mark_results=True)
+                names, clusters, succeeded = shaper.shape_full(text, features)
+                actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+                problem = None
+                if not succeeded:
+                    problem = f"aborted with {sorted(features)}"
+                elif actual != expected:
+                    problem = f"{sorted(features)} differs from the remainder-form oracle"
+                elif leftover_glyphs.intersection(names):
+                    problem = f"{sorted(features)} left a division point, fraction or two-cell glyph"
+                elif beads and visible_digits.intersection(names):
+                    problem = "ss01 + ss02 left a 7-segment result digit"
+                if problem:
+                    failures.append({"input": text, "problem": problem, "expected": expected, "actual": actual})
+        for text in other_lines:
+            cases += 1
+            expected = oracle.render(text, mark_results=True)
+            names, clusters, succeeded = shaper.shape_full(text, {REMAINDER_FEATURE: True})
+            actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+            if not succeeded or actual != expected:
+                failures.append({"input": text, "problem": "ss02 changed a line without a division",
+                                 "expected": expected, "actual": actual})
+        return cases, failures
+    except Exception as error:
+        raise RuntimeError(f"run_remainder_form_checks failed: {error}") from error
 
 
 def run_suite(shaper, display_map, oracle, lines, expected_lines):
@@ -886,6 +997,7 @@ def measure_timing(shaper, max_digits, prefix):
         longest = "9" * max_digits
         samples = {
             "add": f"{longest}+{longest}=", "sub": f"1-{longest}=", "mul": f"{longest}*9=", "div": f"{longest}/7=",
+            "div_17_5": "17/5=", "div_22_7": "22/7=",
             "mul_grid": f"{longest}*{longest}=", "mul_512": "512*512=",
             "short_add": "12+30=",
         }
@@ -983,9 +1095,20 @@ def main(argv=None):
         total_failures += len(bead_failures)
         print(f"[ss01 beads] sample        {bead_cases - len(bead_failures):7d}/{bead_cases:<7d}")
         print_failures(bead_failures)
+        division_lines = [text for text in all_lines if is_division_line(text)]
+        other_lines = [text for text in all_lines if not is_division_line(text)]
+        remainder_source = testlib.make_random_source(arguments.seed + 3)
+        other_sample = remainder_source.sample(other_lines, min(REMAINDER_SAMPLE_SIZE, len(other_lines)))
+        remainder_cases, remainder_failures = run_remainder_form_checks(shaper, display_map, oracle, division_lines,
+                                                                        other_sample)
+        report["remainder_form"] = {"cases": remainder_cases, "passed": remainder_cases - len(remainder_failures),
+                                    "failures": remainder_failures[:50]}
+        total_failures += len(remainder_failures)
+        print(f"[ss02 remainder] all /      {remainder_cases - len(remainder_failures):7d}/{remainder_cases:<7d}")
+        print_failures(remainder_failures)
         report["median_shaping_microseconds"] = measure_timing(shaper, max_digits, prefix)
         print(f"[timing] median microseconds per line: {report['median_shaping_microseconds']}")
-        report["total_cases"] = total_cases + len(cli_lines) + variants["cases"] + bead_cases
+        report["total_cases"] = total_cases + len(cli_lines) + variants["cases"] + bead_cases + remainder_cases
         report["total_failures"] = total_failures
         report["total_aborts"] = total_aborts
         os.makedirs(os.path.dirname(arguments.report), exist_ok=True)

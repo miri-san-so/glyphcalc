@@ -22,7 +22,7 @@ You type ordinary text. The font works out the answer while the text is being dr
         129+871=                 -->      129+871=1000
         3-5=                     -->      3-5=-2
         1234*7=                  -->      1234*7=8638
-        17/5=                    -->      17/5=3r2
+        17/5=                    -->      17/5=3.4   (v2.1; ss02: 3r2)
         1.5+2.25-0.75=           -->      1.5+2.25-0.75=3.00   (decimals and chains, v2)
         1+1=2                    -->      1+1=2        (= already followed by a digit: left alone)
 ```
@@ -161,7 +161,7 @@ N = maximum digits per number. "Passes" = top-level lookups.
 |---|---|---|---|---|---|
 | Add / subtract | `129+871=`, `1.5+2.25-0.75=` | **v2 built (D36, D52, D53):** rod adder on a 169-rod frame; FETCH_1..FETCH_4 read one operand each at a fixed distance, earlier operands hidden by GDEF ligatures; NORMALIZE | 4 fetch lookups + NORMALIZE, 23 `rlig` lookups in all | HarfBuzz 287,320 / 287,320 (Regular, `tests/reports/harfbuzz-Regular.json`); research adder 100% to N = 32,000 | **160 digits before the point, 8 after, 4 operands built** (CoreText growth 48.25x for `1+1=`); 160 + 160 digits about 9 ms (D53) |
 | × one digit | `1234*7=` | fixed frame (06); **v1 path, removed by D43** (a one-digit B now goes through the grid below) | ~9 (shared) | 100% (v1) | superseded by the grid |
-| ÷ one digit, remainder | `17/5=3r2` | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
+| ÷ one digit, exact decimal with repetend bar (v2.1, D55); `ss02` gives the remainder form | `17/5=3.4` (`3r2` under `ss02`) | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
 | Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit); **N = 20 grid built (D43): 5 Type 8 lookups, HarfBuzz 287,320 / 287,320 Regular (D53)** | ~16–32 (N = 20 built, N = 24 verified in the prototype) |
 | Long ÷ | `1000/37=` | SRT grid (conjectured) or 4N+7 | ~8 (conjectured) | design only | ~39 (Safari) |
 | Precedence, brackets | `2+3*4=` | chained stages | many | design only | small |
@@ -355,6 +355,6 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 
 1. **Done:** the v1 fixes, red teams 1 to 3, and v2: the rod adder with decimals, a signed first number and chains, the soroban-grid multiplier, the bead display, RT4 round 1 and its fixes (D36 to D54).
 2. **Done:** RT5, the second red-team round on the fixed build (engines and syntax), fixed in D54, and the orchestrator's full `run_all.sh` re-run on merged main (ALL GREEN, 2,415 s).
-3. **Pending:** tag `v2.0`; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
+3. **Done:** v2.1, exact decimal division (D55, D55a; the orchestrator's full run, real Safari included, ALL GREEN). **Pending:** the `v2.1` tag; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
 4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
 5. v3 research (D46): multi-digit division, tiered rods, `=?`; precedence and brackets.

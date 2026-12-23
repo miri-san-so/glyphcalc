@@ -55,12 +55,18 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
               xc_{d}_{c}_{h}                              top-row digit, carry out, own high (CARRY)
               eqX topX rodX ovfX xr{v}                    '=', overflow rod, product rods (READ)
   div         da{v} q{d}_{r}_{v}                          copied A, quotient digit + running remainder
-  back end    h{v} hMinus hPoint hRem hErr                final hidden result (after ZEROS)
+  back end    h{v} hMinus hPoint hRem hErr                final hidden result (after ZEROS); hRem only
+                                                          under ss02 (the remainder form, D55)
+              hDivPt{r} hBar{v}                           division point carrying the remainder r and
+                                                          barred repetend digit (REM_INSERT, D55)
+              hRemForm{r}                                 ss02 (D55): REMFORM_JOIN's hidden ligature of
+                                                          the point and fraction, split into hRem h{r}
               eqDone                                      '=' of a finished expression (SEAL)
               hs{v} hsMinus hsPoint hsRem hsErr           sealed result not yet revealed (SEAL): a solid
-                                                          block with the underbar, digit width (D50)
+              hsDivPt{r} hsBar{v}                         block with the underbar, digit width (D50)
               res{v} resMinus resPoint resRem resErr      visible, underlined result (SEAL writes
-                                                          the last one, REVEAL the rest)
+              resDivPt{r} resBar{v}                       the last one, REVEAL the rest); resBar draws
+                                                          the digit with a bar over it (D55)
 
 Every computed glyph stays invisible (empty, zero advance) until SEAL, the last forward lookup,
 has sealed the whole result of an expression from its '=' to its last glyph; only then does the
@@ -149,6 +155,106 @@ HIDDEN_ERROR = "hErr"
 VISIBLE_MINUS = "resMinus"
 VISIBLE_REMAINDER = "resRem"
 VISIBLE_ERROR = "resErr"
+# D55 (v2.1): exact decimal division. A division with a nonzero remainder r ends in a division point that
+# carries r (h/hs/res + DivPt{r}: drawn as '.', r is for the ss02 remainder form) and the fraction digits
+# of r/d; the repeating digits (repetend) use barred digit glyphs (h/hs/res + Bar{v}: the digit with a bar
+# over it). Outline helper GLYPH_OVERBAR is the bar (zero advance, component only, never shaped).
+GLYPH_OVERBAR = "overbar"
+BARRED_INFIX = "Bar"
+DIVISION_POINT_INFIX = "DivPt"
+# ss02 (D55): REMFORM_JOIN's output, a hidden ligature of the division point and the fraction that
+# REMFORM_SPLIT expands into hRem and the remainder digit (both before SEAL: invisible until sealed).
+REMAINDER_FORM_PREFIX = "hRemForm"
+DIVISION_DIVISORS = range(2, constants.RADIX)
+
+
+def division_fraction(divisor, remainder):
+    """Return the fraction digits of remainder / divisor in standard form: [(digit, barred), ...].
+
+    Long division that remembers the remainder before every digit: the first remainder seen twice starts
+    the repetend, so the pre-period is the shortest and the repetend the shortest one (1/6 = 0.16 with the
+    6 barred, never 0.1 6 6 barred). A terminating fraction has no barred digit (7/8 = 0.875).
+
+    Args:
+        divisor: 2..9.
+        remainder: 1..divisor-1.
+    """
+    try:
+        digits, seen_at = [], {}
+        current = remainder
+        while current and current not in seen_at:
+            seen_at[current] = len(digits)
+            digits.append(constants.RADIX * current // divisor)
+            current = constants.RADIX * current % divisor
+        repetend_start = seen_at[current] if current else len(digits)
+        return [(digit, index >= repetend_start) for index, digit in enumerate(digits)]
+    except Exception as error:
+        raise RuntimeError(f"division_fraction({divisor}, {remainder}) failed: {error}") from error
+
+
+# (divisor, nonzero remainder) -> fraction digits; every pair a single-digit division can end with.
+DIVISION_FRACTIONS = {(divisor, remainder): division_fraction(divisor, remainder)
+                      for divisor in DIVISION_DIVISORS for remainder in range(1, divisor)}
+# Digits that occur in some repetend (1..8): only they get barred glyphs.
+REPETEND_DIGITS = tuple(sorted({digit for fraction in DIVISION_FRACTIONS.values()
+                                for digit, barred in fraction if barred}))
+DIVISION_REMAINDERS = tuple(sorted({remainder for _divisor, remainder in DIVISION_FRACTIONS}))
+
+
+def barred_glyph(prefix, value):
+    """Return the barred digit glyph of one state family (D55).
+
+    Args:
+        prefix: HIDDEN_PREFIX, SEALED_PREFIX or VISIBLE_PREFIX.
+        value: a REPETEND_DIGITS digit.
+    """
+    try:
+        return f"{prefix}{BARRED_INFIX}{value}"
+    except Exception as error:
+        raise RuntimeError(f"barred_glyph({prefix}, {value}) failed: {error}") from error
+
+
+def division_point_glyph(prefix, remainder):
+    """Return the division point glyph of one state family that carries the remainder (D55).
+
+    Args:
+        prefix: HIDDEN_PREFIX, SEALED_PREFIX or VISIBLE_PREFIX.
+        remainder: a DIVISION_REMAINDERS value.
+    """
+    try:
+        return f"{prefix}{DIVISION_POINT_INFIX}{remainder}"
+    except Exception as error:
+        raise RuntimeError(f"division_point_glyph({prefix}, {remainder}) failed: {error}") from error
+
+
+def remainder_form_glyph(remainder):
+    """Return the ss02 hidden remainder-form ligature of ``remainder`` (D55).
+
+    Args:
+        remainder: a DIVISION_REMAINDERS value.
+    """
+    try:
+        return f"{REMAINDER_FORM_PREFIX}{remainder}"
+    except Exception as error:
+        raise RuntimeError(f"remainder_form_glyph({remainder}) failed: {error}") from error
+
+
+def fraction_glyphs(prefix, divisor, remainder):
+    """Return the glyph names (one state family) of the division point and fraction of remainder/divisor.
+
+    Args:
+        prefix: HIDDEN_PREFIX or VISIBLE_PREFIX.
+        divisor: 2..9.
+        remainder: 1..divisor-1.
+    """
+    try:
+        return [division_point_glyph(prefix, remainder)] + [
+            barred_glyph(prefix, digit) if barred else f"{prefix}{digit}"
+            for digit, barred in DIVISION_FRACTIONS[(divisor, remainder)]]
+    except Exception as error:
+        raise RuntimeError(f"fraction_glyphs({prefix}, {divisor}, {remainder}) failed: {error}") from error
+
+
 # hidden final glyph -> (visible glyph, raw glyph it shows, display text)
 HIDDEN_TO_VISIBLE = {
     **{f"{HIDDEN_PREFIX}{value}": (f"{VISIBLE_PREFIX}{value}", constants.DIGIT_NAMES[value], str(value))
@@ -157,7 +263,16 @@ HIDDEN_TO_VISIBLE = {
     HIDDEN_POINT: (VISIBLE_POINT, constants.GLYPH_PERIOD, constants.CHAR_PERIOD),
     HIDDEN_REMAINDER: (VISIBLE_REMAINDER, constants.GLYPH_LETTER_R, constants.DISPLAY_REMAINDER),
     HIDDEN_ERROR: (VISIBLE_ERROR, constants.GLYPH_LETTER_E, constants.DISPLAY_ERROR),
+    # D55: appended last, so the hidden, sealed and visible blocks each stay one glyph-ID range.
+    **{barred_glyph(HIDDEN_PREFIX, value): (barred_glyph(VISIBLE_PREFIX, value), constants.DIGIT_NAMES[value],
+                                            str(value) + constants.CHAR_COMBINING_OVERLINE)
+       for value in REPETEND_DIGITS},
+    **{division_point_glyph(HIDDEN_PREFIX, remainder): (division_point_glyph(VISIBLE_PREFIX, remainder),
+                                                        constants.GLYPH_PERIOD, constants.CHAR_PERIOD)
+       for remainder in DIVISION_REMAINDERS},
 }
+# Visible result glyphs drawn with more than (raw glyph, underbar): the barred digits (D55).
+VISIBLE_EXTRA_COMPONENTS = {barred_glyph(VISIBLE_PREFIX, value): (GLYPH_OVERBAR,) for value in REPETEND_DIGITS}
 # hidden final glyph -> its sealed form (SEAL): a pending block until REVEAL uncovers it (D50)
 HIDDEN_TO_SEALED = {
     hidden_name: SEALED_PREFIX + hidden_name[len(HIDDEN_PREFIX):] for hidden_name in HIDDEN_TO_VISIBLE
@@ -1009,12 +1124,18 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         add(GLYPH_DEAD, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
-            add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR), is_result=True)
+            add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR) + VISIBLE_EXTRA_COMPONENTS.get(visible_name, ()),
+                is_result=True)
         # ss01 soroban rods (D39): raw outlines from bead_glyphs, shown in place of result digits.
         for value in DIGIT_VALUES:
             add(bead_glyphs.bead_glyph_name(value), str(value), None, is_result=True)
         # Outline helper of the pending blocks (D50). Last, so that adding it moves no other glyph ID.
         add(constants.GLYPH_PENDING_BLOCK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
+        # Outline helper of the barred digits (D55): the bar, a component only.
+        add(GLYPH_OVERBAR, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
+        # ss02 hidden remainder-form ligatures (D55): intermediate states, last for the same reason.
+        for remainder in DIVISION_REMAINDERS:
+            add_hidden_state(remainder_form_glyph(remainder))
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
@@ -1030,3 +1151,31 @@ def result_layer_glyph(spec):
         return spec.component[0] if isinstance(spec.component, tuple) else spec.component
     except Exception as error:
         raise RuntimeError(f"result_layer_glyph({spec.name}) failed: {error}") from error
+
+
+def result_layer_glyphs(spec):
+    """Return every glyph drawn in currentColor on top of the ghost for a result glyph: the raw glyph,
+    and the bar of a barred digit (D55). The underbar is not drawn in the LCD look.
+
+    Args:
+        spec: GlyphSpec with is_result True.
+    """
+    try:
+        extras = VISIBLE_EXTRA_COMPONENTS.get(spec.name, ())
+        return [result_layer_glyph(spec)] + list(extras)
+    except Exception as error:
+        raise RuntimeError(f"result_layer_glyphs({spec.name}) failed: {error}") from error
+
+
+def has_color_layers(spec):
+    """Return True if the LCD build gives this glyph COLRv0 layers (ghost 8 + the lit glyph).
+
+    Result glyphs drawn from components get layers; the bead rods (raw outlines, D39) keep their own look.
+
+    Args:
+        spec: GlyphSpec.
+    """
+    try:
+        return spec.is_result and spec.component is not None
+    except Exception as error:
+        raise RuntimeError(f"has_color_layers({spec.name}) failed: {error}") from error

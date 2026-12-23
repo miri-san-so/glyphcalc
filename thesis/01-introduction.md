@@ -194,7 +194,7 @@ marker is required) and a colour LCD variant. The capability, from [v2 §2, §10
 |---|---|---|---|
 | Add, subtract | `129+871=` gives `1000`; `3-5=` gives `-2`; `1.5+2.25=` gives `3.75`; `-3+5=` gives `2`; `12-4+7=` gives `15` | 2 to 4 operands, each up to 160 integer and 8 fraction digits; a sign on the first operand only; two ASCII `-` operators give no result (`2024-12-23=`), `10−2−3=` with U+2212 computes | CoreText growth: `1+1=` becomes 193 glyphs, 48.25 times its length, against a design target of 64 and a cap of 128 [D29; D36; D52; D53] |
 | Multiply | `12*34=` gives `408` | A and B 1 to 20 digits each | grid size chosen to share the cap with division [D43] |
-| Divide | `17/5=` gives `3r2` | A up to 20 digits, B one digit | v1 design, unchanged |
+| Divide | `17/5=` gives `3.4`; `22/7=` gives `3.1̅4̅2̅8̅5̅7̅` (repetend barred); the stylistic set `ss02` gives `3r2` | A up to 20 digits, B one digit | v2.1: exact decimal by default [D55]; v1 and v2.0 gave `3r2` |
 | Several sums on a line | `12+30= 7-9=` | separated by spaces | guard refinement [D35] |
 | Invalid or too long | `2+2= 5`, 161-digit integer part, `1+2+3+4+5=` | no result, text left as typed | fail-closed by design [D33] |
 | Engine stops partway (HarfBuzz 15.2 and newer) | | pending blocks (▮), never a wrong number | D51 |

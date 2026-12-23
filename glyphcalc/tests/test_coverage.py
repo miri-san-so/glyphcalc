@@ -7,14 +7,16 @@ Usage:
 
 Program side: every substitution MAPPING a top-level lookup (the lookups listed by the rlig
 feature, in execution order) can perform is extracted from the compiled GSUB: Type 1, Type 2,
-Type 6 chain context formats 1-3 (each SubstLookupRecord applied to the glyphs allowed at its
-input position through the nested Type 1/2 lookup) and Type 8 reverse chain. Identity mappings
+Type 4 ligature (first component -> ligature glyph: the ss02 remainder form, D55), Type 6 chain
+context formats 1-3 (each SubstLookupRecord applied to the glyphs allowed at its input position
+through the nested Type 1/2 lookup) and Type 8 reverse chain. Identity mappings
 (g -> g, e.g. the GLUE lookup and the '=' guard) are counted separately and excluded from the
 coverage denominator.
 
 Observation side: every test line is shaped with uharfbuzz and a message callback reads the glyph
 buffer at the start and end of every top-level lookup; the before/after difference gives the
-mappings that really fired.
+mappings that really fired. Lines are shaped with ss01 on (BEADS); every division line is shaped once
+more with ss01 and ss02 on (D55: REMFORM_JOIN, REMFORM_SPLIT) and must decode as the remainder form.
 
 Length-pair coverage: per operator family, which (len(A), len(B)) pairs computed a result. Required:
 every pair in 1..N x 1..N for + and - and (decision D43) x, every (1..N, 1) for /.
@@ -53,6 +55,7 @@ FEATURE_TAG = "rlig"
 EXTENSION_LOOKUP_TYPE = 7
 LOOKUP_TYPE_SINGLE = 1
 LOOKUP_TYPE_MULTIPLE = 2
+LOOKUP_TYPE_LIGATURE = 4
 LOOKUP_TYPE_CHAIN = 6
 LOOKUP_TYPE_REVERSE = 8
 ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1", "rt4", "reach")
@@ -63,6 +66,7 @@ MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '(?:" + FEATURE
 CAPS_LINE = "".join(chr(code) for code in constants.LATIN_LOWERCASE_RANGE) + "".join(
     chr(code - constants.LATIN_CASE_OFFSET) for code in constants.LATIN_LOWERCASE_RANGE)
 CAPS_FEATURES = {constants.FEATURE_SMALL_CAPS: True, constants.FEATURE_CAPS_TO_SMALL_CAPS: True}
+REMAINDER_FORM_FEATURES = {constants.BEAD_FEATURE_TAG: True, constants.REMAINDER_FORM_FEATURE_TAG: True}
 MESSAGE_START = "start"
 MESSAGE_END = "end"
 HB_OT_SHAPER = "ot"
@@ -196,6 +200,11 @@ def top_level_mappings(font, lookup_index, nested_cache):
             if lookup_type == LOOKUP_TYPE_REVERSE:
                 for glyph_name, output_name in zip(subtable.Coverage.glyphs, subtable.Substitute):
                     defined.add((glyph_name, (output_name,)))
+            elif lookup_type == LOOKUP_TYPE_LIGATURE:
+                # The observer sees a ligature as its first component replaced by the ligature glyph.
+                for first_glyph, ligatures in subtable.ligatures.items():
+                    for ligature in ligatures:
+                        defined.add((first_glyph, (ligature.LigGlyph,)))
             elif lookup_type == LOOKUP_TYPE_CHAIN:
                 for predicates, records in chain_rules(subtable):
                     for record in records:
@@ -528,6 +537,21 @@ def run_style(style, arguments):
                 record_length_pairs(text, oracle, families, pairs)
         if observer.shape(uharfbuzz, font, CAPS_LINE, CAPS_FEATURES) is None:
             aborted += 1
+        # D55: the ss02 remainder form (with ss01, so REMFORM_SPLIT's digit is also drawn by BEADS).
+        remainder_oracle = testlib.Oracle(max_digits, boundary, division_form=constants.DIVISION_FORM_REMAINDER)
+        for suite_name, text in lines:
+            if not test_harfbuzz.is_division_line(text):
+                continue
+            snapshot = observer.shape(uharfbuzz, font, text, REMAINDER_FORM_FEATURES)
+            if snapshot is None:
+                aborted += 1
+                continue
+            glyph_ids, clusters = snapshot
+            actual = testlib.decode_glyphs([glyph_order[glyph_id] for glyph_id in glyph_ids], clusters, text,
+                                           display_map, mark_results=True)
+            expected = remainder_oracle.render(text, mark_results=True)
+            if actual != expected:
+                wrong.append({"suite": f"{suite_name} ss02", "input": text, "expected": expected, "actual": actual})
         observed_named = {(name, glyph_order[glyph_id], tuple(glyph_order[out] for out in outputs))
                           for name, glyph_id, outputs in observer.observed}
         lookup_reports = {}

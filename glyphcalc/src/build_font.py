@@ -96,6 +96,8 @@ def build_raw_outline(glyph_name):
             return outlines.draw_contours(outlines.underbar_contours())
         if glyph_name == constants.GLYPH_PENDING_BLOCK:
             return outlines.draw_contours(outlines.pending_block_contours())
+        if glyph_name == inventory.GLYPH_OVERBAR:
+            return outlines.draw_contours(outlines.overbar_contours())
         if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
             return outlines.draw_contours(segment_glyphs.text_glyph_contours(glyph_name))
         return outlines.draw_contours(outlines.symbol_contours(glyph_name))
@@ -246,12 +248,12 @@ def add_color_layers(font, glyph_specs):
     try:
         layers = {}
         for spec in glyph_specs:
-            # Bead rods (raw outlines, D39) keep their own look in every font: no LCD ghost layer.
-            if spec.is_result and spec.component is not None:
-                layers[spec.name] = [
-                    (constants.GLYPH_GHOST, constants.GHOST_PALETTE_INDEX),
-                    (inventory.result_layer_glyph(spec), constants.FOREGROUND_PALETTE_INDEX),
-                ]
+            # Bead rods (raw outlines, D39) keep their own look in every font: no LCD ghost layer. A barred
+            # digit lights its bar too (D55).
+            if inventory.has_color_layers(spec):
+                layers[spec.name] = [(constants.GLYPH_GHOST, constants.GHOST_PALETTE_INDEX)] + [
+                    (layer_glyph, constants.FOREGROUND_PALETTE_INDEX)
+                    for layer_glyph in inventory.result_layer_glyphs(spec)]
         font["COLR"] = buildCOLR(layers, version=0)
         font["CPAL"] = buildCPAL([[constants.COLOR_GHOST_RGBA]])
         return len(layers)
@@ -504,6 +506,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                            "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
                            "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
                            "boundary": boundary_mode, "style": style_name,
+                           constants.DIVISION_FORM_KEY: constants.DIVISION_FORM_DECIMAL,
                            "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
                            "display": display_map}
         if tier1_digits is not None:

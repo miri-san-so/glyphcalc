@@ -1364,6 +1364,83 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - B5: a word joiner inside a decimal fails closed (no result). B6: docs only.
 - **Status:** ADOPTED.
 
+## D55. v2.1: exact decimal division with a repetend bar; the remainder form under `ss02`
+- **Before (v2.0):** division by one digit gives quotient and remainder: `17/5=3r2`, `10/3=3r1`.
+- **After (v2.1, user decision 2026-12-23: "use the bar and keep 3r2"):**
+  - Division gives the exact decimal in standard form (minimal repetend, shortest pre-period), with the repeating
+    digits drawn with a bar over them: `17/5=3.4`, `15/5=3`, `7/8=0.875`, `10/3=3.3̅`, `1/6=0.16̅`,
+    `22/7=3.1̅4̅2̅8̅5̅7̅`. Division by zero, overflow and the 20-digit limit behave as before.
+  - The fraction depends only on the divisor d and the final remainder r (36 pairs with r ≠ 0). REM_INSERT (Type 2,
+    called from REMAINDER) writes `q{d}_{r}_{v} → q{d}_{r}_{v} hDivPt{r} <fraction>` in one substitution, so the
+    fraction is written whole or not at all. The Q-state machine is unchanged.
+  - Fraction digits are plain `h{v}` or barred `hBar{v}`. Barred glyphs exist only for the digits 1 to 8 that
+    actually repeat. `hDivPt{r}` draws "." and carries r for `ss02`. `hsBar1-8` and `hsDivPt1-8` join the D51
+    pending family (now 30 glyphs) and draw the D54 crossed block. The visible `resBar{v}` is the digit, the
+    underline and a new zero-advance `overbar` helper glyph.
+  - `ss02` (remainder form) adds two lookups that run on the still-hidden result, between ZEROS and SEAL:
+    REMFORM_JOIN (Type 4) turns the hidden point and fraction into `hRemForm{r}`, and REMFORM_SPLIT (Type 2) turns
+    that into `hRem h{r}`, the v2.0 glyphs. SEAL and REVEAL then show `3r2`. `ss02` is on the D49 display-feature
+    allow-list. `ss01` still beads only; barred digits stay 7-segment barred under `ss01`.
+  - Oracle: a barred digit is written as the digit plus U+0305 (`constants.CHAR_COMBINING_OVERLINE`); the
+    remainder form is `r{r}`. The Oracle computes the decimal independently (gcd, the exponents of 2 and 5, the
+    multiplicative order of 10).
+- **Fail-closed argument:** REM_INSERT grows the buffer, so a reset loses its output and SEAL never runs; barred
+  glyphs are separate glyphs at every stage. SEAL and REVEAL are unchanged, so a cut shows only pending blocks or
+  blocks followed by the true last digits (`▮▮▮▮5̅7̅`), never a prefix such as `3.1` or a bar-less `3.3`. Under
+  `ss02` only the remainder form, nothing, or its pending forms are accepted; the decimal or a mix counts as WRONG.
+- **Evidence (sub-agent, on 298a2c1 = D55 on the D54 base; `run_all --no-safari` ALL GREEN in 43 min 50 s):**
+  - invariants 318/318; exhaustive HarfBuzz Regular 471,909/471,909, Strict 471,954/471,954, 0 aborts. They include
+    the new div-decimal suite (20,920 per font) and the `ss02` remainder check (160,542 / 160,558).
+  - CoreText 3,163/3,163; worst growth unchanged (48.25× / 38.8×, on + and −; `/` is 11.25×).
+  - uharfbuzz forced-abort: Regular 5,191 and Strict 5,159 cuts, 0 WRONG; v1 control 1,096 WRONG.
+  - Outline decoder 0 failures; barred vs plain digits 8/8 distinct (nearest 360 px, threshold 126 px).
+  - Coverage 13,663/13,663 reachable, 3,113 proven unreachable. New claims: `hDivPt{r}` is never the last result
+    glyph; `hBar3` and `hBar6` only end a repetend, so they are never sealed.
+  - Browsers Chrome 100/100, Firefox 98/98, WebKit 89/89; PDF text, live typing and version matrix 12/12 pass;
+    worst sanitizer 8.07% on 2.6.4.
+  - test_abort_engines: 24 sweeps (6 versions × 2 fonts × plain/`ss02`), 0 WRONG; pending blocks only on 15.2.0.
+    The control shows 6,198 WRONG.
+  - After merging v2.0 (da28fda): invariants, canary and a 72-line spot check, 0 mismatches.
+  - **Orchestrator verification on main (da28fda, SOURCE_DATE_EPOCH=1798000000), `sh tests/run_all.sh` including
+    real Safari: ALL GREEN.**
+    - Every step through the sanitizer budget passed in one run (4,107 s under load average 15–22). In that run the
+      browser step failed only with Firefox "no report received" (the 5 s report wait). The fast-tests fix
+      (25a1c49, a 30 s wait) was cherry-picked, then browsers, PDF text, live typing, the version matrix and both
+      abort-engine steps were re-run in order: all green. Fonts were byte-identical to the committed release build
+      throughout (md5).
+    - invariants 318/318; HarfBuzz Regular 471,909/471,909, Strict 471,954/471,954, 0 aborts.
+    - CoreText 3,163/3,163 per style, 3,154 streams identical; growth 48.25× / 38.8×.
+    - Forced-abort fail-closed (Regular 5,191 and Strict 5,159 aborted runs); v1 control 1,096 WRONG of 26,444.
+    - Outline decoder 0 failures; coverage 13,663/13,663 (3,113 unreachable); sanitizer upper bound 4.0%.
+    - Browsers Chrome 100/100, Firefox 98/98, WebKit 89/89, Safari 89/89.
+    - PDF text: Chrome, WebKit and Firefox, 27/27 Regular and 18/18 Strict, PDFKit the same. Live typing: 0 genuine
+      failures.
+    - Version matrix 12/12, worst sanitizer 8.07% on 2.6.4.
+    - The abort-engines step **ran**: 24 sweeps (6 versions × 2 fonts × plain/`ss02`), 185,723 budget-cut shapings,
+      0 WRONG. Pending blocks only on 15.2.0 (plain: Regular 10,902, Strict 11,978; `ss02`: 1,462 per font). The
+      pre-D50 control shows 6,198 WRONG.
+- **Cost (Regular, v2.0 → v2.1):** glyphs 3,109 → 3,166; lookups 135 → 137; GSUB 169,202 → 170,848 B; TTF
+  328,012 → 332,012 B; WOFF2 35,416 → 36,240 B (Strict 36,624 B, LCD 36,352 B; release build with
+  `SOURCE_DATE_EPOCH=1798000000`). Speed within noise: `22/7=` 20.4 → 21.3 µs.
+- **Status:** ADOPTED.
+
+## D55a. A Type 4 ligature is not abort-atomic on HarfBuzz ≥ 12
+- **Before:** the first `ss02` design joined the VISIBLE point and fraction after REVEAL, assuming one ligature
+  substitution is atomic.
+- **Finding:** the engine sweep showed 72 WRONG on 15.2.0. uharfbuzz showed
+  `99999999999999999999÷7=14285714285714285714r11̅4̅2̅8̅5̅7̅`.
+  - Cause in the HarfBuzz source: from 12.0, `ligate_input` charges `max_ops` through `merge_clusters` and the
+    glyph-flag code. An abort there sets `successful = false`, and `sync()` resets the pass while keeping the input
+    array.
+  - The ligature glyph has already been written in place over the first component, so it stays. The removal of the
+    other components is lost. A cut ligature therefore shows its ligature glyph followed by the leftover components.
+  - HarfBuzz ≤ 11 charges `max_ops` only on nested calls, so a direct ligature is never cut there; 2.6.4 showed
+    0 WRONG.
+- **After:** `ss02` runs on hidden glyphs before SEAL (D55). A cut there leaves only invisible glyphs, and the abort
+  also stops SEAL, so the expression shows nothing. After the change: 0 WRONG on all six versions.
+- **Rule (added to HANDOFF §2):** no ligature, and no multi-glyph Type 4, may touch visible glyphs.
+- **Status:** ADOPTED. It is a general engine result for the thesis (ch6).
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

@@ -11,7 +11,13 @@ Then each font is subset with pyftsubset (default options, --unicodes='*') and, 
 hb-subset; glyph names and glyph IDs may change, which is why the decoder is outline based. The
 canary cases plus 200 random lines are shaped on every subset font, decoded with an OutlineDecoder
 built from the SUBSET font and compared with the oracle. Finally glyph_distinctness.py checks from
-the outlines that no letter is drawn like a digit (RT4-A5).
+the outlines that no letter is drawn like a digit (RT4-A5) and that every barred (repeating) result
+digit differs from every plain result digit by its bar (D55).
+
+D55 (v2.1): every division line of the suites is also shaped with ss02 on (the remainder form) and
+must give outline decode == remainder-form oracle == display-map decode; and every result and pending
+glyph of the font, each decoded alone from its outline (the barred digits and the division points
+included), must equal its display-map text.
 
 Writes tests/reports/outline-decoder.json and exits 1 on any failure.
 """
@@ -38,6 +44,7 @@ RANDOM_SUBSET_LINES = 200
 MAX_FAILURES_KEPT = 30
 PYFTSUBSET_BINARY = "pyftsubset"
 HB_SUBSET_BINARY = "/opt/homebrew/bin/hb-subset"
+BEAD_GLYPH_PREFIX = "bead"
 SUBSET_UNICODES = "--unicodes=*"
 SUBSET_TOOL_PYFTSUBSET = "pyftsubset"
 SUBSET_TOOL_HB_SUBSET = "hb-subset"
@@ -81,17 +88,18 @@ class IdShaper:
         except Exception as error:
             raise RuntimeError(f"IdShaper({font_path}) failed: {error}") from error
 
-    def shape(self, text):
+    def shape(self, text, features=None):
         """Return (glyph IDs, clusters) for one line.
 
         Args:
             text: input line.
+            features: optional dict of feature tag -> bool.
         """
         try:
             buffer = self.uharfbuzz.Buffer()
             buffer.add_codepoints([ord(character) for character in text])
             buffer.guess_segment_properties()
-            self.uharfbuzz.shape(self.font, buffer, {}, shapers=[SHAPER_OT])
+            self.uharfbuzz.shape(self.font, buffer, features or {}, shapers=[SHAPER_OT])
             return ([info.codepoint for info in buffer.glyph_infos], [info.cluster for info in buffer.glyph_infos])
         except Exception as error:
             raise RuntimeError(f"shape({text[:60]!r}) failed: {error}") from error
@@ -133,23 +141,53 @@ def check_full_font(style, arguments):
         oracle = testlib.Oracle(max_digits, boundary)
         shaper = IdShaper(harfbuzz_arguments.font)
         decoder = OutlineDecoder(harfbuzz_arguments.font)
+        remainder_oracle = testlib.Oracle(max_digits, boundary, division_form=constants.DIVISION_FORM_REMAINDER)
+        remainder_features = {constants.REMAINDER_FORM_FEATURE_TAG: True}
         failures = []
         cases = 0
         for suite_name, lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary):
             for text in lines:
-                cases += 1
-                glyph_ids, clusters = shaper.shape(text)
-                outline_text = decoder.decode(glyph_ids, clusters, text, mark_results=True)
-                map_text = testlib.decode_glyphs([shaper.glyph_names[glyph_id] for glyph_id in glyph_ids],
-                                                 clusters, text, display_map, mark_results=True)
-                expected = oracle.render(text, mark_results=True)
-                if not outline_text == expected == map_text:
-                    failures.append({"suite": suite_name, "input": text, "oracle": expected,
-                                     "outline": outline_text, "display_map": map_text})
+                variants = [(suite_name, None, oracle)]
+                if test_harfbuzz.is_division_line(text):
+                    variants.append((f"{suite_name} ss02", remainder_features, remainder_oracle))
+                for label, features, line_oracle in variants:
+                    cases += 1
+                    glyph_ids, clusters = shaper.shape(text, features)
+                    outline_text = decoder.decode(glyph_ids, clusters, text, mark_results=True)
+                    map_text = testlib.decode_glyphs([shaper.glyph_names[glyph_id] for glyph_id in glyph_ids],
+                                                     clusters, text, display_map, mark_results=True)
+                    expected = line_oracle.render(text, mark_results=True)
+                    if not outline_text == expected == map_text:
+                        failures.append({"suite": label, "input": text, "oracle": expected,
+                                         "outline": outline_text, "display_map": map_text})
+        for glyph_name, shown in result_glyph_texts(display_map):
+            cases += 1
+            glyph_class = decoder.classify(shaper.glyph_names.index(glyph_name))
+            if glyph_class.text != shown:
+                failures.append({"suite": "result glyphs", "input": glyph_name, "oracle": shown,
+                                 "outline": glyph_class.text, "display_map": shown})
         return {"cases": cases, "passed": cases - len(failures), "failures": failures[:MAX_FAILURES_KEPT],
                 "failure_count": len(failures)}
     except Exception as error:
         raise RuntimeError(f"check_full_font({style}) failed: {error}") from error
+
+
+def result_glyph_texts(display_map):
+    """Return [(glyph name, display text)] of every result glyph drawn from components and every pending
+    (sealed) glyph: what each must decode to from its outline alone (D55: barred digits, division points).
+    Bead rods (ss01) are not text glyphs and are left out.
+
+    Args:
+        display_map: from testlib.load_display_map.
+    """
+    try:
+        result_glyphs = display_map[testlib.RESULT_GLYPHS_KEY]
+        return [(glyph_name, shown) for glyph_name, shown in display_map.items()
+                if glyph_name != testlib.RESULT_GLYPHS_KEY
+                and ((glyph_name in result_glyphs and not glyph_name.startswith(BEAD_GLYPH_PREFIX))
+                     or shown == constants.DISPLAY_PENDING)]
+    except Exception as error:
+        raise RuntimeError(f"result_glyph_texts failed: {error}") from error
 
 
 def subset_lines(style, arguments, max_digits):

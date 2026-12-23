@@ -85,8 +85,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 2.000"
-FONT_VERSION_NUMBER = 2.0
+FONT_VERSION = "Version 2.100"
+FONT_VERSION_NUMBER = 2.1
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -111,6 +111,10 @@ FEATURE_TAGS = ("rlig",)
 # Decision D39: the optional soroban display of results. ONE display-only lookup (BEADS, Type 1,
 # after REVEAL) lives under ss01; it maps visible result digits to bead rods and computes nothing.
 BEAD_FEATURE_TAG = "ss01"
+# D55 (v2.1): a division shows its exact decimal by default (`17/5=3.4`, `10/3=3.3\u0305`); ss02 shows the
+# v2 remainder form instead (`17/5=3r2`): two lookups on the still hidden result, before SEAL
+# (LOOKUP_REMAINDER_FORM_*).
+REMAINDER_FORM_FEATURE_TAG = "ss02"
 # RT4-C (C-2): display-only caps features (see LOOKUP_CAPS_LOWER). Small caps and petite caps
 # draw lowercase letters as the capital glyphs; c2sc / c2pc keep capitals as they are.
 FEATURE_SMALL_CAPS = "smcp"
@@ -437,6 +441,15 @@ DISPLAY_PENDING = "\u25ae"   # a sealed result glyph not yet revealed: drawn as 
 HARFBUZZ_ABORT_STOPS_TYPE8 = (15, 2, 0)
 DISPLAY_RESULT_MINUS = CHAR_HYPHEN
 DISPLAY_REMAINDER = CHAR_LETTER_R
+# D55 (v2.1): a repeating (repetend) result digit of a division is drawn with a bar over it; decoded text
+# (testlib, outline decoder) writes it as the digit followed by U+0305 COMBINING OVERLINE.
+CHAR_COMBINING_OVERLINE = "\u0305"
+# The division forms a font (display map key DIVISION_FORM_KEY) or a test oracle uses. Display maps
+# written before D55 have no key: their fonts show the remainder form.
+DIVISION_FORM_KEY = "division_form"
+DIVISION_FORM_DECIMAL = "decimal"
+DIVISION_FORM_REMAINDER = "remainder"
+DIVISION_FORMS = (DIVISION_FORM_DECIMAL, DIVISION_FORM_REMAINDER)
 DISPLAY_ERROR = CHAR_LETTER_E
 
 # ---------------------------------------------------------------------------
@@ -471,6 +484,13 @@ LOOKUP_BEADS = "BEADS"
 # glyphs (smcp, pcap); CAPS_UPPER maps A-Z to themselves (c2sc, c2pc). Letters only, after REVEAL.
 LOOKUP_CAPS_LOWER = "CAPS_LOWER"
 LOOKUP_CAPS_UPPER = "CAPS_UPPER"
+# D55 (v2.1): the remainder form of a division under ss02, after ZEROS and before SEAL. JOIN (Type 4) turns
+# the hidden division point and its fraction digits into one hidden ligature; SPLIT (Type 2) expands it
+# into the v2 glyphs hRem and the remainder digit, which SEAL and REVEAL show as usual. They work on hidden
+# glyphs because a ligature is not atomic under a HarfBuzz >= 12 budget abort (the first component is
+# replaced in place, the others stay): there the leftover is invisible and SEAL never runs.
+LOOKUP_REMAINDER_FORM_JOIN = "REMFORM_JOIN"
+LOOKUP_REMAINDER_FORM_SPLIT = "REMFORM_SPLIT"
 CLOSURE_ANCHOR_GLYPH = "zero"
 # The multiplication grid (decision D43, research/v2-multiply.md): five Type 8 lookups.
 LOOKUP_MUL_FILL_A0 = "MUL_FILL_A0"
@@ -482,11 +502,14 @@ MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKU
 TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
 ) + LOOKUP_FETCH_PASSES + (LOOKUP_NORMALIZE,) + MUL_GRID_LOOKUPS + (
-    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
-    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
+    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_REMAINDER_FORM_JOIN,
+    LOOKUP_REMAINDER_FORM_SPLIT, LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS,
+    LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
 )
-# Lookups registered under the optional display features instead of rlig (D39, RT4-C C-2).
-DISPLAY_LOOKUPS = (LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER)
+# Lookups registered under the optional display features instead of rlig (D39, RT4-C C-2, D55). The ss02
+# pair runs before SEAL (it picks the form of a still hidden result); the others run after REVEAL.
+DISPLAY_LOOKUPS = (LOOKUP_REMAINDER_FORM_JOIN, LOOKUP_REMAINDER_FORM_SPLIT, LOOKUP_BEADS, LOOKUP_CAPS_LOWER,
+                   LOOKUP_CAPS_UPPER)
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
 FORWARD_LOOKUPS = (
@@ -512,17 +535,14 @@ LOOKUP_EXPAND = "EXPAND"
 LOOKUP_UNHIDE = "UNHIDE"
 LOOKUP_FETCH_LONG_SUFFIX = "L"
 LOOKUP_FETCH_LONG_PASSES = tuple(f"{name}{LOOKUP_FETCH_LONG_SUFFIX}" for name in LOOKUP_FETCH_PASSES)
-TIERED_TOP_LEVEL_LOOKUPS = (
-    LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
-) + LOOKUP_FETCH_PASSES + (LOOKUP_EXPAND, LOOKUP_UNHIDE) + LOOKUP_FETCH_LONG_PASSES + (
-    LOOKUP_NORMALIZE,) + MUL_GRID_LOOKUPS + (
-    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
-    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
-)
-TIERED_FORWARD_LOOKUPS = (
-    LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_EXPAND, LOOKUP_UNHIDE,
-    LOOKUP_LOCAL, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
-)
+# Derived from main's lists, so every later change to them (e.g. D55's ss02 pair before SEAL) carries over:
+# EXPAND, UNHIDE and FETCH_1L..FETCH_ML follow the last short FETCH; EXPAND and UNHIDE are forward passes.
+_LAST_SHORT_FETCH = TOP_LEVEL_LOOKUPS.index(LOOKUP_FETCH_PASSES[-1]) + 1
+TIERED_TOP_LEVEL_LOOKUPS = (TOP_LEVEL_LOOKUPS[:_LAST_SHORT_FETCH] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                            + LOOKUP_FETCH_LONG_PASSES + TOP_LEVEL_LOOKUPS[_LAST_SHORT_FETCH:])
+_AFTER_COPY_A = FORWARD_LOOKUPS.index(LOOKUP_COPY_A) + 1
+TIERED_FORWARD_LOOKUPS = (FORWARD_LOOKUPS[:_AFTER_COPY_A] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                          + FORWARD_LOOKUPS[_AFTER_COPY_A:])
 # Key of the display map that lists the top-level lookups of a build (tests name truncated fonts by it).
 DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
 DISPLAY_KEY_TIER1_DIGITS = "tier1_digits"
@@ -605,7 +625,9 @@ CANARY_CASES = (
     ("3-5=", "3-5=-2"),
     ("12\u00d79=", "12\u00d79=108"),
     ("512*512=", "512*512=262144"),
-    ("17/5=", "17/5=3r2"),
+    ("17/5=", "17/5=3.4"),
+    # D55: the repetend digits of a division carry a bar (decoded as the digit + U+0305).
+    ("22/7=", "22/7=3.1\u03054\u03052\u03058\u03055\u03057\u0305"),
     ("7\u00f70=", "7\u00f70=E"),
     # v2 syntax (D-SYNTAX): decimal, negative first operand and chain glyph families.
     # RT5-B1 (D54): a leading sign needs a space (or Strict's '=') inside the run before it.
@@ -621,6 +643,7 @@ CANARY_CASES = (
 # ---------------------------------------------------------------------------
 DISPLAY_FEATURES = (
     (BEAD_FEATURE_TAG, (LOOKUP_BEADS,)),
+    (REMAINDER_FORM_FEATURE_TAG, (LOOKUP_REMAINDER_FORM_JOIN, LOOKUP_REMAINDER_FORM_SPLIT)),
     (FEATURE_SMALL_CAPS, (LOOKUP_CAPS_LOWER,)),
     (FEATURE_PETITE_CAPS, (LOOKUP_CAPS_LOWER,)),
     (FEATURE_CAPS_TO_SMALL_CAPS, (LOOKUP_CAPS_UPPER,)),
