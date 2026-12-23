@@ -19,6 +19,7 @@ Writes tests/reports/outline-decoder.json and exits 1 on any failure.
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -28,10 +29,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import glyph_distinctness  # noqa: E402
 import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
+import testpool  # noqa: E402
 from outline_decoder import OutlineDecoder  # noqa: E402
 from testlib import constants  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/decoder-agent"
+# Per run, removed at the end of main (a concurrent run in another checkout must not delete these subsets);
+# the --jobs workers inherit the directory through the environment.
+SCRATCH_ENVIRONMENT_VARIABLE = "GLYPHCALC_DECODER_SCRATCH_DIR"
+SCRATCH_DIR = os.environ.setdefault(
+    SCRATCH_ENVIRONMENT_VARIABLE, f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/decoder-agent-{os.getpid()}")
 REPORT_NAME = "outline-decoder.json"
 STYLES = (constants.STYLE_REGULAR, constants.STYLE_STRICT)
 RANDOM_SUBSET_LINES = 200
@@ -42,6 +48,9 @@ SUBSET_UNICODES = "--unicodes=*"
 SUBSET_TOOL_PYFTSUBSET = "pyftsubset"
 SUBSET_TOOL_HB_SUBSET = "hb-subset"
 SHAPER_OT = "ot"
+TASK_FULL = "full"
+TASK_SUBSET = "subset"
+TASK_DISTINCT = "distinct"
 
 
 def parse_arguments(argv=None):
@@ -55,6 +64,7 @@ def parse_arguments(argv=None):
         parser.add_argument("--cases-per-operator", type=int, default=300)
         parser.add_argument("--seed", type=int, default=20261223)
         parser.add_argument("--report", default=os.path.join(constants.REPORTS_DIR, REPORT_NAME))
+        testpool.add_jobs_argument(parser)
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -133,23 +143,58 @@ def check_full_font(style, arguments):
         oracle = testlib.Oracle(max_digits, boundary)
         shaper = IdShaper(harfbuzz_arguments.font)
         decoder = OutlineDecoder(harfbuzz_arguments.font)
-        failures = []
-        cases = 0
-        for suite_name, lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary):
-            for text in lines:
-                cases += 1
-                glyph_ids, clusters = shaper.shape(text)
-                outline_text = decoder.decode(glyph_ids, clusters, text, mark_results=True)
-                map_text = testlib.decode_glyphs([shaper.glyph_names[glyph_id] for glyph_id in glyph_ids],
-                                                 clusters, text, display_map, mark_results=True)
-                expected = oracle.render(text, mark_results=True)
-                if not outline_text == expected == map_text:
-                    failures.append({"suite": suite_name, "input": text, "oracle": expected,
-                                     "outline": outline_text, "display_map": map_text})
+        lines = full_font_lines(style, arguments)
+        failures = check_full_lines(shaper, decoder, display_map, oracle, lines)
+        cases = len(lines)
         return {"cases": cases, "passed": cases - len(failures), "failures": failures[:MAX_FAILURES_KEPT],
                 "failure_count": len(failures)}
     except Exception as error:
         raise RuntimeError(f"check_full_font({style}) failed: {error}") from error
+
+
+def full_font_lines(style, arguments):
+    """Return the (suite name, line) pairs that check_full_font checks for one style, in order.
+
+    Args:
+        style: STYLE_REGULAR or STYLE_STRICT.
+        arguments: parsed arguments of this script.
+    """
+    try:
+        harfbuzz_arguments = test_harfbuzz.parse_arguments(
+            ["--style", style, "--cases-per-operator", str(arguments.cases_per_operator), "--seed", str(arguments.seed)])
+        boundary = test_harfbuzz.STYLE_BOUNDARY[style]
+        max_digits, _display_map = testlib.load_display_map(harfbuzz_arguments.display)
+        return [(suite_name, text)
+                for suite_name, lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary)
+                for text in lines]
+    except Exception as error:
+        raise RuntimeError(f"full_font_lines({style}) failed: {error}") from error
+
+
+def check_full_lines(shaper, decoder, display_map, oracle, lines):
+    """Return the failures of outline decode == oracle == display-map decode over (suite name, line) pairs, in order.
+
+    Args:
+        shaper: IdShaper.
+        decoder: OutlineDecoder.
+        display_map: display map of the font.
+        oracle: testlib.Oracle.
+        lines: list of (suite name, line).
+    """
+    try:
+        failures = []
+        for suite_name, text in lines:
+            glyph_ids, clusters = shaper.shape(text)
+            outline_text = decoder.decode(glyph_ids, clusters, text, mark_results=True)
+            map_text = testlib.decode_glyphs([shaper.glyph_names[glyph_id] for glyph_id in glyph_ids],
+                                             clusters, text, display_map, mark_results=True)
+            expected = oracle.render(text, mark_results=True)
+            if not outline_text == expected == map_text:
+                failures.append({"suite": suite_name, "input": text, "oracle": expected,
+                                 "outline": outline_text, "display_map": map_text})
+        return failures
+    except Exception as error:
+        raise RuntimeError(f"check_full_lines failed: {error}") from error
 
 
 def subset_lines(style, arguments, max_digits):
@@ -218,6 +263,90 @@ def check_subset_font(style, tool, arguments):
         raise RuntimeError(f"check_subset_font({style}, {tool}) failed: {error}") from error
 
 
+# Per-worker cache of the full-font checkers, by style (a worker may get chunks of both styles).
+_FULL_FONT_WORKER = {}
+
+
+def _full_font_checkers(style):
+    """Return this worker's (shaper, decoder, display map, oracle) for one style, opened on first use.
+
+    Args:
+        style: STYLE_REGULAR or STYLE_STRICT.
+    """
+    try:
+        if style not in _FULL_FONT_WORKER:
+            paths = constants.font_paths(style)
+            max_digits, display_map = testlib.load_display_map(paths["display_map"])
+            _FULL_FONT_WORKER[style] = (IdShaper(paths["ttf"]), OutlineDecoder(paths["ttf"]), display_map,
+                                        testlib.Oracle(max_digits, test_harfbuzz.STYLE_BOUNDARY[style]))
+        return _FULL_FONT_WORKER[style]
+    except Exception as error:
+        raise RuntimeError(f"_full_font_checkers({style}) failed: {error}") from error
+
+
+def _run_check_task(task):
+    """Run one task of the sharded run in a worker and return its result.
+
+    Args:
+        task: (TASK_FULL, style, lines) -> failures of check_full_lines; (TASK_SUBSET, style, tool, arguments)
+            -> check_subset_font; (TASK_DISTINCT, style) -> glyph_distinctness.check_font.
+    """
+    try:
+        kind, style = task[0], task[1]
+        if kind == TASK_FULL:
+            shaper, decoder, display_map, oracle = _full_font_checkers(style)
+            return check_full_lines(shaper, decoder, display_map, oracle, task[2])
+        if kind == TASK_SUBSET:
+            return check_subset_font(style, task[2], task[3])
+        return glyph_distinctness.check_font(constants.font_paths(style)["ttf"])
+    except Exception as error:
+        raise RuntimeError(f"_run_check_task({task[0]}, {task[1]}) failed: {error}") from error
+
+
+def run_checks_sharded(arguments, jobs):
+    """Run every check of main in ``jobs`` workers; return {key: result} with the results main would compute.
+
+    Keys: (TASK_FULL, style) -> check_full_font dict, (TASK_SUBSET, style, tool) -> check_subset_font dict,
+    (TASK_DISTINCT, style) -> glyph_distinctness.check_font dict. The full-font lines are cut into
+    contiguous chunks whose failures are concatenated in order, so the dict equals the sequential one.
+
+    Args:
+        arguments: parsed arguments of this script.
+        jobs: worker count.
+    """
+    try:
+        tasks, keys = [], []
+        # The long single tasks (glyph shapes, pyftsubset) go first so they do not end the run alone.
+        for style in STYLES:
+            tasks.append((TASK_DISTINCT, style))
+            keys.append((TASK_DISTINCT, style))
+            for tool in (SUBSET_TOOL_PYFTSUBSET, SUBSET_TOOL_HB_SUBSET):
+                tasks.append((TASK_SUBSET, style, tool, arguments))
+                keys.append((TASK_SUBSET, style, tool))
+        line_counts = {}
+        for style in STYLES:
+            lines = full_font_lines(style, arguments)
+            line_counts[style] = len(lines)
+            for chunk in testpool.split_chunks(lines, jobs):
+                tasks.append((TASK_FULL, style, chunk))
+                keys.append((TASK_FULL, style))
+        results = {}
+        failures_by_style = {style: [] for style in STYLES}
+        for key, result in zip(keys, testpool.map_ordered(_run_check_task, tasks, jobs)):
+            if key[0] == TASK_FULL:
+                failures_by_style[key[1]].extend(result)
+            else:
+                results[key] = result
+        for style in STYLES:
+            failures = failures_by_style[style]
+            cases = line_counts[style]
+            results[(TASK_FULL, style)] = {"cases": cases, "passed": cases - len(failures),
+                                           "failures": failures[:MAX_FAILURES_KEPT], "failure_count": len(failures)}
+        return results
+    except Exception as error:
+        raise RuntimeError(f"run_checks_sharded failed: {error}") from error
+
+
 def main(argv=None):
     """Run all checks, write the report and return the exit status.
 
@@ -230,15 +359,18 @@ def main(argv=None):
         report = {"full": {}, "subset": {}, "distinctness": {}}
         total_failures = 0
         started = time.perf_counter()
+        jobs = testpool.resolve_jobs(arguments.jobs)
+        precomputed = run_checks_sharded(arguments, jobs) if jobs > 1 else {}
         for style in STYLES:
-            full = check_full_font(style, arguments)
+            full = precomputed[(TASK_FULL, style)] if precomputed else check_full_font(style, arguments)
             report["full"][style] = full
             total_failures += full["failure_count"]
             print(f"[{style} full font] outline == oracle == display map: {full['passed']}/{full['cases']}")
             for failure in full["failures"][:5]:
                 print(f"    FAIL {failure}")
             for tool in (SUBSET_TOOL_PYFTSUBSET, SUBSET_TOOL_HB_SUBSET):
-                subset = check_subset_font(style, tool, arguments)
+                subset = precomputed[(TASK_SUBSET, style, tool)] if precomputed \
+                    else check_subset_font(style, tool, arguments)
                 report["subset"][f"{style}/{tool}"] = subset
                 total_failures += subset["failure_count"]
                 if subset["skipped"]:
@@ -248,7 +380,8 @@ def main(argv=None):
                           f"{subset['passed']}/{subset['cases']}")
                 for failure in subset["failures"][:5]:
                     print(f"    FAIL {failure}")
-            distinctness = glyph_distinctness.check_font(constants.font_paths(style)["ttf"])
+            distinctness = precomputed[(TASK_DISTINCT, style)] if precomputed \
+                else glyph_distinctness.check_font(constants.font_paths(style)["ttf"])
             report["distinctness"][style] = distinctness
             total_failures += len(distinctness["failures"])
             print(f"[{style} glyph shapes] {glyph_distinctness.describe(distinctness)}")
@@ -261,6 +394,8 @@ def main(argv=None):
         return 0 if total_failures == 0 else 1
     except Exception as error:
         raise RuntimeError(f"test_outline_decoder main failed: {error}") from error
+    finally:
+        shutil.rmtree(SCRATCH_DIR, ignore_errors=True)
 
 
 if __name__ == "__main__":

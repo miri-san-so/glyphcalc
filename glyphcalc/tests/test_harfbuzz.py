@@ -41,6 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
 import testlib  # noqa: E402
+import testpool  # noqa: E402
 from testlib import constants  # noqa: E402
 
 CLI_SAMPLE_SIZE = 2500
@@ -78,6 +79,9 @@ def parse_arguments(argv=None):
         parser.add_argument("--seed", type=int, default=20261223)
         parser.add_argument("--exhaustive", action="store_true", help="add the exhaustive short-operand suite")
         parser.add_argument("--report", default=None)
+        parser.add_argument("--sample-every", type=int, default=1,
+                            help="keep every K-th line of the exhaustive suites (run_all.sh --quick; NOT a release check)")
+        testpool.add_jobs_argument(parser)
         arguments = parser.parse_args(argv)
         paths = constants.font_paths(arguments.style)
         arguments.font = arguments.font or paths["ttf"]
@@ -611,8 +615,9 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("noise", noise_lines(random_source, count), None),
         ]
         if arguments.exhaustive:
-            suites.append(("exhaustive", exhaustive_lines(prefix), None))
-            suites.append(("exhaustive-chain", exhaustive_chain_lines(prefix), None))
+            sample_every = max(1, getattr(arguments, "sample_every", 1))
+            suites.append(("exhaustive", exhaustive_lines(prefix)[::sample_every], None))
+            suites.append(("exhaustive-chain", exhaustive_chain_lines(prefix)[::sample_every], None))
         return suites
     except Exception as error:
         raise RuntimeError(f"build_suites failed: {error}") from error
@@ -819,6 +824,115 @@ def measure_timing(shaper, max_digits, prefix):
         raise RuntimeError(f"measure_timing failed: {error}") from error
 
 
+# Per-worker state of the sharded run (filled by _init_suite_worker in each spawned worker).
+_SUITE_WORKER = {}
+
+
+def _init_suite_worker(font_path, display_path, boundary_mode):
+    """Open this worker's own shaper, display map and oracle (testpool initializer).
+
+    Args:
+        font_path: TTF path.
+        display_path: display-map path.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+    """
+    try:
+        max_digits, display_map = testlib.load_display_map(display_path)
+        _SUITE_WORKER["display_map"] = display_map
+        _SUITE_WORKER["oracle"] = testlib.build_oracle_pattern(max_digits, boundary_mode)
+        _SUITE_WORKER["shaper"] = testlib.HarfBuzzShaper(font_path)
+    except Exception as error:
+        raise RuntimeError(f"_init_suite_worker failed: {error}") from error
+
+
+def _run_suite_chunk(task):
+    """Run run_suite on one contiguous chunk of one suite; return (suite index, failures, abort count).
+
+    Args:
+        task: (suite index, lines, expected lines or None).
+    """
+    try:
+        suite_index, lines, expected_lines = task
+        failures, abort_count = run_suite(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"],
+                                          _SUITE_WORKER["oracle"], lines, expected_lines)
+        return suite_index, failures, abort_count
+    except Exception as error:
+        raise RuntimeError(f"_run_suite_chunk failed: {error}") from error
+
+
+def run_suites_sharded(arguments, suites, jobs, shaper, display_map, oracle):
+    """Return [(failures, abort count)] per suite, the suites cut into chunks run by ``jobs`` workers.
+
+    Chunks are contiguous and merged in order, so every failure list is exactly the sequential one.
+    With one job every suite runs through run_suite in this process, as before.
+
+    Args:
+        arguments: parsed arguments (font, display, style).
+        suites: list of (suite name, lines, expected lines or None) from build_suites.
+        jobs: worker count.
+        shaper: this process's HarfBuzzShaper (one job only).
+        display_map: this process's display map (one job only).
+        oracle: this process's oracle (one job only).
+    """
+    try:
+        if jobs <= 1:
+            return [run_suite(shaper, display_map, oracle, lines, expected_lines)
+                    for _name, lines, expected_lines in suites]
+        total_lines = sum(len(lines) for _name, lines, _expected in suites)
+        chunk_size = max(1, -(-total_lines // (jobs * testpool.CHUNKS_PER_WORKER)))
+        tasks = []
+        for suite_index, (_name, lines, expected_lines) in enumerate(suites):
+            for start in range(0, max(1, len(lines)), chunk_size):
+                stop = start + chunk_size
+                tasks.append((suite_index, lines[start:stop],
+                              None if expected_lines is None else expected_lines[start:stop]))
+        failures_per_suite = [[] for _suite in suites]
+        aborts_per_suite = [0 for _suite in suites]
+        chunk_results = testpool.map_ordered(_run_suite_chunk, tasks, jobs, _init_suite_worker,
+                                             (arguments.font, arguments.display, STYLE_BOUNDARY[arguments.style]))
+        for suite_index, failures, abort_count in chunk_results:
+            failures_per_suite[suite_index].extend(failures)
+            aborts_per_suite[suite_index] += abort_count
+        return list(zip(failures_per_suite, aborts_per_suite))
+    except Exception as error:
+        raise RuntimeError(f"run_suites_sharded failed: {error}") from error
+
+
+def _run_bead_chunk(lines):
+    """Run run_bead_checks on one contiguous chunk of lines in a worker; return (cases, failures).
+
+    Args:
+        lines: input lines.
+    """
+    try:
+        return run_bead_checks(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"], _SUITE_WORKER["oracle"], lines)
+    except Exception as error:
+        raise RuntimeError(f"_run_bead_chunk failed: {error}") from error
+
+
+def run_bead_checks_sharded(arguments, lines, jobs, shaper, display_map, oracle):
+    """Return run_bead_checks(lines) computed by ``jobs`` workers on contiguous chunks, merged in order.
+
+    Args:
+        arguments: parsed arguments (font, display, style).
+        lines: input lines.
+        jobs: worker count.
+        shaper: this process's HarfBuzzShaper (one job only).
+        display_map: this process's display map (one job only).
+        oracle: this process's oracle (one job only).
+    """
+    try:
+        if jobs <= 1:
+            return run_bead_checks(shaper, display_map, oracle, lines)
+        chunk_results = testpool.map_ordered(_run_bead_chunk, testpool.split_chunks(lines, jobs), jobs,
+                                             _init_suite_worker,
+                                             (arguments.font, arguments.display, STYLE_BOUNDARY[arguments.style]))
+        failures = [failure for _cases, chunk_failures in chunk_results for failure in chunk_failures]
+        return sum(cases for cases, _failures in chunk_results), failures
+    except Exception as error:
+        raise RuntimeError(f"run_bead_checks_sharded failed: {error}") from error
+
+
 def print_failures(failures):
     """Print the first few failures of a suite.
 
@@ -855,8 +969,12 @@ def main(argv=None):
         total_aborts = 0
         started = time.perf_counter()
         label = f"[{arguments.style} hb {report['harfbuzz_in_process']}]"
-        for suite_name, lines, expected_lines in suites:
-            failures, abort_count = run_suite(shaper, display_map, oracle, lines, expected_lines)
+        if getattr(arguments, "sample_every", 1) > 1:
+            report["exhaustive_sample_every"] = arguments.sample_every
+            print(f"QUICK MODE: every {arguments.sample_every}th exhaustive line only - NOT a release check")
+        suite_results = run_suites_sharded(arguments, suites, testpool.resolve_jobs(arguments.jobs), shaper,
+                                           display_map, oracle)
+        for (suite_name, lines, expected_lines), (failures, abort_count) in zip(suites, suite_results):
             report["suites"][suite_name] = {"cases": len(lines), "passed": len(lines) - len(failures),
                                             "aborts": abort_count, "failures": failures[:50]}
             total_cases += len(lines)
@@ -871,8 +989,11 @@ def main(argv=None):
         all_lines = [text for _, lines, _ in suites for text in lines if "\n" not in text and "\t" not in text]
         cli_lines = sample_source.sample(all_lines, min(CLI_SAMPLE_SIZE, len(all_lines)))
         os.makedirs(SCRATCH_DIR, exist_ok=True)
-        scratch_file = os.path.join(SCRATCH_DIR, f"hb_cli_cases_{arguments.style}.txt")
+        # Per process (D-FAST): concurrent runs (run_all.sh --parallel, other checkouts) must not share it.
+        scratch_file = os.path.join(SCRATCH_DIR, f"hb_cli_cases_{arguments.style}-{os.getpid()}.txt")
         cli_results = testlib.shape_with_cli(arguments.font, cli_lines, scratch_file)
+        if os.path.exists(scratch_file):
+            os.remove(scratch_file)
         cli_failures = []
         for text, (names, clusters) in zip(cli_lines, cli_results):
             actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
@@ -893,7 +1014,8 @@ def main(argv=None):
             print(f"    FAIL {failure}")
         bead_source = testlib.make_random_source(arguments.seed + 2)
         bead_lines = bead_source.sample(all_lines, min(BEAD_SAMPLE_SIZE, len(all_lines)))
-        bead_cases, bead_failures = run_bead_checks(shaper, display_map, oracle, bead_lines)
+        bead_cases, bead_failures = run_bead_checks_sharded(arguments, bead_lines, testpool.resolve_jobs(arguments.jobs),
+                                                            shaper, display_map, oracle)
         report["bead_display"] = {"cases": bead_cases, "passed": bead_cases - len(bead_failures),
                                   "failures": bead_failures[:50]}
         total_failures += len(bead_failures)
