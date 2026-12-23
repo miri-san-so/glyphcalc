@@ -241,7 +241,7 @@ Build commands:
 | test_hb_versions (2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0): 5,000 lines each | 5,000 / 5,000 each | **5,000 / 5,000 each, 6 / 6 PASS** |
 | packed lines, HarfBuzz 2.6.4 | 170 / 172 (2 blank over the 2.x buffer cap, D38) | **172 / 172** (no blank line) |
 | packed lines, 3.4.0 … 15.2.0 | 172 / 172 | 172 / 172 |
-| test_invariants checks (via `research/artifacts/v3/tiers-v2/invariants_tiers.py`: tier lookup list, types and flags, tier inventory; GDEF ligature class = main's set + `hd{t}*`, `hpt{t}`, `hpad{t}`) | 291 / 291 (3 styles) | **91 / 91** (Regular, TTF + WOFF2); WILD_1..4 still **2 ID ranges** (341..350 glyphs, main 190..); uharfbuzz sanitizer 4.55 % (main 4.00 %) |
+| test_invariants (`tests/test_invariants.py --tiers-dir DIR`: tier lookup list, types and flags, tier inventory; GDEF ligature class = main's set + `hd{t}*`, `hpt{t}`, `hpad{t}`) | 291 / 291 (3 styles) | **190 / 190** with `--skip-sanitizer` (Regular + Strict, TTF + WOFF2; first run through a wrapper: Regular 91 / 91 with the sanitizer check); WILD_1..4 still **2 ID ranges** (341..350 glyphs, main 190..); uharfbuzz sanitizer 4.55 % (main 4.00 %) |
 
 ### 6.3 Speed and growth (MEASURED, uharfbuzz 15.0.0 in process, median of 41 interleaved runs)
 
@@ -305,9 +305,10 @@ fifth of the budget it used.
 
 Changes needed before it can ship as the default (none of them done on this branch):
 
-1. Decision-log entry and HANDOFF §2 invariant update: the GDEF ligature class grows by the short tier's
-   hidden operands (`hd{t}*`, `hpt{t}`, `hpad{t}`), and the top-level lookup list gains EXPAND, UNHIDE,
-   FETCH_1L..4L; then fold `invariants_tiers.py`'s expectations into `tests/test_invariants.py`.
+1. Decision-log entry (draft D56 in §7) and HANDOFF §2 invariant update: the GDEF ligature class grows by
+   the short tier's hidden operands (`hd{t}*`, `hpt{t}`, `hpad{t}`), and the top-level lookup list gains
+   EXPAND, UNHIDE, FETCH_1L..4L. Done on this branch: `tests/test_invariants.py --tiers-dir DIR` holds a
+   tiered build to both (the default fonts are checked exactly as before).
 2. Make the tier the default (W1 = 20, or tuned),
    then remove the flag, and keep the tier lines added to test_abort_safety / test_abort_engines.
 3. The full `tests/run_all.sh` (not run here, by instruction), including Strict and LCD exhaustive, browsers
@@ -315,3 +316,53 @@ Changes needed before it can ship as the default (none of them done on this bran
    the docs, explainer and release figures (growth, sizes, timings).
 4. Optional, separate: the fraction padding (F + 1 = 9 glyphs per operand) is now the bigger part of a
    short sum's growth (18 of 53 glyphs in `1+1=`); tiering it is not attempted here.
+
+## 7. Draft decision-log entry (D56)
+
+For the orchestrator to copy into DECISION-LOG.md; not entered there from this branch.
+
+**D56: tiered + / − rods on the v2 chain engine (v3 item 2.7).** Status: **PROPOSED**, prototype on
+`v3-tiers` behind `build_font.py --tier1-digits 20`; not the default.
+
+- **Before.** Every + / − expression (up to M = 4 operands, F = 8 fraction digits, signed first operand)
+  gets the full frame of R = W + F + 1 = 169 rods, and FETCH_1..4 read at distance R + t + 2 = 171..174
+  from each rod. `1+1=` grows to 48.25 glyphs per character; a line of 50 short sums costs 25.9 % of the
+  HarfBuzz 14.2.1 op budget; on HarfBuzz 2.6.4 two packed lines of the test family blank over the 2.x
+  buffer cap (D38).
+- **After.** PAD writes a short frame of R1 = W1 + F + 1 = 29 rods; the short FETCH_1..4 read at
+  distance 31..34. Only when a top short rod reads a digit (`ovf1`, an operand with more than W1 integer
+  digits) does EXPAND (Type 2) insert the remaining R − R1 = 140 slots for that expression; UNHIDE (Type 1)
+  restores its operands, and FETCH_1L..4L (Type 8, IgnoreLigatures; main's geometry on the long rod family)
+  read the long columns, re-hiding each operand as main's `dH*`, `ptH`, `padH`. NORMALIZE handles both rod
+  families, so carries cross the tier boundary unchanged. `ovf1` is in OVERFLOW_ANY (ZEROS → `dead`) and
+  is undecided for LOCAL. SEAL, REVEAL and the D51 pending blocks are untouched.
+- **Invariant change 1: top-level lookup list.** Gains EXPAND, UNHIDE, FETCH_1L..FETCH_4L, between FETCH_4
+  and NORMALIZE (constants.TIERED_TOP_LEVEL_LOOKUPS; 26 → 32). Reason: the long reads need operand t
+  visible and operands < t hidden (main's geometry), but after the short tier every operand is hidden, and
+  an IgnoreLigatures lookup cannot match a ligature input, so restoring the operands has to be its own
+  Type 1 pass (UNHIDE) before the Type 8 long reads; the expansion must be a separate Type 2 pass because
+  only a multiple substitution can insert the 140 slots. EXPAND and UNHIDE are forward and make no nested
+  call; SEAL is still the last forward pass, so the D33 / D51 ordering guarantees are unchanged.
+- **Invariant change 2: GDEF ligature class.** Adds the short tier's per-operand hidden operands
+  `hd{t}{P|N}_{v}`, `hpt{t}`, `hpad{t}` (t = 1..4; 88 glyphs) to dH*, ptH, padH, bq and bx*. Reason: the
+  short FETCH_{t+1} must skip operands ≤ t (IgnoreLigatures, as in main), and UNHIDE must know which
+  operand and sign each hidden glyph came from to restore it; main's shared `dH*` carry neither. Marks were
+  rejected (HarfBuzz and CoreText zero their advance, and the hidden glyphs are what the operand shows).
+  They draw exactly like the confirmed operand glyphs, so a cut between FETCH and UNHIDE shows the typed text.
+- **Evidence (MEASURED, §6).** Exhaustive test_harfbuzz 290,447 / 290,447; tier boundary suite
+  2,930 / 2,930; CoreText 3,163 / 3,163 with streams identical to HarfBuzz; test_hb_versions 6 / 6 versions,
+  packed 172 / 172 on every version (2.6.4 included); test_invariants `--tiers-dir` 190 / 190, WILD_1..4
+  still 2 glyph-ID ranges; forced-abort sweep 3,695 aborts and engine sweeps 2.6.4 / 14.2.1 / 15.2.0
+  (5,158 / 24,727 / 29,386 aborts, 155 of them inside EXPAND on 15.2.0): 0 WRONG. Speed (uharfbuzz,
+  interleaved medians): `1+1=` 253 → 58 µs, 4-operand chain 465 → 118 µs, 50 sums per line 16.0 → 3.6 ms,
+  160 + 160 9.0 → 7.5 ms; + / − growth 48.25× → 13.25× (HarfBuzz and CoreText); ops on 14.2.1 / 15.2.0
+  ~4.7× fewer for short sums, +4 % for 160 + 160, unchanged on ≤ 11.x.
+- **Cost (MEASURED).** +239 glyphs (3,109 → 3,348), +6 top-level lookups, +102 subtables, GSUB +18.4 KB
+  (+10.9 %), WOFF2 +2.8 KB (+7.8 %); worst sanitizer budget 8.12 % → 7.95 % (2.6.4; the 2.x budget scales
+  with table size), uharfbuzz sanitizer 4.00 % → 4.55 %. One more state family to keep in the abort
+  argument (§3).
+- **Status / to do before adopting as default.** Merge main (v2.1, D55: REMAINDER form between ZEROS and
+  SEAL) into `v3-tiers`; full `tests/run_all.sh` on the tiers build (Strict and LCD exhaustive, browsers,
+  engine sweep on all six versions and on Strict); then make W1 = 20 the default, drop the flag, and fold
+  the tier expectations of test_invariants into the default invariants and HANDOFF §2; update docs,
+  explainer and release figures.
