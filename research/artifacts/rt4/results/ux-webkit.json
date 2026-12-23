@@ -1,0 +1,22 @@
+{
+ "engine": "webkit",
+ "browser_version": "26.0",
+ "equals_cluster_width_px": 120,
+ "click_on_result_caret": {
+  "offset": 7,
+  "text": ""
+ },
+ "after_backspace_text": "129+87=",
+ "click_left_part_caret": {
+  "offset": 7,
+  "text": ""
+ },
+ "double_click_result_selection": {
+  "offset": 7,
+  "text": ""
+ },
+ "select_equals_only_copies": "=",
+ "inner_text_static": "total 129+871= ok",
+ "find_1000": false,
+ "find_871_eq": true
+}

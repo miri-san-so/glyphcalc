@@ -1,0 +1,23 @@
+{
+ "2": {
+  "cases": 563,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 23.78,
+  "examples": []
+ },
+ "4": {
+  "cases": 585,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 32.65,
+  "examples": []
+ },
+ "8": {
+  "cases": 629,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 50.39,
+  "examples": []
+ }
+}

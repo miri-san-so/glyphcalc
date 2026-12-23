@@ -1,0 +1,15 @@
+[Strict] add             3000 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] sub             3000 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] mul             3000 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] div             3000 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] lengths        10425 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] maxlen            60 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] edge             776 mismatch 0 aborts 0 qmark-lines 120 {'operand_over_width_limit': 120}
+[Strict] rt1               83 mismatch 0 aborts 0 qmark-lines 3 {'operand_over_width_limit': 3}
+[Strict] strict-splits     44 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] multi           1000 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] guard           9000 mismatch 0 aborts 0 qmark-lines 1013 {'operand_over_width_limit': 1090}
+[Strict] text            1000 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] noise           3000 mismatch 0 aborts 0 qmark-lines 0 {}
+[Strict] exhaustive    224700 mismatch 0 aborts 0 qmark-lines 0 {}
+TOTAL Strict: {'lines': 262088, 'mismatch': 0, 'aborts': 0, 'lines_with_qmark': 1136, 'qmark_by_reason': {'operand_over_width_limit': 1213}, 'valid_expression_states': {'result_with_plain_equal': 229021}, 'expected_mismatch_hand_written': 0} -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a57f8128f8b5b655c/research/artifacts/v3/qmark/results/normal-Strict.json

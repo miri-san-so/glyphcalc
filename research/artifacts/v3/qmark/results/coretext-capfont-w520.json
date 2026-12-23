@@ -1,0 +1,248 @@
+{
+ "style": "Regular",
+ "cap_font": {
+  "font": "build/qmark-w520/GlyphCalc-Regular.ttf",
+  "rows": [
+   {
+    "input": "1+1=",
+    "glyphs": 525,
+    "ratio": 131.2,
+    "stripped": "1+1=⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇",
+    "oracle": "1+1=2",
+    "qmarks": 1,
+    "states": [
+     "no_result_with_qmark"
+    ],
+    "outcome": "no_result",
+    "tail_glyphs": [
+     "aV1",
+     "opV_plus",
+     "baV1",
+     "eqA",
+     "stopA",
+     "slotA",
+     "...",
+     "slotA",
+     "slotA",
+     "slotA"
+    ]
+   },
+   {
+    "input": "9-9=",
+    "glyphs": 525,
+    "ratio": 131.2,
+    "stripped": "9-9=⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇⁇",
+    "oracle": "9-9=0",
+    "qmarks": 1,
+    "states": [
+     "no_result_with_qmark"
+    ],
+    "outcome": "no_result",
+    "tail_glyphs": [
+     "aV9",
+     "opV_hyphen",
+     "bsV9",
+     "eqS",
+     "stopS",
+     "slotS",
+     "...",
+     "slotS",
+     "slotS",
+     "slotS"
+    ]
+   },
+   {
+    "input": "1+1=2+2=",
+    "glyphs": 8,
+    "ratio": 1.0,
+    "stripped": "1+1=2+2=",
+    "oracle": "1+1=2+2=",
+    "qmarks": 0,
+    "states": [],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "one",
+     "plus",
+     "one",
+     "equal",
+     "two",
+     "plus",
+     "...",
+     "plus",
+     "two",
+     "equal"
+    ]
+   },
+   {
+    "input": " 1+1=",
+    "glyphs": 526,
+    "ratio": 105.2,
+    "stripped": " 1+1=2",
+    "oracle": " 1+1=2",
+    "qmarks": 0,
+    "states": [
+     "result_with_plain_equal"
+    ],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "space",
+     "aV1",
+     "opV_plus",
+     "baV1",
+     "eqShown",
+     "bq",
+     "...",
+     "bq",
+     "bq",
+     "res2"
+    ]
+   },
+   {
+    "input": " 12+34=",
+    "glyphs": 528,
+    "ratio": 75.4,
+    "stripped": " 12+34=46",
+    "oracle": " 12+34=46",
+    "qmarks": 0,
+    "states": [
+     "result_with_plain_equal"
+    ],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "space",
+     "aV1",
+     "aV2",
+     "opV_plus",
+     "baV3",
+     "baV4",
+     "...",
+     "bq",
+     "res4",
+     "res6"
+    ]
+   },
+   {
+    "input": " 1+1= 2+2=",
+    "glyphs": 1052,
+    "ratio": 105.2,
+    "stripped": " 1+1=2 2+2=4",
+    "oracle": " 1+1=2 2+2=4",
+    "qmarks": 0,
+    "states": [
+     "result_with_plain_equal",
+     "result_with_plain_equal"
+    ],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "space",
+     "aV1",
+     "opV_plus",
+     "baV1",
+     "eqShown",
+     "bq",
+     "...",
+     "bq",
+     "bq",
+     "res4"
+    ]
+   },
+   {
+    "input": " 9-9=",
+    "glyphs": 526,
+    "ratio": 105.2,
+    "stripped": " 9-9=0",
+    "oracle": " 9-9=0",
+    "qmarks": 0,
+    "states": [
+     "result_with_plain_equal"
+    ],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "space",
+     "aV9",
+     "opV_hyphen",
+     "bsV9",
+     "eqShown",
+     "bq",
+     "...",
+     "bq",
+     "bq",
+     "res0"
+    ]
+   },
+   {
+    "input": " 5×3=",
+    "glyphs": 86,
+    "ratio": 17.2,
+    "stripped": " 5×3=15",
+    "oracle": " 5×3=15",
+    "qmarks": 0,
+    "states": [
+     "result_with_plain_equal"
+    ],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "space",
+     "pad",
+     "pad",
+     "pad",
+     "pad",
+     "pad",
+     "...",
+     "bq",
+     "res1",
+     "res5"
+    ]
+   },
+   {
+    "input": " 7/2=",
+    "glyphs": 46,
+    "ratio": 9.2,
+    "stripped": " 7/2=3r1",
+    "oracle": " 7/2=3r1",
+    "qmarks": 0,
+    "states": [
+     "result_with_plain_equal"
+    ],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "space",
+     "pad",
+     "pad",
+     "pad",
+     "pad",
+     "pad",
+     "...",
+     "res3",
+     "resRem",
+     "res1"
+    ]
+   },
+   {
+    "input": " 1+1=  1+1=",
+    "glyphs": 1053,
+    "ratio": 95.7,
+    "stripped": " 1+1=2  1+1=2",
+    "oracle": " 1+1=2  1+1=2",
+    "qmarks": 0,
+    "states": [
+     "result_with_plain_equal",
+     "result_with_plain_equal"
+    ],
+    "outcome": "correct",
+    "tail_glyphs": [
+     "space",
+     "aV1",
+     "opV_plus",
+     "baV1",
+     "eqShown",
+     "bq",
+     "...",
+     "bq",
+     "bq",
+     "res2"
+    ]
+   }
+  ]
+ }
+}

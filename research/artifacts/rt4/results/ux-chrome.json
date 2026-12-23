@@ -1,0 +1,29 @@
+{
+ "engine": "chrome",
+ "browser_version": "159.0.8154.113",
+ "equals_cluster_width_px": 120,
+ "click_on_result_caret": {
+  "offset": 8,
+  "text": ""
+ },
+ "after_backspace_text": "129+871",
+ "click_left_part_caret": {
+  "offset": 7,
+  "text": ""
+ },
+ "double_click_result_selection": {
+  "offset": 7,
+  "text": ""
+ },
+ "select_equals_only_copies": "=",
+ "inner_text_static": "total 129+871= ok",
+ "find_1000": false,
+ "find_871_eq": true,
+ "a11y_strings": [
+  "129+871",
+  "129+871=",
+  "512*512=",
+  "total 129+871= ok"
+ ],
+ "a11y_contains_result": false
+}

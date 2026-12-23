@@ -1,0 +1,152 @@
+{
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a57f8128f8b5b655c/research/artifacts/v3/qmark/build/qmark/GlyphCalc-Regular.ttf",
+ "harfbuzz": "15.0.0",
+ "suites": {
+  "add": {
+   "cases": 3000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "sub": {
+   "cases": 3000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "mul": {
+   "cases": 3000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "div": {
+   "cases": 3000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "lengths": {
+   "cases": 10425,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "maxlen": {
+   "cases": 60,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "edge": {
+   "cases": 776,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 320,
+   "qmark_by_reason": {
+    "operand_over_width_limit": 320
+   },
+   "examples": {
+    "operand_over_width_limit": [
+     "0777777777777777777777777777777777777777...7777777777777777777777777777777777777+3=",
+     "0777777777777777777777777777777777777777...7777777777777777777777777777777777777-3=",
+     "0777777777777777777777777777777777777777...7777777777777777777777777777777777777−3=",
+     "3+07777777777777777777777777777777777777...777777777777777777777777777777777777777=",
+     "3-07777777777777777777777777777777777777...777777777777777777777777777777777777777="
+    ]
+   }
+  },
+  "rt1": {
+   "cases": 83,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 3,
+   "qmark_by_reason": {
+    "operand_over_width_limit": 3
+   },
+   "examples": {
+    "operand_over_width_limit": [
+     "2+2= 11111111111111111111111111111111111...1111111111111111111111111111111111111+1=",
+     "2+2= 1-111111111111111111111111111111111...111111111111111111111111111111111111111=",
+     "2+2= 3×111111111111111111111="
+    ]
+   }
+  },
+  "multi": {
+   "cases": 1000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "guard": {
+   "cases": 9000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 925,
+   "qmark_by_reason": {
+    "operand_over_width_limit": 997
+   },
+   "examples": {
+    "operand_over_width_limit": [
+     "1*777777777777777777777= = x =0= 7777777...7777777777777777777777777777777777777== ",
+     "999*777777777777777777777777777777777777...7777777777777777777777777777777=  x/= . ",
+     "7777777777777777777777777777777777777777...777777777777777777777777777777=         ",
+     "1-77777777777777777777777777777777777777...777777777777777777777777777777-12== +=2 ",
+     "   7777777777777777777777777777777777777...777777777777777=  /２  = × 0-12=         "
+    ]
+   }
+  },
+  "text": {
+   "cases": 1000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "noise": {
+   "cases": 3000,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  },
+  "exhaustive": {
+   "cases": 224700,
+   "mismatch": 0,
+   "aborts": 0,
+   "lines_with_qmark": 0,
+   "qmark_by_reason": {},
+   "examples": {}
+  }
+ },
+ "totals": {
+  "lines": 262044,
+  "mismatch": 0,
+  "aborts": 0,
+  "lines_with_qmark": 1248,
+  "qmark_by_reason": {
+   "operand_over_width_limit": 1320
+  },
+  "valid_expression_states": {
+   "result_with_plain_equal": 228606
+  },
+  "expected_mismatch_hand_written": 0
+ },
+ "seconds": 104.8
+}
