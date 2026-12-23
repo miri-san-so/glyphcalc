@@ -97,7 +97,7 @@
    "failures": []
   }
  },
- "seconds_in_process": 93.79,
+ "seconds_in_process": 92.65,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -113,13 +113,13 @@
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 556.8,
-  "sub": 315.8,
-  "mul": 407.4,
-  "div": 73.7,
-  "mul_grid": 4621.6,
-  "mul_512": 360.3,
-  "short_add": 81.2
+  "add": 535.6,
+  "sub": 300.6,
+  "mul": 394.2,
+  "div": 73.5,
+  "mul_grid": 4487.3,
+  "mul_512": 359.4,
+  "short_add": 77.8
  },
  "total_cases": 267803,
  "total_failures": 0,

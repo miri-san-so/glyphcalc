@@ -24,11 +24,11 @@
  "limit_percent": 25.0,
  "worst_budget": {
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
-   "percent": 6.325,
+   "percent": 6.324,
    "version": "2.6.4"
   },
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
-   "percent": 6.338,
+   "percent": 6.337,
    "version": "2.6.4"
   }
  },
@@ -41,10 +41,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128516,
-    "budget": 1028128,
-    "used": 65027,
-    "percent": 6.325,
+    "gsub_bytes": 128566,
+    "budget": 1028528,
+    "used": 65047,
+    "percent": 6.324,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -138,6 +138,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -158,6 +159,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -169,6 +171,7 @@
      "correct": 0,
      "no_result": 173,
      "partial": 0,
+     "pending": 0,
      "WRONG": 10
     },
     "reversed_lines": 10,
@@ -196,7 +199,7 @@
      }
     ]
    },
-   "seconds": 11.75
+   "seconds": 11.5
   },
   {
    "version": "3.4.0",
@@ -206,12 +209,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128516,
-    "budget": 8225024,
-    "used": 282882,
+    "gsub_bytes": 128566,
+    "budget": 8228224,
+    "used": 282960,
     "percent": 3.439,
-    "subtables": 404,
-    "subtable_percent": 2.466,
+    "subtables": 405,
+    "subtable_percent": 2.472,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -303,6 +306,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -323,6 +327,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -334,6 +339,7 @@
      "correct": 183,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -342,7 +348,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 11.88
+   "seconds": 11.91
   },
   {
    "version": "8.0.0",
@@ -352,12 +358,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128516,
-    "budget": 8225024,
-    "used": 201737,
-    "percent": 2.453,
-    "subtables": 404,
-    "subtable_percent": 2.466,
+    "gsub_bytes": 128566,
+    "budget": 8228224,
+    "used": 201783,
+    "percent": 2.452,
+    "subtables": 405,
+    "subtable_percent": 2.472,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -449,6 +455,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -469,6 +476,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -480,6 +488,7 @@
      "correct": 183,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -488,7 +497,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 11.22
+   "seconds": 11.17
   },
   {
    "version": "11.0.0",
@@ -498,12 +507,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128516,
-    "budget": 8225024,
-    "used": 201737,
-    "percent": 2.453,
-    "subtables": 404,
-    "subtable_percent": 2.466,
+    "gsub_bytes": 128566,
+    "budget": 8228224,
+    "used": 201783,
+    "percent": 2.452,
+    "subtables": 405,
+    "subtable_percent": 2.472,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -595,6 +604,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -615,6 +625,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -626,6 +637,7 @@
      "correct": 183,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -634,7 +646,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 10.92
+   "seconds": 10.86
   },
   {
    "version": "14.2.1",
@@ -644,12 +656,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128516,
-    "budget": 8225024,
-    "used": 201737,
-    "percent": 2.453,
-    "subtables": 404,
-    "subtable_percent": 2.466,
+    "gsub_bytes": 128566,
+    "budget": 8228224,
+    "used": 201783,
+    "percent": 2.452,
+    "subtables": 405,
+    "subtable_percent": 2.472,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -741,6 +753,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -761,6 +774,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -772,6 +786,7 @@
      "correct": 183,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -780,7 +795,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 10.7
+   "seconds": 10.64
   },
   {
    "version": "15.2.0",
@@ -790,12 +805,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128516,
-    "budget": 8225024,
-    "used": 202038,
+    "gsub_bytes": 128566,
+    "budget": 8228224,
+    "used": 202084,
     "percent": 2.456,
-    "subtables": 404,
-    "subtable_percent": 2.466,
+    "subtables": 405,
+    "subtable_percent": 2.472,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -887,6 +902,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -907,6 +923,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -918,6 +935,7 @@
      "correct": 183,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -926,7 +944,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 11.12
+   "seconds": 11.07
   },
   {
    "version": "2.6.4",
@@ -936,10 +954,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128842,
-    "budget": 1030736,
-    "used": 65324,
-    "percent": 6.338,
+    "gsub_bytes": 128892,
+    "budget": 1031136,
+    "used": 65344,
+    "percent": 6.337,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -1039,6 +1057,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -1059,6 +1078,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -1070,6 +1090,7 @@
      "correct": 10,
      "no_result": 173,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -1078,7 +1099,7 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so nothing computes there; 0 WRONG is required",
     "examples": []
    },
-   "seconds": 11.02
+   "seconds": 10.97
   },
   {
    "version": "3.4.0",
@@ -1088,12 +1109,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128842,
-    "budget": 8245888,
-    "used": 284694,
-    "percent": 3.453,
-    "subtables": 406,
-    "subtable_percent": 2.478,
+    "gsub_bytes": 128892,
+    "budget": 8249088,
+    "used": 284772,
+    "percent": 3.452,
+    "subtables": 407,
+    "subtable_percent": 2.484,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1191,6 +1212,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -1211,6 +1233,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -1222,6 +1245,7 @@
      "correct": 10,
      "no_result": 173,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -1240,12 +1264,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128842,
-    "budget": 8245888,
-    "used": 202855,
+    "gsub_bytes": 128892,
+    "budget": 8249088,
+    "used": 202901,
     "percent": 2.46,
-    "subtables": 406,
-    "subtable_percent": 2.478,
+    "subtables": 407,
+    "subtable_percent": 2.484,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1343,6 +1367,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -1363,6 +1388,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -1374,6 +1400,7 @@
      "correct": 10,
      "no_result": 173,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -1382,7 +1409,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 10.46
+   "seconds": 10.44
   },
   {
    "version": "11.0.0",
@@ -1392,12 +1419,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128842,
-    "budget": 8245888,
-    "used": 202855,
+    "gsub_bytes": 128892,
+    "budget": 8249088,
+    "used": 202901,
     "percent": 2.46,
-    "subtables": 406,
-    "subtable_percent": 2.478,
+    "subtables": 407,
+    "subtable_percent": 2.484,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1495,6 +1522,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -1515,6 +1543,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -1526,6 +1555,7 @@
      "correct": 10,
      "no_result": 173,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -1534,7 +1564,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 10.22
+   "seconds": 10.24
   },
   {
    "version": "14.2.1",
@@ -1544,12 +1574,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128842,
-    "budget": 8245888,
-    "used": 202855,
+    "gsub_bytes": 128892,
+    "budget": 8249088,
+    "used": 202901,
     "percent": 2.46,
-    "subtables": 406,
-    "subtable_percent": 2.478,
+    "subtables": 407,
+    "subtable_percent": 2.484,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1647,6 +1677,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -1667,6 +1698,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -1678,6 +1710,7 @@
      "correct": 10,
      "no_result": 173,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -1686,7 +1719,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 10.08
+   "seconds": 10.02
   },
   {
    "version": "15.2.0",
@@ -1696,12 +1729,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 128842,
-    "budget": 8245888,
-    "used": 203156,
-    "percent": 2.464,
-    "subtables": 406,
-    "subtable_percent": 2.478,
+    "gsub_bytes": 128892,
+    "budget": 8249088,
+    "used": 203202,
+    "percent": 2.463,
+    "subtables": 407,
+    "subtable_percent": 2.484,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1799,6 +1832,7 @@
       "correct": 132,
       "no_result": 0,
       "partial": 0,
+      "pending": 0,
       "WRONG": 0
      },
      "wrong_examples": []
@@ -1819,6 +1853,7 @@
      "correct": 132,
      "no_result": 0,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     }
    },
@@ -1830,6 +1865,7 @@
      "correct": 10,
      "no_result": 173,
      "partial": 0,
+     "pending": 0,
      "WRONG": 0
     },
     "reversed_lines": 10,
@@ -1838,9 +1874,9 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 10.56
+   "seconds": 10.54
   }
  ],
  "verdict": "PASS",
- "seconds": 131.02
+ "seconds": 130.45
 }
