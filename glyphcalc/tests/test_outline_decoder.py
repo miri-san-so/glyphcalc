@@ -76,7 +76,8 @@ class IdShaper:
             with open(font_path, "rb") as font_file:
                 self.font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
             self.glyph_count = self.font.face.glyph_count
-            self.glyph_names = [self.font.glyph_to_string(glyph_id) for glyph_id in range(self.glyph_count)]
+            self.glyph_names = [constants.internal_glyph_name(self.font.glyph_to_string(glyph_id))
+                                for glyph_id in range(self.glyph_count)]
         except Exception as error:
             raise RuntimeError(f"IdShaper({font_path}) failed: {error}") from error
 

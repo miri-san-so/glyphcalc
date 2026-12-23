@@ -117,7 +117,7 @@ def shape_with_coretext(font_path, lines):
             names, clusters = [], []
             for item in output_line.strip()[1:-1].split("|"):
                 glyph_name, _, cluster_text = item.rpartition("=")
-                names.append(glyph_name)
+                names.append(constants.internal_glyph_name(glyph_name))
                 clusters.append(int(cluster_text))
             results.append((names, clusters))
         if len(results) != len(lines):

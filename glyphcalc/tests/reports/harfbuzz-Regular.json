@@ -1,5 +1,5 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9672ff04d37b8e03/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad427d74108a29974/glyphcalc/fonts/GlyphCalc-Regular.ttf",
  "style": "Regular",
  "boundary": "loose",
  "max_digits": 20,
@@ -54,12 +54,6 @@
    "aborts": 0,
    "failures": []
   },
-  "rt4": {
-   "cases": 185,
-   "passed": 185,
-   "aborts": 0,
-   "failures": []
-  },
   "multi": {
    "cases": 1000,
    "passed": 1000,
@@ -91,7 +85,7 @@
    "failures": []
   }
  },
- "seconds_in_process": 118.77,
+ "seconds_in_process": 96.84,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -107,15 +101,15 @@
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 599.8,
-  "sub": 338.6,
-  "mul": 442.4,
-  "div": 83.3,
-  "mul_grid": 5014.8,
-  "mul_512": 385.0,
-  "short_add": 87.2
+  "add": 551.4,
+  "sub": 312.2,
+  "mul": 407.5,
+  "div": 75.5,
+  "mul_grid": 4608.3,
+  "mul_512": 354.8,
+  "short_add": 79.1
  },
- "total_cases": 267759,
+ "total_cases": 267574,
  "total_failures": 0,
  "total_aborts": 0
 }

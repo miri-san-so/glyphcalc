@@ -1,24 +1,24 @@
 {
-  "checks": 216,
-  "passed": 216,
+  "checks": 285,
+  "passed": 285,
   "failed": 0,
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
     "GlyphCalc-Regular.ttf": {
-      "percent": 6.362,
+      "percent": 6.359,
       "version": "2.6.4"
     },
     "GlyphCalc-Strict.ttf": {
-      "percent": 6.377,
+      "percent": 6.374,
       "version": "2.6.4"
     }
   },
   "results": [
     {
       "font": "Regular/ttf",
-      "check": "1 feature tags are exactly rlig + ss01",
+      "check": "1 feature tags are exactly rlig + ss01, smcp, pcap, c2sc, c2pc",
       "status": "PASS",
-      "detail": "tags=['rlig', 'ss01'] records=2"
+      "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01'] records=6"
     },
     {
       "font": "Regular/ttf",
@@ -28,15 +28,51 @@
     },
     {
       "font": "Regular/ttf",
-      "check": "1 ss01 holds exactly the display lookups",
+      "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[95] expected=[95] (BEADS)"
+      "detail": "ss01=[95] expected=[95]"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "smcp=[96] expected=[96]"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "pcap=[96] expected=[96]"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2sc=[97] expected=[97]"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2pc=[97] expected=[97]"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "1 CAPS_LOWER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "1 CAPS_UPPER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
     },
     {
       "font": "Regular/ttf",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "20 expected"
+      "detail": "22 expected"
     },
     {
       "font": "Regular/ttf",
@@ -66,7 +102,7 @@
       "font": "Regular/ttf",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "20 lookups match"
+      "detail": "22 lookups match"
     },
     {
       "font": "Regular/ttf",
@@ -78,19 +114,25 @@
       "font": "Regular/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 96 (last=96), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
+      "detail": "CLOSURE index 98 (last=98), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
     },
     {
       "font": "Regular/ttf",
       "check": "3 no morx / mort / kerx table",
       "status": "PASS",
-      "detail": "none of ('morx', 'mort', 'kerx'); 13 tables"
+      "detail": "none of ('morx', 'mort', 'kerx'); 15 tables"
     },
     {
       "font": "Regular/ttf",
       "check": "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)",
       "status": "PASS",
       "detail": "none"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "3 vhea + vmtx present (upright vertical text, RT4-C C-7)",
+      "status": "PASS",
+      "detail": "both present"
     },
     {
       "font": "Regular/ttf",
@@ -109,6 +151,30 @@
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
       "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 non-zero []"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
+      "status": "PASS",
+      "detail": "2401/2401 as expected []"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "4b post names: no result glyph names a character (the result never enters a PDF text layer)",
+      "status": "PASS",
+      "detail": "result glyphs not on U+0020: []"
     },
     {
       "font": "Regular/ttf",
@@ -216,7 +282,7 @@
       "font": "Regular/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "402 subtables in 97 lookups (cap 16384), GSUB 128340 bytes; top-level subtables: GLUE=1, TAG=37, CONFIRM=35, PAD=1, COPY_A=10, FETCH_B=26, FETCH_A=26, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=13, REMAINDER=2, ZEROS=12, SEAL=3, REVEAL=1, BEADS=1, CLOSURE=1",
+      "detail": "404 subtables in 99 lookups (cap 16384), GSUB 128516 bytes; top-level subtables: GLUE=1, TAG=37, CONFIRM=35, PAD=1, COPY_A=10, FETCH_B=26, FETCH_A=26, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=13, REMAINDER=2, ZEROS=12, SEAL=3, REVEAL=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 47,
@@ -332,565 +398,721 @@
           "subtables": 1,
           "flag": 0
         },
-        "CLOSURE": {
+        "CAPS_LOWER": {
           "index": 96,
-          "type": 3,
-          "subtables": 1,
-          "flag": 0
-        }
-      },
-      "gsub_bytes": 128340,
-      "total_subtables": 402
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "1 feature tags are exactly rlig + ss01",
-      "status": "PASS",
-      "detail": "tags=['rlig', 'ss01'] records=2"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "1 rlig holds every computing lookup and no display lookup",
-      "status": "PASS",
-      "detail": "rlig=19 expected computing=19 overlap with display=0"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "1 ss01 holds exactly the display lookups",
-      "status": "PASS",
-      "detail": "ss01=[95] expected=[95] (BEADS)"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
-      "status": "PASS",
-      "detail": "20 expected"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 rlig lists its lookups in strictly increasing index order",
-      "status": "PASS",
-      "detail": "first 5 = [47, 48, 49, 61, 62]"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
-      "status": "PASS",
-      "detail": "GLUE index 47, rlig[0]=47"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
-      "status": "PASS",
-      "detail": "indexes [47, 49, 61, 62, 80, 85, 86, 91]"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
-      "status": "PASS",
-      "detail": "SEAL index 91, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 every top-level lookup has its documented inner type",
-      "status": "PASS",
-      "detail": "20 lookups match"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 lookup flags: only FETCH_A, SEAL (ligatures) and the grid views (ligatures+marks)",
-      "status": "PASS",
-      "detail": "flags ['FETCH_A', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
-      "status": "PASS",
-      "detail": "CLOSURE index 96 (last=96), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "3 no morx / mort / kerx table",
-      "status": "PASS",
-      "detail": "none of ('morx', 'mort', 'kerx'); 13 tables"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)",
-      "status": "PASS",
-      "detail": "none"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "4 glyph order equals the generator's inventory order",
-      "status": "PASS",
-      "detail": "2401 glyphs vs 2401 in the inventory"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
-      "status": "PASS",
-      "detail": "1550 internal glyphs, 0 with a non-zero advance {}"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "4 every glyph's hmtx advance equals the inventory's",
-      "status": "PASS",
-      "detail": "2401/2401 match []"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_FETCH_B_ADD is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_FETCH_B_SUB is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_FETCH_A_ADD is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_FETCH_A_SUB is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_CSA is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "6 GDEF ligature class = baV*, bsV*, bq and the bx* row heads (generator sets)",
-      "status": "PASS",
-      "detail": "font 61 glyphs, expected 61"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
-      "status": "PASS",
-      "detail": "font 131 glyphs, expected 131"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
-      "status": "PASS",
-      "detail": "base 2208 (expected 2208), unassigned=['.notdef'], component class=0"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
-      "status": "PASS",
-      "detail": "patterns give 61 ligatures / 131 marks"
-    },
-    {
-      "font": "Regular/woff2",
-      "check": "7 no RTL script tag registered (Regular and LCD compute there)",
-      "status": "PASS",
-      "detail": "scripts=['DFLT', 'latn']"
-    },
-    {
-      "font": "Regular/woff2 vs ttf",
-      "check": "WOFF2 tables identical to the TTF's",
-      "status": "PASS",
-      "detail": "byte-compared ('GSUB', 'GDEF', 'cmap', 'COLR', 'CPAL'); differing=[]"
-    },
-    {
-      "font": "Regular/woff2 vs ttf",
-      "check": "WOFF2 glyph order and hmtx metrics equal the TTF's",
-      "status": "PASS",
-      "detail": "glyph order equal=True, hmtx equal=True"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "1 feature tags are exactly rlig + ss01",
-      "status": "PASS",
-      "detail": "tags=['rlig', 'ss01'] records=2"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "1 rlig holds every computing lookup and no display lookup",
-      "status": "PASS",
-      "detail": "rlig=19 expected computing=19 overlap with display=0"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "1 ss01 holds exactly the display lookups",
-      "status": "PASS",
-      "detail": "ss01=[95] expected=[95] (BEADS)"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
-      "status": "PASS",
-      "detail": "20 expected"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 rlig lists its lookups in strictly increasing index order",
-      "status": "PASS",
-      "detail": "first 5 = [47, 48, 49, 61, 62]"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
-      "status": "PASS",
-      "detail": "GLUE index 47, rlig[0]=47"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
-      "status": "PASS",
-      "detail": "indexes [47, 49, 61, 62, 80, 85, 86, 91]"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
-      "status": "PASS",
-      "detail": "SEAL index 91, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 every top-level lookup has its documented inner type",
-      "status": "PASS",
-      "detail": "20 lookups match"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 lookup flags: only FETCH_A, SEAL (ligatures) and the grid views (ligatures+marks)",
-      "status": "PASS",
-      "detail": "flags ['FETCH_A', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
-      "status": "PASS",
-      "detail": "CLOSURE index 96 (last=96), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "3 no morx / mort / kerx table",
-      "status": "PASS",
-      "detail": "none of ('morx', 'mort', 'kerx'); 13 tables"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)",
-      "status": "PASS",
-      "detail": "none"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "4 glyph order equals the generator's inventory order",
-      "status": "PASS",
-      "detail": "2401 glyphs vs 2401 in the inventory"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
-      "status": "PASS",
-      "detail": "1550 internal glyphs, 0 with a non-zero advance {}"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "4 every glyph's hmtx advance equals the inventory's",
-      "status": "PASS",
-      "detail": "2401/2401 match []"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_FETCH_B_ADD is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_FETCH_B_SUB is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_FETCH_A_ADD is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_FETCH_A_SUB is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_CSA is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s)",
-      "status": "PASS",
-      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "6 GDEF ligature class = baV*, bsV*, bq and the bx* row heads (generator sets)",
-      "status": "PASS",
-      "detail": "font 61 glyphs, expected 61"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
-      "status": "PASS",
-      "detail": "font 131 glyphs, expected 131"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
-      "status": "PASS",
-      "detail": "base 2208 (expected 2208), unassigned=['.notdef'], component class=0"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
-      "status": "PASS",
-      "detail": "patterns give 61 ligatures / 131 marks"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "7 Strict: empty ScriptRecord for every RTL script tag (D41)",
-      "status": "PASS",
-      "detail": "31/31 present, not empty or missing: []"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "7 Strict still computes in DFLT and latn",
-      "status": "PASS",
-      "detail": "scripts with features=['DFLT', 'latn']"
-    },
-    {
-      "font": "Strict/ttf",
-      "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
-      "status": "PASS",
-      "detail": "404 subtables in 97 lookups (cap 16384), GSUB 128666 bytes; top-level subtables: GLUE=1, TAG=37, CONFIRM=37, PAD=1, COPY_A=10, FETCH_B=26, FETCH_A=26, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=13, REMAINDER=2, ZEROS=12, SEAL=3, REVEAL=1, BEADS=1, CLOSURE=1",
-      "lookups": {
-        "GLUE": {
-          "index": 47,
-          "type": 6,
+          "type": 1,
           "subtables": 1,
           "flag": 0
         },
-        "TAG": {
-          "index": 48,
-          "type": 8,
-          "subtables": 37,
-          "flag": 0
-        },
-        "CONFIRM": {
-          "index": 49,
-          "type": 6,
-          "subtables": 37,
-          "flag": 0
-        },
-        "PAD": {
-          "index": 61,
-          "type": 2,
-          "subtables": 1,
-          "flag": 0
-        },
-        "COPY_A": {
-          "index": 62,
-          "type": 6,
-          "subtables": 10,
-          "flag": 0
-        },
-        "FETCH_B": {
-          "index": 73,
-          "type": 8,
-          "subtables": 26,
-          "flag": 0
-        },
-        "FETCH_A": {
-          "index": 74,
-          "type": 8,
-          "subtables": 26,
-          "flag": 4
-        },
-        "MUL_FILL_A0": {
-          "index": 75,
-          "type": 8,
-          "subtables": 10,
-          "flag": 12
-        },
-        "MUL_FILL_A": {
-          "index": 76,
-          "type": 8,
-          "subtables": 10,
-          "flag": 0
-        },
-        "MUL_CSA": {
-          "index": 77,
-          "type": 8,
-          "subtables": 101,
-          "flag": 0
-        },
-        "MUL_CARRY": {
-          "index": 78,
-          "type": 8,
-          "subtables": 21,
-          "flag": 0
-        },
-        "MUL_READ": {
-          "index": 79,
-          "type": 8,
-          "subtables": 13,
-          "flag": 12
-        },
-        "LOCAL": {
-          "index": 80,
-          "type": 6,
-          "subtables": 1,
-          "flag": 0
-        },
-        "RIPPLE": {
-          "index": 84,
-          "type": 8,
-          "subtables": 13,
-          "flag": 0
-        },
-        "REMAINDER": {
-          "index": 85,
-          "type": 6,
-          "subtables": 2,
-          "flag": 0
-        },
-        "ZEROS": {
-          "index": 86,
-          "type": 6,
-          "subtables": 12,
-          "flag": 0
-        },
-        "SEAL": {
-          "index": 91,
-          "type": 6,
-          "subtables": 3,
-          "flag": 4
-        },
-        "REVEAL": {
-          "index": 94,
-          "type": 8,
-          "subtables": 1,
-          "flag": 0
-        },
-        "BEADS": {
-          "index": 95,
+        "CAPS_UPPER": {
+          "index": 97,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CLOSURE": {
-          "index": 96,
+          "index": 98,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 128666,
+      "gsub_bytes": 128516,
       "total_subtables": 404
     },
     {
-      "font": "Strict/woff2",
-      "check": "1 feature tags are exactly rlig + ss01",
+      "font": "Regular/woff2",
+      "check": "1 feature tags are exactly rlig + ss01, smcp, pcap, c2sc, c2pc",
       "status": "PASS",
-      "detail": "tags=['rlig', 'ss01'] records=2"
+      "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01'] records=6"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 rlig holds every computing lookup and no display lookup",
+      "status": "PASS",
+      "detail": "rlig=19 expected computing=19 overlap with display=0"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 ss01 holds exactly its display lookups (BEADS)",
+      "status": "PASS",
+      "detail": "ss01=[95] expected=[95]"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "smcp=[96] expected=[96]"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "pcap=[96] expected=[96]"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2sc=[97] expected=[97]"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2pc=[97] expected=[97]"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 CAPS_LOWER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "1 CAPS_UPPER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
+      "status": "PASS",
+      "detail": "22 expected"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 rlig lists its lookups in strictly increasing index order",
+      "status": "PASS",
+      "detail": "first 5 = [47, 48, 49, 61, 62]"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
+      "status": "PASS",
+      "detail": "GLUE index 47, rlig[0]=47"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
+      "status": "PASS",
+      "detail": "indexes [47, 49, 61, 62, 80, 85, 86, 91]"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
+      "status": "PASS",
+      "detail": "SEAL index 91, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 every top-level lookup has its documented inner type",
+      "status": "PASS",
+      "detail": "22 lookups match"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 lookup flags: only FETCH_A, SEAL (ligatures) and the grid views (ligatures+marks)",
+      "status": "PASS",
+      "detail": "flags ['FETCH_A', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
+      "status": "PASS",
+      "detail": "CLOSURE index 98 (last=98), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "3 no morx / mort / kerx table",
+      "status": "PASS",
+      "detail": "none of ('morx', 'mort', 'kerx'); 15 tables"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)",
+      "status": "PASS",
+      "detail": "none"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "3 vhea + vmtx present (upright vertical text, RT4-C C-7)",
+      "status": "PASS",
+      "detail": "both present"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4 glyph order equals the generator's inventory order",
+      "status": "PASS",
+      "detail": "2401 glyphs vs 2401 in the inventory"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 with a non-zero advance {}"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4 every glyph's hmtx advance equals the inventory's",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 non-zero []"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
+      "status": "PASS",
+      "detail": "2401/2401 as expected []"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4b post names: no result glyph names a character (the result never enters a PDF text layer)",
+      "status": "PASS",
+      "detail": "result glyphs not on U+0020: []"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_FETCH_B_ADD is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_FETCH_B_SUB is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_FETCH_A_ADD is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_FETCH_A_SUB is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_CSA is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "6 GDEF ligature class = baV*, bsV*, bq and the bx* row heads (generator sets)",
+      "status": "PASS",
+      "detail": "font 61 glyphs, expected 61"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
+      "status": "PASS",
+      "detail": "font 131 glyphs, expected 131"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
+      "status": "PASS",
+      "detail": "base 2208 (expected 2208), unassigned=['.notdef'], component class=0"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
+      "status": "PASS",
+      "detail": "patterns give 61 ligatures / 131 marks"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "7 no RTL script tag registered (Regular and LCD compute there)",
+      "status": "PASS",
+      "detail": "scripts=['DFLT', 'latn']"
+    },
+    {
+      "font": "Regular/woff2 vs ttf",
+      "check": "WOFF2 tables identical to the TTF's",
+      "status": "PASS",
+      "detail": "byte-compared ('GSUB', 'GDEF', 'cmap', 'COLR', 'CPAL'); differing=[]"
+    },
+    {
+      "font": "Regular/woff2 vs ttf",
+      "check": "WOFF2 glyph order and hmtx metrics equal the TTF's",
+      "status": "PASS",
+      "detail": "glyph order equal=True, hmtx equal=True"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 feature tags are exactly rlig + ss01, smcp, pcap, c2sc, c2pc",
+      "status": "PASS",
+      "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01'] records=6"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 rlig holds every computing lookup and no display lookup",
+      "status": "PASS",
+      "detail": "rlig=19 expected computing=19 overlap with display=0"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 ss01 holds exactly its display lookups (BEADS)",
+      "status": "PASS",
+      "detail": "ss01=[95] expected=[95]"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "smcp=[96] expected=[96]"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "pcap=[96] expected=[96]"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2sc=[97] expected=[97]"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2pc=[97] expected=[97]"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 CAPS_LOWER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "1 CAPS_UPPER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
+      "status": "PASS",
+      "detail": "22 expected"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 rlig lists its lookups in strictly increasing index order",
+      "status": "PASS",
+      "detail": "first 5 = [47, 48, 49, 61, 62]"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
+      "status": "PASS",
+      "detail": "GLUE index 47, rlig[0]=47"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
+      "status": "PASS",
+      "detail": "indexes [47, 49, 61, 62, 80, 85, 86, 91]"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
+      "status": "PASS",
+      "detail": "SEAL index 91, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 every top-level lookup has its documented inner type",
+      "status": "PASS",
+      "detail": "22 lookups match"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 lookup flags: only FETCH_A, SEAL (ligatures) and the grid views (ligatures+marks)",
+      "status": "PASS",
+      "detail": "flags ['FETCH_A', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
+      "status": "PASS",
+      "detail": "CLOSURE index 98 (last=98), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "3 no morx / mort / kerx table",
+      "status": "PASS",
+      "detail": "none of ('morx', 'mort', 'kerx'); 15 tables"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)",
+      "status": "PASS",
+      "detail": "none"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "3 vhea + vmtx present (upright vertical text, RT4-C C-7)",
+      "status": "PASS",
+      "detail": "both present"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4 glyph order equals the generator's inventory order",
+      "status": "PASS",
+      "detail": "2401 glyphs vs 2401 in the inventory"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 with a non-zero advance {}"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4 every glyph's hmtx advance equals the inventory's",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 non-zero []"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
+      "status": "PASS",
+      "detail": "2401/2401 as expected []"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4b post names: no result glyph names a character (the result never enters a PDF text layer)",
+      "status": "PASS",
+      "detail": "result glyphs not on U+0020: []"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_FETCH_B_ADD is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_FETCH_B_SUB is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "25 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_FETCH_A_ADD is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_FETCH_A_SUB is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "26 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_CSA is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "416 glyphs in 3 range(s) (limit 3); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s)",
+      "status": "PASS",
+      "detail": "13 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "6 GDEF ligature class = baV*, bsV*, bq and the bx* row heads (generator sets)",
+      "status": "PASS",
+      "detail": "font 61 glyphs, expected 61"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
+      "status": "PASS",
+      "detail": "font 131 glyphs, expected 131"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
+      "status": "PASS",
+      "detail": "base 2208 (expected 2208), unassigned=['.notdef'], component class=0"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
+      "status": "PASS",
+      "detail": "patterns give 61 ligatures / 131 marks"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "7 Strict: empty ScriptRecord for every RTL script tag (D41)",
+      "status": "PASS",
+      "detail": "31/31 present, not empty or missing: []"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "7 Strict still computes in DFLT and latn",
+      "status": "PASS",
+      "detail": "scripts with features=['DFLT', 'latn']"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
+      "status": "PASS",
+      "detail": "406 subtables in 99 lookups (cap 16384), GSUB 128842 bytes; top-level subtables: GLUE=1, TAG=37, CONFIRM=37, PAD=1, COPY_A=10, FETCH_B=26, FETCH_A=26, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=13, REMAINDER=2, ZEROS=12, SEAL=3, REVEAL=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "lookups": {
+        "GLUE": {
+          "index": 47,
+          "type": 6,
+          "subtables": 1,
+          "flag": 0
+        },
+        "TAG": {
+          "index": 48,
+          "type": 8,
+          "subtables": 37,
+          "flag": 0
+        },
+        "CONFIRM": {
+          "index": 49,
+          "type": 6,
+          "subtables": 37,
+          "flag": 0
+        },
+        "PAD": {
+          "index": 61,
+          "type": 2,
+          "subtables": 1,
+          "flag": 0
+        },
+        "COPY_A": {
+          "index": 62,
+          "type": 6,
+          "subtables": 10,
+          "flag": 0
+        },
+        "FETCH_B": {
+          "index": 73,
+          "type": 8,
+          "subtables": 26,
+          "flag": 0
+        },
+        "FETCH_A": {
+          "index": 74,
+          "type": 8,
+          "subtables": 26,
+          "flag": 4
+        },
+        "MUL_FILL_A0": {
+          "index": 75,
+          "type": 8,
+          "subtables": 10,
+          "flag": 12
+        },
+        "MUL_FILL_A": {
+          "index": 76,
+          "type": 8,
+          "subtables": 10,
+          "flag": 0
+        },
+        "MUL_CSA": {
+          "index": 77,
+          "type": 8,
+          "subtables": 101,
+          "flag": 0
+        },
+        "MUL_CARRY": {
+          "index": 78,
+          "type": 8,
+          "subtables": 21,
+          "flag": 0
+        },
+        "MUL_READ": {
+          "index": 79,
+          "type": 8,
+          "subtables": 13,
+          "flag": 12
+        },
+        "LOCAL": {
+          "index": 80,
+          "type": 6,
+          "subtables": 1,
+          "flag": 0
+        },
+        "RIPPLE": {
+          "index": 84,
+          "type": 8,
+          "subtables": 13,
+          "flag": 0
+        },
+        "REMAINDER": {
+          "index": 85,
+          "type": 6,
+          "subtables": 2,
+          "flag": 0
+        },
+        "ZEROS": {
+          "index": 86,
+          "type": 6,
+          "subtables": 12,
+          "flag": 0
+        },
+        "SEAL": {
+          "index": 91,
+          "type": 6,
+          "subtables": 3,
+          "flag": 4
+        },
+        "REVEAL": {
+          "index": 94,
+          "type": 8,
+          "subtables": 1,
+          "flag": 0
+        },
+        "BEADS": {
+          "index": 95,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CAPS_LOWER": {
+          "index": 96,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CAPS_UPPER": {
+          "index": 97,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CLOSURE": {
+          "index": 98,
+          "type": 3,
+          "subtables": 1,
+          "flag": 0
+        }
+      },
+      "gsub_bytes": 128842,
+      "total_subtables": 406
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "1 feature tags are exactly rlig + ss01, smcp, pcap, c2sc, c2pc",
+      "status": "PASS",
+      "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01'] records=6"
     },
     {
       "font": "Strict/woff2",
@@ -900,15 +1122,51 @@
     },
     {
       "font": "Strict/woff2",
-      "check": "1 ss01 holds exactly the display lookups",
+      "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[95] expected=[95] (BEADS)"
+      "detail": "ss01=[95] expected=[95]"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "smcp=[96] expected=[96]"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "pcap=[96] expected=[96]"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2sc=[97] expected=[97]"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2pc=[97] expected=[97]"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "1 CAPS_LOWER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "1 CAPS_UPPER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
     },
     {
       "font": "Strict/woff2",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "20 expected"
+      "detail": "22 expected"
     },
     {
       "font": "Strict/woff2",
@@ -938,7 +1196,7 @@
       "font": "Strict/woff2",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "20 lookups match"
+      "detail": "22 lookups match"
     },
     {
       "font": "Strict/woff2",
@@ -950,19 +1208,25 @@
       "font": "Strict/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 96 (last=96), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
+      "detail": "CLOSURE index 98 (last=98), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
     },
     {
       "font": "Strict/woff2",
       "check": "3 no morx / mort / kerx table",
       "status": "PASS",
-      "detail": "none of ('morx', 'mort', 'kerx'); 13 tables"
+      "detail": "none of ('morx', 'mort', 'kerx'); 15 tables"
     },
     {
       "font": "Strict/woff2",
       "check": "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)",
       "status": "PASS",
       "detail": "none"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "3 vhea + vmtx present (upright vertical text, RT4-C C-7)",
+      "status": "PASS",
+      "detail": "both present"
     },
     {
       "font": "Strict/woff2",
@@ -981,6 +1245,30 @@
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
       "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 non-zero []"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
+      "status": "PASS",
+      "detail": "2401/2401 as expected []"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "4b post names: no result glyph names a character (the result never enters a PDF text layer)",
+      "status": "PASS",
+      "detail": "result glyphs not on U+0020: []"
     },
     {
       "font": "Strict/woff2",
@@ -1104,9 +1392,9 @@
     },
     {
       "font": "LCD/ttf",
-      "check": "1 feature tags are exactly rlig + ss01",
+      "check": "1 feature tags are exactly rlig + ss01, smcp, pcap, c2sc, c2pc",
       "status": "PASS",
-      "detail": "tags=['rlig', 'ss01'] records=2"
+      "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01'] records=6"
     },
     {
       "font": "LCD/ttf",
@@ -1116,15 +1404,51 @@
     },
     {
       "font": "LCD/ttf",
-      "check": "1 ss01 holds exactly the display lookups",
+      "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[95] expected=[95] (BEADS)"
+      "detail": "ss01=[95] expected=[95]"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "smcp=[96] expected=[96]"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "pcap=[96] expected=[96]"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2sc=[97] expected=[97]"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2pc=[97] expected=[97]"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "1 CAPS_LOWER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "1 CAPS_UPPER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
     },
     {
       "font": "LCD/ttf",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "20 expected"
+      "detail": "22 expected"
     },
     {
       "font": "LCD/ttf",
@@ -1154,7 +1478,7 @@
       "font": "LCD/ttf",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "20 lookups match"
+      "detail": "22 lookups match"
     },
     {
       "font": "LCD/ttf",
@@ -1166,19 +1490,25 @@
       "font": "LCD/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 96 (last=96), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
+      "detail": "CLOSURE index 98 (last=98), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
     },
     {
       "font": "LCD/ttf",
       "check": "3 no morx / mort / kerx table",
       "status": "PASS",
-      "detail": "none of ('morx', 'mort', 'kerx'); 15 tables"
+      "detail": "none of ('morx', 'mort', 'kerx'); 17 tables"
     },
     {
       "font": "LCD/ttf",
       "check": "3 LCD has COLR + CPAL with the build's layer count",
       "status": "PASS",
       "detail": "COLR layers=13, stats colr_result_glyphs=13, inventory result glyphs with outlines=13"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "3 vhea + vmtx present (upright vertical text, RT4-C C-7)",
+      "status": "PASS",
+      "detail": "both present"
     },
     {
       "font": "LCD/ttf",
@@ -1197,6 +1527,30 @@
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
       "detail": "2401/2401 match []"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 non-zero []"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
+      "status": "PASS",
+      "detail": "2401/2401 as expected []"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "4b post names: no result glyph names a character (the result never enters a PDF text layer)",
+      "status": "PASS",
+      "detail": "result glyphs not on U+0020: []"
     },
     {
       "font": "LCD/ttf",
@@ -1304,7 +1658,7 @@
       "font": "LCD/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "402 subtables in 97 lookups (cap 16384), GSUB 128340 bytes; top-level subtables: GLUE=1, TAG=37, CONFIRM=35, PAD=1, COPY_A=10, FETCH_B=26, FETCH_A=26, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=13, REMAINDER=2, ZEROS=12, SEAL=3, REVEAL=1, BEADS=1, CLOSURE=1",
+      "detail": "404 subtables in 99 lookups (cap 16384), GSUB 128516 bytes; top-level subtables: GLUE=1, TAG=37, CONFIRM=35, PAD=1, COPY_A=10, FETCH_B=26, FETCH_A=26, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=13, REMAINDER=2, ZEROS=12, SEAL=3, REVEAL=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 47,
@@ -1420,21 +1774,33 @@
           "subtables": 1,
           "flag": 0
         },
-        "CLOSURE": {
+        "CAPS_LOWER": {
           "index": 96,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CAPS_UPPER": {
+          "index": 97,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CLOSURE": {
+          "index": 98,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 128340,
-      "total_subtables": 402
+      "gsub_bytes": 128516,
+      "total_subtables": 404
     },
     {
       "font": "LCD/woff2",
-      "check": "1 feature tags are exactly rlig + ss01",
+      "check": "1 feature tags are exactly rlig + ss01, smcp, pcap, c2sc, c2pc",
       "status": "PASS",
-      "detail": "tags=['rlig', 'ss01'] records=2"
+      "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01'] records=6"
     },
     {
       "font": "LCD/woff2",
@@ -1444,15 +1810,51 @@
     },
     {
       "font": "LCD/woff2",
-      "check": "1 ss01 holds exactly the display lookups",
+      "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[95] expected=[95] (BEADS)"
+      "detail": "ss01=[95] expected=[95]"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "smcp=[96] expected=[96]"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
+      "status": "PASS",
+      "detail": "pcap=[96] expected=[96]"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2sc=[97] expected=[97]"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
+      "status": "PASS",
+      "detail": "c2pc=[97] expected=[97]"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "1 CAPS_LOWER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "1 CAPS_UPPER maps letters to letters only (display only)",
+      "status": "PASS",
+      "detail": "26 mappings, expected 26"
     },
     {
       "font": "LCD/woff2",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "20 expected"
+      "detail": "22 expected"
     },
     {
       "font": "LCD/woff2",
@@ -1482,7 +1884,7 @@
       "font": "LCD/woff2",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "20 lookups match"
+      "detail": "22 lookups match"
     },
     {
       "font": "LCD/woff2",
@@ -1494,19 +1896,25 @@
       "font": "LCD/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 96 (last=96), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
+      "detail": "CLOSURE index 98 (last=98), anchors=['zero'], alternates=2400 of 2400 glyphs (without .notdef)"
     },
     {
       "font": "LCD/woff2",
       "check": "3 no morx / mort / kerx table",
       "status": "PASS",
-      "detail": "none of ('morx', 'mort', 'kerx'); 15 tables"
+      "detail": "none of ('morx', 'mort', 'kerx'); 17 tables"
     },
     {
       "font": "LCD/woff2",
       "check": "3 LCD has COLR + CPAL with the build's layer count",
       "status": "PASS",
       "detail": "COLR layers=13, stats colr_result_glyphs=13, inventory result glyphs with outlines=13"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "3 vhea + vmtx present (upright vertical text, RT4-C C-7)",
+      "status": "PASS",
+      "detail": "both present"
     },
     {
       "font": "LCD/woff2",
@@ -1525,6 +1933,30 @@
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
       "detail": "2401/2401 match []"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "status": "PASS",
+      "detail": "1550 internal glyphs, 0 non-zero []"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
+      "status": "PASS",
+      "detail": "2401/2401 match []"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
+      "status": "PASS",
+      "detail": "2401/2401 as expected []"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "4b post names: no result glyph names a character (the result never enters a PDF text layer)",
+      "status": "PASS",
+      "detail": "result glyphs not on U+0020: []"
     },
     {
       "font": "LCD/woff2",
@@ -1644,7 +2076,7 @@
       "font": "LCD/ttf vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 128340, 'GDEF': 100, 'cmap': 3188}; differing=[]"
+      "detail": "bytes {'GSUB': 128516, 'GDEF': 100, 'cmap': 3188}; differing=[]"
     },
     {
       "font": "LCD/ttf vs Regular",
@@ -1656,7 +2088,7 @@
       "font": "LCD/woff2 vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 128340, 'GDEF': 100, 'cmap': 3188}; differing=[]"
+      "detail": "bytes {'GSUB': 128516, 'GDEF': 100, 'cmap': 3188}; differing=[]"
     },
     {
       "font": "LCD/woff2 vs Regular",
@@ -1671,16 +2103,34 @@
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 179 glyphs"
     },
     {
+      "font": "Regular/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "2.50% of the binding limit (GSUB dropped after 40 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
+    },
+    {
       "font": "Strict/ttf",
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 179 glyphs"
     },
     {
+      "font": "Strict/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "2.50% of the binding limit (GSUB dropped after 40 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
+    },
+    {
       "font": "LCD/ttf",
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 179 glyphs"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "2.50% of the binding limit (GSUB dropped after 40 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
     }
   ]
 }

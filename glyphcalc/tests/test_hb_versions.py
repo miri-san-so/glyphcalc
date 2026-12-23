@@ -250,7 +250,7 @@ def run_driver(version, font_path, lines, scratch_dir, script=None, language=Non
             names, clusters = [], []
             for item in glyph_text.split(hb_constants.GLYPH_SEPARATOR) if glyph_text else []:
                 glyph_name, _, cluster_text = item.rpartition(hb_constants.CLUSTER_SEPARATOR)
-                names.append(glyph_name)
+                names.append(constants.internal_glyph_name(glyph_name))
                 clusters.append(int(cluster_text))
             shaped.append((status == hb_constants.STATUS_OK, names, clusters))
         if len(shaped) != len(lines):

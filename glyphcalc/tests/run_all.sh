@@ -43,6 +43,7 @@ step "sanitizer budget Regular" 16 python3 tests/measure_sanitizer_budget.py
 step "sanitizer budget Strict" 16 python3 tests/measure_sanitizer_budget.py --font fonts/GlyphCalc-Strict.ttf \
   --report tests/reports/sanitizer_budget-Strict.json
 step "browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots" 5 python3 tests/browser/run_browsers.py "$@"
+step "PDF text layer (Chrome, WebKit, Firefox print to PDF)" 8 python3 tests/test_pdf_text.py
 step "Chrome live typing (CDP) with GLUE-less negative control" 1 python3 tests/browser/live_typing.py
 if [ -x tests/hb_versions/build/bin/hbshape-2.6.4 ]; then
   step "HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic)" 4 python3 tests/test_hb_versions.py
