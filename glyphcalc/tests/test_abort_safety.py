@@ -73,7 +73,7 @@ BURNER_LIMIT = 2 ** BURNER_GROUP_COUNT - 1
 BURNER_MARGIN = 2
 # FINE burners (D46): burners that match ONE glyph (the trailing '~' of every swept line), so each costs
 # a couple of ops instead of a couple of ops per glyph. They move an abort point by a few ops, which
-# reaches lookups that cost less than one coarse burner step (e.g. FETCH_A of a 169-digit line).
+# reaches lookups that cost less than one coarse burner step (e.g. FETCH_1 of a 169-digit line).
 FINE_GROUP_COUNT = 10
 FINE_LIMIT = 2 ** FINE_GROUP_COUNT - 1
 FINE_GLYPH = "asciitilde"
@@ -89,7 +89,8 @@ FEATURE_RLIG = constants.FEATURE_TAGS[0]
 ALWAYS_HIT_LOOKUPS = (constants.LOOKUP_GLUE, constants.LOOKUP_TAG, constants.LOOKUP_CONFIRM)
 RESULT_HIT_LOOKUPS = (constants.LOOKUP_ZEROS, constants.LOOKUP_SEAL)
 OPERATOR_HIT_LOOKUPS = (
-    (testlib.ADD_SUB_OPERATORS, (constants.LOOKUP_FETCH_B, constants.LOOKUP_FETCH_A)),
+    # + - chains (D-CHAIN): the first operand read and the carry normalization charge every chain line.
+    (testlib.ADD_SUB_OPERATORS, (constants.LOOKUP_FETCH_PASSES[0], constants.LOOKUP_NORMALIZE)),
     (testlib.MUL_OPERATORS, (constants.LOOKUP_MUL_FILL_A0, constants.LOOKUP_MUL_READ)),
     (testlib.DIV_OPERATORS, (constants.LOOKUP_COPY_A, constants.LOOKUP_LOCAL)),
 )

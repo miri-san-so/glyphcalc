@@ -583,7 +583,7 @@ def source_digit(prefix, value, padding_glyph):
     """Return the backtrack element that reads digit ``value`` (zero also matches the padding).
 
     Args:
-        prefix: confirmed digit prefix (aV, baV, bsV).
+        prefix: confirmed digit prefix (aV).
         value: digit 0..9.
         padding_glyph: the zero-width padding glyph that counts as 0.
     """
@@ -626,7 +626,7 @@ def emit_nested_lookups(writer):
 def emit_copy_a(writer, max_digits):
     """Emit COPY_A: every / slot reads its A digit from a constant backtrack distance.
 
-    Distance (slot to A digit): / N+3. (+ and - use FETCH_B / FETCH_A since D36; x uses the grid.)
+    Distance (slot to A digit): / N+3. (+ and - use FETCH_1..FETCH_M, D-CHAIN; x uses the grid.)
 
     Args:
         writer: FeaWriter.

@@ -1,16 +1,5 @@
-[hb   2.6.4 GlyphCalc-Regular.ttf] budget  8.20% (109205/1332560 ops, GSUB 166570 B)  correct 4696/4696 aborts 0  packed 170/172 (+2 blank over the 2.x buffer cap) correct=170/no_result=2/partial=0/WRONG=0  arabic-ltr mismatches 183/183 (known difference <= 2.7)  PASS
-[hb   3.4.0 GlyphCalc-Regular.ttf] budget  4.79% (510184/10660480 ops, GSUB 166570 B)  correct 4696/4696 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb   8.0.0 GlyphCalc-Regular.ttf] budget  3.51% (373870/10660480 ops, GSUB 166570 B)  correct 4696/4696 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb  11.0.0 GlyphCalc-Regular.ttf] budget  3.51% (373870/10660480 ops, GSUB 166570 B)  correct 4696/4696 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb  14.2.1 GlyphCalc-Regular.ttf] budget  3.51% (373870/10660480 ops, GSUB 166570 B)  correct 4696/4696 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb  15.2.0 GlyphCalc-Regular.ttf] budget  3.52% (374864/10660480 ops, GSUB 166570 B)  correct 4696/4696 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb   2.6.4 GlyphCalc-Strict.ttf] budget  8.20% (109481/1334480 ops, GSUB 166810 B)  correct 4740/4740 aborts 0  packed 170/172 (+2 blank over the 2.x buffer cap) correct=170/no_result=2/partial=0/WRONG=0  arabic-ltr mismatches 0/183 (known difference <= 2.7)  PASS
-[hb   3.4.0 GlyphCalc-Strict.ttf] budget  4.79% (511464/10675840 ops, GSUB 166810 B)  correct 4740/4740 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb   8.0.0 GlyphCalc-Strict.ttf] budget  3.51% (374490/10675840 ops, GSUB 166810 B)  correct 4740/4740 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb  11.0.0 GlyphCalc-Strict.ttf] budget  3.51% (374490/10675840 ops, GSUB 166810 B)  correct 4740/4740 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb  14.2.1 GlyphCalc-Strict.ttf] budget  3.51% (374490/10675840 ops, GSUB 166810 B)  correct 4740/4740 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-[hb  15.2.0 GlyphCalc-Strict.ttf] budget  3.52% (375484/10675840 ops, GSUB 166810 B)  correct 4740/4740 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
-worst sanitizer budget for GlyphCalc-Regular.ttf: 8.20% on HarfBuzz 2.6.4 (limit 25.0%)
-worst sanitizer budget for GlyphCalc-Strict.ttf: 8.20% on HarfBuzz 2.6.4 (limit 25.0%)
-hb-versions: 12/12 version-font runs passed, 0 SKIPPED, 296.99 s -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/reports/hb-versions.json
-PASS
+Traceback (most recent call last):
+  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_safety.py", line 92, in <module>
+    (testlib.ADD_SUB_OPERATORS, (constants.LOOKUP_FETCH_B, constants.LOOKUP_FETCH_A)),
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'constants' has no attribute 'LOOKUP_FETCH_B'. Did you mean: 'LOOKUP_FETCH_PASSES'?

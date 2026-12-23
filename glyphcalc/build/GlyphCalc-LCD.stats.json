@@ -62,10 +62,10 @@
   "export_named_glyphs": 2537,
   "lookups_wrapped_in_extension": 135,
   "ttf_bytes": 288880,
-  "woff2_bytes": 30052,
+  "woff2_bytes": 30364,
   "fea_bytes": 700854,
   "seconds_feaLib_compile": 0.56,
-  "seconds_total": 1.8,
+  "seconds_total": 1.83,
   "paths": {
     "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-LCD.ttf",
     "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-LCD.woff2",
