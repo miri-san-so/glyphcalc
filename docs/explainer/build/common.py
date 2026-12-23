@@ -14,8 +14,11 @@ import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
 WORK = "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-data/work"
-FONT = os.path.join(REPO, "fonts", "GlyphCalc-Regular.ttf")
-DISPLAY = os.path.join(REPO, "build", "GlyphCalc-Regular.display.json")
+# EXPLAINER_FONT_ROOT points at a snapshot holding fonts/ and build/ (e.g. exported from git HEAD), so a build
+# that rewrites glyphcalc/fonts in place cannot change the font halfway through a run. Default: the repo.
+FONT_ROOT = os.environ.get("EXPLAINER_FONT_ROOT", REPO)
+FONT = os.path.join(FONT_ROOT, "fonts", "GlyphCalc-Regular.ttf")
+DISPLAY = os.path.join(FONT_ROOT, "build", "GlyphCalc-Regular.display.json")
 LOOKUPS = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
 
 

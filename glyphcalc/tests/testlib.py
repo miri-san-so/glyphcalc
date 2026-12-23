@@ -15,6 +15,12 @@ The oracle states the input policy independently of the GSUB program:
     multiplicative (v1 grammar):  A op B =  where A is the maximal run of ASCII digits before op
       op in * \u00d7 : A and B have 1..N digits (N = 20, the multiplication grid, decision D43)
       op in / \u00f7 : A has 1..N digits and B is exactly one digit
+      division result (D55, v2.1): the exact decimal A/B. The integer quotient, then, when the remainder
+      is not 0, '.' and the fraction in standard form: the shortest pre-period, then the shortest
+      repetend, each repetend digit followed by U+0305 COMBINING OVERLINE (the font draws it as one
+      barred digit glyph): `17/5=3.4`, `7/8=0.875`, `15/5=3`, `10/3=3.3\u0305`, `1/6=0.16\u0305`,
+      `22/7=3.1\u03054\u03052\u03058\u03055\u03057\u0305`; 'E' when B = 0. An Oracle with the
+      remainder division form (ss02, and every font built before D55) gives `17/5=3r2` (no `r0`).
     "digit" in the guards below means any digit-like character: ASCII, full-width, and the digits of
       other notations the font covers (mathematical, super/subscript, Arabic-Indic, Devanagari,
       circled; RT4-A9); only ASCII digits form operands
@@ -57,6 +63,7 @@ Anything that is not such an expression must render exactly as typed.
 """
 
 import json
+import math
 import os
 import random
 import re
@@ -92,6 +99,8 @@ RESULT_OPEN = "\u27e6"    # marks the start of a run of visible result glyphs in
 RESULT_CLOSE = "\u27e7"
 CANDIDATE_PATTERN = re.compile(rf"(?<![0-9])([0-9]+)([{re.escape(ALL_OPERATOR_CHARS)}])([0-9]+)=")
 COVERED_CODEPOINTS = frozenset(constants.CMAP_ENTRIES)
+# The primes of the radix: a reduced fraction terminates after as many digits as their largest exponent.
+PRE_PERIOD_PRIMES = (2, 5)
 
 
 class OperandWidths(int):
@@ -100,7 +109,7 @@ class OperandWidths(int):
     below can size + / - operands by W and x / / operands by N."""
 
     def __new__(cls, max_digits, addsub_digits=None, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
+                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL):
         """Create the value.
 
         Args:
@@ -108,12 +117,14 @@ class OperandWidths(int):
             addsub_digits: W (None: same as N, the v1 meaning).
             fraction_digits: F, fraction digits of a + / - operand (D-SYNTAX; 0: no decimals).
             chain_operands: M, operands of a + / - chain (D-SYNTAX; 2: pairs only).
+            division_form: DIVISION_FORM_DECIMAL (D55) or DIVISION_FORM_REMAINDER (fonts before D55).
         """
         try:
             value = int.__new__(cls, max_digits)
             value.addsub = int(max_digits) if addsub_digits is None else int(addsub_digits)
             value.fraction = int(fraction_digits)
             value.chain = int(chain_operands)
+            value.division = division_form
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -266,7 +277,8 @@ def is_mark_glyph_character(character):
 class Oracle:
     """Reference implementation of the input policy for one set of widths and one boundary mode."""
 
-    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True, skips_ignorables=None):
+    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True, skips_ignorables=None,
+                 division_form=None):
         """Store the policy parameters.
 
         Args:
@@ -277,9 +289,14 @@ class Oracle:
                 does, CoreText does not); see is_covered.
             skips_ignorables: whether uncovered default-ignorables are transparent (HarfBuzz: yes);
                 None means the same as ``decomposes`` (HarfBuzz-like engines).
+            division_form: DIVISION_FORM_DECIMAL or DIVISION_FORM_REMAINDER (ss02, D55); None takes the
+                form of the widths (an OperandWidths read from a display map), else decimal.
         """
         try:
             self.max_digits = int(max_digits)
+            self.division_form = division_form or getattr(max_digits, "division", constants.DIVISION_FORM_DECIMAL)
+            if self.division_form not in constants.DIVISION_FORMS:
+                raise ValueError(f"unknown division form {self.division_form!r}")
             self.addsub_digits = addsub_width(max_digits)
             self.fraction_digits = getattr(max_digits, "fraction", constants.DEFAULT_FRACTION_DIGITS)
             self.chain_operands = getattr(max_digits, "chain", constants.DEFAULT_CHAIN_OPERANDS)
@@ -678,7 +695,8 @@ class Oracle:
                     if self.operands_ok(left_text, operator_char, right_text) \
                             and self.left_boundary_ok(text, start) \
                             and self.right_guard_ok(text, equal_index + 1):
-                        found.append((equal_index + 1, compute_result(left_text, operator_char, right_text)))
+                        found.append((equal_index + 1, compute_result(left_text, operator_char, right_text,
+                                                                      self.division_form)))
                     continue
                 chain = self.parse_additive(text, equal_index)
                 if chain is None or not self.chain_is_valid(chain):
@@ -732,27 +750,96 @@ def chain_result(chain):
         raise RuntimeError(f"chain_result failed: {error}") from error
 
 
-def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True):
+def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True, division_form=None):
     """Return the Oracle for N = max_digits (kept under its v1 name for the test scripts).
 
     Args:
         max_digits: maximum digits per operand.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
         decomposes: False for CoreText (see is_covered).
+        division_form: None (the form of max_digits, see Oracle), DIVISION_FORM_DECIMAL or DIVISION_FORM_REMAINDER.
     """
     try:
-        return Oracle(max_digits, boundary_mode, decomposes)
+        return Oracle(max_digits, boundary_mode, decomposes, division_form=division_form)
     except Exception as error:
         raise RuntimeError(f"build_oracle_pattern failed: {error}") from error
 
 
-def compute_result(left_text, operator_char, right_text):
+def multiplicative_order(base, modulus):
+    """Return the smallest k >= 1 with base**k = 1 (mod modulus), for a modulus coprime to base.
+
+    Args:
+        base: the base (10).
+        modulus: modulus > 1, coprime to base.
+    """
+    try:
+        order, power = 1, base % modulus
+        while power != 1:
+            power = power * base % modulus
+            order += 1
+        return order
+    except Exception as error:
+        raise RuntimeError(f"multiplicative_order({base}, {modulus}) failed: {error}") from error
+
+
+def decimal_quotient(left_value, right_value):
+    """Return the exact decimal of left_value / right_value in standard form (D55), repetend digits
+    each followed by U+0305.
+
+    Number theory, independent of the font generator's long division: with q = d / gcd(r, d), the
+    pre-period is the larger exponent of 2 and 5 in q, and the period is the multiplicative order of 10
+    modulo q without its factors 2 and 5 (none when that part is 1).
+
+    Args:
+        left_value: A >= 0.
+        right_value: B >= 1.
+    """
+    try:
+        quotient, remainder = divmod(left_value, right_value)
+        if not remainder:
+            return str(quotient)
+        reduced = right_value // math.gcd(remainder, right_value)
+        exponents, core = {}, reduced
+        for prime in PRE_PERIOD_PRIMES:
+            exponents[prime] = 0
+            while core % prime == 0:
+                core //= prime
+                exponents[prime] += 1
+        pre_period = max(exponents.values())
+        period = 0 if core == 1 else multiplicative_order(constants.RADIX, core)
+        digits = str(remainder * constants.RADIX ** (pre_period + period) // right_value).rjust(pre_period + period, "0")
+        repetend = "".join(digit + constants.CHAR_COMBINING_OVERLINE for digit in digits[pre_period:])
+        return f"{quotient}{constants.CHAR_PERIOD}{digits[:pre_period]}{repetend}"
+    except Exception as error:
+        raise RuntimeError(f"decimal_quotient({left_value}, {right_value}) failed: {error}") from error
+
+
+def result_units(result):
+    """Split a result text into the texts of its glyphs: a barred digit (digit + U+0305) is one glyph.
+
+    Args:
+        result: result text as the Oracle writes it.
+    """
+    try:
+        units = []
+        for character in result:
+            if character == constants.CHAR_COMBINING_OVERLINE and units:
+                units[-1] += character
+            else:
+                units.append(character)
+        return units
+    except Exception as error:
+        raise RuntimeError(f"result_units({result!r}) failed: {error}") from error
+
+
+def compute_result(left_text, operator_char, right_text, division_form=constants.DIVISION_FORM_DECIMAL):
     """Return the result text the calculator should insert after '='.
 
     Args:
         left_text: digits of A.
         operator_char: the operator character as typed.
         right_text: digits of B.
+        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
     """
     try:
         left_value, right_value = int(left_text), int(right_text)
@@ -765,6 +852,8 @@ def compute_result(left_text, operator_char, right_text):
         if operator_char in DIV_OPERATORS:
             if right_value == 0:
                 return constants.DISPLAY_ERROR
+            if division_form == constants.DIVISION_FORM_DECIMAL:
+                return decimal_quotient(left_value, right_value)
             quotient, remainder = divmod(left_value, right_value)
             return str(quotient) + (f"{constants.DISPLAY_REMAINDER}{remainder}" if remainder else "")
         raise ValueError(f"unknown operator {operator_char!r}")
@@ -801,9 +890,11 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             payload = json.load(display_file)
         display_map = dict(payload["display"])
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
-        # Display maps written before the v2 syntax (D-SYNTAX) have no F / M: pairs of integers only.
+        # Display maps written before the v2 syntax (D-SYNTAX) have no F / M: pairs of integers only; maps
+        # written before D55 have no division form: those fonts show the remainder form (`17/5=3r2`).
         widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
-                               payload.get("fraction_digits", 0), payload.get("chain_operands", 2))
+                               payload.get("fraction_digits", 0), payload.get("chain_operands", 2),
+                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER))
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error

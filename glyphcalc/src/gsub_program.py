@@ -15,7 +15,10 @@ research/06 (decision D19). Syntax (no spaces inside an expression):
                                    two consecutive ASCII '-' operators: no result (dates, phone numbers)
                                    result: exact, scale = the longest fraction, may be negative
     A*B=  A\u00d7B=              A: 1..N digits, B: 1..N digits (soroban grid, all Type 8)
-    A/d=  A\u00f7d=              quotient, then 'r' + remainder when it is not 0; 'E' when d = 0
+    A/d=  A\u00f7d=              exact decimal quotient (D55): the integer quotient, then, when the
+                                   remainder is not 0, '.' and the fraction digits, the repetend
+                                   drawn with a bar (`10/3=3.3` with the last 3 barred); 'E' when d = 0.
+                                   ss02 (display) shows the v2 remainder form instead (`17/5=3r2`)
 
 Pipeline (top-level lookups, executed in this order, each one pass over the line). All of them
 are registered under the rlig feature only (decision D25).
@@ -59,16 +62,24 @@ are registered under the rlig feature only (decision D25).
     7 LOCAL      Type 6, L->R  + - : sign of the result (first non-zero column decides)
                                / : remainder transducer, one quotient digit per slot
     8 RIPPLE     Type 8, R->L  + - : magnitude with borrow (the point passes it on)
-    9 REMAINDER  Type 6 + 2    / : append 'r' and the remainder digit when it is not 0
+    9 REMAINDER  Type 6 + 2    / : append the division point (it carries the remainder r) and the
+                               exact fraction of r/d, repetend barred, when r is not 0 (D55; one
+                               multiple substitution per expression)
    10 ZEROS      Type 6, L->R  blank leading result zeros; put '-' in front of a negative result;
                                normalise every result state to a hidden final glyph h{v}; an
                                overflowed + / - expression becomes all 'dead' (never sealed)
+  10a REMFORM_JOIN  Type 4    ss02 only (D55): hidden division point + fraction -> one hidden
+                               ligature (still invisible: a ligature cut by a HarfBuzz >= 12 abort
+                               leaves its first glyph replaced and the rest in place, so it must
+                               not run on visible glyphs; the abort also stops SEAL)
+  10b REMFORM_SPLIT Type 2    ss02 only: that ligature -> hRem + the remainder digit (v2 glyphs)
    11 SEAL       Type 6        last forward pass: '=' of a finished expression becomes eqDone, every
                                hidden result glyph after it is sealed, and the LAST one becomes
                                visible (so the end is only marked if the whole result was sealed)
    12 REVEAL     Type 8, R->L  a sealed glyph whose right neighbour is visible becomes visible; one
                                whose right neighbour is still hidden (SEAL was cut inside that
                                expression) becomes hidden again (D51)
+  12a BEADS      Type 1        ss01 only (display, D39): visible result digits -> soroban rods
    13 CLOSURE    Type 3        zero -> alternates [zero, every other glyph]; rlig selects alternate
                                0, so it is a no-op when shaping. It exists for subsetters:
                                hb-subset's GSUB closure is bounded in depth and otherwise drops
@@ -668,13 +679,15 @@ def emit_nested_lookups(writer):
                     writer.rule(f"sub da{value} by "
                                 f"{inventory.quotient_glyph(divisor, partial % divisor, partial // divisor)}")
                 writer.end_lookup()
+        # D55: the last quotient glyph gets the division point (carrying r) and the exact fraction of r/d,
+        # repetend barred, in ONE multiple substitution: no shaping can hold part of a fraction.
         writer.begin_lookup(constants.LOOKUP_REMAINDER_INSERT)
         for divisor in NONZERO:
             for remainder in range(1, divisor):
+                fraction = " ".join(inventory.fraction_glyphs(inventory.HIDDEN_PREFIX, divisor, remainder))
                 for digit in DIGITS:
                     state = inventory.quotient_glyph(divisor, remainder, digit)
-                    writer.rule(f"sub {state} by {state} {inventory.HIDDEN_REMAINDER} "
-                                f"{inventory.HIDDEN_PREFIX}{remainder}")
+                    writer.rule(f"sub {state} by {state} {fraction}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_nested_lookups failed: {error}") from error
@@ -783,7 +796,8 @@ def emit_ripple(writer):
 
 
 def emit_remainder(writer):
-    """Emit REMAINDER: the last quotient glyph gets 'r' + remainder appended when it is not 0.
+    """Emit REMAINDER: the last quotient glyph gets the division point and the exact decimal fraction
+    of remainder / divisor appended when the remainder is not 0 (D55; v2 appended 'r' + remainder).
 
     Args:
         writer: FeaWriter.
@@ -1674,6 +1688,37 @@ def emit_gdef(writer, glyph_order):
         raise RuntimeError(f"emit_gdef failed: {error}") from error
 
 
+def emit_remainder_form(writer):
+    """Emit REMFORM_JOIN (Type 4) and REMFORM_SPLIT (Type 2), after ZEROS and before SEAL, under ss02 only
+    (D55).
+
+    JOIN replaces the hidden division point (it carries the remainder r) and the hidden fraction digits of
+    one division result by one hidden ligature; SPLIT expands it into the v2 glyphs hRem and h{r}, which
+    SEAL and REVEAL then show as 'r' and r (and BEADS, under ss01, draws r as a rod). Both run while the
+    result is still hidden (zero advance, nothing drawn), because a ligature is not atomic under a
+    HarfBuzz >= 12 budget abort: the pass is reset, but the ligature glyph written in place of the first
+    component stays while the other components are not removed. Before SEAL that leftover is invisible,
+    and an abort there also stops SEAL (every later forward pass), so the expression shows nothing. With
+    ss02 off they never run.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_REMAINDER_FORM_JOIN)
+        for (divisor, remainder) in inventory.DIVISION_FRACTIONS:
+            fraction = " ".join(inventory.fraction_glyphs(inventory.HIDDEN_PREFIX, divisor, remainder))
+            writer.rule(f"sub {fraction} by {inventory.remainder_form_glyph(remainder)}")
+        writer.end_lookup()
+        writer.begin_lookup(constants.LOOKUP_REMAINDER_FORM_SPLIT)
+        for remainder in inventory.DIVISION_REMAINDERS:
+            writer.rule(f"sub {inventory.remainder_form_glyph(remainder)} by {inventory.HIDDEN_REMAINDER} "
+                        f"{hidden_digit(remainder)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_remainder_form failed: {error}") from error
+
+
 def emit_beads(writer):
     """Emit BEADS (Type 1, after REVEAL, under ss01 only): visible result digits become soroban rods.
 
@@ -1781,6 +1826,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_ripple(writer)
         emit_remainder(writer)
         emit_zeros(writer)
+        emit_remainder_form(writer)
         emit_seal(writer)
         emit_reveal(writer)
         emit_beads(writer)

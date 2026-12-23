@@ -24,11 +24,11 @@
  "limit_percent": 25.0,
  "worst_budget": {
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
-   "percent": 8.12,
+   "percent": 8.063,
    "version": "2.6.4"
   },
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
-   "percent": 8.125,
+   "percent": 8.068,
    "version": "2.6.4"
   }
  },
@@ -41,10 +41,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169202,
-    "budget": 1353616,
-    "used": 109919,
-    "percent": 8.12,
+    "gsub_bytes": 170848,
+    "budget": 1366784,
+    "used": 110207,
+    "percent": 8.063,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -225,7 +225,7 @@
      }
     ]
    },
-   "seconds": 28.57
+   "seconds": 27.4
   },
   {
    "version": "3.4.0",
@@ -235,12 +235,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169202,
-    "budget": 10828928,
-    "used": 518120,
-    "percent": 4.785,
-    "subtables": 639,
-    "subtable_percent": 3.9,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 519906,
+    "percent": 4.755,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -383,7 +383,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 29.44
+   "seconds": 27.9
   },
   {
    "version": "8.0.0",
@@ -393,12 +393,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169202,
-    "budget": 10828928,
-    "used": 380976,
-    "percent": 3.518,
-    "subtables": 639,
-    "subtable_percent": 3.9,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 382408,
+    "percent": 3.497,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -541,7 +541,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 29.57
+   "seconds": 27.26
   },
   {
    "version": "11.0.0",
@@ -551,12 +551,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169202,
-    "budget": 10828928,
-    "used": 380976,
-    "percent": 3.518,
-    "subtables": 639,
-    "subtable_percent": 3.9,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 382408,
+    "percent": 3.497,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -699,7 +699,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 27.08
+   "seconds": 27.34
   },
   {
    "version": "14.2.1",
@@ -709,12 +709,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169202,
-    "budget": 10828928,
-    "used": 380976,
-    "percent": 3.518,
-    "subtables": 639,
-    "subtable_percent": 3.9,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 382408,
+    "percent": 3.497,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -857,7 +857,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 26.39
+   "seconds": 26.28
   },
   {
    "version": "15.2.0",
@@ -867,12 +867,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169202,
-    "budget": 10828928,
-    "used": 381728,
-    "percent": 3.525,
-    "subtables": 639,
-    "subtable_percent": 3.9,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 383152,
+    "percent": 3.504,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1015,7 +1015,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 29.39
+   "seconds": 27.32
   },
   {
    "version": "2.6.4",
@@ -1025,10 +1025,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169642,
-    "budget": 1357136,
-    "used": 110265,
-    "percent": 8.125,
+    "gsub_bytes": 171288,
+    "budget": 1370304,
+    "used": 110553,
+    "percent": 8.068,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -1196,7 +1196,7 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so nothing computes there; 0 WRONG is required",
     "examples": []
    },
-   "seconds": 28.49
+   "seconds": 26.72
   },
   {
    "version": "3.4.0",
@@ -1206,12 +1206,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169642,
-    "budget": 10857088,
-    "used": 520662,
-    "percent": 4.796,
-    "subtables": 642,
-    "subtable_percent": 3.918,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 522448,
+    "percent": 4.766,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1360,7 +1360,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 26.76
+   "seconds": 26.77
   },
   {
    "version": "8.0.0",
@@ -1370,12 +1370,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169642,
-    "budget": 10857088,
-    "used": 382760,
-    "percent": 3.525,
-    "subtables": 642,
-    "subtable_percent": 3.918,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384192,
+    "percent": 3.505,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1524,7 +1524,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 26.38
+   "seconds": 25.59
   },
   {
    "version": "11.0.0",
@@ -1534,12 +1534,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169642,
-    "budget": 10857088,
-    "used": 382760,
-    "percent": 3.525,
-    "subtables": 642,
-    "subtable_percent": 3.918,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384192,
+    "percent": 3.505,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1688,7 +1688,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.88
+   "seconds": 25.56
   },
   {
    "version": "14.2.1",
@@ -1698,12 +1698,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169642,
-    "budget": 10857088,
-    "used": 382760,
-    "percent": 3.525,
-    "subtables": 642,
-    "subtable_percent": 3.918,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384192,
+    "percent": 3.505,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1852,7 +1852,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.96
+   "seconds": 24.98
   },
   {
    "version": "15.2.0",
@@ -1862,12 +1862,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 169642,
-    "budget": 10857088,
-    "used": 383512,
-    "percent": 3.532,
-    "subtables": 642,
-    "subtable_percent": 3.918,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384936,
+    "percent": 3.511,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -2016,9 +2016,9 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 26.13
+   "seconds": 25.8
   }
  ],
  "verdict": "PASS",
- "seconds": 330.05
+ "seconds": 318.95
 }

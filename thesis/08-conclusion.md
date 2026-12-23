@@ -175,11 +175,12 @@ The syntax extensions that this list once carried (decimals, a signed first oper
 (D52, D53; Chapter 4 §4.11), with the misread cases they needed; the second red team then
 found the gaps listed in Section 8.7, whose misread fixes are D54.
 
-**v2.1: exact decimal division (planned, D55 in progress).** The plan is to make ÷ answer with an exact
-decimal by default and to mark the repeating digits with a bar (`10/3=3.3̅`, `22/7=3.1̅4̅2̅8̅5̅7̅`), keeping the
-remainder form `17÷5=3r2` under the stylistic set `ss02` [v2.1 stub]. Nothing of it is built or measured; the
-syntax limits, the mechanism, its cost and how it keeps the promise "correct result, nothing, or pending
-blocks" are still to be written. One elementary fact bounds the design for a one-digit divisor d: the fraction of
+**v2.1: exact decimal division (D55, D55a; built; the orchestrator's full run, real Safari included, ALL GREEN).**
+÷ by one digit now answers with the exact decimal and marks the repeating digits with a bar (`10/3=3.3̅`,
+`22/7=3.1̅4̅2̅8̅5̅7̅`); the remainder form `17÷5=3r2` is available under the stylistic set `ss02` [v2.1; D55]. The mechanism,
+cost and fail-closed argument are in `docs/versions/v2.1.md`; the engine result found on the way (a Type 4 ligature
+is not abort-atomic from HarfBuzz 12, so no ligature may touch visible glyphs) is in Chapter 6 §6.3.5 [D55a;
+MEASURED]. One elementary fact bounds the design for a one-digit divisor d: the fraction of
 A/d has at most 3 digits before it repeats or ends (d = 8) and a repetend of at most 6 digits (d = 7; 1 digit
 for d = 3, 6, 9), so the remainder transducer of Section 4.7 only has to be continued a bounded number of steps
 past the point (PROVEN, elementary: the remainders mod d take at most d values, and the period is the order of

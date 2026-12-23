@@ -125,6 +125,8 @@ button, .seg label { font: inherit; }
 }
 .gc-field.strict { font-family: var(--gc-strict); }
 .gc-field.beads { font-feature-settings: "ss01"; }
+.gc-field.remform, .remform .drawn { font-feature-settings: "ss02"; }
+.gc-field.beads.remform { font-feature-settings: "ss01", "ss02"; }
 .field-wrap:focus-within { box-shadow: 0 2px 0 0 var(--accent); }
 .hero-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-top: 12px; }
 .hero-note { font-size: 15px; color: var(--muted); margin: 12px 0 0; max-width: 70ch; }
@@ -285,6 +287,11 @@ section.sec { border-top: 1px solid var(--rule); padding: 56px 0 60px; }
 .road .st { font-family: var(--mono); font-size: 13px; border: 1px solid var(--ink); border-radius: 3px; padding: 1px 6px; text-align: center; }
 .road .st.m { background: var(--ink); color: var(--paper); }
 .road .st.p { border-color: var(--accent); color: var(--accent); }
+.road .st.s { border-color: var(--ink); color: var(--ink); background: var(--panel); }
+.div-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px 24px; margin: 14px 0 6px; }
+.div-live figure { margin: 0; min-width: 0; }
+.div-live .drawn { font-size: 34px; }
+.div-live figcaption { font-size: 13px; color: var(--muted); font-family: var(--mono); }
 footer { border-top: 1px solid var(--rule); padding: 36px 0 60px; font-size: 14px; color: var(--muted); }
 footer p { max-width: 90ch; }
 
