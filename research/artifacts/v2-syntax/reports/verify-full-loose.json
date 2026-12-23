@@ -1,0 +1,285 @@
+{
+ "preset": "full",
+ "boundary": "loose",
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v2-syntax/full-loose/GlyphCalc-V2Syntax.ttf",
+ "coretext": {
+  "lines": 1681,
+  "oracle_failures": 0,
+  "oracle_failure_examples": [],
+  "harfbuzz_name_differences": 1,
+  "harfbuzz_difference_examples": [
+   "1̇29+871="
+  ],
+  "coretext_growth": {
+   "0.1+0.2=": 24.12,
+   "1+1=": 48.25,
+   "-1+1=": 38.8,
+   "1.5+1=": 32.17,
+   "1+1+1+1=": 26.88,
+   "-1-1-1-1=": 2.0,
+   "1*2=": 11.0,
+   "7/3=": 11.25
+  },
+  "coretext_max_growth": 48.25
+ },
+ "abort": {
+  "verdict": "fail-closed",
+  "outcomes_after_abort": {
+   "correct": 347,
+   "no_result": 5360,
+   "partial": 12,
+   "WRONG": 0
+  },
+  "aborted_runs_total": 5719,
+  "lines_wrong_without_abort": 0,
+  "lines": [
+   {
+    "input": "1+1=    ",
+    "largest_abort_free_burners": 3745,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "3-5=    ",
+    "largest_abort_free_burners": 3714,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 10,
+     "no_result": 291,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "-3+5=   ",
+    "largest_abort_free_burners": 3744,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "-3-5=   ",
+    "largest_abort_free_burners": 3714,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 10,
+     "no_result": 291,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "12-4+7= ",
+    "largest_abort_free_burners": 3610,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "1+2+3+4=",
+    "largest_abort_free_burners": 3493,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "0.5-0.5=",
+    "largest_abort_free_burners": 3742,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "1.5+2.25=",
+    "largest_abort_free_burners": 3325,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "-0.5+0.25=",
+    "largest_abort_free_burners": 2967,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 9,
+     "no_result": 292,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "1.5-2=  ",
+    "largest_abort_free_burners": 3712,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 10,
+     "no_result": 291,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "12×9=   ",
+    "largest_abort_free_burners": 4044,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "17/5=   ",
+    "largest_abort_free_burners": 4043,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 0,
+     "no_result": 301,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1=",
+    "largest_abort_free_burners": 1932,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 1,
+     "no_result": 300,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "1-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=",
+    "largest_abort_free_burners": 1944,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 1,
+     "no_result": 300,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999=",
+    "largest_abort_free_burners": 1995,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 1,
+     "no_result": 300,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999=",
+    "largest_abort_free_burners": 2043,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 301,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999-1+9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999-1=",
+    "largest_abort_free_burners": 1988,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 1,
+     "no_result": 300,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "1.5+2.25= -3+5= 12×9= 1+2+3+4= 3-5=",
+    "largest_abort_free_burners": 1650,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 2,
+     "no_result": 288,
+     "partial": 11,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   },
+   {
+    "input": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.99999999+1= -1-9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999= 7/3=",
+    "largest_abort_free_burners": 1941,
+    "clean_outcome": "correct",
+    "aborted_runs": 301,
+    "outcomes_after_abort": {
+     "correct": 1,
+     "no_result": 299,
+     "partial": 1,
+     "WRONG": 0
+    },
+    "wrong_examples": []
+   }
+  ]
+ }
+}

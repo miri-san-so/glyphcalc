@@ -7,13 +7,13 @@ cd ~/Desktop/apps/font-calculator/glyphcalc
 python3 -m http.server 8000      # then open http://localhost:8000/demo/
 ```
 
-Type `129+871=` in the box. The font draws `1000`, underlined. No JavaScript does the math.
+Type `129+871=` in the box. The font draws `1000`, underlined. No JavaScript does the math. Try `1.5+2.25-0.75=` (gives `3.00`) and `-3+5=` too.
 Click any example card to try it. Radio buttons switch between the three fonts.
 (The README says double-clicking `demo/index.html` also works. If the digits look plain, use the
 server above: some browsers block fonts loaded from a parent folder over `file://`.)
 
 To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.ttf` → *Install Font*.
-Then try it in TextEdit or Pages, set in GlyphCalc. Keep each sum on one line, with no spaces inside it. Several sums on a line, separated by spaces, all compute.
+Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
 To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet).
 
 ## What's ready
@@ -24,45 +24,61 @@ To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feat
 | **GlyphCalc Strict** | `=129+871=` or ` 129+871=` | Must start after `=` or a space; safest when a page splits text |
 | **GlyphCalc LCD** | like the default | Optional; colour digits (COLR) |
 
-Operations: `+` and `−` up to **169 digits** each (v2); `×` of two numbers of up to **20 digits** each (v2, D43: `12×34=408`, `512*512=262144`); `÷` by one digit (`÷` gives `3r2`; `÷0` gives `E`).
+Operations (v2 release candidate, not tagged):
+- `+` and `−`: up to **160 digits before the point and 8 after**, a signed first number (`-3+5=2`), and chains of 2 to 4 numbers left to right (`12-4+7=15`, `1.5+2.25-0.75=3.00`). The result keeps the longest number's fraction length (`1.50+2.5=4.00`).
+- `×` of two numbers of up to **20 digits** each (`12×34=408`, `512*512=262144`). `÷` by one digit (`17÷5=3r2`; `÷0` gives `E`). `×` and `÷` take no decimals, sign or chain.
+- Left alone: dates and phone numbers (`2024-12-23=`, `555-123-4567=`), `10-2-3=` (type `10−2−3=` with U+2212 to compute it), written answers (`2+2= 5`), `1 000+1=`, `0x10+1=`, `2+3*4=`, a fifth number in a chain.
+
+**The promise (D51):** an expression shows its correct result, nothing, or pending blocks (▮) possibly followed by the true last digits of its result. It never shows a number that isn't its result. Blocks appear only on HarfBuzz 15.2 and newer, when a very long line stops partway.
 
 ## What's been checked, and how
 
-- **Shaping tests:** about 267,600 HarfBuzz cases per font (267,574 and 267,618, D43), plus 2,402 CoreText cases per font. **0 wrong.**
-  CoreText's glyph output is identical to HarfBuzz's.
-- **Browsers:** in-page checks pass in Chrome (56/56), Firefox (55/55 + 1 known) and WebKit (51/51 + 3 known); the v1 screenshots were checked by eye, the v2 ones not re-checked. Real Safari 17.6 also passes 51/51 + 3 known (same rows as WebKit).
-- **Live typing in Chrome (the hard one):** automated keystrokes, backspace, editing in the middle.
-  All pass. A control font without the fix fails, which proves the test works.
-- **Abort safety:** 15,626 forced shaping aborts per font gave 0 wrong answers (blank, or on a line of several sums, some sums answered and some blank).
-- **Red team, 3 agents:** every objection has a written defense in `research/DECISION-LOG.md`.
-  - The GSUB-drop risk you asked about is measured on 6 HarfBuzz versions on every full run. v2 uses
-    2.5 to 3.5% of the budget on 3.4.0 and later, and 6.4% on HarfBuzz 2.6.4 (`hb-versions.json`).
+Figures are D53's and `glyphcalc/tests/reports/`; they come from the sub-agent's full run (ALL GREEN). **The orchestrator's full re-run on merged main was still in progress**, and a new `run_all.sh` overwrites the reports.
+
+- **Shaping tests:** 287,320 (Regular) and 287,364 (Strict) HarfBuzz cases, 3,055 CoreText cases per font, 288 structural invariants. **0 wrong.**
+  CoreText's glyph output is identical to HarfBuzz's (3,046 of 3,046 streams).
+- **Browsers:** in-page checks pass in Chrome (91/91), Firefox (89/89 + 2 known) and WebKit (82/82 + 7 known). Real Safari 17.6 was last run on the D43 build (51/51 + 3 known), not on the release candidate.
+- **Live typing in Chrome:** automated keystrokes, backspace, editing in the middle. All pass (0 failures). A control font without the fix fails, which proves the test works.
+- **PDF text layer:** printing to PDF from Chrome, WebKit and Firefox gives the typed text back (Regular 26/26, Strict 17/17 on each). The result is never in the text layer.
+- **Abort safety:** forced aborts on uharfbuzz 15.0 gave 0 wrong answers (blank, or on a line of several sums, some sums answered and some blank). The same sweep on the real HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0: 0 wrong. Pending blocks (▮) appear on 15.2.0 only. A font from before the fix shows 5,948 wrong on 15.2.0, so the test sees the bug.
+- **Red team:** RT1 to RT3 answered; RT4 (3 attackers on the finished multiplication build) found misreads (`10 - 3+2=5`, `2+2≠5`, look-alike characters), a PDF text-layer problem, small-caps splits, vertical-text metrics and HarfBuzz 15.2's changed abort rule; all fixed (D49 to D51) or documented as host rules. **RT5, a second round on the fixed build, is in progress.**
+  - The GSUB-drop risk you asked about is measured on 6 HarfBuzz versions on every full run. v2 uses 3.5 to 4.8% of the budget on 3.4.0 and later, and 8.2% on HarfBuzz 2.6.4 (`hb-versions.json`).
+- **Coverage:** every mapping in the font is either observed (13,608) or proven unreachable (3,085); 13,608 of 13,608 reachable (D44, D53).
 - **Fuzzing:** about 1.9M random strings, 0 wrong answers from the arithmetic logic (a v1-build figure; not repeated for v2).
 
 ## Known limits (documented, not bugs we can fix in a font)
 
+Host rules for any page or app (full list in `glyphcalc/README.md`, "Host rules"):
+
+- one font file, never sliced by `unicode-range`; `font-synthesis: none`
+- `white-space: nowrap` (or `pre`), or an NBSP after `=`; one plain text node per expression
+- Chrome canvas needs `ctx.textRendering = "optimizeLegibility"`
+- keep lines that hold expressions under 10,000 characters
+- tagged PDFs, read with an ActualText-aware viewer
+- Strict for untrusted text and for anything that splits runs
+
+Limits:
+
 - **Spaces split a sum.** `1 000+1=` is left alone, however many spaces (D40).
-- **Firefox and no-break spaces:** with a no-break space and no ordinary space on the line, Firefox splits
-  the run. The default font then shows `1 000+1=1`; Strict shows nothing.
+- **Firefox and WebKit run splits:** Firefox at a no-break space (with no ordinary space on the line) and at ZWSP; WebKit at elements, SHY and ZWSP. The default font can then compute the part after the split (`1 000+1=1`; `1`, SHY, `29+871=` shows 900); Strict shows nothing.
 - **Old Linux HarfBuzz (≤ 2.7, e.g. Ubuntu 22.04 apps), Arabic, Hebrew and other right-to-left text:** Strict
   never computes there (fixed, D41). Regular can show a false line for an expression typed backwards after
   such text. Browsers are unaffected.
-- **Old HarfBuzz 2.x, very many one-digit sums on one line** (`1+1= ` repeated 48 to 51 times on 2.6.4):
-  the whole line shows no result. Never a wrong digit (D38).
-- **A sum is about 2x slower than in v1** (`12+30=` about 56 µs, 169+169 digits about 2.6 ms on my run on `90c18a4`; the grid build's test run gives 78 µs for `12+30=`).
-- **A product of two 20-digit numbers** takes about 4.6 ms to shape (`512*512=` about 0.36 ms); many of them on one line re-shape noticeably on each edit.
-- **Chrome, long wrapping paragraphs of many sums:** slow (10,000 sums take ~4 s). Use
-  `white-space: nowrap` (host rule).
+- **Old HarfBuzz 2.x, very many one-digit sums on one line:** a line of 43 or more packed `1+1= ` shows no result at all. Never a wrong digit (D38, D52).
+- **Pending blocks (▮)** on HarfBuzz 15.2 and newer when a very long line runs out of budget (D51). Never a wrong digit.
+- **A sum is about 7 times slower than in v1:** `12+30=` 238 µs (v1: 35 µs), 160 + 160 digits about 9 ms (D53).
+- **A product of two 20-digit numbers** takes about 4.4 ms to shape (`512*512=` about 0.35 ms); many of them on one line re-shape noticeably on each edit.
+- **Long lines are slow:** about 0.1 ms per character; 100,000 characters took 10 s in Chrome. CoreText runs no GSUB over 10,240 UTF-16 units (blank, never wrong).
+- **WebKit upright vertical text** draws this font sideways (cosmetic).
+- **The answer is not text:** copy, search, screen readers and PDF text see only what was typed.
 - **Subsetting:** use `pyftsubset` or don't subset. hb-subset is now fixed via a CLOSURE lookup.
 
 ## Needs you
 
-1. **Windows / DirectWrite:** not tested; no Windows machine here.
+1. **Windows / DirectWrite:** not tested; no Windows machine here. The multiplication grid and the chain passes are untested there too.
 2. **The repo is private:** https://github.com/miri-san-so/glyphcalc. Make it public when you're ready.
-3. **Not built yet:** the "?" box for aborted sums (it conflicts with abort safety). Decimals, a negative first
-   number and chains are in progress for v2 (`docs/versions/v2.md` section 12), and so is a coverage
-   reachability analysis. `ss01` bead digits (D39) and N×N multiplication (D43) are built. A 20 × 20 digit product
-   takes about 4.6 ms to shape (3.8 ms in Chrome layout); DirectWrite is untested.
+3. **Release v2:** wait for the orchestrator's full re-run and RT5, then tag `v2.0`. v2 is the release candidate; decimals, a signed first number and chains (D52, D53), N×N multiplication (D43) and the `ss01` bead digits (D39) are built.
+4. **Not in v2 (v3 candidates, D46):** a visible `=?` for an expression without a result (it conflicted with abort safety until the prototype showed how to keep it fail-closed), tiered rods, multi-digit division. The demo page has no `ss01` switch yet.
 
 ## Where to read more
 

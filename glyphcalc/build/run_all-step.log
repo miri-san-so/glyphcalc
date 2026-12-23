@@ -1,34 +1,3 @@
-Traceback (most recent call last):
-  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_engines.py", line 229, in truncated_fonts
-    raise RuntimeError(f"rlig has {len(feature_record.Feature.LookupListIndex)} lookups, "
-RuntimeError: rlig has 19 lookups, expected 23
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_engines.py", line 433, in make_tasks
-    prefix_fonts = {label: truncated_fonts(font_path, label) for label, font_path, _display, _boundary in fonts}
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_engines.py", line 238, in truncated_fonts
-    raise RuntimeError(f"truncated_fonts({font_path}) failed: {error}") from error
-RuntimeError: truncated_fonts(/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/fixtures/d50-control/GlyphCalc-preD50-Regular.ttf) failed: rlig has 19 lookups, expected 23
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_engines.py", line 461, in main
-    tasks, skipped = make_tasks(arguments)
-                     ^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_engines.py", line 449, in make_tasks
-    raise RuntimeError(f"make_tasks failed: {error}") from error
-RuntimeError: make_tasks failed: truncated_fonts(/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/fixtures/d50-control/GlyphCalc-preD50-Regular.ttf) failed: rlig has 19 lookups, expected 23
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_engines.py", line 508, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/test_abort_engines.py", line 504, in main
-    raise RuntimeError(f"test_abort_engines main failed: {error}") from error
-RuntimeError: test_abort_engines main failed: make_tasks failed: truncated_fonts(/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/tests/fixtures/d50-control/GlyphCalc-preD50-Regular.ttf) failed: rlig has 19 lookups, expected 23
+[15.2.0 pre-D50-control]  21164 budget-cut shapings: correct 1103 no_result 14113 partial 0 pending 0 WRONG 5948
+ABORT ENGINES CONTROL: pre-D50 font shows 5948 WRONG shapings on HarfBuzz >= 15.2 (1 sweeps) and 0 before 15.2 (0 sweeps) => detected
+report -> /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/abort-engines-control.json
