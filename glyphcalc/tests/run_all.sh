@@ -25,6 +25,11 @@ step "build (Regular loose, Strict, LCD)" 3 python3 src/build_font.py
 for font in fonts/GlyphCalc-Regular.woff2 fonts/GlyphCalc-Strict.woff2 fonts/GlyphCalc-LCD.woff2; do
   step "OTS sanitizer $font" 1 python3 -m ots "$font" build/ots-check.ttf
 done
+# Fast structural check of the HANDOFF section 2 invariants (feature registration, lookup order, GDEF,
+# zero advances, wildcard ID ranges, ...). The sanitizer budget steps below cover check 9 for the
+# shipped fonts, so it is skipped here; LCD's GSUB is byte-identical to Regular's (check 8).
+step "structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular)" 1 \
+  python3 tests/test_invariants.py --skip-sanitizer
 step "canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText)" 1 python3 tests/test_canary.py
 for style in $STYLES; do
   step "HarfBuzz $style (exhaustive)" 1 python3 tests/test_harfbuzz.py --style "$style" --exhaustive

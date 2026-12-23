@@ -17,7 +17,7 @@ Status of the chapters in this folder:
 | 1 Introduction | `01-introduction.md` | drafted |
 | 2 Background and prior art | `02-background.md` | drafted |
 | 3 Model and theorems | `03-model-and-theorems.md` | drafted |
-| 4 Constructions | none yet | outline only (depends on v2) |
+| 4 Constructions | `04-constructions.md` | drafted (D43 build, generator at 80d0e45); `[[v2-syntax: being integrated]]` pending |
 | 5 Implementation and verification | `05-implementation-and-verification.md` | drafted (numbers are the D43 build; `[[v2: ...]]` placeholders remain) |
 | 6 Engine limits | `06-engine-limits.md` | drafted |
 | 7 Ethics and dual use | `07-ethics.md` | drafted |
@@ -55,17 +55,23 @@ Status of the chapters in this folder:
 - Theorems 1 to 4, Lemma 5, the raster-scan lemma, each with its status label and a proof or sketch.
 - Conjectures and open problems.
 
-## Chapter 4. Constructions (outline only; v2 is being built)
+## Chapter 4. Constructions (drafted: `04-constructions.md`)
 
-- Position tags and fixed rods: how a variable-length typed operand gets a fixed frame
-  [research/06; research/08; D19, D31].
-- The constant-offset adder: TAG, CONFIRM, FETCHB, ADD, with B hidden by the ligature class [research/05 §4.1].
-- Subtraction, signs, decimals, chained operands [research/05 §5, §8; `[[v2: which of these ship]]`].
-- Multiplication: the 7-pass soroban grid built on the raster-scan lemma, and the two-view fallback
-  [D30, D32; `[[v2: grid width limit]]`].
-- Division by one digit; long division as design only [research/05 §7].
-- The capped-context conveyor and multi-board variants as insurance for engines that cap reach [D33].
-- Abort classes: every font is abort-exact or fail-closed, never unsafe [D33].
+- Three tools turn a variable distance into a constant one: padding (× and ÷ A), rods (+, −, ×) and GDEF views
+  [D19, D31, D36, D43; research/05 §4; research/06; research/08].
+- The pipeline: 20 top-level lookups, per-lookup type, flag, reach and rule counts, and which lookups act on
+  which operator; why SEAL is the last forward pass.
+- Front end: GLUE, TAG (position-free tags for + and −, and for B of ×), CONFIRM (revert cascade, row kinds), PAD.
+- + and −: rods at constant distances W+2 and W+3 (Lemma 5 with K = W+1), exhaustion, overflow to `dead`,
+  sign-magnitude subtraction; W = 169 set by the CoreText growth cap [D29, D36, D38].
+- ×: the N×N soroban grid of five Type 8 passes, GDEF fill and read views, carry-save invariant; N = 20 [D43].
+- ÷ by one digit: the remainder transducer; `÷0` gives `E`; long division as design only [research/06 §5].
+- Guards: loose and strict left boundary; right guard including space runs and signed answers [RT1, D35, D40, D42];
+  layout safety [D19]; column locality.
+- Fail-closed per expression, argued per failure mode, with the abort-sweep evidence [D33, D37, D38].
+- Worked examples with the glyph stream after each pass (re-derived by cutting the lookup list).
+- Syntax extensions `[[v2-syntax: being integrated]]`; constructions kept on paper or as fallbacks (theory
+  adder, conveyor, multi-board, two-view multiplier, D30 grid) [D28, D30, D32, D33].
 
 ## Chapter 5. Implementation and verification (drafted: `05-implementation-and-verification.md`)
 
@@ -82,12 +88,12 @@ Status of the chapters in this folder:
 - Results table with sources, and the cases where a document and a report differ.
 - What the tests taught the tests (D32, D37, D38, D42).
 - Threats to validity: DirectWrite, Safari not re-run, width-only browser checks, oracle shares policy and constants,
-  "exhaustive" is small-domain, coverage 85.7% `[[v2: coverage reachability]]`, abort-sweep sampling, six versions only,
+  "exhaustive" is small-domain, coverage (85.7% of mappings observed at D43; after D44 every unobserved mapping is
+  proven unreachable, 1,486 of them, and reachable coverage is 100%), abort-sweep sampling, six versions only,
   timing noise, untested invariants.
 - Formal verification route: decidable equivalence of rational transductions, not carried out [RT3-10; research/05
   Corollary 2c].
-- Open placeholders: `[[v2: Windows DirectWrite results]]`, `[[v2: Safari re-run]]`, `[[v2: coverage reachability]]`,
-  `[[v2: syntax extension tests]]`, `[[v2: final red-team round]]`, `[[v2: final numbers]]`.
+- Open placeholders: `[[v2: Windows DirectWrite results]]`, `[[v2: syntax extension tests]]`, `[[v2: final red-team round]]`, `[[v2: final numbers]]`.
 
 ## Chapter 6. Engine limits (drafted: `06-engine-limits.md`)
 
@@ -134,7 +140,8 @@ Status of the chapters in this folder:
    - deriving the alignment for variable-length operands (position tags with padding, or fixed rods with
      temporary mark-skipping)
    - a 4-pass adder correct to 32,000 digits
-   - 7-pass multiplication
+   - N×N multiplication in a constant number of passes: the shipped grid of five Type 8 lookups, N = 20 (D43);
+     the earlier 7-pass prototype (D30, research/08 §6.2) is superseded and is not in any shipped font
    - multi-board (limbs) for engines that cap reach.
 3. **The first width-N calculator font that works in unmodified browsers** (Chrome, Firefox, Safari). The only
    earlier adder font (Litherum, 2019) needed a patched HarfBuzz.
@@ -148,7 +155,7 @@ Status of the chapters in this folder:
 Not claimed: Turing completeness (it is not), arbitrary-size numbers (every font has a maximum N), speed
 (both designs take Θ(N²) time for full-width inputs; constant passes buy robustness inside the limits).
 
-[PLAN §9. Reproduced verbatim except that "128×" is written "128x" and "Θ(N²)" is kept.]
+[PLAN §9. Reproduced verbatim except that "128×" is written "128x", "Θ(N²)" is kept, and the bullet "7-pass multiplication" is replaced by the shipped D43 grid, with the 7-pass prototype marked as superseded (Chapter 1 §1.5, C2; Chapter 4 §4.6).]
 
 Notes for the author on this list:
 
@@ -158,4 +165,4 @@ Notes for the author on this list:
   absence [RT3 "What survives"; research/04 §2.1 marks absence as unverified].
 - Item 2's "4-pass adder correct to 32,000 digits" is a theory-track construction, tested with hb-shape
   14.2.1 and uharfbuzz 15.0.0 [research/05 §4.1; D32]. It is not the adder that fits inside Safari's
-  growth cap; D29 limits Safari to about 169 digits for addition `[[v2: shipped W]]`.
+  growth cap; the shipped rod adder uses W = 169, a chosen width inside the measured limits [D36; v2 §5].

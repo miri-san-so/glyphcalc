@@ -18,11 +18,11 @@ which limits, and where they disagree (Section 1.2). The results, each with its 
 | 2 | Depth collapse: every length-preserving rational function is computed by 2 lookups, at the price of a glyph alphabet that can be exponential | Theorem 3: PROVEN. General rational functions: CONSTRUCTED | proof [research/05 §2] | Ch. 3 |
 | 3 | Passes versus reach: total reach times log of the alphabet size is at least about 0.2 N for addition. Tight: L = Θ(N/C) passes for a context cap C | Theorem 4: PROVEN. Tightness: VERIFIED-EMPIRICALLY (W = 20 and 60, 103 and 43 cases per cap, 0 failures) | proof; conveyor construction [research/05 §3, §4.4] | Ch. 3 |
 | 4 | One pass is not enough for addition with polynomially many rules; recursion adds no power; boards of boards give no O(log N) | Propositions 6 and 7: PROVEN | proofs [research/05 §4.3, §9.1] | Ch. 3 |
-| 5 | Raster-scan lemma: one forward pass evaluates a 2-D causal grid, so multiplication needs a constant number of passes once a grid with expansion Θ(N) exists | PROVEN | proof; grid built [research/05 §6.3; D43] | Ch. 3, 4 |
+| 5 | Raster-scan lemma: one forward pass evaluates a 2-D causal grid, so multiplication needs a constant number of passes once a grid with expansion Θ(N) exists | PROVEN | proof [research/05 §6.3]. The shipped grid (D43) uses the mirrored, type 8 form of the lemma, whose proof carries over but is not written separately (Ch. 3 §3.8) | Ch. 3, 4 |
 | 6 | Constant-offset lemma: with the other operand hidden by a GDEF class, every answer slot is at a fixed distance from its digit | Lemma 5: PROVEN | proof; shipped as FETCH_B and FETCH_A [research/05 §4; D36] | Ch. 3, 4 |
 | 7 | A theory-track adder with 4 passes, 106 glyphs and 62 subtables, correct to 32,000 digits | correctness PROVEN from Lemma 5; VERIFIED-EMPIRICALLY (3 cases from W = 1,000 up) | `hb-shape` 14.2.1 and uharfbuzz 15.0.0 [research/05 §4.1; D32] | Ch. 3 |
-| 8 | A shipped adder and subtractor to 169 digits, and an N × N multiplier to 20 × 20 digits, in unmodified HarfBuzz and CoreText | VERIFIED-EMPIRICALLY | 267,574 of 267,574 HarfBuzz 15 cases correct and abort-free in Regular; CoreText 2,402 of 2,402; six HarfBuzz versions 2.6.4 to 15.2.0 pass; coverage 85.7% of mappings, no lookup that never fires [v2 §10; D36; D43] | Ch. 4, 5 |
-| 9 | Fail-closed or abort-exact under every engine limit tested, never unsafe | VERIFIED-EMPIRICALLY | 15,626 forced aborts per font: 614 correct, 15,002 no result, 10 partial, 0 wrong (Regular). The pre-rework font reads 790 wrong in the same test, so the test detects the failure [v2 §10; D33; D37] | Ch. 4, 5 |
+| 8 | A shipped adder and subtractor to 169 digits, and an N × N multiplier to 20 × 20 digits, in unmodified HarfBuzz and CoreText | VERIFIED-EMPIRICALLY | 267,574 of 267,574 HarfBuzz 15 cases correct and abort-free in Regular; CoreText 2,402 of 2,402; six HarfBuzz versions 2.6.4 to 15.2.0 pass; at D44, 9,281 of 10,767 mappings observed and the other 1,486 proven unreachable in `tests/coverage_unreachable.py` (8 families, each justified; MUL_CSA's 1,350 by the row induction carry-in ≤ 9 + a), so reachable coverage is 9,281 / 9,281 = 100% in both fonts; the test fails if an "unreachable" mapping is ever observed; it depends on the default corpus size [v2 §10; D36; D43; D44] | Ch. 4, 5 |
+| 9 | Fail-closed or abort-exact under every engine limit tested, never unsafe | ARGUED (Ch. 4 §4.10, over the engine semantics of Ch. 3 §3.5); VERIFIED-EMPIRICALLY | 15,626 forced aborts per font: 614 correct, 15,002 no result, 10 partial, 0 wrong (Regular). The pre-rework font reads 790 wrong in the same test, so the test detects the failure [v2 §10; D33; D37] | Ch. 4, 5 |
 | 10 | A map of engine limits and disagreements | Findings, each labelled VERIFIED, SOURCED or INFERRED in Chapter 6 | 26-row table [Ch. 6 §6.1] | Ch. 6 |
 | 11 | The specification is silent on the behaviours that the constructions need (same-pass backtrack, context length caps, budget exhaustion, run splitting) | a finding about the standard | [RT3-8; research/04 §3 row 5; research/01 §7] | Ch. 3, 6 |
 
@@ -93,8 +93,10 @@ none was found to show a wrong answer by itself except where marked.
   the same team as the font. D34 added an independent outline-based decoder (10,331 of 10,331 agreement), which
   checks that glyphs draw the digits they claim. It does not check policy. See Section 8.6, lesson 1 [RT3-12;
   D34; D42].
-- **Coverage is not reachability.** Mapping coverage fell from 91.5% in v1 to 85.7%, and which unobserved mappings
-  are unreachable has not been established for v2 (the analysis is in progress) [v2 §11, §12].
+- **Coverage is reachability by argument and corpus.** At D44, 9,281 of 10,767 mappings are observed and the other
+  1,486 are listed as unreachable with a reason each; reachable coverage is 100% and the test fails if an
+  "unreachable" mapping is ever observed. The reasons are arguments checked by simulation, not machine-checked
+  proofs, and the result depends on the default corpus size [D44].
 - **Lines versus hosts.** The engine suites shape lines. Hosts add behaviour (run splitting, reuse of old
   shaping in Chrome) that a canary cannot see, which is why CI adds Arabic, packed-run, subsetting and misread
   suites [RT2 "Canary limits"; D26].
