@@ -1,0 +1,3015 @@
+{
+ "engine": "chrome",
+ "cases": {
+  "A1-smcp-hex-R": {
+   "title": "font-variant-caps: small-caps on 0x10+1=",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 210.40625,
+    "off": 160.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A1-smcp-hex-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1239.84,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "11"
+     ],
+     "example_cuts": [
+      2
+     ],
+     "pieces": [
+      "0x",
+      "10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A1-smcp-hex-S": {
+   "title": "font-variant-caps: small-caps on 0x10+1=",
+   "style": "Strict",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 160.8125,
+    "off": 160.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A1-smcp-hex-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0x10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A2-smcp-exp-R": {
+   "title": "font-variant-caps: small-caps on 1e5+1=",
+   "style": "Regular",
+   "text": "1e5+1=",
+   "markup": "1e5+1=",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 163.609375,
+    "off": 136.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A2-smcp-exp-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 669.92,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "6"
+     ],
+     "example_cuts": [
+      2
+     ],
+     "pieces": [
+      "1e",
+      "5+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A2-smcp-exp-S": {
+   "title": "font-variant-caps: small-caps on 1e5+1=",
+   "style": "Strict",
+   "text": "1e5+1=",
+   "markup": "1e5+1=",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 136.8125,
+    "off": 136.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A2-smcp-exp-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "1e5+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A3-smcp-cell-R": {
+   "title": "font-variant-caps: small-caps on a1+1= (cell reference)",
+   "style": "Regular",
+   "text": "a1+1=",
+   "markup": "a1+1=",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 138,
+    "off": 112.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A3-smcp-cell-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 629.69,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "2"
+     ],
+     "example_cuts": [
+      1
+     ],
+     "pieces": [
+      "a",
+      "1+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A3-smcp-cell-S": {
+   "title": "font-variant-caps: small-caps on a1+1= (cell reference)",
+   "style": "Strict",
+   "text": "a1+1=",
+   "markup": "a1+1=",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 112.8125,
+    "off": 112.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A3-smcp-cell-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "a1+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A4-smcp-words-R": {
+   "title": "small-caps on a sentence (must still compute)",
+   "style": "Regular",
+   "text": "total 64+36= ok",
+   "markup": "total 64+36= ok",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 383.203125,
+    "off": 309.609375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A4-smcp-words-R.png",
+   "expected_shown": [
+    "100"
+   ],
+   "expected_units": 1840,
+   "hb_whole_shown": [
+    "100"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1839.84,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "100"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "total 64+36= ok"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A4-smcp-words-S": {
+   "title": "small-caps on a sentence (must still compute)",
+   "style": "Strict",
+   "text": "total 64+36= ok",
+   "markup": "total 64+36= ok",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 383.203125,
+    "off": 309.609375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A4-smcp-words-S.png",
+   "expected_shown": [
+    "100"
+   ],
+   "expected_units": 1840,
+   "hb_whole_shown": [
+    "100"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1839.84,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "100"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "total 64+36= ok"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A5-allsc-hex": {
+   "title": "font-variant-caps: all-small-caps on 0x10+1=",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-caps: all-small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 152.328125,
+    "off": 117.609375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A5-allsc-hex.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1239.96,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "11"
+     ],
+     "example_cuts": [
+      2
+     ],
+     "pieces": [
+      "0x",
+      "10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 0.7
+  },
+  "A6-petite-hex": {
+   "title": "font-variant-caps: petite-caps on 0x10+1=",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-caps: petite-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 210.40625,
+    "off": 160.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A6-petite-hex.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1239.84,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "11"
+     ],
+     "example_cuts": [
+      2
+     ],
+     "pieces": [
+      "0x",
+      "10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A7-unicase-hex": {
+   "title": "font-variant-caps: unicase on 0X10+1= (capital X)",
+   "style": "Regular",
+   "text": "0X10+1=",
+   "markup": "0X10+1=",
+   "css": "font-variant-caps: unicase;",
+   "kind": "html",
+   "raw": {
+    "diag": 117.609375,
+    "off": 117.609375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A7-unicase-hex.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0X10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A8-firstline-smcp": {
+   "title": "p::first-line { font-variant: small-caps } holding 0x10+1=",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 168,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A8-firstline-smcp.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0x10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A9-smcp-nosynth": {
+   "title": "small-caps with font-synthesis: none (control)",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-caps: small-caps; font-synthesis: none;",
+   "kind": "html",
+   "raw": {
+    "diag": 168,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A9-smcp-nosynth.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0x10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A10-upper-hex": {
+   "title": "text-transform: uppercase on 0x10+1= (control)",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "text-transform: uppercase;",
+   "kind": "html",
+   "raw": {
+    "diag": 168,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A10-upper-hex.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0x10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A11-super-hex": {
+   "title": "font-variant-position: super on 0x10+1=",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-position: super;",
+   "kind": "html",
+   "raw": {
+    "diag": 168,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A11-super-hex.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0x10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A13-fix-hex": {
+   "title": "suggested fix: font with real smcp/c2sc/pcap/c2pc, small-caps on",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-caps: small-caps; --capsfont: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 168,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A13-fix-hex.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0x10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A14-fix-exp": {
+   "title": "suggested fix: font with real smcp/c2sc/pcap/c2pc, small-caps on",
+   "style": "Regular",
+   "text": "1e5+1=",
+   "markup": "1e5+1=",
+   "css": "font-variant-caps: small-caps; --capsfont: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 144,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A14-fix-exp.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "1e5+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A15-fix-cell": {
+   "title": "suggested fix: font with real smcp/c2sc/pcap/c2pc, small-caps on",
+   "style": "Regular",
+   "text": "a1+1=",
+   "markup": "a1+1=",
+   "css": "font-variant-caps: small-caps; --capsfont: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 120,
+    "off": 120,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A15-fix-cell.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "a1+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A16-fix-words": {
+   "title": "suggested fix: font with real smcp/c2sc/pcap/c2pc, small-caps on",
+   "style": "Regular",
+   "text": "total 64+36= ok",
+   "markup": "total 64+36= ok",
+   "css": "font-variant-caps: small-caps; --capsfont: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 433.609375,
+    "off": 360,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A16-fix-words.png",
+   "expected_shown": [
+    "100"
+   ],
+   "expected_units": 1840,
+   "hb_whole_shown": [
+    "100"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1840.23,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "100"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "total 64+36= ok"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A17-fix-allsc": {
+   "title": "suggested fix: font with real caps features, all-small-caps",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "font-variant-caps: all-small-caps; --capsfont: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 168,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A17-fix-allsc.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "0x10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "A12-smcp-strict-x": {
+   "title": "small-caps on x=12+3= (Strict leaves it alone in one run)",
+   "style": "Strict",
+   "text": "x=12+3=",
+   "markup": "x=12+3=",
+   "css": "font-variant-caps: small-caps;",
+   "kind": "html",
+   "raw": {
+    "diag": 212,
+    "off": 160.8125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-A12-smcp-strict-x.png",
+   "expected_shown": [
+    "15"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "15"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1279.69,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "15"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "x=12+3="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B1-wrap-guard-R": {
+   "title": "wrap after '2+2= ' (written answer 5 on line 2)",
+   "style": "Regular",
+   "text": "2+2= 5",
+   "markup": "2+2= 5",
+   "css": "white-space: normal; width: 130px; word-break: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 120,
+    "off": 120,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B1-wrap-guard-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "2+2= 5"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B1-wrap-guard-S": {
+   "title": "wrap after '2+2= ' (written answer 5 on line 2)",
+   "style": "Strict",
+   "text": "=2+2= 5",
+   "markup": "=2+2= 5",
+   "css": "white-space: normal; width: 130px; word-break: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 144,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B1-wrap-guard-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "=2+2= 5"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B2-wrap-signed-R": {
+   "title": "wrap after '7-9= ' (written answer -2 on line 2, D42 guard)",
+   "style": "Regular",
+   "text": "7-9= -2",
+   "markup": "7-9= -2",
+   "css": "white-space: normal; width: 130px; word-break: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 144,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B2-wrap-signed-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "7-9= -2"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B2-wrap-signed-S": {
+   "title": "wrap after '7-9= ' (written answer -2 on line 2, D42 guard)",
+   "style": "Strict",
+   "text": "=7-9= -2",
+   "markup": "=7-9= -2",
+   "css": "white-space: normal; width: 130px; word-break: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 168,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B2-wrap-signed-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "=7-9= -2"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B3-wrap-thousands-R": {
+   "title": "wrap after '1 ' in 1 000+1=",
+   "style": "Regular",
+   "text": "1 000+1=",
+   "markup": "1 000+1=",
+   "css": "white-space: normal; width: 130px; word-break: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 192.8125,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B3-wrap-thousands-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 620.31,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "1"
+     ],
+     "example_cuts": [
+      1
+     ],
+     "pieces": [
+      "1",
+      " 000+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B3-wrap-thousands-S": {
+   "title": "wrap after '1 ' in 1 000+1=",
+   "style": "Strict",
+   "text": "=1 000+1=",
+   "markup": "=1 000+1=",
+   "css": "white-space: normal; width: 130px; word-break: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 192,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B3-wrap-thousands-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "=1 000+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B4-wrap-mul-R": {
+   "title": "wrap after '12×34= ' (written answer 56)",
+   "style": "Regular",
+   "text": "12×34= 56",
+   "markup": "12×34= 56",
+   "css": "white-space: normal; width: 200px;",
+   "kind": "html",
+   "raw": {
+    "diag": 192,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B4-wrap-mul-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "12×34= 56"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B4-wrap-mul-S": {
+   "title": "wrap after '12×34= ' (written answer 56)",
+   "style": "Strict",
+   "text": "=12×34= 56",
+   "markup": "=12×34= 56",
+   "css": "white-space: normal; width: 200px;",
+   "kind": "html",
+   "raw": {
+    "diag": 216,
+    "off": 216,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B4-wrap-mul-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "=12×34= 56"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B5-wrap-two": {
+   "title": "wrap between two sums (both must compute)",
+   "style": "Regular",
+   "text": "1+1= 2+2=",
+   "markup": "1+1= 2+2=",
+   "css": "white-space: normal; width: 130px; word-break: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 243.203125,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B5-wrap-two.png",
+   "expected_shown": [
+    "2",
+    "4"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "2",
+    "4"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "2",
+      "4"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "1+1= 2+2="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B6-wrap-shy-R": {
+   "title": "soft hyphen inside A, line breaks at it",
+   "style": "Regular",
+   "text": "1­29+871=",
+   "markup": "1­29+871=",
+   "css": "white-space: normal; width: 110px; hyphens: manual;",
+   "kind": "html",
+   "raw": {
+    "diag": 292.8125,
+    "off": 216,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B6-wrap-shy-R.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1920.31,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "900"
+     ],
+     "example_cuts": [
+      1
+     ],
+     "pieces": [
+      "1",
+      "­29+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "B6-wrap-shy-S": {
+   "title": "soft hyphen inside A, line breaks at it",
+   "style": "Strict",
+   "text": "=1­29+871=",
+   "markup": "=1­29+871=",
+   "css": "white-space: normal; width: 110px; hyphens: manual;",
+   "kind": "html",
+   "raw": {
+    "diag": 240,
+    "off": 240,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-B6-wrap-shy-S.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "NO-RESULT",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [
+      1
+     ],
+     "pieces": [
+      "=",
+      "1­29+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C1-canvas-guard-R": {
+   "title": "canvas: 2+2= 5",
+   "style": "Regular",
+   "text": "2+2= 5",
+   "markup": "2+2= 5",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 170,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C1-canvas-guard-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 650.0,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "4"
+     ],
+     "example_cuts": [
+      4
+     ],
+     "pieces": [
+      "2+2=",
+      " 5"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C1-canvas-guard-S": {
+   "title": "canvas: 2+2= 5",
+   "style": "Strict",
+   "text": "=2+2= 5",
+   "markup": "=2+2= 5",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 194,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C1-canvas-guard-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 650.0,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "4"
+     ],
+     "example_cuts": [
+      5
+     ],
+     "pieces": [
+      "=2+2=",
+      " 5"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C2-canvas-thousands-R": {
+   "title": "canvas: 1 000+1=",
+   "style": "Regular",
+   "text": "1 000+1=",
+   "markup": "1 000+1=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 216.79998779296875,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C2-canvas-thousands-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 620.0,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "1"
+     ],
+     "example_cuts": [
+      1
+     ],
+     "pieces": [
+      "1",
+      " 000+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C2-canvas-thousands-S": {
+   "title": "canvas: 1 000+1=",
+   "style": "Strict",
+   "text": "=1 000+1=",
+   "markup": "=1 000+1=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 216,
+    "off": 216,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C2-canvas-thousands-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "=1 000+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C3-canvas-signed-R": {
+   "title": "canvas: 7-9= -2",
+   "style": "Regular",
+   "text": "7-9= -2",
+   "markup": "7-9= -2",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 221.59999084472656,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C3-canvas-signed-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1340.0,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "-2"
+     ],
+     "example_cuts": [
+      4
+     ],
+     "pieces": [
+      "7-9=",
+      " -2"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C3-canvas-signed-S": {
+   "title": "canvas: 7-9= -2",
+   "style": "Strict",
+   "text": "=7-9= -2",
+   "markup": "=7-9= -2",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 245.59999084472656,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C3-canvas-signed-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1340.0,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "-2"
+     ],
+     "example_cuts": [
+      5
+     ],
+     "pieces": [
+      "=7-9=",
+      " -2"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C4-canvas-two-R": {
+   "title": "canvas: 1+1= 2+2=",
+   "style": "Regular",
+   "text": "1+1= 2+2=",
+   "markup": "1+1= 2+2=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 267.20001220703125,
+    "off": 216,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C4-canvas-two-R.png",
+   "expected_shown": [
+    "2",
+    "4"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "2",
+    "4"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "2",
+      "4"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "1+1= 2+2="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C4-canvas-two-S": {
+   "title": "canvas: 1+1= 2+2=",
+   "style": "Strict",
+   "text": " 1+1= 2+2=",
+   "markup": " 1+1= 2+2=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 240,
+    "off": 240,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C4-canvas-two-S.png",
+   "expected_shown": [
+    "2",
+    "4"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "2",
+    "4"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "NO-RESULT",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [
+      7
+     ],
+     "pieces": [
+      " 1+1= 2",
+      "+2="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C5-canvas-plain-R": {
+   "title": "canvas: 129+871=",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 289.9999694824219,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C5-canvas-plain-R.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C5-canvas-plain-S": {
+   "title": "canvas: 129+871=",
+   "style": "Strict",
+   "text": "=129+871=",
+   "markup": "=129+871=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 313.9999694824219,
+    "off": 216,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C5-canvas-plain-S.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "=129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C6-canvas-words-R": {
+   "title": "canvas: total 64+36= ok",
+   "style": "Regular",
+   "text": "total 64+36= ok",
+   "markup": "total 64+36= ok",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 433.5999755859375,
+    "off": 360,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C6-canvas-words-R.png",
+   "expected_shown": [
+    "100"
+   ],
+   "expected_units": 1840,
+   "hb_whole_shown": [
+    "100"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1840.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "100"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "total 64+36= ok"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C6-canvas-words-S": {
+   "title": "canvas: total 64+36= ok",
+   "style": "Strict",
+   "text": "total 64+36= ok",
+   "markup": "total 64+36= ok",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 360,
+    "off": 360,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C6-canvas-words-S.png",
+   "expected_shown": [
+    "100"
+   ],
+   "expected_units": 1840,
+   "hb_whole_shown": [
+    "100"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "NO-RESULT",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [
+      6
+     ],
+     "pieces": [
+      "total ",
+      "64+36= ok"
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C7-canvas-smcp": {
+   "title": "canvas fontVariantCaps = small-caps: 0x10+1=",
+   "style": "Regular",
+   "text": "0x10+1=",
+   "markup": "0x10+1=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 210.39996337890625,
+    "off": 160.79998779296875,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C7-canvas-smcp.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1240.0,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "11"
+     ],
+     "example_cuts": [
+      2
+     ],
+     "pieces": [
+      "0x",
+      "10+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C8-canvas-spacing": {
+   "title": "canvas letterSpacing = 6px: 129+871=",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 337.9999694824219,
+    "off": 240,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C8-canvas-spacing.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "C9-canvas-rtl": {
+   "title": "canvas direction = rtl: 129+871=",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "",
+   "kind": "canvas",
+   "raw": {
+    "diag": 192,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-C9-canvas-rtl.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "NO-RESULT",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [
+      3
+     ],
+     "pieces": [
+      "129",
+      "+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "D1-svg-textpath": {
+   "title": "SVG textPath: 129+871=",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "<svg width=\"420\" height=\"110\"><path id=\"arc{uid}\" d=\"M10,90 Q200,-20 390,90\" fill=\"none\"/><text class=\"svgprobe\" font-size=\"40\"><textPath href=\"#arc{uid}\">129+871=</textPath></text></svg>",
+   "css": "",
+   "kind": "svg",
+   "raw": {
+    "diag": 290,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-D1-svg-textpath.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "D2-svg-rotate": {
+   "title": "SVG text rotate=\"0 0 5\" (per-glyph rotation list)",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "<svg width=\"420\" height=\"60\"><text class=\"svgprobe\" x=\"4\" y=\"45\" font-size=\"40\" rotate=\"0 0 5\">129+871=</text></svg>",
+   "css": "",
+   "kind": "svg",
+   "raw": {
+    "diag": 290,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-D2-svg-rotate.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "D3-svg-textlength": {
+   "title": "SVG textLength=380 lengthAdjust=spacing",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "<svg width=\"420\" height=\"60\"><text x=\"4\" y=\"45\" font-size=\"40\" textLength=\"380\" lengthAdjust=\"spacing\">129+871=</text></svg>",
+   "css": "",
+   "kind": "visual",
+   "raw": {
+    "diag": 0,
+    "off": 0,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-D3-svg-textlength.png",
+   "verdict": "VISUAL-ONLY"
+  },
+  "D4-svg-xlist-strict": {
+   "title": "SVG x list on the 2nd glyph, Strict",
+   "style": "Strict",
+   "text": "=129+871=",
+   "markup": "<svg width=\"520\" height=\"60\"><text class=\"svgprobe\" x=\"4 28 80\" y=\"45\" font-size=\"40\">=129+871=</text></svg>",
+   "css": "",
+   "kind": "svg",
+   "raw": {
+    "diag": 216,
+    "off": 216,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-D4-svg-xlist-strict.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "NO-RESULT",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [
+      1
+     ],
+     "pieces": [
+      "=",
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "E1-bidi-override": {
+   "title": "dir=rtl + unicode-bidi: bidi-override",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "direction: rtl; unicode-bidi: bidi-override;",
+   "kind": "html",
+   "raw": {
+    "diag": 192,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-E1-bidi-override.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "NO-RESULT",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [
+      3
+     ],
+     "pieces": [
+      "129",
+      "+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "E2-vertical-upright": {
+   "title": "writing-mode: vertical-rl; text-orientation: upright",
+   "style": "Regular",
+   "text": "12+30=",
+   "markup": "12+30=",
+   "css": "writing-mode: vertical-rl; text-orientation: upright;",
+   "kind": "html",
+   "raw": {
+    "diag": 7040,
+    "off": 240,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-E2-vertical-upright.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 170000.0,
+   "verdict": "UNEXPLAINED",
+   "consistent_with": [],
+   "size_scale_used": 1.0
+  },
+  "E3-vertical-mixed": {
+   "title": "writing-mode: vertical-rl (sideways glyphs)",
+   "style": "Regular",
+   "text": "12+30=",
+   "markup": "12+30=",
+   "css": "writing-mode: vertical-rl;",
+   "kind": "html",
+   "raw": {
+    "diag": 195.203125,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-E3-vertical-mixed.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "42"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "12+30="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "E4-sideways-lr": {
+   "title": "writing-mode: sideways-lr",
+   "style": "Regular",
+   "text": "12+30=",
+   "markup": "12+30=",
+   "css": "writing-mode: sideways-lr;",
+   "kind": "html",
+   "raw": {
+    "diag": 195.203125,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-E4-sideways-lr.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "42"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "12+30="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F1-tnum-zero": {
+   "title": "font-variant-numeric: tabular-nums slashed-zero",
+   "style": "Regular",
+   "text": "100-1=",
+   "markup": "100-1=",
+   "css": "font-variant-numeric: tabular-nums slashed-zero;",
+   "kind": "html",
+   "raw": {
+    "diag": 200,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F1-tnum-zero.png",
+   "expected_shown": [
+    "99"
+   ],
+   "expected_units": 1400,
+   "hb_whole_shown": [
+    "99"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1400.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "99"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "100-1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F2-frac": {
+   "title": "font-variant-numeric: diagonal-fractions on 17/5=",
+   "style": "Regular",
+   "text": "17/5=",
+   "markup": "17/5=",
+   "css": "font-variant-numeric: diagonal-fractions;",
+   "kind": "html",
+   "raw": {
+    "diag": 199.609375,
+    "off": 120,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F2-frac.png",
+   "expected_shown": [
+    "3r2"
+   ],
+   "expected_units": 1990,
+   "hb_whole_shown": [
+    "3r2"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1990.23,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "3r2"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "17/5="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F3-ss01": {
+   "title": "font-feature-settings: 'ss01' (beads)",
+   "style": "Regular",
+   "text": "12+30=",
+   "markup": "12+30=",
+   "css": "font-feature-settings: 'ss01';",
+   "kind": "html",
+   "raw": {
+    "diag": 195.203125,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F3-ss01.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "42"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "12+30="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F4-emoji": {
+   "title": "font-variant-emoji: emoji",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "font-variant-emoji: emoji;",
+   "kind": "html",
+   "raw": {
+    "diag": 288,
+    "off": 288,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F4-emoji.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "NO-RESULT",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [
+      3
+     ],
+     "pieces": [
+      "129",
+      "+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F5-letter-spacing": {
+   "title": "letter-spacing: 0.4em",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "letter-spacing: 0.4em;",
+   "kind": "html",
+   "raw": {
+    "diag": 418,
+    "off": 320,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F5-letter-spacing.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F6-word-spacing": {
+   "title": "word-spacing: 1em on two sums",
+   "style": "Regular",
+   "text": "1+1= 2+2=",
+   "markup": "1+1= 2+2=",
+   "css": "word-spacing: 1em;",
+   "kind": "html",
+   "raw": {
+    "diag": 307.203125,
+    "off": 256,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F6-word-spacing.png",
+   "expected_shown": [
+    "2",
+    "4"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "2",
+    "4"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "2",
+      "4"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "1+1= 2+2="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F7-tiny": {
+   "title": "font-size: 5px",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "font-size: 5px;",
+   "kind": "html",
+   "raw": {
+    "diag": 36.25,
+    "off": 24,
+    "font_size": 5
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F7-tiny.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F8-huge": {
+   "title": "font-size: 160px",
+   "style": "Regular",
+   "text": "12+30=",
+   "markup": "12+30=",
+   "css": "font-size: 160px;",
+   "kind": "html",
+   "raw": {
+    "diag": 780.8125,
+    "off": 576,
+    "font_size": 160
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F8-huge.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "42"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "12+30="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F9-justify": {
+   "title": "text-align: justify; text-justify: inter-character (last line)",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "129+871=",
+   "css": "text-align: justify; text-align-last: justify; text-justify: inter-character; width: 520px;",
+   "kind": "visual",
+   "raw": {
+    "diag": 0,
+    "off": 0,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F9-justify.png",
+   "verdict": "VISUAL-ONLY"
+  },
+  "F10-cjk-before": {
+   "title": "CJK word before the sum (lang=ja, text-autospace)",
+   "style": "Regular",
+   "text": "合計12+30=",
+   "markup": "<span lang=\"ja\">合計12+30=</span>",
+   "css": "text-autospace: normal;",
+   "kind": "html",
+   "raw": {
+    "diag": 280.203125,
+    "off": 229,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F10-cjk-before.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "42"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "合計12+30="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "F11-field-sizing": {
+   "title": "<input style=field-sizing:content> width",
+   "style": "Regular",
+   "text": "129+871=",
+   "markup": "<input class=\"elementprobe\" style=\"field-sizing: content; font: inherit; padding: 0; border: 0;\" value=\"129+871=\">",
+   "css": "",
+   "kind": "element",
+   "raw": {
+    "diag": 290,
+    "off": 192,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-F11-field-sizing.png",
+   "expected_shown": [
+    "1000"
+   ],
+   "expected_units": 2450,
+   "hb_whole_shown": [
+    "1000"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 2450.0,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "1000"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "129+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G1-sqrt-R": {
+   "title": "square root sign before A",
+   "style": "Regular",
+   "text": "√4+1=",
+   "markup": "√4+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 144.359375,
+    "off": 117.953125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G1-sqrt-R.png",
+   "expected_shown": [
+    "5"
+   ],
+   "expected_units": 660,
+   "hb_whole_shown": [
+    "5"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 660.16,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "5"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "√4+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G1-sqrt-S": {
+   "title": "square root sign before A",
+   "style": "Strict",
+   "text": "√4+1=",
+   "markup": "√4+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 117.953125,
+    "off": 117.953125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G1-sqrt-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "√4+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G2-middot-mul-R": {
+   "title": "middle dot as multiplication (2·3+1=)",
+   "style": "Regular",
+   "text": "2·3+1=",
+   "markup": "2·3+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 156,
+    "off": 130,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G2-middot-mul-R.png",
+   "expected_shown": [
+    "4"
+   ],
+   "expected_units": 650,
+   "hb_whole_shown": [
+    "4"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 650.0,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "4"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "2·3+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G2-middot-mul-S": {
+   "title": "middle dot as multiplication (2·3+1=)",
+   "style": "Strict",
+   "text": "2·3+1=",
+   "markup": "2·3+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 130,
+    "off": 130,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G2-middot-mul-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "2·3+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G3-dotop-mul-R": {
+   "title": "dot operator U+22C5 (2⋅3+1=)",
+   "style": "Regular",
+   "text": "2⋅3+1=",
+   "markup": "2⋅3+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 170.09375,
+    "off": 144.09375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G3-dotop-mul-R.png",
+   "expected_shown": [
+    "4"
+   ],
+   "expected_units": 650,
+   "hb_whole_shown": [
+    "4"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 650.0,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "4"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "2⋅3+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G3-dotop-mul-S": {
+   "title": "dot operator U+22C5 (2⋅3+1=)",
+   "style": "Strict",
+   "text": "2⋅3+1=",
+   "markup": "2⋅3+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 144.09375,
+    "off": 144.09375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G3-dotop-mul-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "2⋅3+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G4-endash-minus-R": {
+   "title": "en dash as a minus sign (–5+3=)",
+   "style": "Regular",
+   "text": "–5+3=",
+   "markup": "–5+3=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 143.609375,
+    "off": 116,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G4-endash-minus-R.png",
+   "expected_shown": [
+    "8"
+   ],
+   "expected_units": 690,
+   "hb_whole_shown": [
+    "8"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 690.23,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "8"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "–5+3="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G4-endash-minus-S": {
+   "title": "en dash as a minus sign (–5+3=)",
+   "style": "Strict",
+   "text": "–5+3=",
+   "markup": "–5+3=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 116,
+    "off": 116,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G4-endash-minus-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "–5+3="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G5-uk-decimal-R": {
+   "title": "UK decimal point U+00B7 (1·5+2=)",
+   "style": "Regular",
+   "text": "1·5+2=",
+   "markup": "1·5+2=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 157.203125,
+    "off": 130,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G5-uk-decimal-R.png",
+   "expected_shown": [
+    "7"
+   ],
+   "expected_units": 680,
+   "hb_whole_shown": [
+    "7"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 680.08,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "7"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "1·5+2="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G5-uk-decimal-S": {
+   "title": "UK decimal point U+00B7 (1·5+2=)",
+   "style": "Strict",
+   "text": "1·5+2=",
+   "markup": "1·5+2=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 130,
+    "off": 130,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G5-uk-decimal-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "1·5+2="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G6-fraction-slash-R": {
+   "title": "fraction slash U+2044 (1⁄2+1=)",
+   "style": "Regular",
+   "text": "1⁄2+1=",
+   "markup": "1⁄2+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 152.28125,
+    "off": 126.6875,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G6-fraction-slash-R.png",
+   "expected_shown": [
+    "3"
+   ],
+   "expected_units": 640,
+   "hb_whole_shown": [
+    "3"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 639.84,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "3"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "1⁄2+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G6-fraction-slash-S": {
+   "title": "fraction slash U+2044 (1⁄2+1=)",
+   "style": "Strict",
+   "text": "1⁄2+1=",
+   "markup": "1⁄2+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 126.6875,
+    "off": 126.6875,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G6-fraction-slash-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "1⁄2+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G7-division-slash-R": {
+   "title": "division slash U+2215 (10∕2+3=)",
+   "style": "Regular",
+   "text": "10∕2+3=",
+   "markup": "10∕2+3=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 194.484375,
+    "off": 168.09375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G7-division-slash-R.png",
+   "expected_shown": [
+    "5"
+   ],
+   "expected_units": 660,
+   "hb_whole_shown": [
+    "5"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 659.77,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "5"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "10∕2+3="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G7-division-slash-S": {
+   "title": "division slash U+2215 (10∕2+3=)",
+   "style": "Strict",
+   "text": "10∕2+3=",
+   "markup": "10∕2+3=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 168.09375,
+    "off": 168.09375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G7-division-slash-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "10∕2+3="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G8-prime-R": {
+   "title": "prime as minutes (4′30+1=)",
+   "style": "Regular",
+   "text": "4′30+1=",
+   "markup": "4′30+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 218.484375,
+    "off": 168.09375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G8-prime-R.png",
+   "expected_shown": [
+    "31"
+   ],
+   "expected_units": 1260,
+   "hb_whole_shown": [
+    "31"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1259.77,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "31"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "4′30+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G8-prime-S": {
+   "title": "prime as minutes (4′30+1=)",
+   "style": "Strict",
+   "text": "4′30+1=",
+   "markup": "4′30+1=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 168.09375,
+    "off": 168.09375,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G8-prime-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "4′30+1="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G9-plusminus-R": {
+   "title": "plus-minus sign (±5+3=)",
+   "style": "Regular",
+   "text": "±5+3=",
+   "markup": "±5+3=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 145.5625,
+    "off": 117.953125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G9-plusminus-R.png",
+   "expected_shown": [
+    "8"
+   ],
+   "expected_units": 690,
+   "hb_whole_shown": [
+    "8"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 690.23,
+   "verdict": "WRONG-LOOKING",
+   "consistent_with": [
+    {
+     "shown": [
+      "8"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "±5+3="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "G9-plusminus-S": {
+   "title": "plus-minus sign (±5+3=)",
+   "style": "Strict",
+   "text": "±5+3=",
+   "markup": "±5+3=",
+   "css": "white-space: nowrap;",
+   "kind": "html",
+   "raw": {
+    "diag": 117.953125,
+    "off": 117.953125,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-G9-plusminus-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "±5+3="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "H1-slice-plain-R": {
+   "title": "sliced font: 12+30= (sanity)",
+   "style": "Regular",
+   "text": "12+30=",
+   "markup": "12+30=",
+   "css": "white-space: nowrap; --sliced: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 195.203125,
+    "off": 144,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-H1-slice-plain-R.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "42"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "12+30="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "H1-slice-plain-S": {
+   "title": "sliced font: 12+30= (sanity)",
+   "style": "Strict",
+   "text": "=12+30=",
+   "markup": "=12+30=",
+   "css": "white-space: nowrap; --sliced: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 219.203125,
+    "off": 168,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-H1-slice-plain-S.png",
+   "expected_shown": [
+    "42"
+   ],
+   "expected_units": 1280,
+   "hb_whole_shown": [
+    "42"
+   ],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1280.08,
+   "verdict": "CORRECT",
+   "consistent_with": [
+    {
+     "shown": [
+      "42"
+     ],
+     "example_cuts": [],
+     "pieces": [
+      "=12+30="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "H2-slice-fullwidth-R": {
+   "title": "sliced font: 1２9+871= (full-width digit lives in the other slice)",
+   "style": "Regular",
+   "text": "1２9+871=",
+   "markup": "1２9+871=",
+   "css": "white-space: nowrap; --sliced: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 287.609375,
+    "off": 208,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-H2-slice-fullwidth-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1990.23,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "880"
+     ],
+     "example_cuts": [
+      2
+     ],
+     "pieces": [
+      "1２",
+      "9+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "H2-slice-fullwidth-S": {
+   "title": "sliced font: 1２9+871= (full-width digit lives in the other slice)",
+   "style": "Strict",
+   "text": "=1２9+871=",
+   "markup": "=1２9+871=",
+   "css": "white-space: nowrap; --sliced: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 232,
+    "off": 232,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-H2-slice-fullwidth-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "=1２9+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "H3-slice-mark-R": {
+   "title": "sliced font: 1 + U+0307 combining dot, then 29+871=",
+   "style": "Regular",
+   "text": "1̇29+871=",
+   "markup": "1̇29+871=",
+   "css": "white-space: nowrap; --sliced: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 264.8125,
+    "off": 188,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-H3-slice-mark-R.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 1920.31,
+   "verdict": "WRONG",
+   "consistent_with": [
+    {
+     "shown": [
+      "900"
+     ],
+     "example_cuts": [
+      2
+     ],
+     "pieces": [
+      "1̇",
+      "29+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  },
+  "H3-slice-mark-S": {
+   "title": "sliced font: 1 + U+0307 combining dot, then 29+871=",
+   "style": "Strict",
+   "text": "=1̇29+871=",
+   "markup": "=1̇29+871=",
+   "css": "white-space: nowrap; --sliced: 1;",
+   "kind": "html",
+   "raw": {
+    "diag": 212,
+    "off": 212,
+    "font_size": 40
+   },
+   "screenshot": "research/artifacts/rt4/screens/chrome-H3-slice-mark-S.png",
+   "expected_shown": [],
+   "expected_units": 0,
+   "hb_whole_shown": [],
+   "hb_whole_matches_oracle": true,
+   "measured_units": 0.0,
+   "verdict": "UNTOUCHED",
+   "consistent_with": [
+    {
+     "shown": [],
+     "example_cuts": [],
+     "pieces": [
+      "=1̇29+871="
+     ]
+    }
+   ],
+   "size_scale_used": 1.0
+  }
+ },
+ "browser_version": "159.0.8154.113"
+}
