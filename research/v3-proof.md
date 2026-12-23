@@ -726,3 +726,36 @@ shipped model, `12+34=` shows `=` + mark + `46`, and `prove_shape` REFUTES all 2
 verdict above includes "no `=?` next to a result" for the slice.
 
 **Not re-run:** the n = 8 proofs, `prove_chains.py`, `contracts.py` and `check_expand.py` on the `=?` build.
+
+
+## 14. Re-run on the v3.0 font with the division grid (2026-12-24, D58 draft)
+
+v3.0 on `v3-rc` now also divides by a two-digit divisor (research/v3-div-v2.md §11): 19 more top-level lookups
+(KDIV_COPY … KDIV_FREAD between MUL_READ and LOCAL, 18 of them under `rlig`; KDIV_FORM under `ss02` after CONFIRM),
+mark filtering sets in the grid's read and comparison passes, and new glyphs after `eqShown` / `qmarkTail`.
+Generator tag `v3.0-qmark-div2` (`proof_constants.GENERATOR_TAG` now names K); the §12 and §13 result files are
+untouched.
+
+**Tooling change.** `gsub_model.pipeline_names` skips KDIV_FORM with the other display lookups (`ss02`, not
+`rlig`), so the k-th `rlig` lookup is again the k-th non-display pipeline name. Nothing else was needed: the model
+loads every `rlig` lookup of the font (48 now). The grid's lookups never match a `+` / `−` shape, because no grid
+glyph is reachable from one, but they are loaded and run on every input like the others.
+
+**Results (MEASURED; HarfBuzz 15.0.0, uharfbuzz; shipped Regular md5 57ac5ee1…, the committed font).**
+
+| Run (cd research/artifacts/v3/proof) | Verdict | Shapes | Inputs | Broken cells | Paths | Wall s |
+|---|---|---|---|---|---|---|
+| `prove_addsub.py --shipped --width 3` (W = 160, W1 = 20, `=?`, K = 2) | PROVEN | 27 | 3,696,300 | 0 | 1 | 1.9 |
+| `validate_model.py --shipped --width 3 --trace 2000 --workers 2` | AGREE | 27 (all exhaustive, 3,696,300 shapings) | | | | 279 |
+| `prove_addsub.py --frame 3 --width 3` (single frame, with the grid) | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.3 |
+| `prove_addsub.py --frame 3 --tier1 1 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.4 |
+| `prove_addsub.py --frame 3 --tier1 2 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.4 |
+| `mutation_check.py --frame 3 --width 2` | all 9 as expected | 24 | | | | not timed |
+
+The shipped validation compared 96,000 per-lookup snapshots (2,000 lines x 48 lookups, the grid's included), with
+0 model-vs-HarfBuzz glyph mismatches, 0 oracle mismatches and 0 aborts.
+
+**Not re-run:** the n = 8 proofs, `prove_chains.py`, `contracts.py`, `check_expand.py` and the small-frame
+validation on the grid build. Division itself is not in the proof's scope; it is tested (`test_div_v2`, the
+HarfBuzz suites, coverage and the abort sweeps), not proven.
+

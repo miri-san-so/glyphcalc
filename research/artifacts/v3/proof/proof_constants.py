@@ -27,7 +27,8 @@ SHIPPED_DISPLAY_PATH = constants.DISPLAY_MAP_PATH
 # glyphcalc/src is never mistaken for the current one.
 # v3.0 with `=?` (D57, the generator's default since the v3-rc merge of item 2.8) is tagged v3.0-qmark, so the
 # results of the tiered v3.0 font without the mark (d1e5bff) stay as they were and no build is reused.
-GENERATOR_TAG = f"v{constants.FONT_VERSION_NUMBER}" + ("-qmark" if constants.DEFAULT_QMARK_STYLE else "")
+GENERATOR_TAG = (f"v{constants.FONT_VERSION_NUMBER}" + ("-qmark" if constants.DEFAULT_QMARK_STYLE else "")
+                 + (f"-div{constants.DEFAULT_DIV_DIGITS}" if constants.DEFAULT_DIV_DIGITS else ""))
 SMALL_FONT_DIR_TEMPLATE = os.path.join(BUILD_DIR, GENERATOR_TAG, "W{width}")
 SHIPPED_LABEL = f"shipped-{GENERATOR_TAG}"
 SMALL_LABEL_TEMPLATE = "W{width}-" + GENERATOR_TAG

@@ -540,7 +540,9 @@ class FontModel:
         pipeline order, so the k-th rlig lookup index is the k-th non-display pipeline name.
         """
         try:
-            names = [name for name in self.top_level_names if name not in constants.DISPLAY_LOOKUPS]
+            # KDIV_FORM (v3.0 division grid) is display-only too: ss02, not rlig.
+            display_names = constants.DISPLAY_LOOKUPS + constants.KDIV_DISPLAY_LOOKUPS
+            names = [name for name in self.top_level_names if name not in display_names]
             if len(names) != len(self.feature_lookups):
                 raise ValueError(f"{len(self.feature_lookups)} rlig lookups but {len(names)} pipeline names")
             return dict(zip(self.feature_lookups, names))
