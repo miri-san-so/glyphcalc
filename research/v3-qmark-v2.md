@@ -442,6 +442,7 @@ All five remain buildable for the choice.
 | browser rows | Chrome 108 / 108; WebKit 97 / 97 (main's 9 known rows); stock Firefox 151 106 / 106 (2 known); Gecko 144 106 / 106 |
 | live typing (Chrome) | 132 cases, 0 genuine failures; edit-limit 48 → 28 → 48 cells (Regular), 49 → 29 → 49 (Strict): main's widths |
 | outline decoder (`decoder_check.py`) | all 13 marked glyphs decode as `=` + mark; `=`, `?`, `≠` decode as themselves, unmarked, with outlines unlike the mark; a typed `≟` (U+225F, not in the font) decodes to its source character; mixed lines (`x=? 1≟2 2≠3 1=1`, over-limit + and ×) equal the Oracle. Same for wide, stacked, A, B, C |
+| `test_outline_decoder` (subset fonts, glyph shapes) | D: 0 failures; main's fonts with the changed decoder: 0 failures |
 | `test_invariants` (now qmark-aware) | D: 327 / 327 (main's checks, plus one `0q` check per font file that the font and its display map agree); main's fonts with the new test: 321 / 321 = the committed 318 + the 3 sanitizer checks that report skipped; default build unchanged (md5) |
 | `test_hb_versions` (2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0) | 12 / 12 version-font runs PASS; worst sanitizer budget 8.063 % / 8.068 % (Regular / Strict, 2.6.4), identical to main |
 
