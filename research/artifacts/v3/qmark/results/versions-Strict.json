@@ -1,0 +1,133 @@
+{
+ "style": "Strict",
+ "lines": 200,
+ "packed_lines": 132,
+ "versions": {
+  "2.6.4": {
+   "reported": "2.6.4",
+   "part1_lines": 200,
+   "part1_aborts": 0,
+   "part1_mismatch_vs_oracle": 0,
+   "part1_mismatch_examples": [],
+   "part1_qmark_by_reason": {
+    "operand_over_width_limit": 14
+   },
+   "packed_outcomes": {
+    "correct": 132,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "packed_expression_states": {
+    "result_with_plain_equal": 9232
+   },
+   "packed_not_correct_lines": [],
+   "packed_not_correct_count": 0
+  },
+  "3.4.0": {
+   "reported": "3.4.0",
+   "part1_lines": 200,
+   "part1_aborts": 0,
+   "part1_mismatch_vs_oracle": 0,
+   "part1_mismatch_examples": [],
+   "part1_qmark_by_reason": {
+    "operand_over_width_limit": 14
+   },
+   "packed_outcomes": {
+    "correct": 132,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "packed_expression_states": {
+    "result_with_plain_equal": 9232
+   },
+   "packed_not_correct_lines": [],
+   "packed_not_correct_count": 0
+  },
+  "8.0.0": {
+   "reported": "8.0.0",
+   "part1_lines": 200,
+   "part1_aborts": 0,
+   "part1_mismatch_vs_oracle": 0,
+   "part1_mismatch_examples": [],
+   "part1_qmark_by_reason": {
+    "operand_over_width_limit": 14
+   },
+   "packed_outcomes": {
+    "correct": 132,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "packed_expression_states": {
+    "result_with_plain_equal": 9232
+   },
+   "packed_not_correct_lines": [],
+   "packed_not_correct_count": 0
+  },
+  "11.0.0": {
+   "reported": "11.0.0",
+   "part1_lines": 200,
+   "part1_aborts": 0,
+   "part1_mismatch_vs_oracle": 0,
+   "part1_mismatch_examples": [],
+   "part1_qmark_by_reason": {
+    "operand_over_width_limit": 14
+   },
+   "packed_outcomes": {
+    "correct": 132,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "packed_expression_states": {
+    "result_with_plain_equal": 9232
+   },
+   "packed_not_correct_lines": [],
+   "packed_not_correct_count": 0
+  },
+  "14.2.1": {
+   "reported": "14.2.1",
+   "part1_lines": 200,
+   "part1_aborts": 0,
+   "part1_mismatch_vs_oracle": 0,
+   "part1_mismatch_examples": [],
+   "part1_qmark_by_reason": {
+    "operand_over_width_limit": 14
+   },
+   "packed_outcomes": {
+    "correct": 132,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "packed_expression_states": {
+    "result_with_plain_equal": 9232
+   },
+   "packed_not_correct_lines": [],
+   "packed_not_correct_count": 0
+  },
+  "15.2.0": {
+   "reported": "15.2.0",
+   "part1_lines": 200,
+   "part1_aborts": 0,
+   "part1_mismatch_vs_oracle": 0,
+   "part1_mismatch_examples": [],
+   "part1_qmark_by_reason": {
+    "operand_over_width_limit": 14
+   },
+   "packed_outcomes": {
+    "correct": 132,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "packed_expression_states": {
+    "result_with_plain_equal": 9232
+   },
+   "packed_not_correct_lines": [],
+   "packed_not_correct_count": 0
+  }
+ }
+}
