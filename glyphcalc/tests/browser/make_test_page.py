@@ -333,8 +333,8 @@ def main():
     """Write the test page next to this script."""
     try:
         oracles = {
-            REGULAR: testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, constants.BOUNDARY_LOOSE),
-            STRICT: testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, constants.BOUNDARY_STRICT),
+            REGULAR: testlib.build_oracle_pattern(testlib.default_widths(), constants.BOUNDARY_LOOSE),
+            STRICT: testlib.build_oracle_pattern(testlib.default_widths(), constants.BOUNDARY_STRICT),
         }
         advances = advance_table()
         rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(ROWS))

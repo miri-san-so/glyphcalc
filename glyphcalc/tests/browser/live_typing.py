@@ -640,7 +640,7 @@ async def run_font(session, base_url, font_name, family, boundary_mode, prefix, 
             ".then(function reportLoaded(faces) { return faces.length; })", wait=True)
         if not loaded:
             raise RuntimeError(f"font {family} did not load")
-        oracle = testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, boundary_mode)
+        oracle = testlib.build_oracle_pattern(testlib.default_widths(), boundary_mode)
         results = []
         for case_text in TYPING_CASES:
             for kind in EDITOR_KINDS:
@@ -847,7 +847,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
             f"{js_quote(SCRATCH_URL_PREFIX + os.path.basename(CONTROL_FONT_PATH))}, "
             f"{js_quote(FAMILY_CONTROL_NAME)}, {js_quote(DEMO_FONT_SIZE)}, {'true' if strip_media else 'false'})",
             wait=True)
-        oracle = testlib.build_oracle_pattern(constants.DEFAULT_MAX_DIGITS, boundary_mode)
+        oracle = testlib.build_oracle_pattern(testlib.default_widths(), boundary_mode)
         results = []
         crops = []
         report_name = (DEMO_STRIPPED_PREFIX if strip_media else DEMO_PREFIX) + font_name

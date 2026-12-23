@@ -58,7 +58,9 @@ def parse_arguments(argv=None):
     try:
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
         parser.add_argument("--max-digits", type=int, default=constants.DEFAULT_MAX_DIGITS,
-                            help="maximum digits per operand N (default %(default)s)")
+                            help="maximum digits per operand of x and / (N, default %(default)s)")
+        parser.add_argument("--addsub-digits", type=int, default=constants.DEFAULT_ADDSUB_DIGITS,
+                            help="maximum digits per operand of + and - (W, default %(default)s)")
         parser.add_argument("--output-dir", default=None,
                             help="write every output into this directory instead of fonts/ and build/")
         parser.add_argument("--boundary", choices=constants.BOUNDARY_MODES, default=None,
@@ -198,13 +200,14 @@ def wrap_lookups_in_extension(font):
         raise RuntimeError(f"wrap_lookups_in_extension failed: {error}") from error
 
 
-def collect_statistics(font_path, writer, max_digits):
+def collect_statistics(font_path, writer, max_digits, addsub_digits):
     """Read back the compiled font and return counts and sizes.
 
     Args:
         font_path: path of the saved TTF.
         writer: FeaWriter with per-lookup rule counts.
-        max_digits: N (operand digits).
+        max_digits: N (operand digits of x and /).
+        addsub_digits: W (operand digits of + and -).
     """
     try:
         font = TTFont(font_path)
@@ -219,6 +222,7 @@ def collect_statistics(font_path, writer, max_digits):
             feature_lookups.setdefault(feature_record.FeatureTag, list(feature_record.Feature.LookupListIndex))
         return {
             "max_digits": max_digits,
+            "addsub_digits": addsub_digits,
             "glyph_count": len(font.getGlyphOrder()),
             "lookup_count_total": len(lookups),
             "lookup_count_top_level": len(constants.TOP_LEVEL_LOOKUPS),
@@ -229,8 +233,11 @@ def collect_statistics(font_path, writer, max_digits):
             "rule_counts_top_level": {name: writer.rule_counts[name] for name in constants.TOP_LEVEL_LOOKUPS},
             "features": {tag: len(indices) for tag, indices in feature_lookups.items()},
             "gsub_bytes": len(font.reader["GSUB"]),
-            "longest_backtrack": 2 * max_digits + 3,
-            "longest_context": 2 * max_digits + 4,
+            # FETCH_A: W+2 wildcards and the A digit (D36); x and / need N+4 at most.
+            "longest_backtrack": max(addsub_digits + 3, max_digits + 4),
+            "longest_context": max(addsub_digits + 4, max_digits + 5),
+            # CoreText growth of the shortest + expression `1+1=` (D29 cap 128x, target 64x).
+            "worst_growth_ratio_addsub": round((4 + addsub_digits + 1) / 4, 2),
         }
     except Exception as error:
         raise RuntimeError(f"collect_statistics failed: {error}") from error
@@ -272,11 +279,12 @@ def style_for(boundary_mode, use_colr):
 
 
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
-               boundary_mode=constants.BOUNDARY_LOOSE):
+               boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
-        max_digits: N, maximum digits per operand.
+        max_digits: N, maximum digits per operand of x and /.
+        addsub_digits: W, maximum digits per operand of + and -.
         output_dir: None for the default layout, else a single output directory.
         use_colr: add the COLRv0 ghost-8 result layers (LCD style).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
@@ -313,11 +321,11 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupPost(keepGlyphNames=True, isFixedPitch=1)
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
-        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode)
+        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
-        addOpenTypeFeaturesFromString(builder.font, fea_text, tables=["GSUB"])
+        addOpenTypeFeaturesFromString(builder.font, fea_text, tables=["GSUB", "GDEF"])
         compile_seconds = time.perf_counter() - compile_started
         wrapped_count = wrap_lookups_in_extension(builder.font)
         colr_layer_count = add_color_layers(builder.font, glyph_specs) if use_colr else 0
@@ -329,11 +337,11 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
 
         display_map = {spec.name: spec.display for spec in glyph_specs}
         with open(paths["display"], "w", encoding="utf-8") as display_file:
-            json.dump({"max_digits": max_digits, "boundary": boundary_mode, "style": style_name,
+            json.dump({"max_digits": max_digits, "addsub_digits": addsub_digits, "boundary": boundary_mode, "style": style_name,
                        "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
                        "display": display_map}, display_file, indent=0, ensure_ascii=False)
 
-        stats = collect_statistics(paths["ttf"], writer, max_digits)
+        stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits)
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
@@ -367,7 +375,7 @@ def main(argv=None):
             variants = ((None, arguments.boundary, arguments.colr),)
         for _style, boundary_mode, use_colr in variants:
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
-                               boundary_mode=boundary_mode)
+                               boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

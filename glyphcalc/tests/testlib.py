@@ -3,8 +3,8 @@
 The oracle states the input policy independently of the GSUB program:
 
     an expression is  A op B =  where A is the maximal run of ASCII digits before op and
-      op in + - \u2212 : A and B have 1..N digits
-      op in * \u00d7 / \u00f7 : A has 1..N digits and B is exactly one digit
+      op in + - \u2212 : A and B have 1..W digits (W = 169 since v2, decision D36)
+      op in * \u00d7 / \u00f7 : A has 1..N digits (N = 20) and B is exactly one digit
     right guard: '=' is not followed by a digit (ASCII or full-width), by '=', or by 1..K
       space-like characters and then a digit
     left boundary (character just before A):
@@ -43,6 +43,59 @@ CANDIDATE_PATTERN = re.compile(rf"(?<![0-9])([0-9]+)([{re.escape(ALL_OPERATOR_CH
 COVERED_CODEPOINTS = frozenset(constants.CMAP_ENTRIES)
 
 
+class OperandWidths(int):
+    """N, the operand width of x and /, as an int that also carries W (``.addsub``), the operand
+    width of + and - (v2, decision D36). Every test passes it where v1 passed N, so the helpers
+    below can size + / - operands by W and x / / operands by N."""
+
+    def __new__(cls, max_digits, addsub_digits=None):
+        """Create the value.
+
+        Args:
+            max_digits: N.
+            addsub_digits: W (None: same as N, the v1 meaning).
+        """
+        try:
+            value = int.__new__(cls, max_digits)
+            value.addsub = int(max_digits) if addsub_digits is None else int(addsub_digits)
+            return value
+        except Exception as error:
+            raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
+
+
+def addsub_width(max_digits):
+    """Return W (operand width of + and -) for an N that may be a plain int or OperandWidths.
+
+    Args:
+        max_digits: int or OperandWidths.
+    """
+    try:
+        return getattr(max_digits, "addsub", int(max_digits))
+    except Exception as error:
+        raise RuntimeError(f"addsub_width failed: {error}") from error
+
+
+def default_widths():
+    """Return the widths of the shipped fonts (N = 20, W = 169)."""
+    try:
+        return OperandWidths(constants.DEFAULT_MAX_DIGITS, constants.DEFAULT_ADDSUB_DIGITS)
+    except Exception as error:
+        raise RuntimeError(f"default_widths failed: {error}") from error
+
+
+def operand_width(max_digits, operator_char):
+    """Return the operand width of one operator character: W for + and -, N for x and /.
+
+    Args:
+        max_digits: int or OperandWidths.
+        operator_char: the operator character.
+    """
+    try:
+        return addsub_width(max_digits) if operator_char in ADD_SUB_OPERATORS else int(max_digits)
+    except Exception as error:
+        raise RuntimeError(f"operand_width failed: {error}") from error
+
+
 def is_covered(character, decomposes=True):
     """Return True if the font shapes this character itself (directly or after NFD decomposition).
 
@@ -72,13 +125,14 @@ class Oracle:
         """Store the policy parameters.
 
         Args:
-            max_digits: N, maximum digits per operand.
+            max_digits: N, maximum digits per operand of x and / (an OperandWidths also gives W).
             boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
             decomposes: whether the engine decomposes uncovered precomposed characters (HarfBuzz
                 does, CoreText does not); see is_covered.
         """
         try:
-            self.max_digits = max_digits
+            self.max_digits = int(max_digits)
+            self.addsub_digits = addsub_width(max_digits)
             self.boundary_mode = boundary_mode
             self.decomposes = decomposes
         except Exception as error:
@@ -143,8 +197,11 @@ class Oracle:
         """Return True if a valid expression's operand A starts at ``start`` (after spaces).
 
         Mirrors the font: TAG gives A tags only to the digits of a well-formed ``A op B =``
-        whose own '=' is not guarded (checked recursively to the right) and whose operands fit;
-        the left boundary is a space here, which is valid in both modes.
+        whose own '=' is not guarded (checked recursively to the right). For x and / the
+        operands must also fit (A carries position tags up to N); for + and - any length counts
+        (v2 tags carry no position, decision D36: a too-long + / - expression after the spaces
+        still releases the guard, although it shows no result itself). The left boundary is a
+        space here, which is valid in both modes.
 
         Args:
             text: the whole line.
@@ -154,7 +211,8 @@ class Oracle:
             match = CANDIDATE_PATTERN.match(text, start)
             if match is None:
                 return False
-            if not self.operands_ok(match.group(1), match.group(2), match.group(3)):
+            if match.group(2) not in ADD_SUB_OPERATORS \
+                    and not self.operands_ok(match.group(1), match.group(2), match.group(3)):
                 return False
             return self.right_guard_ok(text, match.end())
         except Exception as error:
@@ -169,11 +227,9 @@ class Oracle:
             right_text: digits of B.
         """
         try:
-            if not 1 <= len(left_text) <= self.max_digits:
-                return False
             if operator_char in MUL_OPERATORS + DIV_OPERATORS:
-                return len(right_text) == 1
-            return 1 <= len(right_text) <= self.max_digits
+                return 1 <= len(left_text) <= self.max_digits and len(right_text) == 1
+            return 1 <= len(left_text) <= self.addsub_digits and 1 <= len(right_text) <= self.addsub_digits
         except Exception as error:
             raise RuntimeError(f"operands_ok failed: {error}") from error
 
@@ -273,7 +329,9 @@ def expected_rendering(text, oracle, mark_results=False):
 
 
 def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
-    """Return (max_digits, glyph name -> displayed text) written by the font builder.
+    """Return (widths, glyph name -> displayed text) written by the font builder.
+
+    ``widths`` is an OperandWidths: N as an int, W as ``.addsub`` (v1 maps have no W: W = N).
 
     The map gains the key RESULT_GLYPHS_KEY (a set of visible result glyph names).
 
@@ -285,7 +343,7 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             payload = json.load(display_file)
         display_map = dict(payload["display"])
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
-        return payload["max_digits"], display_map
+        return OperandWidths(payload["max_digits"], payload.get("addsub_digits")), display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
 
@@ -492,11 +550,12 @@ def random_expression(random_source, max_digits, operator_chars):
     """
     try:
         operator_char = random_source.choice(operator_chars)
-        left = random_number_text(random_source, random_length(random_source, max_digits))
+        width = operand_width(max_digits, operator_char)
+        left = random_number_text(random_source, random_length(random_source, width))
         if operator_char in MUL_OPERATORS + DIV_OPERATORS:
             right = random_source.choice(DIGITS)
         else:
-            right = random_number_text(random_source, random_length(random_source, max_digits))
+            right = random_number_text(random_source, random_length(random_source, width))
             if random_source.random() < 0.15:
                 right = left if random_source.random() < 0.5 else left[:-1] + random_source.choice(DIGITS)
         return f"{left}{operator_char}{right}="

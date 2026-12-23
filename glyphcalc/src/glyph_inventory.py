@@ -1,4 +1,4 @@
-"""Glyph naming scheme and inventory for the GlyphCalc v1 fixed-frame engine.
+"""Glyph naming scheme and inventory for the GlyphCalc fixed-frame engine (v2, decision D36).
 
 Every glyph is described by a GlyphSpec:
   * ``component``: the raw glyph whose outline it re-uses (TrueType composite), a tuple of glyph
@@ -11,25 +11,39 @@ Every glyph is described by a GlyphSpec:
 
 State glyph families (N = max digits per operand), see gsub_program.py for how they flow:
 
-  front end   aT{v}_{p} aO{v} aF{v}_{p} aV{v}            A digits (tagged, overflow, first, confirmed)
-              bT{v}_{p} bO{v}                             B digits of + and - (tagged, overflow)
-              baF{v}_{p} baV{v} / bsF{v}_{p} bsV{v}       B digits confirmed for + / for -
+  front end   aT{v}_{p} aO{v} aF{v}_{p}                  A digits of x and / (tagged, overflow, first)
+              aP{v}                                       A digits of + and - (tagged, no position)
+              aV{v}                                       A digit confirmed (every operator)
+              bT{v}                                       B digits of + and - (tagged, no position)
+              baV{v} / bsV{v}                             B digits confirmed for + / for - (GDEF
+                                                          LIGATURE class: FETCH_A skips them)
               dT{v} dV{v}                                 one-digit right operand of x and /
               opT_{raw} opV_{raw}                         operator tagged / confirmed (per typed glyph)
               eqAT eqMT eqDT, eqA eqS eqM{d} eqD{d}       '=' tagged / confirmed (op and digit known)
-              pad padB bq                                 zero-width padding and blanked result digit
-              slotA slotS slotM slotD                     empty result slots, typed by operator
-  add         sa{v} s{t} ra{v}_{c}                        copied A, column sum, result + carry out
-  sub         ta{v} sd{n9..p9} sgU sg{n9..p9}{P|M}        copied A, column difference, signed
-              rs{v}_{b} rn{v}_{b} rminus                  result (positive / negative) + borrow out
+              pad bq                                      zero-width padding (x, /), blanked result digit
+              slotA slotS slotM slotD                     empty result rods, typed by operator
+              stopA stopS                                 the top rod of + / - (column W+1)
+  add         bA{v} bAx                                   rod holding b_k (FETCH_B) / B exhausted
+              s{t} sx{v}                                  column sum a_k+b_k (FETCH_A) / A exhausted
+              ra{v}_{c}                                   result digit + carry out (RIPPLE)
+              ovfA                                        top rod saw a digit: an operand is too long
+  sub         bS{v} bSx, sd{n9..p9} dx{v}                 as for add; dx{v}: A exhausted, value -v
+              sgU sg{n9..p9}{P|M}                         signed column difference (LOCAL)
+              rs{v}_{b} rn{v}_{b}                         result (positive / negative) + borrow out
+              ovfS
+  overflow    dead                                        every rod of a too-long + / - expression
   mul         ma{v} sm{v}_{d} rm{v}_{c}                   copied A, broadcast multiplier, result
   div         da{v} q{d}_{r}_{v}                          copied A, quotient digit + running remainder
   back end    h{v} hMinus hRem hErr                       final hidden result (after ZEROS)
               eqDone                                      '=' of a finished expression (SEAL)
-              res{v} resMinus resRem resErr               visible, underlined result (REVEAL)
+              hs{v} hsMinus hsRem hsErr bqs               sealed hidden result (SEAL)
+              res{v} resMinus resRem resErr               visible, underlined result (SEAL writes
+                                                          the last one, REVEAL the rest)
 
-Every computed glyph stays invisible (empty, zero advance) until the last lookup, REVEAL, turns
-the hidden result into visible glyphs next to a sealed '=' (decision D33, fail-closed).
+Every computed glyph stays invisible (empty, zero advance) until SEAL, the last forward lookup,
+has sealed the whole result of an expression from its '=' to its last glyph; only then does the
+last glyph become visible, and REVEAL (Type 8) uncovers the sealed glyphs from right to left
+(decision D33, fail-closed; D36 made both lookups O(1) per glyph).
 """
 
 from dataclasses import dataclass
@@ -45,13 +59,35 @@ SIGN_NEGATIVE = "M"
 SIGNS = (SIGN_POSITIVE, SIGN_NEGATIVE)
 
 GLYPH_PAD_A = "pad"
-GLYPH_PAD_B = "padB"
 GLYPH_BLANK = "bq"
+GLYPH_BLANK_SEALED = "bqs"
+GLYPH_DEAD = "dead"
 GLYPH_SLOT = {
     constants.OPERATOR_ADD: "slotA",
     constants.OPERATOR_SUB: "slotS",
     constants.OPERATOR_MUL: "slotM",
     constants.OPERATOR_DIV: "slotD",
+}
+# The top rod of + / - (column W+1): it holds the final carry or the sign, and it is the rod that
+# detects a too-long operand (it can only read a digit when an operand has more than W digits).
+GLYPH_STOP = {
+    constants.OPERATOR_ADD: "stopA",
+    constants.OPERATOR_SUB: "stopS",
+}
+GLYPH_OVERFLOW = {
+    constants.OPERATOR_ADD: "ovfA",
+    constants.OPERATOR_SUB: "ovfS",
+}
+# FETCH_B: a rod of + / - that read its B digit ("bA{v}"), or found B exhausted ("bAx").
+FETCHED_B_PREFIX = {
+    constants.OPERATOR_ADD: "bA",
+    constants.OPERATOR_SUB: "bS",
+}
+EXHAUSTED_SUFFIX = "x"
+# FETCH_A: the rod found A exhausted; it keeps the B digit (+: sum = b; -: difference = -b).
+A_EXHAUSTED_PREFIX = {
+    constants.OPERATOR_ADD: "sx",
+    constants.OPERATOR_SUB: "dx",
 }
 GLYPH_EQ_TAG_ADDSUB = "eqAT"
 GLYPH_EQ_TAG_MUL = "eqMT"
@@ -62,6 +98,7 @@ GLYPH_SIGN_UNDECIDED = "sgU"
 GLYPH_EQ_DONE = "eqDone"
 GLYPH_UNDERBAR = "underbar"
 HIDDEN_PREFIX = "h"
+SEALED_PREFIX = "hs"
 VISIBLE_PREFIX = "res"
 HIDDEN_MINUS = "hMinus"
 HIDDEN_REMAINDER = "hRem"
@@ -76,6 +113,10 @@ HIDDEN_TO_VISIBLE = {
     HIDDEN_MINUS: (VISIBLE_MINUS, constants.GLYPH_HYPHEN, constants.DISPLAY_RESULT_MINUS),
     HIDDEN_REMAINDER: (VISIBLE_REMAINDER, constants.GLYPH_LETTER_R, constants.DISPLAY_REMAINDER),
     HIDDEN_ERROR: (VISIBLE_ERROR, constants.GLYPH_LETTER_E, constants.DISPLAY_ERROR),
+}
+# hidden final glyph -> its sealed form (SEAL), still empty and zero-width
+HIDDEN_TO_SEALED = {
+    hidden_name: SEALED_PREFIX + hidden_name[len(HIDDEN_PREFIX):] for hidden_name in HIDDEN_TO_VISIBLE
 }
 FULLWIDTH_ADVANCE = constants.UNITS_PER_EM
 
@@ -294,9 +335,9 @@ def build_inventory(max_digits):
         # Front end: TAG-pass and transient CONFIRM-pass glyphs.
         for value in DIGIT_VALUES:
             for position in range(1, max_digits + 1):
-                for prefix in ("aT", "aF", "bT", "baF", "bsF"):
+                for prefix in ("aT", "aF"):
                     add_digit_state(f"{prefix}{value}_{position}", value)
-            for prefix in ("aO", "bO", "dT"):
+            for prefix in ("aO", "aP", "bT", "dT"):
                 add_digit_state(f"{prefix}{value}", value)
         for raw_glyph in constants.ALL_OPERATOR_GLYPHS:
             add(operator_tag(raw_glyph), constants.RAW_GLYPH_CHARS[raw_glyph], raw_glyph)
@@ -311,34 +352,38 @@ def build_inventory(max_digits):
             except Exception as inner_error:
                 raise RuntimeError(f"add_operator_confirmed({operator_key}) failed: {inner_error}") from inner_error
 
-        # Layout block. Glyph IDs are ordered so that every @LAYOUT_* wildcard class of the long
+        # Layout block. Glyph IDs are ordered so that every wildcard class of the long
         # fixed-distance reads is one or two contiguous ID ranges. Coverage tables then compile
-        # to a few 6-byte ranges instead of ~55-entry glyph lists, which keeps the HarfBuzz
-        # sanitizer byte budget (decision D21) far away: the long rules reference these
-        # coverages about 2,000 times. Order:
-        #   [add only] [padB pad aV*] [sub only] [mul only] [dV*] [div only]
-        add_operator_confirmed(constants.OPERATOR_ADD)
+        # to a few 6-byte ranges instead of long glyph lists, which keeps the HarfBuzz sanitizer
+        # byte budget (decision D21, RT2) far away: the long rules reference these coverages
+        # thousands of times. Order (D36):
+        #   [baV* slotA stopA bA* bAx ovfA eqA opV_plus] [pad aV*]
+        #   [opV_hyphen opV_minus eqS ovfS bSx bS* stopS slotS bsV*] [mul only] [dV*] [div only]
+        # so that FETCH_B+ = baV0..eqA, FETCH_A+ = stopA..aV9, FETCH_A- = aV0..stopS and
+        # FETCH_B- = eqS..bsV9 are single ranges, and LAYOUT_MUL / LAYOUT_DIV stay two ranges.
         for value in DIGIT_VALUES:
             add_digit_state(f"baV{value}", value)
-        add(GLYPH_EQ_ADD, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         add_hidden_state(GLYPH_SLOT[constants.OPERATOR_ADD])
+        add_hidden_state(GLYPH_STOP[constants.OPERATOR_ADD])
         for value in DIGIT_VALUES:
-            add_hidden_state(f"sa{value}")
-        for total in range(MAX_ADD_SUM + 1):
-            add_hidden_state(f"s{total}")
-        add(GLYPH_PAD_B, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
+            add_hidden_state(f"{FETCHED_B_PREFIX[constants.OPERATOR_ADD]}{value}")
+        add_hidden_state(FETCHED_B_PREFIX[constants.OPERATOR_ADD] + EXHAUSTED_SUFFIX)
+        add_hidden_state(GLYPH_OVERFLOW[constants.OPERATOR_ADD])
+        add(GLYPH_EQ_ADD, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+        add_operator_confirmed(constants.OPERATOR_ADD)
         add(GLYPH_PAD_A, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         for value in DIGIT_VALUES:
             add_digit_state(f"aV{value}", value)
         add_operator_confirmed(constants.OPERATOR_SUB)
-        for value in DIGIT_VALUES:
-            add_digit_state(f"bsV{value}", value)
         add(GLYPH_EQ_SUB, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+        add_hidden_state(GLYPH_OVERFLOW[constants.OPERATOR_SUB])
+        add_hidden_state(FETCHED_B_PREFIX[constants.OPERATOR_SUB] + EXHAUSTED_SUFFIX)
+        for value in DIGIT_VALUES:
+            add_hidden_state(f"{FETCHED_B_PREFIX[constants.OPERATOR_SUB]}{value}")
+        add_hidden_state(GLYPH_STOP[constants.OPERATOR_SUB])
         add_hidden_state(GLYPH_SLOT[constants.OPERATOR_SUB])
         for value in DIGIT_VALUES:
-            add_hidden_state(f"ta{value}")
-        for difference in signed_range():
-            add_hidden_state(difference_glyph(difference))
+            add_digit_state(f"bsV{value}", value)
         add_operator_confirmed(constants.OPERATOR_MUL)
         for value in DIGIT_VALUES:
             add(f"eqM{value}", constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
@@ -356,10 +401,20 @@ def build_inventory(max_digits):
         add("eqD0", constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         add(GLYPH_BLANK, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
 
-        # Addition results.
+        # Addition: column sums (FETCH_A), then results.
+        for total in range(MAX_ADD_SUM + 1):
+            add_hidden_state(f"s{total}")
+        for value in DIGIT_VALUES:
+            add_hidden_state(f"{A_EXHAUSTED_PREFIX[constants.OPERATOR_ADD]}{value}")
         for value in DIGIT_VALUES:
             for carry in range(2):
                 add_hidden_state(f"ra{value}_{carry}")
+
+        # Subtraction column differences (FETCH_A).
+        for difference in signed_range():
+            add_hidden_state(difference_glyph(difference))
+        for value in DIGIT_VALUES:
+            add_hidden_state(f"{A_EXHAUSTED_PREFIX[constants.OPERATOR_SUB]}{value}")
 
         # Subtraction sign states and results.
         add_hidden_state(GLYPH_SIGN_UNDECIDED)
@@ -389,6 +444,10 @@ def build_inventory(max_digits):
         # wildcard class is one range), the sealed '=', and the visible underlined result.
         for hidden_name in HIDDEN_TO_VISIBLE:
             add_hidden_state(hidden_name)
+        for sealed_name in HIDDEN_TO_SEALED.values():
+            add_hidden_state(sealed_name)
+        add(GLYPH_BLANK_SEALED, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
+        add(GLYPH_DEAD, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
             add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR), is_result=True)

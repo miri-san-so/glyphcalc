@@ -125,27 +125,54 @@ def edge_case_lines(max_digits):
             "2+2=" + " " * constants.MAX_GUARD_SPACES + "5", "2+2=" + " " * (constants.MAX_GUARD_SPACES + 1) + "5",
             " 1+1=", "  1+1=", "= 1+1=", "=1+1=", "==1+1=", "x =1+1=", "\u20ac12+3=", "\u00e912+3=",
             "\u4f60\u597d 12+3=", "12+3=\u4f60", "1+1=\u2007", "\u2007" + "5\u00d75=",
-        ] + over_limit_lines(max_digits)
+        ] + addsub_width_lines(max_digits) + over_limit_lines(max_digits)
     except Exception as error:
         raise RuntimeError(f"edge_case_lines failed: {error}") from error
+
+
+def addsub_width_lines(max_digits):
+    """Return + and - cases at and around the v2 width W (decision D36): the top rod, carries and
+    borrows through every column, results of W+1 digits, and zero-led and negative cases.
+
+    Args:
+        max_digits: N (an OperandWidths also gives W).
+    """
+    try:
+        width = testlib.addsub_width(max_digits)
+        nines = "9" * width
+        power = "1" + "0" * (width - 1)
+        zero_led = "0" * (width - 1) + "1"
+        lines = []
+        for operator in ("+", "-", "\u2212"):
+            lines += [f"{nines}{operator}{nines}=", f"{nines}{operator}1=", f"1{operator}{nines}=",
+                      f"{power}{operator}1=", f"1{operator}{power}=", f"{zero_led}{operator}{zero_led}=",
+                      f"{nines[:-1]}{operator}{nines}=", f"{nines}{operator}{nines[:-1]}=",
+                      f"{power}{operator}{nines}=", f"{zero_led}{operator}{nines}=", f"0{operator}{nines}=",
+                      f"{nines}+{nines}= 1{operator}2= {power}{operator}{power}="]
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"addsub_width_lines failed: {error}") from error
 
 
 def over_limit_lines(max_digits):
     """Return operands one or two digits over the limit, with every leading digit, every operator.
 
-    Each must be left untouched (the 21st-digit overflow tags of every value are exercised).
+    Each must show no result: x and / revert the expression (the N+1st-digit overflow tags of
+    every value are exercised); + and - mark it dead from the top rod (D36), A or B too long.
 
     Args:
-        max_digits: N.
+        max_digits: N (an OperandWidths also gives W).
     """
     try:
         lines = []
         for leading_digit in "0123456789":
             for extra_digits in (1, 2):
-                too_long = leading_digit + "7" * (max_digits + extra_digits - 1)
                 for operator in ("+", "-", "\u2212", "*", "\u00d7", "/", "\u00f7"):
+                    width = testlib.operand_width(max_digits, operator)
+                    too_long = leading_digit + "7" * (width + extra_digits - 1)
                     lines.append(f"{too_long}{operator}3=")
                 for operator in ("+", "-", "\u2212"):
+                    too_long = leading_digit + "7" * (testlib.addsub_width(max_digits) + extra_digits - 1)
                     lines.append(f"3{operator}{too_long}=")
         return lines
     except Exception as error:
@@ -170,7 +197,8 @@ def space_guard_lines(random_source, max_digits, count, prefix):
     try:
         longest = "7" * max_digits
         too_long = "7" * (max_digits + 1)
-        operands = ("1", "12", "999", "0", longest, too_long)
+        width = testlib.addsub_width(max_digits)
+        operands = ("1", "12", "999", "0", longest, too_long, "7" * width, "7" * (width + 1))
         operators = ("+", "-", "\u2212", "*", "\u00d7", "/", "\u00f7")
         lines = []
         for _ in range(count):
@@ -253,11 +281,29 @@ def noise_lines(random_source, count):
         raise RuntimeError(f"noise_lines failed: {error}") from error
 
 
-def length_pair_lines(random_source, max_digits, prefix):
-    """Return cases for every operand-length pair (|A|, |B|) in 1..N and every operator.
+def addsub_test_lengths(max_digits):
+    """Return the operand lengths whose every pair (|A|, |B|) is tested for + and -: 1..N, a few
+    middle lengths and the last three up to W (v2: W = 169 makes all W^2 pairs too slow, and the
+    rods depend on |A| and |B| only through 'shorter than k or not', D36).
 
-    For + and - (both minus characters) every pair is valid. For x and / only |B| = 1 computes;
-    |B| >= 2 is included too and must stay untouched.
+    Args:
+        max_digits: N (an OperandWidths also gives W).
+    """
+    try:
+        width = testlib.addsub_width(max_digits)
+        lengths = set(range(1, min(int(max_digits), width) + 1))
+        lengths.update(length for length in (width // 4, width // 2, width - 2, width - 1, width) if length >= 1)
+        return sorted(lengths)
+    except Exception as error:
+        raise RuntimeError(f"addsub_test_lengths failed: {error}") from error
+
+
+def length_pair_lines(random_source, max_digits, prefix):
+    """Return cases for every operand-length pair (|A|, |B|) and every operator: + and - over
+    addsub_test_lengths (both minus characters), x and / over 1..N.
+
+    For + and - every pair is valid. For x and / only |B| = 1 computes; |B| >= 2 is included too
+    and must stay untouched.
 
     Args:
         random_source: random.Random.
@@ -267,8 +313,12 @@ def length_pair_lines(random_source, max_digits, prefix):
     try:
         lines = []
         for operator_char in testlib.ALL_OPERATOR_CHARS:
-            for left_length in range(1, max_digits + 1):
-                for right_length in range(1, max_digits + 1):
+            if operator_char in testlib.ADD_SUB_OPERATORS:
+                lengths = addsub_test_lengths(max_digits)
+            else:
+                lengths = range(1, int(max_digits) + 1)
+            for left_length in lengths:
+                for right_length in lengths:
                     extremes = [("9" * left_length, "9" * right_length),
                                 ("1" + "0" * (left_length - 1), "9" * right_length)]
                     picks = extremes + [
@@ -292,15 +342,18 @@ def max_length_lines(max_digits, prefix):
     try:
         longest = "9" * max_digits
         power = "1" + "0" * (max_digits - 1)
+        longest_addsub = "9" * testlib.addsub_width(max_digits)
+        power_addsub = "1" + "0" * (testlib.addsub_width(max_digits) - 1)
         lines = []
         for operator_char in testlib.ADD_SUB_OPERATORS:
-            lines += [f"{prefix}{longest}{operator_char}{longest}=", f"{prefix}{power}{operator_char}{longest}=",
-                      f"{prefix}{longest}{operator_char}1=", f"{prefix}1{operator_char}{longest}="]
+            lines += [f"{prefix}{longest_addsub}{operator_char}{longest_addsub}=",
+                      f"{prefix}{power_addsub}{operator_char}{longest_addsub}=",
+                      f"{prefix}{longest_addsub}{operator_char}1=", f"{prefix}1{operator_char}{longest_addsub}="]
         for operator_char in testlib.MUL_OPERATORS + testlib.DIV_OPERATORS:
             for digit in "0179":
                 lines += [f"{prefix}{longest}{operator_char}{digit}=", f"{prefix}{power}{operator_char}{digit}="]
         # Many maximum-length expressions on one line (the budget grows with the line length).
-        lines.append(" ".join(f"{prefix}{longest}+{longest}=" for _ in range(8)))
+        lines.append(" ".join(f"{prefix}{longest_addsub}+{longest_addsub}=" for _ in range(8)))
         return lines
     except Exception as error:
         raise RuntimeError(f"max_length_lines failed: {error}") from error

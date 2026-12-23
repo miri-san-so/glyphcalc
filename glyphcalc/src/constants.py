@@ -92,6 +92,11 @@ ZERO_WIDTH = 0
 ASCENT = 800
 DESCENT = -200
 DEFAULT_MAX_DIGITS = 20
+# v2 (decision D36): + and - read their columns at a constant distance from fixed result rods
+# (no padding, no position tags), so their width is independent of the x / ÷ width above. 169 is
+# the CoreText growth budget of research/06 (`1+1=` grows to 4 + 170 glyphs = 43.75x the input,
+# under the 64x target and the 128x cap of D29).
+DEFAULT_ADDSUB_DIGITS = 169
 RADIX = 10
 # Decision D25: every lookup lives in rlig ONLY. Registering the pipeline under calt as well
 # runs it twice when the script resolves to Arabic (result printed twice).
@@ -246,7 +251,8 @@ LOOKUP_TAG = "TAG"
 LOOKUP_CONFIRM = "CONFIRM"
 LOOKUP_PAD = "PAD"
 LOOKUP_COPY_A = "COPY_A"
-LOOKUP_COPY_B = "COPY_B"
+LOOKUP_FETCH_B = "FETCH_B"
+LOOKUP_FETCH_A = "FETCH_A"
 LOOKUP_LOCAL = "LOCAL"
 LOOKUP_RIPPLE = "RIPPLE"
 LOOKUP_REMAINDER = "REMAINDER"
@@ -259,16 +265,23 @@ LOOKUP_REVEAL = "REVEAL"
 LOOKUP_CLOSURE = "CLOSURE"
 CLOSURE_ANCHOR_GLYPH = "zero"
 TOP_LEVEL_LOOKUPS = (
-    LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_COPY_B,
-    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL, LOOKUP_REVEAL,
-    LOOKUP_CLOSURE,
+    LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_FETCH_B,
+    LOOKUP_FETCH_A, LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
+    LOOKUP_REVEAL, LOOKUP_CLOSURE,
 )
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
 FORWARD_LOOKUPS = (
-    LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_COPY_B, LOOKUP_LOCAL,
+    LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_LOCAL,
     LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
 )
+# FETCH_A reads operand A of + and - with B hidden (decision D36): the confirmed B digits are in the
+# GDEF ligature class and FETCH_A carries this lookup flag, so every result rod is a constant
+# number of visible glyphs after its A digit, whatever the length of B.
+LOOKUP_FLAG_IGNORE_LIGATURES = "IgnoreLigatures"
+GDEF_CLASS_BASE = "base"
+GDEF_CLASS_LIGATURE = "ligature"
+GDEF_CLASS_MARK = "mark"
 LOOKUP_REMAINDER_INSERT = "REM_INSERT"
 
 # ---------------------------------------------------------------------------
