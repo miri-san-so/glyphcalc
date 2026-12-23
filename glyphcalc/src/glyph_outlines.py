@@ -34,6 +34,8 @@ UNDERBAR_TOP = -80
 # line; 50 units above the digit top and inside the ascent (no clipping by winAscent).
 OVERBAR_BOTTOM = 750
 OVERBAR_TOP = 800
+# RT5-B4: the gap that cuts the pending block into four triangles along its diagonals.
+PENDING_CROSS_INSET = 55
 
 # Classic 7-segment assignment: a=top, b=upper right, c=lower right, d=bottom,
 # e=lower left, f=upper left, g=middle.
@@ -336,14 +338,27 @@ def overbar_contours():
 
 
 def pending_block_contours():
-    """Return the solid block drawn by a sealed result glyph that REVEAL has not reached yet (D50).
+    """Return the crossed block drawn by a sealed result glyph that REVEAL has not reached yet (D50).
 
-    It fills the digit cell, so it has the size of a result digit but no segment gaps: it cannot be
-    read as a digit, a letter or the hollow .notdef box. With the underbar it marks one result
-    position whose digit is not shown.
+    It fills the digit cell, cut into four solid triangles by both diagonals (RT5-B4): a plain solid
+    block next to a revealed point (`▮.5`) could pass for an unreadable digit; a crossed-out cell
+    reads as "not shown". It has no segment gaps of a digit and is not the hollow .notdef box. With
+    the underbar it marks one result position whose digit is not shown.
     """
     try:
-        return [rectangle(DIGIT_LEFT, DIGIT_BOTTOM, DIGIT_RIGHT, DIGIT_TOP)]
+        center_x = (DIGIT_LEFT + DIGIT_RIGHT) // 2
+        center_y = (DIGIT_BOTTOM + DIGIT_TOP) // 2
+        inset = PENDING_CROSS_INSET
+        return [
+            clockwise([(DIGIT_LEFT + inset, DIGIT_BOTTOM), (DIGIT_RIGHT - inset, DIGIT_BOTTOM),
+                       (center_x, center_y - inset)]),
+            clockwise([(DIGIT_LEFT + inset, DIGIT_TOP), (DIGIT_RIGHT - inset, DIGIT_TOP),
+                       (center_x, center_y + inset)]),
+            clockwise([(DIGIT_LEFT, DIGIT_BOTTOM + inset), (DIGIT_LEFT, DIGIT_TOP - inset),
+                       (center_x - inset, center_y)]),
+            clockwise([(DIGIT_RIGHT, DIGIT_BOTTOM + inset), (DIGIT_RIGHT, DIGIT_TOP - inset),
+                       (center_x + inset, center_y)]),
+        ]
     except Exception as error:
         raise RuntimeError(f"pending_block_contours failed: {error}") from error
 

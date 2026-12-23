@@ -130,7 +130,8 @@ RT1_CASES = (
     ("1 000.5+1=", NO_RESULT, NO_RESULT),  # space thousands separator
     ("1\xa0000.5+1=", NO_RESULT, NO_RESULT),  # no-break-space thousands separator
     ("x-3+5=", NO_RESULT, NO_RESULT),  # minus after a letter (x-3) is not a sign
-    ("a -3+5=", "a -3+5=2", "a -3+5=2"),  # sign after a space is a valid start
+    ("a -3+5=", NO_RESULT, NO_RESULT),  # RT5-A1 (D54): a single letter before the spaces is a variable
+    ("ab -3+5=", "ab -3+5=2", "ab -3+5=2"),  # sign after a space after a word is a valid start
     ("5 -3+5=", NO_RESULT, NO_RESULT),  # digit, space, sign: thousands-style rule
     ("--3+5=", NO_RESULT, NO_RESULT),  # double sign
     ("+3+5=", NO_RESULT, NO_RESULT),  # unary plus is not accepted
@@ -138,9 +139,10 @@ RT1_CASES = (
     ("5+-3=", NO_RESULT, NO_RESULT),  # negative right operand is not accepted
     ("-3=", NO_RESULT, NO_RESULT),  # a single signed number is not an expression
     ("-3\xd74=", NO_RESULT, NO_RESULT),  # negative A only for + and -
-    ("-3+5=", "-3+5=2", NO_RESULT),  # negative first operand
-    ("-3-5=", "-3-5=-8", NO_RESULT),  # negative first operand, one hyphen operator
-    ("\u22123\u22125=", "\u22123\u22125=-8", NO_RESULT),  # U+2212 sign and operator
+    ("-3+5=", NO_RESULT, NO_RESULT),  # RT5-B1 (D54): a sign at the run start may follow a run split
+    (" -3+5=", " -3+5=2", " -3+5=2"),  # negative first operand after a space
+    (" -3-5=", " -3-5=-8", " -3-5=-8"),  # negative first operand, one hyphen operator
+    (" \u22123\u22125=", " \u22123\u22125=-8", " \u22123\u22125=-8"),  # U+2212 sign and operator
     ("=-3+5=", NO_RESULT, "=-3+5=2"),  # strict sentinel before a sign
     ("1.5\xd73=", NO_RESULT, NO_RESULT),  # decimal A with x is deferred
     ("2+3*4=", NO_RESULT, NO_RESULT),  # no precedence: never 20 or 14
@@ -171,16 +173,16 @@ RT1_CASES = (
     (" - 3+5=", NO_RESULT, NO_RESULT),  # RT4-A1: the sign must touch the first digit
     (" 2+2= \u20133+5=", NO_RESULT, NO_RESULT),  # RT4-A3: a dash is no sign; across spaces it guards
     (" 2+2= -3+5=4", NO_RESULT, NO_RESULT),  # the second '=' is guarded, so the sign is an answer
-    (" 2+2=$-3+5=", " 2+2=4$-3+5=", " 2+2=4$-3+5="),  # RT4-A3 guards visible+digit only; '$' blocks the second chain
+    (" 2+2=$-3+5=", NO_RESULT, NO_RESULT),  # RT5-A4 (D54): visible glyph, sign, digit is a written answer
     (" 3 x -2+5=", NO_RESULT, NO_RESULT),  # RT4-A1 times letter before the sign
     ("0.1+0.2=", "0.1+0.2=0.3", NO_RESULT),  # exact decimal, no binary rounding
     ("1.50+2.5=", "1.50+2.5=4.00", NO_RESULT),  # scale = max fraction length
     ("0.5-0.5=", "0.5-0.5=0.0", NO_RESULT),  # zero keeps its scale, no sign
-    ("-0.5+0.5=", "-0.5+0.5=0.0", NO_RESULT),  # no negative zero
-    ("-1.25-0.75=", "-1.25-0.75=-2.00", NO_RESULT),  # negative decimal result
+    (" -0.5+0.5=", " -0.5+0.5=0.0", " -0.5+0.5=0.0"),  # no negative zero
+    (" -1.25-0.75=", " -1.25-0.75=-2.00", " -1.25-0.75=-2.00"),  # negative decimal result
     ("19.99+0.01=", "19.99+0.01=20.00", NO_RESULT),  # carry through the point
     ("1.5\u22122=", "1.5\u22122=-0.5", NO_RESULT),  # negative result below one keeps 0
-    ("-0+0=", "-0+0=0", NO_RESULT),  # integer zero, no sign
+    (" -0+0=", " -0+0=0", " -0+0=0"),  # integer zero, no sign
     ("5+1=", "5+1=6", NO_RESULT),  # run split of 1.5+1= after the point: Regular shows 6 (limitation), Strict nothing
     # Run splits inside A (what a browser hands the font after `<b>1</b>29+871=`): the strict
     # font must show nothing; the loose font computes the visible suffix (documented limit).

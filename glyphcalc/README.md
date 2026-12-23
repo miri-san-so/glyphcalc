@@ -142,6 +142,7 @@ Every rule below was found by a test. A page or app that follows them gets the b
 8. **Load with `font-display: block`, regular weight.** Do not subset with a feature whitelist (it strips the rules); use `pyftsubset`, or do not subset.
 9. **Use Strict for untrusted text and for any host that splits runs** (Firefox at no-break spaces and ZWSP, WebKit at elements, SHY and ZWSP). Strict shows no result where Regular would compute the part after a split.
 10. **Display features:** `ss01`, `smcp`, `pcap`, `c2sc` and `c2pc` are the only features besides `rlig`, and none can change a result. With small caps or petite caps (real or synthesized) letters draw as full-size capitals and `0x10+1=` still shows nothing (D49 C-2, fixed).
+11. **WebKit: `word-break: keep-all`, or write minus as U+2212 `−`.** Without one of them WebKit measures the box of `3-5=` word by word and the width can be off (RT5-B B3). Rule 2 already asks for `keep-all`.
 
 ## Known limits
 
@@ -157,6 +158,8 @@ Every rule below was found by a test. A page or app that follows them gets the b
     be one cell off (more or less trailing space). The test page lists these as known.
   - Chrome and Firefox compute across plain `<span>`s, a colour change and a link inside A, but
     split at a size change and at `<wbr>` (Strict then shows nothing). WebKit splits at all four.
+- **Word joiner inside a decimal.** A word joiner (U+2060) between the digits of a decimal shows no result in Firefox and WebKit (RT5-B B5). Fail-closed.
+- **Firefox 32,760-character cut inside a decimal.** The cut can land inside a decimal number (RT5-B B2). Covered by the 10,000-character rule (host rule 5).
 - **WebKit vertical text.** In upright vertical text Chrome and Firefox are fixed (D49: the vertical advance is 1 em for a visible glyph and 0 for the others, so `12+30=` at 40 px is 320 px tall, not 7,040). WebKit draws this font sideways in upright vertical text for any string, plain digits included: cosmetic.
 - **Pending blocks (▮).** On HarfBuzz 15.2 or newer, a shaping that exhausts its budget stops every later lookup, and sealed digits that were not revealed draw as a solid underlined block instead of a digit (D51). Blocks are non-numeric by design and never survive a finished shaping. A 656,700-character line showed 29,595 pending expressions and 14,185 blank ones on 15.2.0, and 0 wrong.
 - **GLUE glues spaces.** The first lookup matches every adjacent pair of expression glyphs

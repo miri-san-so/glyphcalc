@@ -5,7 +5,8 @@ Usage:
     python3 tests/glyph_distinctness.py [FONT.ttf ...]      (default: Regular and Strict)
 
 Reads only the font's outlines (cmap -> glyph, composites decomposed), like the outline decoder.
-Every letter A-Z a-z and every digit 0-9 is rasterised (0.1 px per unit, the em box), and for each
+Every letter A-Z a-z, every Greek and Cyrillic letter (constants.SCRIPT_LETTER_CHARS), every Roman
+numeral (constants.ROMAN_NUMERAL_CHARS) and every digit 0-9 is rasterised (0.1 px per unit, the em box), and for each
 (letter, digit) pair the symmetric difference of the two bitmaps is computed at every horizontal
 offset of up to MAX_SHIFT_UNITS (a reader recognises a bar wherever it stands in the cell: the
 old 'l', a centred bar, read as the right-hand '1'). The largest 4-connected component of that
@@ -37,7 +38,8 @@ import constants  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines  # noqa: E402
 
-LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+           + constants.SCRIPT_LETTER_CHARS + constants.ROMAN_NUMERAL_CHARS)
 RASTER_SCALE = 0.1
 RASTER_WIDTH = round(constants.ADVANCE_WIDTH * RASTER_SCALE)
 RASTER_TOP_UNITS = 800

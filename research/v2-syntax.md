@@ -1,6 +1,11 @@
 # v2 syntax: decimals, a negative first operand, left-to-right chains
 
-Status: research and prototype (HANDOFF §3 item 4). Branch `worktree-agent-aae9ec5e4fef22de9`, based on 4ebbed3 (D36/D37).
+Status: research and prototype (HANDOFF §3 item 4).
+
+> **Superseded in part by the shipped integration (D52/D53).**
+> - The marks trl/byd/blk and IgnoreMarks in §3.5 became the GDEF ligature `bq` and other lookup flags in the font.
+> - §7 row 53 no longer holds: Strict now shows nothing for `1+1=-3+5=` (D50 A8).
+> - D52/D53 and `glyphcalc/src/gsub_program.py` are authoritative. Branch `worktree-agent-aae9ec5e4fef22de9`, based on 4ebbed3 (D36/D37).
 Prototype: `research/artifacts/v2-syntax/` (new files only; `glyphcalc/src` is imported, not edited).
 
 ## 0. Summary

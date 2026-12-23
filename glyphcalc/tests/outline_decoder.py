@@ -205,12 +205,35 @@ class OutlineDecoder:
                 elif is_result:
                     glyph_class = GlyphClass(KIND_TEXT, characters[0], True)
                 else:
-                    glyph_class = GlyphClass(KIND_SOURCE, "", False)
+                    # A shared outline (homoglyphs such as Latin e / Cyrillic U+0435, D54): read from
+                    # the source, but keep the candidates for a base HarfBuzz decomposed out of it.
+                    glyph_class = GlyphClass(KIND_SOURCE, "".join(characters), False)
             else:
                 glyph_class = GlyphClass(KIND_UNKNOWN, UNKNOWN_TEMPLATE.format(glyph_id=glyph_id), is_result)
             return glyph_class
         except Exception as error:
             raise RuntimeError(f"classify_signature({glyph_id}) failed: {error}") from error
+
+    def decomposed_base(self, glyph_class, text, start, end):
+        """Return the base character of a shared (homoglyph) outline when HarfBuzz decomposed it out of
+        a typed precomposed character (U+00E9 -> e + U+0301, D54), else "".
+
+        Args:
+            glyph_class: the glyph's GlyphClass.
+            text: the input line.
+            start: first index of the glyph's cluster.
+            end: index after the cluster.
+        """
+        try:
+            if glyph_class.kind != KIND_SOURCE or not glyph_class.text:
+                return ""
+            typed = text[start:end]
+            for character in unicodedata.normalize("NFD", typed):
+                if character in glyph_class.text and character not in typed:
+                    return character
+            return ""
+        except Exception as error:
+            raise RuntimeError(f"decomposed_base failed: {error}") from error
 
     def decode(self, glyph_ids, clusters, text, mark_results=True):
         """Turn shaped glyph IDs into the text a reader would see (same format as testlib.decode_glyphs).
@@ -238,7 +261,11 @@ class OutlineDecoder:
                     pieces.append(RESULT_OPEN if glyph_class.is_result else RESULT_CLOSE)
                     inside_result = glyph_class.is_result
                 piece_is_base = False
-                if glyph_class.kind == KIND_SOURCE:
+                decomposed_base = self.decomposed_base(glyph_class, text, cluster, spans[cluster])
+                if decomposed_base:
+                    pieces.append(testlib.composed_source(decomposed_base, text, cluster, spans[cluster]))
+                    piece_is_base = True
+                elif glyph_class.kind == KIND_SOURCE:
                     if cluster not in pending_sources:
                         pending_sources[cluster] = testlib.source_characters(text, cluster, spans[cluster])
                     queue = pending_sources[cluster]

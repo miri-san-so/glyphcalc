@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 60620,
-   "passed": 60620,
+   "cases": 61149,
+   "passed": 61149,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 60673,
-   "passed": 60673,
+   "cases": 61186,
+   "passed": 61186,
    "failures": [],
    "failure_count": 0
   }
@@ -19,7 +19,7 @@
    "skipped": null,
    "cases": 210,
    "passed": 210,
-   "glyph_count": 2869,
+   "glyph_count": 3166,
    "failures": [],
    "failure_count": 0
   },
@@ -28,7 +28,7 @@
    "skipped": null,
    "cases": 210,
    "passed": 210,
-   "glyph_count": 2869,
+   "glyph_count": 3166,
    "failures": [],
    "failure_count": 0
   },
@@ -37,7 +37,7 @@
    "skipped": null,
    "cases": 210,
    "passed": 210,
-   "glyph_count": 2869,
+   "glyph_count": 3166,
    "failures": [],
    "failure_count": 0
   },
@@ -46,7 +46,7 @@
    "skipped": null,
    "cases": 210,
    "passed": 210,
-   "glyph_count": 2869,
+   "glyph_count": 3166,
    "failures": [],
    "failure_count": 0
   }
@@ -57,52 +57,52 @@
    "threshold_pixels": 126,
    "closest": [
     {
+     "letter": "Э",
+     "digit": "3",
+     "shift_units": 30,
+     "difference_pixels": 132
+    },
+    {
      "letter": "T",
      "digit": "7",
      "shift_units": 170,
      "difference_pixels": 141
     },
     {
-     "letter": "E",
-     "digit": "2",
-     "shift_units": 70,
-     "difference_pixels": 188
+     "letter": "Τ",
+     "digit": "7",
+     "shift_units": 170,
+     "difference_pixels": 141
     },
     {
-     "letter": "S",
-     "digit": "5",
-     "shift_units": 70,
-     "difference_pixels": 189
+     "letter": "β",
+     "digit": "8",
+     "shift_units": 40,
+     "difference_pixels": 141
     },
     {
-     "letter": "i",
+     "letter": "Т",
+     "digit": "7",
+     "shift_units": 170,
+     "difference_pixels": 141
+    },
+    {
+     "letter": "Ⅲ",
+     "digit": "3",
+     "shift_units": 40,
+     "difference_pixels": 144
+    },
+    {
+     "letter": "Ⅶ",
+     "digit": "8",
+     "shift_units": 10,
+     "difference_pixels": 144
+    },
+    {
+     "letter": "ΐ",
      "digit": "1",
      "shift_units": 180,
-     "difference_pixels": 190
-    },
-    {
-     "letter": "G",
-     "digit": "0",
-     "shift_units": 70,
-     "difference_pixels": 199
-    },
-    {
-     "letter": "B",
-     "digit": "0",
-     "shift_units": -70,
-     "difference_pixels": 203
-    },
-    {
-     "letter": "C",
-     "digit": "0",
-     "shift_units": 70,
-     "difference_pixels": 203
-    },
-    {
-     "letter": "D",
-     "digit": "0",
-     "shift_units": -70,
-     "difference_pixels": 203
+     "difference_pixels": 150
     }
    ],
    "failures": [],
@@ -164,52 +164,52 @@
    "threshold_pixels": 126,
    "closest": [
     {
+     "letter": "Э",
+     "digit": "3",
+     "shift_units": 30,
+     "difference_pixels": 132
+    },
+    {
      "letter": "T",
      "digit": "7",
      "shift_units": 170,
      "difference_pixels": 141
     },
     {
-     "letter": "E",
-     "digit": "2",
-     "shift_units": 70,
-     "difference_pixels": 188
+     "letter": "Τ",
+     "digit": "7",
+     "shift_units": 170,
+     "difference_pixels": 141
     },
     {
-     "letter": "S",
-     "digit": "5",
-     "shift_units": 70,
-     "difference_pixels": 189
+     "letter": "β",
+     "digit": "8",
+     "shift_units": 40,
+     "difference_pixels": 141
     },
     {
-     "letter": "i",
+     "letter": "Т",
+     "digit": "7",
+     "shift_units": 170,
+     "difference_pixels": 141
+    },
+    {
+     "letter": "Ⅲ",
+     "digit": "3",
+     "shift_units": 40,
+     "difference_pixels": 144
+    },
+    {
+     "letter": "Ⅶ",
+     "digit": "8",
+     "shift_units": 10,
+     "difference_pixels": 144
+    },
+    {
+     "letter": "ΐ",
      "digit": "1",
      "shift_units": 180,
-     "difference_pixels": 190
-    },
-    {
-     "letter": "G",
-     "digit": "0",
-     "shift_units": 70,
-     "difference_pixels": 199
-    },
-    {
-     "letter": "B",
-     "digit": "0",
-     "shift_units": -70,
-     "difference_pixels": 203
-    },
-    {
-     "letter": "C",
-     "digit": "0",
-     "shift_units": 70,
-     "difference_pixels": 203
-    },
-    {
-     "letter": "D",
-     "digit": "0",
-     "shift_units": -70,
-     "difference_pixels": 203
+     "difference_pixels": 150
     }
    ],
    "failures": [],
@@ -267,6 +267,6 @@
    "barred_failures": []
   }
  },
- "seconds": 107.7,
+ "seconds": 196.6,
  "total_failures": 0
 }

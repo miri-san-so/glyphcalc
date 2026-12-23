@@ -85,7 +85,7 @@ KIND_EDIT_BACKSPACE = "edit-backspace"
 KIND_EDIT_MIDDLE = "edit-middle"
 
 TYPING_CASES = ("129+871=", "9" * 20 + "+1=", "3-5=", "12\u00d79=", "17/5=", "512\u00d7512=",
-                "-1.5+2.25-0.75=")
+                " -1.5+2.25-0.75=")
 FIRST_CASE = TYPING_CASES[0]
 EDIT_OPERAND_END = 3
 

@@ -25,8 +25,10 @@ The oracle states the input policy independently of the GSUB program:
       other notations the font covers (mathematical, super/subscript, Arabic-Indic, Devanagari,
       circled; RT4-A9); only ASCII digits form operands
     right guard: '=' is not followed by a digit, by '=', by a combining mark (RT4-A2: `2+2=\u03385`),
-      by [sign]point digit (`2+2=-.5`, D-SYNTAX), or (RT4-A3) directly by ANY covered visible character
-      and then a digit (`5+3=$9`, `2+2=,5`, `3-5=-2`); nor, across any number of space-like characters,
+      by [sign]point digit (`2+2=-.5`, D-SYNTAX; the point or a point look-alike, RT5-A3), or (RT4-A3)
+      directly by ANY covered visible character and then a digit (`5+3=$9`, `2+2=,5`, `3-5=-2`), or
+      (RT5-A4) by such a character, then a sign, point, dash, currency sign or [sign]point, and then a
+      digit (`7-9=(-2)`, `2+2=$-3+5=`, `7-9=\u2013.5`); nor, across any number of space-like characters,
       by a digit, by a sign, point, dash or currency sign and then a digit (D42 widened by RT4-A3:
       `7-9= -2`, `5+3= $9`), or by [sign]point digit -- unless that is the leftmost element of an
       expression the font tags (a chain of at most M operands with fractions of at most F digits
@@ -36,13 +38,23 @@ The oracle states the input policy independently of the GSUB program:
       a space-like character preceded (through any number of spaces, D40) by a digit, an operator or a
       look-alike operator (RT4-A1: `1 + 2*3=`, `- 5+3=`, `10 - 3+2=`, `1 - -3+5=`), or by a letter
       x / X that itself follows one of those (directly or across spaces: `2 x 3+4=`) -> invalid;
+      a space run after an '=' that itself follows a blocked space run (RT5-A5: ` 2+2 = 5+1=`, a prose
+      equality) -> invalid;
       a chain's sign is written directly before its first digit (`-3+5=`)
       loose:  start of text, a space-like character, or a character the font does not cover
               (a browser shapes it in a fallback font, i.e. a new run) -> valid; any other
               covered character (letters, punctuation, digits, '=', operators) -> invalid
-      strict: only a space-like character, or an '=' that does not follow a digit (RT4-A8: ` 2+2=5+1=`
-              is a run-on chain) -> valid; start of text -> invalid; nothing at all in a line whose
-              script HarfBuzz guesses as right-to-left (D41)
+      strict: only a space-like character, or an '=' that does not follow a digit, directly or
+              across a blocked space run (RT4-A8: ` 2+2=5+1=` is a run-on chain; RT5-A5: ` 1+1 =2+3=`)
+              -> valid; start of text -> invalid; nothing at all in a line whose script HarfBuzz
+              guesses as right-to-left (D41)
+      a chain's sign (both modes) needs a space-like character before it (RT5-B1: at a run start it
+              may follow a run split, `5\u00a0-1.5+2=` in Firefox; strict also takes a valid '=');
+              and the character before that space run must be a hard boundary (RT5-A1): the start
+              of text, '=', , ; : ?, a character the font does not cover, or a word of 2+ letters
+              (ASCII, Greek, Cyrillic) whose own left neighbour is the start of text, a space, '=',
+              , ; : ? or an uncovered character (or that is longer than WORD_LOOKBACK_LETTERS);
+              so `(2+3) -3+5=`, `x -1.5+0.5=`, `2ab -3+5=` show nothing, `Balance -3+5=` computes
     default-ignorable characters the font does not cover (ZWSP, ZWJ, SHY, LRM, VS16, ...) are
     transparent on HarfBuzz engines (its context matching skips them, RT4-A11): the policy is
     applied to the line without them, e.g. `1\u200b29+871=` is 129+871
@@ -70,7 +82,7 @@ MUL_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_MUL]
 DIV_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_DIV]
 SUBTRACTION_CHARS = constants.OPERATOR_CHARS[constants.OPERATOR_SUB]
 ALL_OPERATOR_CHARS = ADD_SUB_OPERATORS + MUL_OPERATORS + DIV_OPERATORS
-DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS + constants.FOREIGN_DIGIT_CHARS
+DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS + constants.FOREIGN_DIGIT_CHARS + constants.NUMBER_FORM_CHARS
 SPACE_RUN_BLOCKER_CHARS = DIGIT_ANY_CHARS + constants.SPACE_RUN_BLOCKER_CHARS
 # HarfBuzz's hb_unicode_funcs_t::is_default_ignorable (hb-unicode.hh), as code-point ranges.
 DEFAULT_IGNORABLE_RANGES = (
@@ -294,28 +306,82 @@ class Oracle:
         except Exception as error:
             raise RuntimeError(f"Oracle init failed: {error}") from error
 
-    def left_boundary_ok(self, text, start):
+    def left_boundary_ok(self, text, start, signed=False):
         """Return True if the character before the leftmost element (at ``start``) allows an expression.
 
         Args:
             text: the whole line.
             start: index of the first digit of A, or of a chain's sign.
+            signed: True when the leftmost element is a chain's leading sign (RT5-A1, RT5-B1).
         """
         try:
             strict = self.boundary_mode == constants.BOUNDARY_STRICT
             if start == 0:
-                return not strict
+                # RT5-B1: a sign at the run start may follow a run split; it starts no chain.
+                return not strict and not signed
             previous = text[start - 1]
             if previous in constants.SPACE_LIKE_CHARS:
-                return not self.space_run_blocked(text, start - 1)
+                if self.space_run_blocked(text, start - 1):
+                    return False
+                return not signed or self.sign_space_boundary_ok(text, start - 1)
             if previous == constants.CHAR_EQUAL:
-                # RT4-A8: an '=' right after a digit closes an earlier equation, it is no start marker.
-                return strict and not (start >= 2 and text[start - 2] in DIGIT_ANY_CHARS)
-            if strict:
+                # RT4-A8: an '=' right after a digit closes an earlier equation, it is no start marker;
+                # RT5-A5: nor is an '=' after a space run that follows a digit (` 1+1 =2+3=`).
+                if not strict or (start >= 2 and text[start - 2] in DIGIT_ANY_CHARS):
+                    return False
+                return not (start >= 2 and text[start - 2] in constants.SPACE_LIKE_CHARS
+                            and self.space_run_blocked(text, start - 2))
+            if strict or signed:
                 return False
             return not is_covered(previous, self.decomposes)
         except Exception as error:
             raise RuntimeError(f"left_boundary_ok failed: {error}") from error
+
+    def is_word_start(self, character):
+        """Return True if a word may begin right after this character (RT5-A1): a space, '=', clause
+        punctuation, or a character the font does not cover.
+
+        Args:
+            character: one character.
+        """
+        try:
+            return (character in constants.SPACE_LIKE_CHARS or character == constants.CHAR_EQUAL
+                    or character in constants.HARD_PUNCTUATION_CHARS or not is_covered(character, self.decomposes))
+        except Exception as error:
+            raise RuntimeError(f"is_word_start({character!r}) failed: {error}") from error
+
+    def sign_space_boundary_ok(self, text, last_space):
+        """Return True if the space run ending at ``last_space`` may stand before a chain's sign (RT5-A1).
+
+        The character before the run must be a hard boundary: the start of text, '=', clause
+        punctuation, an uncovered character, or a word of at least two letters that starts a word
+        (or is longer than the font's look-back). Operand-ending glyphs, a single letter (a
+        variable), digits, operators and symbols are not (`(2+3) -3+5=`, `x -1.5+0.5=`).
+
+        Args:
+            text: the whole line.
+            last_space: index of the last space of the run (the run is not blocked).
+        """
+        try:
+            before_spaces = last_space
+            while before_spaces >= 0 and text[before_spaces] in constants.SPACE_LIKE_CHARS:
+                before_spaces -= 1
+            if before_spaces < 0:
+                return True
+            character = text[before_spaces]
+            if character not in constants.WORD_LETTER_CHARS:
+                return self.is_word_start(character)
+            cursor = before_spaces
+            while cursor >= 0 and text[cursor] in constants.WORD_LETTER_CHARS:
+                cursor -= 1
+            letter_count = before_spaces - cursor
+            if letter_count < 2:
+                return False
+            if letter_count > constants.WORD_LOOKBACK_LETTERS or cursor < 0:
+                return True
+            return self.is_word_start(text[cursor])
+        except Exception as error:
+            raise RuntimeError(f"sign_space_boundary_ok failed: {error}") from error
 
     def space_run_blocked(self, text, last_space):
         """Return True if the space run ending at ``last_space`` cannot be a left boundary of A.
@@ -337,6 +403,10 @@ class Oracle:
             character = text[before_spaces]
             if character in SPACE_RUN_BLOCKER_CHARS:
                 return True
+            if character == constants.CHAR_EQUAL and before_spaces >= 1 \
+                    and text[before_spaces - 1] in constants.SPACE_LIKE_CHARS:
+                # RT5-A5: `2+2 = 5+1=` is a prose equality; the expression after it does not compute.
+                return self.space_run_blocked(text, before_spaces - 1)
             if character in constants.TIMES_LETTER_CHARS and before_spaces >= 1:
                 previous = text[before_spaces - 1]
                 if previous in SPACE_RUN_BLOCKER_CHARS:
@@ -362,10 +432,27 @@ class Oracle:
             cursor = index
             if cursor < len(text) and text[cursor] in constants.GUARD_SIGN_CHARS:
                 cursor += 1
-            return cursor + 1 < len(text) and text[cursor] == constants.CHAR_PERIOD \
+            return cursor + 1 < len(text) and text[cursor] in constants.POINT_LIKE_CHARS \
                 and text[cursor + 1] in DIGIT_ANY_CHARS
         except Exception as error:
             raise RuntimeError(f"signed_number_at failed: {error}") from error
+
+    def visible_signed_answer_at(self, text, index):
+        """Return True if a sign, point, dash or currency sign and a digit, or [+ - \u2212] point digit,
+        starts at ``index`` (the second glyph of an RT5-A4 written answer such as `=(-2)`).
+
+        Args:
+            text: the whole line.
+            index: position right after the visible glyph that follows '='.
+        """
+        try:
+            if index + 1 < len(text) and text[index] in constants.SIGN_POINT_CHARS \
+                    and text[index + 1] in DIGIT_ANY_CHARS:
+                return True
+            return index + 2 < len(text) and text[index] in constants.GUARD_SIGN_CHARS \
+                and text[index + 1] in constants.POINT_LIKE_CHARS and text[index + 2] in DIGIT_ANY_CHARS
+        except Exception as error:
+            raise RuntimeError(f"visible_signed_answer_at failed: {error}") from error
 
     def right_guard_ok(self, text, end):
         """Return True if what follows '=' (index ``end`` is just after it) allows a result.
@@ -389,6 +476,10 @@ class Oracle:
             if ord(following) in COVERED_CODEPOINTS and following not in constants.SPACE_LIKE_CHARS \
                     and end + 1 < len(text) and text[end + 1] in DIGIT_ANY_CHARS:
                 # RT4-A3: any visible glyph and then a digit is a written answer (`5+3=$9`).
+                return False
+            if ord(following) in COVERED_CODEPOINTS and following not in constants.SPACE_LIKE_CHARS \
+                    and self.visible_signed_answer_at(text, end + 1):
+                # RT5-A4: a visible glyph, then a sign or point and a digit (`7-9=(-2)`, `2+2=$-3+5=`).
                 return False
             if following in constants.SPACE_LIKE_CHARS:
                 space_count = 0
@@ -610,7 +701,7 @@ class Oracle:
                 chain = self.parse_additive(text, equal_index)
                 if chain is None or not self.chain_is_valid(chain):
                     continue
-                if not self.left_boundary_ok(text, chain.start_index):
+                if not self.left_boundary_ok(text, chain.start_index, signed=chain.sign_char is not None):
                     continue
                 if not self.right_guard_ok(text, chain.end_index):
                     continue

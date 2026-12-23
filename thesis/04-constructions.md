@@ -13,6 +13,11 @@ feature file byte-identical to `glyphcalc/build/GlyphCalc-Regular.fea`, so the s
 agree. The generator (`glyphcalc/src`) is unchanged between 80d0e45 and the later documentation and coverage
 commits up to baaa2ad (D44).
 
+`[measured RC, §4.A]` marks a stream or output measured the same way on the **v2.0 release candidate**: the
+fonts in `glyphcalc/fonts/` on `main` at 26f049f (D52, D53, after the RT4 fixes D49 to D51), with the same
+uharfbuzz build. Sections 4.3, 4.11 and the guard table of Section 4.9.2 use the release candidate; the
+× and ÷ streams of Sections 4.6.4 and 4.7.2 were re-measured on it and are unchanged.
+
 Status labels are those of Chapter 3:
 
 - **PROVEN**: a proof or a complete proof sketch is given, under the model of Chapter 3.
@@ -25,8 +30,14 @@ or measured engine behaviour, not on the abstract model alone, supported by argu
 proof. Here it is used for the layout-safety, column-locality and fail-closed claims, whose arguments run over
 the engine semantics of Chapter 3 §3.5 (SOURCED from HarfBuzz code and VERIFIED by trace).
 
-All counts in this chapter (glyphs, rules, bytes, test totals) are for the build at 80d0e45. The v2 syntax
-extensions (Section 4.11) will change them `[[v2: recount after the syntax extensions land]]`.
+Counts in Sections 4.2 to 4.10 that carry no other mark are for the build at 80d0e45 (D43). The release
+candidate replaced the two-operand + and − front end and fetch passes of Section 4.5 by the chain mechanism of
+Section 4.11 (D52, D53), and added the RT4 fixes (D49 to D51). Its totals, from
+`glyphcalc/build/GlyphCalc-Regular.stats.json` and checked against the compiled font: **2,812 glyphs, 135
+lookups (26 top-level: 23 under `rlig`, plus BEADS under `ss01` and CAPS_LOWER and CAPS_UPPER under the
+small-caps features), 621 subtables, 1,748 rules, GSUB 167,644 bytes, WOFF2 30,304 bytes** (Strict: 624
+subtables, 1,751 rules, GSUB 168,086 bytes, WOFF2 30,432 bytes) [D53; stats; v2 §5]. Section 4.3 gives them
+per lookup.
 
 ---
 
@@ -97,90 +108,129 @@ Main glyph families (names as in `glyph_inventory.py`; "looks like" is what the 
 | `ra{v}_{c}`, `rs…`, `rn…` | result digit with carry / borrow out; `rs` positive, `rn` negative result | nothing | RIPPLE |
 | `bq` | blank rod (leading zero or empty column) (**GDEF ligature**) | nothing, zero advance | RIPPLE, ZEROS |
 | `h{v}`, `hMinus`, `hRem`, `hErr` | final hidden result glyph | nothing | ZEROS, REMAINDER, PAD |
-| `eqDone`; `hs…`; `res…` | `=` of a sealed expression; sealed hidden glyph; visible result glyph | `=`; nothing; the underlined result | SEAL; SEAL; SEAL and REVEAL |
+| `eqDone`; `hs…`; `res…` | `=` of a sealed expression; sealed hidden glyph; visible result glyph | `=`; nothing (since D51: a pending block ▮, see below); the underlined result | SEAL; SEAL; SEAL and REVEAL |
 
 Two facts about this table matter for safety (Section 4.10). Every tag and confirmed glyph left of the result
 draws exactly the character it replaces, with the same advance. Every inserted glyph (the padding and grid
 cells left of `=`, everything after `=`) is empty and zero-width until it becomes a `res…` glyph [code: `glyph_inventory.add_hidden_state`, `add_grid_cell`; v1 §4,
-invariant "every internal glyph is zero-width and blank"].
+invariant "every internal glyph is zero-width and blank"]. The release candidate has one exception, made on
+purpose by D51: the 14 sealed glyphs `hs0`…`hs9`, `hsMinus`, `hsRem`, `hsErr` and `hsPoint` draw a solid
+underlined block at digit width, so that a reveal cut short on HarfBuzz 15.2 or newer shows blocks and not a
+shorter number (Section 4.10). `test_invariants` holds them as an explicit allow-list of the zero-advance
+invariant [D51; RT5-B B6 for the count of 14].
+
+In the release candidate the + and − rows of this table (`aP`, `baV`, `bsV`, `stopA`, `slotA`, `bA…`, `s…`,
+`sd…`, `dx…`) no longer exist; the chain families that replace them are listed in Section 4.11.2.
 
 GDEF classes in the shipped font [measured, §4.A]: 2,046 base glyphs, 61 ligatures (`baV`, `bsV`, `bq`,
 `bx*`) and 131 marks (the combining-mark glyph, the 30 blank cells `xbMb`, `xbMt`, `xbT`, and the 100
-carry-save body cells `xsR`), plus `.notdef`: 2,239 glyphs.
+carry-save body cells `xsR`), plus `.notdef`: 2,239 glyphs. Release candidate [measured RC, §4.A]: 2,627 base
+glyphs, 53 ligatures (the 40 row heads `bx{L,M,T,U}*`, the 10 hidden chain digits `dH*`, `ptH`, `padH` and
+`bq`), the same 131 marks, and one unclassified glyph: 2,812 glyphs.
 
 ---
 
 ## 4.3 The pipeline
 
-The font has 20 top-level lookups, each wrapped in a Type 7 Extension lookup [D8]. Nineteen are registered
-under `rlig` only [D25]; BEADS, which only changes how finished digits are drawn, is registered under `ss01`
-only [D39]. All run in one stage in LookupList order (hypothesis H7 of Chapter 3), so every lookup is one pass
-over the whole line, and every pass runs over every expression on the line. A pass that has nothing to do for
-an operator costs that operator only coverage misses [research/06 §2.2].
+The release candidate has 26 top-level lookups, each wrapped in a Type 7 Extension lookup [D8]. Twenty-three
+are registered under `rlig` only [D25]. Three are display lookups, outside `rlig`: BEADS, which only changes
+how finished digits are drawn, under `ss01` [D39], and CAPS_LOWER (under `smcp`, `pcap`) and CAPS_UPPER (under
+`c2sc`, `c2pc`), which touch letters only and keep synthesized small caps from splitting the run [D49, C-2].
+All run in one stage in LookupList order (hypothesis H7 of Chapter 3), so every lookup is one pass over the
+whole line, and every pass runs over every expression on the line. A pass that has nothing to do for an
+operator costs that operator only coverage misses [research/06 §2.2].
 
-The table gives, for each lookup, the values measured in the shipped font [measured, §4.A, script `reach.py`]
-and the rule counts from `build/GlyphCalc-Regular.stats.json`. "Reach" is the longest backtrack (B) or
-lookahead (F) of any rule, in glyphs of the lookup's view.
+The table gives, for each lookup, the values measured in the release-candidate Regular font [measured RC,
+§4.A] and the rule counts from `build/GlyphCalc-Regular.stats.json`, which agree with the compiled font except
+for the three display lookups (the stats file counts one rule per subtable; the compiled tables hold 10, 26
+and 26 mappings). "Reach" is the longest backtrack (B) or lookahead (F) of any rule, in glyphs of the lookup's
+view. R = 169 is the number of value rods of a + / − chain (Section 4.11). Strict differs only in CONFIRM (80
+rules and subtables).
 
 | # | Lookup | Type | Flag | Rules | Subtables | Reach | Operators | Job |
 |---|---|---|---|---|---|---|---|---|
 | 0 | GLUE | 6 | – | 1 | 1 | B 1 | all | identity match on every adjacent pair of covered glyphs (D26) |
-| 1 | TAG | 8 | – | 36 | 36 | B 3, F 2 | all | right guard; tag `=`, B, operator, A |
-| 2 | CONFIRM | 6 | – | 34 | 34 | B 1, F 1 | all | left boundary; revert malformed chains; confirm; × row kinds |
-| 3 | PAD | 2 | – | 253 | 1 | – | all | insert padding, rods, grid rows, slots |
-| 4 | COPY_A | 6 | – | 10 | 10 | B 23 = N+3 | ÷ | slot reads its A digit |
-| 5 | FETCH_B | 8 | – | 26 | 26 | B 171 = W+2 | +, − | rod k reads b_k |
-| 6 | FETCH_A | 8 | IgnoreLigatures | 26 | 26 | B 172 = W+3 | +, − | rod k reads a_k (B hidden); column sum or difference |
-| 7 | MUL_FILL_A0 | 8 | IgnoreLigatures IgnoreMarks | 10 | 10 | B 22 = N+2 | × | row 0 reads A |
-| 8 | MUL_FILL_A | 8 | – | 10 | 10 | F 22 = N+2 | × | other rows copy A from the row to the right |
-| 9 | MUL_CSA | 8 | – | 101 | 101 | F 22 = N+2 | × | carry-save accumulation |
-| 10 | MUL_CARRY | 8 | – | 21 | 21 | F 1 | × | carry ripple along the top row |
-| 11 | MUL_READ | 8 | IgnoreLigatures IgnoreMarks | 13 | 13 | B 42 = 2N+2 | × | product rod c reads column c |
-| 12 | LOCAL | 6 | – | 57 | 1 | B 1 | −, ÷ | sign of a difference; remainder transducer |
-| 13 | RIPPLE | 8 | – | 13 | 13 | F 1 | +, − | carry and borrow; blank empty rods |
-| 14 | REMAINDER | 6 + 2 | – | 2 | 2 | F 1 | ÷ | append `r` and the remainder |
-| 15 | ZEROS | 6 | – | 12 | 12 | B 1, F 1 | all | leading zeros; minus sign; overflow to `dead`; normalise to `h…` |
-| 16 | SEAL | 6 | IgnoreLigatures | 3 | 3 | B 1, F 1 | all | last forward pass: seal each result from its `=`; last glyph visible |
-| 17 | REVEAL | 8 | – | 1 | 1 | F 1 | all | uncover sealed glyphs right to left |
-| 18 | BEADS | 1 | – (`ss01`) | 1 | 1 | – | all | draw result digits as soroban rods (display only) |
-| 19 | CLOSURE | 3 | – | 1 | 1 | – | – | no-op in shaping; keeps subsetters from dropping glyphs |
+| 1 | TAG | 8 | – | 80 | 80 | B 3, F 9 | all | right guard (written answers, D42, D50); tag `=`; tag + / − operands by index t from the right, points, signs and operators; tag B of ×, the divisor, A of × and ÷ |
+| 2 | CONFIRM | 6 | – | 77 | 77 | B 2, F 1 | all | left boundary; revert malformed chains; term signs; hyphen guard; × row kinds |
+| 3 | PAD_OPERANDS | 6 + 2 | – | 36 | 1 | B 9 | +, − | pad each operand's fraction to F = 8 glyphs (a virtual point for an integer) |
+| 4 | PAD | 2 | – | 252 | 1 | – | all | insert × and ÷ padding, the chain frame, grid rows, ÷ slots |
+| 5 | COPY_A | 6 | – | 10 | 10 | B 23 = N+3 | ÷ | slot reads its A digit |
+| 6 to 9 | FETCH_1 to FETCH_4 | 8 | IgnoreLigatures | 29 each | 29 each | B 172 to 175 = R+t+2, F 1 | +, − | rod k adds digit k of operand t to its signed sum; then operand t is hidden |
+| 10 | NORMALIZE | 8 | – | 31 | 31 | F 1 | +, − | signed column sum and carry to signed digit and carry; unused rods to `bq` |
+| 11 | MUL_FILL_A0 | 8 | IgnoreLigatures IgnoreMarks | 10 | 10 | B 22 = N+2 | × | row 0 reads A |
+| 12 | MUL_FILL_A | 8 | – | 10 | 10 | F 22 = N+2 | × | other rows copy A from the row to the right |
+| 13 | MUL_CSA | 8 | – | 101 | 101 | F 22 = N+2 | × | carry-save accumulation |
+| 14 | MUL_CARRY | 8 | – | 21 | 21 | F 1 | × | carry ripple along the top row |
+| 15 | MUL_READ | 8 | IgnoreLigatures IgnoreMarks | 13 | 13 | B 42 = 2N+2 | × | product rod c reads column c |
+| 16 | LOCAL | 6 | – | 60 | 1 | B 1 | +, −, ÷ | sign of a chain result; remainder transducer |
+| 17 | RIPPLE | 8 | – | 14 | 14 | F 1 | +, − | magnitude with borrow; the point passes the borrow |
+| 18 | REMAINDER | 6 + 2 | – | 2 | 2 | F 1 | ÷ | append `r` and the remainder |
+| 19 | ZEROS | 6 | – | 14 | 14 | B 1, F 2 | all | leading zeros; minus sign; overflow to `dead`; normalise to `h…`, `hPoint` |
+| 20 | SEAL | 6 | IgnoreLigatures | 3 | 3 | B 1, F 1 | all | last forward pass: seal each result from its `=`; last glyph visible |
+| 21 | REVEAL | 8 | – | 2 | 2 | F 1 | all | uncover sealed glyphs right to left; re-hide the sealed glyphs of a cut seal (D51) |
+| 22 | BEADS | 1 | – (`ss01`) | 1 | 1 | – | all | draw result digits as soroban rods (display only) |
+| 23 | CAPS_LOWER | 1 | – (`smcp`, `pcap`) | 1 | 1 | – | letters | a–z to A–Z (display only, D49) |
+| 24 | CAPS_UPPER | 1 | – (`c2sc`, `c2pc`) | 1 | 1 | – | letters | A–Z to themselves (display only, D49) |
+| 25 | CLOSURE | 3 | – | 1 | 1 | – | – | no-op in shaping; keeps subsetters from dropping glyphs |
 
-Totals: 97 lookups (20 top-level, the rest nested Type 1 and Type 2 bodies), 400 subtables, 1,442 rules,
-GSUB 127,548 bytes [build stats; v2 §5]. Nesting depth is 1: the forward chain passes (GLUE, CONFIRM,
-COPY_A, LOCAL, REMAINDER, ZEROS, SEAL) call nested Type 1 or Type 2 lookups, and those call nothing. Type 8
-lookups cannot call nested lookups at all [Chapter 2 §2.2].
+Totals: 135 lookups (26 top-level, the other 109 nested Type 1 and Type 2 bodies), 621 subtables, 1,748
+rules, GSUB 167,644 bytes [stats; D53]. Nesting depth is 1 [measured RC, §4.A]: the forward chain passes
+(GLUE, CONFIRM, PAD_OPERANDS, COPY_A, LOCAL, REMAINDER, ZEROS, SEAL) call nested Type 1 or Type 2 lookups, and
+those call nothing. Type 8 lookups cannot call nested lookups at all [Chapter 2 §2.2]. The longest backtrack
+is FETCH_4's 175 glyphs (`build/*.stats.json` writes 174 and 175 for "longest backtrack" and "longest
+context" from a formula; see the author notes).
 
-Which lookups act on which operator:
+At 80d0e45 (D43) the pipeline had 20 top-level lookups: GLUE, TAG (36 rules), CONFIRM (34), PAD (253),
+COPY_A, FETCH_B (Type 8, no flag, B 171 = W+2), FETCH_A (Type 8, IgnoreLigatures, B 172 = W+3), the five
+MUL_* lookups as above, LOCAL (57), RIPPLE (13), REMAINDER, ZEROS (12), SEAL, REVEAL (1 rule), BEADS and
+CLOSURE; 97 lookups, 400 subtables, 1,442 rules, GSUB 127,548 bytes [v2 §5; D43]. Section 4.5 describes that
+build's + and − passes.
+
+Which lookups act on which operator in the release candidate [measured RC, §4.A, the streams of Section 4.11.6
+and of Sections 4.6.4 and 4.7.2; the counts are for a result of more than one glyph, otherwise REVEAL has
+nothing to do]:
 
 | Operator | Lookups that rewrite its glyphs, in order | Count |
 |---|---|---|
-| `+` | GLUE, TAG, CONFIRM, PAD, FETCH_B, FETCH_A, RIPPLE, ZEROS, SEAL, REVEAL | 10 |
-| `−` | the same plus LOCAL (sign) | 11 |
+| `+`, `−`, chain of 2 operands | GLUE, TAG, CONFIRM, PAD_OPERANDS, PAD, FETCH_1, FETCH_2, FETCH_3, NORMALIZE, LOCAL, RIPPLE, ZEROS, SEAL, REVEAL | 14 |
+| chain of 3 or 4 operands | the same with FETCH_4 | 15 |
 | `×` | GLUE, TAG, CONFIRM, PAD, MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_CARRY, MUL_READ, ZEROS, SEAL, REVEAL | 12 |
 | `÷` | GLUE, TAG, CONFIRM, PAD, COPY_A, LOCAL, REMAINDER, ZEROS, SEAL, REVEAL | 10 |
 | `÷0` | GLUE, TAG, CONFIRM, PAD, SEAL | 5 |
 
-GLUE rewrites nothing visible: it replaces each glyph by itself through a nested call, which only marks the
-pair unsafe-to-break [D26]. The counts include it because it is a pass that matches.
+For a chain of n < 4 operands, FETCH_{n+1} finds no operand and only marks every rod exhausted (Section
+4.11.4); for n = 4 the rods are left live and NORMALIZE accepts both states. GLUE rewrites nothing visible: it
+replaces each glyph by itself through a nested call, which only marks the pair unsafe-to-break [D26]. The counts
+include it because it is a pass that matches.
 
 **Why this order.** Three constraints fix it.
 
 1. TAG must run before CONFIRM because the right guard has to see the expression to the right of an `=` in
    its tagged form, and that needs a right-to-left pass; the left boundary needs a left-to-right pass.
-2. PAD inserts after validation, so only valid expressions grow. This keeps malformed text untouched and the
-   CoreText growth bounded [D29].
+2. PAD_OPERANDS and PAD insert after validation, so only valid expressions grow. This keeps malformed text
+   untouched and the CoreText growth bounded [D29]. PAD_OPERANDS comes first because the fetch distance of
+   Section 4.11 assumes every operand already ends in exactly F fraction glyphs.
 3. SEAL is the **last forward pass** and REVEAL is the only later pass that can make a digit visible. This is
    the fail-closed rule (Section 4.10). Every computing pass sits before SEAL. The five MUL_* lookups are
-   Type 8 and could sit anywhere between PAD and SEAL; they come after FETCH_A [research/v2-multiply §2].
+   Type 8 and could sit anywhere between PAD and SEAL; they come after the chain passes (after FETCH_A at
+   80d0e45) [research/v2-multiply §2].
 
 **Lineage.** v1 had 13 top-level lookups and padded both operands of + and − to N = 20 [v1 §3]. v2 replaced
 COPY_B by FETCH_B and FETCH_A (D36), added BEADS (D39) and the five MUL_* lookups (D43), and removed the v1
 one-digit multiplier with its 10 nested MB_* lookups, so the total went down from 117 (v1) and 102 (before
-D43) to 97 [v2 §3.3, §5].
+D43) to 97 [v2 §3.3, §5]. After the first red-team round, D49 added CAPS_LOWER and CAPS_UPPER and D51 a
+second REVEAL rule. The syntax extensions (D52, D53) replaced FETCH_B and FETCH_A by PAD_OPERANDS, FETCH_1 to
+FETCH_4 and NORMALIZE: 26 top-level lookups and 135 in all [D53; v2 §5].
 
 ---
 
 ## 4.4 The front end: GLUE, TAG, CONFIRM, PAD
+
+Scope of this section. GLUE and the × and ÷ rules below are those of the release candidate. The + and −
+rules of TAG, CONFIRM and PAD described here (position-free `aP`/`bT` tags, `baV`/`bsV`, `eqA`/`eqS` with
+W+1 rods) are those of 80d0e45; in the release candidate + and − operands are tagged by their index in a
+chain and padded by PAD_OPERANDS (Section 4.11.1). The guard rules gained the RT4 fixes of D50 and the chain
+rules of D52; Section 4.9 gives the current set.
 
 ### 4.4.1 GLUE
 
@@ -242,7 +292,10 @@ later views rely on.
 
 ### 4.4.4 PAD (Type 2)
 
-One Type 2 lookup with 253 rules performs every insertion [code: `emit_pad`]:
+One Type 2 lookup with 253 rules performs every insertion [code: `emit_pad`]. In the release candidate it has
+252: the two rows for `eqA` and `eqS` are replaced by one, `eqC` → `eqC sgnSlot stopC slotC×R` (R = 169, so
+171 glyphs inserted), and the fraction padding of + and − operands is done before it by PAD_OPERANDS
+(Section 4.11.1) [measured RC, §4.A; stats]. The table is the 80d0e45 version:
 
 | Glyph | Becomes | Rules |
 |---|---|---|
@@ -255,11 +308,19 @@ One Type 2 lookup with 253 rules performs every insertion [code: `emit_pad`]:
 | `eqD0` | `eqD0 hErr` | 1 |
 
 Insertions happen only here and in REMAINDER (two glyphs per ÷ expression with a non-zero remainder), both before SEAL. This matters
-for the CoreText growth cap (Section 4.10.2, item 4).
+for the CoreText growth cap (Section 4.10.2, item 4). In the release candidate PAD_OPERANDS also inserts
+(F+1 glyphs at most per operand), and it too runs before SEAL.
 
 ---
 
 ## 4.5 Addition and subtraction: rods at constant distance (D36)
+
+**Status of this section.** It describes the two-operand rod adder and subtractor of D36 as built at 80d0e45,
+with FETCH_B and FETCH_A, and all its streams were measured on that build. The release candidate no longer
+contains these two lookups: D53 replaced them by one fetch pass per chain operand (Section 4.11), which reads
+at distance R+t+2 instead of W+2 and W+3. The section is kept because the release-candidate mechanism is the
+same idea one step further: Lemma 4.7 of Section 4.11 is Lemma 4.1 with every operand already read hidden,
+and the sign-magnitude back end (LOCAL, RIPPLE, Claim 4.4) and the overflow rule carry over almost unchanged.
 
 ### 4.5.1 Layout
 
@@ -447,9 +508,10 @@ runs to W = 32,000 in HarfBuzz but would break the growth cap.
 
 **Correctness, summary.** PROVEN (sketch) by Claims 4.2 to 4.4 and the ripple argument, for all p, q ≤ W.
 VERIFIED-EMPIRICALLY: 321 smoke cases including 169-digit sums, negatives and 170-digit overflow [D36]; CoreText
-and hb-shape 14.2.1 gave identical streams on 69 random 1 to 169-digit sums [D36]; the full suite numbers are
-in Chapter 5 `[[v2: final suite numbers]]` (on main at 80d0e45: HarfBuzz 15 267,574 / 267,574 lines in
-Regular, 0 aborts [v2 §10]).
+and hb-shape 14.2.1 gave identical streams on 69 random 1 to 169-digit sums [D36]; on main at 80d0e45 the
+HarfBuzz 15 suites gave 267,574 / 267,574 lines in Regular, 0 aborts [D43; v2 §10]. These numbers are for the
+D36 mechanism. The release candidate's + and − are the chain mechanism of Section 4.11, whose suite numbers
+are in Section 4.11.8 and Chapter 5.
 
 ---
 
@@ -623,7 +685,9 @@ Reading it, by columns (c = j + k'):
 The shipped font (N = 20) gives the final stream
 `pad×18 aV1 aV2 opV_multiply bxT3 xc_0_0_0×19 xc_4_0_0 xc_0_0_1 bxL4 xsR_0_0×19 xsR_4_0 xsQ_8_0 eqDone bq×38 res4 res0 res8`,
 107 glyphs, the same digits [measured, §4.A; v2 §3.9]. `512*512=` gives `262144` in 129 glyphs; 20 nines times
-20 nines gives all 40 digits [measured, §4.A; D43].
+20 nines gives all 40 digits [measured, §4.A; D43]. On the release candidate the per-pass streams of `12*34=`
+(N = 20) are identical to these; only the lookup numbering moved (the chain passes now sit between PAD and
+the grid, and leave a × line untouched) [measured RC, §4.A].
 
 ### 4.6.5 Resources, and why the shipped grid replaced the 7-pass prototype
 
@@ -704,6 +768,10 @@ The display is `17÷5=3r2`.
 For `7÷0=`: CONFIRM gives `aF7_1 opV_divide dV0 eqD0`, PAD gives `pad×19 aV7 opV_divide dV0 eqD0 hErr`, and SEAL
 gives `… eqDone resErr`. The display is `7÷0=E`.
 
+The `17÷5=` streams were re-measured on the release candidate and are identical, pass for pass [measured RC,
+§4.A]. Exact decimal quotients, with the repeating part (the repetend) marked by a bar, are the planned v2.1
+extension (D55, in progress; Chapter 8 §8.5); nothing of it is in the release candidate.
+
 Resources: N+3 = 23 glyph reach; `1/7=` grows to 45 glyphs from 4 characters (11.25×) [measured, §4.A]; the
 worst line of the whole font on the HarfBuzz 2.6.4 nested-call budget is `17/5=` at 23.1% [D43]; 73 µs median
 on HarfBuzz 15 [v2 §5].
@@ -728,6 +796,11 @@ Rules in order [code: `emit_zeros`]:
    becomes `hMinus` (D38).
 4. Every remaining result state becomes its hidden final glyph `h{v}`.
 
+In the release candidate the + and − rules read the chain states instead: a leading zero after `bq` is blanked
+only when a digit (not the point) follows it, so the one zero before the point stays; the point state becomes
+`hPoint`; the minus goes on the blank rod (or the blanked zero) left of the first digit shown, and the sign
+slot guarantees that such a rod exists. ZEROS has 14 rules [code: `emit_zeros`; stats; Section 4.11.5].
+
 Since D38, rods with no digit are blanked by RIPPLE (a Type 8 rewrite, no nested call), and `bq` is a GDEF
 ligature that SEAL steps over. Nested calls per expression therefore grow with the number of result digits,
 not with W [D38; Chapter 6 §6.3.2].
@@ -751,6 +824,20 @@ the whole result [Chapter 2 §2.2]. Both cost O(1) per result glyph. v1's REVEAL
 
 `dead`, the leading blanks and the grid cells are not sealable, so an overflowed expression gets `eqDone` but
 no END, and shows nothing.
+
+**Release candidate: pending blocks and the re-hide rule (D51).** The sealed glyphs `hs…` now draw a solid
+underlined block at digit width (Section 4.2), and REVEAL has a second rule:
+
+```
+REVEAL  rsub @SEALED_DIGIT' @HIDDEN_FINAL     by [h…];                    # hs… before an unsealed h… -> h…
+```
+
+It fires only when SEAL was cut inside an expression, so that the last sealed glyph has a hidden, unsealed
+right neighbour: on HarfBuzz 12.0 to 15.1 after an abort, and on 11.x and earlier after a refused nested call.
+The ripple then re-hides the whole sealed prefix and the expression shows nothing, as before D51. On
+HarfBuzz 15.2 and newer no lookup runs after an abort, REVEAL included, so the blocks of a cut SEAL or REVEAL
+stay visible: a pending result, not a number [D51; code: `emit_reveal`]. Without the rule, blocks stayed on
+2.6.4 (1,320 shapings) and 14.2.1 (5,239) of the D51 sweep [D51]. Section 4.10 gives the argument.
 
 ### 4.8.3 BEADS (`ss01`, display only)
 
@@ -785,6 +872,21 @@ cover never reach GSUB in the same run, because the browser falls back to anothe
   of a run is not valid, so a run split inside A can only make the result disappear, not shorten A into a
   plausible wrong sum [RT1-1; Chapter 6 §6.4.3]. The strict font has `=` removed from its bad predecessors.
 
+Release-candidate additions [D50, D52]:
+
+- **A space run after an operator is no boundary (D50, A1).** An operator, a look-alike operator or dash,
+  `√ ∛ ∜ ± ∓ ′ ″ ‴ ° ‰`, or `x`/`X` after a digit, an operator or a space run blocks A across any run of spaces
+  that follows it, in both fonts: `10 - 3+2=` and `- 5+3=` show nothing. `=` does not block, so `1+1= 2+2=`
+  still computes both.
+- **Look-alikes and foreign digits are covered (D50, A4/A9).** 162 glyphs in the raw-text block (look-alike
+  operators, dashes, currency, `≠`, roots, primes, mathematical, super- and subscript, Arabic-Indic, Devanagari
+  and circled digits) keep these characters in the run, where they are bad predecessors and never compute.
+- **Strict sentinel (D50, A8).** In Strict, an `=` directly after a digit is not a start marker, so
+  `1+1=2+2=` and `8/2=9/3=` show nothing there (at 80d0e45 Strict showed `4` and `3`).
+- **Signed chains (D52).** The leftmost element of a + / − chain may be a sign, and the sign itself must pass
+  the boundary rule: `-3+5=` computes in Regular, `x-3+5=` and `--3+5=` do not, and a sign after spaces and an
+  operator (`1 - -3+5=`) is invalid by the A1 rule.
+
 ### 4.9.2 Right guard (RT1-3, D35, D36, D40, D42)
 
 The right guard protects an `=` that is followed by text which already reads as an answer. TAG leaves `=` raw
@@ -798,12 +900,29 @@ when it is followed by:
 - any number of spaces and then a digit that is **not** the start of another valid expression (D35, D40).
   The `spG` chain makes "any number" cost O(1) per glyph.
 
-What counts as "the start of another valid expression" is an A tag. For + and − the A tag carries no position,
-so a well-formed but too-long + / − expression after `= ` still releases the guard; its own overflow then gives
-it no result [D36]. For × and ÷ an A of more than N digits is tagged `aO`, which is in the guard class, so the
-guard holds [D36, D43].
+The release candidate widens the written-answer part [D50 A3; D52]:
 
-Measured outcomes [measured, §4.A, decoded with `build/*.display.json`]:
+- `=` directly followed by **any visible glyph and then a digit** stays raw (`@GUARD_VISIBLE`): `2+2=?5`,
+  `1+1=x2`;
+- `=` directly followed by `[sign].digit` stays raw (`2+2=-.5`);
+- across spaces, the sign and point set adds the dashes U+2010 to U+2015 and U+FE63, full-width `±`, and the
+  currency signs, **unless a valid signed chain starts there**: the sign's own chain tag releases the guard, as
+  an A tag does;
+- `=` directly followed by a combining mark stays raw, and `≠ ≮ ≯` are their own glyphs (D50, A2).
+
+Still computing, on purpose: `1+1=-x`, `2+2=-`, `1+1=)`, `2+2=?`, `7+5= ____` [D50]. The example lines of this
+list (`2+2=?5`, `1+1=x2`, `2+2=-.5` as typed; `2+2=?` and `1+1=-x` computing in Regular) were checked on the
+release candidate [measured RC, §4.A].
+
+What counts as "the start of another valid expression" is an A tag, or in the release candidate the leftmost
+tag of a chain (a sign or an operand-t digit). For + and − these tags carry no position and no width check,
+so a well-formed but too-long + / − expression after `= ` still releases the guard; its own overflow then gives
+it no result [D36; research/v2-syntax §2 item 4]. For × and ÷ an A of more than N digits is tagged `aO`, which
+is in the guard class, so the guard holds [D36, D43].
+
+Measured outcomes on the release candidate [measured RC, §4.A, whole line shaped with the full font, decoded
+with `build/*.display.json`; no shaping aborted]. Lines start without a space, so Strict computes only after
+an `=` or a space inside the line.
 
 | Line | Regular shows | Strict shows | Why |
 |---|---|---|---|
@@ -814,22 +933,29 @@ Measured outcomes [measured, §4.A, decoded with `build/*.display.json`]:
 | `1 000+1=` | `1 000+1=` | `1 000+1=` | a space after a digit is not a boundary |
 | `2+2= 5` | `2+2= 5` | `2+2= 5` | right guard across a space |
 | `1+1= 2+2=` | `1+1=2 2+2=4` | `1+1= 2+2=4` | the A tag of `2+2=` releases the guard (D35) |
-| `1+1=2+2=` | `1+1=2+2=` | `1+1=2+2=4` | first `=` guarded in both; in Strict it is also the sentinel of `2+2=` |
+| `1+1=2+2=` | `1+1=2+2=` | `1+1=2+2=` | first `=` guarded in both; Strict: `=` after a digit is not a sentinel (D50, A8) |
+| `8/2=9/3=` | `8/2=9/3=` | `8/2=9/3=` | as `1+1=2+2=` |
 | `3-5=-2` | `3-5=-2` | `3-5=-2` | signed answer guards `=` (D42) |
 | `2+2=.5` | `2+2=.5` | `2+2=.5` | decimal answer guards `=` (D42) |
 | `2+2=-` | `2+2=4-` | `2+2=-` | a sign with no digit does not guard (D42) |
-| `2+2= -3+5=` | `2+2= -3+5=` | `2+2= -3+5=` | a sign is a bad predecessor of A, so `-3+5=` never starts an expression |
-| `8/2=9/3=` | `8/2=9/3=` | `8/2=9/3=3` | as `1+1=2+2=` |
+| `1+1=)`, `7+5= ____` | `1+1=2)`, `7+5=12 ____` | as typed | no digit after the visible glyph (D50) |
+| `2+2= -3+5=` | `2+2=4 -3+5=2` | `2+2= -3+5=2` | a valid signed chain after `= ` releases the guard (D52) |
+| `1+1= -3+5=` | `1+1=2 -3+5=2` | `1+1= -3+5=2` | the same |
+| `2+2= –3+5=` (en dash) | as typed | as typed | an en dash is no sign: the guard holds, and the dash blocks `3+5=` (D50, D52) |
+| `1+1=-3+5=` | as typed | as typed | Regular: sign right after `=` guards; Strict: `=` after a digit is no sentinel (D52) |
 | `2+2= 3*12=` | `2+2=4 3*12=36` | `2+2= 3*12=36` | × needs only A ≤ N to release the guard (D43) |
-| `2+2=  1-` + 170 ones + `=` | `2+2=4  1-1…1=` | `2+2=  1-1…1=` | a too-long + / − expression still releases the guard (D36) |
-| `2+2= ` + 21 ones + `*2=` | unchanged | unchanged | × with A > N is tagged `aO`, which guards |
-| `12×34= 56` | unchanged | unchanged | right guard |
-| `1+2+3=`, `3×4×5=`, `1.5×2=`, `-3×4=` | unchanged | unchanged | chains, decimals and signed operands are not yet syntax (Section 4.11) |
+| `12×34= 56` | as typed | as typed | right guard |
+| `3×4×5=`, `1.5×2=`, `-3×4=`, `2+3*4=` | as typed | as typed | no chains, decimals, signs or mixing with × and ÷ (D52) |
+| `2+2=  1-` + 170 ones + `=` | `2+2=4  1-1…1=` | `2+2=  1-1…1=` | 80d0e45, not re-measured: a too-long + / − expression still releases the guard (D36) |
+| `2+2= ` + 21 ones + `*2=` | as typed | as typed | 80d0e45, not re-measured: × with A > N is tagged `aO`, which guards |
 
-Two rows show the strict sentinel at work inside a line: in Strict, `1+1=2+2=` shows `4` after the second `=`
-and `8/2=9/3=` shows `3`. Each displayed result is the correct value of the expression that follows the
-sentinel `=`. The red-team case list has `=1+1= =2+2=` for this rule but no case where the sentinel is the `=`
-of a guarded expression [`tests/rt1_cases.py` lines 53 to 69].
+The chain lines (`1+2+3=`, `-3+5=`, `1.5+2=`, the hyphen guard) are in Section 4.11.7.
+
+At 80d0e45 two rows differed: in Strict, `1+1=2+2=` showed `4` after the second `=` and `8/2=9/3=` showed `3`,
+because the guarded `=` of the first expression served as the sentinel of the second. Each displayed result was
+the correct value of the expression after the sentinel, but the line read as a false equation; RT4-A reported it
+as A8 and D50 removed it. `2+2= -3+5=` showed nothing in both fonts, because a sign was then a bad predecessor
+of A.
 
 ### 4.9.3 Layout safety: reads never leave their expression (D19)
 
@@ -888,6 +1014,17 @@ fail-closed, or unsafe [D33]. Every GlyphCalc font must be one of the first two.
 D37 calls a line with both kinds PARTIAL; that is allowed. WRONG, some expression showing digits that are not
 its result, is not.
 
+**Refined for HarfBuzz 15.2 and newer (D51).** The first red-team round found that the property above, as
+argued at 80d0e45, rested on an engine fact that changed in HarfBuzz 15.2: Type 8 lookups no longer run after
+an abort (RT4-B F1; Chapter 6 §6.3.2). The release candidate promises a third outcome, on those versions only:
+
+> Each expression shows exactly its correct result, nothing, or pending blocks (▮), possibly followed by the
+> true last digits of its result. It never shows a number that is not its result. Blocks appear only when
+> HarfBuzz 15.2 or newer stops shaping partway [D51].
+
+The abort sweeps count a block outcome as PENDING, a form of no result; WRONG still means a number that is not
+the result.
+
 ### 4.10.2 The argument. ARGUED
 
 The argument uses four facts.
@@ -896,24 +1033,41 @@ The argument uses four facts.
   `eqDone`) draws exactly that character with the same advance, and every inserted glyph other than `res…`
   (and `bead…`) is empty with zero advance: `pad` and the × grid cells left of `=`, the rods, slots and
   hidden results after it (Section 4.2). So the only way a line can show something that was not typed is
-  through `res…` glyphs.
+  through `res…` glyphs. In the release candidate there is one more visible inserted family, the 14 sealed
+  glyphs `hs…`, which draw a block that no reader can take for a digit, a sign or a point (D51); `hs…` glyphs
+  are written only by SEAL.
 - **F2 (writers).** `res…` glyphs are written only by SEAL's END rule and by REVEAL. REVEAL writes `res…`
   only on a sealed glyph whose right neighbour is already `res…`. So every visible result block ends, on its
   right, with a glyph written by SEAL's END rule. BEADS only renames `res` digits.
 - **F3 (END).** SEAL is a forward pass whose backtrack reads its own output. It writes END on a glyph only
   if every sealable glyph between the expression's `=` and that glyph was sealed earlier in the same pass, and
   no sealable glyph follows. So an expression has an END only if SEAL processed its whole result.
-- **F4 (position).** SEAL is the last forward lookup in the LookupList. Every insertion (PAD, REMAINDER) and
-  every computing pass comes before it.
+- **F4 (position).** SEAL is the last forward lookup in the LookupList. Every insertion (PAD_OPERANDS, PAD,
+  REMAINDER) and every computing pass comes before it.
 
 Now take each failure mode of Chapter 3 §3.5 and Chapter 6.
 
-1. **HarfBuzz 12.0 and later, budget abort.** After the abort no forward lookup runs, while Type 8 lookups do
+1. **HarfBuzz 12.0 to 15.1, budget abort.** After the abort no forward lookup runs, while Type 8 lookups do
    [research/01 §7.3]. If the abort happens before SEAL starts, no END exists anywhere (F3), so no `res`
    glyph is ever written (F2), and the Type 8 passes that still run write only hidden glyphs (F1). If the
    abort happens inside SEAL, everything before SEAL completed, so every expression whose result SEAL
    finished is exactly correct; the expression in which the abort lands has no END; expressions to its right
-   were not reached. REVEAL then uncovers only the finished ones. This is the PARTIAL case of D37.
+   were not reached. REVEAL then uncovers only the finished ones. This is the PARTIAL case of D37. In the
+   release candidate the expression cut inside SEAL has visible `hs…` blocks and no END; REVEAL's second rule
+   sees a sealed glyph before an unsealed hidden one and re-hides the sealed prefix right to left, so it too
+   shows nothing (Section 4.8.2).
+1b. **HarfBuzz 15.2 and newer, budget abort (D51).** After the abort no lookup runs at all: HarfBuzz checks
+   `buffer->successful` in `apply_backward`, in the stage loop and between the nested lookup records of one
+   rule [D51, orchestrator check of the 14.2.1 and 15.2.0 sources]. If the abort lands before SEAL, no `hs…`
+   or `res…` glyph exists and the line shows its typed text. If it lands inside SEAL, the expressions SEAL
+   finished show their END digit and blocks; the one cut shows blocks only. If it lands inside REVEAL, an
+   expression shows blocks followed by the true trailing glyphs of its result, which REVEAL uncovered right to
+   left. No rule can repair this afterwards, because nothing runs. So the 80d0e45 font, whose sealed glyphs
+   were empty, showed the true tail alone, a shorter and wrong-looking number (`129+871=000`); with blocks, the
+   tail is preceded by one block per hidden glyph. REVEAL works right to left, so the minus of a negative
+   result, its leftmost glyph, is still under a block whenever any block is shown, and no cut shows a
+   misleading sign. A point can be uncovered before the integer digits, so forms such as `▮.5` occur; RT5-B
+   judged them cosmetic under this policy (B4).
 2. **HarfBuzz 11.x and earlier, nested-call budget.** There is no abort; an exhausted nested call is refused
    silently and shaping continues [research/01 §0 finding H; D38]. The remaining budget never increases, so
    once one call is refused, every later call in the run is refused. SEAL uses one nested call per sealed
@@ -923,16 +1077,20 @@ Now take each failure mode of Chapter 3 §3.5 and Chapter 6.
 3. **HarfBuzz 2.x output-length cap** (max(32·len, 8,192) glyphs). Measured: a line of many short sums that
    exceeds it shows no result on the whole line, never a wrong digit [D38; v2 §4].
 4. **CoreText growth cap.** If the glyph count exceeds 128 times the input length at any stage, every later
-   lookup is skipped [D29]. The count grows only in PAD and REMAINDER, both before SEAL (F4), so SEAL is
-   skipped and nothing is shown. The cap is not reached by any shipped expression: the worst is `1+1=` at
-   43.5× [v2 §5].
+   lookup is skipped [D29]. The count grows only in PAD and REMAINDER (and PAD_OPERANDS), all before SEAL
+   (F4), so SEAL is skipped and nothing is shown. The cap is not reached by any shipped expression: the worst
+   was `1+1=` at 43.5× at 80d0e45 [v2 §5] and is `1+1=` at 48.25× (193 glyphs; Strict `=1+1=` 38.8×) in the
+   release candidate [report: coretext-Regular.json, coretext-Strict.json; D53].
 5. **Display feature.** BEADS runs after REVEAL. If it is skipped, the digits stay in 7-segment form, which is
    still the right answer.
 
 **Status.** ARGUED. The argument is complete relative to the engine semantics it cites, which are SOURCED
 from HarfBuzz code and VERIFIED by trace [Chapter 3 §3.5; research/01 §7.3; D33], and to the drawing facts,
 which are checked by the outline decoder [v2 §10]. It is not a statement about DirectWrite, which is untested
-[Chapter 6 §6.1 row 26].
+[Chapter 6 §6.1 row 26]. The episode of D51 is the warning attached to this label: the 80d0e45 version of the
+argument was complete relative to the semantics it cited, and those semantics stopped being true in a later
+engine release. An ARGUED claim is only as current as the engine versions it was checked against, here 2.6.4,
+3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.0.0 and 15.2.0.
 
 ### 4.10.3 Evidence
 
@@ -944,6 +1102,18 @@ which are checked by the outline decoder [v2 §10]. It is not a statement about 
 | Grid prototype, HarfBuzz 15 abort sweep, N = 16 and N = 20 | 12,431 and 9,331 aborted shapings, 0 WRONG | research/v2-multiply §4 |
 | Grid prototype, budget exhaustion on 2.6.4, 3.4.0, 11.0.0 (burner passes) | 0 WRONG | research/v2-multiply §4 |
 | HarfBuzz 2.6.4, `1+1= ` × n | n = 48 to 51 and 71 to 77 show no result on the whole line; other n compute every sum; never wrong | D38; v2 §4 |
+
+The rows above are the 80d0e45 build. Release candidate [D53; the report files named]:
+
+| Run | Result | Source |
+|---|---|---|
+| Forced-abort sweep, uharfbuzz 15.0, per-lookup thresholds (D47), 41 lines: Regular 4,150 aborted shapings | correct 132, no result 3,998, PARTIAL 20, pending 0, **WRONG 0** | abort-safety-Regular.json |
+| Same, Strict: 4,102 | 131 / 3,953 / 18 / 0 / **0** | abort-safety-Strict.json |
+| Negative control: the v1 font before the SEAL/REVEAL rework, same harness | **790 WRONG** of 21,636, verdict unsafe | abort-safety-v1-control.json |
+| Real engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 (budget-override probes, every op in SEAL and REVEAL, 24 samples in every other op-charging lookup, 43 lines), both fonts: 141,092 aborted shapings over 12 sweeps | **WRONG 0** in every sweep; pending blocks only on 15.2.0 (Regular 11,273 of 28,156; Strict 11,277 of 28,247) | abort-engines.json |
+| Negative control: the pre-D50 font (`tests/fixtures/d50-control`, before the D51 blocks) on 15.2.0 | **5,948 WRONG** of 21,164 | abort-engines-control.json |
+| RT5-B, per-op cuts at every budget on 14.2.1 and 15.2.0, 12 v2-syntax lines, both fonts | 481,283 cuts, **WRONG 0**; pending 0 on 14.2.1, 3,485 on 15.2.0 | RT5-B §"Abort safety"; Section 4.11.8 |
+| HarfBuzz 2.x output cap, six versions, packed lines | 2.6.4: 170 of 172 packed lines correct, 2 blank (`blank_over_hb2_buffer_cap`); 3.4.0 and later 172 of 172 | hb-versions.json; D52 |
 
 ### 4.10.4 Why fail-closed and not abort-exact
 
@@ -961,6 +1131,13 @@ The price is the PARTIAL class: an abort inside SEAL on a line of several sums s
 abort point and not the others [D37]. v1's SEAL was one substitution per `=`, which a forced abort almost
 never hit; v2's walks every result glyph, so aborts land inside it often [D37].
 
+On HarfBuzz 15.2 and newer even fail-closed in the strict sense ("result or nothing") is out of reach, and the
+price becomes the PENDING outcome. A reveal would have to be atomic to avoid it, and it cannot be: every
+visibility change is a separate glyph substitution, an abort can fall between any two, and the only
+operations that change several glyphs at once (a Type 4 ligature, a Type 2 expansion) would need one glyph
+per possible result value. So every intermediate state of a reveal must look like no number, which is what the
+blocks are for [D51]. Chapter 6 §6.3.4 states this as a claim with its hypotheses (ARGUED).
+
 ### 4.10.5 Cost discipline that keeps aborts rare
 
 Fail-closed makes an abort safe, not invisible: the user sees no answer. The constructions therefore also
@@ -974,27 +1151,342 @@ keep the cost per character low on every engine generation.
 - **Sanitizer.** Worst 6.38% of the 2.6.4 sanitizer budget; wildcard classes are kept to one or two
   contiguous glyph-ID ranges [D43; RT2; Chapter 6 §6.2].
 
+Release candidate: worst sanitizer use 8.15% (Regular) and 8.16% (Strict), both on 2.6.4, and 3.50 to 4.78%
+on the other five versions [report: hb-versions.json]; the subtable cap is 3.79% used, so 26 complete walks
+would fit before the GSUB is dropped [report: sanitizer_budget.json]. `@WILD_READ` occupied 3 glyph-ID ranges at
+80d0e45 (bound amended to 3 in D45); the release-candidate glyph order puts it back in 2, and each FETCH_t
+wildcard is 2 ranges [D45 update; D53; `tests/test_invariants.py`]. On HarfBuzz 15, a packed
+`1+1=` now uses 25.8% of the op budget per expression, against 6.7% before the chain passes [D53]: the four
+fetch passes each match a span of about R glyphs per column read (Section 4.11.8).
+
 ---
 
-## 4.11 Syntax extensions: decimals, a negative first operand, chains
+## 4.11 Syntax extensions: decimals, a signed first operand, chains (D52, D53)
 
-`[[v2-syntax: being integrated]]`
+At 80d0e45 none of these was syntax: `1+2+3=`, `1.5+2=` and `-3+5=` showed no result in either font
+[measured, §4.A; D43]. In the release candidate one mechanism handles all three for + and −: a **signed
+multi-operand decimal accumulator** on the same 169-rod frame as D36 [D52, D53; research/v2-syntax §0]. × and ÷
+are unchanged and take none of the extensions. The design and a prototype were made by an Opus sub-agent
+(research/v2-syntax.md); the integrated font differs from the prototype in one respect that matters for
+reading that file: the prototype turned unused rods into GDEF marks and ran the back end with IgnoreMarks,
+while the integrated font uses the blank ligature `bq` for them, as D38 does, and keeps LOCAL and ZEROS
+without a flag [measured RC, §4.A; code: `emit_normalize`]. Everything below is the integrated font.
 
-This section will describe the v2 syntax extensions when they land on main. As of 80d0e45 none of them is
-syntax: `1+2+3=`, `3×4×5=`, `1.5×2=` and `-3×4=` show no result in either font [measured, §4.A; D43]. What is
-known now:
+The section answers the three questions the earlier placeholders left open. D42's sign guard is now released
+by a signed number that starts a valid chain (Section 4.11.7). Chains are built not as research/05 §8 proposed
+(intermediate results in fixed-width registers) but by one fetch pass per operand index into a shared
+accumulator. Decimals are aligned by padding every operand to F fraction glyphs, so the constant-distance read
+of D36 survives. Decimal quotients for ÷ are not part of v2.0 (Section 4.7.2).
 
-- **Negative first operand.** D42 makes a signed number after `=` guard the `=`. When signed operands land,
-  that guard is to be released for a signed number that starts another expression [D42].
-- **Chains.** research/05 §8 constructs chained addition and subtraction of M operands in L = M + 5 passes,
-  keeping intermediate results in fixed-width registers so that later fetches stay at constant offsets
-  (CONSTRUCTED). research/06 §9 and D20 planned chains of up to 4 operands for v2.
-- **Decimals.** research/06 §5.1 notes that decimal quotients for ÷ continue the remainder transducer with
-  a_i = 0 (design). research/06 §2.2 places a fraction-trim pass in the back end.
-- **Safety requirement.** Each extension needs RT1-style misread cases that show "correct or no result, never
-  wrong" before it ships [v2 §12].
+### 4.11.1 Grammar and front end
 
-`[[v2-syntax: passes, glyph families, worked examples and evidence for each extension]]`
+```
+additive  = [sign] number (addop number){1..M-1} "="          M = 4 operands
+number    = digit{1..W} ( "." digit{1..F} )?                 F = 8, W = R - (F+1) = 160
+addop     = "+" | "-" | "−" (U+2212)
+sign      = "-" | "−"                                        (no unary "+")
+```
+
+[D52; research/v2-syntax §1]. Evaluation is left to right. The result is exact and has as many fraction digits
+as the longest operand fraction (`1.50+2.5=4.00`); exactly one zero stays before the point (`1.5−2=-0.5`), and
+there is never a `-0` (`0.5-0.5=0.0`). Only the leftmost operand may have a sign, directly before its first
+digit, with no space after it. W went down from 169 to 160 so that the frame R = W + F + 1 = 169 rods stays
+the same size [D52].
+
+**TAG** (right to left) tags operands by index t, counted from the right: operand 1 ends at `=`, operand t+1
+ends at the operator tagged `oT{t}`. Digits right of a point (or of an operand without a point) become
+`xT{t}_v`; a point with 1 to F tagged digits after it becomes `ptT{t}`; digits left of it become `xI{t}_v`. An
+operator with a digit on its left and an operand-t tag on its right becomes `oT{t}_{plus|hyphen|minus}`, for
+t ≤ M − 1. A sign before the leftmost tagged operand becomes `sgT_{hyphen|minus}` [code: `emit_tag`]. A point
+with more than F digits after it is not tagged, and an operand t > M is never tagged, so such lines show
+nothing (`1.123456789+1=`, `1+2+3+4+5=`).
+
+**CONFIRM** (left to right) confirms from the leftmost element. Every confirmed digit records its operand index
+and its **term sign** s ∈ {P, H, N}: P for a term added, N for a term subtracted with `−` or under a leading
+sign, H for a term subtracted with an ASCII hyphen. The glyphs are `cd{t}{s}_v` for digits, `cp{t}{s}` for the
+point, `oV{t}_op` for operators, `sgV_…` for the sign and `eqC` for the `=` of a confirmed chain. The leftmost
+element (a sign, or a digit of an operand t ≥ 2) must pass the left-boundary rule of Section 4.9.1; any chain
+tag not confirmed reverts to what was typed. The **hyphen guard** is one rule per operator index:
+
+```
+sub @CD_{t+1}H oT{t}_hyphen' by hyphen;        # a second ASCII '-' operator breaks the chain
+```
+
+so in `2024-12-23=` operator 1 reverts to a plain hyphen, operand 1 and `=` stay raw, and nothing is computed
+[D52; code: `emit_confirm`].
+
+**PAD_OPERANDS** (Type 6, one nested Type 2 call per operand) makes every operand end in exactly F fraction
+glyphs: looking back at most F + 1 glyphs from the operator or `eqC` on its right, a point followed by j
+confirmed digits gets F − j glyphs `pad{t}`, and an integer gets a virtual point `vpt{t}` and F pads. **PAD**
+then replaces `eqC` by `eqC sgnSlot stopC slotC×R`: a sign slot, a top rod (column R+1) and R value rods
+[code: `emit_pad_operands`, `emit_pad`]. After both, every operand has its point (real or virtual) in the same
+column relative to its right end, which is what makes a constant-distance read possible.
+
+### 4.11.2 Glyph families
+
+All counts are glyphs in the release-candidate Regular font [measured RC, §4.A].
+
+| Family | Count | Pass | Meaning | GDEF |
+|---|---|---|---|---|
+| `xT{t}_v`, `xI{t}_v`, `ptT{t}`, `oT{t}_op`, `sgT_…` | 40, 40, 4, 9, 2 | TAG | operand, point, operator and sign tags | base |
+| `cd{t}{s}_v`, `cp{t}{s}`, `oV{t}_op`, `sgV_…`, `eqC` | 120, 12, 9, 2, 1 | CONFIRM | confirmed with operand index and term sign | base |
+| `pad{t}`, `vpt{t}` | 4, 4 | PAD_OPERANDS | fraction padding, virtual point (empty) | base |
+| `sgnSlot`, `stopC`/`stopX`, `slotC`/`nrX`, `ptrL`/`ptrX`, `ovfC` | 8 | PAD, FETCH | frame: sign slot, top rod, never-real rod (live / exhausted), point rod, overflow | base |
+| `rv{p\|n}{x}_{L\|X}`, x = 0 to 9M = 36 | 146 | FETCH | a rod that has read a real digit: signed column sum x, live or exhausted | base |
+| `dH{v}`, `ptH`, `padH` | 12 | FETCH | operand glyphs already read (draw the typed digit or point; pads stay empty) | ligature |
+| `ne{e}_{c}`, `ptc{c}`, `bq` | 133, 7, 1 | NORMALIZE | signed digit e ∈ [−9, 9] with outgoing carry c ∈ [−3, 3]; the point with its carry; blank | base; `bq` ligature |
+| `sg{e}{P\|M}`, `sgU`, `p{U\|P\|M}` | 39, 3 | LOCAL | digit with the result's sign (P, M) or still undecided (U) | base |
+| `rs{m}_{b}`, `rn{m}_{b}`, `pR{U\|P\|M}{b}` | 40, 6 | RIPPLE | magnitude digit m with borrow b, positive or negative result | base |
+| `hPoint`, `hsPoint`, `resPoint` | 3 | ZEROS, SEAL, REVEAL | the point of the shown result (the minus reuses `hMinus` and `resMinus`) | base |
+
+The hidden operands are ligatures so that the next FETCH pass, which ignores ligatures, does not count them;
+that is the whole trick of Lemma 4.7. They draw what was typed, so F1 of Section 4.10.2 holds.
+
+### 4.11.3 The fetch distance
+
+Number the value rods k = 1 to R from the right; the top rod is k = R + 1. After PAD_OPERANDS, number the
+glyphs of operand t from its right end, k = 1 being its last fraction glyph; glyph F + 1 is its point.
+
+**Lemma 4.7 (distance R+t+2).** At the start of FETCH_t, if operands 1 to t − 1 have been hidden (by FETCH_1
+to FETCH_{t−1}), then in the IgnoreLigatures view glyph k of operand t lies exactly R + t + 2 glyphs to the
+left of rod k, for every k ≤ R + 1 that is no larger than the operand's length.
+
+*Proof.* Between the two glyphs lie: the k − 1 glyphs of operand t right of glyph k (base glyphs); operands 1 to
+t − 1, all ligatures and skipped; the t − 1 operators `oV{t−1}` … `oV{1}` and `eqC`, which are t base glyphs;
+the sign slot and the top rod; and the R − k value rods left of rod k. That is (k − 1) + t + 2 + (R − k) =
+R + t + 1 glyphs, so the distance is R + t + 2. Nothing else lies there: PAD inserted only the frame, and
+PAD_OPERANDS inserted only pads inside operands. ∎
+
+**Status:** PROVEN. It is the same counting argument as Lemma 4.1 and an instance of Chapter 3's Lemma 5, with
+one more fact: a lookup flag removes a whole block of hidden operands from the count. For R = 169 the four
+distances are 172, 173, 174 and 175, the measured backtracks of FETCH_1 to FETCH_4 (Section 4.3).
+
+### 4.11.4 FETCH_t (Type 8, IgnoreLigatures)
+
+Each FETCH_t has 29 single-rule subtables, in this order [code: `emit_fetch`; stats]:
+
+1. **Exhaustion** (3 rules): a rod, the point rod or the top rod whose right neighbour, already rewritten in
+   this pass, is exhausted becomes exhausted.
+2. **Padding** (1): `pad{t}` at distance R+t+2: the rod stays live with its value unchanged.
+3. **Point** (1): `cp{t}…` or `vpt{t}` at that distance: the rod becomes the point rod `ptrL`.
+4. **Real digits** (19, one per signed value δ ∈ [−9, 9]): a confirmed digit of operand t with term sign s and
+   value v, s·v = δ, at that distance: the rod's sum x becomes x + δ, live and real.
+5. **Overflow** (1): a confirmed digit of operand t at the top rod's distance: the top rod becomes `ovfC`.
+6. **Nothing found** (3): any other rod becomes exhausted.
+7. **Hide** (1): every glyph of operand t becomes `dH{v}`, `ptH` or `padH`.
+
+Rule 7 comes last in the rule list, but it acts on operand glyphs, which lie left of the rods, so a right-to-left
+pass reaches them only after every rod of their expression has read them.
+
+**Claim 4.8 (the accumulator).** For a confirmed chain with n operands, after FETCH_1 to FETCH_4:
+
+- rod k (k ≤ R) holds x_k = Σ_t s_t·a_{t,k}, where a_{t,k} is the digit of operand t in column k (0 for a pad
+  or beyond the operand) and s_t = ±1 is its term sign; |x_k| ≤ 9n ≤ 36;
+- the rod is *real* exactly when some operand has a digit (not a pad) in column k; the point rod (column
+  F + 1) is always `ptr…`, because every padded operand has a real or virtual point there;
+- the top rod is `ovfC` exactly when some integer part has more than W digits;
+- no rod reads a glyph outside its own expression.
+
+*Proof sketch.* Induction on t, with Lemma 4.7 for the position of every read. Within FETCH_t, rods are
+processed right to left. Rod k ≤ L_t (the padded length of operand t) finds glyph k of operand t at distance
+R + t + 2 and applies rule 2, 3 or 4. Rod L_t + 1 finds the glyph left of operand t: an operator of index
+t, a sign, or the text before the chain. None of these is in a source class, so rule 6 marks the rod
+exhausted, and from there rule 1 marks every rod to its left exhausted before any read rule is tried. This is
+the exhaustion chain of D36 (Claim 4.2). It keeps reads inside the expression together with the layout-safety
+argument of Section 4.9.3 (ARGUED): every glyph of a read window must be in WILD_t (the frame, the operators of
+index below t and operand t), and two expressions are always separated by a glyph outside it, such as a space
+or a raw `=`. The top rod reads
+glyph R + 1 of operand t, which exists only if the integer part has more than R − F − 1 = W digits (rule 5).
+For n < 4, FETCH_{n+1} finds no operand: every rod is either exhausted by rule 6 or by the chain. NORMALIZE
+accepts both flags, so a 4-operand chain, whose rods stay live, needs no fifth pass. The bound on |x_k| holds
+because each pass adds one digit of absolute value at most 9. ∎
+
+**Status:** PROVEN (sketch). The sketch was written for this thesis from the generator code and D53; nobody has
+reviewed it independently. The column model of D53 (Section 4.11.8) checks the rule-level reachability that the
+sketch relies on, not the sketch itself.
+
+### 4.11.5 NORMALIZE and the back end
+
+**NORMALIZE** (Type 8, right to left, 31 rules) reads each rod's sum x and the carry c_in that its right
+neighbour, already rewritten in this pass, passes on, and writes
+
+```
+(e, c_out) = (x + c_in − 10·trunc((x + c_in)/10), trunc((x + c_in)/10))      as ne{e}_{c_out}
+```
+
+[code: `emit_normalize`]. So e has the sign of x + c_in or is 0, and |c_out| ≤ ⌊39/10⌋ = 3 by induction. The
+point rod passes its carry through as `ptc{c}`. A rod that no operand reached becomes `bq` (a ligature that the
+forward passes after it never see), unless a non-zero carry arrives, in which case it becomes the digit
+`ne{c}_0`. A point rod whose right neighbour is `bq` becomes `bq` too: no operand has a fraction. The sign slot
+always becomes `bq`.
+
+LOCAL, RIPPLE and ZEROS are the v1 subtraction back end extended to signed digits. LOCAL (forward) passes the
+sign of the leftmost non-zero digit to the right (`sg{e}P`, `sg{e}M`; `sgU` while only zeros have been seen;
+`ovfC` counts as undecided, the integration bug of D53). RIPPLE (Type 8, right to left) turns the signed digits
+into magnitude digits with a borrow (`rs…` for a positive result, `rn…` for a negative one), and the point
+passes the borrow. ZEROS blanks leading zeros except the one before the point, writes `hPoint`, puts the minus
+on the blank rod left of the first digit shown (the sign slot guarantees that one exists), turns `ovfC` and
+everything after it into `dead`, and maps a zero with an undecided sign to a positive zero, so no `-0` can
+appear [code: `emit_local`, `emit_ripple`, `emit_zeros`].
+
+**Claim 4.9 (chain correctness).** For every chain of the grammar of Section 4.11.1 whose integer parts have at
+most W digits, the release-candidate pipeline shows exactly the value Σ_t s_t·A_t, with as many fraction
+digits as the longest operand fraction, one zero before the point when the integer part is zero, a minus sign
+exactly when the value is negative, and no other glyph. If an integer part has more than W digits, the
+expression shows nothing.
+
+*Proof sketch.* By Claim 4.8 the rods hold x_k. NORMALIZE's identity x_k + c_{k−1} = e_k + 10·c_k (the point
+column passing its carry unchanged), summed over the columns with their place values, gives
+Σ_k x_k·10^{p(k)} = Σ_k e_k·10^{p(k)}: the final carry is moved into the next rod by the `ne{c}_0` rule, and
+|c| ≤ 3 makes that one digit. So the value V = Σ_t s_t·A_t has the signed-digit form Σ_j e_j·10^j with
+|e_j| ≤ 9. Since |Σ_{j<k} e_j·10^j| ≤ 10^k − 1 < 10^k, the sign of V is the sign of the leading non-zero e_j,
+which LOCAL computes; then |V| = σ·Σ e_j·10^j is an ordinary subtraction of the negative part from the positive
+part, which RIPPLE performs with a borrow, as in Claim 4.4. A column is real exactly when some operand had a
+digit there (Claim 4.8), so the trailing fraction columns that only pads reached are `bq`, and the scale is the
+longest fraction. Leading zeros and the minus are as described above. With more than W integer digits, `ovfC`
+turns into `dead` and SEAL never seals it. ∎
+
+**Status:** PROVEN (sketch), with the same caveat as Claim 4.8. VERIFIED-EMPIRICALLY by the suites of Section
+4.11.8.
+
+### 4.11.6 Worked examples
+
+Measured on the release-candidate Regular font, one prefix of the `rlig` list at a time [measured RC, §4.A].
+The glyph names are the internal names; the rod streams list only the non-blank right end.
+
+`1.5+2.25=` (193 glyphs after PAD):
+
+| After | Stream (operands; then the right end of the rods) |
+|---|---|
+| TAG | `xI2_1 ptT2 xT2_5 oT1_plus xI1_2 ptT1 xT1_2 xT1_5 eqAT` |
+| CONFIRM | `cd2P_1 cp2P cd2P_5 oV1_plus cd1P_2 cp1P cd1P_2 cd1P_5 eqC` |
+| PAD_OPERANDS | operand 2 gains `pad2×7`, operand 1 `pad1×6` |
+| FETCH_1 | `… nrX×159 rvp2_L ptrL rvp2_L rvp5_L slotC×6` (operand 1 hidden) |
+| FETCH_2 | `… rvp3_L ptrL rvp7_L rvp5_L slotC×6` |
+| FETCH_3 | the same with every `_L` as `_X` and `slotC` as `nrX` (no third operand) |
+| NORMALIZE | `bq×161 nep3_0 ptc0 nep7_0 nep5_0 bq×6` |
+| LOCAL, RIPPLE | `sgp3P pP sgp7P sgp5P`; `rs3_0 pRP0 rs7_0 rs5_0` |
+| ZEROS, SEAL, REVEAL | `h3 hPoint h7 h5`; `hs3 hsPoint hs7 res5`; `res3 resPoint res7 res5` |
+
+The display is `1.5+2.25=3.75`. The six trailing fraction rods held only padding and are blank.
+
+`12-4+7=` (205 glyphs): CONFIRM gives `cd3P_1 cd3P_2 oV2_hyphen cd2H_4 oV1_plus cd1P_7 eqC`. The ones rod goes
+7, then 7 − 4 = 3, then 3 + 2 = 5, and the tens rod gets 1 in FETCH_3; NORMALIZE gives `nep1_0 nep5_0` and the
+display is `15`. One ASCII hyphen is allowed; the term sign H only marks it for the hyphen guard.
+
+`10−2−3=` (205): the operands get term signs P, N, N (`cd3P_1 cd3P_0 oV2_minus cd2N_2 oV1_minus cd1N_3`). The
+ones rod goes −3, −5, −5 (FETCH_3 adds the 0 of `10`) and the tens rod +1: NORMALIZE gives `nep1_0 nen5_0`, the
+signed-digit form 1·10 − 5. LOCAL makes the sign positive (`sgp1P sgn5P`), RIPPLE borrows (`rs0_0 rs5_1`), and
+ZEROS blanks the leading zero: `5`.
+
+`1000-1=`: NORMALIZE `nep1_0 ne0_0 ne0_0 nen1_0`, RIPPLE `rs0_0 rs9_1 rs9_1 rs9_1`, display `999`. `3-5=`:
+NORMALIZE `nen2_0`, LOCAL `sgn2M`, display `-2` (ZEROS writes `hMinus h2`). `-3+5=`: TAG `sgT_hyphen`, CONFIRM
+`sgV_hyphen cd2N_3 oV1_plus cd1P_5 eqC`, display `2`. `1+2+3+4=`: FETCH_4 leaves the ones rod at `rvp10_L`,
+NORMALIZE gives `nep1_0 ne0_p1`, display `10`. `0.5-0.5=`: NORMALIZE `ne0_0 ptc0 ne0_0`, LOCAL `sgU pU sgU`,
+display `0.0`. `12*34=` and `17/5=` give the same streams as in Sections 4.6.4 and 4.7.2.
+
+### 4.11.7 Guards and misread cases
+
+The new syntax makes text compute that did not compute before, so the guards had to grow with it [D52;
+research/v2-syntax §1 and §7]. Outcomes measured on the release candidate, whole line, both fonts, no shaping
+aborted [measured RC, §4.A]; lines start without a space, so Strict computes only after a space or an `=`:
+
+| Line | Regular | Strict | Rule |
+|---|---|---|---|
+| `1.5+2=`, `3.14+1=`, `1.50+2.5=`, `0.1+0.2=` | `3.5`, `4.14`, `4.00`, `0.3` | nothing | decimals; scale of the longest fraction |
+| `0.5-0.5=`, `-0.5+0.5=`, `-0+0=` | `0.0`, `0.0`, `0` | nothing | never `-0` |
+| `99999999.99999999+0.00000001=` | `100000000.00000000` | nothing | carry through the point |
+| `-3+5=`, `-3-5=`, `−3−5=`, `-1.25-0.75=` | `2`, `-8`, `-8`, `-2.00` | nothing | signed first operand |
+| ` -3+5=`, `=-3+5=` | `2`, nothing | `2`, `2` | the sign passes the boundary rule |
+| `x-3+5=`, `--3+5=`, `+3+5=`, `5--3=`, `5+-3=`, `-3=` | nothing | nothing | sign rules |
+| `1+2+3=`, `1+2+3+4=`, `1-2+3-4=`, `-1+2+3+4=` | `6`, `10`, `-2`, `8` | nothing | chains, M = 4 |
+| `1+2+3+4+5=` | nothing | nothing | more than M operands |
+| `2024-12-23=`, `555-123-4567=`, `10-2-3=` | nothing | nothing | hyphen guard |
+| `10−2−3=`, `10-2−3=` | `5`, `5` | nothing | one ASCII hyphen, or U+2212 |
+| `2024−12−23=` | `1989` | nothing | the guard is ASCII-only (R5-A6: argued not a bug) |
+| `.5+1=`, `1.+1=`, `1.2.3+1=`, `1,5+2=`, `1.123456789+1=` | nothing | nothing | malformed numbers; fraction longer than F |
+| `- 5+3=`, `10 - 3+2=`, `1 - -3+5=` | nothing | nothing | a sign after spaces and an operator (D50, A1) |
+| `3-5=-2`, `2+2=.5`, `2+2=-.5`, `2+2=?5` | nothing | nothing | written answers (D42, D50 A3) |
+| `2+2= -3+5=`, `2+2= 1.5+1=` | `4` and `2`; `4` and `2.5` | `2`; `2.5` | a valid signed or decimal chain releases the guard |
+| `2+2= –3+5=` (en dash), `2+2= -3=` | nothing | nothing | the guard holds |
+| `3×4×5=`, `1.5×2=`, `-3×4=`, `2+3*4=` | nothing | nothing | no extensions for × ÷, no mixing |
+| `9`×160 `+1=` | `1` and 160 zeros (352 glyphs) | nothing | 160-digit operands; the top rod holds the final carry |
+| `1`×161 `+1=` | nothing | nothing | more than W integer digits |
+
+**Known residuals.** Each shows a number that the whole line does not mean, and none is a font-versus-oracle
+mismatch: the font does what the grammar says, and the grammar's boundary is the shaping run.
+
+- **Run split after the point** (research/v2-syntax §6): if an application splits `1.5+1=` after the point,
+  Regular sees `5+1=` and the line reads `1.5+1=6`. Strict shows nothing. This is RT1-1 with a new split point.
+  RT5-B found it in Firefox's 32,760-character cut (B2: `12.5+1=` drawn as `12.5+1=3.5` or `12.5+1=6`), the
+  documented RT4-B F2 class.
+- **Run split before a sign** (RT5-B B1): Firefox splits a line with no ordinary space at NBSP, so the tail of
+  `5␣-1.5+2=` (␣ = U+00A0) starts a run with a valid signed chain and Regular draws `0.5`; in v1 the tail never
+  computed. Chrome and WebKit show nothing, and so does Strict.
+- **A character the font does not cover before a sign** (RT5-A R5-A2): `π-0.14+1=` shows `0.86` in Regular,
+  because the fallback font splits the run in front of the sign.
+- **Operand-ending glyph, spaces, signed chain** (R5-A1): `(2+3) -3+5=` shows `2` in both fonts, which a
+  reader takes for `(2+3) − 3 + 5`. Measured on the release candidate: yes, in both [measured RC, §4.A].
+- **Look-alike decimal points not covered** (R5-A3): `1+1=．5` shows `1+1=2．5` in Regular (full-width point);
+  `1．5+2=` shows `7`.
+- **Visible glyph, then sign or point, then digit** (R5-A4): `7-9=(-2)` shows `7-9=-2(-2)` in Regular.
+- **Strict sentinel after spaces** (R5-A5): ` 1+1 =2+3=` shows `5` in Strict.
+
+D54 is the fix round for these (Section 4.11.9).
+
+### 4.11.8 Resources and evidence
+
+**Resources.**
+
+- *Growth.* `1+1=` grows from 4 to 193 glyphs: 2 × (F + 1) = 18 padding glyphs, the sign slot and the top rod,
+  and R = 169 rods. 48.25× in Regular and 38.8× in Strict (`=1+1=`, 194 glyphs), under CoreText's cap
+  [report: coretext-*.json; D53]. M does not change growth; F does [research/v2-syntax §5].
+- *HarfBuzz 2.x output cap.* 48.25× is above the 32× cap of HarfBuzz 2.x, so on 2.x a line of 43 or more packed
+  `1+1= ` units shows nothing (fail-closed, D52). The version matrix reports 2.6.4: 170 of 172 packed lines
+  correct and 2 blank `blank_over_hb2_buffer_cap`; 3.4.0 and newer: 172 of 172 [report: hb-versions.json].
+- *HarfBuzz 15 op budget.* A packed `1+1=` uses 25.8% of the op budget per expression, against 6.7% for the D36
+  adder [D53]: each fetch pass matches a window of about R glyphs per rod.
+- *Time (HarfBuzz 15, D53).* `1+1=` 51 → 208 µs, `12+30=` 58 → 238 µs, a 160-digit sum 3,985 → 9,015 µs. × and ÷
+  are unchanged. The suite medians are in Chapter 5.
+- *Sanitizer.* Worst 8.15% on 2.6.4 (Section 4.10.5).
+- *Size.* GSUB 127,548 bytes at 80d0e45 and 167,644 in the release candidate; WOFF2 20,776 and 30,304 bytes.
+  Most of the growth is the chain passes: WOFF2 went from about 25.6 KB after D51 to 30.3 KB [v2 §5; D53;
+  stats].
+
+**Coverage (D44 model extended, D53).** `tests/coverage_chain.py` models a chain column by column: which
+operands reach the column, carries bounded by [−(n−1)⁺, (p−1)⁺] for n subtracted and p added terms, and no
+NORMALIZE output whose digit and carry have opposite signs. It proves 3,085 of the 16,693 defined substitution
+mappings unreachable and generates a witness line for each of the others. All 13,608 reachable mappings are
+observed in the suites: 13,608 / 13,608 [D53; report: coverage-Regular.json]. Status: the model is CONSTRUCTED;
+the observation is VERIFIED-EMPIRICALLY.
+
+**Evidence.** All for the release candidate, HarfBuzz 15 (uharfbuzz) unless named; every line compared with the
+Python oracle.
+
+| Run | Result | Source |
+|---|---|---|
+| Chain suites: `chain` 3,000, `chain-short` 3,000, `chain-edge` 62, `answer-guard` 3,000, `exhaustive-chain` 10,431 (every `[sign] a op b` over 11 numbers, every `[sign] a op b op c` over 7, every operator triple of one 4-operand chain) | all pass, both fonts, 0 aborts | harfbuzz-*.json |
+| All HarfBuzz suites | Regular 287,320 / 287,320, Strict 287,364 / 287,364, 0 aborts `[[v2.0-final: confirm after D54]]` | D53; harfbuzz-*.json |
+| CoreText (macOS) | 3,055 / 3,055 lines per font; glyph streams equal to HarfBuzz on 3,046 / 3,046 | coretext-*.json |
+| Six HarfBuzz versions 2.6.4 to 15.2.0 | 12 / 12 PASS (4,888 Regular and 4,932 Strict lines each) | hb-versions.json |
+| Browsers (Playwright) | Chrome 91 / 91, Firefox 89 / 89, WebKit 82 / 82, plus their documented known rows | browsers-*.json; D53 |
+| Abort safety | Section 4.10.3: 0 WRONG on every sweep | abort-*.json |
+| RT5-A (main 97d7099) | 163 hand lines on six HarfBuzz versions, 0 disagreements; 150,000 structured random lines, 0 font-versus-oracle mismatches; 8,994 random signed decimal chains against Python's `Decimal`, 0 wrong | RT5-A |
+| RT5-B (main 97d7099) | per-op cuts on 14.2.1 and 15.2.0, both fonts, 481,283 shapings, 0 WRONG | RT5-B |
+
+### 4.11.9 Limits and what is pending
+
+- **Not built:** × and ÷ with decimals or signs, mixed chains and precedence, more than 4 operands, comma
+  decimals, unary `+` [D52]. These are v3 questions (Chapter 8 §8.5).
+- **The hyphen guard costs real chains:** `10-2-3=` needs `−` (U+2212) [D52; research/v2-syntax §6].
+- **The second red-team round's findings are not fixed in the release candidate.** RT5-A found seven policy
+  gaps (R5-A1 to R5-A7) and RT5-B six engine and application findings (B1 to B6) on main 97d7099; the
+  release candidate's font is the same. The fixes are D54, in progress on branch `rt5a-fix` (work-in-progress
+  commit 748d4c1: "signed-chain boundary, covered inert glyphs, look-alike separators, written-answer guard,
+  prose equality, sign needs an in-run space, crossed pending block"). D54 is not on main and has not been
+  verified; nothing in this chapter is measured with it. If it adopts RT5-B's suggested rule that a leading
+  sign needs an in-run space, `-3+5=` at the very start of a line will no longer compute in Regular.
+- **Untested:** DirectWrite, and real Safari on the release candidate (Chapter 5 §5.5).
 
 ---
 
@@ -1033,9 +1525,15 @@ because some are insurance for engines that behave differently.
 | ÷ by one digit correct for A ≤ N | PROVEN (sketch); VERIFIED-EMPIRICALLY |
 | Layout safety: no read leaves its expression | ARGUED per lookup; exercised by multi-expression suites |
 | Column locality: behaviour depends on digit values and local state, not on width | ARGUED; mapping-level reachability in D44 |
-| Fail-closed per expression on HarfBuzz and CoreText | ARGUED; VERIFIED-EMPIRICALLY (0 WRONG in 15,626 forced aborts per style; v1 control 790 WRONG) |
+| Fail-closed per expression on HarfBuzz and CoreText | ARGUED; VERIFIED-EMPIRICALLY (80d0e45: 0 WRONG in 15,626 forced aborts per style; release candidate: 0 WRONG in 4,150 and 4,102 uharfbuzz aborts and 141,092 aborts on six HarfBuzz versions; controls 790 and 5,948 WRONG) |
+| HarfBuzz 15.2 and newer: correct, nothing, or pending blocks, never a wrong number (D51) | ARGUED; VERIFIED-EMPIRICALLY (0 WRONG; pending only on 15.2.0) |
+| No atomic reveal exists, so intermediate states must look non-numeric (D51) | ARGUED (Chapter 6 §6.3.4) |
 | Fail-closed on DirectWrite | unknown, untested |
-| Syntax extensions | `[[v2-syntax: being integrated]]` |
+| Lemma 4.7: fetch distance R+t+2 | PROVEN |
+| Claim 4.8: the signed accumulator; exhaustion and overflow | PROVEN (sketch), not independently reviewed |
+| Claim 4.9: + − chains with decimals and a signed first operand correct, W = 160, F = 8, M = 4 | PROVEN (sketch); VERIFIED-EMPIRICALLY (chain suites, CoreText, six HarfBuzz versions, RT5-A fuzz) |
+| Chain coverage: 13,608 / 13,608 reachable mappings observed; 3,085 unreachable by the column model | model CONSTRUCTED; observation VERIFIED-EMPIRICALLY |
+| Guards of the new syntax (hyphen guard, sign and written-answer guards, sign release) | VERIFIED-EMPIRICALLY on the listed cases; RT5-A and RT5-B residuals open (D54 pending) |
 
 ---
 
@@ -1046,7 +1544,9 @@ one, so the buffer after lookup k equals the output of the same font with only t
 The script below enables a prefix of the `rlig` lookup list, re-serialises the font in memory and shapes the
 line with uharfbuzz. It was run with uharfbuzz 0.57.0 (HarfBuzz 15.0.0) on `glyphcalc/fonts/GlyphCalc-Regular.ttf`
 at 80d0e45, and on a font built from the same source with `--max-digits 3 --addsub-digits 4` for the ×
-example. The full-length streams were checked against the full font's output. The script does not check
+example. For `[measured RC]` the same method was run on the fonts of main 26f049f with the release-candidate
+list of 23 `rlig` lookups (below); in those fonts the exported glyph names are `uniXXXX.<internal>`, which
+`constants.internal_glyph_name` (or `testlib.open_font`) maps back to the internal names used in this chapter. The full-length streams were checked against the full font's output. The script does not check
 `hb_shape_full`'s success flag; every line used here is far inside the budgets of Section 4.10.5, and the same
 lines are in the abort-free suites.
 
@@ -1057,7 +1557,11 @@ from fontTools.ttLib import TTFont
 
 NAMES = ["GLUE", "TAG", "CONFIRM", "PAD", "COPY_A", "FETCH_B", "FETCH_A", "MUL_FILL_A0", "MUL_FILL_A",
          "MUL_CSA", "MUL_CARRY", "MUL_READ", "LOCAL", "RIPPLE", "REMAINDER", "ZEROS", "SEAL", "REVEAL",
-         "CLOSURE"]                                   # the rlig lookups, in LookupList order
+         "CLOSURE"]                                   # the rlig lookups, in LookupList order (80d0e45)
+# release candidate (26f049f):
+# NAMES = ["GLUE", "TAG", "CONFIRM", "PAD_OPERANDS", "PAD", "COPY_A", "FETCH_1", "FETCH_2", "FETCH_3",
+#          "FETCH_4", "NORMALIZE", "MUL_FILL_A0", "MUL_FILL_A", "MUL_CSA", "MUL_CARRY", "MUL_READ", "LOCAL",
+#          "RIPPLE", "REMAINDER", "ZEROS", "SEAL", "REVEAL", "CLOSURE"]
 
 font = TTFont(sys.argv[1])
 text = sys.argv[2]
@@ -1088,7 +1592,9 @@ The per-lookup reach in Section 4.3 was read from the compiled font: for every T
 **Sources and method.** The generator `glyphcalc/src/gsub_program.py` at 80d0e45 was read in full and taken as
 the ground truth. Every stream in the worked examples was re-derived (Appendix 4.A), including the two in
 v2 §3.4, which still hold on the D43 build. v2 §3.9 had no per-pass stream for ×; Section 4.6.4 supplies one
-from a reduced-width build of the same generator.
+from a reduced-width build of the same generator. For this revision the generator at 26f049f (the release candidate) was read for the
+chain passes, PAD, ZEROS, SEAL and REVEAL, and the streams, lookup table and guard outcomes marked
+`[measured RC]` were measured on its fonts.
 
 **Inconsistencies found between documents and code.**
 
@@ -1143,11 +1649,33 @@ from a reduced-width build of the same generator.
     CoreText report is `1*2=` at 21.25× and that 21.9× was the prototype's CoreText worst. Chapter 6 follows
     D43.
 
-**Observation, not an inconsistency.** In Strict, the sentinel `=` can be the guarded `=` of a preceding
-expression: `1+1=2+2=` shows `1+1=2+2=4` and `8/2=9/3=` shows `8/2=9/3=3` (Regular shows nothing for both).
-Each shown result is the correct value of the expression after the sentinel, so this is not a wrong answer
-under the D33 and D37 definitions. Whether the whole line misleads a reader is a red-team question; RT1's case
-list has no line of this shape.
+**Observation, now resolved.** At 80d0e45, in Strict, the sentinel `=` could be the guarded `=` of a preceding
+expression: `1+1=2+2=` showed `1+1=2+2=4` and `8/2=9/3=` showed `8/2=9/3=3`. Each shown result was the correct
+value of the expression after the sentinel, so it was not WRONG under D33 and D37, but RT4-A reported the line
+as misleading (A8) and D50 removed it; the release candidate shows nothing for both (Section 4.9.2). RT5-A
+found the residual with spaces (R5-A5: ` 1+1 =2+3=` shows `5` in Strict), open in D54.
+
+**Inconsistencies found in the release-candidate sources (this revision).**
+
+13. *Pending glyph count.* D51 was written with 13 sealed glyphs; since D53 added `hsPoint` there are 14 (RT5-B
+    B6). The log's D51 entry now carries that note, but its allow-list sentence still says "13-glyph". Section
+    4.2 uses 14.
+14. *Pending count in D53.* D53's evidence gives "pending blocks only on 15.2.0 (11,277)". That is the Strict
+    sweep; Regular has 11,273 [report: abort-engines.json]. Section 4.10.3 gives both.
+15. *Longest backtrack.* `build/*.stats.json` reports `longest_backtrack` 174 and `longest_context` 175 from its
+    formula; the compiled font's longest backtrack is 175 (FETCH_4, R + 4 + 2) [measured RC, §4.A]. Item 2's
+    code-side fix (measure, not compute) is still open.
+16. *WOFF2 size.* D53 and v2 §5 give "about 30.4 KB"; the stats file gives 30,304 B (30.3 KB). This chapter
+    uses the byte count.
+17. *Prototype versus integrated back end.* research/v2-syntax §3.5 describes GDEF marks `trl`, `byd`, `blk` and
+    IgnoreMarks on LOCAL, RIPPLE, ZEROS and SEAL. The integrated font has none of these: the blank is the
+    ligature `bq`, LOCAL and ZEROS have no flag and SEAL keeps IgnoreLigatures (Section 4.3). research/v2-syntax
+    §7 row 53 (Strict `1+1=-3+5=` shows 2) is also superseded: the release candidate shows nothing (D50 A8).
+18. *Docstring.* `emit_reveal` labels the re-hide rule "D50"; it is D51.
+19. *Abort semantics in Chapter 3 §3.5 and Chapter 6 §6.3.2.* "Type 8 lookups still run after an abort" is
+    false for HarfBuzz 15.2 and newer (D51). Both chapters now qualify it.
+20. *RT5-B total.* RT5-B's summary says "about 478,000" per-op cuts; its own table sums to 481,283. This chapter
+    uses the sum.
 
 **Items to strengthen before submission.**
 
@@ -1157,4 +1685,7 @@ list has no line of this shape.
   sequences can precede a valid A; the guard rules make this a finite case analysis that has not been written.
 - The fail-closed argument (4.10.2) depends on the engine semantics of Chapter 3 §3.5; it should be restated
   as a lemma with those semantics as explicit hypotheses.
-- Section 4.11 waits for the syntax extensions `[[v2-syntax: being integrated]]`.
+- Claims 4.8 and 4.9 (Section 4.11) were written for this revision from the generator code and D53; they need
+  an independent read, and Claim 4.9's carry bound and point-column step should be written out in full.
+- Sections 4.2 to 4.10 still give many 80d0e45 numbers and streams (marked as such). Re-measuring every stream
+  on the final v2.0 build, after D54, would let the chapter drop the two-build convention.

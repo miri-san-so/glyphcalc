@@ -257,7 +257,9 @@ is at most 255. Spans over 255 are not charged. Walking long contexts costs time
 
 **Abort semantics, VERIFIED.** From HarfBuzz 12.0, when `max_ops` runs out, the nesting limit is hit or
 `max_len` is exceeded, `buffer->successful` becomes false. Every later **forward** lookup does nothing.
-**Type 8 lookups still run.** Changes already made in place survive, and insertions of the failing lookup are
+**In 12.0 to 15.1, Type 8 lookups still run; in 15.2 and later they do not**: `apply_backward`, the stage loop
+and the nested-record loop check the flag too, so nothing runs after an abort, and the lookup in which it lands
+stops mid-pass [D51]. Changes already made in place survive, and insertions of the failing lookup are
 discarded. `hb_shape()`, which browsers use, ignores the failure flag, so the application receives the partial
 buffer [research/01 §7.3; research/05 §1.2]. In HarfBuzz 11.x and earlier, an exhausted nested call is
 skipped and shaping continues [research/01 §0 finding H]. Research/05 §1.2 states the abort semantics
@@ -424,7 +426,10 @@ R = 62 subtables, C = W+2 and W+3, S ≈ 90·W + 3 KB. G and R do not depend on 
 same core (Chapter 4 §4.5): rods inserted after `=` read b_k at the constant distance W+2 (FETCH_B, no
 flag) and a_k at W+3 in the B-free view (FETCH_A, `IgnoreLigatures`), with W = 169 [D36]. Its numbers
 cover the whole calculator (+, −, ×, ÷, guards and display), not the adder alone: 2,239 glyphs, 20
-top-level lookups, 97 lookups, 400 subtables, 1,442 rules, GSUB 127,548 bytes (D43 build) [D43; v2 §5].
+top-level lookups, 97 lookups, 400 subtables, 1,442 rules, GSUB 127,548 bytes (D43 build) [D43; v2 §5]. The
+v2.0 release candidate replaces FETCH_B and FETCH_A by one Type 8 fetch pass per chain operand, reading at
+R+t+2 in a view where the operands already read are hidden ligatures (Chapter 4 §4.11, Lemma 4.7): 2,812
+glyphs, 26 top-level and 135 lookups, GSUB 167,644 bytes [D53].
 The + and − rods add no glyphs that depend on W [D36].
 
 **Correctness** [research/05 §4.1, PROVEN by Lemma 5 and induction from k = 1 leftwards in ADD]. Slot r_k
@@ -458,13 +463,16 @@ adds exhaustive small cases: all 2,464,200 add and subtract cases at W = 3, 0 fa
 research/05 §5 update]. For the shipped fonts (D43 build): the exhaustive HarfBuzz suite gives Regular
 267,574 / 267,574 and Strict 267,618 / 267,618 lines correct with 0 aborts, CoreText 2,402 / 2,402 per
 style, and every defined GSUB mapping is either observed (9,281) or proven unreachable (1,486), so reachable
-coverage is 100 % [D43; D44]. Chapter 5 gives the suites.
+coverage is 100 % [D43; D44]. For the release candidate: Regular 287,320 / 287,320 and Strict 287,364 /
+287,364, CoreText 3,055 / 3,055, reachable coverage 13,608 / 13,608 with 3,085 mappings proven unreachable
+[D53]. Chapter 5 gives the suites.
 
 **Limits** [research/05 §9; D29]. Offset16 in type 8 and format-3 subtables caps the span at about 32,700
 glyphs (W = 32,000 builds, W = 33,000 did not). Within the 12.0 to 15.1 budget, K ≲ 16,000 for short inputs.
 Safari's 128× growth cap lowers the practical width for addition to about 169 [D29]. The shipped fonts use
 W = 169 for + and − [D36]. That number was derived from the growth of the v1 frame (3N+4 glyphs, so
-3N+4 ≤ 512 for `1+1=`). With rods, `1+1=` grows only to 174 glyphs (43.5×, inside the 64× target), so the
+3N+4 ≤ 512 for `1+1=`). With rods, `1+1=` grows only to 174 glyphs (43.5×, inside the 64× target; 193 glyphs and 48.25× in the
+v2.0 release candidate, whose 169 rods hold 160 integer and 8 fraction digits [D52, D53]), so the
 growth cap no longer binds at 169; W = 169 is a chosen width inside the measured limits (Chapter 4 §4.5.9).
 
 **The 3-pass adder** [research/05 §4.2, VERIFIED-EMPIRICALLY, W = 12, 200, 1,000]. It folds the tagging into

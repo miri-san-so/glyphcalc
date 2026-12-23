@@ -60,6 +60,7 @@ sys.path.insert(0, os.path.join(TESTS_DIR, "hb_versions"))
 
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
+import rt5_cases  # noqa: E402
 import test_abort_safety  # noqa: E402
 import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
@@ -368,6 +369,7 @@ def build_suites(cases, seed, max_digits, boundary_mode):
         rt1_lines = [case[0] for case in rt1_cases.RT1_CASES]
         rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
         rt4_lines, rt4_expected = rt4_cases.rt4_lines_and_expected(mode)
+        rt5_lines, rt5_expected = rt5_cases.rt5_lines_and_expected(mode)
         suites = [
             ("add", random_suite("+"), None),
             ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
@@ -378,6 +380,7 @@ def build_suites(cases, seed, max_digits, boundary_mode):
             ("edge", test_harfbuzz.edge_case_lines(max_digits), None),
             ("rt1", rt1_lines, rt1_expected),
             ("rt4", rt4_lines, rt4_expected),
+            ("rt5", rt5_lines, rt5_expected),
         ]
         if boundary_mode == constants.BOUNDARY_STRICT:
             split_lines = rt1_cases.strict_split_lines()

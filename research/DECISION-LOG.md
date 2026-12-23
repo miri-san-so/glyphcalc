@@ -863,6 +863,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     LAYOUT_DIV and WILD_FILL_A0).
   - Re-ordering glyph IDs was deferred because two fix branches add glyphs. The test catches any further
     fragmentation they cause.
+  - **Update (D52/D53):** the syntax integration's glyph order puts WILD_READ back in 2 ranges, and the bound
+    is restored to 2.
 - **Abort-sweep review** (same sub-agent; truncated-pipeline thresholds, all 28 corpus lines plus two
   169-digit lines). The 600-step sweep does reach every lookup that charges ops, but thinly:
   - 70–90% of the steps abort inside the burners before GLUE.
@@ -1139,7 +1141,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     - The only atomic multi-glyph operations (Type 4 ligature, Type 2 expansion) would need one glyph to encode the
       whole result.
     - So every intermediate state must look non-numeric.
-  - The zero-advance invariant gains an explicit 13-glyph allow-list, asserted in test_invariants. Blocks export as
+  - The zero-advance invariant gains an explicit 13-glyph allow-list (14 since D53, with `hsPoint`), asserted in test_invariants. Blocks export as
     U+0020 names, so they never enter PDF text, and get 1 em vertically (D49).
 - **Tests:**
   - `tests/test_abort_engines.py`, in run_all:
@@ -1148,7 +1150,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     - Decodes twice, from the display map and from the outlines, and requires the two to agree.
     - New outcome `pending`, counted as no result.
     - Fails on any WRONG, on any block before 15.2, and on any unhit lookup.
-    - Negative control: the pre-fix font in `tests/fixtures/d50-control/` must show WRONG on 15.2.
+    - Negative control: the pre-fix font in `tests/fixtures/d50-control/` must show WRONG on 15.2. The fixture
+      folder is named d50 because this entry was drafted as D50; the font predates D51.
   - `test_abort_safety` also classifies `pending`.
 - **Evidence** (Regular, per-op sweep; Strict the same):
 
@@ -1259,11 +1262,11 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - Orchestrator's uninterrupted full re-run on merged main (97d7099), `run_all --no-safari`: **ALL GREEN** in about 38 minutes.
     - Identical totals: invariants 288/288; HarfBuzz 287,320 and 287,364; coverage 13,608/13,608.
     - Browsers 91/89/82; PDF text and live typing pass; version matrix 12/12.
-    - The abort-engines step **ran**: 12 sweeps, 0 WRONG; pending blocks only on 15.2.0 (11,277). The control
+    - The abort-engines step **ran**: 12 sweeps, 0 WRONG; pending blocks only on 15.2.0 (Regular 11,273, Strict 11,277). The control
       detected the bug.
     - v1 control: 790 WRONG.
 - **Cost (Regular):**
-  - 2,812 glyphs; 135 lookups (26 top-level: 23 under `rlig`, plus the 3 display lookups BEADS, CAPS_LOWER and CAPS_UPPER); GSUB 167,644 B; WOFF2 about 30.4 KB (was 25.6 KB).
+  - 2,812 glyphs; 135 lookups (26 top-level: 23 under `rlig`, plus the 3 display lookups BEADS, CAPS_LOWER and CAPS_UPPER); GSUB 167,644 B; WOFF2 30,304 B (Strict 30,432 B; was 25,556 B).
   - + and − shaping on HarfBuzz 15: `1+1=` 51 → 208 µs, `12+30=` 58 → 238 µs, 160-digit 3,985 → 9,015 µs. × and ÷
     are unchanged.
   - Packed `1+1=` uses 25.8% of the HarfBuzz 15 op budget per expression (was 6.7%).

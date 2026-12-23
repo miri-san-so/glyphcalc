@@ -5,11 +5,11 @@
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
     "GlyphCalc-Regular.ttf": {
-      "percent": 8.152,
+      "percent": 8.12,
       "version": "2.6.4"
     },
     "GlyphCalc-Strict.ttf": {
-      "percent": 8.155,
+      "percent": 8.125,
       "version": "2.6.4"
     }
   },
@@ -144,7 +144,7 @@
       "font": "Regular/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=2868 of 2868 glyphs (without .notdef)"
+      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=3165 of 3165 glyphs (without .notdef)"
     },
     {
       "font": "Regular/ttf",
@@ -168,7 +168,7 @@
       "font": "Regular/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2869 glyphs vs 2869 in the inventory"
+      "detail": "3166 glyphs vs 3166 in the inventory"
     },
     {
       "font": "Regular/ttf",
@@ -186,7 +186,7 @@
       "font": "Regular/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Regular/ttf",
@@ -198,13 +198,13 @@
       "font": "Regular/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Regular/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2869/2869 as expected []"
+      "detail": "3166/3166 as expected []"
     },
     {
       "font": "Regular/ttf",
@@ -300,7 +300,7 @@
       "font": "Regular/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2684 (expected 2684), unassigned=['.notdef'], component class=0"
+      "detail": "base 2981 (expected 2981), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/ttf",
@@ -318,7 +318,7 @@
       "font": "Regular/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "623 subtables in 137 lookups (cap 16384), GSUB 169290 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=77, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "641 subtables in 137 lookups (cap 16384), GSUB 170848 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=91, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -329,13 +329,13 @@
         "TAG": {
           "index": 80,
           "type": 8,
-          "subtables": 80,
+          "subtables": 84,
           "flag": 0
         },
         "CONFIRM": {
           "index": 81,
           "type": 6,
-          "subtables": 77,
+          "subtables": 91,
           "flag": 0
         },
         "PAD_OPERANDS": {
@@ -489,8 +489,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 169290,
-      "total_subtables": 623
+      "gsub_bytes": 170848,
+      "total_subtables": 641
     },
     {
       "font": "Regular/woff2",
@@ -622,7 +622,7 @@
       "font": "Regular/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=2868 of 2868 glyphs (without .notdef)"
+      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=3165 of 3165 glyphs (without .notdef)"
     },
     {
       "font": "Regular/woff2",
@@ -646,7 +646,7 @@
       "font": "Regular/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2869 glyphs vs 2869 in the inventory"
+      "detail": "3166 glyphs vs 3166 in the inventory"
     },
     {
       "font": "Regular/woff2",
@@ -664,7 +664,7 @@
       "font": "Regular/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Regular/woff2",
@@ -676,13 +676,13 @@
       "font": "Regular/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Regular/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2869/2869 as expected []"
+      "detail": "3166/3166 as expected []"
     },
     {
       "font": "Regular/woff2",
@@ -778,7 +778,7 @@
       "font": "Regular/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2684 (expected 2684), unassigned=['.notdef'], component class=0"
+      "detail": "base 2981 (expected 2981), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/woff2",
@@ -934,7 +934,7 @@
       "font": "Strict/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=2868 of 2868 glyphs (without .notdef)"
+      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=3165 of 3165 glyphs (without .notdef)"
     },
     {
       "font": "Strict/ttf",
@@ -958,7 +958,7 @@
       "font": "Strict/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2869 glyphs vs 2869 in the inventory"
+      "detail": "3166 glyphs vs 3166 in the inventory"
     },
     {
       "font": "Strict/ttf",
@@ -976,7 +976,7 @@
       "font": "Strict/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Strict/ttf",
@@ -988,13 +988,13 @@
       "font": "Strict/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Strict/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2869/2869 as expected []"
+      "detail": "3166/3166 as expected []"
     },
     {
       "font": "Strict/ttf",
@@ -1090,7 +1090,7 @@
       "font": "Strict/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2684 (expected 2684), unassigned=['.notdef'], component class=0"
+      "detail": "base 2981 (expected 2981), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/ttf",
@@ -1114,7 +1114,7 @@
       "font": "Strict/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "626 subtables in 137 lookups (cap 16384), GSUB 169732 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=80, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "644 subtables in 137 lookups (cap 16384), GSUB 171288 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=94, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -1125,13 +1125,13 @@
         "TAG": {
           "index": 80,
           "type": 8,
-          "subtables": 80,
+          "subtables": 84,
           "flag": 0
         },
         "CONFIRM": {
           "index": 81,
           "type": 6,
-          "subtables": 80,
+          "subtables": 94,
           "flag": 0
         },
         "PAD_OPERANDS": {
@@ -1285,8 +1285,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 169732,
-      "total_subtables": 626
+      "gsub_bytes": 171288,
+      "total_subtables": 644
     },
     {
       "font": "Strict/woff2",
@@ -1418,7 +1418,7 @@
       "font": "Strict/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=2868 of 2868 glyphs (without .notdef)"
+      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=3165 of 3165 glyphs (without .notdef)"
     },
     {
       "font": "Strict/woff2",
@@ -1442,7 +1442,7 @@
       "font": "Strict/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2869 glyphs vs 2869 in the inventory"
+      "detail": "3166 glyphs vs 3166 in the inventory"
     },
     {
       "font": "Strict/woff2",
@@ -1460,7 +1460,7 @@
       "font": "Strict/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Strict/woff2",
@@ -1472,13 +1472,13 @@
       "font": "Strict/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "Strict/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2869/2869 as expected []"
+      "detail": "3166/3166 as expected []"
     },
     {
       "font": "Strict/woff2",
@@ -1574,7 +1574,7 @@
       "font": "Strict/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2684 (expected 2684), unassigned=['.notdef'], component class=0"
+      "detail": "base 2981 (expected 2981), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/woff2",
@@ -1736,7 +1736,7 @@
       "font": "LCD/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=2868 of 2868 glyphs (without .notdef)"
+      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=3165 of 3165 glyphs (without .notdef)"
     },
     {
       "font": "LCD/ttf",
@@ -1760,7 +1760,7 @@
       "font": "LCD/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2869 glyphs vs 2869 in the inventory"
+      "detail": "3166 glyphs vs 3166 in the inventory"
     },
     {
       "font": "LCD/ttf",
@@ -1778,7 +1778,7 @@
       "font": "LCD/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "LCD/ttf",
@@ -1790,13 +1790,13 @@
       "font": "LCD/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "LCD/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2869/2869 as expected []"
+      "detail": "3166/3166 as expected []"
     },
     {
       "font": "LCD/ttf",
@@ -1892,7 +1892,7 @@
       "font": "LCD/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2684 (expected 2684), unassigned=['.notdef'], component class=0"
+      "detail": "base 2981 (expected 2981), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/ttf",
@@ -1910,7 +1910,7 @@
       "font": "LCD/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "623 subtables in 137 lookups (cap 16384), GSUB 169290 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=77, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "641 subtables in 137 lookups (cap 16384), GSUB 170848 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=91, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -1921,13 +1921,13 @@
         "TAG": {
           "index": 80,
           "type": 8,
-          "subtables": 80,
+          "subtables": 84,
           "flag": 0
         },
         "CONFIRM": {
           "index": 81,
           "type": 6,
-          "subtables": 77,
+          "subtables": 91,
           "flag": 0
         },
         "PAD_OPERANDS": {
@@ -2081,8 +2081,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 169290,
-      "total_subtables": 623
+      "gsub_bytes": 170848,
+      "total_subtables": 641
     },
     {
       "font": "LCD/woff2",
@@ -2214,7 +2214,7 @@
       "font": "LCD/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=2868 of 2868 glyphs (without .notdef)"
+      "detail": "CLOSURE index 136 (last=136), anchors=['zero'], alternates=3165 of 3165 glyphs (without .notdef)"
     },
     {
       "font": "LCD/woff2",
@@ -2238,7 +2238,7 @@
       "font": "LCD/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2869 glyphs vs 2869 in the inventory"
+      "detail": "3166 glyphs vs 3166 in the inventory"
     },
     {
       "font": "LCD/woff2",
@@ -2256,7 +2256,7 @@
       "font": "LCD/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "LCD/woff2",
@@ -2268,13 +2268,13 @@
       "font": "LCD/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2869/2869 match []"
+      "detail": "3166/3166 match []"
     },
     {
       "font": "LCD/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2869/2869 as expected []"
+      "detail": "3166/3166 as expected []"
     },
     {
       "font": "LCD/woff2",
@@ -2370,7 +2370,7 @@
       "font": "LCD/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2684 (expected 2684), unassigned=['.notdef'], component class=0"
+      "detail": "base 2981 (expected 2981), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/woff2",
@@ -2400,25 +2400,25 @@
       "font": "LCD/ttf vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 169290, 'GDEF': 76, 'cmap': 3188}; differing=[]"
+      "detail": "bytes {'GSUB': 170848, 'GDEF': 76, 'cmap': 3848}; differing=[]"
     },
     {
       "font": "LCD/ttf vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "2869 glyphs"
+      "detail": "3166 glyphs"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 169290, 'GDEF': 76, 'cmap': 3188}; differing=[]"
+      "detail": "bytes {'GSUB': 170848, 'GDEF': 76, 'cmap': 3848}; differing=[]"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "2869 glyphs"
+      "detail": "3166 glyphs"
     },
     {
       "font": "Regular/ttf",

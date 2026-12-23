@@ -1,0 +1,22 @@
+===== sweep =====
+[14.2.1 Regular] correct 156 no_result 117321 partial 1143 pending 0 WRONG 0  number-like pending forms 0
+[15.2.0 Regular] correct 248 no_result 119882 partial 0 pending 1742 WRONG 0  number-like pending forms 14
+    pending spot '.25=▮▮.25' x2
+    pending spot '.01=▮▮.00' x2
+    pending spot '1.5=▮▮.45' x2
+    pending spot '125=▮▮.875' x2
+    pending spot '0.1=▮▮▮.2' x2
+    pending spot '001=▮.00000002' x2
+    pending spot '0.5=▮▮▮▮▮▮▮▮▮.0' x2
+    pending spot '321=▮.00000000' x2
+[14.2.1  Strict] correct 156 no_result 117455 partial 1143 pending 0 WRONG 0  number-like pending forms 0
+[15.2.0  Strict] correct 249 no_result 120045 partial 0 pending 1743 WRONG 0  number-like pending forms 14
+    pending spot '.25=▮▮.25' x2
+    pending spot '.01=▮▮.00' x2
+    pending spot '1.5=▮▮.45' x2
+    pending spot '125=▮▮.875' x2
+    pending spot '0.1=▮▮▮.2' x2
+    pending spot '001=▮.00000002' x2
+    pending spot '0.5=▮▮▮▮▮▮▮▮▮.0' x2
+    pending spot '321=▮.00000000' x2
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad4a7ea65463f81a1/research/artifacts/rt5/results/sweep-full.json

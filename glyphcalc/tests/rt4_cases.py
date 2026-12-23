@@ -38,7 +38,8 @@ RT4_CASES = (
     (" \u221a 4+1=", NO_RESULT, NO_RESULT),
     # ... but '=' and words before the spaces still let a new expression start (D35).
     (" 1+1= 2+2=", " 1+1=2 2+2=4", " 1+1=2 2+2=4"),
-    (" 2+2 = 3+4=", " 2+2 = 3+4=7", " 2+2 = 3+4=7"),
+    # RT5-A5 (D54): an '=' after spaces after a digit is a prose equality, so not after it.
+    (" 2+2 = 3+4=", NO_RESULT, NO_RESULT),
     (" max 3+4=", " max 3+4=7", " max 3+4=7"),
     (" 2 max 3+4=", " 2 max 3+4=7", " 2 max 3+4=7"),
     # RT4-A2: U+2260 and friends have their own glyphs (HarfBuzz no longer decomposes them); '='

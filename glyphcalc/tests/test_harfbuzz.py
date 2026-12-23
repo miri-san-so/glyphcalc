@@ -17,6 +17,8 @@ Suites:
     edge              hand-written boundary and malformed inputs (research/06, research/07)
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     rt4               red-team RT4-A misread regressions with hand-written expectations (rt4_cases.py)
+    rt5               red-team RT5 v2-syntax misread regressions with hand-written expectations (rt5_cases.py)
+    sign-context      RT5 (D54): random left / right contexts around short (often signed) chains, vs the oracle
     strict-splits     (Strict only) runs that start inside A must show no result
     chain chain-short random + - chains (D-SYNTAX): decimals of 1..F digits, a leading sign, 2..M operands,
                       over-long chains and fractions, consecutive ASCII hyphens (hyphen guard)
@@ -47,6 +49,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
+import rt5_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
@@ -324,6 +327,59 @@ def text_context_lines(random_source, max_digits, count):
         raise RuntimeError(f"text_context_lines failed: {error}") from error
 
 
+# RT5 (D54): what may stand before a signed chain's space run, and what may follow '=' (sign-context suite).
+SIGN_CONTEXT_LEFT = ("a", "x", "X", "ab", "Balance", "Total", "abcdefgh", "abcdefghi", "2ab", "2abcdefghi", "a+bc",
+                     "(x)", ")", "]", "}", "!", "|", "%", "'", '"', "\u201d", "5", "12", "3.", "e.g.", ",", ";", ":", "?",
+                     "=", "x=", "2+2 =", "2+2=", "1+1=", "\u00bd", "\u03c0", "\u0445", "\u0416\u0416", "\u03b1\u03b2",
+                     "\u216b", "\u221e", "\uff09", "\uff0c", "\uff0e", "\u3002", "\u5b57", "caf\u00e9", "a\u200b", "$",
+                     "\u20ac", "(", "[", "-", "\u2212", "\u2013", "*", "/", "x\u00b2", "5\u00b0", "", "\u00a0")
+SIGN_CONTEXT_SPACES = ("", " ", "  ", "\u00a0", " \u00a0 ", "\t")
+SIGN_CONTEXT_RIGHT = ("", " ", "5", "(-2)", "(\u22122)", "[-3]", "$-3+5=", "\u20ac-3", "\u2013.5", "\uff0d.5", "-\uff0e5",
+                      "\uff0e5", " \uff0e5", " -2", " 2+2=", " -3+5=", "(2)", ".5", "x-1", " = 5+1=", "\u00bd", " \u00bd",
+                      "\u216b")
+SIGN_CONTEXT_SIGNS = ("", "", "-", "\u2212", "+")
+SIGN_CONTEXT_OPERATORS = ("+", "-", "\u2212", "*", "\u00d7", "/")
+
+
+def sign_context_lines(random_source, count):
+    """Return RT5 context lines (D54): a random left context, spaces, a short chain (often signed),
+    and a random right context, so that the signed-chain boundary (RT5-A1), the covered inert glyphs
+    (RT5-A2), the look-alike separators (RT5-A3), the written-answer guard (RT5-A4) and the prose
+    equality (RT5-A5) are checked against the oracle in every combination.
+
+    Args:
+        random_source: random.Random.
+        count: number of lines.
+    """
+    try:
+        def short_number():
+            """Return 1..4 digits, sometimes with 1..3 fraction digits."""
+            try:
+                integer = "".join(random_source.choice(constants.DIGIT_CHARS) for _ in range(random_source.randint(1, 4)))
+                if random_source.random() < 0.3:
+                    integer += constants.CHAR_PERIOD + "".join(random_source.choice(constants.DIGIT_CHARS)
+                                                               for _ in range(random_source.randint(1, 3)))
+                return integer
+            except Exception as inner_error:
+                raise RuntimeError(f"short_number failed: {inner_error}") from inner_error
+
+        lines = []
+        for _ in range(count):
+            operators = [random_source.choice(SIGN_CONTEXT_OPERATORS) for _ in range(random_source.randint(1, 4))]
+            chain = random_source.choice(SIGN_CONTEXT_SIGNS) + short_number() + "".join(
+                operator + short_number() for operator in operators) + constants.CHAR_EQUAL
+            line = (random_source.choice(SIGN_CONTEXT_LEFT) + random_source.choice(SIGN_CONTEXT_SPACES)
+                    + random_source.choice(("", constants.CHAR_SPACE)) + chain + random_source.choice(SIGN_CONTEXT_RIGHT))
+            if random_source.random() < 0.3:
+                line = random_source.choice(SIGN_CONTEXT_LEFT) + random_source.choice(SIGN_CONTEXT_SPACES) + line
+            if random_source.random() < 0.5:
+                line = constants.CHAR_SPACE + line
+            lines.append(line)
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"sign_context_lines failed: {error}") from error
+
+
 def noise_lines(random_source, count):
     """Return random strings over the calculator alphabet plus letters and spaces.
 
@@ -455,6 +511,26 @@ def exhaustive_lines(prefix):
         raise RuntimeError(f"exhaustive_lines failed: {error}") from error
 
 
+def signed_chain_prefix(prefix, expression, random_source=None):
+    """Return the text to put before a chain: the Strict sentinel, or in Regular a space before a
+    signed chain (RT5-B1, D54: a leading sign at the run start starts no chain), for every signed
+    chain, or for a random half of them when a random source is given (the rest test the run start).
+
+    Args:
+        prefix: strict sentinel or nothing.
+        expression: the chain text.
+        random_source: random.Random or None.
+    """
+    try:
+        if prefix or not expression.startswith(tuple(constants.LEADING_SIGN_CHARS)):
+            return prefix
+        if random_source is not None and random_source.random() < 0.5:
+            return prefix
+        return constants.CHAR_SPACE
+    except Exception as error:
+        raise RuntimeError(f"signed_chain_prefix failed: {error}") from error
+
+
 def chain_lines(random_source, widths, count, prefix, integer_cap=None):
     """Return random + - chains (D-SYNTAX): decimals, a leading sign, 2..M operands, invalid ones.
 
@@ -466,7 +542,8 @@ def chain_lines(random_source, widths, count, prefix, integer_cap=None):
         integer_cap: optional cap on integer digits per operand.
     """
     try:
-        return [prefix + testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
+        expressions = [testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
+        return [signed_chain_prefix(prefix, expression) + expression for expression in expressions]
     except Exception as error:
         raise RuntimeError(f"chain_lines failed: {error}") from error
 
@@ -497,7 +574,7 @@ def answer_guard_lines(random_source, widths, count, prefix):
             else:
                 follower = " " + testlib.random_expression(random_source, 4, testlib.MUL_OPERATORS
                                                            + testlib.DIV_OPERATORS)
-            lines.append(prefix + first + follower)
+            lines.append(signed_chain_prefix(prefix, first) + first + follower)
         return lines
     except Exception as error:
         raise RuntimeError(f"answer_guard_lines failed: {error}") from error
@@ -551,20 +628,22 @@ def exhaustive_chain_lines(prefix):
             for left in pair_numbers:
                 for operator_char in testlib.ADD_SUB_OPERATORS:
                     for right in pair_numbers:
-                        lines.append(f"{prefix}{sign}{left}{operator_char}{right}=")
+                        lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{left}{operator_char}{right}=")
         for sign in signs:
             for first in triple_numbers:
                 for first_operator in testlib.ADD_SUB_OPERATORS:
                     for second in triple_numbers:
                         for second_operator in testlib.ADD_SUB_OPERATORS:
                             for third in triple_numbers:
-                                lines.append(f"{prefix}{sign}{first}{first_operator}{second}{second_operator}{third}=")
+                                lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{first}{first_operator}{second}"
+                                             f"{second_operator}{third}=")
         operands = ("7", "0.25", "30", "1.5")
         for sign in signs:
             for first_operator in testlib.ADD_SUB_OPERATORS:
                 for second_operator in testlib.ADD_SUB_OPERATORS:
                     for third_operator in testlib.ADD_SUB_OPERATORS:
-                        lines.append(f"{prefix}{sign}{operands[0]}{first_operator}{operands[1]}{second_operator}"
+                        lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{operands[0]}{first_operator}"
+                                     f"{operands[1]}{second_operator}"
                                      f"{operands[2]}{third_operator}{operands[3]}=")
         return lines
     except Exception as error:
@@ -625,6 +704,7 @@ def build_suites(arguments, max_digits, boundary_mode):
         rt1_lines = [case[0] for case in rt1_cases.RT1_CASES]
         rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
         rt4_lines, rt4_expected = rt4_cases.rt4_lines_and_expected(mode)
+        rt5_lines, rt5_expected = rt5_cases.rt5_lines_and_expected(mode)
         suites = [
             ("add", random_suite("+"), None),
             ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
@@ -635,6 +715,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("edge", edge_case_lines(max_digits), None),
             ("rt1", rt1_lines, rt1_expected),
             ("rt4", rt4_lines, rt4_expected),
+            ("rt5", rt5_lines, rt5_expected),
         ]
         if boundary_mode == constants.BOUNDARY_STRICT:
             split_lines = rt1_cases.strict_split_lines()
@@ -643,11 +724,14 @@ def build_suites(arguments, max_digits, boundary_mode):
             # + - chains (D-SYNTAX): decimals, signs, 2..M operands, the hyphen guard, the answer guard.
             ("chain", chain_lines(random_source, max_digits, count, prefix), None),
             ("chain-short", chain_lines(random_source, max_digits, count, prefix, integer_cap=6), None),
-            ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)], None),
+            ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)]
+             + [signed_chain_prefix(prefix, line) + line for line in chain_edge_lines(max_digits)
+                if signed_chain_prefix(prefix, line) != prefix], None),
             ("answer-guard", answer_guard_lines(random_source, max_digits, count, prefix), None),
             ("multi", multi_expression_lines(random_source, max_digits, count // 3, prefix), None),
             ("guard", space_guard_lines(random_source, max_digits, count * 3, prefix), None),
             ("text", text_context_lines(random_source, max_digits, count // 3), None),
+            ("sign-context", sign_context_lines(random_source, count), None),
             ("noise", noise_lines(random_source, count), None),
             ("div-decimal", division_decimal_lines(max_digits, prefix), None),
         ]

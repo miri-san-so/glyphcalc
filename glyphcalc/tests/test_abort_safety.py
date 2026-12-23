@@ -340,7 +340,10 @@ def test_lines(max_digits, prefix, addsub_digits=None):
             f"-{longest}.99999999-{longest}.99999999+{longest}.5\u2212{power}.00000001=",
             f"{longest}.99999999+0.00000001=",
         ]
-        lines = [prefix + body for body in bodies]
+        # RT5-B1 (D54): in Regular a signed chain needs a space before it inside the run.
+        signed_prefix = prefix or constants.CHAR_SPACE
+        lines = [(signed_prefix if body.startswith(tuple(constants.LEADING_SIGN_CHARS)) else prefix) + body
+                 for body in bodies]
         lines.append(f"{prefix}129+871= {prefix}3-5= {prefix}12\u00d79= {prefix}17/5=")
         lines.append(f"{prefix}22/7= {prefix}1/7= {prefix}10/3= {prefix}7/8= {prefix}15/5=")
         lines.append(f"{prefix}{longest}+{longest}= {prefix}{longest}*9= {prefix}1-{longest}=")
