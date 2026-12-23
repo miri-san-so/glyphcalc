@@ -18,10 +18,9 @@ A / B with A of 1..N digits and B of 2..K digits (a one-digit B keeps the v2.1 p
     KDIV_CASCADE  Type 8: every row of every phase and every row head, in one pass
     KDIV_QREAD    Type 8, IgnoreLigatures: quotient rod p reads head 4 of slot p
     KDIV_RREAD    Type 8, IgnoreLigatures: remainder rod j reads the final row's cell j
-    ZEROS     leading quotient zeros blank; 'r' goes right before the first nonzero remainder digit
-              (the leading remainder zeros before it are blanks); remainder 0: no 'r'
-    REVEAL    IgnoreLigatures (this build only), so the reveal ripple crosses the blanks between the
-              quotient and 'r' exactly as SEAL's walk does
+    ZEROS     leading quotient zeros blank; 'r' after the quotient when the remainder is not 0; the
+              leading remainder zeros after 'r' become the empty result glyph hNull (sealed and
+              revealed like a digit); remainder 0: no 'r', the rods are trailing blanks
 
 Layout after KDIV_EXPAND (left to right; the most significant phase is the rightmost block, so
 every Type 8 pass meets the phases in the order of long division):
@@ -405,6 +404,9 @@ def inventory_entries(max_digits, div_digits):
         for name in remainder_digits():
             entries.append((name, inventory.GRID_ENTRY_BLANK, None))
         entries.append((constants.KDIV_GLYPH_EQ_ZERO, inventory.GRID_ENTRY_EQUAL, None))
+        entries.append((constants.KDIV_HIDDEN_NULL, inventory.GRID_ENTRY_BLANK, None))
+        entries.append((constants.KDIV_SEALED_NULL, inventory.GRID_ENTRY_SEALED, None))
+        entries.append((constants.KDIV_VISIBLE_NULL, inventory.GRID_ENTRY_RESULT_EMPTY, None))
         return entries
     except Exception as error:
         raise RuntimeError(f"inventory_entries(N={max_digits}, K={div_digits}) failed: {error}") from error
@@ -507,8 +509,8 @@ def emit_classes(writer, max_digits, div_digits):
                                                  constants.KDIV_GLYPH_REMAINDER_ROD])
         writer.define_class("KRR_ALL", remainder_digits())
         writer.define_class("KRR_N", [remainder_digit(value, constants.KDIV_FLAG_NONZERO) for value in DIGITS])
-        writer.define_class("KRR_NONZERO_DIGIT", [remainder_digit(value, constants.KDIV_FLAG_NONZERO)
-                                                  for value in DIGITS if value])
+        writer.define_class("KRR_ZERO", [remainder_digit(0, constants.KDIV_FLAG_NONZERO),
+                                         remainder_digit(0, constants.KDIV_FLAG_ZERO)])
     except Exception as error:
         raise RuntimeError(f"emit_classes(N={max_digits}, K={div_digits}) failed: {error}") from error
 
@@ -631,11 +633,10 @@ def emit_pad_rules(writer, max_digits, div_digits):
 def emit_zero_rules(writer):
     """ZEROS: the grid's quotient and remainder become hidden final glyphs.
 
-    Leading quotient zeros become blanks (bq). 'r' is written right before the first nonzero
-    remainder digit; 'r''s rod and the leading remainder zeros before that become blanks. A zero
-    remainder leaves only blanks after the quotient (trailing, after SEAL's END). The blanks
-    between the quotient and 'r' are GDEF ligatures: SEAL (IgnoreLigatures) walks across them,
-    and so does REVEAL in this build.
+    Leading quotient zeros become blanks (bq, left of the result). 'r' follows the quotient when
+    the remainder is not 0, and the leading zeros of the remainder after it become the empty result
+    glyph hNull (sealed and revealed like a digit, so the result stays one unbroken run). A zero
+    remainder leaves only blanks after the quotient (trailing, after SEAL's END).
 
     Args:
         writer: FeaWriter.
@@ -644,10 +645,10 @@ def emit_zero_rules(writer):
         blank = inventory.GLYPH_BLANK
         hidden_digits = [f"{inventory.HIDDEN_PREFIX}{value}" for value in DIGITS]
         writer.rule(f"sub {glyph_list([constants.KDIV_GLYPH_EQ, blank])} {quotient_digit(0)}' @KQR_ALL by {blank}")
-        writer.rule(f"sub {constants.KDIV_GLYPH_REMAINDER_TOP}' @KRR_NONZERO_DIGIT by {inventory.HIDDEN_REMAINDER}")
+        writer.rule(f"sub {constants.KDIV_GLYPH_REMAINDER_TOP}' @KRR_N by {inventory.HIDDEN_REMAINDER}")
         writer.rule(f"sub {constants.KDIV_GLYPH_REMAINDER_TOP}' by {blank}")
-        writer.rule(f"sub {blank} {remainder_digit(0, constants.KDIV_FLAG_NONZERO)}' @KRR_NONZERO_DIGIT "
-                    f"by {inventory.HIDDEN_REMAINDER}")
+        after_r = glyph_list([inventory.HIDDEN_REMAINDER, constants.KDIV_HIDDEN_NULL])
+        writer.rule(f"sub {after_r} @KRR_ZERO' by {constants.KDIV_HIDDEN_NULL}")
         writer.rule(f"sub {blank} @KRR_ALL' by {blank}")
         writer.rule(f"sub @KQR_ALL' by {glyph_list(hidden_digits)}")
         writer.rule(f"sub @KRR_ALL' by {glyph_list([hidden for hidden in hidden_digits for _flag in (0, 1)])}")

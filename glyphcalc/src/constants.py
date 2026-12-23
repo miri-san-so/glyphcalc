@@ -630,6 +630,11 @@ KDIV_GLYPH_REMAINDER_ROD = "kdrrod"
 KDIV_PREFIX_REMAINDER_DIGIT = "kdrr"  # kdrr{v}{flag}: flag n = a nonzero digit at or right of this rod
 KDIV_FLAG_NONZERO = "n"
 KDIV_FLAG_ZERO = "z"
+# An empty result glyph: a leading zero of the remainder after 'r'. It is sealed (a pending block) and
+# revealed (empty, zero advance) like a digit, so a result is one unbroken run for SEAL and REVEAL.
+KDIV_HIDDEN_NULL = "hNull"
+KDIV_SEALED_NULL = "hsNull"
+KDIV_VISIBLE_NULL = "resNull"
 KDIV_CARRY_NEGATIVE = "m"
 LOOKUP_KDIV_COPY = "KDIV_COPY"
 LOOKUP_KDIV_EXPAND = "KDIV_EXPAND"

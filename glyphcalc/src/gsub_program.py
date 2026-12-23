@@ -399,17 +399,40 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, div_digits=None
 
         # Back end: hidden final glyphs, sealed '=', sealed and visible result (D36 chain).
         writer.define_class("EQ_SEALABLE", [inventory.GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL, "@EQD"])
-        writer.define_class("HIDDEN_FINAL", list(inventory.HIDDEN_TO_VISIBLE))
-        writer.define_class("VISIBLE_FINAL", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
-        writer.define_class("SEALABLE", list(inventory.HIDDEN_TO_VISIBLE))
-        writer.define_class("SEALED_OF_SEALABLE", list(inventory.HIDDEN_TO_SEALED.values()))
-        writer.define_class("END_OF_SEALABLE", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
+        hidden_finals, sealed_finals, visible_finals = final_glyph_families(div_digits)
+        writer.define_class("HIDDEN_FINAL", hidden_finals)
+        writer.define_class("VISIBLE_FINAL", visible_finals)
+        writer.define_class("SEALABLE", hidden_finals)
+        writer.define_class("SEALED_OF_SEALABLE", sealed_finals)
+        writer.define_class("END_OF_SEALABLE", visible_finals)
         writer.define_class("SEAL_LEFT", [inventory.GLYPH_EQ_DONE, "@SEALED_OF_SEALABLE"])
-        writer.define_class("SEALED_DIGIT", list(inventory.HIDDEN_TO_SEALED.values()))
+        writer.define_class("SEALED_DIGIT", sealed_finals)
         writer.define_class("LAYOUT_DIV", [PAD_A, "@AV", "@OPV_DIV", "@DV", "@EQD_NONZERO",
                                            SLOT[constants.OPERATOR_DIV], "@DA"])
     except Exception as error:
         raise RuntimeError(f"emit_classes failed: {error}") from error
+
+
+def final_glyph_families(div_digits=None):
+    """Return (hidden, sealed, visible) final result glyph lists, index-aligned (SEAL and REVEAL).
+
+    The multi-digit division prototype adds its empty result glyph (a leading zero of the remainder after
+    'r'), so the result stays one unbroken run of result glyphs (research/v3-div-v2.md).
+
+    Args:
+        div_digits: K of the multi-digit division prototype, or None (main).
+    """
+    try:
+        hidden = list(inventory.HIDDEN_TO_VISIBLE)
+        sealed = [inventory.HIDDEN_TO_SEALED[name] for name in hidden]
+        visible = [inventory.HIDDEN_TO_VISIBLE[name][0] for name in hidden]
+        if div_digits:
+            hidden.append(constants.KDIV_HIDDEN_NULL)
+            sealed.append(constants.KDIV_SEALED_NULL)
+            visible.append(constants.KDIV_VISIBLE_NULL)
+        return hidden, sealed, visible
+    except Exception as error:
+        raise RuntimeError(f"final_glyph_families({div_digits}) failed: {error}") from error
 
 
 def emit_tag(writer, max_digits, div_digits=None):
@@ -1660,21 +1683,15 @@ def emit_reveal(writer, div_digits=None):
     those engines still show no result there, exactly as before D51. On >= 15.2 REVEAL never runs
     after such a cut, and the blocks stay: a pending result, not a wrong one.
 
-    The multi-digit division prototype (div_digits set) leaves blanks (bq, GDEF ligatures) between
-    the quotient and 'r'; there REVEAL carries IgnoreLigatures, so its ripple sees exactly what
-    SEAL's walk saw (research/v3-div-v2.md).
-
     Args:
         writer: FeaWriter.
-        div_digits: K of the multi-digit division prototype, or None.
+        div_digits: K of the multi-digit division prototype (its empty result glyph), or None.
     """
     try:
-        visible = [visible_name for visible_name, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()]
+        hidden, _sealed, visible = final_glyph_families(div_digits)
         writer.begin_lookup(constants.LOOKUP_REVEAL)
-        if div_digits:
-            writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES};")
         writer.rule(f"rsub @SEALED_DIGIT' @VISIBLE_FINAL by {glyph_list(visible)}")
-        writer.rule(f"rsub @SEALED_DIGIT' @HIDDEN_FINAL by {glyph_list(list(inventory.HIDDEN_TO_SEALED))}")
+        writer.rule(f"rsub @SEALED_DIGIT' @HIDDEN_FINAL by {glyph_list(hidden)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_reveal failed: {error}") from error

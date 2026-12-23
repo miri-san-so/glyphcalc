@@ -263,6 +263,8 @@ GRID_ENTRY_DIGIT = "digit"
 GRID_ENTRY_OPERATOR = "operator"
 GRID_ENTRY_EQUAL = "equal"
 GRID_ENTRY_BLANK = "blank"
+GRID_ENTRY_SEALED = "sealed"
+GRID_ENTRY_RESULT_EMPTY = "result_empty"
 
 # Glyph-name templates of the + - chain families (one place, so the generator and the inventory agree).
 CHAIN_NAMES = {
@@ -1058,6 +1060,10 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                     add_raw_like(name, argument)
                 elif kind == GRID_ENTRY_EQUAL:
                     add(name, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+                elif kind == GRID_ENTRY_SEALED:
+                    add(name, constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, GLYPH_UNDERBAR))
+                elif kind == GRID_ENTRY_RESULT_EMPTY:
+                    add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH, is_result=True)
                 else:
                     add_grid_cell(name)
         return inventory

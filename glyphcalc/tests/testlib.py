@@ -109,7 +109,8 @@ class OperandWidths(int):
     below can size + / - operands by W and x / / operands by N."""
 
     def __new__(cls, max_digits, addsub_digits=None, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL):
+                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL,
+                div_digits=1):
         """Create the value.
 
         Args:
@@ -118,6 +119,8 @@ class OperandWidths(int):
             fraction_digits: F, fraction digits of a + / - operand (D-SYNTAX; 0: no decimals).
             chain_operands: M, operands of a + / - chain (D-SYNTAX; 2: pairs only).
             division_form: DIVISION_FORM_DECIMAL (D55) or DIVISION_FORM_REMAINDER (fonts before D55).
+            div_digits: K, the longest divisor of / (1 in the shipped fonts; the v3 prototype built with
+                --div-digits K divides by 2..K digits on a grid, research/v3-div-v2.md).
         """
         try:
             value = int.__new__(cls, max_digits)
@@ -125,6 +128,7 @@ class OperandWidths(int):
             value.fraction = int(fraction_digits)
             value.chain = int(chain_operands)
             value.division = division_form
+            value.divisor = int(div_digits)
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -294,6 +298,7 @@ class Oracle:
         """
         try:
             self.max_digits = int(max_digits)
+            self.div_digits = getattr(max_digits, "divisor", 1)
             self.division_form = division_form or getattr(max_digits, "division", constants.DIVISION_FORM_DECIMAL)
             if self.division_form not in constants.DIVISION_FORMS:
                 raise ValueError(f"unknown division form {self.division_form!r}")
@@ -633,11 +638,25 @@ class Oracle:
             _start, left_text, operator_char, right_text = multiplicative
             if len(left_text) > self.max_digits:
                 return False
-            if operator_char in DIV_OPERATORS and len(right_text) != 1:
+            if operator_char in DIV_OPERATORS and not 1 <= len(right_text) <= self.div_digits:
                 return False
             return self.right_guard_ok(text, equal_index + 1)
         except Exception as error:
             raise RuntimeError(f"starts_expression failed: {error}") from error
+
+    def form_of(self, right_text):
+        """Return the division form of a divisor: the v3 grid (B of 2..K digits, research/v3-div-v2.md)
+        always shows the remainder form (`1000/37=27r1`); a one-digit B shows the oracle's form.
+
+        Args:
+            right_text: digits of B.
+        """
+        try:
+            if len(right_text) >= constants.KDIV_MIN_DIVISOR_DIGITS:
+                return constants.DIVISION_FORM_REMAINDER
+            return self.division_form
+        except Exception as error:
+            raise RuntimeError(f"form_of({right_text!r}) failed: {error}") from error
 
     def operands_ok(self, left_text, operator_char, right_text):
         """Return True if the operand lengths of a two-operand integer expression are allowed.
@@ -652,7 +671,7 @@ class Oracle:
                 # The soroban grid (D43): A and B each 1..N digits.
                 return 1 <= len(left_text) <= self.max_digits and 1 <= len(right_text) <= self.max_digits
             if operator_char in DIV_OPERATORS:
-                return 1 <= len(left_text) <= self.max_digits and len(right_text) == 1
+                return 1 <= len(left_text) <= self.max_digits and 1 <= len(right_text) <= self.div_digits
             return 1 <= len(left_text) <= self.addsub_digits and 1 <= len(right_text) <= self.addsub_digits
         except Exception as error:
             raise RuntimeError(f"operands_ok failed: {error}") from error
@@ -696,7 +715,7 @@ class Oracle:
                             and self.left_boundary_ok(text, start) \
                             and self.right_guard_ok(text, equal_index + 1):
                         found.append((equal_index + 1, compute_result(left_text, operator_char, right_text,
-                                                                      self.division_form)))
+                                                                      self.form_of(right_text))))
                     continue
                 chain = self.parse_additive(text, equal_index)
                 if chain is None or not self.chain_is_valid(chain):
@@ -875,6 +894,21 @@ def expected_rendering(text, oracle, mark_results=False):
         raise RuntimeError(f"expected_rendering failed on {text!r}: {error}") from error
 
 
+def top_level_lookups(display_path):
+    """Return the top-level lookup names of a build: a prototype's display map names its own list
+    (constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS); main's maps have none (constants.TOP_LEVEL_LOOKUPS).
+
+    Args:
+        display_path: path of the .display.json file.
+    """
+    try:
+        with open(display_path, encoding="utf-8") as display_file:
+            payload = json.load(display_file)
+        return tuple(payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, constants.TOP_LEVEL_LOOKUPS))
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({display_path}) failed: {error}") from error
+
+
 def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
     """Return (widths, glyph name -> displayed text) written by the font builder.
 
@@ -894,7 +928,8 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
         # written before D55 have no division form: those fonts show the remainder form (`17/5=3r2`).
         widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
                                payload.get("fraction_digits", 0), payload.get("chain_operands", 2),
-                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER))
+                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER),
+                               payload.get(constants.DISPLAY_KEY_DIV_DIGITS, 1))
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
