@@ -168,9 +168,9 @@ def font_choice(arguments):
         if arguments.shipped:
             frame = pc.constants.DEFAULT_ADDSUB_DIGITS
             return pc.SHIPPED_TTF_PATH, pc.SHIPPED_DISPLAY_PATH, pc.SHIPPED_LABEL, frame, testlib.default_widths()
-        ttf_path, display_path = build_fonts.ensure_font(arguments.frame)
+        ttf_path, display_path = build_fonts.ensure_font(arguments.frame, tier1=arguments.tier1)
         widths = testlib.OperandWidths(pc.constants.DEFAULT_MAX_DIGITS, arguments.frame)
-        return ttf_path, display_path, pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame), arguments.frame, widths
+        return ttf_path, display_path, build_fonts.font_label(arguments.frame, arguments.tier1), arguments.frame, widths
     except Exception as error:
         raise RuntimeError(f"font_choice failed: {error}") from error
 
@@ -184,7 +184,7 @@ def worker_init(ttf_path, display_path, widths_tuple):
         widths_tuple: (N, W) for the oracle.
     """
     try:
-        WORKER_STATE["model"] = gsub_model.FontModel(ttf_path)
+        WORKER_STATE["model"] = gsub_model.FontModel(ttf_path, display_path)
         WORKER_STATE["shaper"] = Shaper(ttf_path)
         WORKER_STATE["display"] = prove_addsub.load_display(display_path)
         WORKER_STATE["oracle"] = testlib.Oracle(testlib.OperandWidths(*widths_tuple))
@@ -369,6 +369,7 @@ def parse_arguments(argv=None):
         parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
         parser.add_argument("--frame", type=int)
         parser.add_argument("--shipped", action="store_true")
+        parser.add_argument("--tier1", type=int, default=None, help="with --frame: tiered build with this W1 < W")
         parser.add_argument("--width", type=int, required=True)
         parser.add_argument("--no-overflow", action="store_true")
         parser.add_argument("--diagonal", action="store_true", help="only the shapes |A| = |B| = width")

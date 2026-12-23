@@ -43,6 +43,8 @@ between assignments is exact: matching is a dynamic programme over (position, ma
 carrying guards, so no path split is needed for it.
 """
 
+import json
+
 from fontTools.ttLib import TTFont
 
 import proof_constants as pc
@@ -197,14 +199,18 @@ class Path:
 class FontModel:
     """The GSUB program of one compiled font, ready to be run on symbolic buffers."""
 
-    def __init__(self, ttf_path):
+    def __init__(self, ttf_path, display_path=None):
         """Load and normalise the GSUB and GDEF tables.
 
         Args:
             ttf_path: path of the compiled TTF.
+            display_path: path of its display map; its "top_level_lookups" key (v3.0: tiered or single-frame
+                pipeline of that very font) names the rlig lookups. None or a map without the key falls back
+                to the single-frame list of v2 (constants.top_level_lookups(None)).
         """
         try:
             self.ttf_path = ttf_path
+            self.top_level_names = self.read_top_level_names(display_path)
             font = TTFont(ttf_path)
             self.glyph_order = font.getGlyphOrder()
             self.glyph_ids = {name: glyph_id for glyph_id, name in enumerate(self.glyph_order)}
@@ -511,14 +517,30 @@ class FontModel:
         except Exception as error:
             raise RuntimeError(f"read_feature_lookups failed: {error}") from error
 
+    def read_top_level_names(self, display_path):
+        """Return the top-level lookup names (LookupList order) of this font.
+
+        Args:
+            display_path: display map path or None.
+        """
+        try:
+            if display_path is not None:
+                with open(display_path, "r", encoding="utf-8") as display_file:
+                    names = json.load(display_file).get(pc.KEY_TOP_LEVEL_LOOKUPS)
+                if names:
+                    return list(names)
+            return list(constants.top_level_lookups(None))
+        except Exception as error:
+            raise RuntimeError(f"read_top_level_names({display_path}) failed: {error}") from error
+
     def pipeline_names(self):
-        """Return {lookup index: pipeline name} of the rlig lookups (constants.TOP_LEVEL_LOOKUPS order).
+        """Return {lookup index: pipeline name} of the rlig lookups (the font's own top_level_lookups order).
 
         feaLib numbers the top-level lookups in the order gsub_program defines them, which is the
         pipeline order, so the k-th rlig lookup index is the k-th non-display pipeline name.
         """
         try:
-            names = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+            names = [name for name in self.top_level_names if name not in constants.DISPLAY_LOOKUPS]
             if len(names) != len(self.feature_lookups):
                 raise ValueError(f"{len(self.feature_lookups)} rlig lookups but {len(names)} pipeline names")
             return dict(zip(self.feature_lookups, names))

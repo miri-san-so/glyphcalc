@@ -616,3 +616,70 @@ Files:
 | `build_fonts.py` | small-frame fonts |
 | `proof_constants.py` | shared strings |
 | `results/*.json` | every run quoted here |
+
+---
+
+## 12. Re-run on the v3.0 tiered default engine (2026-12-24, D56)
+
+v3.0 makes the tiered + / − rods the default engine (PAD gives each chain a short tier of W1 + F + 1 = 29 rods,
+W1 = 20; short FETCH_1..4 hide each operand; EXPAND (Type 2, `ovf1` -> 141 glyphs) and UNHIDE (Type 1) run only when
+an integer part exceeds W1; FETCH_1L..4L (Type 8, IgnoreLigatures) re-hide into the long family). Generator tag is now
+`v3.0` (`proof_constants.GENERATOR_TAG`); the v2.0 / v2.1 result files are untouched.
+
+**What changed in the tooling (MEASURED where a number is given).**
+
+- `gsub_model.py`: `FontModel(ttf_path, display_path=None)` now takes the rlig lookup names from the display map's
+  `top_level_lookups` (tiered or single-frame list of that very font); without the key it falls back to the
+  v2 single-frame list. The model needed no new lookup semantics: Type 2 (length-changing, path split by length),
+  Type 1, and Type 8 with IgnoreLigatures plus the GDEF ligature glyph class were already modelled (`forward_pass`,
+  `is_skipped`). On a tiered W = 3, W1 = 1 build the model shapes `12+34=` as 36 glyphs after the short FETCH
+  (one `ovf1`), 38 after EXPAND, as HarfBuzz does, and the 29 lookup indices map one-to-one to the 29 names.
+- `build_fonts.py`: the engine is explicit. `ensure_font(frame, tier1=None)` builds the v2 single frame with
+  `tier1_digits=None, variant_name="W<W>"` (dir `build/v3.0/W<W>`, label `W<W>-v3.0`); `--tier1 W1` (0 < W1 < W)
+  builds the tiered engine (`variant_name="W<W>T<W1>"`, dir `build/v3.0/W<W>t<W1>`, label `W<W>t<W1>-v3.0`).
+  `prove_addsub.py`, `validate_model.py`, `mutation_check.py` gained `--tier1`; all loaders pass the display map.
+- `check_expand.py` (new): per shape, whether any cell can hold `ovf1` after the short FETCH under a non-FALSE guard,
+  and the buffer lengths before and after EXPAND.
+
+**Is EXPAND exercised by the shipped font? (MEASURED, `results/expand_*.json`).** On the shipped Regular
+(W1 = 20) no shape of the n <= 8 slice reaches `ovf1`: 0 of 192 shapes, no length change. So the shipped-font proofs
+below say nothing about EXPAND; they cover the short-tier path as the shipped binary compiles it (FETCH_1..4, UNHIDE, FETCH_1L..4L as loaded
+from the font), with EXPAND present in the lookup list but never changing a buffer. The claim "W1 overflow is correct" rests on the small tiered frames
+below, where `ovf1` is reached by 42 of 45 shapes (W3, W1 = 1), 33 of 45 (W3, W1 = 2), 213 of 240 (W8, W1 = 3),
+192 of 240 (W8, W1 = 4), each with one path (the buffer length depends on the shape, not on the digits) and the
+length change modelled faithfully (never treated as identity).
+
+**Commands and results (MEASURED; HarfBuzz 15.0.0, uharfbuzz 0.57.0; shared machine under load).**
+
+| Run (cd research/artifacts/v3/proof) | Verdict | Shapes | Inputs | Broken cells | Paths | Wall s |
+|---|---|---|---|---|---|---|
+| `prove_addsub.py --shipped --width 3` (W = 160, W1 = 20) | PROVEN | 27 | 3,696,300 | 0 | 1 | 1.5 |
+| `prove_addsub.py --shipped --width 8` | PROVEN | 192 | 3.70 x 10^16 | 0 | 1 | 70.5 |
+| `validate_model.py --shipped --width 3 --trace 2000 --workers 3` | AGREE | 27 (all exhaustive, 3,696,300 shapings) | | | | 279 |
+| `prove_addsub.py --frame 3 --width 3` (single frame, v2 engine) | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 1.9 |
+| `prove_addsub.py --frame 3 --tier1 1 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.0 |
+| `prove_addsub.py --frame 3 --tier1 2 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.0 |
+| `prove_addsub.py --frame 8 --width 8` (single frame) | PROVEN | 240 | 7.04 x 10^17 | 0 | 1 | 83.5 |
+| `prove_addsub.py --frame 8 --tier1 3 --width 8` | PROVEN | 240 | 7.04 x 10^17 | 0 | 1 | 78.4 |
+| `prove_addsub.py --frame 8 --tier1 4 --width 8` | PROVEN | 240 | 7.04 x 10^17 | 0 | 1 | 77.5 |
+| `validate_model.py --frame 3 --tier1 1 --width 3 --trace 4000 --workers 3` | AGREE | 45 (39 exhaustive, 10,416,312 shapings) | | | | 493 |
+| `mutation_check.py --frame 3 --width 2` (single frame) | all 9 as expected | 24 | | | | 11 |
+| `mutation_check.py --frame 3 --tier1 1 --width 2` | all 9 as expected | 24 | | | | not timed |
+
+Validation details: the shipped run compared 58,000 per-lookup snapshots (2,000 lines x 29 lookups) and found 0
+model-vs-HarfBuzz glyph mismatches, 0 oracle mismatches, 0 HarfBuzz aborts; the W3, W1 = 1 run compared 116,000
+snapshots (4,000 lines), also 0 and 0 and 0. The 6 non-exhaustive shapes of that run (those too large to enumerate) were sampled at 20,000 inputs each.
+Extra mutant, ad hoc (not saved as a result file): replacing EXPAND by identity in the W3, W1 = 1 model is REFUTED
+(9 of 24 shapes, first counterexample `0+00=`, confirmed against the oracle), so the checker does see the
+tiered lookup. `test_path_split.py` re-run: unchanged result.
+
+**Caveats, stated plainly.**
+
+1. The shipped-font proof does not exercise EXPAND / the long tier (n <= 8 < W1 = 20). A shipped-font proof at
+   n = 21 and above (to reach `ovf1`) was not run; the tiered behaviour on overflow is shown by the small tiered
+   frames (same generator, W1 < W), not on the W = 160 binary itself.
+2. The tiered small frames are different binaries from the shipped font. The proof transfers by the generator being
+   the same code with only (W, W1) changed; this is ARGUED, not proven.
+3. `contracts.py` (per-pass contracts) was not re-run on tiered builds; its pass names assume the single-frame
+   pipeline.
+4. The W = 16 diagonal row was not re-run. The mutant checks above ran at the smallest size (W = 3, n = 2).

@@ -254,7 +254,7 @@ def main(argv=None):
         arguments = parser.parse_args(argv)
         started = time.perf_counter()
         ttf_path, _display_path = build_fonts.ensure_font(arguments.frame)
-        model = gsub_model.FontModel(ttf_path)
+        model = gsub_model.FontModel(ttf_path, _display_path)
         planted = None
         if arguments.plant is not None:
             planted, kind, _model_class, edit, _ripple = mutation_check.mutants()[arguments.plant]

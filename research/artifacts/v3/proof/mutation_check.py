@@ -257,7 +257,7 @@ def decode_glyphs(model, display_map, glyph_ids):
         raise RuntimeError(f"decode_glyphs failed: {error}") from error
 
 
-def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model):
+def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, display_path=None):
     """Prove every shape under one mutant; return its report.
 
     Args:
@@ -271,7 +271,7 @@ def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model):
     try:
         name, kind, model_class, edit, ripple = mutant
         started = time.perf_counter()
-        model = model_class(ttf_path)
+        model = model_class(ttf_path, display_path)
         edited = edit(model) if edit else 0
         original_ripple = spec.ripple
         if ripple is not None:
@@ -329,20 +329,21 @@ def main(argv=None):
         parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
         parser.add_argument("--frame", type=int, default=3)
         parser.add_argument("--width", type=int, default=2)
+        parser.add_argument("--tier1", type=int, default=None, help="W1 of a tiered build; default single frame")
         arguments = parser.parse_args(argv)
-        ttf_path, display_path = build_fonts.ensure_font(arguments.frame)
+        ttf_path, display_path = build_fonts.ensure_font(arguments.frame, tier1=arguments.tier1)
         display_map = prove_addsub.load_display(display_path)
         shapes = spec.slice_shapes(arguments.width, arguments.frame)
         oracle = testlib.Oracle(testlib.OperandWidths(pc.constants.DEFAULT_MAX_DIGITS, arguments.frame))
-        reference_model = gsub_model.FontModel(ttf_path)
+        reference_model = gsub_model.FontModel(ttf_path, display_path)
         results = []
         for mutant in mutants():
-            result = run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model)
+            result = run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model, display_path)
             results.append(result)
             print(json.dumps(result, ensure_ascii=False), flush=True)
         summary = {"frame_W": arguments.frame, pc.KEY_WIDTH: arguments.width,
                    "all_as_expected": all(result["as_expected"] for result in results), "mutants": results}
-        output = os.path.join(pc.RESULTS_DIR, f"mutation_check_{pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame)}_n{arguments.width}.json")
+        output = os.path.join(pc.RESULTS_DIR, f"mutation_check_{build_fonts.font_label(arguments.frame, arguments.tier1)}_n{arguments.width}.json")
         with open(output, "w", encoding="utf-8") as report_file:
             json.dump(summary, report_file, indent=1, ensure_ascii=False)
         print(json.dumps({"all_as_expected": summary["all_as_expected"]}))

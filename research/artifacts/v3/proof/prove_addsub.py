@@ -304,6 +304,7 @@ def parse_arguments(argv=None):
         parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
         parser.add_argument("--frame", type=int, help="build/use a font with W = FRAME integer digits")
         parser.add_argument("--shipped", action="store_true", help="use the shipped glyphcalc/fonts font (W = 160)")
+        parser.add_argument("--tier1", type=int, default=None, help="with --frame: build the v3.0 tiered engine with this W1 < W (default: v2 single frame)")
         parser.add_argument("--width", type=int, required=True, help="largest operand length to prove")
         parser.add_argument("--no-overflow", action="store_true", help="skip the W+1 overflow shapes")
         parser.add_argument("--operators", default="".join(pc.OPERATOR_CHARS), help="operators to prove")
@@ -337,12 +338,12 @@ def main(argv=None):
                                                          pc.constants.DEFAULT_ADDSUB_DIGITS)
         else:
             frame = arguments.frame
-            ttf_path, display_path = build_fonts.ensure_font(frame)
-            font_label = pc.SMALL_LABEL_TEMPLATE.format(width=frame)
+            ttf_path, display_path = build_fonts.ensure_font(frame, tier1=arguments.tier1)
+            font_label = build_fonts.font_label(frame, arguments.tier1)
         overflow_width = None if (arguments.no_overflow or arguments.shipped) else frame
         started = time.perf_counter()
         cpu_started = cpu_seconds()
-        model = gsub_model.FontModel(ttf_path)
+        model = gsub_model.FontModel(ttf_path, display_path)
         display_map = load_display(display_path)
         load_seconds = time.perf_counter() - started
         shapes = spec.slice_shapes(arguments.width, overflow_width, tuple(arguments.operators))
