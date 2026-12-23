@@ -1,8 +1,8 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ab14a85869d1b6179/glyphcalc/fonts/GlyphCalc-Strict.ttf",
  "style": "Strict",
- "cases": 2308,
- "passed": 2308,
+ "cases": 2402,
+ "passed": 2402,
  "growth_ratio_per_operator": {
   "+": {
    "ratio": 35.0,
@@ -20,14 +20,14 @@
    "output_glyphs": 175
   },
   "*": {
-   "ratio": 9.0,
+   "ratio": 17.2,
    "input": "=1*2=",
-   "output_glyphs": 45
+   "output_glyphs": 86
   },
   "×": {
-   "ratio": 9.0,
+   "ratio": 17.2,
    "input": "=1×2=",
-   "output_glyphs": 45
+   "output_glyphs": 86
   },
   "/": {
    "ratio": 9.2,
@@ -44,7 +44,7 @@
  "growth_ratio_limit": 64,
  "coretext_growth_cap": 128,
  "oracle_failures": [],
- "glyph_streams_compared_with_harfbuzz": 2230,
- "glyph_streams_identical": 2230,
+ "glyph_streams_compared_with_harfbuzz": 2311,
+ "glyph_streams_identical": 2311,
  "engine_mismatches": []
 }

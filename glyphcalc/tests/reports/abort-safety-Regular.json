@@ -1,14 +1,14 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ab14a85869d1b6179/glyphcalc/fonts/GlyphCalc-Regular.ttf",
  "label": "Regular",
  "harfbuzz": "15.0.0",
  "burner_groups": 13,
  "sweep_per_line": 600,
- "aborted_runs_total": 12020,
+ "aborted_runs_total": 15626,
  "outcomes_after_abort": {
-  "correct": 8,
-  "no_result": 12005,
-  "partial": 7,
+  "correct": 614,
+  "no_result": 15002,
+  "partial": 10,
   "WRONG": 0
  },
  "lines_wrong_without_abort": 0,
@@ -55,7 +55,7 @@
   },
   {
    "input": "12×9=   ",
-   "largest_abort_free_burners": 4048,
+   "largest_abort_free_burners": 3934,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
@@ -172,7 +172,7 @@
   },
   {
    "input": "99999999999999999999*9=",
-   "largest_abort_free_burners": 2026,
+   "largest_abort_free_burners": 1987,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
@@ -185,7 +185,7 @@
   },
   {
    "input": "99999999999999999999×7=",
-   "largest_abort_free_burners": 2026,
+   "largest_abort_free_burners": 1987,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
@@ -250,12 +250,12 @@
   },
   {
    "input": "129+871= 3-5= 12×9= 17/5=",
-   "largest_abort_free_burners": 1946,
+   "largest_abort_free_burners": 1909,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
-    "correct": 0,
-    "no_result": 596,
+    "correct": 1,
+    "no_result": 595,
     "partial": 5,
     "WRONG": 0
    },
@@ -263,13 +263,91 @@
   },
   {
    "input": "99999999999999999999+99999999999999999999= 99999999999999999999*9= 1-99999999999999999999=",
-   "largest_abort_free_burners": 1966,
+   "largest_abort_free_burners": 1956,
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
     "correct": 0,
     "no_result": 599,
     "partial": 2,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "99999999999999999999×99999999999999999999=",
+   "largest_abort_free_burners": 1801,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 600,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "1×99999999999999999999=",
+   "largest_abort_free_burners": 1602,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 600,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "512*512=",
+   "largest_abort_free_burners": 3653,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 600,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "7777777777×77777777779=",
+   "largest_abort_free_burners": 1520,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 1,
+    "no_result": 600,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "1×999999999999999999999=",
+   "largest_abort_free_burners": 1603,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 601,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "3×7= 45×67= 891×234= 5678*9012=",
+   "largest_abort_free_burners": 1664,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 598,
+    "partial": 3,
     "WRONG": 0
    },
    "wrong_examples": []

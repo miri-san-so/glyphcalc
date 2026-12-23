@@ -1,17 +1,17 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/fixtures/v1-control/GlyphCalc-v1-Regular.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ab14a85869d1b6179/glyphcalc/tests/fixtures/v1-control/GlyphCalc-v1-Regular.ttf",
  "label": "v1-control",
  "harfbuzz": "15.0.0",
  "burner_groups": 13,
  "sweep_per_line": 600,
- "aborted_runs_total": 12020,
+ "aborted_runs_total": 15626,
  "outcomes_after_abort": {
-  "correct": 6,
-  "no_result": 11235,
+  "correct": 607,
+  "no_result": 14229,
   "partial": 0,
-  "WRONG": 779
+  "WRONG": 790
  },
- "lines_wrong_without_abort": 0,
+ "lines_wrong_without_abort": 5,
  "verdict": "unsafe",
  "lines": [
   {
@@ -670,6 +670,105 @@
     {
      "burners": 2031,
      "shown": "99999999999999999999+99999999999999999999=1999999999998         99999999999999999999*9=                      1-99999999999999999999=0                    "
+    }
+   ]
+  },
+  {
+   "input": "99999999999999999999×99999999999999999999=",
+   "largest_abort_free_burners": 2047,
+   "clean_outcome": "no_result",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 601,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "1×99999999999999999999=",
+   "largest_abort_free_burners": 2046,
+   "clean_outcome": "no_result",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 601,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "512*512=",
+   "largest_abort_free_burners": 4095,
+   "clean_outcome": "no_result",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 601,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "7777777777×77777777779=",
+   "largest_abort_free_burners": 2046,
+   "clean_outcome": "no_result",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 601,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "1×999999999999999999999=",
+   "largest_abort_free_burners": 2046,
+   "clean_outcome": "correct",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 601,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  {
+   "input": "3×7= 45×67= 891×234= 5678*9012=",
+   "largest_abort_free_burners": 2035,
+   "clean_outcome": "partial",
+   "aborted_runs": 601,
+   "outcomes_after_abort": {
+    "correct": 0,
+    "no_result": 590,
+    "partial": 0,
+    "WRONG": 11
+   },
+   "wrong_examples": [
+    {
+     "burners": 2036,
+     "shown": "3×7=0021 45×67= 891×234= 5678*9012="
+    },
+    {
+     "burners": 2037,
+     "shown": "3×7=00000000000000000021 45×67= 891×234= 5678*9012="
+    },
+    {
+     "burners": 2038,
+     "shown": "3×7=0000000000            45×67= 891×234= 5678*9012="
+    },
+    {
+     "burners": 2039,
+     "shown": "3×7=                      45×67= 891×234= 5678*9012="
+    },
+    {
+     "burners": 2040,
+     "shown": "3×7=                      45×67= 891×234= 5678*9012="
     }
    ]
   }

@@ -1,13 +1,13 @@
 {
-  "runtime_seconds": 50.4,
+  "runtime_seconds": 52.0,
   "genuine_failures": 0,
-  "control_failures": 24,
+  "control_failures": 28,
   "control_detects_bug": true,
   "control_first_case_failed": true,
   "informational_demo_control": {
     "page": "demo/index.html with its @media rules deleted",
-    "cases": 7,
-    "failed": 7,
+    "cases": 8,
+    "failed": 8,
     "detects_bug": true
   },
   "cases": [
@@ -220,6 +220,48 @@
       "editor": "appenddiv",
       "input": "17/5=",
       "expected_text": "17/5=3r2"
+    },
+    {
+      "text": "512×512=",
+      "expected_cells": 14,
+      "reference_cells": 14,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": null,
+      "pixels_match_reference": true,
+      "passed": true,
+      "font": "Regular",
+      "editor": "textarea",
+      "input": "512×512=",
+      "expected_text": "512×512=262144"
+    },
+    {
+      "text": "512×512=",
+      "expected_cells": 14,
+      "reference_cells": 14,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 14,
+      "raw_width": 336,
+      "passed": true,
+      "font": "Regular",
+      "editor": "contenteditable",
+      "input": "512×512=",
+      "expected_text": "512×512=262144"
+    },
+    {
+      "text": "512×512=",
+      "expected_cells": 14,
+      "reference_cells": 14,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 14,
+      "raw_width": 336,
+      "passed": true,
+      "font": "Regular",
+      "editor": "appenddiv",
+      "input": "512×512=",
+      "expected_text": "512×512=262144"
     },
     {
       "font": "Regular",
@@ -484,6 +526,48 @@
       "editor": "appenddiv",
       "input": "=17/5=",
       "expected_text": "=17/5=3r2"
+    },
+    {
+      "text": "=512×512=",
+      "expected_cells": 15,
+      "reference_cells": 15,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": null,
+      "pixels_match_reference": true,
+      "passed": true,
+      "font": "Strict",
+      "editor": "textarea",
+      "input": "=512×512=",
+      "expected_text": "=512×512=262144"
+    },
+    {
+      "text": "=512×512=",
+      "expected_cells": 15,
+      "reference_cells": 15,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 15,
+      "raw_width": 360,
+      "passed": true,
+      "font": "Strict",
+      "editor": "contenteditable",
+      "input": "=512×512=",
+      "expected_text": "=512×512=262144"
+    },
+    {
+      "text": "=512×512=",
+      "expected_cells": 15,
+      "reference_cells": 15,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 15,
+      "raw_width": 360,
+      "passed": true,
+      "font": "Strict",
+      "editor": "appenddiv",
+      "input": "=512×512=",
+      "expected_text": "=512×512=262144"
     },
     {
       "font": "Strict",
@@ -750,6 +834,48 @@
       "expected_text": "17/5=3r2"
     },
     {
+      "text": "512×512=",
+      "expected_cells": 14,
+      "reference_cells": 14,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": null,
+      "pixels_match_reference": false,
+      "passed": false,
+      "font": "Control",
+      "editor": "textarea",
+      "input": "512×512=",
+      "expected_text": "512×512=262144"
+    },
+    {
+      "text": "512×512=",
+      "expected_cells": 14,
+      "reference_cells": 14,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 8,
+      "raw_width": 192,
+      "passed": false,
+      "font": "Control",
+      "editor": "contenteditable",
+      "input": "512×512=",
+      "expected_text": "512×512=262144"
+    },
+    {
+      "text": "512×512=",
+      "expected_cells": 14,
+      "reference_cells": 14,
+      "reference_ok": true,
+      "text_ok": true,
+      "measured_cells": 8,
+      "raw_width": 192,
+      "passed": false,
+      "font": "Control",
+      "editor": "appenddiv",
+      "input": "512×512=",
+      "expected_text": "512×512=262144"
+    },
+    {
       "font": "Control",
       "editor": "edit-backspace",
       "input": "129+871=",
@@ -869,6 +995,19 @@
       "input": "17/5="
     },
     {
+      "text": "512×512=",
+      "text_ok": true,
+      "expected_text": "512×512=262144",
+      "expected_cells": 14,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-Regular",
+      "editor": "demo-textarea",
+      "input": "512×512="
+    },
+    {
       "font": "Demo-Regular",
       "editor": "demo-backspace",
       "input": "129+871=",
@@ -986,6 +1125,19 @@
       "font": "Demo-Strict",
       "editor": "demo-textarea",
       "input": "=17/5="
+    },
+    {
+      "text": "=512×512=",
+      "text_ok": true,
+      "expected_text": "=512×512=262144",
+      "expected_cells": 15,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-Strict",
+      "editor": "demo-textarea",
+      "input": "=512×512="
     },
     {
       "font": "Demo-Strict",
@@ -1107,6 +1259,19 @@
       "input": "17/5="
     },
     {
+      "text": "512×512=",
+      "text_ok": true,
+      "expected_text": "512×512=262144",
+      "expected_cells": 14,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Regular",
+      "editor": "demo-textarea",
+      "input": "512×512="
+    },
+    {
       "font": "Demo-no-media-rule-Regular",
       "editor": "demo-backspace",
       "input": "129+871=",
@@ -1226,6 +1391,19 @@
       "input": "=17/5="
     },
     {
+      "text": "=512×512=",
+      "text_ok": true,
+      "expected_text": "=512×512=262144",
+      "expected_cells": 15,
+      "measured_cells": null,
+      "typed_matches_full_reshape": true,
+      "result_drawn": true,
+      "passed": true,
+      "font": "Demo-no-media-rule-Strict",
+      "editor": "demo-textarea",
+      "input": "=512×512="
+    },
+    {
       "font": "Demo-no-media-rule-Strict",
       "editor": "demo-backspace",
       "input": "=129+871=",
@@ -1343,6 +1521,19 @@
       "font": "Demo-no-media-rule-Control",
       "editor": "demo-textarea",
       "input": "17/5="
+    },
+    {
+      "text": "512×512=",
+      "text_ok": true,
+      "expected_text": "512×512=262144",
+      "expected_cells": 14,
+      "measured_cells": null,
+      "typed_matches_full_reshape": false,
+      "result_drawn": true,
+      "passed": false,
+      "font": "Demo-no-media-rule-Control",
+      "editor": "demo-textarea",
+      "input": "512×512="
     },
     {
       "font": "Demo-no-media-rule-Control",

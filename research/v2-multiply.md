@@ -332,7 +332,7 @@ Port onto main (≥ 782f713, D38/D39), not onto 4ebbed3. Most of the prototype i
      `9×<⌊255/(N+1)⌋ digits>=`.
    - Move the 2.6.4 exhaustion sweep (`abort_mul_old.py`) into the version matrix.
 5. **Docs:**
-   - **DECISION-LOG:** add the next D-entry (D40 at the time of writing). Trigger: the HANDOFF item.
+   - **DECISION-LOG:** add the next D-entry (D43, after D42 took the sign-guard). Trigger: the HANDOFF item.
      Design: this document. Evidence: §4 and the full-suite run after the port.
    - **HANDOFF §3 item 3:** mark it done.
    - **README:** update the operator table (× = N×N).
