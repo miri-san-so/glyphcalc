@@ -344,6 +344,58 @@ Changes needed before it can ship as the default (none of them done on this bran
   and an ss02 line `22/7= 17/5= -3+5=`. 0 mismatches.
 - Tier boundary suite on the merged tiers build: 2,930 / 2,930.
 
+### 6.8 Full suite on the tiers build (MEASURED, 2026-12-24, after merging v2.1)
+
+`SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --tiers-dir DIR --no-safari` runs sequentially (this branch
+adds `--tiers-dir`; see the script's header). It builds GlyphCalcTiers-Regular, -Strict and -LCD (W1 = 20) into
+DIR and runs every step of run_all.sh on them:
+- `GLYPHCALC_TIERS_DIR` makes `constants.font_paths` name the tiered builds;
+- the browser servers serve them at the shipped fonts' URLs;
+- reports go to `research/artifacts/v3/tiers-v2/results/run_all-tiers/`.
+
+The first attempt stopped at the browser step: Firefox gave "no report received", the known flake. The
+step's single re-run passed. The remaining steps then ran with the same commands and the same stop-at-first-failure
+rule (`run_all_rest.sh`). Wall time was 57 min 31 s (00:26:21 to 01:23:52), including 2 min 15 s between the failed
+browser step and its re-run. The machine was shared with two other test runs (load average up to 50).
+
+The main v2.1 column is main's committed reports (`glyphcalc/tests/reports/`, b2920fe).
+
+| step | time | tiers | main v2.1 |
+|---|---|---|---|
+| build (3 styles) + OTS × 3 | 8 s | 3,405 glyphs each; OTS OK × 3 | 3,166 glyphs; OTS OK |
+| structural invariants | 4 s | 318 / 318 (Regular, Strict, LCD; LCD == Regular) | 318 / 318 |
+| canary (8 paths) | 31 s | OK (Regular, Strict, LCD) | OK |
+| HarfBuzz exhaustive Regular / Strict | 140 s / 143 s | 471,909 / 471,909 and 471,954 / 471,954, 0 aborts | same counts |
+| CoreText Regular / Strict | 18 s / 15 s | 3,163 / 3,163 each, streams = HarfBuzz 3,154 / 3,154; worst growth 21.25× / 17.2× (now ×; + and − 13.25× / 10.8×, i.e. `1+1=` makes 53 glyphs, not 193) | 3,163 / 3,163; worst 48.25× / 38.8× (+ and −) |
+| forced-abort Regular / Strict | 191 s / 209 s | fail-closed: 4,715 / 4,644 aborts, WRONG 0, pending 0 | fail-closed: 5,191 / 5,159, WRONG 0 |
+| forced-abort v1 control | 68 s | unsafe, as required (1,096 WRONG of 26,444) | identical |
+| outline decoder (full, pyftsubset, hb-subset, distinctness) | 204 s | 0 failures | 0 failures |
+| coverage Regular and Strict (tier-aware model) | 378 s | reachable 17,735 / 17,735 each (defined 22,480, proven unreachable 4,745), 0 wrong lines | 13,663 / 13,663 (16,776, 3,113) |
+| sanitizer budget Regular / Strict | 303 s / 407 s | 4.55 % / 4.76 % (22 / 21 full walks fit) | 4.0 % / 4.0 % (25) |
+| browsers (Chrome, Firefox, WebKit; no Safari) | 52 s + 28 s re-run | Chrome 100 / 100, Firefox 98 / 98, WebKit 89 / 89 (same known engine limitations as main); demo screenshots | same, plus Safari 89 / 89 |
+| PDF text layer (Chrome, WebKit, Firefox) | 16 s | 27 + 18 lines per engine, 0 failures | 0 failures |
+| Chrome live typing + GLUE-less control | 68 s | 0 genuine failures; the control fails 32 cases (detects the bug) | identical |
+| HarfBuzz version matrix (6 versions × 2 styles) | 445 s | PASS; packed 172 / 172 on every version, 2.6.4 included; worst sanitizer 7.90 % (2.6.4) | PASS; 2.6.4 packed 170 / 172 (2 blank over the 2.x cap); 8.06 % |
+| abort engines (6 versions × 2 styles × plain / ss02) | 500 s | 199,329 aborts, WRONG 0 (pending blocks only on 15.2.0) | 185,723 aborts, WRONG 0 |
+| abort engines pre-D50 control | 88 s | WRONG 6,198 on ≥ 15.2, as required | identical |
+
+LCD is covered by the build, OTS, invariants (check 8: GSUB, GDEF and cmap byte-identical to Regular), the
+canary and the demo page in the browsers. The other steps cover Regular and Strict only, as on main.
+
+What changed in the harness for this run (default behaviour unchanged; checked with default invariants
+318 / 318, and main's coverage claims and witness lines byte-identical to origin/main):
+- `run_all.sh --tiers-dir`;
+- `GLYPHCALC_TIERS_DIR`, `GLYPHCALC_REPORTS_DIR` and `GLYPHCALC_SCRATCH_DIR` in constants;
+- `GLYPHCALC_BROWSER_PORT`;
+- `testlib.served_font_path`;
+- test_invariants and test_coverage use the build's own lookup list;
+- coverage_chain / coverage_unreachable model the tiers:
+  - the short FETCH targets;
+  - FETCH_1L..4L on the long family, with the hides after UNHIDE;
+  - NORMALIZE's long family;
+  - `ovf1 -> dead` in ZEROS, abort-only;
+  - long-tier witnesses at integer column W1 + 2.
+
 ## 7. Draft decision-log entry (D56)
 
 For the orchestrator to copy into DECISION-LOG.md; not entered there from this branch.
@@ -384,7 +436,9 @@ For the orchestrator to copy into DECISION-LOG.md; not entered there from this b
   RT6-A (branch `rt6-tiers`, research/RT6-A-tiers.md): 315,863 per-op budget cuts on Regular and Strict over
   the six engines, 0 WRONG, no misread caused by the tiers, tiers = main on every engine. The op budget can
   cut inside EXPAND / UNHIDE only on ≥ 15.2 (0 of 144,364 cuts on 14.2.1 landed there). On 2.6.4 to 14.2.1
-  only max_len can stop there: 4,374 such stops, all no result, 0 WRONG (A7). Speed (uharfbuzz,
+  only max_len can stop there: 4,374 such stops, all no result, 0 WRONG (A7). Full suite on the tiers build (§6.8):
+  ALL GREEN; every step matches or beats main v2.1, coverage 100 % of the reachable mappings with the tier-aware
+  model, version-matrix packed lines 172 / 172 on 2.6.4 (main 170 / 172), engine sweep 199,329 aborts, 0 WRONG. Speed (uharfbuzz,
   interleaved medians): `1+1=` 253 → 58 µs, 4-operand chain 465 → 118 µs, 50 sums per line 16.0 → 3.6 ms,
   160 + 160 9.0 → 7.5 ms; + / − growth 48.25× → 13.25× (HarfBuzz and CoreText); ops on 14.2.1 / 15.2.0
   ~4.7× fewer for short sums, +4 % for 160 + 160, unchanged on ≤ 11.x.
@@ -392,8 +446,7 @@ For the orchestrator to copy into DECISION-LOG.md; not entered there from this b
   (+10.9 %), WOFF2 +2.8 KB (+7.8 %); worst sanitizer budget 8.12 % → 7.95 % (2.6.4; the 2.x budget scales
   with table size), uharfbuzz sanitizer 4.00 % → 4.55 %. One more state family to keep in the abort
   argument (§3).
-- **Status / to do before adopting as default.** Merge main (v2.1, D55: REMAINDER form between ZEROS and
-  SEAL) into `v3-tiers`; full `tests/run_all.sh` on the tiers build (Strict and LCD exhaustive, browsers,
-  engine sweep on all six versions and on Strict); then make W1 = 20 the default, drop the flag, and fold
+- **Status / to do before adopting as default.** Done: main v2.1 merged; full `tests/run_all.sh --tiers-dir` ALL
+  GREEN (§6.8; Safari not run). Left: real Safari; then make W1 = 20 the default, drop the flag, and fold
   the tier expectations of test_invariants into the default invariants and HANDOFF §2; update docs,
   explainer and release figures.
