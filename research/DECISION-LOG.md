@@ -1141,7 +1141,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     - The only atomic multi-glyph operations (Type 4 ligature, Type 2 expansion) would need one glyph to encode the
       whole result.
     - So every intermediate state must look non-numeric.
-  - The zero-advance invariant gains an explicit 13-glyph allow-list, asserted in test_invariants. Blocks export as
+  - The zero-advance invariant gains an explicit 13-glyph allow-list (14 since D53, with `hsPoint`), asserted in test_invariants. Blocks export as
     U+0020 names, so they never enter PDF text, and get 1 em vertically (D49).
 - **Tests:**
   - `tests/test_abort_engines.py`, in run_all:
@@ -1150,7 +1150,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     - Decodes twice, from the display map and from the outlines, and requires the two to agree.
     - New outcome `pending`, counted as no result.
     - Fails on any WRONG, on any block before 15.2, and on any unhit lookup.
-    - Negative control: the pre-fix font in `tests/fixtures/d50-control/` must show WRONG on 15.2.
+    - Negative control: the pre-fix font in `tests/fixtures/d50-control/` must show WRONG on 15.2. The fixture
+      folder is named d50 because this entry was drafted as D50; the font predates D51.
   - `test_abort_safety` also classifies `pending`.
 - **Evidence** (Regular, per-op sweep; Strict the same):
 
@@ -1261,7 +1262,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - Orchestrator's uninterrupted full re-run on merged main (97d7099), `run_all --no-safari`: **ALL GREEN** in about 38 minutes.
     - Identical totals: invariants 288/288; HarfBuzz 287,320 and 287,364; coverage 13,608/13,608.
     - Browsers 91/89/82; PDF text and live typing pass; version matrix 12/12.
-    - The abort-engines step **ran**: 12 sweeps, 0 WRONG; pending blocks only on 15.2.0 (11,277). The control
+    - The abort-engines step **ran**: 12 sweeps, 0 WRONG; pending blocks only on 15.2.0 (Regular 11,273, Strict 11,277). The control
       detected the bug.
     - v1 control: 790 WRONG.
 - **Cost (Regular):**

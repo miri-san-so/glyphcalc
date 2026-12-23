@@ -1,8 +1,9 @@
 # Chapter 6. Engine limits and disagreements
 
 Source convention: `[research/NN §x]`, `[Dn]` DECISION-LOG entry, `[RTn-m]` red-team objection, `[v1 §x]` and
-`[v2 §x]` for docs/versions/v1.md and v2.md. Numbers for the shipped v2 fonts are those of the D43 build
-(v2 §5, §10); v1 values are quoted as reference points.
+`[v2 §x]` for docs/versions/v1.md and v2.md. Numbers for v2 are those of the release candidate (main
+26f049f: D43 plus D49 to D53) unless marked "D43" or "80d0e45"; the reports are the orchestrator's full re-run
+on 97d7099, which has the same fonts [D53]. v1 values are quoted as reference points.
 
 Contribution 4 of the thesis is a map of the real limits of deployed engines and of the places where they
 disagree [PLAN §9 item 4]. This chapter is that map. Most limits fail **silently**: no error, no warning,
@@ -21,32 +22,32 @@ research/03; RT2]. DirectWrite was **not tested**.
 
 | # | Limit | Engine and version | How it fails | Silent? | How GlyphCalc defends | Source |
 |---|---|---|---|---|---|---|
-| 1 | Sanitizer subtable count: 16,384 or more subtables summed over the LookupList (aliases count again) | HarfBuzz 3.4 and later (`HB_SANITIZE_MAX_SUBTABLES`) | Whole GSUB dropped; text shows unchanged | Yes | Few lookups and subtables. The build budget-checks. v1 used 2.2% of the subtable cap; v2 (D43) uses 400 subtables per walk, 2.44% (Strict 401, 2.45%) | research/01 §7.4; D23; RT2 follow-up; v2 §10 |
-| 2 | Sanitizer byte budget: 64 × GSUB bytes (8× and one op per check in 2.6.4 and 2.7); aliased bodies charged per reference | HarfBuzz 2.8 and later (64×); 2.7 and earlier (8×) | Whole GSUB dropped | Yes | CI asserts under 25% of budget on the worst formula, using RT2's patched builds of six versions. v1 measured 2.2 to 4.8%; v2 (D43) at most 6.36% (Regular) and 6.38% (Strict), both on 2.6.4 | research/01 §7.4; D21; RT2; v2 §10 |
+| 1 | Sanitizer subtable count: 16,384 or more subtables summed over the LookupList (aliases count again) | HarfBuzz 3.4 and later (`HB_SANITIZE_MAX_SUBTABLES`) | Whole GSUB dropped; text shows unchanged | Yes | Few lookups and subtables. The build budget-checks. v1 used 2.2% of the subtable cap; v2 (D43) used 400 subtables per walk, 2.44%; the release candidate uses 621 per walk, 3.79% (Strict 624, 3.81%), so 26 more complete walks would fit | research/01 §7.4; D23; RT2 follow-up; v2 §10; report: sanitizer_budget.json |
+| 2 | Sanitizer byte budget: 64 × GSUB bytes (8× and one op per check in 2.6.4 and 2.7); aliased bodies charged per reference | HarfBuzz 2.8 and later (64×); 2.7 and earlier (8×) | Whole GSUB dropped | Yes | CI asserts under 25% of budget on the worst formula, using RT2's patched builds of six versions. v1 measured 2.2 to 4.8%; v2 (D43) at most 6.36% (Regular) and 6.38% (Strict); the release candidate at most 8.15% (Regular) and 8.16% (Strict), all on 2.6.4; 3.50 to 4.78% on the other five versions | research/01 §7.4; D21; RT2; v2 §10; report: hb-versions.json |
 | 3 | Glyph order changes sanitizer cost: a wildcard class spread over many ID ranges is charged per range | HarfBuzz, all versions tested | Whole GSUB dropped (a random glyph order was 10.8× over budget on the multiplier; moving 60 glyphs dropped it) | Yes | Glyph IDs are ordered so wildcard classes are contiguous ranges; checked in CI | RT2 (PARTLY, "Biggest lever") |
-| 4 | Shaping budget `max_ops`: max(4,096·len, 65,536) in 12.0 to 15.1; max(65,536·len, 524,288) in 15.2+; max(1,024·len, 16,384) in 3.4 to 11.x | HarfBuzz, by version | From 12.0, abort: later forward lookups skipped, type 8 still runs, partial buffer returned. Before 12.0, only the nested call is skipped | Yes (`hb_shape()` ignores the failure flag) | Design target is the strictest shipped budget (12.0 to 15.1). v1 had headroom of at least 5.4× for packed runs; the v2 peak is 42.2% of the 14.2.1 budget (`9×` followed by 11 digits), headroom about 2.4× [D43]. Abort classes below | research/01 §7.1, §7.3; research/05 §1.2; D32; RT2 follow-up |
-| 5 | Partial aborts: an abort can land mid-pass | HarfBuzz 12.0+ | Half-applied forward pass; type 8 passes still complete | Yes | Every font is abort-exact or fail-closed, never unsafe. Tests assert `hb_shape_full` success, and force aborts | D32, D33; research/05 §1.2 |
+| 4 | Shaping budget `max_ops`: max(4,096·len, 65,536) in 12.0 to 15.1; max(65,536·len, 524,288) in 15.2+; max(1,024·len, 16,384) in 3.4 to 11.x | HarfBuzz, by version | 12.0 to 15.1, abort: later forward lookups skipped, type 8 still runs, partial buffer returned. 15.2 and later, abort: every later lookup skipped, type 8 included, and the current lookup stops (D51). Before 12.0, only the nested call is skipped | Yes (`hb_shape()` ignores the failure flag) | Design target is the strictest shipped budget (12.0 to 15.1). v1 had headroom of at least 5.4× for packed runs; the D43 peak is 42.2% of the 14.2.1 budget (`9×` followed by 11 digits), headroom about 2.4× [D43]; × is unchanged in the release candidate, and a packed `1+1=` now uses 25.8% of the HarfBuzz 15 budget per expression (6.7% before the chain passes) [D53]. Abort classes below | research/01 §7.1, §7.3; research/05 §1.2; D32; RT2 follow-up |
+| 5 | Partial aborts: an abort can land mid-pass | HarfBuzz 12.0+ | 12.0 to 15.1: half-applied forward pass; type 8 passes still complete. 15.2+: the pass in which the abort lands stops half-way, type 8 included, and nothing runs after it | Yes | Every font is abort-exact or fail-closed, never unsafe. Tests assert `hb_shape_full` success, and force aborts. On 15.2+ a cut SEAL or REVEAL leaves pending blocks (▮), never a number (D51, Section 6.3.4) | D32, D33, D51; research/05 §1.2 |
 | 6 | `max_len`: max(64·len, 16,384) in 3.4 to 11.x; max(256·len, 65,536) in 12.0 to 15.1; max(512·len, 65,536) in 15.2+ | HarfBuzz | The whole output of the lookup that overflows is discarded; shaping fails | Yes | Glyph growth kept well below; fixed frames inserted only after validation | research/01 §5, §7.1 |
 | 7 | Nesting depth: 6 in 2.6.4, 64 from 3.4 | HarfBuzz | Depth 65 aborts all later forward lookups (12.0+); with Chrome's experimental HarfRust shaper the whole run renders empty | Yes | Nesting depth 1, no recursion | research/01 §9.3; research/03 §2.6 and row 42; D23 |
 | 8 | Input sequence of a rule capped at 64 glyphs | HarfBuzz, CoreText | A longer rule never fires | Yes | Long windows only in backtrack or lookahead | research/01 §9.2; research/02 §5; D5 |
-| 9 | Offset16 in type 8 and format-3 subtables | OpenType format; fontTools packer | Span limited to about 32,700; W = 33,000 would not build (the build did not finish in more than 9 minutes) | No (build time) | Width limits per font. Shipped v2: + and − W = 169; × A and B up to N = 20 digits; ÷ A up to 20 digits, B one digit. The longest rule context is 174 glyphs, far below the Offset16 span | research/05 §9; D6; D36; D43 |
+| 9 | Offset16 in type 8 and format-3 subtables | OpenType format; fontTools packer | Span limited to about 32,700; W = 33,000 would not build (the build did not finish in more than 9 minutes) | No (build time) | Width limits per font. Release candidate: + and − up to 160 integer and 8 fraction digits per operand (169 rods); × A and B up to N = 20 digits; ÷ A up to 20 digits, B one digit. The longest backtrack is 175 glyphs (FETCH_4), far below the Offset16 span | research/05 §9; D6; D36; D43; D52, D53 |
 | 10 | LookupList Offset16: about 6,550 distinct lookups ideal; fontTools fails near 3,346 distinct Extension lookups | Format and packer | Build error. Not a format cap: Geist Mono Highlight ships 3,603 lookups | No | Constant-pass designs use few lookups | research/01 §7.5; D13 |
-| 11 | **CoreText growth cap**: if the glyph count at any stage exceeds 128 × the input length, every later lookup is skipped | CoreText and Safari 17.6 (HarfBuzz has no such limit in these tests) | Raw intermediate glyphs shown; worst case is the shortest valid input (`1+1=` allows 512 glyphs) | Yes | Per-operation width limits: ÷1 digit 254, ×1 digit 253, +/− 169, N×N × 127, long division 39 (D29, for the theory-track designs). v2 ships + and − at W = 169, the D29 width for + and −; with rods, `1+1=` peaks at 174 glyphs, 43.5× (Strict `=1+1=` 35.0×), inside the 64× target and the 128× cap. The worst product in the CoreText report is `1*2=` at 21.25× (Strict 17.2×; the D43 prototype's worst was 21.9×). CoreText oracle 2,402 / 2,402 per font | D29; research/02 §4.3; D31; D36; D43; v2 §5, §10 |
+| 11 | **CoreText growth cap**: if the glyph count at any stage exceeds 128 × the input length, every later lookup is skipped | CoreText and Safari 17.6 (HarfBuzz has no such limit in these tests) | Raw intermediate glyphs shown; worst case is the shortest valid input (`1+1=` allows 512 glyphs) | Yes | Per-operation width limits: ÷1 digit 254, ×1 digit 253, +/− 169, N×N × 127, long division 39 (D29, for the theory-track designs). At D43 v2 shipped + and − at W = 169, the D29 width; with rods, `1+1=` peaked at 174 glyphs, 43.5× (Strict 35.0×). In the release candidate the 169 rods carry 160 integer and 8 fraction digits, and `1+1=` grows to 193 glyphs, 48.25× (Strict `=1+1=` 38.8×), inside the 64× target and the 128× cap. The worst product is `1*2=` at 21.25× (Strict 17.2×; the D43 prototype's worst was 21.9×). CoreText oracle: 2,402 / 2,402 per font at D43; 3,055 / 3,055 in the release candidate, streams 3,046 / 3,046 | D29; research/02 §4.3; D31; D36; D43; D53; v2 §5, §10; report: coretext-*.json |
 | 12 | CoreText typesetter cutoff at 10,240 UTF-16 units | Raw `CTTypesetter`, `CTLine`, `CTFramesetter`. Not Safari, not TextKit 1 | No GSUB at all, type 1 included, unless `kCTTypesetterOptionAllowUnboundedLayout` | Yes | Documented host constraint | research/02 §0.6, §4.2 |
-| 13 | Run splitting at inline markup, line wrap, fallback, bidi, and others (Section 6.4) | Chrome, Firefox, Safari | Missing result, or a **wrong** answer when a valid-looking suffix remains | Yes | Strict font; host rules; blockers | RT1-1; D18, D27; research/03 |
+| 13 | Run splitting at inline markup, line wrap, fallback, bidi, and others (Section 6.4) | Chrome, Firefox, Safari | Missing result, or a **wrong** answer when a valid-looking suffix remains. The v2 syntax adds split points: after a decimal point (`1.5+1=` read as `5+1=`), before a sign (Firefox NBSP: `5␣-1.5+2=` draws `0.5`, RT5-B B1), and Firefox's 32,760-character cut inside a decimal (RT5-B B2) | Yes | Strict font; host rules; blockers. The RT5 cases are open (D54 pending) | RT1-1; D18, D27; research/03; research/v2-syntax §6; RT5-B |
 | 14 | `rlig` and `calt` run in different stages under the Arabic shaper | HarfBuzz when script resolves to Arabic (Chrome with Arabic text nearby; Firefox with `lang=ar`) | Pipeline runs twice; `129+871=10001000` | Yes | `rlig` only; regression test | D25; RT2-1; research/03 §0 item 2 |
 | 15 | Chrome reuses old shaping for edited text | Chrome (LayoutNG `ReusingTextShaper`) | Typing `…+1=` shows no result | Yes | First lookup (GLUE) makes adjacent pairs of expression glyphs a no-op match, flagging them unsafe-to-break | D26; research/03 §0 item 1, §3.2, §4.3 |
 | 16 | AAT `morx` disables GSUB | CoreText and HarfBuzz 14.2.1 (horizontal text) | GSUB ignored entirely | Yes | No `morx` table, ever | D16; research/02 §0.2 |
 | 17 | Spaces: Safari breaks the shaping context at U+0020; Chrome and Firefox shape across spaces when the space glyph appears in GSUB | Safari; Chrome; Firefox | Context lost in Safari | Yes | No ordinary spaces inside a sum; CONFIRM treats "after space" like "start of run"; v1 guard accepts spaces between sums (D35); v2 guards look through space runs of any length (D40) | research/02 §0.3; research/03 §1 rows 3 and 4; D18, D35, D40 |
-| 18 | Safari splits shaping at the line-break opportunity after an ASCII hyphen-minus, even with `nowrap` | WebKit / Safari 17.6 | `3-5=` does not compute | Yes | `word-break: keep-all`; U+2212 unaffected | D18 addendum |
+| 18 | Safari splits shaping at the line-break opportunity after an ASCII hyphen-minus, even with `nowrap` | WebKit / Safari 17.6 | `3-5=` does not compute. RT5-B, WebKit in Playwright without `keep-all`, on the release-candidate fonts: chain lines with an ASCII `-` are drawn correctly, but the inline box is measured from the separately shaped pieces and is up to 3 cells too narrow or too wide (`1000-1+1=`), so following content can overlap the result (B3, layout only) | Yes | `word-break: keep-all`; U+2212 unaffected | D18 addendum; RT5-B |
 | 19 | Line wrap inside an expression: Chrome reshapes each line fragment; Firefox moves the shaped result as a unit; Safari and TextKit reshape each line | Chrome, Safari, TextKit; Firefox differs | Result lost or wrong | Yes | `white-space: nowrap` or `pre`; `<textarea wrap=off>` | research/03 §2.4 and row 34; research/02 §4.2; RT1-4 |
 | 20 | Safari splits runs at every inline element, including colour-only spans | Safari 17.6 (WebKit, not raw CoreText) | Wrong answer (`29+871=900`) | Yes | Strict font; host rule: one plain text node | RT1-1; D18 addendum |
 | 21 | Forced-colours mode refuses colour fonts for digits (digits are emoji-capable) | Chrome (and Firefox with `font-variant-emoji: emoji`) | Digits fall back to another font; expression splits | Yes | No COLR in the default fonts | RT1-6 |
 | 22 | Subsetting: `hb-subset` closure drops state glyphs; feature-whitelist subsetting removes the GSUB features | `hb-subset` 14.2.1; `pyftsubset` with `--layout-features` | No result (fail-closed), or no computation at all | Yes | README: use `pyftsubset` defaults only. Canary runs after subsetting | D34; RT1-8; RT2-4 |
-| 23 | Packed runs: thousands of expressions in one run share one budget | HarfBuzz 14.2.1 (2,000 `1/7=` in one run) | Prototype divider div160: no digits, about 160 visible "?" state glyphs per expression (that prototype drew its states as "?"; fail-closed). Shipped fonts: state glyphs are empty and zero-width, so an exhausted expression shows no result | Visible (prototype); yes (shipped fonts) | v1 headroom 5.4× or more; v2 per-expression cost tracked (D38), packed lines 132 / 132 on six HarfBuzz versions | RT2-2; RT2 follow-up; D38; v2 §10 |
+| 23 | Packed runs: thousands of expressions in one run share one budget | HarfBuzz 14.2.1 (2,000 `1/7=` in one run) | Prototype divider div160: no digits, about 160 visible "?" state glyphs per expression (that prototype drew its states as "?"; fail-closed). Shipped fonts: state glyphs are empty and zero-width, so an exhausted expression shows no result | Visible (prototype); yes (shipped fonts) | v1 headroom 5.4× or more; v2 per-expression cost tracked (D38), packed lines 132 / 132 on six HarfBuzz versions at D43. Release candidate: 172 / 172 on 3.4.0 and later; on 2.6.4, 170 correct and 2 blank, because packed `1+1= ` grows 48.25×, past 2.x's 32× output cap, so lines of 43 or more packed units show nothing (D52, fail-closed) | RT2-2; RT2 follow-up; D38; D52; v2 §10; report: hb-versions.json |
 | 24 | Old system HarfBuzz (2.7 and earlier) reverses Arabic-script LTR runs | HarfBuzz 2.7.x, e.g. Ubuntu 22.04, Debian 11, RHEL 9 (an inference) | A forward expression shows no result (fail-closed). A backwards-typed one computes a false line: `=99+21` reaches the font as `12+99=` and shows `111=99+21`. Before D41, Strict also showed `=12+3=` as `42=12+3=` (wrong on 4,481 of 10,296 lines) | Yes | D41: Strict registers all 31 RTL script tags with an empty default language system, so it never computes in an RTL-script run on any engine. Regular keeps computing (correct from 2.8); the backwards-typed case on 2.7 and earlier is a documented limit of Regular (10 of 10 such lines on 2.6.4). No browser ships HarfBuzz 2.7 or older | RT2 follow-up residual 1; D41; v2 §8 |
 | 25 | OTS validation | Chrome passes GSUB and GDEF through. Firefox release does not validate OTL tables; Nightly validates and may drop the table | Possible silent GSUB loss on Nightly (INFERRED, not tested) | Yes | OTS check (`python -m ots`) in CI | research/03 §2.6 |
-| 26 | DirectWrite: type 8 support, context caps, default features | Windows native apps, Word | **Unknown** | n/a | Listed as unsupported until tested. The shipped multiplier needs `IgnoreLigatures IgnoreMarks` on Type 8 lookups and a 42-glyph backtrack; a Windows test kit exists, no results yet | research/02 §6; D15; v2 §11 |
+| 26 | DirectWrite: type 8 support, context caps, default features | Windows native apps, Word | **Unknown** | n/a | Listed as unsupported until tested. The shipped multiplier needs `IgnoreLigatures IgnoreMarks` on Type 8 lookups and a 42-glyph backtrack; the chain passes need `IgnoreLigatures` on Type 8 lookups and backtracks of 172 to 175 glyphs. A Windows test kit exists, no results yet `[[v2: Windows DirectWrite results]]` | research/02 §6; D15; v2 §11 |
 
 ---
 
@@ -130,6 +131,10 @@ characters, half a pass persisted.
 - Shipped grid multiplier (D43: five Type 8 lookups, N = 20): no grid lookup makes a nested call, so
   HarfBuzz 11 and earlier charge it nothing. On 12.0 to 15.1 the cost is O(q·N²), mostly MUL_CSA; the peak
   for the whole font is 42.2 % of the 14.2.1 budget (`9×` followed by 11 digits) [D43; v2 §3.9].
+- Release-candidate chain passes (D53: FETCH_1 to FETCH_4, NORMALIZE): no nested call either. Each fetch
+  pass matches a window of about R = 169 glyphs per rod, so a packed `1+1=` costs 25.8 % of the HarfBuzz 15
+  budget per expression, against 6.7 % for the D36 adder [D53]. RT5-B measured 46 µs per character for
+  packed `1+1= ` on HarfBuzz 15, the slowest of its five packed forms [RT5-B].
 
 ### 6.3.2 What a failed run looks like
 
@@ -137,7 +142,12 @@ From 12.0, running out of `max_ops`, hitting the nesting limit or exceeding `max
 `buffer->successful = false` [research/01 §0 finding H].
 
 - Every later *forward* lookup does nothing. `apply_forward` loops while `successful`.
-- Type 8 lookups still run, because `apply_backward` has no such check.
+- In 12.0 to 15.1, Type 8 lookups still run, because `apply_backward` has no such check.
+- In 15.2 and later they do not: `apply_backward`, the stage loop and the loop over the nested lookup records
+  of one rule all check `buffer->successful`, so after an abort no lookup of any type runs, and the lookup
+  in which the abort lands stops where it is [D51, from the 14.2.1 and 15.2.0 sources]. The first red-team
+  round found this (RT4-B F1): on 15.2.0 the 80d0e45 font showed the true trailing digits of a cut REVEAL
+  as a shorter number (`129+871=000`), 5,094 WRONG of 19,801 aborted shapings [D48; D51].
 - Single substitutions made in place before the failure survive. Insertions of the failing lookup are
   discarded, because they sit in a separate output buffer that is not synchronised after failure.
 - `hb_shape()` ignores the return value of `hb_shape_full()`, so applications get the partial buffer
@@ -164,7 +174,9 @@ every short expression on the line.
 
 2.x also caps output at max(32·len, 8,192) glyphs. A line made only of about 48 or more one-digit sums
 exceeds it, because each grows 35×. The whole line then shows no result. This is fail-closed, recorded as
-a platform limit in D38.
+a platform limit in D38. In the release candidate a packed `1+1= ` grows 48.25×, above 32×, so the line
+length at which 2.x shows nothing drops to 43 packed units (D52); the version matrix records 2 such lines
+as `blank_over_hb2_buffer_cap` on 2.6.4 [report: hb-versions.json].
 
 ### 6.3.3 The abort-safety taxonomy
 
@@ -178,7 +190,13 @@ Every GlyphCalc font belongs to one class [D33; research/05 §1.2]:
    which writes only hidden glyphs before SEAL. With several expressions on a line, an abort inside SEAL
    leaves some expressions with exactly their result and the rest with none; D37 names this PARTIAL and
    counts it as fail-closed. The v2 forced-abort sweep: 15,626 aborted shapings per font, 0 WRONG [D37;
-   v2 §10].
+   v2 §10]. Release candidate: 4,150 (Regular) and 4,102 (Strict) uharfbuzz aborts with per-lookup thresholds,
+   and 141,092 aborts on six real HarfBuzz versions, 0 WRONG [D53; Chapter 4 §4.10.3].
+2b. **Fail-closed with pending blocks (HarfBuzz 15.2+, D51).** The same fonts on an engine that stops every
+   lookup at an abort: an expression shows its result, nothing, or pending blocks (▮) possibly followed by
+   the true last glyphs of its result, never a number that is not its result. Pending outcomes were 11,273
+   (Regular) and 11,277 (Strict) of the 15.2.0 sweeps, 0 WRONG; a control with the pre-D50 font gave 5,948
+   WRONG [report: abort-engines.json, abort-engines-control.json].
 3. **Unsafe.** A type 8 pass turns a half-finished forward pass into visible digits: a plausible wrong
    number. Forbidden.
 
@@ -192,6 +210,32 @@ box was not built.
 The "⁇" display name of the state glyphs exists only for the test harness, which decodes glyph streams to
 text. Some research prototypes (for example the div160 divider of row 23) drew state glyphs as visible "?"
 boxes with a 600-unit advance; the shipped fonts do not.
+
+### 6.3.4 Why the reveal cannot be made atomic (D51)
+
+Class 2b exists because no font can hide the intermediate states of a reveal from an engine that may stop
+anywhere.
+
+**Claim 6.1 (no atomic reveal).** Assume (H1) an abort can stop shaping between any two glyph substitutions,
+and nothing runs afterwards (HarfBuzz 15.2+); (H2) an L-glyph result becomes visible through substitutions
+that each replace one glyph, or through one multi-glyph operation (Type 4 ligature, Type 2 multiple
+substitution) whose output depends only on its input glyphs; (H3) glyph IDs are 16-bit. Then for results of
+five or more digits, some reachable intermediate state of the reveal is visible, so it must be drawn so that
+it cannot be read as a number.
+
+*Argument.* With one-glyph substitutions, an abort can fall between any two of them (H1), so every prefix of
+the sequence of visibility changes is a possible final state. To make the whole reveal one step, a single
+Type 4 or Type 2 operation would have to produce the visible result from hidden glyphs; its output is fixed
+by its input glyphs (H2), so the hidden form must already distinguish every possible result value: about
+10^L distinct glyphs or glyph sequences per length, mapped by one rule each. For L ≥ 5 that is more than
+the 65,536 glyph IDs (H3) allow in one font, and for shorter results it would multiply the glyph count by
+orders of magnitude. So the intermediate states exist, and the only safe choice is to draw them as non-numbers:
+the pending block. ∎ D51 states the argument in words ("would need one glyph to encode the whole result");
+the count and the five-digit threshold are this chapter's.
+
+**Status:** ARGUED. (H1) is SOURCED from the 15.2.0 code and observed in the abort-engines sweeps; (H2)
+follows from the OpenType lookup types; the step "one rule per result value" is a counting argument, not a
+proof that no cleverer encoding exists, which is why the claim is ARGUED and not PROVEN.
 
 **Test requirement (D32).** Harnesses must assert that `hb_shape_full` succeeded. An earlier "0 failures at
 50×50" was masked by aborts that still printed correct digits, and was withdrawn.
@@ -258,7 +302,10 @@ Because no font can see across a style change, the project ships two fonts [RT1-
 
 Residuals that remain even with Strict: right-side splits (`1+1=<b>3</b>`), which are RT1-1 mirrored;
 Firefox splitting at NBSP when a line has no ordinary space, giving a wrong `1 000+1=1` in Regular
-[RT1-3; RT2 follow-up]. A third residual, Strict showing `=12+3=` as `42=12+3=` in Arabic-script runs on
+[RT1-3; RT2 follow-up]. The v2 syntax widened the Regular-only part of this residual: a split after a
+decimal point (`1.5+1=` read as `5+1=`), and, in Firefox, an NBSP split before a sign, so that `5␣-1.5+2=`
+draws `0.5` and `10␣-3+5=` draws `2` in Regular; Chrome, WebKit and Strict show nothing [research/v2-syntax
+§6; RT5-B B1]. Both are open; D54 (pending) tests a rule that a leading sign needs an in-run space. A third residual, Strict showing `=12+3=` as `42=12+3=` in Arabic-script runs on
 HarfBuzz 2.7 and earlier, is closed: Strict never computes in a right-to-left-script run (D41). On those
 versions Regular still computes backwards-typed expressions in such runs as a false line (row 24); this is
 a documented limit of Regular, and Strict is the font to use there [D41; v2 §8].
@@ -284,7 +331,12 @@ Where CoreText differs:
   [D29; research/02 §7]. The theory track's W ≈ 200 for addition is therefore unsafe in Safari [D29].
   The shipped v2 adder uses W = 169, the D29 width for + and − (D36). With rods, `1+1=` peaks at 174 glyphs
   (43.5×; Strict `=1+1=` 175 glyphs, 35.0×), inside the design target of 64× and the cap of 128×. The worst
-  product in the CoreText report is `1*2=`, 85 glyphs (21.25×; Strict 17.2×) [v2 §5; D36; D43].
+  product in the CoreText report is `1*2=`, 85 glyphs (21.25×; Strict 17.2×) [v2 §5; D36; D43]. In the
+  release candidate the same 169 rods hold 160 integer and 8 fraction digits, and the operands are padded to
+  F = 8 fraction glyphs first, so `1+1=` peaks at 193 glyphs (48.25×; Strict `=1+1=` 194 glyphs, 38.8×), still
+  inside 64× [D52; D53; report: coretext-*.json]. The CoreText checks (3,055 / 3,055 lines per font, glyph
+  streams equal to HarfBuzz on 3,046 / 3,046) ran on macOS CoreText; real Safari was last run on a D43-era
+  build and not on the release candidate (Chapter 5).
 - **10,240 UTF-16 unit cutoff** for raw CoreText typesetting; Safari and TextKit 1 are unaffected
   [research/02 §0.6].
 - **Space.** Safari breaks context at U+0020 even with `optimizeLegibility`; NBSP keeps it [research/02 §0.3].
@@ -409,9 +461,11 @@ The thesis treats the following as findings about the standard and not only abou
    Every construction here depends on it [RT3-8; research/04 §3 row 5].
 2. It does not cap, or state, the maximum length of backtrack and lookahead, while HarfBuzz and CoreText cap
    the input sequence at 64. The asymmetry makes long reach possible [research/02 §5; research/01 §9.2].
-3. It does not define what happens when a client runs out of work budget. HarfBuzz 12.0 and later skip
-   forward lookups but still run type 8 lookups; 11.x and earlier carry on; CoreText has a separate growth
-   cap with a different effect [research/01 §0; D29].
+3. It does not define what happens when a client runs out of work budget. HarfBuzz 12.0 to 15.1 skip
+   forward lookups but still run type 8 lookups; 15.2 and later stop every lookup; 11.x and earlier carry on;
+   CoreText has a separate growth cap with a different effect [research/01 §0; D29; D51]. The change in 15.2
+   turned a fail-closed font into one that showed wrong-looking numbers without any change to the font
+   (Section 6.3.2): an engine's undocumented abort behaviour is part of every safety argument that uses it.
 4. It does not say which edits split a run. Browsers disagree (Section 6.4).
 5. The spec forbids empty multiple-substitution sequences; HarfBuzz accepts them and deletes
    [research/05 §1.2 table].
@@ -424,6 +478,12 @@ The thesis treats the following as findings about the standard and not only abou
 **Contradictions found** (full list is in the report to the lead):
 
 - D22 and research/03 §2.6 on OTS and long type 2 sequences.
+- research/01 §7.3 (and the earlier text of §6.3.2) say Type 8 lookups run after an abort; true for 12.0 to
+  15.1, false for 15.2 and later (D51). Corrected in this revision, with Chapter 3 §3.5.
+- D51 was written with 13 sealed glyphs drawn as blocks; there are 14 since D53 (`hsPoint`; RT5-B B6). The
+  entry now notes this, but still speaks of a "13-glyph allow-list".
+- D53 gives 11,277 pending outcomes on 15.2.0: that is Strict; Regular is 11,273 [report: abort-engines.json].
+- RT5-B's summary says about 478,000 per-op cuts; its table sums to 481,283.
 - D18 and PLAN §6 rule 1 versus research/03 on spaces.
 - research/03 row 9 versus RT1-1 on `<wbr>`; research/03 row 12 and D27 versus RT1-1 on colour spans in Safari.
 - research/05 §1.2 versus research/01 on abort semantics by version.

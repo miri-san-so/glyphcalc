@@ -59,6 +59,12 @@ build: 20 top-level lookups, 97 lookups in total; the lookup names are those of 
 | 7 | Extension | 32-bit offset wrapper; no semantics of its own | wraps every lookup so that 16-bit offsets do not overflow | D8; research/04 §3 row 4 |
 | 8 | Reverse chaining single | applied right to left; single substitution only; cannot be nested | 10 passes: TAG, the operand fetches FETCH_B and FETCH_A, the five multiplication-grid passes (MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_CARRY, MUL_READ), the carry and borrow ripple RIPPLE, and REVEAL | research/01 §2; research/05 §4.1; D43 |
 
+The table is the D43 build. In the v2.0 release candidate (D49 to D53) the counts are: Type 1, 79 lookups
+(adding the display lookups CAPS_LOWER and CAPS_UPPER, D49); Type 2, 34 (PAD, REMAINDER's body and the 32
+nested padding lookups of PAD_OPERANDS); Type 6, 8 forward passes (PAD_OPERANDS added); Type 8, 13 passes
+(FETCH_B and FETCH_A replaced by FETCH_1 to FETCH_4 and NORMALIZE); 135 lookups, 26 top-level [D53; build
+stats; Chapter 4 §4.3].
+
 Earlier drafts and research/05 name the theory-track passes differently (`BVAL`, `INS`, `FETCHB`, `ADD`).
 They are the predecessors of TAG, PAD, FETCH_B and FETCH_A/RIPPLE, but the shipped pipeline is the one in
 the table.
