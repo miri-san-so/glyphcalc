@@ -6,21 +6,21 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | Version | Status | Page | Git |
 |---|---|---|---|
 | v1.0 | released 2026-12-23 | [versions/v1.md](versions/v1.md) | tag `v1.0` |
-| v2.0 | in progress (`main` at `80d0e45`) | [versions/v2.md](versions/v2.md) | `main` |
+| v2.0 | release candidate (`main` at `97d7099` plus log edits; not tagged) | [versions/v2.md](versions/v2.md) | `main` |
 | v3 | planned (research) | [versions/v3.md](versions/v3.md) | — |
 
 ---
 
-## v1.0 → v2.0 (in progress)
+## v1.0 → v2.0 (release candidate)
 
 ### Bigger numbers for + and −
 - **Before:** + and − took up to 20 digits per number.
-- **After:** up to **169 digits** per number. A longer number shows no result (as before).
+- **After (D36):** up to **169 digits** per number. A longer number shows no result (as before). D52 later changed this to 160 digits before the point plus 8 after, in the same 169-rod frame (see "Decimals, a signed first number and chains" below).
 - **How:** the font no longer pads both numbers to a fixed width. It puts 170 answer rods after `=`.
   Each rod reads its digit of B, then its digit of A, from a fixed distance. B is made invisible to
   the A-read (GDEF ligature class + `IgnoreLigatures`). The width now costs no glyphs (D36).
 - **Cost:** a short sum takes about 75 µs instead of 35 µs, because every sum now carries 170 rods.
-  A 169+169-digit sum takes about 4 ms, inside one screen frame.
+  A 169+169-digit sum takes about 4 ms, inside one screen frame (D36; after D52/D53 a 160+160-digit sum takes about 9 ms and a short sum about 240 µs).
 
 ### Smaller font (until the multiplication grid)
 - At `90c18a4`: 1,537 glyphs instead of 2,074. The Regular WOFF2 was 15.5 KB instead of 19.2 KB
@@ -96,17 +96,72 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 - **Side effect:** `2+2= 3*12=` now computes (36; in Regular also the 4).
 - **Not checked:** DirectWrite.
 
-### Unchanged
-- `÷` still takes one digit after the operator and up to 20 digits before it.
-- Syntax, the three fonts, the host rules, and every invariant in HANDOFF.md §2.
+### Coverage means reachable coverage (D44)
+- **Before:** the coverage test reported about 86% of GSUB mappings observed and did not say which of the rest were impossible and which were a test gap. It listed only 40 examples.
+- **After:** every unobserved mapping is listed. `tests/coverage_unreachable.py` holds the ones that cannot fire, in 8 families, each with a reason (for example MUL_CSA's 1,350 cells whose carry-in sum exceeds 9 + a, proved by a row induction and checked on 200,000 products). `tests/coverage_reach.py` adds inputs for the rare reachable ones.
+  The test fails if observed and unreachable overlap, if a listed mapping is not defined, or if reachable coverage is below 100%.
+- **Found:** 15 reachable mappings had never been observed: test gaps, none produced a wrong output. At D53, after the syntax work: 13,608 of 13,608 reachable mappings observed, 3,085 proven unreachable.
 
-### Still in progress
-- Syntax extensions (decimals, a negative first number, chains), being integrated, and a coverage
-  reachability analysis. Not on `main` yet. See [versions/v2.md](versions/v2.md) section 12.
+### Structural invariants are tested (D45)
+- **Before:** several HANDOFF invariants were prose only; HANDOFF said "checked in CI".
+- **After:** `tests/test_invariants.py` checks them with fontTools on all three fonts, from the TTF and the decoded WOFF2 (288 checks at D53): feature registration, GLUE first, SEAL last, no `morx`/COLR, zero advances, contiguous wildcard ID ranges, GDEF classes, empty RTL script records in Strict, LCD equal to Regular. It runs in `run_all.sh` right after OTS.
+- **Found:** WILD_READ takes 3 glyph-ID ranges, not 1 or 2; its bound was amended to 3. Sanitizer use is unaffected (6.38% worst at the time).
+
+### v3 research (D46)
+- Three measured prototypes recommended for v3, not in v2: multi-digit division (K = 4), tiered rods for + and − (`12+30=` 81 to 14 µs), and `=?` for an expression without a result. See [versions/v3.md](versions/v3.md).
+
+### The abort sweep covers the whole pipeline (D47)
+- **Before:** each line swept a fixed 600 burner counts, so 70 to 90% of the aborts landed in the burners and GLUE, TAG, CONFIRM, SEAL and REVEAL got 0 to 7 samples each.
+- **After:** per line, truncated fonts find each lookup's abort threshold and up to 32 budgets per lookup are shaped, plus 10 fine burner groups; every long line must hit each op-charging lookup. 169-digit lines were added (160-digit since D52).
+- **Limit found next:** it runs on uharfbuzz 15.0 only, so it cannot see an engine with different abort rules (D51).
+
+### RT4, final red-team round 1 (D48)
+- Three attackers on `main` at `80d0e45` reported the findings in D48, each with a disposition: fix (D49 to D51), document (host rules), or not a bug. One finding was corrected on review: Chrome's PDFs were fine and the real breakage was in Quartz-made PDFs (D49).
+- **Lesson:** two engine facts the project relied on had changed or were never tested (Type 8 running after an abort, and the print path's text extraction). The abort sweep must run per engine version.
+
+### PDF text layer, small caps and vertical text (D49)
+- **Before:** WebKit/Safari and Firefox on macOS made PDFs whose text layer was garbage for computed lines, typed digits included (WebKit 4 of 16 lines correct, Firefox 4 of 16, PDFKit 0 of 16). Synthesized small caps split the run (`0x10+1=` showed 11). Upright vertical text drew `12+30=` 7,040 px tall.
+- **After:** every glyph the cmap does not reach is exported as `uniXXXX.<internal name>` (typed-character states keep their code point; rods, padding, grid cells and results use U+0020), so a drawn result never enters the text layer: WebKit 16/16, Firefox 16/16, PDFKit exact. The new `tests/test_pdf_text.py` checks Chrome, WebKit and Firefox.
+  Small caps run display-only lookups under `smcp`, `pcap`, `c2sc`, `c2pc`, so a letter keeps its glyph and `0x10+1=` shows nothing. vhea/vmtx give a vertical advance of 1 em only to visible glyphs: `12+30=` is 320 px tall.
+- **Host rules documented:** one font file with no `unicode-range` slicing and `font-synthesis: none` (C-4); Chrome canvas needs `textRendering = "optimizeLegibility"` (C-5); `white-space: nowrap` or an NBSP after `=` for WebKit's line breaks (C-6). WebKit still draws this font sideways in upright vertical text (cosmetic).
+- **Cost:** Regular WOFF2 20,776 to 21,984 B; TTF 182,724 to 208,896 B; GSUB +176 B.
+
+### Misread fixes (D50)
+- **Before:** `10 - 3+2=5`, `1 + 2*3=6`, `2+2≠5` (drew 2+2=4 with a slash, then 5), `2+2=–4`, `2·3+4=7`, `√4+1=5`, `𝟏29+871=900`, letters drawn like digits (O, l, S), en and ideographic spaces and TAB that did not count as spaces, and in Strict `2+2=5+1=` using the first `=` as a sentinel.
+- **After:** all show no result. An operator, dash or sign before A with spaces after it is no longer a left boundary; `≠ ≮ ≯` have their own glyphs; a written answer starting with any visible glyph guards `=`; 162 new look-alike glyphs (signs, currency, foreign digits) block an operand and never compute; `O Q l I i S G` are redrawn and `tests/glyph_distinctness.py` requires a full stroke between every letter and digit (52 of 52 pairs, closest T~7 at 141 px); U+2000 to U+2006, U+205F, U+3000 and TAB are space-like; in Strict `=` after a digit is not a start marker.
+- **Tests:** `tests/rt4_cases.py` has 185 hand-written lines, run on HarfBuzz, the six-version matrix and CoreText; the pre-fix fonts fail 107 (Regular) and 73 (Strict). 22 browser rows, PDF lines with `≠`, `€`, a dash, a superscript and Devanagari.
+- **Cost:** +162 glyphs, GSUB +792 B, Regular WOFF2 21,968 to 25,408 B, no measurable slowdown.
+- **New documented limit:** WebKit (SHY, ZWSP) and Firefox (ZWSP) split the run, so Regular can show 900 for `1`, SHY, `29+871=`; Strict shows nothing.
+
+### Pending blocks on HarfBuzz 15.2 and newer (D51)
+- **Before:** the design assumed Type 8 lookups still run after a budget abort. HarfBuzz 15.2.0 stops every lookup, so an abort inside REVEAL left truncated numbers (`129+871=000`, `3-5=2`, `512*512=62144`); a 656,700-character line showed 29,595 false products. The uharfbuzz 15.0 sweep could not see it.
+- **After:** sealed digits that were not revealed draw as a solid underlined block (▮) instead of a digit (14 glyphs, one more since D53); a REVEAL rule re-hides sealed glyphs after a cut SEAL. A finished shaping never contains a block.
+  The promise is now: an expression shows its correct result, nothing, or pending blocks possibly followed by the true last digits of its result; never a number that isn't its result.
+- **Tests:** `tests/test_abort_engines.py` aborts at every op inside SEAL and REVEAL, and at 24 samples inside every other lookup, on real HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0. At D51: 0 wrong against 5,094 for the pre-fix control on 15.2.0; at D53 (bigger corpus): 0 wrong, 5,948 for the control.
+- **Cost:** +1 glyph, +50 B GSUB, no measurable time change. The suite grows by about 2 minutes.
+- **Documented, not fixed:** Firefox shapes in pieces of 32,760 characters; dense lines are slow; CoreText runs no GSUB over 10,240 UTF-16 units (fail-closed). Host rule: keep lines that hold expressions under 10,000 characters.
+
+### Decimals, a signed first number and chains (D52, D53)
+- **Before:** + and − took two unsigned integers. `1.5+2=`, `-3+5=` and `12-4+7=` stayed as typed.
+- **After:** chains of 2 to 4 operands joined by `+ - −`, left to right; decimals with up to 8 fraction digits; a sign (`-` or `−`) on the first operand only. The result is exact and keeps the longest operand's fraction length: `1.50+2.5=4.00`, `0.5-0.5=0.0`, never `-0`; `1.5+2.25-0.75=3.00`.
+  Two ASCII `-` operators in one chain give no result, so dates and phone numbers (`2024-12-23=`, `555-123-4567=`) stay inert; `10-2-3=` needs `−`. Malformed numbers (`.5`, `1.`, `1.2.3`), a comma decimal, a sign or decimal with × or ÷, mixed chains (`2+3*4=`) and a fifth operand show no result.
+- **How:** TAG and CONFIRM number the operands from the right; PAD_OPERANDS pads each fraction to 8 digits; FETCH_1 to FETCH_4 each add one operand's digit into the rods as a signed column sum, at distance R + t + 2, with the operands already read hidden as GDEF ligatures; NORMALIZE turns the sums into digits and carries. FETCH_A and FETCH_B are gone.
+  The integer width W is now 160 (was 169), so the 169-rod frame is unchanged.
+- **Cost (Regular):** 2,812 glyphs, 135 lookups, GSUB 167,644 B, WOFF2 about 30.4 KB (was 25.6 KB). On HarfBuzz 15: `1+1=` 51 to 208 µs, `12+30=` 58 to 238 µs, 160 + 160 digits 3,985 to 9,015 µs; × and ÷ unchanged. Packed `1+1=` uses 25.8% of the op budget (was 6.7%). CoreText growth 48.25× (cap 128×).
+- **Accepted platform limit:** a packed `1+1= ` grows 48.25×, so on HarfBuzz 2.x a line of 43 or more packed sums shows nothing (fail-closed). v3's tiered rods are the fix.
+- **Evidence (D53):** invariants 288/288; HarfBuzz 287,320 (Regular) and 287,364 (Strict) cases, 0 aborts; real-engine abort sweep 2.6.4 to 15.2.0: 0 wrong; coverage 13,608/13,608; browsers 91/89/82; PDF text 26/26 and 17/17; version matrix 12/12. The orchestrator's full re-run on merged main was in progress when this entry was written.
+- **Bug found during integration:** an overflow of 161 digits left normalised rods undecoded (LOCAL needed the overflow flag). Fixed.
+
+### Unchanged
+- `×` and `÷` (A and B up to 20 digits for ×, one digit for ÷) and the three fonts.
+- Every invariant in HANDOFF.md §2, plus the additions listed there for D45 to D51.
+
+### Still open
+- RT5 (the second red-team round on the fixed build) and the orchestrator's re-run are in progress; Windows (DirectWrite) results are not in. Release is pending. See [versions/v2.md](versions/v2.md) section 14.
 
 ---
 
 ## v2.0 → v3 (planned)
 
 See [versions/v3.md](versions/v3.md): long division, precedence and brackets, formal verification,
-and the multi-board fallback.
+and the multi-board fallback. D46 measured three prototypes for it (tiered rods, `=?`, multi-digit division).

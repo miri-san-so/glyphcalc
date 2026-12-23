@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** v1.0 of the plan. Research is complete (8 tracks), two of three red-team attacks have been answered
-(the third is pending), and the v1 font is built (fixes in progress).
+**Status:** v1 is released (tag `v1.0`). v2 is the release candidate on `main` (`97d7099` plus log edits, not tagged): research is complete (8 tracks),
+red-team rounds RT1 to RT4 are answered and fixed (RT5, a second round on the fixed build, is in progress), and the full suite was green in the sub-agent's run recorded in D53.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**
@@ -23,8 +23,12 @@ You type ordinary text. The font works out the answer while the text is being dr
         3-5=                     -->      3-5=-2
         1234*7=                  -->      1234*7=8638
         17/5=                    -->      17/5=3r2
+        1.5+2.25-0.75=           -->      1.5+2.25-0.75=3.00   (decimals and chains, v2)
         1+1=2                    -->      1+1=2        (= already followed by a digit: left alone)
 ```
+
+**The promise (D51):** an expression shows its correct result, nothing, or pending blocks (▮) possibly followed by the true last digits of its result. It never shows a number that isn't its result.
+Blocks appear only on HarfBuzz 15.2 and newer, when a very long line stops partway.
 
 The answer is **drawn by the font**. It is not in the text. Copying the line gives `129+871=`.
 No JavaScript and no server, only the font file.
@@ -134,6 +138,19 @@ Above that, use the 2-passes-per-digit multiplier (safe to 32 digits).
 **Built (D43):** N = 20 with 5 Type 8 passes, a version of this grid that works from the last digit (LSB first)
 and uses GDEF views to keep every read at a fixed distance; see `research/v2-multiply.md`.
 
+### Decimals and chains (D52, D53)
+
+```
+   1.5+2.25-0.75=
+
+   PAD_OPERANDS  pad every fraction to 8 digits, so the points line up
+   FRAME         169 rods after the =  (160 integer digits + the point + 8 fraction digits)
+   FETCH_1..4    each pass adds ONE operand's digit into every rod as a signed column sum,
+                 then hides that operand (GDEF ligature), so the next pass reads at a fixed distance
+   NORMALIZE     signed column sums -> a digit and a carry
+   RIPPLE, ZEROS, SEAL, REVEAL   as before        --> 3.00
+```
+
 ---
 
 ## 4. What each operation costs
@@ -142,16 +159,15 @@ N = maximum digits per number. "Passes" = top-level lookups.
 
 | Operation | Example | Best design | Passes | Tested | Practical max N |
 |---|---|---|---|---|---|
-| Add / subtract | `129+871=` | **v2 built (D36):** rod adder, FETCH_B + FETCH_A read at fixed distance, B hidden by GDEF ligatures | 2 fetch lookups, 19 `rlig` lookups in all | HarfBuzz 267,574 / 267,574 (Regular, `tests/reports/harfbuzz-Regular.json`); research adder 100% to N = 32,000 | **169 built** (CoreText growth 43.5x for `1+1=`); ~230 within one 16 ms frame (est.) |
-| × one digit | `1234*7=` | fixed frame (06); **v1 path, removed by D43** (a one-digit B now goes through the grid below) | ~9 (shared) | 100% (v1) | ~253 (Safari) |
+| Add / subtract | `129+871=`, `1.5+2.25-0.75=` | **v2 built (D36, D52, D53):** rod adder on a 169-rod frame; FETCH_1..FETCH_4 read one operand each at a fixed distance, earlier operands hidden by GDEF ligatures; NORMALIZE | 4 fetch lookups + NORMALIZE, 23 `rlig` lookups in all | HarfBuzz 287,320 / 287,320 (Regular, `tests/reports/harfbuzz-Regular.json`); research adder 100% to N = 32,000 | **160 digits before the point, 8 after, 4 operands built** (CoreText growth 48.25x for `1+1=`); 160 + 160 digits about 9 ms (D53) |
+| × one digit | `1234*7=` | fixed frame (06); **v1 path, removed by D43** (a one-digit B now goes through the grid below) | ~9 (shared) | 100% (v1) | superseded by the grid |
 | ÷ one digit, remainder | `17/5=3r2` | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
-| Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit); **N = 20 grid built (D43): 5 Type 8 lookups, HarfBuzz 267,574 / 267,574 Regular** | ~16–32 (N = 20 built, N = 24 verified in the prototype) |
+| Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit); **N = 20 grid built (D43): 5 Type 8 lookups, HarfBuzz 287,320 / 287,320 Regular (D53)** | ~16–32 (N = 20 built, N = 24 verified in the prototype) |
 | Long ÷ | `1000/37=` | SRT grid (conjectured) or 4N+7 | ~8 (conjectured) | design only | ~39 (Safari) |
 | Precedence, brackets | `2+3*4=` | chained stages | many | design only | small |
 
-Speed (HarfBuzz 15, my run on `90c18a4`): `12+30=` 56 µs, 20+20 digits 330 µs, 169+169 digits 2.6 ms. The cost
-of one expression is O(W²) in the rods' backtrack scans (D38); a cheaper fetch is a v2.x item. A 20 × 20 digit
-product takes 4.6 ms to shape (median, `harfbuzz-Regular.json`, D43 build) and `512*512=` 0.36 ms; the cost is O(q·N²).
+Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harfbuzz-Regular.json`): `1+1=` 208 µs, `12+30=` 238 µs (v1: 35 µs), 160 + 160 digits 9.0 ms. A 20 × 20 digit product takes 4.4 ms to shape and `512*512=` 0.35 ms (the cost is O(q·N²));
+`÷` 75 µs. Before the chain passes (D36 to D43) a short sum took 51 to 58 µs; the four FETCH passes cost the difference. Tiered rods (D46, v3) measured `12+30=` at 81 µs falling to 14 µs.
 
 ---
 
@@ -161,21 +177,26 @@ product takes 4.6 ms to shape (median, `harfbuzz-Regular.json`, D43 build) and `
   v1  (built tonight)   + - , x and / by one digit, negatives, E for /0, N = 20
         |               GlyphCalc-Regular (natural syntax) + GlyphCalc-Strict (start marker)
         |
-  v2                    DONE: rod adder W = 169 (D36), cost per expression (D38), ss01 beads (D39),
-        |                     space runs of any length (D40), Strict off in RTL scripts (D41)
-        |                     N x N multiply, N = 20 (D43), signed answer after = guarded (D42)
-        |               IN PROGRESS: syntax: decimals 1.5+2.25=, negative first number, 1+2+3= (being integrated)
+  v2  (release candidate)  DONE: rod adder (D36), cost per expression (D38), ss01 beads (D39),
+        |                     space runs of any length (D40), Strict off in RTL scripts (D41),
+        |                     signed answer after = guarded (D42), N x N multiply, N = 20 (D43),
+        |                     coverage, invariants, abort sweep (D44, D45, D47),
+        |                     RT4 round 1 (D48): PDF text layer, small caps, vertical metrics (D49),
+        |                     misread fixes (D50), pending blocks on HarfBuzz 15.2 (D51),
+        |                     syntax: decimals 1.5+2.25=, signed first operand, chains 1+2+3= (D52, D53)
+        |               IN PROGRESS: RT5 (second red-team round); the orchestrator's full re-run
+        |               PENDING: release (tag v2.0); Windows (DirectWrite) results
         |
-  v3  (research)        long division (SRT grid), precedence, brackets, formal verification,
-                        DirectWrite study, multi-board fallback for engines that cap reach
+  v3  (research)        measured prototypes (D46): multi-digit division, tiered rods, =? for no result;
+                        precedence, brackets, formal verification, DirectWrite study, multi-board fallback
 ```
 
-v1 pipeline (lookup order):
+Pipeline (lookup order; the v1 shape with the v2 fetch passes):
 
 ```
-  GLUE (Chrome typing fix) -> TAG(R->L) -> CONFIRM(L->R) -> PAD + RODS(insert)
-     -> READ A, READ B -> LOCAL (+,-,x,/ per column) -> RIPPLE(R->L) -> REMAINDER -> ZEROS / SIGN
-     -> draw: 7-segment digits, result digits underlined
+  GLUE (Chrome typing fix) -> TAG(R->L) -> CONFIRM(L->R) -> PAD_OPERANDS -> PAD + RODS(insert)
+     -> FETCH_1..4 + NORMALIZE (+,-) / grid (x) / COPY_A (/) -> LOCAL -> RIPPLE(R->L) -> REMAINDER -> ZEROS
+     -> SEAL -> REVEAL (pending blocks on HarfBuzz 15.2) -> draw: 7-segment digits, result digits underlined
 ```
 
 ---
@@ -184,17 +205,20 @@ v1 pipeline (lookup order):
 
 | Place | Engine | Status |
 |---|---|---|
-| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 56/56 (`browsers.json`) |
-| Firefox | HarfBuzz | **works**: v1 30/30; v2 55/55 + 1 known width row |
-| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2: WebKit 51/51 + 3 known, CoreText 2,402/2,402 with 2,311/2,311 glyph streams identical to HarfBuzz. v2 in real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`) |
+| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 release candidate 91/91 (`browsers.json`; Chrome canvas needs `ctx.textRendering = "optimizeLegibility"`, D49) |
+| Firefox | HarfBuzz | **works**: v1 30/30; v2 release candidate 89/89 + 2 known width rows. Shapes runs in 32,760-character pieces, and splits at NBSP (no ordinary space on the line) and ZWSP: use Strict there (D50, D51) |
+| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2 release candidate: WebKit 82/82 + 7 known (6 width, 1 no result), CoreText 3,055/3,055 with 3,046/3,046 glyph streams identical to HarfBuzz. Real Safari 17.6 (macOS 14.6.1) was last run on the D43 build: 51/51 + 3 known; not re-run for the release candidate. WebKit splits at SHY and ZWSP too (Regular can show 900 for `1`, SHY, `29+871=`; Strict shows nothing), and draws this font sideways in upright vertical text (cosmetic) |
 | TextEdit, Pages, Keynote | CoreText | engine-level tests pass; not yet tried inside the apps |
 | Figma, InDesign, LibreOffice, Android | HarfBuzz | expected to work (same engine); untested |
+| Printing to PDF | Skia (Chrome), Quartz (WebKit, Safari, Firefox on macOS) | **works (D49)**: the PDF text layer holds the typed text, never the result. Chrome's tagged PDFs carry `/ActualText`; Quartz PDFs read the glyph post names (WebKit 16/16, Firefox 16/16, PDFKit exact). pdfminer and pypdf ignore ActualText and show NULs (no font can fix that) |
+| HarfBuzz 15.2 and newer, any very long line | HarfBuzz | **limit (D51)**: an abort stops every lookup, so unrevealed digits draw as pending blocks (▮); never a wrong digit. Keep lines that hold expressions under 10,000 characters |
+| CoreText, lines over 10,240 UTF-16 units | CoreText | **limit (D51, RT4 F6)**: no GSUB runs at all: blank, never wrong |
 | Word, native Windows apps | DirectWrite | **unknown**: no Windows machine; probably ignores `rlig` by default |
 | Native apps on HarfBuzz 2.7 or older (e.g. Ubuntu 22.04 ships 2.7.4) | HarfBuzz | **limit (D41)**: a right-to-left-script run reaches the font reversed. Strict never computes there; Regular shows a false line for an expression typed backwards after RTL text (10 of 10 test lines on 2.6.4). Fine from HarfBuzz 2.8 (3.4.0 to 15.2.0 tested) |
-| Any app on HarfBuzz 2.x (output cap 32 x length, 3.x: 64 x) | HarfBuzz | **limit (D38)**: a line of many one-digit sums (`1+1= ` x 48 to 51, x 71 to 77 on 2.6.4) shows no result at all, never a wrong one |
+| Any app on HarfBuzz 2.x (output cap 32 x length, 3.x: 64 x) | HarfBuzz | **limit (D38, D52)**: a line of 43 or more packed one-digit sums (`1+1= ` x 43 or more on 2.x) shows no result at all, never a wrong one; v3 tiered rods are the fix |
 | Gmail, Google Docs, Tor / Lockdown Mode | none | **cannot work**: no custom web fonts |
 
-**Rules any page using the font must follow** (each was found by testing):
+**Rules any page using the font must follow** (each was found by testing; rules 7 to 11 were added by RT4, D49 to D51):
 
 1. No normal spaces inside a sum (every browser shapes words separately).
 2. Keep a sum on one line and unbroken: `white-space: nowrap; word-break: keep-all`.
@@ -206,13 +230,20 @@ v1 pipeline (lookup order):
 4. In right-to-left text, isolate the sum: `unicode-bidi: isolate; direction: ltr`. Use Strict if the page may run on HarfBuzz 2.7 or older.
 5. Load the font with `font-display: block` and use the regular weight (synthetic bold leaves gaps in Safari).
 6. Do not subset the font with a feature whitelist (it strips the rules).
+7. Ship one font file and never slice it by `unicode-range` (it removes the blockers for full-width digits and combining marks). Set `font-synthesis: none`. (D49 C-4)
+8. Chrome canvas: set `ctx.textRendering = "optimizeLegibility"` (or `"geometricPrecision"`); by default canvas shapes word by word and every space guard is blind (`2+2= 5` shows 4). (D49 C-5)
+9. Join an answer to its `=` with a no-break space, or use `white-space: nowrap`: WebKit shapes each wrapped line alone and drops the trailing space. (D49 C-6)
+10. Keep lines that hold expressions under 10,000 characters: Firefox cuts shaping at 32,760, CoreText runs nothing over 10,240 units, dense lines cost about 0.1 ms per character, and HarfBuzz 15.2 shows pending blocks on very long lines. (D51)
+11. Printing: use a tagged PDF and an ActualText-aware reader; the result is never in the text layer. (D49 C-1)
+12. Strict for untrusted text and for any host that splits runs (Firefox at NBSP and ZWSP; WebKit at elements, SHY and ZWSP).
 
 Font-side rules (built in):
-- register everything under `rlig` only (survives letter-spacing and `font-variant-ligatures: none`;
-  using `calt` as well made answers print twice next to Arabic text)
+- register every computing lookup under `rlig` only (survives letter-spacing and `font-variant-ligatures: none`;
+  using `calt` as well made answers print twice next to Arabic text); display features (`ss01`, `smcp`, `pcap`, `c2sc`, `c2pc`) hold only display lookups
 - a first "glue" lookup so Chrome reshapes the whole sum while you type
 - no Apple `morx` table (it disables GSUB everywhere)
-- no colour layers in the default font (Chrome's high-contrast mode drops colour fonts).
+- no colour layers in the default font (Chrome's high-contrast mode drops colour fonts)
+- every internal glyph has zero advance, except the 14 pending-block glyphs (D51); every glyph the cmap does not reach has a `uniXXXX.` post name so PDF text stays clean (D49).
 
 ---
 
@@ -221,10 +252,10 @@ Font-side rules (built in):
 | Risk | What happens | What we do |
 |---|---|---|
 | **Formatting splits a number** (RT1-1) | The font sees only part of the first number, e.g. `29+871=`, and shows a believable **wrong** answer (900). It happens in all 3 browsers. | No font can see across a style change. We ship **two fonts**: Regular (natural syntax, the default the user chose) and Strict (needs `=129+871=` or a leading space, so it gives no answer instead of a wrong one) |
-| **Silent GSUB drop** (D21, D23) | ≥ 16,384 rule tables, or too many repeated passes for the table size, and HarfBuzz throws away ALL rules, so the text shows unanswered | Few passes; budget checks in the build; v2 uses 2.19% of the subtable cap (`sanitizer_budget.json`) and 11.6% on HarfBuzz 2.6.4, the tightest of six versions (`hb-versions.json`); a canary test fails the build if `1+1=` does not compute (also after OTS, WOFF2 and subsetting) |
-| **Engine gives up mid-way** (D23, D33) | Work budget runs out: forward passes stop, backward passes still run | Every font must be **abort-exact** (still correct) or **fail-closed** (no answer), **never unsafe** (wrong). This is checked by tests |
-| **Safari growth cap** (D29) | If the glyph count passes 128 × the input length, Safari skips all remaining rules | Per-operation N limits (169 for +); short inputs such as `1+1=` are tested |
-| **Number formats** (RT1-2) | `1 000+1=`, `0x10+1=`, `4:30+1=` were misread | A digit then space blocks the match; all keyboard characters are drawn by the font so they block the match too |
+| **Silent GSUB drop** (D21, D23) | ≥ 16,384 rule tables, or too many repeated passes for the table size, and HarfBuzz throws away ALL rules, so the text shows unanswered | Few passes; budget checks in the build; v2 uses 3.79% of the subtable cap (`sanitizer_budget.json`, 621 subtables per walk, 26 spare re-walks) and 8.15% on HarfBuzz 2.6.4, the tightest of six versions (`hb-versions.json`); a canary test fails the build if `1+1=` does not compute (also after OTS, WOFF2 and subsetting) |
+| **Engine gives up mid-way** (D23, D33, D51) | Work budget runs out: forward passes stop; backward (Type 8) passes still run up to HarfBuzz 15.1, but **from 15.2 nothing runs after an abort** | Every font must be **abort-exact** (still correct) or **fail-closed** (no answer), **never unsafe** (wrong). Sealed digits that were not revealed draw as pending blocks (▮). Checked by tests on the real engines 2.6.4 to 15.2.0 |
+| **Safari growth cap** (D29) | If the glyph count passes 128 × the input length, Safari skips all remaining rules | Per-operation N limits (160 digits for +, 8 fraction digits, 4 operands); `1+1=` grows 48.25x (D53), under the 64x target and the 128x cap |
+| **Number formats and look-alikes** (RT1-2, RT4 A) | `1 000+1=`, `0x10+1=`, `4:30+1=`, `10 - 3+2=`, `2·3+4=`, `𝟏29+871=`, `2+2≠5` were misread | A digit then space blocks the match; all keyboard characters, and 162 look-alike signs and foreign digits, are drawn by the font so they block the match too; letters are drawn at least a full stroke from digits; dates and phone numbers are inert (two ASCII `-` in a chain give no result) |
 | **Accessibility** (RT1-5) | Screen readers, copy, find-in-page and PDF text never see the answer (fails WCAG 1.3.1) | Inherent. Stated plainly. Not for content where the number matters to assistive technology or as data |
 | **DirectWrite unknown** | Office and native Windows apps may not compute | Test on Windows; listed as unsupported until then |
 
@@ -322,8 +353,8 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 
 ## 12. Next steps
 
-1. Finish the v1 fixes (rlig only, Chrome typing, the Strict font, the RT1 blockers, no COLR) and re-verify in all browsers.
-2. Answer red team 2 (robustness and GSUB drop).
-3. v2: the 4-pass adder engine, the soroban-grid multiplier, decimals, chains, the bead display.
-4. Windows/DirectWrite test run, and tests inside TextEdit and Pages.
-5. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
+1. **Done:** the v1 fixes, red teams 1 to 3, and v2: the rod adder with decimals, a signed first number and chains, the soroban-grid multiplier, the bead display, RT4 round 1 and its fixes (D36 to D53).
+2. **In progress:** RT5, the second red-team round on the fixed build (engines and syntax); the orchestrator's full `run_all.sh` re-run on merged main.
+3. **Pending:** tag `v2.0`; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
+4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
+5. v3 research (D46): multi-digit division, tiered rods, `=?`; precedence and brackets.

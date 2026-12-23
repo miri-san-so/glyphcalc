@@ -1124,6 +1124,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - The uharfbuzz 15.0 abort sweep could not see it.
 - **After:**
   - The 13 sealed glyphs (`hs0`–`hs9`, `hsMinus`, `hsRem`, `hsErr`) draw a solid underlined block at digit width.
+    Since D53 there are 14: `hsPoint`, the sealed result point, joined the family (RT5-B B6).
     They are built from a helper glyph `pendingBlock`, placed last so no glyph ID moves.
   - A new Type 8 REVEAL rule, `rsub @SEALED_DIGIT' @HIDDEN_FINAL → h*`, re-hides the sealed glyphs of an expression
     whose SEAL was cut. That case happens on 12–15.1 after an abort, and on ≤ 11 when a nested call is refused.
@@ -1185,6 +1186,88 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - **F7 (cosmetic):** after an abort, `ss01` may show 7-segment digits instead of beads.
   - **F8:** an unfinished expression after `= ` hides every result before it until its `=` is typed.
   - **F9:** the op budget's int overflow; never wrong.
+- **Status:** ADOPTED.
+
+## D52. v2 syntax grammar: decimals, a signed first operand, left-to-right + − chains
+- **Source:** design and prototype by an Opus sub-agent (research/v2-syntax.md); integrated on branch
+  `syntax-integrate` and reconciled with D49–D51.
+- **Before:** + and − took two unsigned integers.
+  - `1.5+2=`, `-3+5=` and `12-4+7=` stayed untouched.
+  - `3.14+1=`, ` 2+2= -3+5=` and `2+2= 1.5+1=` showed no result.
+- **After:**
+  - Additive expressions are chains of 2 to M = 4 operands joined by `+ - −`, evaluated left to right.
+  - Operands may be decimals with up to F = 8 fraction digits.
+  - Only the first operand may carry a sign: `-` or `−` directly before its first digit (or before `.digit`), with
+    no space after it.
+  - The result is exact and keeps the longest operand's fraction length: `1.50+2.5=4.00`, `0.5-0.5=0.0`. It never
+    shows `-0`.
+  - Integer width W = 160 (was 169), so the rod frame R = W + F + 1 = 169 is unchanged.
+  - × and ÷ are unchanged and do not chain.
+- **Guards:**
+  - **Hyphen guard:** two ASCII `-` operators in one chain give no result, so dates and phone numbers stay inert
+    (`2024-12-23=`, `555-123-4567=`). `10-2-3=` needs `−` (U+2212).
+  - **With D50:**
+    - A sign after spaces and an operator is invalid (A1): `- 5+3=`, `10 - 3+2=` and `1 - -3+5=` show nothing.
+    - `=` directly followed by a visible glyph and a digit, or by `[sign].digit`, is a written answer (A3).
+    - Across spaces, a raw sign, point, dash or currency sign guards the `=`, unless a valid signed chain starts
+      there: `1+1= -3+5=` computes both, `2+2= –3+5=` (en dash) computes neither.
+    - In Strict, an `=` directly after a digit is not a sentinel (A8), so Strict now shows nothing for `1+1=-3+5=`.
+  - **Rejected (no result):**
+    - malformed numbers: `.5`, `1.`, `1.2.3`;
+    - a comma decimal: `1,5+2=`;
+    - a sign or decimal with × or ÷;
+    - mixed chains such as `2+3*4=`, and chains of more than 4 operands.
+- **Accepted platform limit (extends D38):** packed `1+1= ` grows 48.25×, past HarfBuzz 2.x's 32× output cap. On 2.x,
+  lines of 43 or more packed units show nothing (fail-closed). test_hb_versions reports them as
+  `blank_over_hb2_buffer_cap`; a partial or wrong line still fails. Shrinking W to about 126 was rejected; v3's
+  tiered rods (D46) are the real fix.
+- **Status:** ADOPTED. Evidence is under D53.
+
+## D53. v2 chain mechanism: FETCH_1..4 and NORMALIZE on the 169-rod frame
+- **Pipeline:**
+  - TAG/CONFIRM tag operands t = 1..M from the right.
+  - PAD_OPERANDS aligns each operand's fraction to F.
+  - FETCH_1..FETCH_4 add each operand's digit into its rod as a signed per-column sum.
+    - Each is Type 8 with IgnoreLigatures, reading at distance R + t + 2.
+    - Wildcard WILD_t is the frame, the operators before t and operand t, in 2 ID ranges.
+  - NORMALIZE turns the sums into a digit and a carry, using truncated division.
+  - LOCAL, RIPPLE, ZEROS, SEAL and REVEAL run as before.
+- **Glyph classes:**
+  - Operands already read become GDEF ligatures (`dH*`, `ptH`, `padH`), which later FETCH passes skip.
+  - Blank `bq` covers rods that are never real, the sign slot, and a point with no fraction.
+  - The baV/bsV families and FETCH_A/FETCH_B are gone.
+  - `hsPoint` joins the D51 pending-block family.
+- **Coverage (D44 model), `tests/coverage_chain.py`:**
+  - A column model with operand nesting per column, carry bounds [−(n−1)⁺, (p−1)⁺], and no NORMALIZE output whose
+    digit and carry have opposite signs.
+  - It proves the unreachable mappings and generates witness lines for everything else.
+  - Reachable coverage: 13,608/13,608; 3,085 mappings proven unreachable.
+- **Bug found during integration:** LOCAL's UNDECIDED_LEFT needed `ovfC`. Without it, a 161-digit overflow left
+  normalised rods undecoded. Fixed.
+- **Evidence:** sub-agent's run on 3fe6d8a + syntax, ALL GREEN except the final control step, which was fixed in
+  97d7099 and rerun.
+  - Invariants 288/288.
+  - Exhaustive HarfBuzz: Regular 287,320/287,320, Strict 287,364/287,364.
+  - Abort sweep (uharfbuzz): 0 wrong (Regular 4,150, Strict 4,102 aborts).
+  - test_abort_engines: 2.6.4–15.2.0, 12 sweeps, 0 WRONG; pending blocks on 15.2.0 only. The corpus includes
+    `1+2+3+4=` and a 160-digit signed decimal four-operand chain. The control shows 5,948 WRONG.
+  - Coverage 13,608/13,608.
+  - Browsers: Chrome 91/91, Firefox 89/89, WebKit 82/82.
+  - PDF text: Regular 26/26, Strict 17/17. Live typing: 0 failures.
+  - Version matrix 12/12; worst sanitizer 8.15% on 2.6.4.
+  - Orchestrator spot check: 23 lines, both fonts, 0 oracle mismatches.
+  - Orchestrator's uninterrupted full re-run on merged main (97d7099), `run_all --no-safari`: **ALL GREEN** in about 38 minutes.
+    - Identical totals: invariants 288/288; HarfBuzz 287,320 and 287,364; coverage 13,608/13,608.
+    - Browsers 91/89/82; PDF text and live typing pass; version matrix 12/12.
+    - The abort-engines step **ran**: 12 sweeps, 0 WRONG; pending blocks only on 15.2.0 (11,277). The control
+      detected the bug.
+    - v1 control: 790 WRONG.
+- **Cost (Regular):**
+  - 2,812 glyphs; 135 lookups (26 top-level: 23 under `rlig`, plus the 3 display lookups BEADS, CAPS_LOWER and CAPS_UPPER); GSUB 167,644 B; WOFF2 about 30.4 KB (was 25.6 KB).
+  - + and − shaping on HarfBuzz 15: `1+1=` 51 → 208 µs, `12+30=` 58 → 238 µs, 160-digit 3,985 → 9,015 µs. × and ÷
+    are unchanged.
+  - Packed `1+1=` uses 25.8% of the HarfBuzz 15 op budget per expression (was 6.7%).
+  - CoreText growth: 48.25× Regular, 38.8× Strict (cap 64×).
 - **Status:** ADOPTED.
 
 ## D24. Parallel execution (user request)

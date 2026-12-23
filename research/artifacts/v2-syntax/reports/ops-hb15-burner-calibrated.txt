@@ -1,0 +1,99 @@
+/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Regular.ttf
+{
+ "packed_200x_1+1=": {
+  "budget": 4096000,
+  "pipeline_ops": 512500,
+  "ops_per_expression": 2563,
+  "budget_percent": 12.5
+ },
+ "packed_100x_12+30=": {
+  "budget": 2867200,
+  "pipeline_ops": 291485,
+  "ops_per_expression": 2915,
+  "budget_percent": 10.2
+ },
+ "packed_100x_1.5+2.25=": {
+  "budget": 4096000,
+  "pipeline_ops": 0,
+  "ops_per_expression": 0,
+  "budget_percent": 0.0
+ },
+ "packed_100x_1+2+3+4=": {
+  "budget": 3686400,
+  "pipeline_ops": 0,
+  "ops_per_expression": 0,
+  "budget_percent": 0.0
+ },
+ "packed_100x_-3+5=": {
+  "budget": 2457600,
+  "pipeline_ops": 2402,
+  "ops_per_expression": 24,
+  "budget_percent": 0.1
+ }
+}
+/private/tmp/claude-501/s/017868631822/scratchpad/v2-syntax/full-loose/GlyphCalc-V2Syntax.ttf
+{
+ "packed_200x_1+1=": {
+  "budget": 4096000,
+  "pipeline_ops": 1119093,
+  "ops_per_expression": 5595,
+  "budget_percent": 27.3
+ },
+ "packed_100x_12+30=": {
+  "budget": 2867200,
+  "pipeline_ops": 598384,
+  "ops_per_expression": 5984,
+  "budget_percent": 20.9
+ },
+ "packed_100x_1.5+2.25=": {
+  "budget": 4096000,
+  "pipeline_ops": 566553,
+  "ops_per_expression": 5666,
+  "budget_percent": 13.8
+ },
+ "packed_100x_1+2+3+4=": {
+  "budget": 3686400,
+  "pipeline_ops": 962140,
+  "ops_per_expression": 9621,
+  "budget_percent": 26.1
+ },
+ "packed_100x_-3+5=": {
+  "budget": 2457600,
+  "pipeline_ops": 559747,
+  "ops_per_expression": 5597,
+  "budget_percent": 22.8
+ }
+}
+/private/tmp/claude-501/s/017868631822/scratchpad/v2-syntax/chains_int-loose/GlyphCalc-V2Syntax.ttf
+{
+ "packed_200x_1+1=": {
+  "budget": 4096000,
+  "pipeline_ops": 482471,
+  "ops_per_expression": 2412,
+  "budget_percent": 11.8
+ },
+ "packed_100x_12+30=": {
+  "budget": 2867200,
+  "pipeline_ops": 277471,
+  "ops_per_expression": 2775,
+  "budget_percent": 9.7
+ },
+ "packed_100x_1.5+2.25=": {
+  "budget": 4096000,
+  "pipeline_ops": 0,
+  "ops_per_expression": 0,
+  "budget_percent": 0.0
+ },
+ "packed_100x_1+2+3+4=": {
+  "budget": 3686400,
+  "pipeline_ops": 279273,
+  "ops_per_expression": 2793,
+  "budget_percent": 7.6
+ },
+ "packed_100x_-3+5=": {
+  "budget": 2457600,
+  "pipeline_ops": 241436,
+  "ops_per_expression": 2414,
+  "budget_percent": 9.8
+ }
+}
