@@ -439,14 +439,31 @@ start and end of each top-level lookup. The before and after difference gives th
 **Length-pair coverage.** For `+`, `−` and (since D43) `×`, every pair of lengths in 1..N by 1..N must compute; for
 `/`, every (1..N, 1). Missing pairs fail the test.
 
-Results [report: coverage-Regular.json, coverage-Strict.json]: 67,344 lines for Regular and 67,388 for Strict, 0 wrong,
+Results at the D43 build, before D44: 67,344 lines for Regular and 67,388 for Strict, 0 wrong,
 0 aborted; every top-level lookup with non-identity mappings fires at least once; no length pair is missing. Mappings
-observed: **9,227 of 10,767 (85.7%) for Regular and 9,230 of 10,767 (85.7%) for Strict.** By lookup, the lookups with
-the largest unobserved share are MUL_CSA (4,335 of 5,700, 76%), ZEROS (634 of 749, 85%) and MUL_CARRY (1,064 of
-1,100, 97%). The v1 font had 91.5% with a written argument that the remaining 480 mappings were unreachable
-(impossible carry combinations, 21st position, overflow tags) [D34]. For v2 **that argument has not been made**.
-A reachability analysis is in progress `[[v2: coverage reachability]]`. Until it exists, the 1,540 unobserved
-mappings (Regular) are "not shown to be reachable or unreachable", not "dead".
+observed at the D43 build: 9,227 of 10,767 (85.7%) for Regular and 9,230 of 10,767 (85.7%) for Strict. The lookups
+with the largest unobserved share were MUL_CSA (4,335 of 5,700 observed), ZEROS (634 of 749) and MUL_CARRY (1,064 of
+1,100). The v1 font had 91.5% with a written argument that the remaining 480 mappings were unreachable
+(impossible carry combinations, 21st position, overflow tags) [D34].
+
+**Reachable coverage (D44).** D44 makes the same argument for v2, and makes it a test. `tests/coverage_unreachable.py`
+lists 1,486 mappings that cannot fire, in 8 families, each with a reason. The largest is MUL_CSA: 1,350 cells whose
+carry-in exceeds 9 + a. In each row the high part of column k is at most a_k and the low part at most 9; by induction
+over the rows the cell sum is s ≤ 10a + 9, so the new high part is again at most a, and carry-in = low + high ≤ 9 + a.
+A 200,000-product simulation found no violation. The other families are CONFIRM `aT*_20 -> aV*` (10), LOCAL
+`dx* -> sg*P` (10), ZEROS `state -> dead` (110, plus two single mappings) and 4 SEAL/REVEAL glyphs that are never the
+last result glyph. `tests/coverage_reach.py` adds a reach suite that is never sampled: 214 × pairs from a set cover,
+every A in 0..99 divided by 1..9, borrow chains such as `1999-2000=`, and over-width lines. The test asserts that
+observed ∪ unreachable = defined, that observed ∩ unreachable = ∅ (so it **fails if an "unreachable" mapping is ever
+observed**), that no entry is stale, and that reachable coverage is 100%.
+
+Results at D44 [report: coverage-Regular.json, coverage-Strict.json]: 68,564 lines (Regular) and 68,608 (Strict), 0
+wrong, 0 aborted; **9,281 of 10,767 mappings observed, 1,486 proven unreachable, reachable coverage 9,281 / 9,281 =
+100 % in both fonts**. The 15 mappings that were unobserved but reachable before D44 (MUL_CSA/MUL_CARRY, ZEROS,
+REMAINDER) were all test gaps, and none produced a wrong output. Re-runs with other seeds gave the same result
+[D44]. **Limit:** the result depends on the default corpus size. A much smaller corpus (`--cases-per-operator 200
+--sample-limit 1000`) misses some revert rules and the test fails, so the corpus size is part of the test [D44]. The
+numbers are those at D44; they will change slightly when later fixes add glyphs or rules.
 
 ### 5.2.13 Windows and DirectWrite
 
@@ -507,8 +524,8 @@ uharfbuzz with HarfBuzz 15.0.0 in process, `hb-shape` 14.2.1, Chrome 159, Firefo
 | ... CORRECT / NO_RESULT / PARTIAL / WRONG | 614 / 15,002 / 10 / **0** | 611 / 15,006 / 9 / **0** | same |
 | ... verdict | fail-closed | fail-closed | same |
 | Positive control (v1 font): same sweep | 607 / 14,229 / 0 / **790**, UNSAFE | | abort-safety-v1-control.json |
-| Coverage: mappings observed | 9,227 / 10,767 (85.7%) | 9,230 / 10,767 (85.7%) | coverage-*.json |
-| Coverage: lines traced, wrong, aborted | 67,344, 0, 0 | 67,388, 0, 0 | same |
+| Coverage at D44: mappings observed; proven unreachable; reachable coverage | 9,281 / 10,767; 1,486; 9,281 / 9,281 = 100% | 9,281 / 10,767; 1,486; 9,281 / 9,281 = 100% | coverage-*.json (D44) |
+| Coverage at D44: lines traced, wrong, aborted | 68,564, 0, 0 | 68,608, 0, 0 | same |
 | Version matrix: runs passing (6 versions, 2 fonts) | 6 / 6 | 6 / 6 | hb-versions.json (verdict PASS) |
 | ... correctness per version | 4,635 / 4,635, 0 aborts | 4,679 / 4,679, 0 aborts | same |
 | ... packed lines per version | 132 / 132 correct | 132 / 132 correct | same |
@@ -594,10 +611,12 @@ deliberate cases at the boundary widths. Correctness at large widths is
 supported by the structure of the argument (Chapter 4) and by the length-pair, maximum-length and random suites, not
 by enumeration.
 
-**6. Coverage is 85.7%, and the unobserved 14.3% is unexplained.** 1,540 mappings of the Regular font were never observed
-to fire, MUL_CSA the most (24%). Not observed does not mean unreachable, and for v1 the unreachable argument was made
-by hand for 480 mappings; for v2 it has not been. If any of the unobserved mappings is reachable, the suites would not
-have tested it. The fail-closed property protects against some of the consequences, not all. `[[v2: coverage reachability]]`
+**6. Coverage rests on a reachability argument and a corpus.** At D44, 9,281 of 10,767 mappings are observed and the
+other 1,486 are listed as unreachable in 8 families, each with a reason (Section 5.2.12); reachable coverage is 100% in
+both fonts. Two limits remain. First, the unreachability reasons are arguments, checked by simulation and by the test
+failing if an "unreachable" mapping is ever observed, not machine-checked proofs; MUL_CSA's 1,350 rest on the row
+induction (carry-in ≤ 9 + a). Second, observing every mapping is not observing every combination of mappings, and the
+result depends on the default corpus size: a much smaller corpus fails the test [D44]. The numbers are those at D44.
 
 **7. The abort sweep samples abort points.** The sweep covers 600 burner counts above the largest abort-free count for each of 26
 lines. By a rough estimate (2 operations per glyph per burner pass [research/01 §7.3]) 600 burner passes on a short line cost

@@ -1,13 +1,18 @@
 # Chapter 3. Model and theorems
 
 Source convention: `[research/05 §x]` is the theory report, which this chapter follows. `[Dn]` and `[RTn-m]`
-are DECISION-LOG entries and red-team objections. Status labels are copied from research/05:
+are DECISION-LOG entries and red-team objections. The first five status labels are copied from research/05;
+the sixth, ARGUED, is added by the thesis:
 
 - **PROVEN**: a proof or a complete proof sketch is given, under the stated model assumptions.
 - **PROVEN (sketch)**: the argument is given in outline.
 - **VERIFIED-EMPIRICALLY**: a font was built, shaped with an engine, and checked against big-integer arithmetic.
 - **CONSTRUCTED**: an explicit construction is given on paper but was not built.
 - **CONJECTURED**: believed, with supporting argument, but no proof.
+- **ARGUED**: a claim that depends on documented or measured engine behaviour (HarfBuzz source, traces,
+  CoreText measurements), not on the abstract model of Section 3.3 alone. It is supported by an argument that
+  is complete relative to that behaviour, and by tests, but not by a proof. Chapter 4 uses it for layout
+  safety, column locality and the fail-closed property.
 
 Where the source gives a label for a theorem, this chapter repeats it unchanged. Where this chapter adds a
 remark about how complete the written proof is, it says so in a separate "Thesis note".
@@ -270,7 +275,11 @@ made stay in place [research/05 §1.2; D33, "VERIFIED by trace"].
    aborted 50×50-class multiplications still gave the correct product and none gave a wrong one
    [research/05 §1.2; D32].
 2. **Fail-closed.** Digits become visible only in a final forward pass, which is skipped after an abort. The
-   result is no answer. All abacus fonts, including the grid multiplier, are of this kind.
+   result is no answer. The abacus fonts of the research track (D30, D31), including the 7-pass grid
+   prototype, are of this kind, and so are the shipped v1 and v2 fonts, including the shipped D43 grid
+   multiplier: every computed glyph is empty and zero-width until SEAL, the last forward pass [D33; D43].
+   On a line with several expressions an abort inside SEAL leaves some expressions with exactly their
+   result and the rest with none; D37 calls this PARTIAL and counts it as fail-closed.
 3. **Unsafe.** A type 8 pass reads the output of a forward pass that was cut off, then writes visible
    digits. The result is a plausible wrong number.
 
@@ -411,8 +420,12 @@ baseline needed one pass per column [research/05 §4].
 | 4 | ADD | 8, `IgnoreLigatures` | Slot reads A_a at distance K+2 in the B-free view and (carry, A-exhausted) from the processed right neighbour. Writes the final digit glyph, or blank when both operands are exhausted and carry is 0. STOP shows the final carry, or OVF if A has K or more digits |
 
 Resources, from the theory track's construction [research/05 §4.1]: L = 4 (plus 2 nested), G = 106,
-R = 62 subtables, C = W+2 and W+3, S ≈ 90·W + 3 KB. G and R do not depend on W. `[[v2: glyph, rule and
-byte counts of the shipped engine, which may differ from this theory-track adder]]`.
+R = 62 subtables, C = W+2 and W+3, S ≈ 90·W + 3 KB. G and R do not depend on W. The shipped engine is a different construction with the
+same core (Chapter 4 §4.5): rods inserted after `=` read b_k at the constant distance W+2 (FETCH_B, no
+flag) and a_k at W+3 in the B-free view (FETCH_A, `IgnoreLigatures`), with W = 169 [D36]. Its numbers
+cover the whole calculator (+, −, ×, ÷, guards and display), not the adder alone: 2,239 glyphs, 20
+top-level lookups, 97 lookups, 400 subtables, 1,442 rules, GSUB 127,548 bytes (D43 build) [D43; v2 §5].
+The + and − rods add no glyphs that depend on W [D36].
 
 **Correctness** [research/05 §4.1, PROVEN by Lemma 5 and induction from k = 1 leftwards in ADD]. Slot r_k
 holds ((a_k + b_k + c_k) mod 10, carry-out, [k > |A|]):
@@ -442,12 +455,17 @@ every input was covered.
 Re-test under the stricter HarfBuzz 15.0 budget: W = 8 to 3,000, 0 wrong and 0 aborts; in-budget limit for
 short inputs about 16,000 slots; W = 200 uses 1 to 2 % of the budget [D32; research/05 §11]. The abacus track
 adds exhaustive small cases: all 2,464,200 add and subtract cases at W = 3, 0 failures [D31;
-research/05 §5 update]. `[[v2: final exhaustive and coverage counts]]`.
+research/05 §5 update]. For the shipped fonts (D43 build): the exhaustive HarfBuzz suite gives Regular
+267,574 / 267,574 and Strict 267,618 / 267,618 lines correct with 0 aborts, CoreText 2,402 / 2,402 per
+style, and every defined GSUB mapping is either observed (9,281) or proven unreachable (1,486), so reachable
+coverage is 100 % [D43; D44]. Chapter 5 gives the suites.
 
 **Limits** [research/05 §9; D29]. Offset16 in type 8 and format-3 subtables caps the span at about 32,700
 glyphs (W = 32,000 builds, W = 33,000 did not). Within the 12.0 to 15.1 budget, K ≲ 16,000 for short inputs.
-Safari's 128× growth cap lowers the practical width for addition to about 169 [D29]. `[[v2: shipped W and
-the limit that binds it]]`.
+Safari's 128× growth cap lowers the practical width for addition to about 169 [D29]. The shipped fonts use
+W = 169 for + and − [D36]. That number was derived from the growth of the v1 frame (3N+4 glyphs, so
+3N+4 ≤ 512 for `1+1=`). With rods, `1+1=` grows only to 174 glyphs (43.5×, inside the 64× target), so the
+growth cap no longer binds at 169; W = 169 is a chosen width inside the measured limits (Chapter 4 §4.5.9).
 
 **The 3-pass adder** [research/05 §4.2, VERIFIED-EMPIRICALLY, W = 12, 200, 1,000]. It folds the tagging into
 the fetch. It puts invisible slots after every `=`, even outside arithmetic, so the 4-pass version is the
@@ -499,9 +517,17 @@ that is, with expansion E = Θ(N). Theorem 4 is not violated, because C = Θ(N) 
 | Two views, shift-and-add | 2W+2 | 1,261 | Built to W = 50. The "0 failures" claim was masked by aborts. **Safe limit W ≤ 32** under the 12.0 to 15.1 budget [D32] |
 | m = 2 multiplier digits per pass | ≈ W+2 | ≈ 40k | CONSTRUCTED |
 | Systolic array (Atrubin 1965), one cellular-automaton step per pass | Θ(W) | O(1) | CONSTRUCTED. Tight against Theorem 4 for C = O(1) |
-| **Soroban grid** | **7** | ≈ 880 + 20W | VERIFIED: exhaustive at W = 2, 3 (1.23 M cases), random at W = 4, 8, 16; HarfBuzz 14.2.1, 15.0 and CoreText. Aborts from W ≈ 24 (never a wrong digit; fail-closed) |
+| Soroban grid, 7-pass prototype (superseded, never shipped) | 7 | ≈ 880 + 20W | VERIFIED-EMPIRICALLY on the prototype fonts: exhaustive at W = 2, 3 (1.23 M cases), random at W = 4, 8, 16; HarfBuzz 14.2.1, 15.0 and CoreText. Aborts from W ≈ 24 on HarfBuzz 12.0 to 15.1 (never a wrong digit; fail-closed). Its forward passes need 125 % of HarfBuzz 2.6.4's budget at N = 12 and 174 % at N = 16 [D30; D43] |
+| **Shipped grid (D43)** | **5** type 8 passes, the same for every N | 702 glyphs added to the font | VERIFIED-EMPIRICALLY at N = 20: every 3-digit × 2-digit pair and all 400 length pairs in the exhaustive suite, 3,000 random products of 1 to 20 digits each, CoreText 2,402 / 2,402 per style. No nested calls; within every measured budget for N = 2 to 24; peak 42.2 % of the HarfBuzz 14.2.1 budget. Fail-closed: 0 wrong in 15,626 forced aborts per style [D43] |
 
-`[[v2: soroban-grid width limit, pass count and glyph count in the shipped font]]`.
+The shipped grid is the D30 idea rebuilt with type 8 passes instead of forward ones: row 0 reads A at a
+fixed view distance, every other row copies A from its right neighbour, carry-save sums run least
+significant row first, one pass ripples the top row's carries, and one pass reads each product column
+(Chapter 4 §4.6). The lemma above is stated for one forward pass. MUL_CSA uses its mirror image: a type 8
+pass's lookahead sees glyphs the same pass has already rewritten (Section 3.3.2), so one right-to-left pass
+evaluates the carry-save grid in reverse raster order. The proof carries over with the directions swapped;
+it is not stated separately here. Expansion and context are as in the prototype, E = Θ(N) and C = Θ(N). The A and B
+operands are capped at N = 20 digits, the same cap as ÷'s A [D43; v2 §2].
 
 **Conjecture 2** [research/05 §6.2]. With linear expansion (E = O(1)), G = O(1), C = O(N) and polynomial R,
 multiplication needs ω(1) passes. Reasoning: a product digit is an inner product of Θ(N) digit pairs plus
@@ -570,7 +596,8 @@ by d.
 | 2-pass adder | CONSTRUCTED |
 | Proposition 6: L = 1 impossible | PROVEN |
 | Raster-scan lemma | PROVEN |
-| Soroban grid multiplier | VERIFIED (exhaustive W ≤ 3; random W ≤ 16) |
+| Soroban grid multiplier, 7-pass prototype (D30, superseded) | VERIFIED-EMPIRICALLY (exhaustive W ≤ 3; random W ≤ 16) |
+| Shipped grid multiplier, 5 type 8 passes, N = 20 (D43) | VERIFIED-EMPIRICALLY (exhaustive 3 × 2 digits and all length pairs; 3,000 random up to 20 × 20 digits; CoreText) |
 | Proposition 7: recursion adds no power; no O(log N) by hierarchy | PROVEN (within Theorems 1 and 4) |
 | Conjecture 1 (NC¹) | CONJECTURED |
 | Conjecture 2 (multiplication, linear expansion) | CONJECTURED |
@@ -589,7 +616,8 @@ by d.
 - *50×50 multiplier.* research/05 §0 item 4 and §6.1 still read "VERIFIED ... 0 failures" for 50×50 digits.
   D32 withdrew that claim (the runs aborted and were masked). This chapter follows D32.
 - *Recommended W.* research/05 §11 recommends W ≈ 200 for addition. D29 shows Safari caps addition near
-  169 and v2 targets W ≈ 100. This chapter follows D29.
+  169. An earlier v2 plan targeted W ≈ 100; the shipped v2 fonts use W = 169 (D36). This chapter follows
+  D29 and D36.
 - *Pass-count wording.* research/04 §0 item 5 and §2.4 say "the pass count must grow with N". RT3-5 and
   research/05 (Theorem 4) replace that with the trade-off bound. This chapter follows research/05.
 - *Limits table in research/05 §9.1.* It lists the 15.2+ values as "HarfBuzz limits", while §1.2 sets the

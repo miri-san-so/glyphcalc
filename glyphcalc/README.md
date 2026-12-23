@@ -76,7 +76,7 @@ exactly as typed. That includes:
 - `1 000+1=`, `1 000+1=` (no-break space), `1 000+1=` (narrow no-break space): a digit followed
   by any number of spaces invalidates the following number, so a thousands group is never read as an
   operand
-- `0x10+1=`, `1e5+1=`, `l29+871=`, `4:30+1=`, `1'000+1=`, `1’000+1=`, `a1+1=`, `x=12+3=` (Strict)
+- `0x10+1=`, `1e5+1=`, `l29+871=`, `4:30+1=`, `1'000+1=`, `1’000+1=`, `a1+1=`, `x=12+3=` (Regular; Strict computes `x=12+3=15`, a true equation)
 - a number touching any printable ASCII character other than a space, full-width digits
   (`１２`), or combining marks
 - `1.5+2=`, `1+2+3=`, `3×4×5=`, `-5+3=` (negative first operand), `+`/`−` operands over 169 digits and `×`/`÷` operands over 20 digits (no result)
@@ -328,6 +328,7 @@ sh tests/run_all.sh --no-safari                 # skip the one Safari window
 ```
 
 Individual steps (each writes a JSON report to `tests/reports/`):
+`tests/test_invariants.py [--skip-sanitizer]` (structural invariants of every font, TTF and WOFF2: runs right after the OTS step),
 `tests/test_canary.py`, `tests/test_harfbuzz.py --style Regular|Strict --exhaustive`,
 `tests/test_coretext.py --style …`, `tests/test_abort_safety.py --style … [--control]`,
 `tests/test_outline_decoder.py`, `tests/test_coverage.py`, `tests/measure_sanitizer_budget.py`,

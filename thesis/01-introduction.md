@@ -213,7 +213,9 @@ results. Chapter 5 gives the definitions and the limits of these numbers. `[[RT4
 Two routes through the thesis: a reader interested in the theory reads 2, 3, then the first half of 4 and Section
 8.4; a reader interested in the engineering reads 6, 5, then 7 and 8.6.
 
-Conventions. Status labels PROVEN, PROVEN (sketch), VERIFIED-EMPIRICALLY, CONSTRUCTED and CONJECTURED are the
-ones defined at the head of Chapter 3 and are used unchanged in every chapter. A statement marked INFERRED was
+Conventions. The six status labels PROVEN, PROVEN (sketch), VERIFIED-EMPIRICALLY, CONSTRUCTED, CONJECTURED and
+ARGUED are defined at the head of Chapter 3 and are used unchanged in every chapter. ARGUED marks a claim that
+depends on documented or measured engine behaviour rather than on the abstract model, supported by argument
+and tests but not by a proof. A statement marked INFERRED was
 not measured. When two sources disagree, the later and source-checked one is followed and the disagreement is
 listed in the author notes of the chapter.
