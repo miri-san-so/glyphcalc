@@ -575,6 +575,100 @@ GLYPH_TOP_ROD_MUL = "topX"      # rod of column 2N: overflow detector (B longer 
 GLYPH_OVERFLOW_MUL = "ovfX"
 
 # ---------------------------------------------------------------------------
+# v3 item 2.1 prototype (research/v3-div-v2.md): division by a multi-digit divisor
+# ---------------------------------------------------------------------------
+# Built only with `build_font.py --div-digits K` (default None: the shipped fonts, byte-identical).
+# A / B with A of 1..N digits and B of 2..K digits runs on a grid of Type 8 passes: one phase block
+# of five rows per digit of A (non-restoring trial rows 8B, +-4B, +-2B, +-B and one correction row),
+# the first phase rightmost, so every read is a constant distance (research/v3-research.md §1). A
+# one-digit B keeps the v2.1 path (exact decimal, D55). The result is `quotient r remainder`.
+DEFAULT_DIV_DIGITS = None
+DIV_FAMILY_SUFFIX = "Div"
+DISPLAY_KEY_DIV_DIGITS = "div_digits"
+DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
+KDIV_MIN_DIVISOR_DIGITS = 2
+KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
+KDIV_ROW_TRIAL_KINDS = ("1", "2", "3", "4")
+KDIV_ROW_CORRECTION = "5"
+KDIV_ROW_FINAL = "F"           # the correction row of the last phase (slot 1): base glyphs, read by RREAD
+KDIV_ROW_KINDS = KDIV_ROW_TRIAL_KINDS + (KDIV_ROW_CORRECTION, KDIV_ROW_FINAL)
+KDIV_ROW_WEIGHT = {"1": 8, "2": 4, "3": 2, "4": 1, KDIV_ROW_CORRECTION: 1, KDIV_ROW_FINAL: 1}
+KDIV_HEAD_KINDS = ("1", "2", "3", "4")
+KDIV_OP_SUB = "S"
+KDIV_OP_ADD = "A"
+KDIV_OP_IDLE = "I"
+KDIV_CARRY_MIN = -8
+KDIV_CARRY_MAX = 8
+KDIV_NEGATIVE_TOP_DIGIT = 5    # ten's complement over K+2 digits: a top digit >= 5 means negative
+# Glyph name prefixes of the grid (all start with "kd": no clash with the shipped families).
+KDIV_PREFIX_B_TAG = "kdT"           # kdT{v}_{p}: B digit with its position p from the right (TAG)
+KDIV_PREFIX_B_FIRST = "kdF"         # kdF{v}_{p}: confirmed first (leftmost) B digit, nonzero
+KDIV_PREFIX_B_FIRST_ZERO = "kdFz"   # kdFz{p}: confirmed first B digit 0
+KDIV_PREFIX_B_CONFIRMED = "kdV"     # kdV{v}: confirmed B digit (GDEF ligature, keeps its look)
+KDIV_GLYPH_B_ZERO_SO_FAR = "kdVz"   # confirmed B digit 0 with only zeros to its left
+KDIV_GLYPH_B_PAD = "kdpad"          # B padding up to K digits (counts as 0)
+KDIV_PREFIX_OPERATOR = "kdOp_"      # kdOp_{raw}: confirmed operator of a grid division
+KDIV_GLYPH_EQ_TAG = "kdEqT"         # tagged '=' of A / B with 2..K digits of B
+KDIV_GLYPH_EQ = "kdEq"              # confirmed '=' (B > 0)
+KDIV_GLYPH_EQ_ZERO = "kdEq0"        # confirmed '=' (B = 0): shows E
+KDIV_PREFIX_SLOT = "kdslot"         # kdslot{t}: slot t after the operator (reads A position t)
+KDIV_PREFIX_COPIED = "kdcp"         # kdcp{v}: slot that read digit v
+KDIV_PREFIX_COPIED_LAST = "kdcpL"   # kdcpL{v}: the same for slot 1 (its block has the final row)
+KDIV_GLYPH_NULL = "kdnull"          # slot that read A's padding: no phase (GDEF mark)
+KDIV_PREFIX_BLANK = "kdvb"          # kdvb{row}: blank cell
+KDIV_PREFIX_BLANK_TOP = "kdvbt"     # kdvbt{row}: blank top cell (b = 0)
+KDIV_PREFIX_FILLED = "kdvf"         # kdvf{row}_{b}: cell that knows its divisor digit
+KDIV_PREFIX_DIVIDEND = "kddvd"      # kddvd{a}: the phase's dividend digit
+KDIV_PREFIX_OUT = "kdvo"            # kdvo{d}_{op}{carry}: cell after CASCADE
+KDIV_PREFIX_FINAL_OUT = "kdvF"      # kdvF{d}_{op}{carry}: final-row cell after CASCADE (base)
+KDIV_PREFIX_HEAD_BLANK = "kdhb"     # kdhb{r}: blank row head
+KDIV_PREFIX_HEAD = "kdhd"           # kdhd{r}_{partial}_{sign}
+KDIV_PREFIX_QUOTIENT_ROD = "kdqrod"  # kdqrod{p}: quotient rod of position p
+KDIV_PREFIX_QUOTIENT_DIGIT = "kdqr"  # kdqr{v}
+KDIV_GLYPH_REMAINDER_TOP = "kdrTop"  # becomes 'r' or a blank
+KDIV_GLYPH_REMAINDER_ROD = "kdrrod"
+KDIV_PREFIX_REMAINDER_DIGIT = "kdrr"  # kdrr{v}{flag}: flag n = a nonzero digit at or right of this rod
+KDIV_FLAG_NONZERO = "n"
+KDIV_FLAG_ZERO = "z"
+KDIV_CARRY_NEGATIVE = "m"
+LOOKUP_KDIV_COPY = "KDIV_COPY"
+LOOKUP_KDIV_EXPAND = "KDIV_EXPAND"
+LOOKUP_KDIV_FILL_B = "KDIV_FILL_B"
+LOOKUP_KDIV_CASCADE = "KDIV_CASCADE"
+LOOKUP_KDIV_QREAD = "KDIV_QREAD"
+LOOKUP_KDIV_RREAD = "KDIV_RREAD"
+KDIV_GRID_LOOKUPS = (LOOKUP_KDIV_COPY, LOOKUP_KDIV_EXPAND, LOOKUP_KDIV_FILL_B, LOOKUP_KDIV_CASCADE,
+                     LOOKUP_KDIV_QREAD, LOOKUP_KDIV_RREAD)
+LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
+
+
+def div_basename(style_name):
+    """Return the file base name of a multi-digit division prototype font, e.g. GlyphCalcDiv-Regular.
+
+    Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        return f"{FAMILY_NAME}{DIV_FAMILY_SUFFIX}-{style_name}"
+    except Exception as error:
+        raise RuntimeError(f"div_basename({style_name}) failed: {error}") from error
+
+
+def top_level_lookups(div_digits=None):
+    """Return the top-level lookup names of a build, in execution order.
+
+    Args:
+        div_digits: K of the multi-digit division prototype, or None (main's list).
+    """
+    try:
+        if div_digits is None:
+            return TOP_LEVEL_LOOKUPS
+        split = TOP_LEVEL_LOOKUPS.index(LOOKUP_LOCAL)
+        return TOP_LEVEL_LOOKUPS[:split] + KDIV_GRID_LOOKUPS + TOP_LEVEL_LOOKUPS[split:]
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({div_digits}) failed: {error}") from error
+
+# ---------------------------------------------------------------------------
 # HarfBuzz sanitizer limits (research/01 section 7.4)
 # ---------------------------------------------------------------------------
 HB_SANITIZE_MAX_SUBTABLES = 16384

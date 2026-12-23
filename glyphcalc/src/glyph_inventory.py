@@ -258,6 +258,11 @@ HIDDEN_TO_SEALED = {
     hidden_name: SEALED_PREFIX + hidden_name[len(HIDDEN_PREFIX):] for hidden_name in HIDDEN_TO_VISIBLE
 }
 FULLWIDTH_ADVANCE = constants.UNITS_PER_EM
+# Kinds of the multi-digit division prototype's glyph entries (div_grid.inventory_entries).
+GRID_ENTRY_DIGIT = "digit"
+GRID_ENTRY_OPERATOR = "operator"
+GRID_ENTRY_EQUAL = "equal"
+GRID_ENTRY_BLANK = "blank"
 
 # Glyph-name templates of the + - chain families (one place, so the generator and the inventory agree).
 CHAIN_NAMES = {
@@ -806,13 +811,15 @@ def carry_limit(chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
 
 
 def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
+                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS, div_digits=constants.DEFAULT_DIV_DIGITS):
     """Return the ordered list of GlyphSpec for a font with N = max_digits.
 
     Args:
         max_digits: maximum digits per operand of x and / (N).
         fraction_digits: F, fraction digits per + / - operand (D-SYNTAX).
         chain_operands: M, operands per + / - chain (D-SYNTAX).
+        div_digits: K of the multi-digit division prototype (research/v3-div-v2.md): its grid glyphs
+            are appended after every shipped glyph, so no shipped glyph ID moves. None: main.
     """
     try:
         inventory = []
@@ -1042,6 +1049,17 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         # ss02 hidden remainder-form ligatures (D55): intermediate states, last for the same reason.
         for remainder in DIVISION_REMAINDERS:
             add_hidden_state(remainder_form_glyph(remainder))
+        if div_digits:
+            import div_grid  # only the prototype build needs it (div_grid imports this module)
+            for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits):
+                if kind == GRID_ENTRY_DIGIT:
+                    add_digit_state(name, argument)
+                elif kind == GRID_ENTRY_OPERATOR:
+                    add_raw_like(name, argument)
+                elif kind == GRID_ENTRY_EQUAL:
+                    add(name, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+                else:
+                    add_grid_cell(name)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
