@@ -69,7 +69,7 @@
   "woff2_bytes": 36512,
   "fea_bytes": 771221,
   "seconds_feaLib_compile": 0.6,
-  "seconds_total": 1.94,
+  "seconds_total": 1.85,
   "paths": {
     "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/fonts/GlyphCalc-Strict.ttf",
     "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/fonts/GlyphCalc-Strict.woff2",
