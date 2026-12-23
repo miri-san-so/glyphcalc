@@ -1,0 +1,40 @@
+{
+ "unpatched_build": "FAILED: build_font(N=20) failed: ('', 'str', 69, 'LayerRecord[]', 'LayerRecordArray')",
+ "patched_build": {
+  "glyph_count": 3699,
+  "colr_result_glyphs": 30
+ },
+ "resNull_has_layers": false,
+ "lines": [
+  {
+   "input": "1000/37=",
+   "seen": "1000/37=27r1",
+   "expected": "1000/37=27r1"
+  },
+  {
+   "input": "10001/1000=",
+   "seen": "10001/1000=10r1",
+   "expected": "10001/1000=10r1"
+  },
+  {
+   "input": "1000/999=",
+   "seen": "1000/999=1r1",
+   "expected": "1000/999=1r1"
+  },
+  {
+   "input": "84/12=",
+   "seen": "84/12=7",
+   "expected": "84/12=7"
+  },
+  {
+   "input": "5/00=",
+   "seen": "5/00=E",
+   "expected": "5/00=E"
+  },
+  {
+   "input": "17/5= 1000/37= 22/7=",
+   "seen": "17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅",
+   "expected": "17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅"
+  }
+ ]
+}

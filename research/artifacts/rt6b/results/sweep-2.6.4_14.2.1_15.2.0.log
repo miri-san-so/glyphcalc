@@ -1,0 +1,33 @@
+[ 2.6.4          div-Regular]    1160 cuts: correct 23 no_result 1083 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[ 2.6.4     div-Regular ss02]    1155 cuts: correct 23 no_result 1083 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+[14.2.1          div-Regular]   89722 cuts: correct 341 no_result 88880 partial 501 pending 0 WRONG 0  hits KDIV_COPY 9680 KDIV_EXPAND 0 KDIV_FILL_B 20508 KDIV_CASCADE 29440 KDIV_QREAD 16121 KDIV_RREAD 10171 SEAL 1428 REVEAL 286
+[14.2.1     div-Regular ss02]   89692 cuts: correct 331 no_result 88880 partial 481 pending 0 WRONG 0  hits KDIV_COPY 9680 KDIV_EXPAND 0 KDIV_FILL_B 20508 KDIV_CASCADE 29440 KDIV_QREAD 16121 KDIV_RREAD 10171 SEAL 1408 REVEAL 276
+[15.2.0          div-Regular]   98236 cuts: correct 396 no_result 96331 partial 218 pending 1291 WRONG 0  hits KDIV_COPY 9800 KDIV_EXPAND 120 KDIV_FILL_B 20870 KDIV_CASCADE 29802 KDIV_QREAD 18990 KDIV_RREAD 13390 SEAL 1803 REVEAL 649
+[15.2.0     div-Regular ss02]   98393 cuts: correct 396 no_result 96519 partial 218 pending 1260 WRONG 0  hits KDIV_COPY 9800 KDIV_EXPAND 226 KDIV_FILL_B 20880 KDIV_CASCADE 29802 KDIV_QREAD 18990 KDIV_RREAD 13390 SEAL 1782 REVEAL 638
+[ 2.6.4           div-Strict]    1176 cuts: correct 23 no_result 1099 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[ 2.6.4      div-Strict ss02]    1171 cuts: correct 23 no_result 1099 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+[14.2.1           div-Strict]   89754 cuts: correct 341 no_result 88912 partial 501 pending 0 WRONG 0  hits KDIV_COPY 9680 KDIV_EXPAND 0 KDIV_FILL_B 20508 KDIV_CASCADE 29440 KDIV_QREAD 16121 KDIV_RREAD 10171 SEAL 1428 REVEAL 286
+[14.2.1      div-Strict ss02]   89724 cuts: correct 331 no_result 88912 partial 481 pending 0 WRONG 0  hits KDIV_COPY 9680 KDIV_EXPAND 0 KDIV_FILL_B 20508 KDIV_CASCADE 29440 KDIV_QREAD 16121 KDIV_RREAD 10171 SEAL 1408 REVEAL 276
+[15.2.0           div-Strict]   98321 cuts: correct 398 no_result 96409 partial 218 pending 1296 WRONG 0  hits KDIV_COPY 9804 KDIV_EXPAND 124 KDIV_FILL_B 20875 KDIV_CASCADE 29807 KDIV_QREAD 18995 KDIV_RREAD 13395 SEAL 1808 REVEAL 654
+[15.2.0      div-Strict ss02]   98479 cuts: correct 398 no_result 96598 partial 218 pending 1265 WRONG 0  hits KDIV_COPY 9804 KDIV_EXPAND 230 KDIV_FILL_B 20885 KDIV_CASCADE 29807 KDIV_QREAD 18995 KDIV_RREAD 13395 SEAL 1787 REVEAL 643
+elapsed 355 s
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/sweep-2.6.4_14.2.1_15.2.0.json
+== sweep done in 440 s
+      440.07 real       990.55 user        31.98 sys
+          2038726656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5201050  page reclaims
+                 862  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                4181  voluntary context switches
+             1188111  involuntary context switches
+       1180357497294  instructions retired
+        276856329266  cycles elapsed
+           185714624  peak memory footprint

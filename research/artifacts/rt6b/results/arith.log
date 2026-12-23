@@ -1,0 +1,20 @@
+[arith K2 Regular plain      ] 11241 lines, 10206 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K2 Regular ss01       ] 2811 lines, 2557 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K2 Regular ss02       ] 11241 lines, 10206 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K2 Strict plain       ] 11241 lines, 10206 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K2 Strict ss01        ] 2811 lines, 2557 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K2 Strict ss02        ] 11241 lines, 10206 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K4 Regular plain      ] 11568 lines, 10568 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K4 Regular ss01       ] 2892 lines, 2669 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K4 Regular ss02       ] 11568 lines, 10568 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K4 Strict plain       ] 11568 lines, 10568 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K4 Strict ss01        ] 2892 lines, 2669 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K4 Strict ss02        ] 11568 lines, 10568 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K8 Regular plain      ] 11635 lines, 10497 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K8 Regular ss01       ] 2909 lines, 2609 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K8 Regular ss02       ] 11635 lines, 10497 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K8 Strict plain       ] 11635 lines, 10497 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K8 Strict ss01        ] 2909 lines, 2609 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+[arith K8 Strict ss02        ] 11635 lines, 10497 results shown, WRONG lines 0, differs from testlib.Oracle 0, aborts 0
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/arith.json
+== arith done in 47 s

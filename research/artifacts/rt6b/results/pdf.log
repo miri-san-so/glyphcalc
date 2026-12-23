@@ -1,0 +1,18 @@
+[pdf-text] Chrome Regular 38/38 lines equal the typed text
+[pdf-text] Chrome Regular: 100 ActualText spans in the PDF
+[pdf-text] Chrome Regular: plain pdfminer extract_text (informational, ActualText-unaware): 69 lines with text, 4690 NUL-only lines; first lines ['<NUL>6×<NUL><NUL>', '<NUL><NUL>9<NUL>', '<NUL>\tok', '<NUL><NUL>871<NUL>', '129<NUL>', '<NUL><NUL>5<NUL>', '3<NUL>', '7<NUL>']
+[pdf-text] Chrome Strict 23/23 lines equal the typed text
+[pdf-text] Chrome Strict: 53 ActualText spans in the PDF
+[pdf-text] Chrome Strict: plain pdfminer extract_text (informational, ActualText-unaware): 47 lines with text, 2499 NUL-only lines; first lines ['<NUL><NUL>9<NUL>', '<NUL>\tok', '<NUL>\t7<NUL>', '<NUL><NUL>36<NUL>', '<NUL><NUL>871<NUL>', '=129<NUL>', '<NUL><NUL>5<NUL>', '=3<NUL>']
+[pdf-text] WebKit Regular 38/38 lines equal the typed text
+[pdf-text] WebKit Regular PDFKit 37/38 lines equal the typed text
+    MISMATCH (PDFKit) typed='1/10= 17/5= 22/7=' extracted='1/10=    17/5='
+    MISMATCH (PDFKit) typed=None extracted=['22/7=']
+[pdf-text] WebKit Strict 23/23 lines equal the typed text
+[pdf-text] WebKit Strict PDFKit 23/23 lines equal the typed text
+[pdf-text] Firefox Regular 38/38 lines equal the typed text
+[pdf-text] Firefox Regular PDFKit 38/38 lines equal the typed text
+[pdf-text] Firefox Strict 23/23 lines equal the typed text
+[pdf-text] Firefox Strict PDFKit 23/23 lines equal the typed text
+[pdf-text] report: ../research/artifacts/rt6b/results/pdf-text-div.json (12.7s)
+[pdf-text] FAILED: 2 mismatch(es)

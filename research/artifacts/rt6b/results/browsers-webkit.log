@@ -1,0 +1,32 @@
+[webkit] 1320 rows: {'DivRegular as uharfbuzz (no split)': 129, 'MainRegular as uharfbuzz (no split)': 271, 'DivRegular split piece computes': 110, 'DivRegular split': 60, 'MainRegular split piece computes': 16, 'MainRegular split': 12, 'DivRegular unexplained': 31, 'MainRegular unexplained': 31, 'DivStrict as uharfbuzz (no split)': 101, 'MainStrict as uharfbuzz (no split)': 272, 'DivStrict split': 200, 'MainStrict split': 56, 'DivStrict unexplained': 29, 'MainStrict unexplained': 2}
+     {'font': 'DivRegular', 'text': '1\u200b000/37=', 'cells': 9.0, 'whole': 12, 'split': 9, 'typed': 8, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '10\u200b00/37=', 'cells': 9.0, 'whole': 12, 'split': 9, 'typed': 8, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '100\u200b0/37=', 'cells': 9.0, 'whole': 12, 'split': 9, 'typed': 8, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1\xad000/37=', 'cells': 9.0, 'whole': 12, 'split': 9, 'typed': 8, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '10\xad00/37=', 'cells': 9.0, 'whole': 12, 'split': 9, 'typed': 8, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '100\xad0/37=', 'cells': 9.0, 'whole': 12, 'split': 9, 'typed': 8, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1\u200b0001/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '10\u200b001/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '100\u200b01/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1000\u200b1/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1\xad0001/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '10\xad001/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '100\xad01/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1000\xad1/1000=', 'cells': 14.0, 'whole': 15, 'split': 14, 'typed': 11, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '12\u200b345678901234567890/77=', 'cells': 43.0, 'whole': 44, 'split': 43, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '123\u200b45678901234567890/77=', 'cells': 42.0, 'whole': 44, 'split': 42, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1234\u200b5678901234567890/77=', 'cells': 41.0, 'whole': 44, 'split': 41, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '12345\u200b678901234567890/77=', 'cells': 40.0, 'whole': 44, 'split': 40, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '123456\u200b78901234567890/77=', 'cells': 40.0, 'whole': 44, 'split': 40, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1234567\u200b8901234567890/77=', 'cells': 39.0, 'whole': 44, 'split': 39, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '12345678\u200b901234567890/77=', 'cells': 38.0, 'whole': 44, 'split': 38, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '123456789\u200b01234567890/77=', 'cells': 35.0, 'whole': 44, 'split': 35, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1234567890\u200b1234567890/77=', 'cells': 35.0, 'whole': 44, 'split': 35, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '12345678901\u200b234567890/77=', 'cells': 34.0, 'whole': 44, 'split': 34, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '123456789012\u200b34567890/77=', 'cells': 33.0, 'whole': 44, 'split': 33, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1234567890123\u200b4567890/77=', 'cells': 32.0, 'whole': 44, 'split': 32, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '12345678901234\u200b567890/77=', 'cells': 31.0, 'whole': 44, 'split': 31, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '123456789012345\u200b67890/77=', 'cells': 30.0, 'whole': 44, 'split': 30, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '1234567890123456\u200b7890/77=', 'cells': 30.0, 'whole': 44, 'split': 30, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+     {'font': 'DivRegular', 'text': '12345678901234567\u200b890/77=', 'cells': 29.0, 'whole': 44, 'split': 29, 'typed': 24, 'verdict': 'split', 'piece_computes': True}
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/browsers.json

@@ -1,0 +1,392 @@
+{
+ "K2 Regular": {
+  "bq": {
+   "post": "uni0020.bq",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hRem": {
+   "post": "uni0020.hRem",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hErr": {
+   "post": "uni0020.hErr",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsRem": {
+   "post": "uni0020.hsRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "uni0020.pendingBlock",
+    "uni0020.underbar"
+   ]
+  },
+  "resRem": {
+   "post": "uni0020.resRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "r",
+    "uni0020.underbar"
+   ]
+  },
+  "resErr": {
+   "post": "uni0020.resErr",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "E",
+    "uni0020.underbar"
+   ]
+  },
+  "hNull": {
+   "post": "uni0020.hNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsNull": {
+   "post": "uni0020.hsNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "resNull": {
+   "post": "uni0020.resNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  }
+ },
+ "K2 Strict": {
+  "bq": {
+   "post": "uni0020.bq",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hRem": {
+   "post": "uni0020.hRem",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hErr": {
+   "post": "uni0020.hErr",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsRem": {
+   "post": "uni0020.hsRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "uni0020.pendingBlock",
+    "uni0020.underbar"
+   ]
+  },
+  "resRem": {
+   "post": "uni0020.resRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "r",
+    "uni0020.underbar"
+   ]
+  },
+  "resErr": {
+   "post": "uni0020.resErr",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "E",
+    "uni0020.underbar"
+   ]
+  },
+  "hNull": {
+   "post": "uni0020.hNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsNull": {
+   "post": "uni0020.hsNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "resNull": {
+   "post": "uni0020.resNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  }
+ },
+ "K4 Regular": {
+  "bq": {
+   "post": "uni0020.bq",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hRem": {
+   "post": "uni0020.hRem",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hErr": {
+   "post": "uni0020.hErr",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsRem": {
+   "post": "uni0020.hsRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "uni0020.pendingBlock",
+    "uni0020.underbar"
+   ]
+  },
+  "resRem": {
+   "post": "uni0020.resRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "r",
+    "uni0020.underbar"
+   ]
+  },
+  "resErr": {
+   "post": "uni0020.resErr",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "E",
+    "uni0020.underbar"
+   ]
+  },
+  "hNull": {
+   "post": "uni0020.hNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsNull": {
+   "post": "uni0020.hsNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "resNull": {
+   "post": "uni0020.resNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  }
+ },
+ "K4 Strict": {
+  "bq": {
+   "post": "uni0020.bq",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hRem": {
+   "post": "uni0020.hRem",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hErr": {
+   "post": "uni0020.hErr",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsRem": {
+   "post": "uni0020.hsRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "uni0020.pendingBlock",
+    "uni0020.underbar"
+   ]
+  },
+  "resRem": {
+   "post": "uni0020.resRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "r",
+    "uni0020.underbar"
+   ]
+  },
+  "resErr": {
+   "post": "uni0020.resErr",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "E",
+    "uni0020.underbar"
+   ]
+  },
+  "hNull": {
+   "post": "uni0020.hNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsNull": {
+   "post": "uni0020.hsNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "resNull": {
+   "post": "uni0020.resNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  }
+ },
+ "K8 Regular": {
+  "bq": {
+   "post": "uni0020.bq",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hRem": {
+   "post": "uni0020.hRem",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hErr": {
+   "post": "uni0020.hErr",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsRem": {
+   "post": "uni0020.hsRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "uni0020.pendingBlock",
+    "uni0020.underbar"
+   ]
+  },
+  "resRem": {
+   "post": "uni0020.resRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "r",
+    "uni0020.underbar"
+   ]
+  },
+  "resErr": {
+   "post": "uni0020.resErr",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "E",
+    "uni0020.underbar"
+   ]
+  },
+  "hNull": {
+   "post": "uni0020.hNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsNull": {
+   "post": "uni0020.hsNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "resNull": {
+   "post": "uni0020.resNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  }
+ },
+ "K8 Strict": {
+  "bq": {
+   "post": "uni0020.bq",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hRem": {
+   "post": "uni0020.hRem",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hErr": {
+   "post": "uni0020.hErr",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsRem": {
+   "post": "uni0020.hsRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "uni0020.pendingBlock",
+    "uni0020.underbar"
+   ]
+  },
+  "resRem": {
+   "post": "uni0020.resRem",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "r",
+    "uni0020.underbar"
+   ]
+  },
+  "resErr": {
+   "post": "uni0020.resErr",
+   "advance": 600,
+   "contours": -1,
+   "components": [
+    "E",
+    "uni0020.underbar"
+   ]
+  },
+  "hNull": {
+   "post": "uni0020.hNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "hsNull": {
+   "post": "uni0020.hsNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  },
+  "resNull": {
+   "post": "uni0020.resNull",
+   "advance": 0,
+   "contours": 0,
+   "components": []
+  }
+ }
+}

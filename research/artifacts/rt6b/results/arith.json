@@ -1,0 +1,164 @@
+{
+ "K2 Regular plain": {
+  "cases": 11241,
+  "computed_pieces": 10206,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K2 Regular ss02": {
+  "cases": 11241,
+  "computed_pieces": 10206,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K2 Regular ss01": {
+  "cases": 2811,
+  "computed_pieces": 2557,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K2 Strict plain": {
+  "cases": 11241,
+  "computed_pieces": 10206,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K2 Strict ss02": {
+  "cases": 11241,
+  "computed_pieces": 10206,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K2 Strict ss01": {
+  "cases": 2811,
+  "computed_pieces": 2557,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K4 Regular plain": {
+  "cases": 11568,
+  "computed_pieces": 10568,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K4 Regular ss02": {
+  "cases": 11568,
+  "computed_pieces": 10568,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K4 Regular ss01": {
+  "cases": 2892,
+  "computed_pieces": 2669,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K4 Strict plain": {
+  "cases": 11568,
+  "computed_pieces": 10568,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K4 Strict ss02": {
+  "cases": 11568,
+  "computed_pieces": 10568,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K4 Strict ss01": {
+  "cases": 2892,
+  "computed_pieces": 2669,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K8 Regular plain": {
+  "cases": 11635,
+  "computed_pieces": 10497,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K8 Regular ss02": {
+  "cases": 11635,
+  "computed_pieces": 10497,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K8 Regular ss01": {
+  "cases": 2909,
+  "computed_pieces": 2609,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K8 Strict plain": {
+  "cases": 11635,
+  "computed_pieces": 10497,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K8 Strict ss02": {
+  "cases": 11635,
+  "computed_pieces": 10497,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ },
+ "K8 Strict ss01": {
+  "cases": 2909,
+  "computed_pieces": 2609,
+  "wrong_lines": 0,
+  "policy_differs": 0,
+  "aborts": 0,
+  "failures": [],
+  "policy": []
+ }
+}

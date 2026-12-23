@@ -1,0 +1,32 @@
+[ 2.6.4 Regular] max_len correct 238 no_result 1260 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[ 3.4.0 Regular] max_len correct 238 no_result 1260 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[ 8.0.0 Regular] max_len correct 238 no_result 1260 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[11.0.0 Regular] max_len correct 238 no_result 1260 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[14.2.1 Regular] max_len correct 156 no_result 1342 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[15.2.0 Regular] max_len correct 156 no_result 1342 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[ 2.6.4 Strict ] max_len correct 242 no_result 1256 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[ 3.4.0 Strict ] max_len correct 242 no_result 1256 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[ 8.0.0 Strict ] max_len correct 242 no_result 1256 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[11.0.0 Strict ] max_len correct 242 no_result 1256 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[14.2.1 Strict ] max_len correct 158 no_result 1340 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+[15.2.0 Strict ] max_len correct 158 no_result 1340 partial 0 pending 0 WRONG 0 | packed correct 42 no_result 0 partial 0 pending 0 WRONG 0 | main packed (unit lines without a grid) correct 42 no_result 0 partial 0 pending 0 WRONG 0
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/lencap-K4.json
+== lencap done in 140 s
+      140.19 real       372.20 user        24.86 sys
+           609026048  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4983961  page reclaims
+                1317  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                2820  voluntary context switches
+              477835  involuntary context switches
+           878661745  instructions retired
+           428009266  cycles elapsed
+            27608960  peak memory footprint

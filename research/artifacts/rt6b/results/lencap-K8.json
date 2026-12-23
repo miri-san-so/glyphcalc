@@ -1,0 +1,544 @@
+[
+ {
+  "version": "2.6.4",
+  "style": "Regular",
+  "maxlen": {
+   "correct": 333,
+   "no_result": 1230,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 29,
+   "no_result": 13,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": [
+   {
+    "length": 249,
+    "unit": "12345678901234567890/44= 12345",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 799,
+    "growth": 3.21,
+    "seen_tail": "0/44= 12345678901234567890/44= 12345678901234567890/44= 12345678901234567890/44="
+   },
+   {
+    "length": 1249,
+    "unit": "12345678901234567890/44= 12345",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 3999,
+    "growth": 3.2,
+    "seen_tail": "0/44= 12345678901234567890/44= 12345678901234567890/44= 12345678901234567890/44="
+   },
+   {
+    "length": 749,
+    "unit": "12345678901234567890/44= 1+1= ",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 6849,
+    "growth": 9.14,
+    "seen_tail": "01234567890/44= 1+1= 12345678901234567890/44= 1+1= 12345678901234567890/44= 1+1="
+   },
+   {
+    "length": 2499,
+    "unit": "12345678901234567890/44= 12345",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 7999,
+    "growth": 3.2,
+    "seen_tail": "0/44= 12345678901234567890/44= 12345678901234567890/44= 12345678901234567890/44="
+   },
+   {
+    "length": 2699,
+    "unit": "99999999999999999999/9999= 999",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 7999,
+    "growth": 2.96,
+    "seen_tail": "99999999999999999999/9999= 99999999999999999999/9999= 99999999999999999999/9999="
+   },
+   {
+    "length": 1499,
+    "unit": "12345678901234567890/44= 1+1= ",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 13699,
+    "growth": 9.14,
+    "seen_tail": "01234567890/44= 1+1= 12345678901234567890/44= 1+1= 12345678901234567890/44= 1+1="
+   },
+   {
+    "length": 4999,
+    "unit": "12345678901234567890/44= 12345",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 15999,
+    "growth": 3.2,
+    "seen_tail": "0/44= 12345678901234567890/44= 12345678901234567890/44= 12345678901234567890/44="
+   },
+   {
+    "length": 5399,
+    "unit": "99999999999999999999/9999= 999",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 15999,
+    "growth": 2.96,
+    "seen_tail": "99999999999999999999/9999= 99999999999999999999/9999= 99999999999999999999/9999="
+   },
+   {
+    "length": 6199,
+    "unit": "12345678901234567890/77777777=",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 15999,
+    "growth": 2.58,
+    "seen_tail": "34567890/77777777= 12345678901234567890/77777777= 12345678901234567890/77777777="
+   },
+   {
+    "length": 5999,
+    "unit": "12345678901234567890/44= 1+1= ",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 54799,
+    "growth": 9.13,
+    "seen_tail": "01234567890/44= 1+1= 12345678901234567890/44= 1+1= 12345678901234567890/44= 1+1="
+   },
+   {
+    "length": 19999,
+    "unit": "12345678901234567890/44= 12345",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 63999,
+    "growth": 3.2,
+    "seen_tail": "0/44= 12345678901234567890/44= 12345678901234567890/44= 12345678901234567890/44="
+   },
+   {
+    "length": 21599,
+    "unit": "99999999999999999999/9999= 999",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 63999,
+    "growth": 2.96,
+    "seen_tail": "99999999999999999999/9999= 99999999999999999999/9999= 99999999999999999999/9999="
+   }
+  ]
+ },
+ {
+  "version": "3.4.0",
+  "style": "Regular",
+  "maxlen": {
+   "correct": 333,
+   "no_result": 1230,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "8.0.0",
+  "style": "Regular",
+  "maxlen": {
+   "correct": 333,
+   "no_result": 1230,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "11.0.0",
+  "style": "Regular",
+  "maxlen": {
+   "correct": 333,
+   "no_result": 1230,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "14.2.1",
+  "style": "Regular",
+  "maxlen": {
+   "correct": 80,
+   "no_result": 1483,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "15.2.0",
+  "style": "Regular",
+  "maxlen": {
+   "correct": 80,
+   "no_result": 1483,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "2.6.4",
+  "style": "Strict",
+  "maxlen": {
+   "correct": 337,
+   "no_result": 1226,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 30,
+   "no_result": 12,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": [
+   {
+    "length": 1299,
+    "unit": " 12345678901234567890/44=  123",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 4049,
+    "growth": 3.12,
+    "seen_tail": "4=  12345678901234567890/44=  12345678901234567890/44=  12345678901234567890/44="
+   },
+   {
+    "length": 799,
+    "unit": " 12345678901234567890/44=  1+1",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 6899,
+    "growth": 8.63,
+    "seen_tail": "567890/44=  1+1=  12345678901234567890/44=  1+1=  12345678901234567890/44=  1+1="
+   },
+   {
+    "length": 2599,
+    "unit": " 12345678901234567890/44=  123",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 8099,
+    "growth": 3.12,
+    "seen_tail": "4=  12345678901234567890/44=  12345678901234567890/44=  12345678901234567890/44="
+   },
+   {
+    "length": 2799,
+    "unit": " 99999999999999999999/9999=  9",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 8099,
+    "growth": 2.89,
+    "seen_tail": "999999999999999999/9999=  99999999999999999999/9999=  99999999999999999999/9999="
+   },
+   {
+    "length": 1599,
+    "unit": " 12345678901234567890/44=  1+1",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 13799,
+    "growth": 8.63,
+    "seen_tail": "567890/44=  1+1=  12345678901234567890/44=  1+1=  12345678901234567890/44=  1+1="
+   },
+   {
+    "length": 5199,
+    "unit": " 12345678901234567890/44=  123",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 16199,
+    "growth": 3.12,
+    "seen_tail": "4=  12345678901234567890/44=  12345678901234567890/44=  12345678901234567890/44="
+   },
+   {
+    "length": 5599,
+    "unit": " 99999999999999999999/9999=  9",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 16199,
+    "growth": 2.89,
+    "seen_tail": "999999999999999999/9999=  99999999999999999999/9999=  99999999999999999999/9999="
+   },
+   {
+    "length": 6399,
+    "unit": " 12345678901234567890/77777777",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 16199,
+    "growth": 2.53,
+    "seen_tail": "567890/77777777=  12345678901234567890/77777777=  12345678901234567890/77777777="
+   },
+   {
+    "length": 6399,
+    "unit": " 12345678901234567890/44=  1+1",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 55199,
+    "growth": 8.63,
+    "seen_tail": "567890/44=  1+1=  12345678901234567890/44=  1+1=  12345678901234567890/44=  1+1="
+   },
+   {
+    "length": 20799,
+    "unit": " 12345678901234567890/44=  123",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 64799,
+    "growth": 3.12,
+    "seen_tail": "4=  12345678901234567890/44=  12345678901234567890/44=  12345678901234567890/44="
+   },
+   {
+    "length": 22399,
+    "unit": " 99999999999999999999/9999=  9",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 64799,
+    "growth": 2.89,
+    "seen_tail": "999999999999999999/9999=  99999999999999999999/9999=  99999999999999999999/9999="
+   },
+   {
+    "length": 12799,
+    "unit": " 12345678901234567890/44=  1+1",
+    "ok": false,
+    "outcome": "no_result",
+    "glyphs": 110399,
+    "growth": 8.63,
+    "seen_tail": "567890/44=  1+1=  12345678901234567890/44=  1+1=  12345678901234567890/44=  1+1="
+   }
+  ]
+ },
+ {
+  "version": "3.4.0",
+  "style": "Strict",
+  "maxlen": {
+   "correct": 337,
+   "no_result": 1226,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "8.0.0",
+  "style": "Strict",
+  "maxlen": {
+   "correct": 337,
+   "no_result": 1226,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "11.0.0",
+  "style": "Strict",
+  "maxlen": {
+   "correct": 337,
+   "no_result": 1226,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "14.2.1",
+  "style": "Strict",
+  "maxlen": {
+   "correct": 135,
+   "no_result": 1428,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ },
+ {
+  "version": "15.2.0",
+  "style": "Strict",
+  "maxlen": {
+   "correct": 135,
+   "no_result": 1428,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "maxlen_examples": [],
+  "packed": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_main": {
+   "correct": 42,
+   "no_result": 0,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "packed_examples": []
+ }
+]

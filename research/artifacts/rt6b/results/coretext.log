@@ -1,0 +1,7 @@
+[coretext Regular] 218 lines: correct 217 no_result 1 partial 0 pending 0 WRONG 0; worst growth 31.29x
+     {'length': 10799, 'unit': '99999999999999999999/9999= 999', 'outcome': 'no_result', 'glyphs': 10799, 'growth': 1.0, 'seen_tail': '/9999= 99999999999999999999/9999= 99999999999999999999/9999='}
+[coretext Strict] 218 lines: correct 216 no_result 2 partial 0 pending 0 WRONG 0; worst growth 30.08x
+     {'length': 10399, 'unit': ' 12345678901234567890/77=  123', 'outcome': 'no_result', 'glyphs': 10399, 'growth': 1.0, 'seen_tail': '7890/77=  12345678901234567890/77=  12345678901234567890/77='}
+     {'length': 11199, 'unit': ' 99999999999999999999/9999=  9', 'outcome': 'no_result', 'glyphs': 11199, 'growth': 1.0, 'seen_tail': '999=  99999999999999999999/9999=  99999999999999999999/9999='}
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/coretext.json
+== coretext done in 67 s

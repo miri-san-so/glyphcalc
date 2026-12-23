@@ -1,0 +1,162 @@
+{
+ "Regular": [
+  {
+   "input": "1/10=",
+   "final": 105,
+   "caps": 102,
+   "growing_lookups": {
+    "PAD": {
+     "before": 5,
+     "after": 71,
+     "caps_inside": 66
+    },
+    "KDIV_EXPAND": {
+     "before": 71,
+     "after": 105,
+     "caps_inside": 34
+    }
+   }
+  },
+  {
+   "input": "1000/37=",
+   "final": 207,
+   "caps": 201,
+   "growing_lookups": {
+    "PAD": {
+     "before": 8,
+     "after": 71,
+     "caps_inside": 63
+    },
+    "KDIV_EXPAND": {
+     "before": 71,
+     "after": 207,
+     "caps_inside": 136
+    }
+   }
+  },
+  {
+   "input": "12345678901234567890/44=",
+   "final": 751,
+   "caps": 729,
+   "growing_lookups": {
+    "PAD": {
+     "before": 24,
+     "after": 71,
+     "caps_inside": 47
+    },
+    "KDIV_EXPAND": {
+     "before": 71,
+     "after": 751,
+     "caps_inside": 680
+    }
+   }
+  },
+  {
+   "input": "10001/1000= 22/7= 1+1=",
+   "final": 486,
+   "caps": 466,
+   "growing_lookups": {
+    "PAD_OPERANDS": {
+     "before": 22,
+     "after": 40,
+     "caps_inside": 18
+    },
+    "PAD": {
+     "before": 40,
+     "after": 309,
+     "caps_inside": 269
+    },
+    "KDIV_EXPAND": {
+     "before": 309,
+     "after": 479,
+     "caps_inside": 170
+    },
+    "REMAINDER": {
+     "before": 479,
+     "after": 486,
+     "caps_inside": 7
+    }
+   }
+  }
+ ],
+ "Strict": [
+  {
+   "input": " 1/10=",
+   "final": 106,
+   "caps": 102,
+   "growing_lookups": {
+    "PAD": {
+     "before": 6,
+     "after": 72,
+     "caps_inside": 66
+    },
+    "KDIV_EXPAND": {
+     "before": 72,
+     "after": 106,
+     "caps_inside": 34
+    }
+   }
+  },
+  {
+   "input": " 1000/37=",
+   "final": 208,
+   "caps": 201,
+   "growing_lookups": {
+    "PAD": {
+     "before": 9,
+     "after": 72,
+     "caps_inside": 63
+    },
+    "KDIV_EXPAND": {
+     "before": 72,
+     "after": 208,
+     "caps_inside": 136
+    }
+   }
+  },
+  {
+   "input": " 12345678901234567890/44=",
+   "final": 752,
+   "caps": 729,
+   "growing_lookups": {
+    "PAD": {
+     "before": 25,
+     "after": 72,
+     "caps_inside": 47
+    },
+    "KDIV_EXPAND": {
+     "before": 72,
+     "after": 752,
+     "caps_inside": 680
+    }
+   }
+  },
+  {
+   "input": " 10001/1000= 22/7= 1+1=",
+   "final": 487,
+   "caps": 466,
+   "growing_lookups": {
+    "PAD_OPERANDS": {
+     "before": 23,
+     "after": 41,
+     "caps_inside": 18
+    },
+    "PAD": {
+     "before": 41,
+     "after": 310,
+     "caps_inside": 269
+    },
+    "KDIV_EXPAND": {
+     "before": 310,
+     "after": 480,
+     "caps_inside": 170
+    },
+    "REMAINDER": {
+     "before": 480,
+     "after": 487,
+     "caps_inside": 7
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+[ 3.4.0          div-Regular]    1160 cuts: correct 23 no_result 1083 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[ 3.4.0     div-Regular ss02]    1155 cuts: correct 23 no_result 1083 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+[ 8.0.0          div-Regular]    1160 cuts: correct 23 no_result 1083 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[ 8.0.0     div-Regular ss02]    1155 cuts: correct 23 no_result 1083 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+[11.0.0          div-Regular]    1160 cuts: correct 23 no_result 1083 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[11.0.0     div-Regular ss02]    1155 cuts: correct 23 no_result 1083 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+[ 3.4.0           div-Strict]    1176 cuts: correct 23 no_result 1099 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[ 3.4.0      div-Strict ss02]    1171 cuts: correct 23 no_result 1099 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+[ 8.0.0           div-Strict]    1176 cuts: correct 23 no_result 1099 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[ 8.0.0      div-Strict ss02]    1171 cuts: correct 23 no_result 1099 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+[11.0.0           div-Strict]    1176 cuts: correct 23 no_result 1099 partial 54 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 197 REVEAL 0
+[11.0.0      div-Strict ss02]    1171 cuts: correct 23 no_result 1099 partial 49 pending 0 WRONG 0  hits KDIV_COPY 0 KDIV_EXPAND 0 KDIV_FILL_B 0 KDIV_CASCADE 0 KDIV_QREAD 0 KDIV_RREAD 0 SEAL 192 REVEAL 0
+elapsed 6 s
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/sweep-3.4.0_8.0.0_11.0.0.json
+== sweep done in 89 s

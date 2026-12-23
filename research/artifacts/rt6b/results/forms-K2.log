@@ -1,0 +1,758 @@
+[forms 14.2.1 Regular plain] '1/10=': 131 cuts, 2 distinct
+         8  correct: 1/10=0r1
+       123  no_result: 1/10=
+[forms 14.2.1 Regular plain] '10001/1000=': 3 cuts, 1 distinct
+         3  correct: 10001/1000=
+[forms 14.2.1 Regular plain] '100000/9999=': 3 cuts, 1 distinct
+         3  correct: 100000/9999=
+[forms 14.2.1 Regular plain] '1000/999=': 3 cuts, 1 distinct
+         3  correct: 1000/999=
+[forms 14.2.1 Regular plain] '1000/37=': 134 cuts, 2 distinct
+        10  correct: 1000/37=27r1
+       124  no_result: 1000/37=
+[forms 14.2.1 Regular plain] '84/12=': 113 cuts, 2 distinct
+         2  correct: 84/12=7
+       111  no_result: 84/12=
+[forms 14.2.1 Regular plain] '5/00=': 8 cuts, 2 distinct
+         2  correct: 5/00=E
+         6  no_result: 5/00=
+[forms 14.2.1 Regular plain] '5/0000=': 3 cuts, 1 distinct
+         3  correct: 5/0000=
+[forms 14.2.1 Regular plain] '0/37=': 113 cuts, 2 distinct
+         2  correct: 0/37=0
+       111  no_result: 0/37=
+[forms 14.2.1 Regular plain] '9/1234=': 3 cuts, 1 distinct
+         3  correct: 9/1234=
+[forms 14.2.1 Regular plain] '100/007=': 3 cuts, 1 distinct
+         3  correct: 100/007=
+[forms 14.2.1 Regular plain] '10000/1001=': 3 cuts, 1 distinct
+         3  correct: 10000/1001=
+[forms 14.2.1 Regular plain] '99999999999999999999/9999=': 3 cuts, 1 distinct
+         3  correct: 99999999999999999999/9999=
+[forms 14.2.1 Regular plain] '12345678901234567890/77=': 182 cuts, 2 distinct
+        42  correct: 12345678901234567890/77=160333492223825557r1
+       140  no_result: 12345678901234567890/77=
+[forms 14.2.1 Regular plain] '10000000000000000000/1000=': 3 cuts, 1 distinct
+         3  correct: 10000000000000000000/1000=
+[forms 14.2.1 Regular plain] '17/5= 1000/37= 22/7=': 392 cuts, 4 distinct
+        28  correct: 17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+       273  no_result: 17/5= 1000/37= 22/7=
+        39  partial: 17/5=3.4 1000/37= 22/7=
+        52  partial: 17/5=3.4 1000/37=27r1 22/7=
+[forms 14.2.1 Regular plain] '1+1= 10001/1000= 12×9=': 216 cuts, 2 distinct
+         6  correct: 1+1= 10001/1000= 12×9=108
+       210  no_result: 1+1= 10001/1000= 12×9=
+[forms 14.2.1 Regular plain] '1/10= 1/10= 1/10=': 387 cuts, 4 distinct
+        20  correct: 1/10=0r1 1/10=0r1 1/10=0r1
+       295  no_result: 1/10= 1/10= 1/10=
+        36  partial: 1/10=0r1 1/10= 1/10=
+        36  partial: 1/10=0r1 1/10=0r1 1/10=
+[forms 14.2.1 Regular plain] '1000/37=27r1 1/10=': 3 cuts, 1 distinct
+         3  correct: 1000/37=27r1 1/10=
+[forms 14.2.1 Regular plain] '84/12= -3+5= 100100/1000=': 3 cuts, 1 distinct
+         3  correct: 84/12= -3+5= 100100/1000=
+[forms 14.2.1 Regular ss02] '1/10=': 131 cuts, 2 distinct
+         8  correct: 1/10=0r1
+       123  no_result: 1/10=
+[forms 14.2.1 Regular ss02] '10001/1000=': 3 cuts, 1 distinct
+         3  correct: 10001/1000=
+[forms 14.2.1 Regular ss02] '100000/9999=': 3 cuts, 1 distinct
+         3  correct: 100000/9999=
+[forms 14.2.1 Regular ss02] '1000/999=': 3 cuts, 1 distinct
+         3  correct: 1000/999=
+[forms 14.2.1 Regular ss02] '1000/37=': 134 cuts, 2 distinct
+        10  correct: 1000/37=27r1
+       124  no_result: 1000/37=
+[forms 14.2.1 Regular ss02] '84/12=': 113 cuts, 2 distinct
+         2  correct: 84/12=7
+       111  no_result: 84/12=
+[forms 14.2.1 Regular ss02] '5/00=': 8 cuts, 2 distinct
+         2  correct: 5/00=E
+         6  no_result: 5/00=
+[forms 14.2.1 Regular ss02] '5/0000=': 3 cuts, 1 distinct
+         3  correct: 5/0000=
+[forms 14.2.1 Regular ss02] '0/37=': 113 cuts, 2 distinct
+         2  correct: 0/37=0
+       111  no_result: 0/37=
+[forms 14.2.1 Regular ss02] '9/1234=': 3 cuts, 1 distinct
+         3  correct: 9/1234=
+[forms 14.2.1 Regular ss02] '100/007=': 3 cuts, 1 distinct
+         3  correct: 100/007=
+[forms 14.2.1 Regular ss02] '10000/1001=': 3 cuts, 1 distinct
+         3  correct: 10000/1001=
+[forms 14.2.1 Regular ss02] '99999999999999999999/9999=': 3 cuts, 1 distinct
+         3  correct: 99999999999999999999/9999=
+[forms 14.2.1 Regular ss02] '12345678901234567890/77=': 182 cuts, 2 distinct
+        42  correct: 12345678901234567890/77=160333492223825557r1
+       140  no_result: 12345678901234567890/77=
+[forms 14.2.1 Regular ss02] '10000000000000000000/1000=': 3 cuts, 1 distinct
+         3  correct: 10000000000000000000/1000=
+[forms 14.2.1 Regular ss02] '17/5= 1000/37= 22/7=': 362 cuts, 4 distinct
+        18  correct: 17/5=3r2 1000/37=27r1 22/7=3r1
+       273  no_result: 17/5= 1000/37= 22/7=
+        39  partial: 17/5=3r2 1000/37= 22/7=
+        32  partial: 17/5=3r2 1000/37=27r1 22/7=
+[forms 14.2.1 Regular ss02] '1+1= 10001/1000= 12×9=': 216 cuts, 2 distinct
+         6  correct: 1+1= 10001/1000= 12×9=108
+       210  no_result: 1+1= 10001/1000= 12×9=
+[forms 14.2.1 Regular ss02] '1/10= 1/10= 1/10=': 387 cuts, 4 distinct
+        20  correct: 1/10=0r1 1/10=0r1 1/10=0r1
+       295  no_result: 1/10= 1/10= 1/10=
+        36  partial: 1/10=0r1 1/10= 1/10=
+        36  partial: 1/10=0r1 1/10=0r1 1/10=
+[forms 14.2.1 Regular ss02] '1000/37=27r1 1/10=': 3 cuts, 1 distinct
+         3  correct: 1000/37=27r1 1/10=
+[forms 14.2.1 Regular ss02] '84/12= -3+5= 100100/1000=': 3 cuts, 1 distinct
+         3  correct: 84/12= -3+5= 100100/1000=
+[forms 15.2.0 Regular plain] '1/10=': 146 cuts, 6 distinct
+         3  correct: 1/10=0r1
+       122  no_result: 1/10=
+         4  pending: 1/10=▮
+         2  pending: 1/10=▮r1
+         7  pending: 1/10=▮▮
+         8  pending: 1/10=▮▮1
+[forms 15.2.0 Regular plain] '10001/1000=': 3 cuts, 1 distinct
+         3  correct: 10001/1000=
+[forms 15.2.0 Regular plain] '100000/9999=': 3 cuts, 1 distinct
+         3  correct: 100000/9999=
+[forms 15.2.0 Regular plain] '1000/999=': 3 cuts, 1 distinct
+         3  correct: 1000/999=
+[forms 15.2.0 Regular plain] '1000/37=': 164 cuts, 8 distinct
+         3  correct: 1000/37=27r1
+       129  no_result: 1000/37=
+         4  pending: 1000/37=▮
+         2  pending: 1000/37=▮7r1
+         4  pending: 1000/37=▮▮
+         2  pending: 1000/37=▮▮r1
+         7  pending: 1000/37=▮▮▮
+        13  pending: 1000/37=▮▮▮1
+[forms 15.2.0 Regular plain] '84/12=': 134 cuts, 2 distinct
+         9  correct: 84/12=7
+       125  no_result: 84/12=
+[forms 15.2.0 Regular plain] '5/00=': 20 cuts, 2 distinct
+         6  correct: 5/00=E
+        14  no_result: 5/00=
+[forms 15.2.0 Regular plain] '5/0000=': 3 cuts, 1 distinct
+         3  correct: 5/0000=
+[forms 15.2.0 Regular plain] '0/37=': 128 cuts, 2 distinct
+         7  correct: 0/37=0
+       121  no_result: 0/37=
+[forms 15.2.0 Regular plain] '9/1234=': 3 cuts, 1 distinct
+         3  correct: 9/1234=
+[forms 15.2.0 Regular plain] '100/007=': 3 cuts, 1 distinct
+         3  correct: 100/007=
+[forms 15.2.0 Regular plain] '10000/1001=': 3 cuts, 1 distinct
+         3  correct: 10000/1001=
+[forms 15.2.0 Regular plain] '99999999999999999999/9999=': 5 cuts, 1 distinct
+         5  correct: 99999999999999999999/9999=
+[forms 15.2.0 Regular plain] '12345678901234567890/77=': 284 cuts, 40 distinct
+         3  correct: 12345678901234567890/77=160333492223825557r1
+       129  no_result: 12345678901234567890/77=
+         4  pending: 12345678901234567890/77=▮
+         2  pending: 12345678901234567890/77=▮60333492223825557r1
+         4  pending: 12345678901234567890/77=▮▮
+         2  pending: 12345678901234567890/77=▮▮0333492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮333492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮33492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮3492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮92223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮2223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮23825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮3825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮25557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮5557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮57r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮7r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮r1
+         7  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+        37  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮1
+[forms 15.2.0 Regular plain] '10000000000000000000/1000=': 5 cuts, 1 distinct
+         5  correct: 10000000000000000000/1000=
+[forms 15.2.0 Regular plain] '17/5= 1000/37= 22/7=': 440 cuts, 28 distinct
+         3  correct: 17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+       298  no_result: 17/5= 1000/37= 22/7=
+         4  pending: 17/5=▮ 1000/37= 22/7=
+         2  pending: 17/5=▮.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         3  pending: 17/5=▮▮ 1000/37= 22/7=
+        24  pending: 17/5=▮▮4 1000/37= 22/7=
+         2  pending: 17/5=▮▮4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮ 22/7=
+         2  pending: 17/5=▮▮4 1000/37=▮7r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮▮ 22/7=
+         2  pending: 17/5=▮▮4 1000/37=▮▮r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         7  pending: 17/5=▮▮4 1000/37=▮▮▮ 22/7=
+        25  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=
+         4  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=3.1̅4̅2̅8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮
+         2  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮.1̅4̅2̅8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮
+         2  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮1̅4̅2̅8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮
+         2  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮4̅2̅8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮
+         2  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮2̅8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮
+         2  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮8̅5̅7̅
+         4  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮
+         2  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮5̅7̅
+         3  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮▮
+        17  pending: 17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮▮7̅
+[forms 15.2.0 Regular plain] '1+1= 10001/1000= 12×9=': 235 cuts, 6 distinct
+         3  correct: 1+1= 10001/1000= 12×9=108
+       216  no_result: 1+1= 10001/1000= 12×9=
+         4  pending: 1+1= 10001/1000= 12×9=▮
+         2  pending: 1+1= 10001/1000= 12×9=▮08
+         3  pending: 1+1= 10001/1000= 12×9=▮▮
+         7  pending: 1+1= 10001/1000= 12×9=▮▮8
+[forms 15.2.0 Regular plain] '1/10= 1/10= 1/10=': 438 cuts, 16 distinct
+         3  correct: 1/10=0r1 1/10=0r1 1/10=0r1
+       318  no_result: 1/10= 1/10= 1/10=
+         4  pending: 1/10=▮ 1/10= 1/10=
+         2  pending: 1/10=▮r1 1/10=0r1 1/10=0r1
+         7  pending: 1/10=▮▮ 1/10= 1/10=
+        25  pending: 1/10=▮▮1 1/10= 1/10=
+         4  pending: 1/10=▮▮1 1/10=0r1 1/10=0r1
+         4  pending: 1/10=▮▮1 1/10=▮ 1/10=
+         2  pending: 1/10=▮▮1 1/10=▮r1 1/10=0r1
+         7  pending: 1/10=▮▮1 1/10=▮▮ 1/10=
+        25  pending: 1/10=▮▮1 1/10=▮▮1 1/10=
+         4  pending: 1/10=▮▮1 1/10=▮▮1 1/10=0r1
+         4  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮
+         2  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮r1
+         7  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮▮
+        20  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮▮1
+[forms 15.2.0 Regular plain] '1000/37=27r1 1/10=': 5 cuts, 1 distinct
+         5  correct: 1000/37=27r1 1/10=
+[forms 15.2.0 Regular plain] '84/12= -3+5= 100100/1000=': 5 cuts, 1 distinct
+         5  correct: 84/12= -3+5= 100100/1000=
+[forms 15.2.0 Regular ss02] '1/10=': 146 cuts, 6 distinct
+         3  correct: 1/10=0r1
+       122  no_result: 1/10=
+         4  pending: 1/10=▮
+         2  pending: 1/10=▮r1
+         7  pending: 1/10=▮▮
+         8  pending: 1/10=▮▮1
+[forms 15.2.0 Regular ss02] '10001/1000=': 3 cuts, 1 distinct
+         3  correct: 10001/1000=
+[forms 15.2.0 Regular ss02] '100000/9999=': 3 cuts, 1 distinct
+         3  correct: 100000/9999=
+[forms 15.2.0 Regular ss02] '1000/999=': 3 cuts, 1 distinct
+         3  correct: 1000/999=
+[forms 15.2.0 Regular ss02] '1000/37=': 164 cuts, 8 distinct
+         3  correct: 1000/37=27r1
+       129  no_result: 1000/37=
+         4  pending: 1000/37=▮
+         2  pending: 1000/37=▮7r1
+         4  pending: 1000/37=▮▮
+         2  pending: 1000/37=▮▮r1
+         7  pending: 1000/37=▮▮▮
+        13  pending: 1000/37=▮▮▮1
+[forms 15.2.0 Regular ss02] '84/12=': 134 cuts, 2 distinct
+         9  correct: 84/12=7
+       125  no_result: 84/12=
+[forms 15.2.0 Regular ss02] '5/00=': 20 cuts, 2 distinct
+         6  correct: 5/00=E
+        14  no_result: 5/00=
+[forms 15.2.0 Regular ss02] '5/0000=': 3 cuts, 1 distinct
+         3  correct: 5/0000=
+[forms 15.2.0 Regular ss02] '0/37=': 128 cuts, 2 distinct
+         7  correct: 0/37=0
+       121  no_result: 0/37=
+[forms 15.2.0 Regular ss02] '9/1234=': 3 cuts, 1 distinct
+         3  correct: 9/1234=
+[forms 15.2.0 Regular ss02] '100/007=': 3 cuts, 1 distinct
+         3  correct: 100/007=
+[forms 15.2.0 Regular ss02] '10000/1001=': 3 cuts, 1 distinct
+         3  correct: 10000/1001=
+[forms 15.2.0 Regular ss02] '99999999999999999999/9999=': 5 cuts, 1 distinct
+         5  correct: 99999999999999999999/9999=
+[forms 15.2.0 Regular ss02] '12345678901234567890/77=': 284 cuts, 40 distinct
+         3  correct: 12345678901234567890/77=160333492223825557r1
+       129  no_result: 12345678901234567890/77=
+         4  pending: 12345678901234567890/77=▮
+         2  pending: 12345678901234567890/77=▮60333492223825557r1
+         4  pending: 12345678901234567890/77=▮▮
+         2  pending: 12345678901234567890/77=▮▮0333492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮333492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮33492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮3492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮492223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮92223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮2223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮223825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮23825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮3825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮825557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮25557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮5557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮557r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮57r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮7r1
+         4  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮r1
+         7  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+        37  pending: 12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮1
+[forms 15.2.0 Regular ss02] '10000000000000000000/1000=': 5 cuts, 1 distinct
+         5  correct: 10000000000000000000/1000=
+[forms 15.2.0 Regular ss02] '17/5= 1000/37= 22/7=': 408 cuts, 18 distinct
+         3  correct: 17/5=3r2 1000/37=27r1 22/7=3r1
+       297  no_result: 17/5= 1000/37= 22/7=
+         4  pending: 17/5=▮ 1000/37= 22/7=
+         2  pending: 17/5=▮r2 1000/37=27r1 22/7=3r1
+         3  pending: 17/5=▮▮ 1000/37= 22/7=
+        24  pending: 17/5=▮▮2 1000/37= 22/7=
+         2  pending: 17/5=▮▮2 1000/37=27r1 22/7=3r1
+         4  pending: 17/5=▮▮2 1000/37=▮ 22/7=
+         2  pending: 17/5=▮▮2 1000/37=▮7r1 22/7=3r1
+         4  pending: 17/5=▮▮2 1000/37=▮▮ 22/7=
+         2  pending: 17/5=▮▮2 1000/37=▮▮r1 22/7=3r1
+         7  pending: 17/5=▮▮2 1000/37=▮▮▮ 22/7=
+        25  pending: 17/5=▮▮2 1000/37=▮▮▮1 22/7=
+         4  pending: 17/5=▮▮2 1000/37=▮▮▮1 22/7=3r1
+         4  pending: 17/5=▮▮2 1000/37=▮▮▮1 22/7=▮
+         2  pending: 17/5=▮▮2 1000/37=▮▮▮1 22/7=▮r1
+         3  pending: 17/5=▮▮2 1000/37=▮▮▮1 22/7=▮▮
+        16  pending: 17/5=▮▮2 1000/37=▮▮▮1 22/7=▮▮1
+[forms 15.2.0 Regular ss02] '1+1= 10001/1000= 12×9=': 235 cuts, 6 distinct
+         3  correct: 1+1= 10001/1000= 12×9=108
+       216  no_result: 1+1= 10001/1000= 12×9=
+         4  pending: 1+1= 10001/1000= 12×9=▮
+         2  pending: 1+1= 10001/1000= 12×9=▮08
+         3  pending: 1+1= 10001/1000= 12×9=▮▮
+         7  pending: 1+1= 10001/1000= 12×9=▮▮8
+[forms 15.2.0 Regular ss02] '1/10= 1/10= 1/10=': 438 cuts, 16 distinct
+         3  correct: 1/10=0r1 1/10=0r1 1/10=0r1
+       318  no_result: 1/10= 1/10= 1/10=
+         4  pending: 1/10=▮ 1/10= 1/10=
+         2  pending: 1/10=▮r1 1/10=0r1 1/10=0r1
+         7  pending: 1/10=▮▮ 1/10= 1/10=
+        25  pending: 1/10=▮▮1 1/10= 1/10=
+         4  pending: 1/10=▮▮1 1/10=0r1 1/10=0r1
+         4  pending: 1/10=▮▮1 1/10=▮ 1/10=
+         2  pending: 1/10=▮▮1 1/10=▮r1 1/10=0r1
+         7  pending: 1/10=▮▮1 1/10=▮▮ 1/10=
+        25  pending: 1/10=▮▮1 1/10=▮▮1 1/10=
+         4  pending: 1/10=▮▮1 1/10=▮▮1 1/10=0r1
+         4  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮
+         2  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮r1
+         7  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮▮
+        20  pending: 1/10=▮▮1 1/10=▮▮1 1/10=▮▮1
+[forms 15.2.0 Regular ss02] '1000/37=27r1 1/10=': 5 cuts, 1 distinct
+         5  correct: 1000/37=27r1 1/10=
+[forms 15.2.0 Regular ss02] '84/12= -3+5= 100100/1000=': 5 cuts, 1 distinct
+         5  correct: 84/12= -3+5= 100100/1000=
+[forms 14.2.1 Strict plain] ' 1/10=': 131 cuts, 2 distinct
+         8  correct:  1/10=0r1
+       123  no_result:  1/10=
+[forms 14.2.1 Strict plain] ' 10001/1000=': 3 cuts, 1 distinct
+         3  correct:  10001/1000=
+[forms 14.2.1 Strict plain] ' 100000/9999=': 3 cuts, 1 distinct
+         3  correct:  100000/9999=
+[forms 14.2.1 Strict plain] ' 1000/999=': 3 cuts, 1 distinct
+         3  correct:  1000/999=
+[forms 14.2.1 Strict plain] ' 1000/37=': 134 cuts, 2 distinct
+        10  correct:  1000/37=27r1
+       124  no_result:  1000/37=
+[forms 14.2.1 Strict plain] ' 84/12=': 113 cuts, 2 distinct
+         2  correct:  84/12=7
+       111  no_result:  84/12=
+[forms 14.2.1 Strict plain] ' 5/00=': 8 cuts, 2 distinct
+         2  correct:  5/00=E
+         6  no_result:  5/00=
+[forms 14.2.1 Strict plain] ' 5/0000=': 3 cuts, 1 distinct
+         3  correct:  5/0000=
+[forms 14.2.1 Strict plain] ' 0/37=': 113 cuts, 2 distinct
+         2  correct:  0/37=0
+       111  no_result:  0/37=
+[forms 14.2.1 Strict plain] ' 9/1234=': 3 cuts, 1 distinct
+         3  correct:  9/1234=
+[forms 14.2.1 Strict plain] ' 100/007=': 3 cuts, 1 distinct
+         3  correct:  100/007=
+[forms 14.2.1 Strict plain] ' 10000/1001=': 3 cuts, 1 distinct
+         3  correct:  10000/1001=
+[forms 14.2.1 Strict plain] ' 99999999999999999999/9999=': 3 cuts, 1 distinct
+         3  correct:  99999999999999999999/9999=
+[forms 14.2.1 Strict plain] ' 12345678901234567890/77=': 182 cuts, 2 distinct
+        42  correct:  12345678901234567890/77=160333492223825557r1
+       140  no_result:  12345678901234567890/77=
+[forms 14.2.1 Strict plain] ' 10000000000000000000/1000=': 3 cuts, 1 distinct
+         3  correct:  10000000000000000000/1000=
+[forms 14.2.1 Strict plain] ' 17/5= 1000/37= 22/7=': 392 cuts, 4 distinct
+        28  correct:  17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+       273  no_result:  17/5= 1000/37= 22/7=
+        39  partial:  17/5=3.4 1000/37= 22/7=
+        52  partial:  17/5=3.4 1000/37=27r1 22/7=
+[forms 14.2.1 Strict plain] ' 1+1= 10001/1000= 12×9=': 216 cuts, 2 distinct
+         6  correct:  1+1= 10001/1000= 12×9=108
+       210  no_result:  1+1= 10001/1000= 12×9=
+[forms 14.2.1 Strict plain] ' 1/10= 1/10= 1/10=': 387 cuts, 4 distinct
+        20  correct:  1/10=0r1 1/10=0r1 1/10=0r1
+       295  no_result:  1/10= 1/10= 1/10=
+        36  partial:  1/10=0r1 1/10= 1/10=
+        36  partial:  1/10=0r1 1/10=0r1 1/10=
+[forms 14.2.1 Strict plain] '1000/37=27r1 1/10=': 3 cuts, 1 distinct
+         3  correct: 1000/37=27r1 1/10=
+[forms 14.2.1 Strict plain] ' 84/12= -3+5= 100100/1000=': 3 cuts, 1 distinct
+         3  correct:  84/12= -3+5= 100100/1000=
+[forms 14.2.1 Strict ss02] ' 1/10=': 131 cuts, 2 distinct
+         8  correct:  1/10=0r1
+       123  no_result:  1/10=
+[forms 14.2.1 Strict ss02] ' 10001/1000=': 3 cuts, 1 distinct
+         3  correct:  10001/1000=
+[forms 14.2.1 Strict ss02] ' 100000/9999=': 3 cuts, 1 distinct
+         3  correct:  100000/9999=
+[forms 14.2.1 Strict ss02] ' 1000/999=': 3 cuts, 1 distinct
+         3  correct:  1000/999=
+[forms 14.2.1 Strict ss02] ' 1000/37=': 134 cuts, 2 distinct
+        10  correct:  1000/37=27r1
+       124  no_result:  1000/37=
+[forms 14.2.1 Strict ss02] ' 84/12=': 113 cuts, 2 distinct
+         2  correct:  84/12=7
+       111  no_result:  84/12=
+[forms 14.2.1 Strict ss02] ' 5/00=': 8 cuts, 2 distinct
+         2  correct:  5/00=E
+         6  no_result:  5/00=
+[forms 14.2.1 Strict ss02] ' 5/0000=': 3 cuts, 1 distinct
+         3  correct:  5/0000=
+[forms 14.2.1 Strict ss02] ' 0/37=': 113 cuts, 2 distinct
+         2  correct:  0/37=0
+       111  no_result:  0/37=
+[forms 14.2.1 Strict ss02] ' 9/1234=': 3 cuts, 1 distinct
+         3  correct:  9/1234=
+[forms 14.2.1 Strict ss02] ' 100/007=': 3 cuts, 1 distinct
+         3  correct:  100/007=
+[forms 14.2.1 Strict ss02] ' 10000/1001=': 3 cuts, 1 distinct
+         3  correct:  10000/1001=
+[forms 14.2.1 Strict ss02] ' 99999999999999999999/9999=': 3 cuts, 1 distinct
+         3  correct:  99999999999999999999/9999=
+[forms 14.2.1 Strict ss02] ' 12345678901234567890/77=': 182 cuts, 2 distinct
+        42  correct:  12345678901234567890/77=160333492223825557r1
+       140  no_result:  12345678901234567890/77=
+[forms 14.2.1 Strict ss02] ' 10000000000000000000/1000=': 3 cuts, 1 distinct
+         3  correct:  10000000000000000000/1000=
+[forms 14.2.1 Strict ss02] ' 17/5= 1000/37= 22/7=': 362 cuts, 4 distinct
+        18  correct:  17/5=3r2 1000/37=27r1 22/7=3r1
+       273  no_result:  17/5= 1000/37= 22/7=
+        39  partial:  17/5=3r2 1000/37= 22/7=
+        32  partial:  17/5=3r2 1000/37=27r1 22/7=
+[forms 14.2.1 Strict ss02] ' 1+1= 10001/1000= 12×9=': 216 cuts, 2 distinct
+         6  correct:  1+1= 10001/1000= 12×9=108
+       210  no_result:  1+1= 10001/1000= 12×9=
+[forms 14.2.1 Strict ss02] ' 1/10= 1/10= 1/10=': 387 cuts, 4 distinct
+        20  correct:  1/10=0r1 1/10=0r1 1/10=0r1
+       295  no_result:  1/10= 1/10= 1/10=
+        36  partial:  1/10=0r1 1/10= 1/10=
+        36  partial:  1/10=0r1 1/10=0r1 1/10=
+[forms 14.2.1 Strict ss02] '1000/37=27r1 1/10=': 3 cuts, 1 distinct
+         3  correct: 1000/37=27r1 1/10=
+[forms 14.2.1 Strict ss02] ' 84/12= -3+5= 100100/1000=': 3 cuts, 1 distinct
+         3  correct:  84/12= -3+5= 100100/1000=
+[forms 15.2.0 Strict plain] ' 1/10=': 146 cuts, 6 distinct
+         3  correct:  1/10=0r1
+       122  no_result:  1/10=
+         4  pending:  1/10=▮
+         2  pending:  1/10=▮r1
+         7  pending:  1/10=▮▮
+         8  pending:  1/10=▮▮1
+[forms 15.2.0 Strict plain] ' 10001/1000=': 3 cuts, 1 distinct
+         3  correct:  10001/1000=
+[forms 15.2.0 Strict plain] ' 100000/9999=': 3 cuts, 1 distinct
+         3  correct:  100000/9999=
+[forms 15.2.0 Strict plain] ' 1000/999=': 3 cuts, 1 distinct
+         3  correct:  1000/999=
+[forms 15.2.0 Strict plain] ' 1000/37=': 164 cuts, 8 distinct
+         3  correct:  1000/37=27r1
+       129  no_result:  1000/37=
+         4  pending:  1000/37=▮
+         2  pending:  1000/37=▮7r1
+         4  pending:  1000/37=▮▮
+         2  pending:  1000/37=▮▮r1
+         7  pending:  1000/37=▮▮▮
+        13  pending:  1000/37=▮▮▮1
+[forms 15.2.0 Strict plain] ' 84/12=': 134 cuts, 2 distinct
+         9  correct:  84/12=7
+       125  no_result:  84/12=
+[forms 15.2.0 Strict plain] ' 5/00=': 20 cuts, 2 distinct
+         6  correct:  5/00=E
+        14  no_result:  5/00=
+[forms 15.2.0 Strict plain] ' 5/0000=': 3 cuts, 1 distinct
+         3  correct:  5/0000=
+[forms 15.2.0 Strict plain] ' 0/37=': 128 cuts, 2 distinct
+         7  correct:  0/37=0
+       121  no_result:  0/37=
+[forms 15.2.0 Strict plain] ' 9/1234=': 3 cuts, 1 distinct
+         3  correct:  9/1234=
+[forms 15.2.0 Strict plain] ' 100/007=': 3 cuts, 1 distinct
+         3  correct:  100/007=
+[forms 15.2.0 Strict plain] ' 10000/1001=': 3 cuts, 1 distinct
+         3  correct:  10000/1001=
+[forms 15.2.0 Strict plain] ' 99999999999999999999/9999=': 5 cuts, 1 distinct
+         5  correct:  99999999999999999999/9999=
+[forms 15.2.0 Strict plain] ' 12345678901234567890/77=': 284 cuts, 40 distinct
+         3  correct:  12345678901234567890/77=160333492223825557r1
+       129  no_result:  12345678901234567890/77=
+         4  pending:  12345678901234567890/77=▮
+         2  pending:  12345678901234567890/77=▮60333492223825557r1
+         4  pending:  12345678901234567890/77=▮▮
+         2  pending:  12345678901234567890/77=▮▮0333492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮333492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮33492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮3492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮92223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮2223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮23825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮3825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮25557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮5557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮57r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮7r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮r1
+         7  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+        37  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮1
+[forms 15.2.0 Strict plain] ' 10000000000000000000/1000=': 5 cuts, 1 distinct
+         5  correct:  10000000000000000000/1000=
+[forms 15.2.0 Strict plain] ' 17/5= 1000/37= 22/7=': 440 cuts, 28 distinct
+         3  correct:  17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+       298  no_result:  17/5= 1000/37= 22/7=
+         4  pending:  17/5=▮ 1000/37= 22/7=
+         2  pending:  17/5=▮.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         3  pending:  17/5=▮▮ 1000/37= 22/7=
+        24  pending:  17/5=▮▮4 1000/37= 22/7=
+         2  pending:  17/5=▮▮4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮ 22/7=
+         2  pending:  17/5=▮▮4 1000/37=▮7r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮▮ 22/7=
+         2  pending:  17/5=▮▮4 1000/37=▮▮r1 22/7=3.1̅4̅2̅8̅5̅7̅
+         7  pending:  17/5=▮▮4 1000/37=▮▮▮ 22/7=
+        25  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=
+         4  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=3.1̅4̅2̅8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮
+         2  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮.1̅4̅2̅8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮
+         2  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮1̅4̅2̅8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮
+         2  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮4̅2̅8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮
+         2  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮2̅8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮
+         2  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮8̅5̅7̅
+         4  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮
+         2  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮5̅7̅
+         3  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮▮
+        17  pending:  17/5=▮▮4 1000/37=▮▮▮1 22/7=▮▮▮▮▮▮▮7̅
+[forms 15.2.0 Strict plain] ' 1+1= 10001/1000= 12×9=': 235 cuts, 6 distinct
+         3  correct:  1+1= 10001/1000= 12×9=108
+       216  no_result:  1+1= 10001/1000= 12×9=
+         4  pending:  1+1= 10001/1000= 12×9=▮
+         2  pending:  1+1= 10001/1000= 12×9=▮08
+         3  pending:  1+1= 10001/1000= 12×9=▮▮
+         7  pending:  1+1= 10001/1000= 12×9=▮▮8
+[forms 15.2.0 Strict plain] ' 1/10= 1/10= 1/10=': 438 cuts, 16 distinct
+         3  correct:  1/10=0r1 1/10=0r1 1/10=0r1
+       318  no_result:  1/10= 1/10= 1/10=
+         4  pending:  1/10=▮ 1/10= 1/10=
+         2  pending:  1/10=▮r1 1/10=0r1 1/10=0r1
+         7  pending:  1/10=▮▮ 1/10= 1/10=
+        25  pending:  1/10=▮▮1 1/10= 1/10=
+         4  pending:  1/10=▮▮1 1/10=0r1 1/10=0r1
+         4  pending:  1/10=▮▮1 1/10=▮ 1/10=
+         2  pending:  1/10=▮▮1 1/10=▮r1 1/10=0r1
+         7  pending:  1/10=▮▮1 1/10=▮▮ 1/10=
+        25  pending:  1/10=▮▮1 1/10=▮▮1 1/10=
+         4  pending:  1/10=▮▮1 1/10=▮▮1 1/10=0r1
+         4  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮
+         2  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮r1
+         7  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮▮
+        20  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮▮1
+[forms 15.2.0 Strict plain] '1000/37=27r1 1/10=': 5 cuts, 1 distinct
+         5  correct: 1000/37=27r1 1/10=
+[forms 15.2.0 Strict plain] ' 84/12= -3+5= 100100/1000=': 5 cuts, 1 distinct
+         5  correct:  84/12= -3+5= 100100/1000=
+[forms 15.2.0 Strict ss02] ' 1/10=': 146 cuts, 6 distinct
+         3  correct:  1/10=0r1
+       122  no_result:  1/10=
+         4  pending:  1/10=▮
+         2  pending:  1/10=▮r1
+         7  pending:  1/10=▮▮
+         8  pending:  1/10=▮▮1
+[forms 15.2.0 Strict ss02] ' 10001/1000=': 3 cuts, 1 distinct
+         3  correct:  10001/1000=
+[forms 15.2.0 Strict ss02] ' 100000/9999=': 3 cuts, 1 distinct
+         3  correct:  100000/9999=
+[forms 15.2.0 Strict ss02] ' 1000/999=': 3 cuts, 1 distinct
+         3  correct:  1000/999=
+[forms 15.2.0 Strict ss02] ' 1000/37=': 164 cuts, 8 distinct
+         3  correct:  1000/37=27r1
+       129  no_result:  1000/37=
+         4  pending:  1000/37=▮
+         2  pending:  1000/37=▮7r1
+         4  pending:  1000/37=▮▮
+         2  pending:  1000/37=▮▮r1
+         7  pending:  1000/37=▮▮▮
+        13  pending:  1000/37=▮▮▮1
+[forms 15.2.0 Strict ss02] ' 84/12=': 134 cuts, 2 distinct
+         9  correct:  84/12=7
+       125  no_result:  84/12=
+[forms 15.2.0 Strict ss02] ' 5/00=': 20 cuts, 2 distinct
+         6  correct:  5/00=E
+        14  no_result:  5/00=
+[forms 15.2.0 Strict ss02] ' 5/0000=': 3 cuts, 1 distinct
+         3  correct:  5/0000=
+[forms 15.2.0 Strict ss02] ' 0/37=': 128 cuts, 2 distinct
+         7  correct:  0/37=0
+       121  no_result:  0/37=
+[forms 15.2.0 Strict ss02] ' 9/1234=': 3 cuts, 1 distinct
+         3  correct:  9/1234=
+[forms 15.2.0 Strict ss02] ' 100/007=': 3 cuts, 1 distinct
+         3  correct:  100/007=
+[forms 15.2.0 Strict ss02] ' 10000/1001=': 3 cuts, 1 distinct
+         3  correct:  10000/1001=
+[forms 15.2.0 Strict ss02] ' 99999999999999999999/9999=': 5 cuts, 1 distinct
+         5  correct:  99999999999999999999/9999=
+[forms 15.2.0 Strict ss02] ' 12345678901234567890/77=': 284 cuts, 40 distinct
+         3  correct:  12345678901234567890/77=160333492223825557r1
+       129  no_result:  12345678901234567890/77=
+         4  pending:  12345678901234567890/77=▮
+         2  pending:  12345678901234567890/77=▮60333492223825557r1
+         4  pending:  12345678901234567890/77=▮▮
+         2  pending:  12345678901234567890/77=▮▮0333492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮333492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮33492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮3492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮492223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮92223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮2223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮223825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮23825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮3825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮825557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮25557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮5557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮557r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮57r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮7r1
+         4  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+         2  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮r1
+         7  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮
+        37  pending:  12345678901234567890/77=▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮▮1
+[forms 15.2.0 Strict ss02] ' 10000000000000000000/1000=': 5 cuts, 1 distinct
+         5  correct:  10000000000000000000/1000=
+[forms 15.2.0 Strict ss02] ' 17/5= 1000/37= 22/7=': 410 cuts, 18 distinct
+         3  correct:  17/5=3r2 1000/37=27r1 22/7=3r1
+       298  no_result:  17/5= 1000/37= 22/7=
+         4  pending:  17/5=▮ 1000/37= 22/7=
+         2  pending:  17/5=▮r2 1000/37=27r1 22/7=3r1
+         3  pending:  17/5=▮▮ 1000/37= 22/7=
+        24  pending:  17/5=▮▮2 1000/37= 22/7=
+         2  pending:  17/5=▮▮2 1000/37=27r1 22/7=3r1
+         4  pending:  17/5=▮▮2 1000/37=▮ 22/7=
+         2  pending:  17/5=▮▮2 1000/37=▮7r1 22/7=3r1
+         4  pending:  17/5=▮▮2 1000/37=▮▮ 22/7=
+         2  pending:  17/5=▮▮2 1000/37=▮▮r1 22/7=3r1
+         7  pending:  17/5=▮▮2 1000/37=▮▮▮ 22/7=
+        25  pending:  17/5=▮▮2 1000/37=▮▮▮1 22/7=
+         4  pending:  17/5=▮▮2 1000/37=▮▮▮1 22/7=3r1
+         4  pending:  17/5=▮▮2 1000/37=▮▮▮1 22/7=▮
+         2  pending:  17/5=▮▮2 1000/37=▮▮▮1 22/7=▮r1
+         3  pending:  17/5=▮▮2 1000/37=▮▮▮1 22/7=▮▮
+        17  pending:  17/5=▮▮2 1000/37=▮▮▮1 22/7=▮▮1
+[forms 15.2.0 Strict ss02] ' 1+1= 10001/1000= 12×9=': 235 cuts, 6 distinct
+         3  correct:  1+1= 10001/1000= 12×9=108
+       216  no_result:  1+1= 10001/1000= 12×9=
+         4  pending:  1+1= 10001/1000= 12×9=▮
+         2  pending:  1+1= 10001/1000= 12×9=▮08
+         3  pending:  1+1= 10001/1000= 12×9=▮▮
+         7  pending:  1+1= 10001/1000= 12×9=▮▮8
+[forms 15.2.0 Strict ss02] ' 1/10= 1/10= 1/10=': 438 cuts, 16 distinct
+         3  correct:  1/10=0r1 1/10=0r1 1/10=0r1
+       318  no_result:  1/10= 1/10= 1/10=
+         4  pending:  1/10=▮ 1/10= 1/10=
+         2  pending:  1/10=▮r1 1/10=0r1 1/10=0r1
+         7  pending:  1/10=▮▮ 1/10= 1/10=
+        25  pending:  1/10=▮▮1 1/10= 1/10=
+         4  pending:  1/10=▮▮1 1/10=0r1 1/10=0r1
+         4  pending:  1/10=▮▮1 1/10=▮ 1/10=
+         2  pending:  1/10=▮▮1 1/10=▮r1 1/10=0r1
+         7  pending:  1/10=▮▮1 1/10=▮▮ 1/10=
+        25  pending:  1/10=▮▮1 1/10=▮▮1 1/10=
+         4  pending:  1/10=▮▮1 1/10=▮▮1 1/10=0r1
+         4  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮
+         2  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮r1
+         7  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮▮
+        20  pending:  1/10=▮▮1 1/10=▮▮1 1/10=▮▮1
+[forms 15.2.0 Strict ss02] '1000/37=27r1 1/10=': 5 cuts, 1 distinct
+         5  correct: 1000/37=27r1 1/10=
+[forms 15.2.0 Strict ss02] ' 84/12= -3+5= 100100/1000=': 5 cuts, 1 distinct
+         5  correct:  84/12= -3+5= 100100/1000=
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/forms-K2.json
+== forms done in 253 s

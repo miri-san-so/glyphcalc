@@ -1,0 +1,7 @@
+[marks Regular keycap] computed 48/85, suspicious 48, grid != one-digit 0
+     {'input': '1⃣000/37=', 'seen': '1⃣000/37=0', 'correct': '27r1'}
+     {'input': '10⃣00/37=', 'seen': '10⃣00/37=0', 'correct': '27r1'}
+     {'input': '100⃣0/37=', 'seen': '100⃣0/37=0', 'correct': '27r1'}
+[marks total] {'cases': 3740, 'computed': 1833, 'suspicious': 48, 'grid_vs_onedigit': 0}
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/marks.json
+== marks done in 2 s

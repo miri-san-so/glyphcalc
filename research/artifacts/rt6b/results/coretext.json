@@ -1,0 +1,52 @@
+{
+ "Regular": {
+  "lines": 218,
+  "outcomes": {
+   "correct": 217,
+   "no_result": 1,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "worst_growth": 31.291666666666668,
+  "examples": [
+   {
+    "length": 10799,
+    "unit": "99999999999999999999/9999= 999",
+    "outcome": "no_result",
+    "glyphs": 10799,
+    "growth": 1.0,
+    "seen_tail": "/9999= 99999999999999999999/9999= 99999999999999999999/9999="
+   }
+  ]
+ },
+ "Strict": {
+  "lines": 218,
+  "outcomes": {
+   "correct": 216,
+   "no_result": 2,
+   "partial": 0,
+   "pending": 0,
+   "WRONG": 0
+  },
+  "worst_growth": 30.08,
+  "examples": [
+   {
+    "length": 10399,
+    "unit": " 12345678901234567890/77=  123",
+    "outcome": "no_result",
+    "glyphs": 10399,
+    "growth": 1.0,
+    "seen_tail": "7890/77=  12345678901234567890/77=  12345678901234567890/77="
+   },
+   {
+    "length": 11199,
+    "unit": " 99999999999999999999/9999=  9",
+    "outcome": "no_result",
+    "glyphs": 11199,
+    "growth": 1.0,
+    "seen_tail": "999=  99999999999999999999/9999=  99999999999999999999/9999="
+   }
+  ]
+ }
+}

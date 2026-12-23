@@ -1,0 +1,28 @@
+[context Regular] 53328 pairs: both compute 6300, neither 46247, grid only 127, one-digit only 0, other 654, one-digit div != main 0
+    grid_only {'input': '1000/37= 1000/37=', 'seen': '1000/37=27r1 1000/37=27r1', 'one_digit': '1000/7= 1000/37=', 'one_seen': '1000/7= 1000/37='}
+    grid_only {'input': '84/12= 1000/37=', 'seen': '84/12=7 1000/37=27r1', 'one_digit': '84/4= 1000/37=', 'one_seen': '84/4= 1000/37='}
+    grid_only {'input': '1/10= 1000/37=', 'seen': '1/10=0r1 1000/37=27r1', 'one_digit': '1/5= 1000/37=', 'one_seen': '1/5= 1000/37='}
+    grid_only {'input': '5/00= 1000/37=', 'seen': '5/00=E 1000/37=27r1', 'one_digit': '5/0= 1000/37=', 'one_seen': '5/0= 1000/37='}
+    grid_only {'input': '12/25= 1000/37=', 'seen': '12/25=0r12 1000/37=27r1', 'one_digit': '12/5= 1000/37=', 'one_seen': '12/5= 1000/37='}
+    grid_only {'input': '3/16= 1000/37=', 'seen': '3/16=0r3 1000/37=27r1', 'one_digit': '3/8= 1000/37=', 'one_seen': '3/8= 1000/37='}
+    grid_only {'input': ' 1000/37= 1000/37=', 'seen': ' 1000/37=27r1 1000/37=27r1', 'one_digit': ' 1000/7= 1000/37=', 'one_seen': ' 1000/7= 1000/37='}
+    grid_only {'input': ' 84/12= 1000/37=', 'seen': ' 84/12=7 1000/37=27r1', 'one_digit': ' 84/4= 1000/37=', 'one_seen': ' 84/4= 1000/37='}
+    grid_only {'input': ' 1/10= 1000/37=', 'seen': ' 1/10=0r1 1000/37=27r1', 'one_digit': ' 1/5= 1000/37=', 'one_seen': ' 1/5= 1000/37='}
+    grid_only {'input': ' 5/00= 1000/37=', 'seen': ' 5/00=E 1000/37=27r1', 'one_digit': ' 5/0= 1000/37=', 'one_seen': ' 5/0= 1000/37='}
+    grid_only {'input': ' 12/25= 1000/37=', 'seen': ' 12/25=0r12 1000/37=27r1', 'one_digit': ' 12/5= 1000/37=', 'one_seen': ' 12/5= 1000/37='}
+    grid_only {'input': ' 3/16= 1000/37=', 'seen': ' 3/16=0r3 1000/37=27r1', 'one_digit': ' 3/8= 1000/37=', 'one_seen': ' 3/8= 1000/37='}
+[context Strict] 53328 pairs: both compute 5082, neither 48090, grid only 102, one-digit only 0, other 54, one-digit div != main 0
+    grid_only {'input': ' 1000/37= 1000/37=', 'seen': ' 1000/37=27r1 1000/37=27r1', 'one_digit': ' 1000/7= 1000/37=', 'one_seen': ' 1000/7= 1000/37='}
+    grid_only {'input': ' 84/12= 1000/37=', 'seen': ' 84/12=7 1000/37=27r1', 'one_digit': ' 84/4= 1000/37=', 'one_seen': ' 84/4= 1000/37='}
+    grid_only {'input': ' 1/10= 1000/37=', 'seen': ' 1/10=0r1 1000/37=27r1', 'one_digit': ' 1/5= 1000/37=', 'one_seen': ' 1/5= 1000/37='}
+    grid_only {'input': ' 5/00= 1000/37=', 'seen': ' 5/00=E 1000/37=27r1', 'one_digit': ' 5/0= 1000/37=', 'one_seen': ' 5/0= 1000/37='}
+    grid_only {'input': ' 12/25= 1000/37=', 'seen': ' 12/25=0r12 1000/37=27r1', 'one_digit': ' 12/5= 1000/37=', 'one_seen': ' 12/5= 1000/37='}
+    grid_only {'input': ' 3/16= 1000/37=', 'seen': ' 3/16=0r3 1000/37=27r1', 'one_digit': ' 3/8= 1000/37=', 'one_seen': ' 3/8= 1000/37='}
+    grid_only {'input': '  1000/37= 1000/37=', 'seen': '  1000/37=27r1 1000/37=27r1', 'one_digit': '  1000/7= 1000/37=', 'one_seen': '  1000/7= 1000/37='}
+    grid_only {'input': '  84/12= 1000/37=', 'seen': '  84/12=7 1000/37=27r1', 'one_digit': '  84/4= 1000/37=', 'one_seen': '  84/4= 1000/37='}
+    grid_only {'input': '  1/10= 1000/37=', 'seen': '  1/10=0r1 1000/37=27r1', 'one_digit': '  1/5= 1000/37=', 'one_seen': '  1/5= 1000/37='}
+    grid_only {'input': '  5/00= 1000/37=', 'seen': '  5/00=E 1000/37=27r1', 'one_digit': '  5/0= 1000/37=', 'one_seen': '  5/0= 1000/37='}
+    grid_only {'input': '  12/25= 1000/37=', 'seen': '  12/25=0r12 1000/37=27r1', 'one_digit': '  12/5= 1000/37=', 'one_seen': '  12/5= 1000/37='}
+    grid_only {'input': '  3/16= 1000/37=', 'seen': '  3/16=0r3 1000/37=27r1', 'one_digit': '  3/8= 1000/37=', 'one_seen': '  3/8= 1000/37='}
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/context.json
+== context done in 4 s

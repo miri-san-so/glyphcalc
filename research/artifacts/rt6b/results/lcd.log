@@ -1,0 +1,10 @@
+[lcd] unpatched build: FAILED: build_font(N=20) failed: ('', 'str', 69, 'LayerRecord[]', 'LayerRecordArray')
+[lcd patched] {'input': '1000/37=', 'seen': '1000/37=27r1', 'expected': '1000/37=27r1'}
+[lcd patched] {'input': '10001/1000=', 'seen': '10001/1000=10r1', 'expected': '10001/1000=10r1'}
+[lcd patched] {'input': '1000/999=', 'seen': '1000/999=1r1', 'expected': '1000/999=1r1'}
+[lcd patched] {'input': '84/12=', 'seen': '84/12=7', 'expected': '84/12=7'}
+[lcd patched] {'input': '5/00=', 'seen': '5/00=E', 'expected': '5/00=E'}
+[lcd patched] {'input': '17/5= 1000/37= 22/7=', 'seen': '17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅', 'expected': '17/5=3.4 1000/37=27r1 22/7=3.1̅4̅2̅8̅5̅7̅'}
+[lcd] resNull has COLR layers in the patched build: False
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad1bc3f39fe573a79/research/artifacts/rt6b/results/lcd.json
+== lcd done in 9 s
