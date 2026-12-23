@@ -84,9 +84,12 @@ SUBTRACTION_CHARS = constants.OPERATOR_CHARS[constants.OPERATOR_SUB]
 ALL_OPERATOR_CHARS = ADD_SUB_OPERATORS + MUL_OPERATORS + DIV_OPERATORS
 DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS + constants.FOREIGN_DIGIT_CHARS + constants.NUMBER_FORM_CHARS
 SPACE_RUN_BLOCKER_CHARS = DIGIT_ANY_CHARS + constants.SPACE_RUN_BLOCKER_CHARS
-# HarfBuzz's hb_unicode_funcs_t::is_default_ignorable (hb-unicode.hh), as code-point ranges.
+# HarfBuzz's hb_unicode_funcs_t::is_default_ignorable (hb-unicode.hh), as code-point ranges. RT7 F1: U+180F
+# (FVS4, default-ignorable since Unicode 14) is in it in HarfBuzz 15.2.0 (0x180B..0x180F) and not in 2.6.4 to 14.2.1
+# (0x180B..0x180E). The newer range is used: the font covers U+180F (constants.HIDDEN_IGNORABLE_CHARS), so it is
+# never transparent, and its shared glyph decodes as the typed character on every release.
 DEFAULT_IGNORABLE_RANGES = (
-    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x17B4, 0x17B5), (0x180B, 0x180E),
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x17B4, 0x17B5), (0x180B, 0x180F),
     (0x200B, 0x200F), (0x202A, 0x202E), (0x2060, 0x206F), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
     (0xFFF0, 0xFFF8), (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF),
 )
@@ -1173,7 +1176,9 @@ def build_options(display_path):
 RESULT_GLYPHS_KEY = "__result_glyphs__"
 QMARK_GLYPHS_KEY = "__qmark_glyphs__"
 QMARK_CELLS_KEY = "__qmark_cells__"
-SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE) + constants.SPACE_STATE_GLYPHS)
+# RT7 F1: the shared glyph of the hidden default-ignorables decodes as the character typed, like the space glyph.
+SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE, constants.GLYPH_HIDDEN_IGNORABLE)
+                                    + constants.SPACE_STATE_GLYPHS)
 
 
 def logical_order(glyph_names, clusters):
@@ -1209,7 +1214,8 @@ def cluster_spans(clusters, text_length):
 
 def source_characters(text, start, end):
     """Return the characters of a cluster that the font draws with a source-character glyph (the
-    shared space glyph or .notdef): space-like, uncovered, or default-ignorable characters.
+    shared space glyph, the shared hidden-ignorable glyph or .notdef): space-like, uncovered, or
+    default-ignorable characters (every hidden default-ignorable is one, RT7 F1).
 
     Args:
         text: the input line.

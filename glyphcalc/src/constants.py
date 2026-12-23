@@ -317,6 +317,16 @@ FULLWIDTH_ADVANCE_CHARS = (FULLWIDTH_DIGIT_CHARS + "\uff0b\uff0d\uff0a\uff0f" + 
                            + FULLWIDTH_PUNCTUATION_CHARS + "\uff0c\uff0e\u3001\u3002")
 GLYPH_COMBINING_MARK = "combiningmark"
 COMBINING_MARK_RANGE = range(0x0300, 0x0370)
+# RT7 F1 (v3.0): HarfBuzz's hidden default-ignorables. HarfBuzz marks the Mongolian free variation selectors
+# FVS1..FVS3 (U+180B..U+180D), FVS4 (U+180F, from the HarfBuzz release whose is_default_ignorable includes it; 15.2.0
+# here, not 14.2.1) and the TAG characters (U+E0020..U+E007F) as hidden: GSUB matching does NOT skip them, but they
+# are drawn with no outline and no advance. Uncovered, each one was an invisible boundary inside one run:
+# `1234\u180b5678+1=` drew 12345678+1=5679 and `2+2=\u180b5` drew 2+2=45, in both styles. Covered, they are bad
+# predecessors and guards after '=' like the other inert glyphs (VS16 above), through ONE shared glyph with no
+# outline and no advance (many code points, one glyph, like the combining marks). CGJ (U+034F), the fourth hidden
+# character, is already covered by the combining-mark glyph.
+GLYPH_HIDDEN_IGNORABLE = "hiddenignorable"
+HIDDEN_IGNORABLE_CHARS = code_point_chars(range(0x180B, 0x180E), 0x180F, range(0xE0020, 0xE0080))
 # Space runs of ANY length are looked through (no bound): `1 000+1=` (a digit, spaces, then A) is
 # not an expression, and `2+2= 5` ('=', spaces, then a digit) is left untouched. Two state glyphs
 # carry the answer along a run so each decision reads only the adjacent glyph (D40): TAG marks
@@ -434,7 +444,7 @@ WORD_LOOKBACK_LETTERS = 8
 # run (browsers fall back to another font, which starts a new run).
 BAD_PREDECESSOR_RAW_GLYPHS = (
     DIGIT_NAMES + (GLYPH_PERIOD, GLYPH_COMMA, GLYPH_EQUAL) + ALL_OPERATOR_GLYPHS
-    + (GLYPH_LETTER_R, GLYPH_LETTER_E) + tuple(TEXT_GLYPH_CHARS) + (GLYPH_COMBINING_MARK,)
+    + (GLYPH_LETTER_R, GLYPH_LETTER_E) + tuple(TEXT_GLYPH_CHARS) + (GLYPH_COMBINING_MARK, GLYPH_HIDDEN_IGNORABLE)
 )
 
 # Code points mapped by the cmap.
@@ -444,6 +454,7 @@ CMAP_ENTRIES = {
     **{ord(character): glyph_name for glyph_name, character in TEXT_GLYPH_CHARS.items()},
     **{ord(character): GLYPH_SPACE for character in SPACE_LIKE_CHARS},
     **{code: GLYPH_COMBINING_MARK for code in COMBINING_MARK_RANGE},
+    **{ord(character): GLYPH_HIDDEN_IGNORABLE for character in HIDDEN_IGNORABLE_CHARS},
 }
 SPACE_RUN_BLOCKER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in SPACE_RUN_BLOCKER_CHARS)
 TIMES_LETTER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in TIMES_LETTER_CHARS)

@@ -122,6 +122,8 @@ def build_raw_outline(glyph_name, qmark_style=constants.DEFAULT_QMARK_STYLE):
             return outlines.draw_contours(outlines.overbar_contours())
         if glyph_name == constants.GLYPH_PENDING_CUT:
             return outlines.draw_contours(outlines.pending_cut_contours())
+        if glyph_name == constants.GLYPH_HIDDEN_IGNORABLE:
+            return outlines.draw_contours([])
         if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
             return outlines.draw_contours(segment_glyphs.text_glyph_contours(glyph_name))
         return outlines.draw_contours(outlines.symbol_contours(glyph_name))

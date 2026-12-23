@@ -949,6 +949,8 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                 text_advance = constants.ZERO_WIDTH
             add(text_name, character, None, advance=text_advance)
         add(constants.GLYPH_COMBINING_MARK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
+        # RT7 F1: one inert glyph for every hidden default-ignorable (no outline, no advance).
+        add(constants.GLYPH_HIDDEN_IGNORABLE, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
         add(constants.GLYPH_GHOST, constants.DISPLAY_EMPTY, None)
         add(GLYPH_UNDERBAR, constants.DISPLAY_EMPTY, None)
 
