@@ -1847,7 +1847,7 @@ def emit_features(writer, div_digits=None):
 
 
 def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None,
-                 div_digits=constants.DEFAULT_DIV_DIGITS):
+                 div_digits=constants.DEFAULT_DIV_DIGITS, div_cost_phases=constants.DEFAULT_DIV_COST_PHASES):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
@@ -1856,6 +1856,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         addsub_digits: W, maximum integer digits per operand of + and - (default DEFAULT_ADDSUB_DIGITS).
         div_digits: K, maximum digits of a divisor (v3 prototype, research/v3-div-v2.md; None: main's
             one-digit division only).
+        div_cost_phases: cost experiment only: extra never-read grid phases (div_grid.emit_expand).
     """
     try:
         if boundary_mode not in constants.BOUNDARY_MODES:
@@ -1884,7 +1885,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_mul_carry(writer)
         emit_mul_read(writer, max_digits)
         if div_digits:
-            div_grid.emit_grid_lookups(writer, max_digits, div_digits)
+            div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_cost_phases)
         emit_local(writer)
         emit_ripple(writer)
         emit_remainder(writer)

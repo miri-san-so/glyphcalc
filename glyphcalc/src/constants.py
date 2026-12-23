@@ -583,6 +583,9 @@ GLYPH_OVERFLOW_MUL = "ovfX"
 # the first phase rightmost, so every read is a constant distance (research/v3-research.md §1). A
 # one-digit B keeps the v2.1 path (exact decimal, D55). The result is `quotient r remainder`.
 DEFAULT_DIV_DIGITS = None
+# Cost experiment only (research/v3-div-v2.md §5): extra phases of dividend 0 after the last integer
+# phase, computed but never read, to measure what the fraction phases of display options (b)/(c) cost.
+DEFAULT_DIV_COST_PHASES = 0
 DIV_FAMILY_SUFFIX = "Div"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"
 DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"

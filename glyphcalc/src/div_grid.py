@@ -717,19 +717,27 @@ def phase_block(value, div_digits, final_block):
         raise RuntimeError(f"phase_block({value}) failed: {error}") from error
 
 
-def emit_expand(writer, div_digits):
+def emit_expand(writer, div_digits, cost_phases=constants.DEFAULT_DIV_COST_PHASES):
     """Emit KDIV_EXPAND (Type 2): every copied slot becomes its phase block.
 
     Args:
         writer: FeaWriter.
         div_digits: K.
+        cost_phases: cost experiment only: this many extra phase blocks of dividend 0 left of the last
+            phase (the fraction phases of display options (b)/(c)); computed by FILL_B and CASCADE but
+            never read, so the shown result is unchanged.
     """
     try:
         writer.begin_lookup(constants.LOOKUP_KDIV_EXPAND)
+        extra = []
+        for _phase in range(cost_phases):
+            extra += phase_block(0, div_digits, False)
         for value in DIGITS:
             for prefix, final_block in ((constants.KDIV_PREFIX_COPIED, False),
                                         (constants.KDIV_PREFIX_COPIED_LAST, True)):
-                writer.rule(f"sub {prefix}{value} by {' '.join(phase_block(value, div_digits, final_block))}")
+                leading = extra if final_block else []
+                writer.rule(f"sub {prefix}{value} by "
+                            f"{' '.join(leading + phase_block(value, div_digits, final_block))}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_expand failed: {error}") from error
@@ -931,17 +939,18 @@ def emit_rread(writer, max_digits, div_digits):
         raise RuntimeError(f"emit_rread failed: {error}") from error
 
 
-def emit_grid_lookups(writer, max_digits, div_digits):
+def emit_grid_lookups(writer, max_digits, div_digits, cost_phases=constants.DEFAULT_DIV_COST_PHASES):
     """Emit the six grid lookups in execution order.
 
     Args:
         writer: FeaWriter.
         max_digits: N.
         div_digits: K.
+        cost_phases: cost experiment only (emit_expand).
     """
     try:
         emit_copy(writer, max_digits)
-        emit_expand(writer, div_digits)
+        emit_expand(writer, div_digits, cost_phases)
         emit_fill_b(writer, div_digits)
         emit_cascade(writer, div_digits)
         emit_qread(writer, max_digits)

@@ -74,6 +74,9 @@ def parse_arguments(argv=None):
         parser.add_argument("--div-digits", type=int, default=constants.DEFAULT_DIV_DIGITS,
                             help="v3 prototype: divide by a divisor of up to K digits on a Type 8 grid "
                                  "(research/v3-div-v2.md; default: off, main's one-digit division)")
+        parser.add_argument("--div-cost-phases", type=int, default=constants.DEFAULT_DIV_COST_PHASES,
+                            help="cost experiment only, with --div-digits: this many extra never-read grid "
+                                 "phases (the fraction phases of display options (b)/(c))")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -440,7 +443,7 @@ def style_for(boundary_mode, use_colr):
 
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
-               div_digits=constants.DEFAULT_DIV_DIGITS):
+               div_digits=constants.DEFAULT_DIV_DIGITS, div_cost_phases=constants.DEFAULT_DIV_COST_PHASES):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -451,6 +454,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
         div_digits: K of the multi-digit division prototype (research/v3-div-v2.md), or None (main). A
             prototype build is named GlyphCalc Div and needs output_dir, so it never replaces a shipped font.
+        div_cost_phases: cost experiment only (gsub_program.generate_fea); 0 builds the prototype itself.
     """
     try:
         started = time.perf_counter()
@@ -498,7 +502,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupPost(keepGlyphNames=True, isFixedPitch=1)
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
-        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, div_digits)
+        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, div_digits,
+                                                    div_cost_phases)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -564,7 +569,7 @@ def main(argv=None):
         for _style, boundary_mode, use_colr in variants:
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
                                boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
-                               div_digits=arguments.div_digits)
+                               div_digits=arguments.div_digits, div_cost_phases=arguments.div_cost_phases)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))
