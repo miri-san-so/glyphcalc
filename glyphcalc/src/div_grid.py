@@ -1401,6 +1401,11 @@ def emit_fread(writer, max_digits):
     barred), so a digit is never written without its marker. A rod that finds nothing becomes a blank
     (fraction) or the point.
 
+    The context-free fallbacks of the rods (marker, fraction rods, point rod) share one subtable at the end
+    (v3.0: 9 fewer subtables, so the sanitizer's 16,384-subtable cap still fits 8 full walks). A Type 8
+    lookup tries its subtables in order for each glyph, and no rule after a rod's own rules covers that
+    rod, so moving its fallback to the end changes nothing.
+
     Args:
         writer: FeaWriter.
         max_digits: N.
@@ -1408,11 +1413,13 @@ def emit_fread(writer, max_digits):
     try:
         digits = constants.KDIV_FRACTION_DIGITS
         blank = inventory.GLYPH_BLANK
+        fallback_inputs, fallback_outputs = [], []
         writer.begin_lookup(constants.LOOKUP_KDIV_FREAD)
         writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES} UseMarkFilteringSet @KMS_NULL;")
         marker_wild = repeat_class("WILD_KFREAD", 2 * max_digits + 2 * digits + 1)
         writer.rule(f"rsub @KFD_NOT_CUT {marker_wild} {constants.KDIV_GLYPH_MARKER_ROD}' by {blank}")
-        writer.rule(f"rsub {constants.KDIV_GLYPH_MARKER_ROD}' by {constants.KDIV_HIDDEN_CUT}")
+        fallback_inputs.append(constants.KDIV_GLYPH_MARKER_ROD)
+        fallback_outputs.append(constants.KDIV_HIDDEN_CUT)
         for position in range(digits, 0, -1):
             wildcards = repeat_class("WILD_KFREAD", 2 * max_digits + 2 * position)
             rod = fraction_rod(position)
@@ -1421,11 +1428,14 @@ def emit_fread(writer, max_digits):
                 writer.rule(f"rsub @KFD_BARRED_{value} {wildcards} {rod}' "
                             f"by {inventory.barred_glyph(inventory.HIDDEN_PREFIX, value)}")
             writer.rule(f"rsub @KFD_HIDDEN {wildcards} {rod}' by {blank}")
-            writer.rule(f"rsub {rod}' by {blank}")
+            fallback_inputs.append(rod)
+            fallback_outputs.append(blank)
         point_wild = repeat_class("WILD_KFREAD", 2 * max_digits)
         writer.rule(f"rsub {point_holder(constants.KDIV_POINT_INTEGER)} {point_wild} "
                     f"{constants.KDIV_GLYPH_POINT_ROD}' by {blank}")
-        writer.rule(f"rsub {constants.KDIV_GLYPH_POINT_ROD}' by {inventory.HIDDEN_POINT}")
+        fallback_inputs.append(constants.KDIV_GLYPH_POINT_ROD)
+        fallback_outputs.append(inventory.HIDDEN_POINT)
+        writer.rule(f"rsub [{' '.join(fallback_inputs)}]' by [{' '.join(fallback_outputs)}]")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_fread failed: {error}") from error
