@@ -439,7 +439,7 @@ def record_length_pairs(text, oracle, families, pairs):
         if not computed_ends:
             return
         for match in testlib.CANDIDATE_PATTERN.finditer(text):
-            # The tail of a decimal or of a chain (`5+2=` in `1.5+2=`, `2+3=` in `1+2+3=`, D44) is
+            # The tail of a decimal or of a chain (`5+2=` in `1.5+2=`, `2+3=` in `1+2+3=`, D-SYNTAX) is
             # not a two-operand integer expression: only whole A op B pairs count.
             if match.start() > 0 and text[match.start() - 1] in NOT_A_PAIR_BEFORE:
                 continue

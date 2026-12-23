@@ -17,7 +17,7 @@ Suites:
     edge              hand-written boundary and malformed inputs (research/06, research/07)
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     strict-splits     (Strict only) runs that start inside A must show no result
-    chain chain-short random + - chains (D44): decimals of 1..F digits, a leading sign, 2..M operands,
+    chain chain-short random + - chains (D-SYNTAX): decimals of 1..F digits, a leading sign, 2..M operands,
                       over-long chains and fractions, consecutive ASCII hyphens (hyphen guard)
     chain-edge        widths W and F, carries through the point, zero results, malformed decimals
     answer-guard      chains followed by an answer, a sign or point, or another expression
@@ -443,7 +443,7 @@ def exhaustive_lines(prefix):
 
 
 def chain_lines(random_source, widths, count, prefix, integer_cap=None):
-    """Return random + - chains (D44): decimals, a leading sign, 2..M operands, invalid ones.
+    """Return random + - chains (D-SYNTAX): decimals, a leading sign, 2..M operands, invalid ones.
 
     Args:
         random_source: random.Random.
@@ -460,7 +460,7 @@ def chain_lines(random_source, widths, count, prefix, integer_cap=None):
 
 def answer_guard_lines(random_source, widths, count, prefix):
     """Return chains followed by something after '=': the author's signed or decimal answer
-    (guarded, D42 / D44), another (signed, decimal) chain or a multiplicative expression after
+    (guarded, D42 / D-SYNTAX), another (signed, decimal) chain or a multiplicative expression after
     spaces (computes), or a sign / point that does not start a number (computes).
 
     Args:
@@ -596,7 +596,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             split_lines = rt1_cases.strict_split_lines()
             suites.append(("strict-splits", split_lines, list(split_lines)))
         suites += [
-            # + - chains (D44): decimals, signs, 2..M operands, the hyphen guard, the answer guard.
+            # + - chains (D-SYNTAX): decimals, signs, 2..M operands, the hyphen guard, the answer guard.
             ("chain", chain_lines(random_source, max_digits, count, prefix), None),
             ("chain-short", chain_lines(random_source, max_digits, count, prefix, integer_cap=6), None),
             ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)], None),

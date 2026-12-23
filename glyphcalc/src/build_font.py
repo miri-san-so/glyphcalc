@@ -276,7 +276,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
             "gsub_bytes": len(font.reader["GSUB"]),
             "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
             "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
-            # FETCH_M: R+M+1 wildcards and the digit (R = W+F+1 rods, D45); x and / need N+4 at most.
+            # FETCH_M: R+M+1 wildcards and the digit (R = W+F+1 rods, D-CHAIN); x and / need N+4 at most.
             "longest_backtrack": max(chain_backtrack, max_digits + 4),
             "longest_context": max(chain_backtrack + 1, max_digits + 5),
             # CoreText growth of the shortest + expression `1+1=` (D29 cap 128x, target 64x): the

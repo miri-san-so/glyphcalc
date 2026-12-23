@@ -16,7 +16,7 @@ Families:
   overflow lines     + - with an operand of W+1 and more digits, x with B of N+1 digits and more:
                      the expression must show no result and every rod state after the top rod
                      must turn into 'dead'.
-  chain lines        + - chains (D46 / D47) built by coverage_chain.py from its column model: one
+  chain lines        + - chains (D-SYNTAX / D-CHAIN) built by coverage_chain.py from its column model: one
                      witness per reachable FETCH_t, NORMALIZE and LOCAL mapping (rod sums of up to 36,
                      carries of +-3, every left context), operands that are the first to overflow,
                      and overflowed chains with a fraction (the dead cascade through the point).

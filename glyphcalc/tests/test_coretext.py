@@ -105,7 +105,7 @@ def shape_with_coretext(font_path, lines):
 
 def build_lines(max_digits, count, seed, prefix):
     """Return the CoreText case list: minimal inputs, random per operator, maximum length, edge,
-    RT1 regressions, + - chains (D44), multi-expression, text and noise lines.
+    RT1 regressions, + - chains (D-SYNTAX), multi-expression, text and noise lines.
 
     Args:
         max_digits: N.
@@ -122,7 +122,7 @@ def build_lines(max_digits, count, seed, prefix):
         lines += test_harfbuzz.max_length_lines(max_digits, prefix)
         lines += test_harfbuzz.edge_case_lines(max_digits)
         lines += [case[0] for case in rt1_cases.RT1_CASES]
-        # v2 syntax (D44): + - chains with decimals and signs, and what may follow their '='.
+        # v2 syntax (D-SYNTAX): + - chains with decimals and signs, and what may follow their '='.
         lines += [prefix + line for line in test_harfbuzz.chain_edge_lines(max_digits)]
         lines += test_harfbuzz.chain_lines(random_source, max_digits, count, prefix)
         lines += test_harfbuzz.answer_guard_lines(random_source, max_digits, count // 2, prefix)

@@ -1,6 +1,6 @@
 """Generate the GlyphCalc GSUB program (OpenType feature-file text), v2 (decision D36) with the
 multi-digit multiplication grid (decision D43, research/v2-multiply.md) and the v2 syntax for
-+ and - (decimals, a negative first operand, chains: decisions D44 / D45, research/v2-syntax.md).
++ and - (decimals, a negative first operand, chains: decisions D-SYNTAX / D-CHAIN, research/v2-syntax.md).
 
 Engine: + and - use fixed result rods read at constant distances (research/05 §4.1). Every chain
 operand is padded to exactly F fraction glyphs (PAD_OPERANDS), so all points line up and rod k
@@ -308,7 +308,7 @@ def emit_classes(writer, max_digits, boundary_mode):
         writer.define_class("RSN_ZERO", ["rs0_0", "rs0_1", "rn0_0", "rn0_1"])
         writer.define_class("RN_NONZERO", [f"rn{value}_{borrow}" for value in NONZERO for borrow in range(2)])
 
-        # + - chains (D44, D45).
+        # + - chains (D-SYNTAX, D-CHAIN).
         emit_chain_classes(writer, boundary_mode)
 
         # Guard and boundary classes.
@@ -319,7 +319,7 @@ def emit_classes(writer, max_digits, boundary_mode):
         # there (an A tag of x or /, a digit of a chain operand t >= 2, a chain's sign) lets the
         # '=' compute ("1+1= 2+2=", "2+2= -3+5="); operand 1 of a chain can never be leftmost.
         writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@AO", "@DT", "@XANY_1"])
-        # D42 + D44: a sign or point and then a digit after '=' is a written answer. Directly after
+        # D42 + D-SYNTAX: a sign or point and then a digit after '=' is a written answer. Directly after
         # '=' even a tagged sign guards (it cannot be a valid leftmost element there in loose
         # mode, and in strict mode the second expression still computes after its '=' sentinel).
         writer.define_class("SIGN_POINT", list(constants.SIGN_POINT_GLYPHS))
@@ -358,7 +358,7 @@ def emit_tag(writer, max_digits):
     by operand index t counted from the right (t = 1 is the last operand; its digits are also B
     of x): digits right of any point xT{t}, the point ptT{t} (only when 1..F digits follow it), the
     integer digits left of it xI{t}, the operator oT{t} left of operand t, and a leading sign sgT
-    (D44). The '=' guard must list every tagged digit form too (research/06: ``8/2=9/3=``).
+    (D-SYNTAX). The '=' guard must list every tagged digit form too (research/06: ``8/2=9/3=``).
 
     '=' directly followed by a digit, '=', or [sign][point]digit is always guarded. '=' followed
     by spaces (any number, via the spG chain, D40) is guarded when a raw digit (or an operand-1
@@ -421,7 +421,7 @@ def emit_confirm(writer, max_digits, boundary_mode):
     one: a malformed chain is restored to raw glyphs in a single pass. A chain element is
     confirmed only when its left neighbour is (continuation), except the leftmost element, which
     must pass the left-boundary rule. Each digit records its term sign (P, N, or H for an ASCII
-    hyphen operator: two hyphen operators in a row revert, D44's hyphen guard).
+    hyphen operator: two hyphen operators in a row revert, D-SYNTAX's hyphen guard).
 
     Args:
         writer: FeaWriter.
@@ -1174,7 +1174,7 @@ def carry_range():
 
 
 def emit_chain_classes(writer, boundary_mode):
-    """Emit the classes of the + - chain engine (D44 grammar, D45 mechanism).
+    """Emit the classes of the + - chain engine (D-SYNTAX grammar, D-CHAIN mechanism).
 
     Args:
         writer: FeaWriter.
@@ -1328,7 +1328,7 @@ def emit_padding_nested(writer):
 
 
 def emit_pad_operands(writer):
-    """Emit PAD_OPERANDS (Type 6): pad every chain operand to exactly F fraction glyphs (D45).
+    """Emit PAD_OPERANDS (Type 6): pad every chain operand to exactly F fraction glyphs (D-CHAIN).
 
     The operator (or '=') right of operand t looks back over at most F+1 glyphs: a point
     followed by j confirmed digits means a j-digit fraction (F-j pads); otherwise the operand is
@@ -1557,7 +1557,7 @@ def emit_closure(writer, glyph_order):
 
 def emit_gdef(writer, glyph_order):
     """Emit the GDEF glyph classes. LIGATURES: operand glyphs a FETCH pass has read (dH, ptH,
-    padH: later FETCH passes do not see them, D45), the blank bq (SEAL steps over it, D38) and the
+    padH: later FETCH passes do not see them, D-CHAIN), the blank bq (SEAL steps over it, D38) and the
     B row heads of x (D43). MARKS: the combining-mark glyph (what HarfBuzz synthesised for it from
     Unicode before the font had a GDEF) and the hidden grid cells of x. Every other glyph is a BASE.
     Ligature glyphs keep their advance (marks would be zeroed).

@@ -1,4 +1,4 @@
-"""Reachability of the + - chain mappings (decisions D46 / D47) for test_coverage.py.
+"""Reachability of the + - chain mappings (decisions D-SYNTAX / D-CHAIN) for test_coverage.py.
 
 The chain lookups map whole glyph classes (every rod state x every signed digit, every column sum x
 every carry), so they define many combinations no chain can produce. This module
@@ -12,7 +12,7 @@ coverage_unreachable.py lists (defined - reachable) with the reason of the predi
 coverage_reach.py adds the witness lines. test_coverage.py then checks both sides against the font:
 a claimed mapping that fires, or a reachable one no witness makes fire, is a failure.
 
-Column model (D47). Operands t = 1..m (m <= M = 4) are counted from the right; each has a term sign
+Column model (D-CHAIN). Operands t = 1..m (m <= M = 4) are counted from the right; each has a term sign
 s_t (+ or -: every sign pattern is reachable, the leftmost operand through a leading sign). A column
 is reached by the operands that have a digit there: every operand reaches the point and the F
 fraction columns (a pad counts as the digit 0 and as "not real"), integer column i is reached by the

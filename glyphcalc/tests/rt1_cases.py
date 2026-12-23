@@ -39,7 +39,7 @@ RT1_CASES = (
     ("\uff11+1=", NO_RESULT, NO_RESULT),
     ("9 8+1=", NO_RESULT, NO_RESULT),
     ("12,345+1=", NO_RESULT, NO_RESULT),
-    ("3.14+1=", "3.14+1=4.14", NO_RESULT),  # v2 syntax (D44): a decimal operand computes
+    ("3.14+1=", "3.14+1=4.14", NO_RESULT),  # v2 syntax (D-SYNTAX): a decimal operand computes
     ("(1+1=)", NO_RESULT, NO_RESULT),
     ("$5+5=", NO_RESULT, NO_RESULT),
     # RT1-3: '=' followed by spaces and a digit is the author's own answer: leave it alone.
@@ -88,11 +88,11 @@ RT1_CASES = (
     (" 7-9=\u00a0\u00a0-2", NO_RESULT, NO_RESULT),
     (" 2+2=.5", NO_RESULT, NO_RESULT),
     (" 1+1=+2", NO_RESULT, NO_RESULT),
-    # v2 syntax (D44): a signed expression after '= ' releases the guard like an unsigned one.
+    # v2 syntax (D-SYNTAX): a signed expression after '= ' releases the guard like an unsigned one.
     (" 2+2= -3+5=", " 2+2=4 -3+5=2", " 2+2=4 -3+5=2"),
     (" 1+1=-x", " 1+1=2-x", " 1+1=2-x"),
     (" 2+2=-", " 2+2=4-", " 2+2=4-"),
-    # v2 (decisions D36, D44): + and - take up to 160 integer digits, so a 21-digit operand computes; and a
+    # v2 (decisions D36, D-SYNTAX): + and - take up to 160 integer digits, so a 21-digit operand computes; and a
     # well-formed + / - expression after '= ' releases the guard even when it is too long itself.
     ("2+2= 123456789012345678901+1=", "2+2=4 123456789012345678901+1=123456789012345678902",
      "2+2= 123456789012345678901+1=123456789012345678902"),
@@ -108,11 +108,11 @@ RT1_CASES = (
     ("=512\u00d7512=", NO_RESULT, "=512\u00d7512=262144"),
     (" 12\u00d734= 56*78=", " 12\u00d734=408 56*78=4368", " 12\u00d734=408 56*78=4368"),
     ("2+2= 5=", NO_RESULT, NO_RESULT),
-    ("2+2= 1.5+1=", "2+2=4 1.5+1=2.5", "2+2= 1.5+1=2.5"),  # D44: decimals
+    ("2+2= 1.5+1=", "2+2=4 1.5+1=2.5", "2+2= 1.5+1=2.5"),  # D-SYNTAX: decimals
     ("2+2= 15+1=", "2+2=4 15+1=16", "2+2= 15+1=16"),
     ("7+5= ____", "7+5=12 ____", NO_RESULT),
     ("a 1+1=", "a 1+1=2", "a 1+1=2"),
-    # v2 syntax (decision D44, research/v2-syntax.md): misreadings of decimals, signs, chains and
+    # v2 syntax (decision D-SYNTAX, research/v2-syntax.md): misreadings of decimals, signs, chains and
     # the author's own answer, at F = 8 fraction digits, M = 4 operands, W = 160 integer digits.
     ("1.=", NO_RESULT, NO_RESULT),  # point without fraction digits, no operator
     ("1.+2=", NO_RESULT, NO_RESULT),  # point must be followed by a digit

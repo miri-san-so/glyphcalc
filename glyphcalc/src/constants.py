@@ -94,10 +94,10 @@ DESCENT = -200
 DEFAULT_MAX_DIGITS = 20
 # v2 (decision D36): + and - read their columns at a constant distance from fixed result rods
 # (no position tags), so their width is independent of the x / ÷ width above. W = 160 integer
-# digits (169 before the v2 syntax, D44) keeps `1+1=` inside the CoreText growth budget of
+# digits (169 before the v2 syntax, D-SYNTAX) keeps `1+1=` inside the CoreText growth budget of
 # research/06 now that the fraction rods and the operand padding are added (see below).
 DEFAULT_ADDSUB_DIGITS = 160
-# v2 syntax (decisions D44/D45, research/v2-syntax.md): + and - take decimals (at most F fraction
+# v2 syntax (decisions D-SYNTAX/D-CHAIN, research/v2-syntax.md): + and - take decimals (at most F fraction
 # digits per operand), a negative first operand and left-to-right chains of up to M operands. Every
 # operand is padded to exactly F fraction glyphs, so the rods are W + F + 1 = 169 columns (integer
 # digits, the point, the fraction): `1+1=` grows to 193 glyphs = 48.25x (CoreText target 64x, D29).
@@ -147,7 +147,7 @@ GLYPH_PERIOD = "period"
 # answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`): no result, like `2+2=4`.
 SIGN_POINT_GLYPHS = ("plus", "hyphen", "minus", "period")
 SIGN_POINT_CHARS = "+-\u2212."
-# v2 syntax (D44): the guard reads [sign][point]digit (`3-5=-2`, `2+2=-.5`); only - and U+2212 can
+# v2 syntax (D-SYNTAX): the guard reads [sign][point]digit (`3-5=-2`, `2+2=-.5`); only - and U+2212 can
 # be the sign of a first operand (`-3+5=`), so only they can release the guard after spaces.
 GUARD_SIGN_CHARS = "+-\u2212"
 LEADING_SIGN_CHARS = "-\u2212"
@@ -287,7 +287,7 @@ LOOKUP_CONFIRM = "CONFIRM"
 LOOKUP_PAD = "PAD"
 LOOKUP_COPY_A = "COPY_A"
 LOOKUP_PAD_OPERANDS = "PAD_OPERANDS"
-# One FETCH pass per chain operand index t (D45): FETCH_1 reads the last operand, FETCH_M the first.
+# One FETCH pass per chain operand index t (D-CHAIN): FETCH_1 reads the last operand, FETCH_M the first.
 LOOKUP_FETCH_PREFIX = "FETCH_"
 LOOKUP_FETCH_PASSES = tuple(f"{LOOKUP_FETCH_PREFIX}{index}" for index in range(1, DEFAULT_CHAIN_OPERANDS + 1))
 LOOKUP_NORMALIZE = "NORMALIZE"
@@ -325,7 +325,7 @@ FORWARD_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_LOCAL,
     LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
 )
-# FETCH_t reads operand t of a + / - chain with operands 1..t-1 hidden (decisions D36, D45): the
+# FETCH_t reads operand t of a + / - chain with operands 1..t-1 hidden (decisions D36, D-CHAIN): the
 # operand glyphs already read are in the GDEF ligature class and FETCH_t carries this lookup flag,
 # so every rod is a constant number of visible glyphs after its digit, whatever the other lengths.
 LOOKUP_FLAG_IGNORE_LIGATURES = "IgnoreLigatures"
@@ -399,7 +399,7 @@ CANARY_CASES = (
     ("512*512=", "512*512=262144"),
     ("17/5=", "17/5=3r2"),
     ("7\u00f70=", "7\u00f70=E"),
-    # v2 syntax (D44): decimal, negative first operand and chain glyph families.
+    # v2 syntax (D-SYNTAX): decimal, negative first operand and chain glyph families.
     ("-1.25+0.5\u22123+9.99999999=", "-1.25+0.5\u22123+9.99999999=6.24999999"),
     # Long cases: the deepest pipeline glyphs (hb-subset's bounded closure used to drop them).
     ("9999999999999-99999999=", "9999999999999-99999999=9999900000000"),

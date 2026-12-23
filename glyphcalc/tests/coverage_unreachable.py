@@ -10,8 +10,8 @@ being listed one by one. Glyph names are those of the compiled font (see glyph_i
 Families (lookup: input -> output, why it cannot happen):
   CONFIRM  aT{d}_N -> aV{d}                the tag of an operand's N-th digit has no valid digit to its left
   CONFIRM  xT{M}_d / xI{M}_d / ptT{M} -> cd{M}H_d / cp{M}H
-                                           operand M of a chain has no operator to its left (D46)
-  FETCH_t, NORMALIZE, LOCAL                the chain column model of coverage_chain.py (D47): rod states
+                                           operand M of a chain has no operator to its left (D-SYNTAX)
+  FETCH_t, NORMALIZE, LOCAL                the chain column model of coverage_chain.py (D-CHAIN): rod states
                                            that never exist before a pass, steps no column takes, column
                                            sums with impossible carries, impossible left contexts
   MUL_CSA  xf{K}_a_b -> xs{K}_lo_hi        carry-in sum lo + hi of a cell can not exceed 9 + a

@@ -28,7 +28,7 @@ For every built version and every font:
                   is a failure.
     packed        lines made of K repetitions of short units ("1+1= ", "7-9= ", "6x7= ", "12+30= 7-9= ", 40-digit and
                   maximum-length sums, text mixed with sums, "1x1= ", "512*512= ", the v2 syntax units
-                  "1.5+2.25= ", "-3+5= ", "1-2+3-4= " and a 4-operand decimal chain (D44); K = 1 ... 400; plus the
+                  "1.5+2.25= ", "-3+5= ", "1-2+3-4= " and a 4-operand decimal chain (D-SYNTAX); K = 1 ... 400; plus the
                   multiplication grid's 12-15.1 ops peak unit and the full N x N grid, K <= 47, D43). Every line must be fully correct on
                   EVERY version (on 2.6.4 the nested-lookup op budget is 64 x input length, so this guards the
                   per-sum cost). Independently each line is classified correct / no_result / partial / WRONG

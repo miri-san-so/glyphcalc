@@ -22,7 +22,7 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
                                                           result digit (GDEF LIGATURE: SEAL skips it)
               slotD                                       empty result slot of /
   + - chain   xT{t}_{v} xI{t}_{v} ptT{t}                  TAG: digit of operand t (t = 1 is the LAST
-  (D44, D45)                                              operand, also B of x), integer digit left of
+  (D-SYNTAX, D-CHAIN)                                              operand, also B of x), integer digit left of
                                                           its point, its point (only with 1..F digits)
               oT{t}_{raw} sgT_{raw}                       TAG: operator with operand t on its right,
                                                           leading sign of the first operand
@@ -84,7 +84,7 @@ GLYPH_EQ_TAG_ADDSUB = "eqAT"
 GLYPH_EQ_TAG_DIV = "eqDT"
 GLYPH_SIGN_UNDECIDED = "sgU"
 
-# + - chains (decisions D44 grammar, D45 mechanism; research/v2-syntax.md). Term signs of a
+# + - chains (decisions D-SYNTAX grammar, D-CHAIN mechanism; research/v2-syntax.md). Term signs of a
 # confirmed digit: P plus (or first operand), N minus (U+2212 operator or a leading sign), H minus
 # typed as an ASCII hyphen (the hyphen guard needs to tell it apart: `2024-12-23=`).
 TERM_PLUS = "P"
@@ -691,8 +691,8 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
 
     Args:
         max_digits: maximum digits per operand of x and / (N).
-        fraction_digits: F, fraction digits per + / - operand (D44).
-        chain_operands: M, operands per + / - chain (D44).
+        fraction_digits: F, fraction digits per + / - operand (D-SYNTAX).
+        chain_operands: M, operands per + / - chain (D-SYNTAX).
     """
     try:
         inventory = []
@@ -760,7 +760,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             except Exception as inner_error:
                 raise RuntimeError(f"add_blank({name}) failed: {inner_error}") from inner_error
 
-        # + - chains, TAG pass (D44): operand t counted from the right, its point, the operators
+        # + - chains, TAG pass (D-SYNTAX): operand t counted from the right, its point, the operators
         # and the leading sign.
         operand_indices = range(1, chain_operands + 1)
         operator_indices = range(1, chain_operands)
@@ -803,7 +803,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         # fixed-distance reads is one or two contiguous ID ranges. Coverage tables then compile
         # to a few 6-byte ranges instead of long glyph lists, which keeps the HarfBuzz sanitizer
         # byte budget (decision D21, RT2) far away: the long rules reference these coverages
-        # thousands of times. Order (D45):
+        # thousands of times. Order (D-CHAIN):
         #   [eqC sgnSlot stopC stopX ovfC slotC nrX ptrL ptrX rv*] [oV1_* .. oV{M-1}_*]
         #   [operand 1: cd1* cp1* pad1 vpt1] .. [operand M]  [pad aV*] [opV_x .. x grid ..] [/ ..]
         # so that FETCH_t = frame + operators 1..t-1 (one range) + operand t (one range), the x
@@ -867,7 +867,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         add("eqD0", constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         add(GLYPH_BLANK, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
 
-        # + - chains after FETCH (D45): operand glyphs already read (GDEF ligatures that keep
+        # + - chains after FETCH (D-CHAIN): operand glyphs already read (GDEF ligatures that keep
         # their look), NORMALIZE states, and the point rod through LOCAL and RIPPLE.
         for value in DIGIT_VALUES:
             add_digit_state(hidden_operand_digit(value), value)

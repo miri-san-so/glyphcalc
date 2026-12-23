@@ -2,7 +2,7 @@
 
 The oracle states the input policy independently of the GSUB program:
 
-    additive chain (+ - \u2212, decision D44), read right to left from its '=' like the font's TAG:
+    additive chain (+ - \u2212, decision D-SYNTAX), read right to left from its '=' like the font's TAG:
       chain  = [sign] number (addop number){1..M-1} '='      M = 4 operands
       number = digit{1..W} ('.' digit{1..F})?                W = 160 integer digits, F = 8
       addop  = '+' | '-' | U+2212        sign = '-' | U+2212 (leftmost operand only; no unary '+')
@@ -16,7 +16,7 @@ The oracle states the input policy independently of the GSUB program:
       op in * \u00d7 : A and B have 1..N digits (N = 20, the multiplication grid, decision D43)
       op in / \u00f7 : A has 1..N digits and B is exactly one digit
     right guard: '=' is not followed by a digit (ASCII or full-width), by '=', by [sign][point]digit
-      (sign + - \u2212; `3-5=-2`, `2+2=.5`, `2+2=-.5`; D42, D44), nor across any number of space-like
+      (sign + - \u2212; `3-5=-2`, `2+2=.5`, `2+2=-.5`; D42, D-SYNTAX), nor across any number of space-like
       characters by such a number, unless that number is the leftmost element of an expression
       the font tags (a chain of at most M operands with fractions of at most F digits whose own
       '=' is not guarded, or a multiplicative expression whose A fits): `2+2= -3+5=` computes both
@@ -68,8 +68,8 @@ class OperandWidths(int):
         Args:
             max_digits: N.
             addsub_digits: W (None: same as N, the v1 meaning).
-            fraction_digits: F, fraction digits of a + / - operand (D44; 0: no decimals).
-            chain_operands: M, operands of a + / - chain (D44; 2: pairs only).
+            fraction_digits: F, fraction digits of a + / - operand (D-SYNTAX; 0: no decimals).
+            chain_operands: M, operands of a + / - chain (D-SYNTAX; 2: pairs only).
         """
         try:
             value = int.__new__(cls, max_digits)
@@ -212,7 +212,7 @@ class Oracle:
             raise RuntimeError(f"left_boundary_ok failed: {error}") from error
 
     def signed_number_at(self, text, index):
-        """Return True if [sign][point]digit starts at ``index`` (a written answer, D42 / D44).
+        """Return True if [sign][point]digit starts at ``index`` (a written answer, D42 / D-SYNTAX).
 
         Args:
             text: the whole line.
@@ -559,7 +559,7 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             payload = json.load(display_file)
         display_map = dict(payload["display"])
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
-        # Display maps written before the v2 syntax (D44) have no F / M: pairs of integers only.
+        # Display maps written before the v2 syntax (D-SYNTAX) have no F / M: pairs of integers only.
         widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
                                payload.get("fraction_digits", 0), payload.get("chain_operands", 2))
         return widths, display_map
@@ -805,7 +805,7 @@ def random_decimal_text(random_source, integer_width, fraction_digits):
 
 
 def random_chain_expression(random_source, widths, integer_cap=None, allow_invalid=True):
-    """Return a random + - chain (D44): optional leading sign, 2..M operands (sometimes M+1),
+    """Return a random + - chain (D-SYNTAX): optional leading sign, 2..M operands (sometimes M+1),
     decimal operands, operators from + - U+2212 (sometimes two ASCII hyphens in a row, which the
     hyphen guard must reject), sometimes a fraction of F+1 digits.
 
