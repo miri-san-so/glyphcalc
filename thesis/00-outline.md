@@ -93,8 +93,7 @@ Status of the chapters in this folder:
   timing noise, untested invariants.
 - Formal verification route: decidable equivalence of rational transductions, not carried out [RT3-10; research/05
   Corollary 2c].
-- Open placeholders: `[[v2: Windows DirectWrite results]]`, `[[v2: Safari re-run]]`, `[[v2: coverage reachability]]`,
-  `[[v2: syntax extension tests]]`, `[[v2: final red-team round]]`, `[[v2: final numbers]]`.
+- Open placeholders: `[[v2: Windows DirectWrite results]]`, `[[v2: syntax extension tests]]`, `[[v2: final red-team round]]`, `[[v2: final numbers]]`.
 
 ## Chapter 6. Engine limits (drafted: `06-engine-limits.md`)
 
@@ -166,4 +165,4 @@ Notes for the author on this list:
   absence [RT3 "What survives"; research/04 §2.1 marks absence as unverified].
 - Item 2's "4-pass adder correct to 32,000 digits" is a theory-track construction, tested with hb-shape
   14.2.1 and uharfbuzz 15.0.0 [research/05 §4.1; D32]. It is not the adder that fits inside Safari's
-  growth cap; D29 limits Safari to about 169 digits for addition `[[v2: shipped W]]`.
+  growth cap; the shipped rod adder uses W = 169, a chosen width inside the measured limits [D36; v2 §5].
