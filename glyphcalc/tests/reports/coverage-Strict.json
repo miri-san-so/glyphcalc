@@ -1912,6 +1912,38 @@
    "unreachable_claimed_but_not_defined": [],
    "reachable_but_unobserved": []
   },
+  "CAPS_LOWER": {
+   "defined_non_identity": 26,
+   "identity_mappings": 0,
+   "observed": 26,
+   "fraction": 1.0,
+   "fired": true,
+   "observed_not_in_program_extraction": 0,
+   "unobserved_examples": [],
+   "unobserved_all": [],
+   "unreachable": 0,
+   "reachable_defined": 26,
+   "reachable_fraction": 1.0,
+   "unreachable_claimed_but_observed": [],
+   "unreachable_claimed_but_not_defined": [],
+   "reachable_but_unobserved": []
+  },
+  "CAPS_UPPER": {
+   "defined_non_identity": 0,
+   "identity_mappings": 26,
+   "observed": 0,
+   "fraction": null,
+   "fired": true,
+   "observed_not_in_program_extraction": 0,
+   "unobserved_examples": [],
+   "unobserved_all": [],
+   "unreachable": 0,
+   "reachable_defined": 0,
+   "reachable_fraction": null,
+   "unreachable_claimed_but_observed": [],
+   "unreachable_claimed_but_not_defined": [],
+   "reachable_but_unobserved": []
+  },
   "CLOSURE": {
    "defined_non_identity": 0,
    "identity_mappings": 0,
@@ -1930,12 +1962,12 @@
   }
  },
  "never_fired": [],
- "overall_defined": 10767,
- "overall_observed": 9281,
- "overall_fraction": 0.862,
+ "overall_defined": 10793,
+ "overall_observed": 9307,
+ "overall_fraction": 0.8623,
  "overall_unreachable": 1486,
- "overall_reachable_defined": 9281,
- "overall_reachable_observed": 9281,
+ "overall_reachable_defined": 9307,
+ "overall_reachable_observed": 9307,
  "overall_reachable_fraction": 1.0,
  "reachability_failures": 0,
  "length_pairs_observed": {
@@ -24866,5 +24898,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 151.0
+ "seconds": 76.4
 }

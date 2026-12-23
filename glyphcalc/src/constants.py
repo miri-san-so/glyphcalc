@@ -5,6 +5,7 @@ scripts) lives here so that all of them agree on glyph names, file names and lim
 """
 
 import os
+import re
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -104,6 +105,14 @@ FEATURE_TAGS = ("rlig",)
 # Decision D39: the optional soroban display of results. ONE display-only lookup (BEADS, Type 1,
 # after REVEAL) lives under ss01; it maps visible result digits to bead rods and computes nothing.
 BEAD_FEATURE_TAG = "ss01"
+# RT4-C (C-2): display-only caps features (see LOOKUP_CAPS_LOWER). Small caps and petite caps
+# draw lowercase letters as the capital glyphs; c2sc / c2pc keep capitals as they are.
+FEATURE_SMALL_CAPS = "smcp"
+FEATURE_PETITE_CAPS = "pcap"
+FEATURE_CAPS_TO_SMALL_CAPS = "c2sc"
+FEATURE_CAPS_TO_PETITE_CAPS = "c2pc"
+CAPS_LOWER_FEATURE_TAGS = (FEATURE_SMALL_CAPS, FEATURE_PETITE_CAPS)
+CAPS_UPPER_FEATURE_TAGS = (FEATURE_CAPS_TO_SMALL_CAPS, FEATURE_CAPS_TO_PETITE_CAPS)
 LANGUAGE_SYSTEMS = (("DFLT", "dflt"), ("latn", "dflt"))
 # Decision D41: HarfBuzz <= 2.7 shapes an LTR run whose script is right-to-left in REVERSED order,
 # so a backwards-typed `=99+21` is seen as `12+99=` and shows a false equation. The Strict font
@@ -287,6 +296,12 @@ LOOKUP_REVEAL = "REVEAL"
 # step, so a subset font keeps the whole engine.
 LOOKUP_CLOSURE = "CLOSURE"
 LOOKUP_BEADS = "BEADS"
+# RT4-C (C-2): display-only caps lookups. A font without smcp/pcap/c2sc/c2pc makes every browser
+# SYNTHESIZE small caps, shaping each letter as its own scaled run, which splits `0x10+1=` into
+# `0x` | `10+1=`. With the features present no synthesis happens. CAPS_LOWER maps a-z to the A-Z
+# glyphs (smcp, pcap); CAPS_UPPER maps A-Z to themselves (c2sc, c2pc). Letters only, after REVEAL.
+LOOKUP_CAPS_LOWER = "CAPS_LOWER"
+LOOKUP_CAPS_UPPER = "CAPS_UPPER"
 CLOSURE_ANCHOR_GLYPH = "zero"
 # The multiplication grid (decision D43, research/v2-multiply.md): five Type 8 lookups.
 LOOKUP_MUL_FILL_A0 = "MUL_FILL_A0"
@@ -298,10 +313,10 @@ MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKU
 TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_FETCH_B,
     LOOKUP_FETCH_A) + MUL_GRID_LOOKUPS + (LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
-    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CLOSURE,
+    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
 )
-# Lookups registered under the optional display feature instead of rlig (D39).
-DISPLAY_LOOKUPS = (LOOKUP_BEADS,)
+# Lookups registered under the optional display features instead of rlig (D39, RT4-C C-2).
+DISPLAY_LOOKUPS = (LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER)
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
 FORWARD_LOOKUPS = (
@@ -386,3 +401,91 @@ CANARY_CASES = (
     ("9999999999999-99999999=", "9999999999999-99999999=9999900000000"),
     ("99999999999999999999+1=", "99999999999999999999+1=100000000000000000000"),
 )
+
+# ---------------------------------------------------------------------------
+# Display-only feature registration (D25 refined by D39 and RT4-C): every computing lookup lives
+# in rlig only; each display feature holds only display lookups. (feature tag, lookup names)
+# ---------------------------------------------------------------------------
+DISPLAY_FEATURES = (
+    (BEAD_FEATURE_TAG, (LOOKUP_BEADS,)),
+    (FEATURE_SMALL_CAPS, (LOOKUP_CAPS_LOWER,)),
+    (FEATURE_PETITE_CAPS, (LOOKUP_CAPS_LOWER,)),
+    (FEATURE_CAPS_TO_SMALL_CAPS, (LOOKUP_CAPS_UPPER,)),
+    (FEATURE_CAPS_TO_PETITE_CAPS, (LOOKUP_CAPS_UPPER,)),
+)
+DISPLAY_FEATURE_TAGS = tuple(feature_tag for feature_tag, _lookups in DISPLAY_FEATURES)
+LATIN_LOWERCASE_RANGE = range(ord("a"), ord("z") + 1)
+LATIN_CASE_OFFSET = ord("a") - ord("A")
+
+# ---------------------------------------------------------------------------
+# Vertical metrics (RT4-C C-7): without vhea/vmtx every engine gives every glyph a 1 em vertical
+# advance, so the ~170 zero-width rods of an expression push its result ~170 em down a vertical
+# (`text-orientation: upright`) line. Glyphs with a horizontal advance get 1 em, internal
+# (zero-advance) glyphs get 0, exactly like their horizontal advance (D33).
+# ---------------------------------------------------------------------------
+VERTICAL_ADVANCE = UNITS_PER_EM
+VERTICAL_ASCENT = UNITS_PER_EM // 2
+VERTICAL_DESCENT = -(UNITS_PER_EM // 2)
+
+# ---------------------------------------------------------------------------
+# PDF export glyph names (RT4-C C-1). Quartz (CoreGraphics), which writes the PDFs of Safari /
+# WebKit and of Firefox on macOS, draws glyph IDs without their text and builds the PDF ToUnicode
+# map from the cmap and, for glyphs the cmap does not reach, from the post-table glyph NAME (Adobe
+# Glyph List rules: `uni0031.anything` -> "1"). Internal names (`aP1`, `eqDone`, rods, results)
+# mean nothing to it, so a computed line extracted as `!"#$%&'()`. The shipped fonts therefore name
+# every glyph that the cmap does not reach `uniXXXX.<internal name>`: XXXX is the typed character
+# the glyph stands for (a state glyph of a typed digit, operator, '=', space), and U+0020 for
+# everything else (rods, padding, grid cells, result digits), so the drawn result and the engine's
+# working glyphs extract as whitespace, never as digits. Shaping never reads glyph names.
+# Tools that read names (fontTools, hb-shape, CoreText) map them back with internal_glyph_name().
+# ---------------------------------------------------------------------------
+EXPORT_NAME_PREFIX = "uni"
+EXPORT_NAME_SEPARATOR = "."
+EXPORT_FILLER_CODE_POINT = 0x20
+TABLE_POST = "post"
+POST_FORMAT_NAMES = 2.0
+EXPORT_NAME_PATTERN = re.compile(r"^uni[0-9A-F]{4}\.(.+)$")
+
+
+def export_glyph_name(code_point, internal_name):
+    """Return the shipped (post table) name of an internal glyph: `uniXXXX.<internal name>`.
+
+    Args:
+        code_point: the character a PDF text layer should show for the glyph.
+        internal_name: the glyph's name in the build (GSUB program, display map).
+    """
+    try:
+        return f"{EXPORT_NAME_PREFIX}{code_point:04X}{EXPORT_NAME_SEPARATOR}{internal_name}"
+    except Exception as error:
+        raise RuntimeError(f"export_glyph_name({code_point}, {internal_name}) failed: {error}") from error
+
+
+def internal_glyph_name(glyph_name):
+    """Return the internal (build) name of a glyph name read from a shipped font.
+
+    Names written by export_glyph_name lose their `uniXXXX.` prefix; every other name (cmap glyphs
+    such as `one`, `uniFF10`, `.notdef`) is returned unchanged.
+
+    Args:
+        glyph_name: glyph name as read from the post table (fontTools, hb-shape, CoreText).
+    """
+    try:
+        match = EXPORT_NAME_PATTERN.match(glyph_name)
+        return match.group(1) if match else glyph_name
+    except Exception as error:
+        raise RuntimeError(f"internal_glyph_name({glyph_name!r}) failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# PDF text-layer test (RT4-C C-1)
+# ---------------------------------------------------------------------------
+PDF_TEXT_SCRATCH_DIR = os.path.join(BUILD_DIR, "pdf_text")
+PDF_TEXT_REPORT_PATH = os.path.join(REPORTS_DIR, "pdf-text.json")
+PDF_TEXT_WEBKIT_SOURCE = os.path.join(TESTS_DIR, "browser", "webkit_pdf.swift")
+PDF_TEXT_WEBKIT_BINARY = os.path.join(BUILD_DIR, "webkit_pdf")
+PDF_TEXT_ENGINE_CHROME = "Chrome"
+PDF_TEXT_ENGINE_WEBKIT = "WebKit"
+PDF_TEXT_ENGINE_FIREFOX = "Firefox"
+PDF_TEXT_ACTUAL_TEXT_KEY = "ActualText"
+PDF_TEXT_FONT_SIZE_PX = 28
+PDF_TEXT_ZERO_WIDTH_SPACE = "\u200b"

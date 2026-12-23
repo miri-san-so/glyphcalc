@@ -18,3 +18,10 @@ research/artifacts/redteam-robustness/hb/src-*/
 
 # HarfBuzz version matrix: downloaded sources and binaries are never committed
 glyphcalc/tests/hb_versions/build/
+
+# PDF text-layer test scratch (HTML, PDFs, profiles)
+glyphcalc/build/pdf_text/
+glyphcalc/build/webkit_pdf
+
+# RT4 attack harness scratch (generated fonts and pages)
+research/artifacts/rt4/tmp/

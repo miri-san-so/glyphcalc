@@ -176,7 +176,7 @@ def build_burner_font(font_path):
         font_path: path of the TTF to instrument.
     """
     try:
-        font = TTFont(font_path)
+        font = testlib.open_font(font_path)
         glyph_order = font.getGlyphOrder()
         gsub = font["GSUB"].table
         old_lookups = list(gsub.LookupList.Lookup)
