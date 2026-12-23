@@ -1,0 +1,98 @@
+"""Constants of the v3 formal-verification prototype (docs/versions/v3.md §2.4, research/v3-proof.md).
+
+The prototype proves, by symbolic simulation over multi-valued decision diagrams (MDDs), that the
+compiled GSUB program of a GlyphCalc font computes exactly the oracle's result for EVERY input of a
+slice of the + / - language up to an operand width. It re-uses glyphcalc/src (build_font, constants)
+and glyphcalc/tests/testlib.py (the oracle, the uharfbuzz shaper) unchanged.
+"""
+
+import os
+import sys
+
+PROOF_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(PROOF_DIR))))
+GLYPHCALC_SRC_DIR = os.path.join(REPO_DIR, "glyphcalc", "src")
+GLYPHCALC_TESTS_DIR = os.path.join(REPO_DIR, "glyphcalc", "tests")
+for import_dir in (GLYPHCALC_SRC_DIR, GLYPHCALC_TESTS_DIR):
+    if import_dir not in sys.path:
+        sys.path.insert(0, import_dir)
+
+import constants  # noqa: E402  (glyphcalc/src/constants.py)
+
+BUILD_DIR = os.path.join(PROOF_DIR, "build")
+RESULTS_DIR = os.path.join(PROOF_DIR, "results")
+SHIPPED_TTF_PATH = constants.TTF_PATH
+SHIPPED_DISPLAY_PATH = constants.DISPLAY_MAP_PATH
+# Builds are kept per generator version (build/v2.0/W3, build/v2.1/W3), so a font built by an older
+# glyphcalc/src is never mistaken for the current one.
+GENERATOR_TAG = f"v{constants.FONT_VERSION_NUMBER}"
+SMALL_FONT_DIR_TEMPLATE = os.path.join(BUILD_DIR, GENERATOR_TAG, "W{width}")
+SHIPPED_LABEL = f"shipped-{GENERATOR_TAG}"
+SMALL_LABEL_TEMPLATE = "W{width}-" + GENERATOR_TAG
+SMALL_FONT_STYLE = constants.STYLE_REGULAR
+SOURCE_DATE_EPOCH = "1798000000"
+SOURCE_DATE_EPOCH_VARIABLE = "SOURCE_DATE_EPOCH"
+
+# The digit alphabet of every MDD variable.
+RADIX = constants.RADIX
+DIGIT_CHARS = "0123456789"
+
+# MDD terminal node ids.
+NODE_FALSE = 0
+NODE_TRUE = 1
+OPERATION_AND = "and"
+OPERATION_OR = "or"
+
+# OpenType lookup types and GDEF glyph classes (OpenType spec; HarfBuzz hb-ot-layout-common.hh).
+LOOKUP_SINGLE = 1
+LOOKUP_MULTIPLE = 2
+LOOKUP_ALTERNATE = 3
+LOOKUP_LIGATURE = 4
+LOOKUP_CONTEXT = 5
+LOOKUP_CHAIN_CONTEXT = 6
+LOOKUP_EXTENSION = 7
+LOOKUP_REVERSE_CHAIN = 8
+SUPPORTED_LOOKUP_TYPES = (LOOKUP_SINGLE, LOOKUP_MULTIPLE, LOOKUP_ALTERNATE, LOOKUP_CHAIN_CONTEXT,
+                          LOOKUP_REVERSE_CHAIN)
+GDEF_CLASS_BASE = 1
+GDEF_CLASS_LIGATURE = 2
+GDEF_CLASS_MARK = 3
+GDEF_CLASS_COMPONENT = 4
+# HarfBuzz glyph_props bits: BASE_GLYPH 0x02, LIGATURE 0x04, MARK 0x08 (the same bits as the
+# LookupFlag Ignore* flags, so `props & flags & IGNORE_FLAGS` is HarfBuzz's check_glyph_property).
+GLYPH_PROPS_OF_CLASS = {GDEF_CLASS_BASE: 0x02, GDEF_CLASS_LIGATURE: 0x04, GDEF_CLASS_MARK: 0x08,
+                        GDEF_CLASS_COMPONENT: 0x00}
+LOOKUP_KIND_UNREACHABLE = "unreachable"  # a lookup no rlig lookup can reach: loaded as a stub that raises
+LOOKUP_FLAG_IGNORE_FLAGS = 0x000E
+LOOKUP_FLAG_USE_MARK_FILTERING_SET = 0x0010
+LOOKUP_FLAG_MARK_ATTACHMENT_TYPE = 0xFF00
+LOOKUP_FLAG_MARK_ATTACHMENT_SHIFT = 8
+GLYPH_PROPS_MARK = 0x08
+
+FEATURE_RLIG = "rlig"
+# (rule-set attribute, rule attribute) of the context formats whose rules carry SubstLookupRecords.
+RULE_SET_ATTRIBUTES = (("ChainSubClassSet", "ChainSubClassRule"), ("ChainSubRuleSet", "ChainSubRule"),
+                       ("SubClassSet", "SubClassRule"), ("SubRuleSet", "SubRule"))
+SCRIPT_DEFAULT = "DFLT"
+
+# The slice of the language that is proven (research/v3-proof.md §2).
+OPERATOR_CHARS = (constants.CHAR_PLUS, constants.CHAR_HYPHEN, constants.CHAR_MINUS)
+NEGATIVE_SIGN_CHAR = constants.CHAR_HYPHEN
+EQUAL_CHAR = constants.CHAR_EQUAL
+
+# Report keys and messages used by more than one script.
+KEY_FONT = "font"
+KEY_WIDTH = "width"
+KEY_SHAPES = "shapes"
+KEY_SECONDS = "seconds"
+KEY_PEAK_RSS_MB = "peak_rss_mb"
+KEY_VERDICT = "verdict"
+KEY_INPUTS = "inputs"
+KEY_PATHS = "paths"
+KEY_MDD_NODES = "mdd_nodes"
+KEY_MISMATCHES = "mismatches"
+KEY_BROKEN_CELLS = "broken_cell_partitions"
+VERDICT_PROVEN = "PROVEN"
+VERDICT_REFUTED = "REFUTED"
+VERDICT_AGREE = "AGREE"
+VERDICT_DISAGREE = "DISAGREE"

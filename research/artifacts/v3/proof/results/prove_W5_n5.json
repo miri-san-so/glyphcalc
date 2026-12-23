@@ -1,0 +1,2018 @@
+{
+ "font": "W5",
+ "ttf": "research/artifacts/v3/proof/build/W5/GlyphCalc-Regular.ttf",
+ "frame_W": 5,
+ "width": 5,
+ "overflow_shapes": true,
+ "diagonal_only": false,
+ "operators": "+-−",
+ "shape_count": 105,
+ "inputs_covered": 703696296300,
+ "seconds_load": 0.22,
+ "seconds": 13.37,
+ "cpu_seconds": 12.54,
+ "peak_rss_mb": 151.6,
+ "max_cell_nodes": 952,
+ "max_paths": 1,
+ "max_mdd_nodes_result": 3213,
+ "max_mdd_nodes_total": 104497,
+ "max_shape_seconds": 0.49,
+ "verdict": "PROVEN",
+ "shapes": [
+  {
+   "shape": "1+1",
+   "variables": 2,
+   "inputs": 100,
+   "paths": 1,
+   "length_classes": 2,
+   "buffer_glyphs": [
+    38
+   ],
+   "mdd_nodes_result": 48,
+   "mdd_nodes_spec": 47,
+   "max_cell_nodes": 20,
+   "mdd_nodes": 526,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.007,
+   "seconds": 0.008,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1+2",
+   "variables": 3,
+   "inputs": 1000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    39
+   ],
+   "mdd_nodes_result": 161,
+   "mdd_nodes_spec": 183,
+   "max_cell_nodes": 120,
+   "mdd_nodes": 1330,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.034,
+   "seconds": 0.041,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1+3",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 296,
+   "mdd_nodes_spec": 331,
+   "max_cell_nodes": 131,
+   "mdd_nodes": 2523,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.017,
+   "seconds": 0.024,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1+4",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 442,
+   "mdd_nodes_spec": 491,
+   "max_cell_nodes": 142,
+   "mdd_nodes": 4025,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.036,
+   "seconds": 0.054,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1+5",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 599,
+   "mdd_nodes_spec": 663,
+   "max_cell_nodes": 153,
+   "mdd_nodes": 5767,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.074,
+   "seconds": 0.116,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1+6",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 70,
+   "mdd_nodes_spec": 779,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 5161,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.033,
+   "seconds": 0.033,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2+1",
+   "variables": 3,
+   "inputs": 1000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    39
+   ],
+   "mdd_nodes_result": 161,
+   "mdd_nodes_spec": 183,
+   "max_cell_nodes": 120,
+   "mdd_nodes": 1330,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.01,
+   "seconds": 0.013,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2+2",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 212,
+   "mdd_nodes_spec": 233,
+   "max_cell_nodes": 132,
+   "mdd_nodes": 6282,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.024,
+   "seconds": 0.031,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2+3",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 437,
+   "mdd_nodes_spec": 491,
+   "max_cell_nodes": 241,
+   "mdd_nodes": 8614,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.034,
+   "seconds": 0.046,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2+4",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 693,
+   "mdd_nodes_spec": 771,
+   "max_cell_nodes": 252,
+   "mdd_nodes": 11266,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.048,
+   "seconds": 0.072,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2+5",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 960,
+   "mdd_nodes_spec": 1063,
+   "max_cell_nodes": 263,
+   "mdd_nodes": 14446,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.118,
+   "seconds": 0.163,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2+6",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 80,
+   "mdd_nodes_spec": 1259,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 12851,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.143,
+   "seconds": 0.144,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3+1",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 296,
+   "mdd_nodes_spec": 331,
+   "max_cell_nodes": 131,
+   "mdd_nodes": 2523,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.029,
+   "seconds": 0.071,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3+2",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 437,
+   "mdd_nodes_spec": 491,
+   "max_cell_nodes": 241,
+   "mdd_nodes": 8614,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.038,
+   "seconds": 0.065,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3+3",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 499,
+   "mdd_nodes_spec": 552,
+   "max_cell_nodes": 253,
+   "mdd_nodes": 18407,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.116,
+   "seconds": 0.14,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3+4",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 835,
+   "mdd_nodes_spec": 931,
+   "max_cell_nodes": 362,
+   "mdd_nodes": 22616,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.146,
+   "seconds": 0.193,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3+5",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 1212,
+   "mdd_nodes_spec": 1343,
+   "max_cell_nodes": 373,
+   "mdd_nodes": 27056,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.143,
+   "seconds": 0.235,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3+6",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 90,
+   "mdd_nodes_spec": 1629,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 24402,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.104,
+   "seconds": 0.105,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4+1",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 442,
+   "mdd_nodes_spec": 491,
+   "max_cell_nodes": 142,
+   "mdd_nodes": 4025,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.029,
+   "seconds": 0.042,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4+2",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 693,
+   "mdd_nodes_spec": 771,
+   "max_cell_nodes": 252,
+   "mdd_nodes": 11266,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.044,
+   "seconds": 0.066,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4+3",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 835,
+   "mdd_nodes_spec": 931,
+   "max_cell_nodes": 362,
+   "mdd_nodes": 22616,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.09,
+   "seconds": 0.128,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4+4",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 908,
+   "mdd_nodes_spec": 1003,
+   "max_cell_nodes": 374,
+   "mdd_nodes": 37249,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.12,
+   "seconds": 0.166,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4+5",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 1354,
+   "mdd_nodes_spec": 1503,
+   "max_cell_nodes": 483,
+   "mdd_nodes": 43664,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.174,
+   "seconds": 0.249,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4+6",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 100,
+   "mdd_nodes_spec": 1889,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 39812,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.18,
+   "seconds": 0.181,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5+1",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 599,
+   "mdd_nodes_spec": 663,
+   "max_cell_nodes": 153,
+   "mdd_nodes": 5767,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.035,
+   "seconds": 0.063,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5+2",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 960,
+   "mdd_nodes_spec": 1063,
+   "max_cell_nodes": 263,
+   "mdd_nodes": 14446,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.056,
+   "seconds": 0.103,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5+3",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 1212,
+   "mdd_nodes_spec": 1343,
+   "max_cell_nodes": 373,
+   "mdd_nodes": 27056,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.125,
+   "seconds": 0.185,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5+4",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 1354,
+   "mdd_nodes_spec": 1503,
+   "max_cell_nodes": 483,
+   "mdd_nodes": 43664,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.197,
+   "seconds": 0.28,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5+5",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 1438,
+   "mdd_nodes_spec": 1586,
+   "max_cell_nodes": 495,
+   "mdd_nodes": 63137,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.226,
+   "seconds": 0.318,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5+6",
+   "variables": 11,
+   "inputs": 100000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    47
+   ],
+   "mdd_nodes_result": 110,
+   "mdd_nodes_spec": 2039,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 58032,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.305,
+   "seconds": 0.308,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6+1",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 70,
+   "mdd_nodes_spec": 779,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 5161,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.035,
+   "seconds": 0.036,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6+2",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 80,
+   "mdd_nodes_spec": 1259,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 12851,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.054,
+   "seconds": 0.055,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6+3",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 90,
+   "mdd_nodes_spec": 1629,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 24402,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.1,
+   "seconds": 0.101,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6+4",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 100,
+   "mdd_nodes_spec": 1889,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 39812,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.142,
+   "seconds": 0.144,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6+5",
+   "variables": 11,
+   "inputs": 100000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    47
+   ],
+   "mdd_nodes_result": 110,
+   "mdd_nodes_spec": 2039,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 58032,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.199,
+   "seconds": 0.2,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1-1",
+   "variables": 2,
+   "inputs": 100,
+   "paths": 1,
+   "length_classes": 2,
+   "buffer_glyphs": [
+    38
+   ],
+   "mdd_nodes_result": 68,
+   "mdd_nodes_spec": 67,
+   "max_cell_nodes": 40,
+   "mdd_nodes": 583,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.011,
+   "seconds": 0.012,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1-2",
+   "variables": 3,
+   "inputs": 1000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    39
+   ],
+   "mdd_nodes_result": 222,
+   "mdd_nodes_spec": 233,
+   "max_cell_nodes": 121,
+   "mdd_nodes": 1659,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.012,
+   "seconds": 0.017,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1-3",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 371,
+   "mdd_nodes_spec": 383,
+   "max_cell_nodes": 136,
+   "mdd_nodes": 2923,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.017,
+   "seconds": 0.026,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1-4",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 532,
+   "mdd_nodes_spec": 545,
+   "max_cell_nodes": 149,
+   "mdd_nodes": 4421,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.024,
+   "seconds": 0.04,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1-5",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 705,
+   "mdd_nodes_spec": 719,
+   "max_cell_nodes": 161,
+   "mdd_nodes": 6154,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.032,
+   "seconds": 0.055,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1-6",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 70,
+   "mdd_nodes_spec": 826,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 4894,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.029,
+   "seconds": 0.03,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2-1",
+   "variables": 3,
+   "inputs": 1000,
+   "paths": 1,
+   "length_classes": 2,
+   "buffer_glyphs": [
+    39
+   ],
+   "mdd_nodes_result": 199,
+   "mdd_nodes_spec": 233,
+   "max_cell_nodes": 120,
+   "mdd_nodes": 1721,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.012,
+   "seconds": 0.015,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2-2",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 358,
+   "mdd_nodes_spec": 404,
+   "max_cell_nodes": 196,
+   "mdd_nodes": 8092,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.028,
+   "seconds": 0.038,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2-3",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 698,
+   "mdd_nodes_spec": 741,
+   "max_cell_nodes": 283,
+   "mdd_nodes": 11832,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.045,
+   "seconds": 0.067,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2-4",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 980,
+   "mdd_nodes_spec": 1024,
+   "max_cell_nodes": 285,
+   "mdd_nodes": 14623,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.066,
+   "seconds": 0.1,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2-5",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1273,
+   "mdd_nodes_spec": 1318,
+   "max_cell_nodes": 287,
+   "mdd_nodes": 17766,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.068,
+   "seconds": 0.118,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2-6",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 80,
+   "mdd_nodes_spec": 1482,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 13894,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.065,
+   "seconds": 0.066,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3-1",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 335,
+   "mdd_nodes_spec": 372,
+   "max_cell_nodes": 135,
+   "mdd_nodes": 3077,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.018,
+   "seconds": 0.026,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3-2",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 666,
+   "mdd_nodes_spec": 764,
+   "max_cell_nodes": 283,
+   "mdd_nodes": 12127,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.043,
+   "seconds": 0.061,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3-3",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 1051,
+   "mdd_nodes_spec": 1127,
+   "max_cell_nodes": 441,
+   "mdd_nodes": 26799,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.085,
+   "seconds": 0.125,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3-4",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1527,
+   "mdd_nodes_spec": 1596,
+   "max_cell_nodes": 540,
+   "mdd_nodes": 33914,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.11,
+   "seconds": 0.171,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3-5",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 1942,
+   "mdd_nodes_spec": 2011,
+   "max_cell_nodes": 542,
+   "mdd_nodes": 38559,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.131,
+   "seconds": 0.221,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3-6",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 90,
+   "mdd_nodes_spec": 2204,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 29226,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.118,
+   "seconds": 0.119,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4-1",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 481,
+   "mdd_nodes_spec": 534,
+   "max_cell_nodes": 137,
+   "mdd_nodes": 4654,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.026,
+   "seconds": 0.039,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4-2",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 923,
+   "mdd_nodes_spec": 1027,
+   "max_cell_nodes": 285,
+   "mdd_nodes": 15122,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.054,
+   "seconds": 0.084,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4-3",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1484,
+   "mdd_nodes_spec": 1631,
+   "max_cell_nodes": 540,
+   "mdd_nodes": 34339,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.111,
+   "seconds": 0.166,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4-4",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 2005,
+   "mdd_nodes_spec": 2129,
+   "max_cell_nodes": 699,
+   "mdd_nodes": 58564,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.173,
+   "seconds": 0.27,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4-5",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 2614,
+   "mdd_nodes_spec": 2720,
+   "max_cell_nodes": 782,
+   "mdd_nodes": 69378,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.218,
+   "seconds": 0.35,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4-6",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 100,
+   "mdd_nodes_spec": 2937,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 51047,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.185,
+   "seconds": 0.187,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5-1",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 638,
+   "mdd_nodes_spec": 708,
+   "max_cell_nodes": 147,
+   "mdd_nodes": 6472,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.031,
+   "seconds": 0.051,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5-2",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1190,
+   "mdd_nodes_spec": 1322,
+   "max_cell_nodes": 287,
+   "mdd_nodes": 18378,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.062,
+   "seconds": 0.104,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5-3",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 1862,
+   "mdd_nodes_spec": 2015,
+   "max_cell_nodes": 542,
+   "mdd_nodes": 39276,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.123,
+   "seconds": 0.2,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5-4",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 2559,
+   "mdd_nodes_spec": 2765,
+   "max_cell_nodes": 782,
+   "mdd_nodes": 69921,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.199,
+   "seconds": 0.315,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5-5",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 3213,
+   "mdd_nodes_spec": 3396,
+   "max_cell_nodes": 952,
+   "mdd_nodes": 104497,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.278,
+   "seconds": 0.455,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5-6",
+   "variables": 11,
+   "inputs": 100000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    47
+   ],
+   "mdd_nodes_result": 110,
+   "mdd_nodes_spec": 3681,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 75480,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.252,
+   "seconds": 0.254,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6-1",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 70,
+   "mdd_nodes_spec": 826,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 4800,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.031,
+   "seconds": 0.032,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6-2",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 80,
+   "mdd_nodes_spec": 1482,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 13712,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.055,
+   "seconds": 0.056,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6-3",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 90,
+   "mdd_nodes_spec": 2204,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 28874,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.109,
+   "seconds": 0.111,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6-4",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 100,
+   "mdd_nodes_spec": 2937,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 50567,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.18,
+   "seconds": 0.182,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6-5",
+   "variables": 11,
+   "inputs": 100000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    47
+   ],
+   "mdd_nodes_result": 110,
+   "mdd_nodes_spec": 3681,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 75434,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.242,
+   "seconds": 0.244,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1m1",
+   "variables": 2,
+   "inputs": 100,
+   "paths": 1,
+   "length_classes": 2,
+   "buffer_glyphs": [
+    38
+   ],
+   "mdd_nodes_result": 68,
+   "mdd_nodes_spec": 67,
+   "max_cell_nodes": 40,
+   "mdd_nodes": 583,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.011,
+   "seconds": 0.012,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1m2",
+   "variables": 3,
+   "inputs": 1000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    39
+   ],
+   "mdd_nodes_result": 222,
+   "mdd_nodes_spec": 233,
+   "max_cell_nodes": 121,
+   "mdd_nodes": 1659,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.011,
+   "seconds": 0.015,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1m3",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 371,
+   "mdd_nodes_spec": 383,
+   "max_cell_nodes": 136,
+   "mdd_nodes": 2923,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.016,
+   "seconds": 0.024,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1m4",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 532,
+   "mdd_nodes_spec": 545,
+   "max_cell_nodes": 149,
+   "mdd_nodes": 4421,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.022,
+   "seconds": 0.036,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1m5",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 705,
+   "mdd_nodes_spec": 719,
+   "max_cell_nodes": 161,
+   "mdd_nodes": 6154,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.028,
+   "seconds": 0.05,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "1m6",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 70,
+   "mdd_nodes_spec": 826,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 4894,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.027,
+   "seconds": 0.028,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2m1",
+   "variables": 3,
+   "inputs": 1000,
+   "paths": 1,
+   "length_classes": 2,
+   "buffer_glyphs": [
+    39
+   ],
+   "mdd_nodes_result": 199,
+   "mdd_nodes_spec": 233,
+   "max_cell_nodes": 120,
+   "mdd_nodes": 1721,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.011,
+   "seconds": 0.014,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2m2",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 358,
+   "mdd_nodes_spec": 404,
+   "max_cell_nodes": 196,
+   "mdd_nodes": 8092,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.027,
+   "seconds": 0.036,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2m3",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 698,
+   "mdd_nodes_spec": 741,
+   "max_cell_nodes": 283,
+   "mdd_nodes": 11832,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.041,
+   "seconds": 0.061,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2m4",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 980,
+   "mdd_nodes_spec": 1024,
+   "max_cell_nodes": 285,
+   "mdd_nodes": 14623,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.052,
+   "seconds": 0.084,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2m5",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1273,
+   "mdd_nodes_spec": 1318,
+   "max_cell_nodes": 287,
+   "mdd_nodes": 17766,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.063,
+   "seconds": 0.109,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "2m6",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 80,
+   "mdd_nodes_spec": 1482,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 13894,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.064,
+   "seconds": 0.066,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3m1",
+   "variables": 4,
+   "inputs": 10000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    40
+   ],
+   "mdd_nodes_result": 335,
+   "mdd_nodes_spec": 372,
+   "max_cell_nodes": 135,
+   "mdd_nodes": 3077,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.019,
+   "seconds": 0.027,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3m2",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 3,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 666,
+   "mdd_nodes_spec": 764,
+   "max_cell_nodes": 283,
+   "mdd_nodes": 12127,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.044,
+   "seconds": 0.062,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3m3",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 1051,
+   "mdd_nodes_spec": 1127,
+   "max_cell_nodes": 441,
+   "mdd_nodes": 26799,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.096,
+   "seconds": 0.138,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3m4",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1527,
+   "mdd_nodes_spec": 1596,
+   "max_cell_nodes": 540,
+   "mdd_nodes": 33914,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.114,
+   "seconds": 0.177,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3m5",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 1942,
+   "mdd_nodes_spec": 2011,
+   "max_cell_nodes": 542,
+   "mdd_nodes": 38559,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.129,
+   "seconds": 0.215,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "3m6",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 90,
+   "mdd_nodes_spec": 2204,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 29226,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.117,
+   "seconds": 0.119,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4m1",
+   "variables": 5,
+   "inputs": 100000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    41
+   ],
+   "mdd_nodes_result": 481,
+   "mdd_nodes_spec": 534,
+   "max_cell_nodes": 137,
+   "mdd_nodes": 4654,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.027,
+   "seconds": 0.04,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4m2",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 923,
+   "mdd_nodes_spec": 1027,
+   "max_cell_nodes": 285,
+   "mdd_nodes": 15122,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.055,
+   "seconds": 0.085,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4m3",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 4,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1484,
+   "mdd_nodes_spec": 1631,
+   "max_cell_nodes": 540,
+   "mdd_nodes": 34339,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.103,
+   "seconds": 0.154,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4m4",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 2005,
+   "mdd_nodes_spec": 2129,
+   "max_cell_nodes": 699,
+   "mdd_nodes": 58564,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.191,
+   "seconds": 0.29,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4m5",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 2614,
+   "mdd_nodes_spec": 2720,
+   "max_cell_nodes": 782,
+   "mdd_nodes": 69378,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.22,
+   "seconds": 0.35,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "4m6",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 100,
+   "mdd_nodes_spec": 2937,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 51047,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.189,
+   "seconds": 0.191,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5m1",
+   "variables": 6,
+   "inputs": 1000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    42
+   ],
+   "mdd_nodes_result": 638,
+   "mdd_nodes_spec": 708,
+   "max_cell_nodes": 147,
+   "mdd_nodes": 6472,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.035,
+   "seconds": 0.055,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5m2",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 1190,
+   "mdd_nodes_spec": 1322,
+   "max_cell_nodes": 287,
+   "mdd_nodes": 18378,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.066,
+   "seconds": 0.112,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5m3",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 1862,
+   "mdd_nodes_spec": 2015,
+   "max_cell_nodes": 542,
+   "mdd_nodes": 39276,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.161,
+   "seconds": 0.257,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5m4",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 5,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 2559,
+   "mdd_nodes_spec": 2765,
+   "max_cell_nodes": 782,
+   "mdd_nodes": 69921,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.217,
+   "seconds": 0.341,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5m5",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 6,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 3213,
+   "mdd_nodes_spec": 3396,
+   "max_cell_nodes": 952,
+   "mdd_nodes": 104497,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.3,
+   "seconds": 0.49,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "5m6",
+   "variables": 11,
+   "inputs": 100000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    47
+   ],
+   "mdd_nodes_result": 110,
+   "mdd_nodes_spec": 3681,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 75480,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.279,
+   "seconds": 0.281,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6m1",
+   "variables": 7,
+   "inputs": 10000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    43
+   ],
+   "mdd_nodes_result": 70,
+   "mdd_nodes_spec": 826,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 4800,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.036,
+   "seconds": 0.038,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6m2",
+   "variables": 8,
+   "inputs": 100000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    44
+   ],
+   "mdd_nodes_result": 80,
+   "mdd_nodes_spec": 1482,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 13712,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.061,
+   "seconds": 0.062,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6m3",
+   "variables": 9,
+   "inputs": 1000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    45
+   ],
+   "mdd_nodes_result": 90,
+   "mdd_nodes_spec": 2204,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 28874,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.111,
+   "seconds": 0.113,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6m4",
+   "variables": 10,
+   "inputs": 10000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    46
+   ],
+   "mdd_nodes_result": 100,
+   "mdd_nodes_spec": 2937,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 50567,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.178,
+   "seconds": 0.18,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  },
+  {
+   "shape": "6m5",
+   "variables": 11,
+   "inputs": 100000000000,
+   "paths": 1,
+   "length_classes": 1,
+   "buffer_glyphs": [
+    47
+   ],
+   "mdd_nodes_result": 110,
+   "mdd_nodes_spec": 3681,
+   "max_cell_nodes": 10,
+   "mdd_nodes": 75434,
+   "paths_cover_all_inputs": true,
+   "seconds_simulation": 0.243,
+   "seconds": 0.245,
+   "counterexamples": 0,
+   "verdict": "PROVEN"
+  }
+ ]
+}

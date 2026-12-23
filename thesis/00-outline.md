@@ -94,8 +94,9 @@ Status of the chapters in this folder:
   proven unreachable, 1,486 of them, and reachable coverage is 100%; release 13,611 observed, 3,085
   proven unreachable, D54), abort-sweep sampling, six versions only,
   timing noise, untested invariants.
-- Formal verification route: decidable equivalence of rational transductions, not carried out [RT3-10; research/05
-  Corollary 2c].
+- Formal verification route: decidable equivalence of rational transductions; the product construction is not
+  carried out, but + / − is proven by symbolic simulation relative to a HarfBuzz 15.0 model (§5.6.1) [RT3-10;
+  research/05 Corollary 2c; research/v3-proof.md].
 - Open placeholders: `[[v2: Windows DirectWrite results]]` (no Windows data exists). Filled for the release
   candidate: syntax-extension tests, the red-team rounds (RT4 and RT5; D54 adopted and verified), final numbers (D54, verified).
 

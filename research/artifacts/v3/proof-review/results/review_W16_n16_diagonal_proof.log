@@ -1,0 +1,22 @@
+{"shape": "16+16", "verdict": "PROVEN", "paths": 1, "inputs": 100000000000000000000000000000000, "broken_cells": 0, "checked": 0, "glyph_mismatches": 0, "text_mismatches": 0, "max_cell_nodes": 1826, "seconds": 6.853}
+{"shape": "16-16", "verdict": "PROVEN", "paths": 1, "inputs": 100000000000000000000000000000000, "broken_cells": 0, "checked": 0, "glyph_mismatches": 0, "text_mismatches": 0, "max_cell_nodes": 3735, "seconds": 15.457}
+{"shape": "16m16", "verdict": "PROVEN", "paths": 1, "inputs": 100000000000000000000000000000000, "broken_cells": 0, "checked": 0, "glyph_mismatches": 0, "text_mismatches": 0, "max_cell_nodes": 3735, "seconds": 15.382}
+{"proof_dir": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a320b862e8f216cad/research/artifacts/v3/proof", "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a320b862e8f216cad/research/artifacts/v3/proof/build/W16/GlyphCalc-Regular.ttf", "frame": null, "width": 16, "diagonal": true, "seed": 777013, "harfbuzz": null, "shapes": 3, "inputs_covered": 300000000000000000000000000000000, "proof_verdict": "PROVEN", "refuted_shapes": [], "max_paths": 1, "max_cell_nodes": 3735, "validation": {"checked": 0, "glyph_mismatches": 0, "text_mismatches": 0, "broken_cells": 0}, "validation_examples": [], "trace_lines": 0, "trace_lookups_compared": 0, "trace_disagreements": 0, "trace_examples": [], "seconds": 39.3}
+       39.64 real        38.50 user         0.49 sys
+          2016100352  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              149333  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               17298  involuntary context switches
+        404470299527  instructions retired
+        101515732301  cycles elapsed
+          1702237568  peak memory footprint
