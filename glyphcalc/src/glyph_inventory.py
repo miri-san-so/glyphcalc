@@ -46,14 +46,19 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
   div         da{v} q{d}_{r}_{v}                          copied A, quotient digit + running remainder
   back end    h{v} hMinus hRem hErr                       final hidden result (after ZEROS)
               eqDone                                      '=' of a finished expression (SEAL)
-              hs{v} hsMinus hsRem hsErr                   sealed hidden result (SEAL)
+              hs{v} hsMinus hsRem hsErr                   sealed result not yet revealed (SEAL): a solid
+                                                          block with the underbar, digit width (D50)
               res{v} resMinus resRem resErr               visible, underlined result (SEAL writes
                                                           the last one, REVEAL the rest)
 
 Every computed glyph stays invisible (empty, zero advance) until SEAL, the last forward lookup,
 has sealed the whole result of an expression from its '=' to its last glyph; only then does the
 last glyph become visible, and REVEAL (Type 8) uncovers the sealed glyphs from right to left
-(decision D33, fail-closed; D36 made both lookups O(1) per glyph).
+(decision D33, fail-closed; D36 made both lookups O(1) per glyph). The sealed glyphs are the one
+exception to "invisible" (D50): each draws a solid block at digit width, because from HarfBuzz 15.2
+an abort can stop REVEAL part-way, and the unrevealed part must then show as blocks, not vanish and
+leave a truncated number. REVEAL turns every block into its digit (or back into the hidden glyph when
+SEAL was cut inside that expression), so a finished shaping never shows one.
 """
 
 from dataclasses import dataclass
@@ -127,7 +132,7 @@ HIDDEN_TO_VISIBLE = {
     HIDDEN_REMAINDER: (VISIBLE_REMAINDER, constants.GLYPH_LETTER_R, constants.DISPLAY_REMAINDER),
     HIDDEN_ERROR: (VISIBLE_ERROR, constants.GLYPH_LETTER_E, constants.DISPLAY_ERROR),
 }
-# hidden final glyph -> its sealed form (SEAL), still empty and zero-width
+# hidden final glyph -> its sealed form (SEAL): a pending block until REVEAL uncovers it (D50)
 HIDDEN_TO_SEALED = {
     hidden_name: SEALED_PREFIX + hidden_name[len(HIDDEN_PREFIX):] for hidden_name in HIDDEN_TO_VISIBLE
 }
@@ -566,7 +571,8 @@ def build_inventory(max_digits):
         for hidden_name in HIDDEN_TO_VISIBLE:
             add_hidden_state(hidden_name)
         for sealed_name in HIDDEN_TO_SEALED.values():
-            add_hidden_state(sealed_name)
+            # D50: a pending block (digit width), not an empty glyph, so a reveal cut short shows blocks.
+            add(sealed_name, constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, GLYPH_UNDERBAR))
         add(GLYPH_DEAD, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
@@ -574,6 +580,8 @@ def build_inventory(max_digits):
         # ss01 soroban rods (D39): raw outlines from bead_glyphs, shown in place of result digits.
         for value in DIGIT_VALUES:
             add(bead_glyphs.bead_glyph_name(value), str(value), None, is_result=True)
+        # Outline helper of the pending blocks (D50). Last, so that adding it moves no other glyph ID.
+        add(constants.GLYPH_PENDING_BLOCK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
