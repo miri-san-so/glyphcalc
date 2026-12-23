@@ -42,6 +42,12 @@ D55 (v2.1): every division line of the corpus (exact decimals with repetends: `2
 remainder form is chosen on the hidden result before SEAL, so an expression must show its remainder
 form, nothing, or the remainder form's pending forms (never the decimal, never a mixture).
 
+`=?` (v3 item 2.8 prototype, --font/--display of a font whose display map lists `=?` glyphs): REVEAL_EQ joins
+the dense lookups, the corpus gains test_abort_safety.qmark_lines, and every shaping that is not WRONG also
+gets the per-'=' states of test_abort_safety.qmark_states, decoded from the display map AND from the outlines
+(they must agree). Fail on any MISLEADING (a plain '=' next to blocks) or FALSE_MARK (`=?` on an '=' the
+Oracle does not recognise), and on a clean shaping whose marks differ from the marked Oracle.
+
 --control sweeps the pre-D50 Regular font (tests/fixtures/d50-control) on the versions >= 15.2 and must
 find WRONG results there: it shows the sweep detects RT4-B F1.
 
@@ -90,7 +96,7 @@ LEN_PREFIX = "~"
 STATUS_OK = "1"
 GLYPH_ID_PREFIX = "gid"
 FEATURE_RLIG = constants.FEATURE_TAGS[0]
-DENSE_LOOKUPS = (constants.LOOKUP_SEAL, constants.LOOKUP_REVEAL)
+DENSE_LOOKUPS = (constants.LOOKUP_SEAL, constants.LOOKUP_REVEAL, constants.LOOKUP_REVEAL_EQ)
 LOOKUP_BEFORE_PIPELINE = "before-rlig"
 CONTROL_DIR = os.path.join(TESTS_DIR, "fixtures", "d50-control")
 CONTROL_FONT = os.path.join(CONTROL_DIR, "GlyphCalc-preD50-Regular.ttf")
@@ -263,13 +269,15 @@ def truncated_fonts(font_path, label, control=False, display_path=None):
         raise RuntimeError(f"truncated_fonts({font_path}) failed: {error}") from error
 
 
-def corpus(max_digits, boundary_mode, tier1_digits=None):
-    """Return the sweep lines: test_abort_safety's corpus plus two of the red team's (RT4-B C1) lines.
+def corpus(max_digits, boundary_mode, tier1_digits=None, qmark=False):
+    """Return the sweep lines: test_abort_safety's corpus plus two of the red team's (RT4-B C1) lines, and for a
+    `=?` font the qmark lines.
 
     Args:
         max_digits: N.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
-        tier1_digits: W1 of a tiered-rod prototype build (adds the tier-boundary lines), or None.
+        tier1_digits: W1 of a tiered build (adds the tier-boundary lines), or None.
+        qmark: True for a `=?` font (v3 item 2.8, D57: the qmark lines).
     """
     try:
         prefix = test_harfbuzz.sentinel_prefix(boundary_mode)
@@ -280,6 +288,9 @@ def corpus(max_digits, boundary_mode, tier1_digits=None):
         lines += [f"{prefix}{longest}\u00d7{longest}= {prefix}{'9' * (constants.DEFAULT_ADDSUB_DIGITS + 1)}+1= "
                   f"{prefix}17/5=",
                   f"{prefix}{power}\u00d7{power}= {prefix}2-3= {prefix}99*99="]
+        if qmark:
+            lines += [line.rstrip() for line in test_abort_safety.qmark_lines(max_digits, prefix,
+                                                                              constants.DEFAULT_ADDSUB_DIGITS)]
         return lines
     except Exception as error:
         raise RuntimeError(f"corpus failed: {error}") from error
@@ -344,6 +355,7 @@ class Judge:
                 self.oracle = test_abort_safety.remainder_form_oracle(self.oracle)
             self.decoder = outline_decoder.OutlineDecoder(font_path)
             self.name_to_id = {internal_name(name): glyph_id for glyph_id, name in enumerate(self.decoder.glyph_order)}
+            self.has_qmark = testlib.has_qmark(self.display_map)
         except Exception as error:
             raise RuntimeError(f"Judge({font_path}) failed: {error}") from error
 
@@ -361,6 +373,28 @@ class Judge:
             raise KeyError(name)
         except Exception as error:
             raise RuntimeError(f"glyph_id({name!r}) failed: {error}") from error
+
+    def judge_qmark(self, names, clusters, text, outcome):
+        """Return (qmark states or None, visible text with `=?` marked, decoders agree) for one shaping of a `=?`
+        font (v3 item 2.8); states is None for a WRONG line.
+
+        Args:
+            names: shaped glyph names.
+            clusters: clusters.
+            text: input line.
+            outcome: the shaping's outcome from judge().
+        """
+        try:
+            internal_names = [internal_name(name) for name in names]
+            by_name = test_abort_safety.visible_text(
+                testlib.decode_glyphs(internal_names, clusters, text, self.display_map, mark_qmark=True), False)
+            by_outline = self.decoder.decode([self.glyph_id(name) for name in internal_names], clusters, text,
+                                             mark_results=False, mark_qmark=True)
+            states = (None if outcome == test_abort_safety.OUTCOME_WRONG
+                      else test_abort_safety.qmark_states(by_name, text, self.oracle))
+            return states, by_name, by_name == by_outline
+        except Exception as error:
+            raise RuntimeError(f"Judge.judge_qmark failed: {error}") from error
 
     def judge(self, names, clusters, text):
         """Return (outcome, visible text, decoders agree) for one shaping.
@@ -395,7 +429,7 @@ def sweep_font(task):
         judge = Judge(task["font"], task["display"], task["boundary"], remainder_form=bool(features))
         display_path = None if task["control"] else task["display"]
         tier1_digits = None if display_path is None else testlib.build_options(display_path)[1]
-        lines = corpus(judge.max_digits, task["boundary"], tier1_digits)
+        lines = corpus(judge.max_digits, task["boundary"], tier1_digits, judge.has_qmark)
         if features:
             lines = [text for text in lines if test_harfbuzz.is_division_line(text)]
         lookup_names = rlig_lookup_names(task["control"], display_path)
@@ -404,12 +438,20 @@ def sweep_font(task):
         label = task["label"] + (f" {features}" if features else "")
         summary = {"version": task["version"], "font": label, "lines": [], "totals": dict.fromkeys(OUTCOMES, 0),
                    "lookup_hits": {}, "problems": []}
+        if judge.has_qmark:
+            summary.update({"qmark_states": dict.fromkeys(test_abort_safety.QMARK_STATES, 0),
+                            "qmark_gaps_by_lookup": {}, "qmark_examples": []})
         for line_index, text in enumerate(lines):
             costs = [per_prefix[count][line_index][1] for count in range(len(fonts))]
             full_ok, cost, full_names, full_clusters = per_prefix[-1][line_index]
             clean_outcome, clean_seen, _agree = judge.judge(full_names, full_clusters, text)
             if not full_ok or clean_outcome != test_abort_safety.OUTCOME_CORRECT:
                 summary["problems"].append(f"{text[:40]!r}: unlimited shaping {clean_outcome} {clean_seen[:80]!r}")
+            if judge.has_qmark:
+                _states, clean_marked, clean_agree = judge.judge_qmark(full_names, full_clusters, text, clean_outcome)
+                if clean_marked != judge.oracle.render(text, mark_qmark=True) or not clean_agree:
+                    summary["problems"].append(f"{text[:40]!r}: unlimited shaping `=?` marks differ from the marked "
+                                               f"oracle or between decoders {clean_marked[:80]!r}")
             if any(later < earlier for earlier, later in zip(costs, costs[1:])):
                 summary["problems"].append(f"{text[:40]!r}: prefix costs not monotone {costs}")
             plan = plan_budgets(costs, lookup_names, task["samples"], task["full"])
@@ -425,6 +467,24 @@ def sweep_font(task):
                     examples.append({"budget": budget, "lookup": name, "outcome": outcome, "seen": seen[:160]})
                 if not agree and len(mismatches) < EXAMPLES_KEPT:
                     mismatches.append({"budget": budget, "lookup": name, "seen": seen[:160]})
+                if judge.has_qmark:
+                    states, marked_seen, marked_agree = judge.judge_qmark(names, clusters, text, outcome)
+                    if not marked_agree and len(mismatches) < EXAMPLES_KEPT:
+                        mismatches.append({"budget": budget, "lookup": name, "seen": marked_seen[:160], "qmark": True})
+                    if states is not None:
+                        for state, count in states.items():
+                            summary["qmark_states"][state] += count
+                        gaps = sum(states[state] for state in test_abort_safety.QMARK_GAPS)
+                        if gaps:
+                            summary["qmark_gaps_by_lookup"][name] = summary["qmark_gaps_by_lookup"].get(name, 0) + gaps
+                        failures = sum(states[state] for state in test_abort_safety.QMARK_FAILURES)
+                        if failures:
+                            summary["problems"].append(f"{text[:40]!r}: `=?` failure at budget {budget} in {name}: "
+                                                       f"{states} {marked_seen[:120]!r}")
+                        if (failures or states[test_abort_safety.QMARK_RESULT_MARKED]) \
+                                and len(summary["qmark_examples"]) < EXAMPLES_KEPT:
+                            summary["qmark_examples"].append({"budget": budget, "lookup": name, "states": states,
+                                                              "seen": marked_seen[:160]})
             charging = [lookup_names[index] for index in range(len(lookup_names)) if costs[index + 1] > costs[index]]
             missing = [name for name in charging if not hits.get(name)]
             for outcome, count in counts.items():
@@ -513,6 +573,8 @@ def main(argv=None):
                   + " ".join(f"{outcome} {totals[outcome]}" for outcome in OUTCOMES))
             if arguments.control:
                 continue
+            if "qmark_states" in summary:
+                print(f"      `=?` states {summary['qmark_states']}; gaps by lookup {summary['qmark_gaps_by_lookup']}")
             for problem in summary["problems"][:6]:
                 print(f"      PROBLEM {problem}")
             failed = failed or bool(summary["problems"])

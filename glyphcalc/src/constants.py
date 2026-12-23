@@ -564,24 +564,30 @@ TIERED_TOP_LEVEL_LOOKUPS = (CHAIN_TOP_LEVEL_LOOKUPS[:_LAST_SHORT_FETCH] + (LOOKU
 _AFTER_COPY_A = CHAIN_FORWARD_LOOKUPS.index(LOOKUP_COPY_A) + 1
 TIERED_FORWARD_LOOKUPS = (CHAIN_FORWARD_LOOKUPS[:_AFTER_COPY_A] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
                           + CHAIN_FORWARD_LOOKUPS[_AFTER_COPY_A:])
-# The shipped fonts' lists (tiered since v3.0).
-TOP_LEVEL_LOOKUPS = TIERED_TOP_LEVEL_LOOKUPS
+# The shipped fonts' forward lists (tiered since v3.0); TOP_LEVEL_LOOKUPS (with `=?`'s REVEAL_EQ) follows the
+# v3 item 2.8 constants below.
 FORWARD_LOOKUPS = TIERED_FORWARD_LOOKUPS
 # Key of the display map that lists the top-level lookups of a build (tests name truncated fonts by it).
 DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
 DISPLAY_KEY_TIER1_DIGITS = "tier1_digits"
 
 
-def top_level_lookups(tier1_digits=None):
-    """Return the top-level lookup names, in LookupList order, of a build with or without tiers.
+def top_level_lookups(tier1_digits=None, qmark=False):
+    """Return the top-level lookup names, in LookupList order, of a build with or without tiers and `=?`.
 
     Args:
         tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
+        qmark: truthy (a QMARK_STYLES name) for a `=?` build (v3 item 2.8, D57): REVEAL_EQ follows REVEAL.
     """
     try:
-        return CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS
+        names = CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS
+        if not qmark:
+            return names
+        names = list(names)
+        names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
+        return tuple(names)
     except Exception as error:
-        raise RuntimeError(f"top_level_lookups({tier1_digits}) failed: {error}") from error
+        raise RuntimeError(f"top_level_lookups({tier1_digits}, {qmark}) failed: {error}") from error
 
 
 def forward_lookups(tier1_digits=None):
@@ -761,3 +767,73 @@ PDF_TEXT_ENGINE_FIREFOX = "Firefox"
 PDF_TEXT_ACTUAL_TEXT_KEY = "ActualText"
 PDF_TEXT_FONT_SIZE_PX = 28
 PDF_TEXT_ZERO_WIDTH_SPACE = "\u200b"
+
+
+# ---------------------------------------------------------------------------
+# v3 item 2.8 (D57): `=?` for a recognised expression without a result (research/v3-qmark-v2.md). The
+# default since v3.0, drawn as stacked:D; `build_font.py --qmark off --variant-name NAME` builds the v2.1 '='.
+# ---------------------------------------------------------------------------
+# The confirmed '=' states (CONFIRM recognised the expression) and the sealed '=' draw `=?` until
+# REVEAL_EQ (Type 8, right after REVEAL) turns the sealed '=' next to a visible result glyph into eqShown.
+LOOKUP_REVEAL_EQ = "REVEAL_EQ"
+GLYPH_EQ_SHOWN = "eqShown"
+# Outline helper: the result-underlined '?' one cell to the right (a component only, zero advance).
+GLYPH_QMARK_TAIL = "qmarkTail"
+GLYPH_QUESTION = "question"
+QMARK_ADVANCE = 2 * ADVANCE_WIDTH
+QMARK_TAIL_OFFSET = ADVANCE_WIDTH
+# Two drawings of the mark (`build_font.py --qmark [STYLE]`, research/v3-qmark-v2.md section 9.6):
+#   wide: '=' and an underlined '?' in the next cell, advance two cells (PDFKit merges lines: not shipped);
+#   stacked: a small '?' above the '=' in the same cell (like U+225F QUESTIONED EQUAL TO), advance unchanged.
+QMARK_STYLE_WIDE = "wide"
+QMARK_STYLE_STACKED = "stacked"
+# One-cell design variants (research/v3-qmark-v2.md section 13): each draws its whole mark (its own '=' and '?')
+# in the qmarkTail outline, advance one cell. Shapes: ("h", left, right, center_y, half) a hexagonal bar,
+# ("v", center_x, bottom, top, half) a vertical bar, ("r", left, bottom, right, top) a square dot.
+QMARK_STYLE_STACKED_A = "stacked:A"
+QMARK_STYLE_STACKED_B = "stacked:B"
+QMARK_STYLE_STACKED_C = "stacked:C"
+QMARK_STYLE_STACKED_D = "stacked:D"
+QMARK_VARIANT_SHAPES = {
+    # A: a lowered, tighter '=' (lower 55 % of the cap height) with a tall '?' above it.
+    QMARK_STYLE_STACKED_A: (("h", 120, 480, 70, 35), ("h", 120, 480, 220, 35),
+                            ("h", 170, 430, 765, 32), ("v", 445, 610, 765, 32), ("h", 300, 445, 600, 32),
+                            ("v", 300, 450, 600, 32), ("r", 268, 330, 332, 394)),
+    # B: U+225F proportions: a slightly lowered '=' and a '?' of about 45 % of the cap height.
+    QMARK_STYLE_STACKED_B: (("h", 120, 480, 175, 35), ("h", 120, 480, 335, 35),
+                            ("h", 200, 400, 762, 28), ("v", 372, 650, 762, 28), ("h", 300, 372, 640, 28),
+                            ("v", 300, 545, 640, 28), ("r", 272, 455, 328, 511)),
+    # C: a dashed '=' (each bar in two pieces), lowered, with a medium '?'.
+    QMARK_STYLE_STACKED_C: (("h", 120, 270, 100, 35), ("h", 330, 480, 100, 35),
+                            ("h", 120, 270, 250, 35), ("h", 330, 480, 250, 35),
+                            ("h", 185, 415, 760, 30), ("v", 415, 620, 760, 30), ("h", 300, 415, 590, 30),
+                            ("v", 300, 480, 590, 30), ("r", 270, 370, 330, 430)),
+    # D: '=' and '?' side by side, both condensed into the one cell, the '?' at full digit height.
+    QMARK_STYLE_STACKED_D: (("h", 40, 250, 255, 35), ("h", 40, 250, 445, 35),
+                            ("h", 310, 560, 668, 32), ("v", 528, 430, 668, 32), ("h", 435, 528, 400, 32),
+                            ("v", 435, 170, 400, 32), ("r", 403, 0, 467, 64)),
+}
+QMARK_VARIANT_STYLES = tuple(QMARK_VARIANT_SHAPES)
+QMARK_STYLES = (QMARK_STYLE_WIDE, QMARK_STYLE_STACKED) + QMARK_VARIANT_STYLES
+# Cells the mark adds to the line (the Oracle's sentinel counts as this many cells in width checks).
+QMARK_EXTRA_CELLS = dict({QMARK_STYLE_WIDE: 1, QMARK_STYLE_STACKED: 0},
+                         **{style: 0 for style in QMARK_VARIANT_STYLES})
+# The stacked '?': solid bars (left, bottom, right, top) above the '=' bars (which end at y 480), under the
+# ascent (800): top bar, right bar, middle bar, stem, dot.
+QMARK_STACKED_RECTANGLES = ((210, 745, 390, 795), (340, 665, 390, 795), (275, 665, 390, 715),
+                            (275, 610, 325, 715), (275, 530, 325, 580))
+# build_font.py --qmark: the shipped drawing, and the argument that builds no mark (v2.1's '=').
+DEFAULT_QMARK_STYLE = QMARK_STYLE_STACKED_D
+QMARK_OFF = "off"
+QMARK_ARGUMENTS = QMARK_STYLES + (QMARK_OFF,)
+# Display-map keys of a qmark build: the flag and the glyphs that draw `=?` (their display text stays
+# '=', so the exported post name, the PDF text layer and copy and paste read '=').
+DISPLAY_KEY_QMARK = "qmark"
+DISPLAY_KEY_QMARK_GLYPHS = "qmark_glyphs"
+DISPLAY_KEY_QMARK_STYLE = "qmark_style"
+DISPLAY_KEY_QMARK_CELLS = "qmark_cells"
+# Test decoders write this after a '=' drawn as `=?` (mark_qmark=True); the Oracle puts it after every
+# recognised '=' that has no result.
+QMARK_SENTINEL = "\ue000"
+# The shipped fonts' top-level lookups (tiered and `=?` since v3.0).
+TOP_LEVEL_LOOKUPS = top_level_lookups(DEFAULT_TIER1_DIGITS, DEFAULT_QMARK_STYLE)

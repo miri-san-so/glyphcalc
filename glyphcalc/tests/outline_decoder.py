@@ -19,6 +19,10 @@ recognises a shaped glyph only by what it draws:
     * a result glyph whose outline also contains the full-width bar over the digit cell
       (glyph_outlines.overbar_contours) is a repeating result digit (D55): the bar is removed, the rest
       is looked up, and the text gets U+0305 COMBINING OVERLINE after it;
+    * '=' with the underlined '?' one cell to its right, '=' with the small '?' above it, or one of the one-cell
+      drawings that include their own '=' (segment_glyphs.qmark_tail_contours, every constants.QMARK_STYLES) is
+      the `=?` mark of a v3 qmark prototype (item 2.8): it decodes as '=', followed by
+      constants.QMARK_SENTINEL when decode is asked to mark it;
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
 Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts
@@ -37,6 +41,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "src"))
 
 import constants  # noqa: E402
 import glyph_outlines  # noqa: E402
+import segment_glyphs  # noqa: E402
 
 sys.path.insert(0, TESTS_DIR)
 import testlib  # noqa: E402
@@ -63,18 +68,20 @@ ASCII_LIMIT = 0x80
 class GlyphClass:
     """What a glyph ID draws: kind, decoded text (for KIND_TEXT) and whether it is a result glyph."""
 
-    def __init__(self, kind, text, is_result):
+    def __init__(self, kind, text, is_result, is_qmark=False):
         """Store the classification.
 
         Args:
             kind: one of the KIND_* constants.
             text: decoded text for KIND_TEXT, otherwise "".
             is_result: True if the outline contains the underline bar.
+            is_qmark: True for the `=?` mark of a v3 qmark prototype ('=' plus the underlined '?' tail).
         """
         try:
             self.kind = kind
             self.text = text
             self.is_result = is_result
+            self.is_qmark = is_qmark
         except Exception as error:
             raise RuntimeError(f"GlyphClass init failed: {error}") from error
 
@@ -100,6 +107,13 @@ class OutlineDecoder:
                 (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_TOP), (0, glyph_outlines.UNDERBAR_TOP)))
             self.pending_signature = frozenset(frozenset(contour) for contour in glyph_outlines.pending_block_contours())
             self.overbar_signature = frozenset(frozenset(contour) for contour in glyph_outlines.overbar_contours())
+            # Every `=?` drawing: a tail drawn with the '=' glyph (wide, stacked) or a whole mark (one-cell variants).
+            self.qmark_tail_signatures = tuple(
+                frozenset(frozenset(contour) for contour in segment_glyphs.qmark_tail_contours(style))
+                for style in constants.QMARK_STYLES)
+            self.qmark_whole_signatures = frozenset(
+                frozenset(frozenset(contour) for contour in segment_glyphs.qmark_tail_contours(style))
+                for style in constants.QMARK_VARIANT_STYLES)
             self.signature_cache = {}
             self.class_cache = {}
             self.reference = {}
@@ -172,6 +186,21 @@ class OutlineDecoder:
         except Exception as error:
             raise RuntimeError(f"classify({glyph_id}) failed: {error}") from error
 
+    def is_qmark_mark(self, body):
+        """Return True if an outline is a `=?` mark: a whole one-cell drawing that no cmap glyph draws, or the
+        cmap '=' outline plus a qmark tail.
+
+        Args:
+            body: outline signature without result bars.
+        """
+        try:
+            if body in self.qmark_whole_signatures and body not in self.reference:
+                return True
+            return any(tail < body and self.reference.get(body - tail) == [constants.CHAR_EQUAL]
+                       for tail in self.qmark_tail_signatures)
+        except Exception as error:
+            raise RuntimeError(f"is_qmark_mark failed: {error}") from error
+
     def classify_signature(self, glyph_id, signature, advance):
         """Return the GlyphClass of one glyph's outline signature.
 
@@ -195,6 +224,8 @@ class OutlineDecoder:
                     glyph_class = GlyphClass(KIND_SOURCE, "", False)
             elif body == self.pending_signature:
                 glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING, False)
+            elif not is_result and self.is_qmark_mark(body):
+                glyph_class = GlyphClass(KIND_TEXT, constants.CHAR_EQUAL, False, is_qmark=True)
             elif body in self.reference:
                 characters = self.reference[body]
                 if barred:
@@ -239,7 +270,7 @@ class OutlineDecoder:
         except Exception as error:
             raise RuntimeError(f"decomposed_base failed: {error}") from error
 
-    def decode(self, glyph_ids, clusters, text, mark_results=True):
+    def decode(self, glyph_ids, clusters, text, mark_results=True, mark_qmark=False):
         """Turn shaped glyph IDs into the text a reader would see (same format as testlib.decode_glyphs).
 
         Args:
@@ -247,6 +278,7 @@ class OutlineDecoder:
             clusters: cluster value (character index) per glyph.
             text: the input line.
             mark_results: wrap each run of result glyphs in RESULT_OPEN / RESULT_CLOSE.
+            mark_qmark: write constants.QMARK_SENTINEL after a `=?` mark (v3 qmark prototype, item 2.8).
         """
         try:
             # The same reading rules as testlib.decode_glyphs (RT4-A2/A11): logical order, honest
@@ -281,6 +313,8 @@ class OutlineDecoder:
                     continue
                 else:
                     pieces.append(testlib.composed_source(glyph_class.text, text, cluster, spans[cluster]))
+                    if mark_qmark and glyph_class.is_qmark:
+                        pieces.append(constants.QMARK_SENTINEL)
                     piece_is_base = not glyph_class.is_result
                 previous_cluster = cluster
                 previous_piece_is_base = piece_is_base

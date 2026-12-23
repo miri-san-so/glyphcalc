@@ -1,0 +1,232 @@
+PASS [Regular/ttf] 1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc: tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7
+FAIL [Regular/ttf] 1 top-level lookup count: lookups referenced by features != 28
+FAIL [Regular/ttf] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+PASS [Regular/ttf] 3 no morx / mort / kerx table: none of ('morx', 'mort', 'kerx'); 15 tables
+PASS [Regular/ttf] 3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27): none
+PASS [Regular/ttf] 3 vhea + vmtx present (upright vertical text, RT4-C C-7): both present
+FAIL [Regular/ttf] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+PASS [Regular/ttf] 4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}
+PASS [Regular/ttf] 4 the D50 pending glyphs (and only they) draw the pending block at digit width: 30 sealed glyphs, 30 pending in the inventory, not block + underbar at 600: []
+PASS [Regular/ttf] 4 every glyph's hmtx advance equals the inventory's: 3166/3166 match []
+PASS [Regular/ttf] 4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other non-zero []
+PASS [Regular/ttf] 4 vertical advance is 1 em exactly for the glyphs with a width: 3166/3166 match []
+FAIL [Regular/ttf] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+PASS [Regular/ttf] 4b post names: no result glyph names a character (the result never enters a PDF text layer): result glyphs not on U+0020: []
+PASS [Regular/ttf] 5 @WILD_1 is at most 2 contiguous glyph-ID range(s): 190 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @WILD_2 is at most 2 contiguous glyph-ID range(s): 193 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @WILD_3 is at most 2 contiguous glyph-ID range(s): 196 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @WILD_4 is at most 2 contiguous glyph-ID range(s): 199 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s): 43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s): 373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @WILD_CSA is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @WILD_READ is at most 2 contiguous glyph-ID range(s): 416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/ttf] 6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets): font 53 glyphs, expected 53
+PASS [Regular/ttf] 6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells: font 131 glyphs, expected 131
+PASS [Regular/ttf] 6 GDEF base class = every other glyph; .notdef and class 4 unassigned: base 2983 (expected 2983), unassigned=['.notdef'], component class=0
+PASS [Regular/ttf] 6 GDEF ligature and mark classes equal the independent name-pattern derivation: patterns give 53 ligatures / 131 marks
+PASS [Regular/ttf] 7 no RTL script tag registered (Regular and LCD compute there): scripts=['DFLT', 'latn']
+PASS [Regular/ttf] 10 subtable count under the sanitizer cap (per-lookup counts reported): 642 subtables in 138 lookups (cap 16384), GSUB 170892 bytes; top-level subtables: 
+PASS [Regular/woff2] 1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc: tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7
+FAIL [Regular/woff2] 1 top-level lookup count: lookups referenced by features != 28
+FAIL [Regular/woff2] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+PASS [Regular/woff2] 3 no morx / mort / kerx table: none of ('morx', 'mort', 'kerx'); 15 tables
+PASS [Regular/woff2] 3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27): none
+PASS [Regular/woff2] 3 vhea + vmtx present (upright vertical text, RT4-C C-7): both present
+FAIL [Regular/woff2] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+PASS [Regular/woff2] 4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}
+PASS [Regular/woff2] 4 the D50 pending glyphs (and only they) draw the pending block at digit width: 30 sealed glyphs, 30 pending in the inventory, not block + underbar at 600: []
+PASS [Regular/woff2] 4 every glyph's hmtx advance equals the inventory's: 3166/3166 match []
+PASS [Regular/woff2] 4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other non-zero []
+PASS [Regular/woff2] 4 vertical advance is 1 em exactly for the glyphs with a width: 3166/3166 match []
+FAIL [Regular/woff2] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+PASS [Regular/woff2] 4b post names: no result glyph names a character (the result never enters a PDF text layer): result glyphs not on U+0020: []
+PASS [Regular/woff2] 5 @WILD_1 is at most 2 contiguous glyph-ID range(s): 190 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @WILD_2 is at most 2 contiguous glyph-ID range(s): 193 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @WILD_3 is at most 2 contiguous glyph-ID range(s): 196 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @WILD_4 is at most 2 contiguous glyph-ID range(s): 199 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s): 43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s): 373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @WILD_CSA is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @WILD_READ is at most 2 contiguous glyph-ID range(s): 416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Regular/woff2] 6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets): font 53 glyphs, expected 53
+PASS [Regular/woff2] 6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells: font 131 glyphs, expected 131
+PASS [Regular/woff2] 6 GDEF base class = every other glyph; .notdef and class 4 unassigned: base 2983 (expected 2983), unassigned=['.notdef'], component class=0
+PASS [Regular/woff2] 6 GDEF ligature and mark classes equal the independent name-pattern derivation: patterns give 53 ligatures / 131 marks
+PASS [Regular/woff2] 7 no RTL script tag registered (Regular and LCD compute there): scripts=['DFLT', 'latn']
+PASS [Regular/woff2 vs ttf] WOFF2 tables identical to the TTF's: byte-compared ('GSUB', 'GDEF', 'cmap', 'COLR', 'CPAL'); differing=[]
+PASS [Regular/woff2 vs ttf] WOFF2 glyph order and hmtx metrics equal the TTF's: glyph order equal=True, hmtx equal=True
+PASS [Strict/ttf] 1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc: tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7
+FAIL [Strict/ttf] 1 top-level lookup count: lookups referenced by features != 28
+FAIL [Strict/ttf] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+PASS [Strict/ttf] 3 no morx / mort / kerx table: none of ('morx', 'mort', 'kerx'); 15 tables
+PASS [Strict/ttf] 3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27): none
+PASS [Strict/ttf] 3 vhea + vmtx present (upright vertical text, RT4-C C-7): both present
+FAIL [Strict/ttf] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+PASS [Strict/ttf] 4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}
+PASS [Strict/ttf] 4 the D50 pending glyphs (and only they) draw the pending block at digit width: 30 sealed glyphs, 30 pending in the inventory, not block + underbar at 600: []
+PASS [Strict/ttf] 4 every glyph's hmtx advance equals the inventory's: 3166/3166 match []
+PASS [Strict/ttf] 4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other non-zero []
+PASS [Strict/ttf] 4 vertical advance is 1 em exactly for the glyphs with a width: 3166/3166 match []
+FAIL [Strict/ttf] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+PASS [Strict/ttf] 4b post names: no result glyph names a character (the result never enters a PDF text layer): result glyphs not on U+0020: []
+PASS [Strict/ttf] 5 @WILD_1 is at most 2 contiguous glyph-ID range(s): 190 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @WILD_2 is at most 2 contiguous glyph-ID range(s): 193 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @WILD_3 is at most 2 contiguous glyph-ID range(s): 196 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @WILD_4 is at most 2 contiguous glyph-ID range(s): 199 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s): 43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s): 373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @WILD_CSA is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @WILD_READ is at most 2 contiguous glyph-ID range(s): 416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/ttf] 6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets): font 53 glyphs, expected 53
+PASS [Strict/ttf] 6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells: font 131 glyphs, expected 131
+PASS [Strict/ttf] 6 GDEF base class = every other glyph; .notdef and class 4 unassigned: base 2983 (expected 2983), unassigned=['.notdef'], component class=0
+PASS [Strict/ttf] 6 GDEF ligature and mark classes equal the independent name-pattern derivation: patterns give 53 ligatures / 131 marks
+PASS [Strict/ttf] 7 Strict: empty ScriptRecord for every RTL script tag (D41): 31/31 present, not empty or missing: []
+PASS [Strict/ttf] 7 Strict still computes in DFLT and latn: scripts with features=['DFLT', 'latn']
+PASS [Strict/ttf] 10 subtable count under the sanitizer cap (per-lookup counts reported): 645 subtables in 138 lookups (cap 16384), GSUB 171332 bytes; top-level subtables: 
+PASS [Strict/woff2] 1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc: tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7
+FAIL [Strict/woff2] 1 top-level lookup count: lookups referenced by features != 28
+FAIL [Strict/woff2] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+PASS [Strict/woff2] 3 no morx / mort / kerx table: none of ('morx', 'mort', 'kerx'); 15 tables
+PASS [Strict/woff2] 3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27): none
+PASS [Strict/woff2] 3 vhea + vmtx present (upright vertical text, RT4-C C-7): both present
+FAIL [Strict/woff2] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+PASS [Strict/woff2] 4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}
+PASS [Strict/woff2] 4 the D50 pending glyphs (and only they) draw the pending block at digit width: 30 sealed glyphs, 30 pending in the inventory, not block + underbar at 600: []
+PASS [Strict/woff2] 4 every glyph's hmtx advance equals the inventory's: 3166/3166 match []
+PASS [Strict/woff2] 4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other non-zero []
+PASS [Strict/woff2] 4 vertical advance is 1 em exactly for the glyphs with a width: 3166/3166 match []
+FAIL [Strict/woff2] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+PASS [Strict/woff2] 4b post names: no result glyph names a character (the result never enters a PDF text layer): result glyphs not on U+0020: []
+PASS [Strict/woff2] 5 @WILD_1 is at most 2 contiguous glyph-ID range(s): 190 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @WILD_2 is at most 2 contiguous glyph-ID range(s): 193 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @WILD_3 is at most 2 contiguous glyph-ID range(s): 196 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @WILD_4 is at most 2 contiguous glyph-ID range(s): 199 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s): 43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s): 373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @WILD_CSA is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @WILD_READ is at most 2 contiguous glyph-ID range(s): 416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [Strict/woff2] 6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets): font 53 glyphs, expected 53
+PASS [Strict/woff2] 6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells: font 131 glyphs, expected 131
+PASS [Strict/woff2] 6 GDEF base class = every other glyph; .notdef and class 4 unassigned: base 2983 (expected 2983), unassigned=['.notdef'], component class=0
+PASS [Strict/woff2] 6 GDEF ligature and mark classes equal the independent name-pattern derivation: patterns give 53 ligatures / 131 marks
+PASS [Strict/woff2] 7 Strict: empty ScriptRecord for every RTL script tag (D41): 31/31 present, not empty or missing: []
+PASS [Strict/woff2] 7 Strict still computes in DFLT and latn: scripts with features=['DFLT', 'latn']
+PASS [Strict/woff2 vs ttf] WOFF2 tables identical to the TTF's: byte-compared ('GSUB', 'GDEF', 'cmap', 'COLR', 'CPAL'); differing=[]
+PASS [Strict/woff2 vs ttf] WOFF2 glyph order and hmtx metrics equal the TTF's: glyph order equal=True, hmtx equal=True
+PASS [LCD/ttf] 1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc: tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7
+FAIL [LCD/ttf] 1 top-level lookup count: lookups referenced by features != 28
+FAIL [LCD/ttf] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+PASS [LCD/ttf] 3 no morx / mort / kerx table: none of ('morx', 'mort', 'kerx'); 17 tables
+PASS [LCD/ttf] 3 LCD has COLR + CPAL with the build's layer count: COLR layers=30, stats colr_result_glyphs=30, inventory result glyphs with component layers=30
+PASS [LCD/ttf] 3 vhea + vmtx present (upright vertical text, RT4-C C-7): both present
+FAIL [LCD/ttf] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+PASS [LCD/ttf] 4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}
+PASS [LCD/ttf] 4 the D50 pending glyphs (and only they) draw the pending block at digit width: 30 sealed glyphs, 30 pending in the inventory, not block + underbar at 600: []
+PASS [LCD/ttf] 4 every glyph's hmtx advance equals the inventory's: 3166/3166 match []
+PASS [LCD/ttf] 4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other non-zero []
+PASS [LCD/ttf] 4 vertical advance is 1 em exactly for the glyphs with a width: 3166/3166 match []
+FAIL [LCD/ttf] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+PASS [LCD/ttf] 4b post names: no result glyph names a character (the result never enters a PDF text layer): result glyphs not on U+0020: []
+PASS [LCD/ttf] 5 @WILD_1 is at most 2 contiguous glyph-ID range(s): 190 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @WILD_2 is at most 2 contiguous glyph-ID range(s): 193 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @WILD_3 is at most 2 contiguous glyph-ID range(s): 196 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @WILD_4 is at most 2 contiguous glyph-ID range(s): 199 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s): 43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s): 373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @WILD_CSA is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @WILD_READ is at most 2 contiguous glyph-ID range(s): 416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/ttf] 6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets): font 53 glyphs, expected 53
+PASS [LCD/ttf] 6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells: font 131 glyphs, expected 131
+PASS [LCD/ttf] 6 GDEF base class = every other glyph; .notdef and class 4 unassigned: base 2983 (expected 2983), unassigned=['.notdef'], component class=0
+PASS [LCD/ttf] 6 GDEF ligature and mark classes equal the independent name-pattern derivation: patterns give 53 ligatures / 131 marks
+PASS [LCD/ttf] 7 no RTL script tag registered (Regular and LCD compute there): scripts=['DFLT', 'latn']
+PASS [LCD/ttf] 10 subtable count under the sanitizer cap (per-lookup counts reported): 642 subtables in 138 lookups (cap 16384), GSUB 170892 bytes; top-level subtables: 
+PASS [LCD/woff2] 1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc: tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7
+FAIL [LCD/woff2] 1 top-level lookup count: lookups referenced by features != 28
+FAIL [LCD/woff2] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+PASS [LCD/woff2] 3 no morx / mort / kerx table: none of ('morx', 'mort', 'kerx'); 17 tables
+PASS [LCD/woff2] 3 LCD has COLR + CPAL with the build's layer count: COLR layers=30, stats colr_result_glyphs=30, inventory result glyphs with component layers=30
+PASS [LCD/woff2] 3 vhea + vmtx present (upright vertical text, RT4-C C-7): both present
+FAIL [LCD/woff2] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+PASS [LCD/woff2] 4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}
+PASS [LCD/woff2] 4 the D50 pending glyphs (and only they) draw the pending block at digit width: 30 sealed glyphs, 30 pending in the inventory, not block + underbar at 600: []
+PASS [LCD/woff2] 4 every glyph's hmtx advance equals the inventory's: 3166/3166 match []
+PASS [LCD/woff2] 4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs: 1799 internal glyphs (30 allow-listed pending), 0 other non-zero []
+PASS [LCD/woff2] 4 vertical advance is 1 em exactly for the glyphs with a width: 3166/3166 match []
+FAIL [LCD/woff2] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+PASS [LCD/woff2] 4b post names: no result glyph names a character (the result never enters a PDF text layer): result glyphs not on U+0020: []
+PASS [LCD/woff2] 5 @WILD_1 is at most 2 contiguous glyph-ID range(s): 190 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @WILD_2 is at most 2 contiguous glyph-ID range(s): 193 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @WILD_3 is at most 2 contiguous glyph-ID range(s): 196 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @WILD_4 is at most 2 contiguous glyph-ID range(s): 199 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @LAYOUT_DIV is at most 2 contiguous glyph-ID range(s): 43 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s): 373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @WILD_FILL_A is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @WILD_CSA is at most 1 contiguous glyph-ID range(s): 340 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @WILD_READ is at most 2 contiguous glyph-ID range(s): 416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @HIDDEN_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @SEALED_DIGIT is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 5 @VISIBLE_FINAL is at most 1 contiguous glyph-ID range(s): 30 glyphs in 1 range(s) (limit 1); coverage table in compiled GSUB=yes
+PASS [LCD/woff2] 6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets): font 53 glyphs, expected 53
+PASS [LCD/woff2] 6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells: font 131 glyphs, expected 131
+PASS [LCD/woff2] 6 GDEF base class = every other glyph; .notdef and class 4 unassigned: base 2983 (expected 2983), unassigned=['.notdef'], component class=0
+PASS [LCD/woff2] 6 GDEF ligature and mark classes equal the independent name-pattern derivation: patterns give 53 ligatures / 131 marks
+PASS [LCD/woff2] 7 no RTL script tag registered (Regular and LCD compute there): scripts=['DFLT', 'latn']
+PASS [LCD/woff2 vs ttf] WOFF2 tables identical to the TTF's: byte-compared ('GSUB', 'GDEF', 'cmap', 'COLR', 'CPAL'); differing=[]
+PASS [LCD/woff2 vs ttf] WOFF2 glyph order and hmtx metrics equal the TTF's: glyph order equal=True, hmtx equal=True
+PASS [LCD/ttf vs Regular] 8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular): bytes {'GSUB': 170892, 'GDEF': 76, 'cmap': 3848}; differing=[]
+PASS [LCD/ttf vs Regular] 8 glyph order is identical: 3168 glyphs
+PASS [LCD/woff2 vs Regular] 8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular): bytes {'GSUB': 170892, 'GDEF': 76, 'cmap': 3848}; differing=[]
+PASS [LCD/woff2 vs Regular] 8 glyph order is identical: 3168 glyphs
+PASS [Regular/ttf] 11 sanity: '129+871=' shapes to res1res0res0res0: result glyphs ['res1', 'res0', 'res0', 'res0'] from 198 glyphs
+PASS [Regular/ttf] 9 sanitizer budget under 25.0%: 4.00% of the binding limit (GSUB dropped after 25 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)
+PASS [Strict/ttf] 11 sanity: '129+871=' shapes to res1res0res0res0: result glyphs ['res1', 'res0', 'res0', 'res0'] from 198 glyphs
+PASS [Strict/ttf] 9 sanitizer budget under 25.0%: 4.00% of the binding limit (GSUB dropped after 25 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)
+PASS [LCD/ttf] 11 sanity: '129+871=' shapes to res1res0res0res0: result glyphs ['res1', 'res0', 'res0', 'res0'] from 198 glyphs
+PASS [LCD/ttf] 9 sanitizer budget under 25.0%: 4.00% of the binding limit (GSUB dropped after 25 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)
+[invariants] FAIL: 183/207 checks passed, 24 failed
+  FAILED [Regular/ttf] 1 top-level lookup count: lookups referenced by features != 28
+  FAILED [Regular/ttf] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+  FAILED [Regular/ttf] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+  FAILED [Regular/ttf] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+  FAILED [Regular/woff2] 1 top-level lookup count: lookups referenced by features != 28
+  FAILED [Regular/woff2] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+  FAILED [Regular/woff2] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+  FAILED [Regular/woff2] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+  FAILED [Strict/ttf] 1 top-level lookup count: lookups referenced by features != 28
+  FAILED [Strict/ttf] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+  FAILED [Strict/ttf] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+  FAILED [Strict/ttf] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+  FAILED [Strict/woff2] 1 top-level lookup count: lookups referenced by features != 28
+  FAILED [Strict/woff2] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+  FAILED [Strict/woff2] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+  FAILED [Strict/woff2] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+  FAILED [LCD/ttf] 1 top-level lookup count: lookups referenced by features != 28
+  FAILED [LCD/ttf] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+  FAILED [LCD/ttf] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+  FAILED [LCD/ttf] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []
+  FAILED [LCD/woff2] 1 top-level lookup count: lookups referenced by features != 28
+  FAILED [LCD/woff2] 2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS: 28 expected
+  FAILED [LCD/woff2] 4 glyph order equals the generator's inventory order: 3168 glyphs vs 3166 in the inventory
+  FAILED [LCD/woff2] 4b post names: typed-character state glyphs name their character, all others U+0020: 3166/3166 as expected []

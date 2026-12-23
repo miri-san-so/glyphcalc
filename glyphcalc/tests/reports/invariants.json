@@ -1,6 +1,6 @@
 {
-  "checks": 318,
-  "passed": 318,
+  "checks": 324,
+  "passed": 324,
   "failed": 0,
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
@@ -16,6 +16,12 @@
   "results": [
     {
       "font": "Regular/ttf",
+      "check": "0q `=?`: the font (eqShown), its display map and the build under test agree",
+      "status": "PASS",
+      "detail": "display map style=stacked:D, build style=stacked:D"
+    },
+    {
+      "font": "Regular/ttf",
       "check": "1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc",
       "status": "PASS",
       "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7"
@@ -24,13 +30,13 @@
       "font": "Regular/ttf",
       "check": "1 rlig holds every computing lookup and no display lookup",
       "status": "PASS",
-      "detail": "rlig=29 expected computing=29 overlap with display=0"
+      "detail": "rlig=30 expected computing=30 overlap with display=0"
     },
     {
       "font": "Regular/ttf",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[139] expected=[139]"
+      "detail": "ss01=[140] expected=[140]"
     },
     {
       "font": "Regular/ttf",
@@ -42,25 +48,25 @@
       "font": "Regular/ttf",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[140] expected=[140]"
+      "detail": "smcp=[141] expected=[141]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[140] expected=[140]"
+      "detail": "pcap=[141] expected=[141]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[141] expected=[141]"
+      "detail": "c2sc=[142] expected=[142]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[141] expected=[141]"
+      "detail": "c2pc=[142] expected=[142]"
     },
     {
       "font": "Regular/ttf",
@@ -102,7 +108,7 @@
       "font": "Regular/ttf",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "34 expected"
+      "detail": "35 expected"
     },
     {
       "font": "Regular/ttf",
@@ -126,25 +132,25 @@
       "font": "Regular/ttf",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Regular/ttf",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "34 lookups match"
+      "detail": "35 lookups match"
     },
     {
       "font": "Regular/ttf",
       "check": "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
       "status": "PASS",
-      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'REVEAL_EQ', 'SEAL'] as documented, others 0"
     },
     {
       "font": "Regular/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 142 (last=142), anchors=['zero'], alternates=3406 of 3406 glyphs (without .notdef)"
+      "detail": "CLOSURE index 143 (last=143), anchors=['zero'], alternates=3408 of 3408 glyphs (without .notdef)"
     },
     {
       "font": "Regular/ttf",
@@ -168,13 +174,13 @@
       "font": "Regular/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "3407 glyphs vs 3407 in the inventory"
+      "detail": "3409 glyphs vs 3409 in the inventory"
     },
     {
       "font": "Regular/ttf",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Regular/ttf",
@@ -186,25 +192,25 @@
       "font": "Regular/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Regular/ttf",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other non-zero []"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Regular/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Regular/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "3407/3407 as expected []"
+      "detail": "3409/3409 as expected []"
     },
     {
       "font": "Regular/ttf",
@@ -300,7 +306,7 @@
       "font": "Regular/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 3134 (expected 3134), unassigned=['.notdef'], component class=0"
+      "detail": "base 3136 (expected 3136), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/ttf",
@@ -318,7 +324,7 @@
       "font": "Regular/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "743 subtables in 143 lookups (cap 16384), GSUB 189228 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=91, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, EXPAND=1, UNHIDE=1, FETCH_1L=25, FETCH_2L=25, FETCH_3L=25, FETCH_4L=25, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "744 subtables in 144 lookups (cap 16384), GSUB 189272 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=91, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, EXPAND=1, UNHIDE=1, FETCH_1L=25, FETCH_2L=25, FETCH_3L=25, FETCH_4L=25, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -500,33 +506,45 @@
           "subtables": 2,
           "flag": 0
         },
-        "BEADS": {
+        "REVEAL_EQ": {
           "index": 139,
-          "type": 1,
+          "type": 8,
           "subtables": 1,
-          "flag": 0
+          "flag": 4
         },
-        "CAPS_LOWER": {
+        "BEADS": {
           "index": 140,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
-        "CAPS_UPPER": {
+        "CAPS_LOWER": {
           "index": 141,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
-        "CLOSURE": {
+        "CAPS_UPPER": {
           "index": 142,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CLOSURE": {
+          "index": 143,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 189228,
-      "total_subtables": 743
+      "gsub_bytes": 189272,
+      "total_subtables": 744
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "0q `=?`: the font (eqShown), its display map and the build under test agree",
+      "status": "PASS",
+      "detail": "display map style=stacked:D, build style=stacked:D"
     },
     {
       "font": "Regular/woff2",
@@ -538,13 +556,13 @@
       "font": "Regular/woff2",
       "check": "1 rlig holds every computing lookup and no display lookup",
       "status": "PASS",
-      "detail": "rlig=29 expected computing=29 overlap with display=0"
+      "detail": "rlig=30 expected computing=30 overlap with display=0"
     },
     {
       "font": "Regular/woff2",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[139] expected=[139]"
+      "detail": "ss01=[140] expected=[140]"
     },
     {
       "font": "Regular/woff2",
@@ -556,25 +574,25 @@
       "font": "Regular/woff2",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[140] expected=[140]"
+      "detail": "smcp=[141] expected=[141]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[140] expected=[140]"
+      "detail": "pcap=[141] expected=[141]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[141] expected=[141]"
+      "detail": "c2sc=[142] expected=[142]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[141] expected=[141]"
+      "detail": "c2pc=[142] expected=[142]"
     },
     {
       "font": "Regular/woff2",
@@ -616,7 +634,7 @@
       "font": "Regular/woff2",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "34 expected"
+      "detail": "35 expected"
     },
     {
       "font": "Regular/woff2",
@@ -640,25 +658,25 @@
       "font": "Regular/woff2",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Regular/woff2",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "34 lookups match"
+      "detail": "35 lookups match"
     },
     {
       "font": "Regular/woff2",
       "check": "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
       "status": "PASS",
-      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'REVEAL_EQ', 'SEAL'] as documented, others 0"
     },
     {
       "font": "Regular/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 142 (last=142), anchors=['zero'], alternates=3406 of 3406 glyphs (without .notdef)"
+      "detail": "CLOSURE index 143 (last=143), anchors=['zero'], alternates=3408 of 3408 glyphs (without .notdef)"
     },
     {
       "font": "Regular/woff2",
@@ -682,13 +700,13 @@
       "font": "Regular/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "3407 glyphs vs 3407 in the inventory"
+      "detail": "3409 glyphs vs 3409 in the inventory"
     },
     {
       "font": "Regular/woff2",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Regular/woff2",
@@ -700,25 +718,25 @@
       "font": "Regular/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Regular/woff2",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other non-zero []"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Regular/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Regular/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "3407/3407 as expected []"
+      "detail": "3409/3409 as expected []"
     },
     {
       "font": "Regular/woff2",
@@ -814,7 +832,7 @@
       "font": "Regular/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 3134 (expected 3134), unassigned=['.notdef'], component class=0"
+      "detail": "base 3136 (expected 3136), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/woff2",
@@ -842,6 +860,12 @@
     },
     {
       "font": "Strict/ttf",
+      "check": "0q `=?`: the font (eqShown), its display map and the build under test agree",
+      "status": "PASS",
+      "detail": "display map style=stacked:D, build style=stacked:D"
+    },
+    {
+      "font": "Strict/ttf",
       "check": "1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc",
       "status": "PASS",
       "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7"
@@ -850,13 +874,13 @@
       "font": "Strict/ttf",
       "check": "1 rlig holds every computing lookup and no display lookup",
       "status": "PASS",
-      "detail": "rlig=29 expected computing=29 overlap with display=0"
+      "detail": "rlig=30 expected computing=30 overlap with display=0"
     },
     {
       "font": "Strict/ttf",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[139] expected=[139]"
+      "detail": "ss01=[140] expected=[140]"
     },
     {
       "font": "Strict/ttf",
@@ -868,25 +892,25 @@
       "font": "Strict/ttf",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[140] expected=[140]"
+      "detail": "smcp=[141] expected=[141]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[140] expected=[140]"
+      "detail": "pcap=[141] expected=[141]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[141] expected=[141]"
+      "detail": "c2sc=[142] expected=[142]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[141] expected=[141]"
+      "detail": "c2pc=[142] expected=[142]"
     },
     {
       "font": "Strict/ttf",
@@ -928,7 +952,7 @@
       "font": "Strict/ttf",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "34 expected"
+      "detail": "35 expected"
     },
     {
       "font": "Strict/ttf",
@@ -952,25 +976,25 @@
       "font": "Strict/ttf",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Strict/ttf",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "34 lookups match"
+      "detail": "35 lookups match"
     },
     {
       "font": "Strict/ttf",
       "check": "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
       "status": "PASS",
-      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'REVEAL_EQ', 'SEAL'] as documented, others 0"
     },
     {
       "font": "Strict/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 142 (last=142), anchors=['zero'], alternates=3406 of 3406 glyphs (without .notdef)"
+      "detail": "CLOSURE index 143 (last=143), anchors=['zero'], alternates=3408 of 3408 glyphs (without .notdef)"
     },
     {
       "font": "Strict/ttf",
@@ -994,13 +1018,13 @@
       "font": "Strict/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "3407 glyphs vs 3407 in the inventory"
+      "detail": "3409 glyphs vs 3409 in the inventory"
     },
     {
       "font": "Strict/ttf",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Strict/ttf",
@@ -1012,25 +1036,25 @@
       "font": "Strict/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Strict/ttf",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other non-zero []"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Strict/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Strict/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "3407/3407 as expected []"
+      "detail": "3409/3409 as expected []"
     },
     {
       "font": "Strict/ttf",
@@ -1126,7 +1150,7 @@
       "font": "Strict/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 3134 (expected 3134), unassigned=['.notdef'], component class=0"
+      "detail": "base 3136 (expected 3136), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/ttf",
@@ -1150,7 +1174,7 @@
       "font": "Strict/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "746 subtables in 143 lookups (cap 16384), GSUB 189668 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=94, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, EXPAND=1, UNHIDE=1, FETCH_1L=25, FETCH_2L=25, FETCH_3L=25, FETCH_4L=25, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "747 subtables in 144 lookups (cap 16384), GSUB 189712 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=94, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, EXPAND=1, UNHIDE=1, FETCH_1L=25, FETCH_2L=25, FETCH_3L=25, FETCH_4L=25, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -1332,33 +1356,45 @@
           "subtables": 2,
           "flag": 0
         },
-        "BEADS": {
+        "REVEAL_EQ": {
           "index": 139,
-          "type": 1,
+          "type": 8,
           "subtables": 1,
-          "flag": 0
+          "flag": 4
         },
-        "CAPS_LOWER": {
+        "BEADS": {
           "index": 140,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
-        "CAPS_UPPER": {
+        "CAPS_LOWER": {
           "index": 141,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
-        "CLOSURE": {
+        "CAPS_UPPER": {
           "index": 142,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CLOSURE": {
+          "index": 143,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 189668,
-      "total_subtables": 746
+      "gsub_bytes": 189712,
+      "total_subtables": 747
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "0q `=?`: the font (eqShown), its display map and the build under test agree",
+      "status": "PASS",
+      "detail": "display map style=stacked:D, build style=stacked:D"
     },
     {
       "font": "Strict/woff2",
@@ -1370,13 +1406,13 @@
       "font": "Strict/woff2",
       "check": "1 rlig holds every computing lookup and no display lookup",
       "status": "PASS",
-      "detail": "rlig=29 expected computing=29 overlap with display=0"
+      "detail": "rlig=30 expected computing=30 overlap with display=0"
     },
     {
       "font": "Strict/woff2",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[139] expected=[139]"
+      "detail": "ss01=[140] expected=[140]"
     },
     {
       "font": "Strict/woff2",
@@ -1388,25 +1424,25 @@
       "font": "Strict/woff2",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[140] expected=[140]"
+      "detail": "smcp=[141] expected=[141]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[140] expected=[140]"
+      "detail": "pcap=[141] expected=[141]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[141] expected=[141]"
+      "detail": "c2sc=[142] expected=[142]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[141] expected=[141]"
+      "detail": "c2pc=[142] expected=[142]"
     },
     {
       "font": "Strict/woff2",
@@ -1448,7 +1484,7 @@
       "font": "Strict/woff2",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "34 expected"
+      "detail": "35 expected"
     },
     {
       "font": "Strict/woff2",
@@ -1472,25 +1508,25 @@
       "font": "Strict/woff2",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Strict/woff2",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "34 lookups match"
+      "detail": "35 lookups match"
     },
     {
       "font": "Strict/woff2",
       "check": "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
       "status": "PASS",
-      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'REVEAL_EQ', 'SEAL'] as documented, others 0"
     },
     {
       "font": "Strict/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 142 (last=142), anchors=['zero'], alternates=3406 of 3406 glyphs (without .notdef)"
+      "detail": "CLOSURE index 143 (last=143), anchors=['zero'], alternates=3408 of 3408 glyphs (without .notdef)"
     },
     {
       "font": "Strict/woff2",
@@ -1514,13 +1550,13 @@
       "font": "Strict/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "3407 glyphs vs 3407 in the inventory"
+      "detail": "3409 glyphs vs 3409 in the inventory"
     },
     {
       "font": "Strict/woff2",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Strict/woff2",
@@ -1532,25 +1568,25 @@
       "font": "Strict/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Strict/woff2",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other non-zero []"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Strict/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "Strict/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "3407/3407 as expected []"
+      "detail": "3409/3409 as expected []"
     },
     {
       "font": "Strict/woff2",
@@ -1646,7 +1682,7 @@
       "font": "Strict/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 3134 (expected 3134), unassigned=['.notdef'], component class=0"
+      "detail": "base 3136 (expected 3136), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/woff2",
@@ -1680,6 +1716,12 @@
     },
     {
       "font": "LCD/ttf",
+      "check": "0q `=?`: the font (eqShown), its display map and the build under test agree",
+      "status": "PASS",
+      "detail": "display map style=stacked:D, build style=stacked:D"
+    },
+    {
+      "font": "LCD/ttf",
       "check": "1 feature tags are exactly rlig + ss01, ss02, smcp, pcap, c2sc, c2pc",
       "status": "PASS",
       "detail": "tags=['c2pc', 'c2sc', 'pcap', 'rlig', 'smcp', 'ss01', 'ss02'] records=7"
@@ -1688,13 +1730,13 @@
       "font": "LCD/ttf",
       "check": "1 rlig holds every computing lookup and no display lookup",
       "status": "PASS",
-      "detail": "rlig=29 expected computing=29 overlap with display=0"
+      "detail": "rlig=30 expected computing=30 overlap with display=0"
     },
     {
       "font": "LCD/ttf",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[139] expected=[139]"
+      "detail": "ss01=[140] expected=[140]"
     },
     {
       "font": "LCD/ttf",
@@ -1706,25 +1748,25 @@
       "font": "LCD/ttf",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[140] expected=[140]"
+      "detail": "smcp=[141] expected=[141]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[140] expected=[140]"
+      "detail": "pcap=[141] expected=[141]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[141] expected=[141]"
+      "detail": "c2sc=[142] expected=[142]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[141] expected=[141]"
+      "detail": "c2pc=[142] expected=[142]"
     },
     {
       "font": "LCD/ttf",
@@ -1766,7 +1808,7 @@
       "font": "LCD/ttf",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "34 expected"
+      "detail": "35 expected"
     },
     {
       "font": "LCD/ttf",
@@ -1790,25 +1832,25 @@
       "font": "LCD/ttf",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "LCD/ttf",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "34 lookups match"
+      "detail": "35 lookups match"
     },
     {
       "font": "LCD/ttf",
       "check": "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
       "status": "PASS",
-      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'REVEAL_EQ', 'SEAL'] as documented, others 0"
     },
     {
       "font": "LCD/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 142 (last=142), anchors=['zero'], alternates=3406 of 3406 glyphs (without .notdef)"
+      "detail": "CLOSURE index 143 (last=143), anchors=['zero'], alternates=3408 of 3408 glyphs (without .notdef)"
     },
     {
       "font": "LCD/ttf",
@@ -1832,13 +1874,13 @@
       "font": "LCD/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "3407 glyphs vs 3407 in the inventory"
+      "detail": "3409 glyphs vs 3409 in the inventory"
     },
     {
       "font": "LCD/ttf",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "LCD/ttf",
@@ -1850,25 +1892,25 @@
       "font": "LCD/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "LCD/ttf",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other non-zero []"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "LCD/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "LCD/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "3407/3407 as expected []"
+      "detail": "3409/3409 as expected []"
     },
     {
       "font": "LCD/ttf",
@@ -1964,7 +2006,7 @@
       "font": "LCD/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 3134 (expected 3134), unassigned=['.notdef'], component class=0"
+      "detail": "base 3136 (expected 3136), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/ttf",
@@ -1982,7 +2024,7 @@
       "font": "LCD/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "743 subtables in 143 lookups (cap 16384), GSUB 189228 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=91, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, EXPAND=1, UNHIDE=1, FETCH_1L=25, FETCH_2L=25, FETCH_3L=25, FETCH_4L=25, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "744 subtables in 144 lookups (cap 16384), GSUB 189272 bytes; top-level subtables: GLUE=1, TAG=84, CONFIRM=91, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, EXPAND=1, UNHIDE=1, FETCH_1L=25, FETCH_2L=25, FETCH_3L=25, FETCH_4L=25, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=3, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -2164,33 +2206,45 @@
           "subtables": 2,
           "flag": 0
         },
-        "BEADS": {
+        "REVEAL_EQ": {
           "index": 139,
-          "type": 1,
+          "type": 8,
           "subtables": 1,
-          "flag": 0
+          "flag": 4
         },
-        "CAPS_LOWER": {
+        "BEADS": {
           "index": 140,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
-        "CAPS_UPPER": {
+        "CAPS_LOWER": {
           "index": 141,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
-        "CLOSURE": {
+        "CAPS_UPPER": {
           "index": 142,
+          "type": 1,
+          "subtables": 1,
+          "flag": 0
+        },
+        "CLOSURE": {
+          "index": 143,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 189228,
-      "total_subtables": 743
+      "gsub_bytes": 189272,
+      "total_subtables": 744
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "0q `=?`: the font (eqShown), its display map and the build under test agree",
+      "status": "PASS",
+      "detail": "display map style=stacked:D, build style=stacked:D"
     },
     {
       "font": "LCD/woff2",
@@ -2202,13 +2256,13 @@
       "font": "LCD/woff2",
       "check": "1 rlig holds every computing lookup and no display lookup",
       "status": "PASS",
-      "detail": "rlig=29 expected computing=29 overlap with display=0"
+      "detail": "rlig=30 expected computing=30 overlap with display=0"
     },
     {
       "font": "LCD/woff2",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[139] expected=[139]"
+      "detail": "ss01=[140] expected=[140]"
     },
     {
       "font": "LCD/woff2",
@@ -2220,25 +2274,25 @@
       "font": "LCD/woff2",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[140] expected=[140]"
+      "detail": "smcp=[141] expected=[141]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[140] expected=[140]"
+      "detail": "pcap=[141] expected=[141]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[141] expected=[141]"
+      "detail": "c2sc=[142] expected=[142]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[141] expected=[141]"
+      "detail": "c2pc=[142] expected=[142]"
     },
     {
       "font": "LCD/woff2",
@@ -2280,7 +2334,7 @@
       "font": "LCD/woff2",
       "check": "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS",
       "status": "PASS",
-      "detail": "34 expected"
+      "detail": "35 expected"
     },
     {
       "font": "LCD/woff2",
@@ -2304,25 +2358,25 @@
       "font": "LCD/woff2",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'CLOSURE']"
+      "detail": "SEAL index 135, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "LCD/woff2",
       "check": "2 every top-level lookup has its documented inner type",
       "status": "PASS",
-      "detail": "34 lookups match"
+      "detail": "35 lookups match"
     },
     {
       "font": "LCD/woff2",
       "check": "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
       "status": "PASS",
-      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'SEAL'] as documented, others 0"
+      "detail": "flags ['FETCH_1', 'FETCH_1L', 'FETCH_2', 'FETCH_2L', 'FETCH_3', 'FETCH_3L', 'FETCH_4', 'FETCH_4L', 'MUL_FILL_A0', 'MUL_READ', 'REVEAL_EQ', 'SEAL'] as documented, others 0"
     },
     {
       "font": "LCD/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 142 (last=142), anchors=['zero'], alternates=3406 of 3406 glyphs (without .notdef)"
+      "detail": "CLOSURE index 143 (last=143), anchors=['zero'], alternates=3408 of 3408 glyphs (without .notdef)"
     },
     {
       "font": "LCD/woff2",
@@ -2346,13 +2400,13 @@
       "font": "LCD/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "3407 glyphs vs 3407 in the inventory"
+      "detail": "3409 glyphs vs 3409 in the inventory"
     },
     {
       "font": "LCD/woff2",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "LCD/woff2",
@@ -2364,25 +2418,25 @@
       "font": "LCD/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "LCD/woff2",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1954 internal glyphs (30 allow-listed pending), 0 other non-zero []"
+      "detail": "1955 internal glyphs (30 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "LCD/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "3407/3407 match []"
+      "detail": "3409/3409 match []"
     },
     {
       "font": "LCD/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "3407/3407 as expected []"
+      "detail": "3409/3409 as expected []"
     },
     {
       "font": "LCD/woff2",
@@ -2478,7 +2532,7 @@
       "font": "LCD/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 3134 (expected 3134), unassigned=['.notdef'], component class=0"
+      "detail": "base 3136 (expected 3136), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/woff2",
@@ -2508,25 +2562,25 @@
       "font": "LCD/ttf vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 189228, 'GDEF': 76, 'cmap': 3888}; differing=[]"
+      "detail": "bytes {'GSUB': 189272, 'GDEF': 76, 'cmap': 3888}; differing=[]"
     },
     {
       "font": "LCD/ttf vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "3407 glyphs"
+      "detail": "3409 glyphs"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 189228, 'GDEF': 76, 'cmap': 3888}; differing=[]"
+      "detail": "bytes {'GSUB': 189272, 'GDEF': 76, 'cmap': 3888}; differing=[]"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "3407 glyphs"
+      "detail": "3409 glyphs"
     },
     {
       "font": "Regular/ttf",

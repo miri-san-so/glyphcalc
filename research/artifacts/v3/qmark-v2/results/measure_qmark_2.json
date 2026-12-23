@@ -1,0 +1,193 @@
+{
+ "sizes": {
+  "Regular": {
+   "glyph_count": {
+    "main": 3166,
+    "qmark": 3168,
+    "delta": 2
+   },
+   "lookup_count_total": {
+    "main": 137,
+    "qmark": 138,
+    "delta": 1
+   },
+   "lookup_count_top_level": {
+    "main": 28,
+    "qmark": 29,
+    "delta": 1
+   },
+   "subtable_count": {
+    "main": 641,
+    "qmark": 642,
+    "delta": 1
+   },
+   "gsub_bytes": {
+    "main": 170848,
+    "qmark": 170892,
+    "delta": 44
+   },
+   "ttf_bytes": {
+    "main": 332012,
+    "qmark": 332420,
+    "delta": 408
+   },
+   "woff2_bytes": {
+    "main": 36240,
+    "qmark": 36304,
+    "delta": 64
+   },
+   "worst_growth_ratio_addsub": {
+    "main": 48.25,
+    "qmark": 48.25,
+    "delta": 0.0
+   }
+  },
+  "Strict": {
+   "glyph_count": {
+    "main": 3166,
+    "qmark": 3168,
+    "delta": 2
+   },
+   "lookup_count_total": {
+    "main": 137,
+    "qmark": 138,
+    "delta": 1
+   },
+   "lookup_count_top_level": {
+    "main": 28,
+    "qmark": 29,
+    "delta": 1
+   },
+   "subtable_count": {
+    "main": 644,
+    "qmark": 645,
+    "delta": 1
+   },
+   "gsub_bytes": {
+    "main": 171288,
+    "qmark": 171332,
+    "delta": 44
+   },
+   "ttf_bytes": {
+    "main": 332488,
+    "qmark": 332896,
+    "delta": 408
+   },
+   "woff2_bytes": {
+    "main": 36624,
+    "qmark": 36540,
+    "delta": -84
+   },
+   "worst_growth_ratio_addsub": {
+    "main": 48.25,
+    "qmark": 48.25,
+    "delta": 0.0
+   }
+  },
+  "LCD": {
+   "glyph_count": {
+    "main": 3166,
+    "qmark": 3168,
+    "delta": 2
+   },
+   "lookup_count_total": {
+    "main": 137,
+    "qmark": 138,
+    "delta": 1
+   },
+   "lookup_count_top_level": {
+    "main": 28,
+    "qmark": 29,
+    "delta": 1
+   },
+   "subtable_count": {
+    "main": 641,
+    "qmark": 642,
+    "delta": 1
+   },
+   "gsub_bytes": {
+    "main": 170848,
+    "qmark": 170892,
+    "delta": 44
+   },
+   "ttf_bytes": {
+    "main": 332532,
+    "qmark": 332940,
+    "delta": 408
+   },
+   "woff2_bytes": {
+    "main": 36352,
+    "qmark": 36464,
+    "delta": 112
+   },
+   "worst_growth_ratio_addsub": {
+    "main": 48.25,
+    "qmark": 48.25,
+    "delta": 0.0
+   }
+  }
+ },
+ "timing_regular_us": {
+  "one_plus_one": {
+   "main": 299.3,
+   "qmark": 299.7,
+   "ratio": 1.001,
+   "rounds": 1500
+  },
+  "short_add": {
+   "main": 342.7,
+   "qmark": 342.9,
+   "ratio": 1.001,
+   "rounds": 1500
+  },
+  "canary": {
+   "main": 440.9,
+   "qmark": 441.3,
+   "ratio": 1.001,
+   "rounds": 1500
+  },
+  "add_160_160": {
+   "main": 15712.9,
+   "qmark": 16257.3,
+   "ratio": 1.035,
+   "rounds": 150
+  },
+  "mul_20x20": {
+   "main": 6502.7,
+   "qmark": 6729.9,
+   "ratio": 1.035,
+   "rounds": 150
+  },
+  "mul_512": {
+   "main": 482.9,
+   "qmark": 484.8,
+   "ratio": 1.004,
+   "rounds": 1500
+  },
+  "div_22_7": {
+   "main": 38.5,
+   "qmark": 38.6,
+   "ratio": 1.004,
+   "rounds": 1500
+  },
+  "fifty_sums": {
+   "main": 19258.2,
+   "qmark": 19071.9,
+   "ratio": 0.99,
+   "rounds": 150
+  },
+  "over_limit_mul": {
+   "main": 687.3,
+   "qmark": 687.7,
+   "ratio": 1.001,
+   "rounds": 1500
+  },
+  "prose": {
+   "main": 62.7,
+   "qmark": 63.1,
+   "ratio": 1.005,
+   "rounds": 150
+  }
+ },
+ "harfbuzz": "uharfbuzz 0.57.0"
+}

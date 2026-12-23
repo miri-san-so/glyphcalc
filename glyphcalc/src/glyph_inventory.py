@@ -78,6 +78,7 @@ leave a truncated number. REVEAL turns every block into its digit (or back into 
 SEAL was cut inside that expression), so a finished shaping never shows one.
 """
 
+import dataclasses
 from dataclasses import dataclass
 
 import bead_glyphs
@@ -881,15 +882,18 @@ def carry_limit(chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
 
 
 def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS, tier1_digits=constants.DEFAULT_TIER1_DIGITS):
+                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS, tier1_digits=constants.DEFAULT_TIER1_DIGITS,
+                    qmark=constants.DEFAULT_QMARK_STYLE):
     """Return the ordered list of GlyphSpec for a font with N = max_digits.
 
     Args:
         max_digits: maximum digits per operand of x and / (N).
         fraction_digits: F, fraction digits per + / - operand (D-SYNTAX).
         chain_operands: M, operands per + / - chain (D-SYNTAX).
-        tier1_digits: W1 of the tiered-rod prototype (research/v3-tiers-v2.md), or None (main: no
-            tier glyphs, the glyph order is main's exactly).
+        tier1_digits: W1 of the tiered rods (D56, the default since v3.0), or None (v2's single frame: no
+            tier glyphs).
+        qmark: the `=?` drawing (v3 item 2.8, D57, default stacked:D): the recognised '=' states draw `=?`,
+            and eqShown and qmarkTail are appended last. None or False: no mark (v2.1's '=' glyphs).
     """
     try:
         inventory = []
@@ -1138,9 +1142,57 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         # ss02 hidden remainder-form ligatures (D55): intermediate states, last for the same reason.
         for remainder in DIVISION_REMAINDERS:
             add_hidden_state(remainder_form_glyph(remainder))
+        if qmark:
+            return qmark_inventory(inventory, qmark)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
+
+
+def qmark_glyph_names():
+    """Return the '=' states that draw `=?` in a qmark build (v3 item 2.8): the ones CONFIRM writes for a
+    recognised expression (eqC, eqX, eqD0..eqD9) and the sealed eqDone. TAG's candidates eqAT / eqDT stay
+    plain: CONFIRM turns most of them back into '=' (dates, `x1=`), so marking them would put a '?' on text
+    that is not an expression whenever an abort lands in TAG or CONFIRM."""
+    try:
+        return ([GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL] + [f"eqD{value}" for value in DIGIT_VALUES]
+                + [GLYPH_EQ_DONE])
+    except Exception as error:
+        raise RuntimeError(f"qmark_glyph_names failed: {error}") from error
+
+
+def qmark_inventory(inventory, style=constants.DEFAULT_QMARK_STYLE):
+    """Return a qmark build's inventory: every qmark glyph draws `=?` (its display text stays '=', so its post
+    name and PDF text stay '='), and two glyphs are appended last, so no other glyph ID moves: eqShown (a
+    plain '=' that REVEAL_EQ writes next to a revealed result) and the outline helper qmarkTail.
+
+    Args:
+        inventory: the list of GlyphSpec without the mark.
+        style: constants.QMARK_STYLE_WIDE (two cells), QMARK_STYLE_STACKED (the '?' above the '=', one cell)
+            or a one-cell variant (QMARK_VARIANT_STYLES: qmarkTail draws the whole mark, its own '=' included);
+            True (the plain --qmark of the first prototype) means wide.
+    """
+    try:
+        marked = set(qmark_glyph_names())
+        is_variant = style in constants.QMARK_VARIANT_STYLES
+        advance = (constants.ADVANCE_WIDTH if is_variant or style == constants.QMARK_STYLE_STACKED
+                   else constants.QMARK_ADVANCE)
+        components = ((constants.GLYPH_QMARK_TAIL,) if is_variant
+                      else (constants.GLYPH_EQUAL, constants.GLYPH_QMARK_TAIL))
+        patched = []
+        for spec in inventory:
+            if spec.name in marked:
+                spec = dataclasses.replace(spec, component=components, advance=advance)
+                marked.discard(spec.name)
+            patched.append(spec)
+        if marked:
+            raise ValueError(f"qmark glyphs missing from the inventory: {sorted(marked)}")
+        patched.append(GlyphSpec(constants.GLYPH_EQ_SHOWN, constants.CHAR_EQUAL, constants.GLYPH_EQUAL))
+        patched.append(GlyphSpec(constants.GLYPH_QMARK_TAIL, constants.DISPLAY_EMPTY, None,
+                                 advance=constants.ZERO_WIDTH))
+        return patched
+    except Exception as error:
+        raise RuntimeError(f"qmark_inventory failed: {error}") from error
 
 
 def result_layer_glyph(spec):

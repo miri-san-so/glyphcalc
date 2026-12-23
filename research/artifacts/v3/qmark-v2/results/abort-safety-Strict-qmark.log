@@ -1,0 +1,70 @@
+[abort Strict-qmark] =129+871=                                    aborted  131: correct    8 no-result  123 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =3-5=                                        aborted  136: correct   10 no-result  126 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1−2=                                        aborted  136: correct   10 no-result  126 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =12×9=                                       aborted   82: correct    3 no-result   79 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =17/5=                                       aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =7÷0=                                        aborted    6: correct    0 no-result    6 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1+1=                                        aborted  135: correct    9 no-result  126 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999+99999999999999999999=  aborted   99: correct    2 no-result   97 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999+1=                     aborted  108: correct    4 no-result  104 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1-99999999999999999999=                     aborted  107: correct    4 no-result  103 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =10000000000000000000-1=                     aborted  107: correct    3 no-result  104 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999-10000000000000000000=  aborted   97: correct    2 no-result   95 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999*9=                     aborted   66: correct    2 no-result   64 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999×7=                     aborted   66: correct    2 no-result   64 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999/7=                     aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =10000000000000000000÷9=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =12345678901234567890-98765432109876543210=  aborted   99: correct    2 no-result   97 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =98765432109876543210/3=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1.5+2.25=                                   aborted  126: correct    7 no-result  119 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =-3+5=                                       aborted  135: correct    9 no-result  126 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =0.5-0.5=                                    aborted  131: correct    8 no-result  123 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =-1.25-0.75=                                 aborted  118: correct    7 no-result  111 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =10−2−3=                                     aborted  149: correct    9 no-result  140 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1-2+3-4=                                    aborted  161: correct    8 no-result  153 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1+2+3+4=                                    aborted  161: correct    8 no-result  153 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =22/7=                                       aborted   49: correct    2 no-result   47 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1/7=                                        aborted   49: correct    2 no-result   47 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =10/3=                                       aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1/6=                                        aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =7/8=                                        aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999÷7=                     aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =10000000000000000000/7=                     aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =-99999999999999999999.99999999-999999999999 aborted  105: correct    1 no-result  104 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999.99999999+0.00000001=   aborted   90: correct    2 no-result   88 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =129+871= =3-5= =12×9= =17/5=                aborted  174: correct    7 no-result  163 partial    4 pending    0 WRONG    0
+[abort Strict-qmark] =22/7= =1/7= =10/3= =7/8= =15/5=             aborted   63: correct    2 no-result   58 partial    3 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999+99999999999999999999=  aborted  111: correct    2 no-result  107 partial    2 pending    0 WRONG    0
+[abort Strict-qmark] =1.5+2= =-3+5= =1-2+3-4= =0.1+0.2=           aborted  172: correct    9 no-result  156 partial    7 pending    0 WRONG    0
+[abort Strict-qmark] =99999999999999999999×99999999999999999999=  aborted  104: correct    1 no-result  103 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1×99999999999999999999=                     aborted  118: correct    1 no-result  117 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =512*512=                                    aborted  149: correct    3 no-result  146 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =7777777777×77777777779=                     aborted  151: correct    2 no-result  149 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1×999999999999999999999=                    aborted  112: correct  112 no-result    0 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =3×7= =45×67= =891×234= =5678*9012=          aborted  157: correct    2 no-result  152 partial    3 pending    0 WRONG    0
+[abort Strict-qmark] =9999999999999999999999999999999999999999999 aborted   56: correct    1 no-result   55 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =9999999999999999999999999999999999999999999 aborted   55: correct    0 no-result   55 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =1111111111111111111111111111111111111111111 aborted   55: correct    0 no-result   55 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =9999999999999999999999999999999999999999999 aborted   75: correct    0 no-result   73 partial    2 pending    0 WRONG    0
+[abort Strict-qmark] =-999999999999999999999999999999999999999999 aborted   44: correct    1 no-result   43 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =2+2=5 x1= 2024-12-23= 10-2-3= =129+871=     aborted   95: correct    3 no-result   92 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =9999999999999999999999999999999999999999999 aborted  115: correct    1 no-result  114 partial    0 pending    0 WRONG    0
+[abort Strict-qmark] =7-9=(-2) =1.5+2= =5*777777777777777777777=  aborted  164: correct    2 no-result  161 partial    1 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =17/5=                                       aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =7÷0=                                        aborted    6: correct    0 no-result    6 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =99999999999999999999/7=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =10000000000000000000÷9=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =98765432109876543210/3=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =22/7=                                       aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =1/7=                                        aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =10/3=                                       aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =1/6=                                        aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =7/8=                                        aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =99999999999999999999÷7=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =10000000000000000000/7=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =129+871= =3-5= =12×9= =17/5=                aborted  174: correct    7 no-result  163 partial    4 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =22/7= =1/7= =10/3= =7/8= =15/5=             aborted   64: correct    2 no-result   58 partial    4 pending    0 WRONG    0
+[abort Strict-qmark [ss02]] =7-9=(-2) =1.5+2= =5*777777777777777777777=  aborted  164: correct    2 no-result  161 partial    1 pending    0 WRONG    0
+ABORT SAFETY Strict-qmark: 5856 aborted shapings -> correct 310, no result 5515, partial 31, pending 0, WRONG 0 => FAIL-CLOSED -> /private/tmp/claude-501/s/017868631822/scratchpad/qmark/reports/abort-safety-Strict-qmark.json
+per-lookup abort hits (all lines, all pads): {'GLUE': 187, 'TAG': 147, 'CONFIRM': 139, 'FETCH_1': 948, 'FETCH_2': 854, 'FETCH_3': 376, 'FETCH_4': 330, 'NORMALIZE': 179, 'LOCAL': 117, 'SEAL': 278, 'REVEAL_EQ': 166, 'burners': 201, 'REVEAL': 32, 'MUL_FILL_A0': 163, 'MUL_CSA': 279, 'MUL_CARRY': 17, 'MUL_READ': 377, 'ZEROS': 197, 'COPY_A': 520, 'REMAINDER': 62, 'RIPPLE': 6, 'PAD_OPERANDS': 4, 'MUL_FILL_A': 277}
+QMARK Strict-qmark: '=' states over all aborted shapings {'result_plain': 353, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 7684, 'no_result_unmarked': 946, 'unfinished_marked': 609, 'unfinished_unmarked': 61, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 307, 'TAG': 237, 'CONFIRM': 172, 'burners': 291}; clean mismatches 0 => PASS

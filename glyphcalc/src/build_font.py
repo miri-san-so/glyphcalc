@@ -9,6 +9,9 @@ Usage:
                                                    # a variant engine under its own family name: here
                                                    # v2's single + / - frame ("GlyphCalc Chain"); the
                                                    # shipped fonts have tiered rods, W1 = 20 (D56)
+    python3 src/build_font.py --qmark off --variant-name Plain --output-dir /tmp/plain
+                                                   # no `=?` (v2.1's '=', "GlyphCalc Plain"); the shipped
+                                                   # fonts draw `=?` as stacked:D until the result shows (D57)
 
 Fonts (decisions RT1-1 and RT1-6):
     GlyphCalc-Regular  loose left boundary (`129+871=`), no COLR, underlined result digits
@@ -76,6 +79,11 @@ def parse_arguments(argv=None):
                             help="tiered + / - rods with a short tier of W1 integer digits (D56, "
                                  "research/v3-tiers-v2.md; default %(default)s); 0: v2's single frame. "
                                  "Anything but the default needs --variant-name")
+        parser.add_argument("--qmark", default=constants.DEFAULT_QMARK_STYLE, choices=constants.QMARK_ARGUMENTS,
+                            help="a recognised '=' draws `=?` until its result is revealed (v3 item 2.8, D57, "
+                                 "research/v3-qmark-v2.md): the drawing (default %(default)s; stacked:A..C, "
+                                 "stacked and wide are the other designs of section 13), or off for v2.1's '='. "
+                                 "Anything but the default needs --variant-name")
         parser.add_argument("--variant-name", default=None,
                             help="build a variant named GlyphCalc<NAME>-<style> (family 'GlyphCalc NAME') into "
                                  "--output-dir, so it never replaces a shipped font (run_all.sh --tiers-dir: Tiers)")
@@ -84,7 +92,7 @@ def parse_arguments(argv=None):
         raise RuntimeError(f"parse_arguments failed: {error}") from error
 
 
-def build_raw_outline(glyph_name):
+def build_raw_outline(glyph_name, qmark_style=constants.DEFAULT_QMARK_STYLE):
     """Return the TrueType glyph for a raw (non-composite) glyph.
 
     Args:
@@ -101,6 +109,8 @@ def build_raw_outline(glyph_name):
             return outlines.draw_contours(outlines.underbar_contours())
         if glyph_name == constants.GLYPH_PENDING_BLOCK:
             return outlines.draw_contours(outlines.pending_block_contours())
+        if glyph_name == constants.GLYPH_QMARK_TAIL:
+            return outlines.draw_contours(segment_glyphs.qmark_tail_contours(qmark_style))
         if glyph_name == inventory.GLYPH_OVERBAR:
             return outlines.draw_contours(outlines.overbar_contours())
         if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
@@ -127,14 +137,16 @@ def build_composite(component_names, raw_glyphs):
         raise RuntimeError(f"build_composite({component_names}) failed: {error}") from error
 
 
-def build_glyphs(glyph_specs):
+def build_glyphs(glyph_specs, qmark_style=constants.DEFAULT_QMARK_STYLE):
     """Return the dict of TrueType glyph objects for the whole inventory.
 
     Args:
         glyph_specs: list of GlyphSpec.
+        qmark_style: drawing of the `=?` mark in a qmark build (unused otherwise).
     """
     try:
-        raw_glyphs = {spec.name: build_raw_outline(spec.name) for spec in glyph_specs if spec.component is None}
+        raw_glyphs = {spec.name: build_raw_outline(spec.name, qmark_style)
+                      for spec in glyph_specs if spec.component is None}
         glyph_objects = {}
         for spec in glyph_specs:
             if spec.component is None:
@@ -381,7 +393,7 @@ def compiled_context_extent(gsub):
         raise RuntimeError(f"compiled_context_extent failed: {error}") from error
 
 
-def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None):
+def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None, qmark_style=None):
     """Read back the compiled font and return counts and sizes.
 
     Args:
@@ -390,6 +402,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
         max_digits: N (operand digits of x and /).
         addsub_digits: W (operand digits of + and -).
         tier1_digits: W1 of a tiered build (the default), or None (the single-frame variant).
+        qmark_style: the `=?` drawing (one more top-level lookup, REVEAL_EQ), or None (no mark).
     """
     try:
         font = TTFont(font_path)
@@ -404,7 +417,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
             feature_lookups.setdefault(feature_record.FeatureTag, list(feature_record.Feature.LookupListIndex))
         chain_rods = gsub_program.rod_count(addsub_digits)
         longest_backtrack, longest_context = compiled_context_extent(gsub)
-        top_level = constants.top_level_lookups(tier1_digits)
+        top_level = constants.top_level_lookups(tier1_digits, qmark_style)
         # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
         short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
         return {
@@ -486,7 +499,8 @@ def style_for(boundary_mode, use_colr):
 
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
-               tier1_digits=constants.DEFAULT_TIER1_DIGITS, variant_name=None):
+               tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
+               variant_name=None):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -496,8 +510,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         use_colr: add the COLRv0 ghost-8 result layers (LCD style).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
         tier1_digits: W1 of the tiered + / - rods (D56, default 20), or None for v2's single frame.
-        variant_name: None for a shipped-name font (default engine only), else the variant's name: the
-            font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
+        qmark_style: the `=?` drawing of a recognised '=' without a result (v3 item 2.8, D57, default
+            stacked:D; constants.QMARK_STYLES), or None for v2.1's plain '='.
+        variant_name: None for a shipped-name font (default engine and drawing only), else the variant's
+            name: the font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
     """
     try:
         started = time.perf_counter()
@@ -505,6 +521,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if variant_name is None:
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
                 raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
+            if qmark_style != constants.DEFAULT_QMARK_STYLE:
+                raise ValueError("a non-default --qmark needs --variant-name (it never makes a shipped-name font)")
             basename = constants.font_basename(style_name)
             family_base = constants.FAMILY_NAME
         else:
@@ -520,13 +538,13 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                      for key, path in paths.items()}
         for path in paths.values():
             os.makedirs(os.path.dirname(path), exist_ok=True)
-        glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits)
+        glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits, qmark=qmark_style)
         glyph_order = [spec.name for spec in glyph_specs]
 
         builder = FontBuilder(constants.UNITS_PER_EM, isTTF=True)
         builder.setupGlyphOrder(glyph_order)
         builder.setupCharacterMap(dict(constants.CMAP_ENTRIES))
-        builder.setupGlyf(build_glyphs(glyph_specs))
+        builder.setupGlyf(build_glyphs(glyph_specs, qmark_style or constants.DEFAULT_QMARK_STYLE))
         builder.setupHorizontalMetrics(compute_metrics(builder.font, glyph_specs))
         builder.setupHorizontalHeader(ascent=constants.ASCENT, descent=constants.DESCENT)
         builder.setupVerticalMetrics(compute_vertical_metrics(builder.font, glyph_specs))
@@ -546,7 +564,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupPost(keepGlyphNames=True, isFixedPitch=1)
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
-        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, tier1_digits)
+        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, tier1_digits,
+                                                     qmark_style)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -573,11 +592,17 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                            "display": display_map}
         # Every build names its engine and lookup list (the test harness truncates fonts by it).
         display_payload[constants.DISPLAY_KEY_TIER1_DIGITS] = tier1_digits
-        display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(tier1_digits))
+        display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(tier1_digits,
+                                                                                                     qmark_style))
+        if qmark_style:
+            display_payload[constants.DISPLAY_KEY_QMARK] = True
+            display_payload[constants.DISPLAY_KEY_QMARK_GLYPHS] = inventory.qmark_glyph_names()
+            display_payload[constants.DISPLAY_KEY_QMARK_STYLE] = qmark_style
+            display_payload[constants.DISPLAY_KEY_QMARK_CELLS] = constants.QMARK_EXTRA_CELLS[qmark_style]
         with open(paths["display"], "w", encoding="utf-8") as display_file:
             json.dump(display_payload, display_file, indent=0, ensure_ascii=False)
 
-        stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits, tier1_digits)
+        stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits, tier1_digits, qmark_style)
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
@@ -611,10 +636,12 @@ def main(argv=None):
         else:
             variants = ((None, arguments.boundary, arguments.colr),)
         tier1_digits = None if arguments.tier1_digits == constants.UNTIERED_TIER1_ARGUMENT else arguments.tier1_digits
+        qmark_style = None if arguments.qmark == constants.QMARK_OFF else arguments.qmark
         for _style, boundary_mode, use_colr in variants:
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
                                boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
-                               tier1_digits=tier1_digits, variant_name=arguments.variant_name)
+                               tier1_digits=tier1_digits, qmark_style=qmark_style,
+                               variant_name=arguments.variant_name)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

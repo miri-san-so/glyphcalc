@@ -3455,7 +3455,9 @@
 "hRemForm5": "⁇",
 "hRemForm6": "⁇",
 "hRemForm7": "⁇",
-"hRemForm8": "⁇"
+"hRemForm8": "⁇",
+"eqShown": "=",
+"qmarkTail": ""
 },
 "tier1_digits": 20,
 "top_level_lookups": [
@@ -3489,9 +3491,28 @@
 "REMFORM_SPLIT",
 "SEAL",
 "REVEAL",
+"REVEAL_EQ",
 "BEADS",
 "CAPS_LOWER",
 "CAPS_UPPER",
 "CLOSURE"
-]
+],
+"qmark": true,
+"qmark_glyphs": [
+"eqC",
+"eqX",
+"eqD0",
+"eqD1",
+"eqD2",
+"eqD3",
+"eqD4",
+"eqD5",
+"eqD6",
+"eqD7",
+"eqD8",
+"eqD9",
+"eqDone"
+],
+"qmark_style": "stacked:D",
+"qmark_cells": 0
 }

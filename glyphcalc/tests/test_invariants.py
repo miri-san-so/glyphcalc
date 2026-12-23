@@ -18,7 +18,8 @@ sanitizer percentage, the end-to-end tests) or not at all:
      of every (divisor, remainder) pair, as the test oracle's own number theory writes them, into the
      hidden ligature of that remainder; SPLIT turns that ligature into hRem and the remainder digit.
   2. Lookup order (D26, D33, D34): the top-level lookups are the lookups the features reference;
-     in index order they equal constants.TOP_LEVEL_LOOKUPS; GLUE is the first lookup of rlig; SEAL is
+     in index order they equal constants.TOP_LEVEL_LOOKUPS (plus REVEAL_EQ after REVEAL for a v3 qmark build,
+     checked by 0q against its display map); GLUE is the first lookup of rlig; SEAL is
      the last forward (Type 1/2/6) pass and only REVEAL (Type 8) and CLOSURE (Type 3) follow it; each
      top-level lookup has the documented inner type and lookup flag; CLOSURE maps zero to
      [zero, every other glyph].
@@ -126,6 +127,8 @@ EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_PASSES})
 # Tiered builds (D56): EXPAND inserts the long frame, UNHIDE restores the operands.
 EXPECTED_INNER_TYPES.update({constants.LOOKUP_EXPAND: 2, constants.LOOKUP_UNHIDE: 1})
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_LONG_PASSES})
+# `=?` builds (v3 item 2.8, D57; the default since v3.0, not a `--qmark off` build).
+EXPECTED_INNER_TYPES[constants.LOOKUP_REVEAL_EQ] = 8
 TABLE_VHEA = "vhea"
 TABLE_VMTX = "vmtx"
 VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
@@ -139,6 +142,7 @@ EXPECTED_LOOKUP_FLAGS = {
 }
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_PASSES})
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_LONG_PASSES})
+EXPECTED_LOOKUP_FLAGS[constants.LOOKUP_REVEAL_EQ] = FLAG_IGNORE_LIGATURES   # `=?` builds (skips bq)
 # Wildcard classes of the long fixed-distance reads and the maximum number of contiguous
 # glyph-ID ranges each may occupy. "one or two contiguous ID ranges" is the documented design
 # (research/v2-multiply.md, glyph_inventory layout block); the one-range entries are the ones the
@@ -188,9 +192,11 @@ SANITY_RESULT_PREFIX = inventory.VISIBLE_PREFIX
 NO_RESULTS_ANYWHERE = "-"
 KEY_TIERS_DIR = "dir"
 KEY_TIER1_DIGITS = "tier1_digits"
-# Set once by main() (configure_tiers): the --tiers-dir directory (None: the shipped fonts) and the W1 read
-# from the build's stats (None: a single-frame build).
-TIERS_BUILD = {KEY_TIERS_DIR: None, KEY_TIER1_DIGITS: None}
+KEY_QMARK_STYLE = "qmark_style"
+# Set once by main() (configure_tiers): the --tiers-dir directory (None: the shipped fonts), the W1 read
+# from the build's stats (None: a single-frame build) and the `=?` drawing read from its display map (None:
+# a `--qmark off` build).
+TIERS_BUILD = {KEY_TIERS_DIR: None, KEY_TIER1_DIGITS: None, KEY_QMARK_STYLE: None}
 REPORT_PATH_TIERS = os.path.join(constants.REPORTS_DIR, "invariants-tiers.json")
 
 
@@ -249,9 +255,10 @@ def artefact_paths(style):
 
 
 def expected_top_level_lookups():
-    """Return the top-level lookup names in LookupList order for the build under test."""
+    """Return the top-level lookup names in LookupList order for the build under test (REVEAL_EQ after REVEAL
+    for a `=?` build)."""
     try:
-        return constants.top_level_lookups(TIERS_BUILD[KEY_TIER1_DIGITS])
+        return constants.top_level_lookups(TIERS_BUILD[KEY_TIER1_DIGITS], TIERS_BUILD[KEY_QMARK_STYLE])
     except Exception as error:
         raise RuntimeError(f"expected_top_level_lookups failed: {error}") from error
 
@@ -264,21 +271,24 @@ def expected_forward_lookups():
         raise RuntimeError(f"expected_forward_lookups failed: {error}") from error
 
 
-def glyph_specs(stats):
-    """Return the glyph inventory of the build under test (with the tier glyphs when the build has tiers).
+def glyph_specs(stats, style):
+    """Return the glyph inventory of the build under test (with the tier glyphs when the build has tiers, and
+    the `=?` glyphs of its drawing when it has the mark).
 
     Args:
         stats: build statistics (max_digits, and tier1_digits for a tiered build).
+        style: font style (its display map names the `=?` drawing, build_qmark_style).
     """
     try:
         return inventory.build_inventory(stats["max_digits"],
-                                         tier1_digits=stats.get(constants.DISPLAY_KEY_TIER1_DIGITS))
+                                         tier1_digits=stats.get(constants.DISPLAY_KEY_TIER1_DIGITS),
+                                         qmark=build_qmark_style(style))
     except Exception as error:
         raise RuntimeError(f"glyph_specs failed: {error}") from error
 
 
 def configure_tiers(build_dir):
-    """Point the checks at the fonts under test and read their W1; return the styles present.
+    """Point the checks at the fonts under test and read their W1 and `=?` drawing; return the styles present.
 
     Args:
         build_dir: None for the shipped fonts, else the --output-dir of a `--variant-name Tiers` build.
@@ -290,9 +300,58 @@ def configure_tiers(build_dir):
             raise RuntimeError(f"no {constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-<style>.ttf in {build_dir}")
         with open(artefact_paths(styles[0])["stats"], encoding="utf-8") as stats_file:
             TIERS_BUILD[KEY_TIER1_DIGITS] = json.load(stats_file).get(constants.DISPLAY_KEY_TIER1_DIGITS)
+        TIERS_BUILD[KEY_QMARK_STYLE] = build_qmark_style(styles[0])
         return styles
     except Exception as error:
         raise RuntimeError(f"configure_tiers({build_dir}) failed: {error}") from error
+
+
+def build_qmark_style(style):
+    """Return the `=?` drawing of the built font of one style (v3 item 2.8, D57: its display map's
+    qmark_style; a map of the first prototype with only the qmark flag means wide), or None for a build
+    without the mark (`--qmark off`).
+
+    Args:
+        style: font style.
+    """
+    try:
+        with open(artefact_paths(style)["display_map"], encoding="utf-8") as display_file:
+            payload = json.load(display_file)
+        if not payload.get(constants.DISPLAY_KEY_QMARK):
+            return None
+        return payload.get(constants.DISPLAY_KEY_QMARK_STYLE, constants.QMARK_STYLE_WIDE)
+    except Exception as error:
+        raise RuntimeError(f"build_qmark_style({style}) failed: {error}") from error
+
+
+def font_is_qmark(font):
+    """Return True if a font is a `=?` build (it holds the eqShown glyph that REVEAL_EQ writes).
+
+    Args:
+        font: TTFont.
+    """
+    try:
+        return constants.GLYPH_EQ_SHOWN in {constants.internal_glyph_name(name) for name in font.getGlyphOrder()}
+    except Exception as error:
+        raise RuntimeError(f"font_is_qmark failed: {error}") from error
+
+
+def check_qmark_build(results, label, style, font):
+    """Check 0q: the font, its display map and the build under test agree on `=?` (v3 item 2.8, D57).
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        style: font style.
+        font: TTFont.
+    """
+    try:
+        qmark_style = build_qmark_style(style)
+        record(results, label, "0q `=?`: the font (eqShown), its display map and the build under test agree",
+               (qmark_style is not None) == font_is_qmark(font) and qmark_style == TIERS_BUILD[KEY_QMARK_STYLE],
+               f"display map style={qmark_style}, build style={TIERS_BUILD[KEY_QMARK_STYLE]}")
+    except Exception as error:
+        raise RuntimeError(f"check_qmark_build({label}) failed: {error}") from error
 
 
 def load_stats(style):
@@ -339,7 +398,7 @@ def feature_lookup_lists(font):
 
 def top_level_names(font):
     """Return {lookup name: lookup index}: the lookups referenced by features, in index order,
-    named by constants.TOP_LEVEL_LOOKUPS (None when the counts differ).
+    named by constants.TOP_LEVEL_LOOKUPS (plus REVEAL_EQ for a v3 qmark build; None when the counts differ).
 
     Args:
         font: TTFont with a GSUB table.
@@ -538,9 +597,12 @@ def check_lookup_order(results, label, font):
                          if index > seal_index and inner_type(lookups[index]) in FORWARD_TYPES
                          and name not in constants.DISPLAY_LOOKUPS]
         after_seal = [name for name, index in names.items() if index > seal_index and name not in constants.DISPLAY_LOOKUPS]
+        # A v3 qmark build adds REVEAL_EQ (Type 8) right after REVEAL.
+        expected_after_seal = ([constants.LOOKUP_REVEAL, constants.LOOKUP_REVEAL_EQ, constants.LOOKUP_CLOSURE]
+                               if font_is_qmark(font) else [constants.LOOKUP_REVEAL, constants.LOOKUP_CLOSURE])
         record(results, label, "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
                not later_forward and expected_forward_lookups()[-1] == constants.LOOKUP_SEAL
-               and after_seal == [constants.LOOKUP_REVEAL, constants.LOOKUP_CLOSURE],
+               and after_seal == expected_after_seal,
                f"SEAL index {seal_index}, forward passes after it={later_forward}, rlig tail after SEAL={after_seal}")
         wrong_types = {name: (inner_type(lookups[index]), EXPECTED_INNER_TYPES[name])
                        for name, index in names.items() if inner_type(lookups[index]) != EXPECTED_INNER_TYPES[name]}
@@ -600,7 +662,7 @@ def check_tables(results, label, style, font, stats):
         has_color = [tag for tag in COLOR_TABLES if tag in font]
         if style == constants.STYLE_LCD:
             layer_count = len(font["COLR"].ColorLayers) if "COLR" in font else -1
-            expected = sum(1 for spec in glyph_specs(stats)
+            expected = sum(1 for spec in glyph_specs(stats, style)
                            if inventory.has_color_layers(spec))
             record(results, label, "3 LCD has COLR + CPAL with the build's layer count",
                    len(has_color) == len(COLOR_TABLES) and layer_count == stats["colr_result_glyphs"] == expected,
@@ -616,17 +678,18 @@ def check_tables(results, label, style, font, stats):
         raise RuntimeError(f"check_tables({label}) failed: {error}") from error
 
 
-def check_advances(results, label, font, stats):
+def check_advances(results, label, style, font, stats):
     """Check 4: every internal glyph has advance 0, and every advance equals the inventory's.
 
     Args:
         results: list collecting results.
         label: font label.
+        style: font style (a qmark build is compared with the qmark inventory).
         font: TTFont.
         stats: build statistics (for N).
     """
     try:
-        specs = glyph_specs(stats)
+        specs = glyph_specs(stats, style)
         glyph_order = font.getGlyphOrder()
         record(results, label, "4 glyph order equals the generator's inventory order",
                glyph_order == [spec.name for spec in specs], f"{len(glyph_order)} glyphs vs {len(specs)} in the inventory")
@@ -682,7 +745,7 @@ def check_export_names(results, label, style, source, stats):
     """
     try:
         raw_order = TTFont(artefact_paths(style)[source]).getGlyphOrder()
-        specs = glyph_specs(stats)
+        specs = glyph_specs(stats, style)
         typed = set(constants.CMAP_ENTRIES.values())
         wrong = []
         result_digit_names = []
@@ -1050,10 +1113,11 @@ def main(argv=None):
                 fonts[(style, source)] = load_font(style, source)
                 label = f"{style}/{source}"
                 font = fonts[(style, source)]
+                check_qmark_build(results, label, style, font)
                 check_features(results, label, font)
                 check_lookup_order(results, label, font)
                 check_tables(results, label, style, font, stats)
-                check_advances(results, label, font, stats)
+                check_advances(results, label, style, font, stats)
                 check_export_names(results, label, style, source, stats)
                 check_wildcard_ranges(results, label, style, font)
                 check_gdef(results, label, font)

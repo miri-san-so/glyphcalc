@@ -1854,6 +1854,28 @@ def emit_reveal(writer):
         raise RuntimeError(f"emit_reveal failed: {error}") from error
 
 
+def emit_reveal_eq(writer):
+    """Emit REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL; v3 item 2.8, D57: `=?` builds only).
+
+    The sealed '=' draws `=?` and becomes the plain eqShown only when the glyph after it (the leading
+    blanks bq are GDEF ligatures and are skipped) is a visible result glyph. REVEAL uncovers a result right
+    to left from its END, and makes a sealed glyph visible only next to a visible one, so a visible leftmost
+    glyph means the whole result is visible; SEAL wrote that END only after every computing pass finished
+    for the expression (D33, D51). On HarfBuzz >= 15.2 an abort stops every pass, so this pass runs only
+    after REVEAL finished the whole line: a plain '=' never stands next to blocks or a partial result.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_REVEAL_EQ)
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES};")
+        writer.rule(f"rsub {inventory.GLYPH_EQ_DONE}' @VISIBLE_FINAL by {constants.GLYPH_EQ_SHOWN}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_reveal_eq failed: {error}") from error
+
+
 def emit_closure(writer, glyph_order):
     """Emit CLOSURE (Type 3): the anchor glyph's alternates are itself, then every other glyph.
 
@@ -1979,19 +2001,20 @@ def emit_caps(writer):
         raise RuntimeError(f"emit_caps failed: {error}") from error
 
 
-def emit_features(writer, tier1_digits=None):
+def emit_features(writer, tier1_digits=None, qmark=False):
     """Register every computing lookup under rlig only (decision D25), and the display-only
     lookups under their display features only: BEADS under ss01 (D39), CAPS_LOWER under smcp and
     pcap, CAPS_UPPER under c2sc and c2pc (RT4-C C-2).
 
     Args:
         writer: FeaWriter.
-        tier1_digits: W1 of the tiered-rod prototype, or None (main).
+        tier1_digits: W1 of the tiered rods, or None (v2's single frame).
+        qmark: truthy (the `=?` drawing) for a `=?` build (REVEAL_EQ joins rlig after REVEAL).
     """
     try:
         for feature_tag in constants.FEATURE_TAGS:
             writer.line(f"feature {feature_tag} {{")
-            for lookup_name in constants.top_level_lookups(tier1_digits):
+            for lookup_name in constants.top_level_lookups(tier1_digits, qmark):
                 if lookup_name not in constants.DISPLAY_LOOKUPS:
                     writer.line(f"{INDENT}lookup {lookup_name};")
             writer.line(f"}} {feature_tag};")
@@ -2005,15 +2028,17 @@ def emit_features(writer, tier1_digits=None):
 
 
 def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None,
-                 tier1_digits=constants.DEFAULT_TIER1_DIGITS):
+                 tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark=constants.DEFAULT_QMARK_STYLE):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
         max_digits: N, maximum digits per operand of x and /.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
         addsub_digits: W, maximum integer digits per operand of + and - (default DEFAULT_ADDSUB_DIGITS).
-        tier1_digits: W1 of the tiered-rod prototype (research/v3-tiers-v2.md), 1 <= W1 < W, or None
-            for main's single frame (the default; the output is then main's program unchanged).
+        tier1_digits: W1 of the tiered rods (research/v3-tiers-v2.md, D56), 1 <= W1 < W, or None
+            for v2's single frame.
+        qmark: the `=?` drawing (v3 item 2.8, D57, default stacked:D): add REVEAL_EQ and the `=?` glyphs
+            (research/v3-qmark-v2.md); None or False for v2.1's '='.
     """
     try:
         if boundary_mode not in constants.BOUNDARY_MODES:
@@ -2026,7 +2051,8 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         writer = FeaWriter()
         for script_tag, language_tag in constants.LANGUAGE_SYSTEMS:
             writer.line(f"languagesystem {script_tag} {language_tag};")
-        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits, tier1_digits=tier1_digits)]
+        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits, tier1_digits=tier1_digits,
+                                                                       qmark=qmark)]
         emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits)
         emit_nested_lookups(writer)
         emit_padding_nested(writer)
@@ -2056,11 +2082,13 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_remainder_form(writer)
         emit_seal(writer)
         emit_reveal(writer)
+        if qmark:
+            emit_reveal_eq(writer)
         emit_beads(writer)
         emit_caps(writer)
         emit_closure(writer, glyph_order)
         emit_gdef(writer, glyph_order, tier1_digits)
-        emit_features(writer, tier1_digits)
+        emit_features(writer, tier1_digits, qmark)
         return writer.text(), writer
     except Exception as error:
         raise RuntimeError(f"generate_fea(N={max_digits}) failed: {error}") from error
