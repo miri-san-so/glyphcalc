@@ -1,0 +1,133 @@
+{
+ "div_digits": 2,
+ "style": "Regular",
+ "seed": 20261223,
+ "suites": {
+  "random": {
+   "cases": 3000,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 1.63,
+   "examples": []
+  },
+  "lengths": {
+   "cases": 120,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.07,
+   "examples": []
+  },
+  "edges": {
+   "cases": 33,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.01,
+   "examples": []
+  },
+  "overflow": {
+   "cases": 60,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.0,
+   "examples": []
+  },
+  "multi": {
+   "cases": 200,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.33,
+   "examples": []
+  },
+  "exhaustive": {
+   "cases": 134200,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 25.52,
+   "examples": []
+  },
+  "regression-add": {
+   "cases": 750,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 1.1,
+   "examples": []
+  },
+  "regression-sub": {
+   "cases": 750,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 1.06,
+   "examples": []
+  },
+  "regression-mul": {
+   "cases": 750,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 1.08,
+   "examples": []
+  },
+  "regression-div": {
+   "cases": 750,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.44,
+   "examples": []
+  },
+  "regression-lengths": {
+   "cases": 10425,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 7.41,
+   "examples": []
+  },
+  "regression-maxlen": {
+   "cases": 60,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.14,
+   "examples": []
+  },
+  "regression-edge": {
+   "cases": 776,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.87,
+   "examples": []
+  },
+  "regression-rt1": {
+   "cases": 83,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.01,
+   "examples": []
+  },
+  "regression-multi": {
+   "cases": 250,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.7,
+   "examples": []
+  },
+  "regression-guard": {
+   "cases": 2250,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 2.26,
+   "examples": []
+  },
+  "regression-text": {
+   "cases": 250,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.12,
+   "examples": []
+  },
+  "regression-noise": {
+   "cases": 750,
+   "failures": 0,
+   "aborts": 0,
+   "seconds": 0.01,
+   "examples": []
+  }
+ }
+}

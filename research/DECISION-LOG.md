@@ -873,6 +873,117 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Evidence:** `test_invariants.py` 216/216 PASS; `test_harfbuzz.py` Regular 42,874/42,874.
 - **Status:** ADOPTED.
 
+## D46. v3 research: three measured prototypes recommended for v3 (not shipped in v2)
+- **Source:** Opus sub-agent, branch `v3-research`. Write-up: research/v3-research.md and docs/versions/v3.md.
+  Prototypes are in research/artifacts/v3/{div,tiers,qmark}/. Each was measured on its own against main 80d0e45.
+  No combined build has been tested.
+- **Multi-digit division, A ÷ B with B up to K digits:** recommended K = 4.
+  - Design: one Type 8 long-division grid of 5 lookups, independent of N and K. Each digit gets
+    non-restoring rows (8B, ±4B, ±2B, ±B) and a correction row.
+  - Correctness:
+    - HarfBuzz: 482,332 cases, 0 wrong.
+    - CoreText: 1,777/1,777.
+    - Forced aborts: 29,674 shapings, 0 wrong.
+  - Cost at K = 4:
+    - HarfBuzz 14.2.1 ops: 11.2% of budget.
+    - Growth: 32.7×.
+    - WOFF2: about 30.9 KB.
+    - One-digit ÷ gets 6–9× slower.
+  - Infeasible alternative: a finite transducer for K ≥ 2. It needs about 10^(2K)/2 states, which exceeds
+    the glyph cap at K = 3.
+- **Tiered rods for + and −:** recommended W1 = 20.
+  - Design: a short tier of 20 rods, expanded to 169 only when an operand is longer.
+  - Speed on HarfBuzz 15:
+    - `12+30=`: 81 → 14 µs.
+    - 20+20 digits: 484 → 83 µs.
+  - Worst growth for + and −: 43.5× → 8.1×. This removes the D38 packed-line limit on HarfBuzz 2.x.
+  - Correctness:
+    - Exhaustive suites: identical to main.
+    - Forced aborts: 96,160 shapings, 0 wrong.
+- **`=?` for an expression without a result:** recommended.
+  - Design: each `=` shows as `=?` until REVEAL succeeds.
+  - Results: 262,044 lines match; forced aborts 103,790 shapings, 0 wrong. Cost: +42 B GSUB.
+  - Gaps:
+    - × or ÷ with A over 20 digits still shows a bare `=`.
+    - Text after `=?` shifts when the result appears; live typing is untested.
+    - It is visual only.
+  - This reverses the earlier view that a "?" conflicts with abort safety (MORNING): the prototype keeps
+    fail-closed behaviour because `=?` is the default and only a successful REVEAL removes the `?`.
+- **Deferred:** precedence and decimal × (needs the v2 syntax first); DirectWrite (needs Windows results).
+- **Status:** PROPOSED for v3. Not in the v2 fonts: v2's remaining work (RT4 fixes, syntax) changes the
+  same front end, and v2 is being stabilised first.
+
+## D47. The abort sweep samples the whole pipeline
+- **Before:** the D45 review found that each line swept a fixed 600 burner counts above its first abort.
+  - 70–90% of those aborts happened inside the burners, before GLUE ran.
+  - GLUE, TAG and CONFIRM got 1–2 samples each, SEAL 1–7 and REVEAL 0–1.
+  - There was no 169-digit line, and the widest pipeline left only 72 steps spare.
+- **After:** `tests/test_abort_safety.py` (Sonnet sub-agent, branch `abort-sweep`) changes the sweep for the shipped
+  fonts:
+  - Per line, it builds fonts truncated to the first k lookups of `rlig` to find each lookup's abort threshold.
+  - It shapes up to 32 evenly spaced burner counts per lookup, from the first abort to the burner-only threshold,
+    and asserts that the threshold is reached.
+  - 10 "fine" burner groups (cv14–cv23, matching a trailing `~`) put aborts inside lookups cheaper than one
+    coarse step.
+  - New lines: 169-digit + and − lines, and a multi-expression 169-digit line.
+  - Every line of 20 or more characters must hit each ops-charging lookup of its operators.
+  - A lookup that the fine search shows costs no ops is reported as zero-cost: MUL_FILL_A0 on three × lines,
+    FETCH_A on the three single 169-digit lines.
+  - D37 classification and the v1 control are unchanged.
+- **Evidence:**
+
+  | Font | Aborted shapings | Correct | No result | Partial | Wrong |
+  |---|---|---|---|---|---|
+  | Regular | 2,412 | 125 | 2,275 | 12 | 0 |
+  | Strict | 2,386 | 127 | 2,247 | 12 | 0 |
+  | v1 control | 15,626 | | | | 790 (UNSAFE, the positive control) |
+
+  - Per-lookup hits in Regular include GLUE 96, TAG 71, CONFIRM 71, SEAL 129 and REVEAL 13.
+  - Runtime: Regular 46 s → 97 s, Strict 46 s → 112 s. Building the truncated fonts takes most of it.
+- **Limit:** this runs on uharfbuzz (HarfBuzz 15.0) only, so it cannot see a version whose abort semantics differ.
+  RT4-B F1 (D48) is exactly that case; see that fix.
+- **Status:** ADOPTED.
+
+## D48. RT4, final red team round 1 (3 Opus attackers on main 80d0e45): findings and dispositions
+- **Reports:** research/RT4-A-misreads.md, RT4-B-engines.md and RT4-C-apps.md, with reproduction scripts in
+  research/artifacts/rt4/. The attackers only reported; fixes are separate branches, each with its own entry
+  when merged.
+- **Verified by the orchestrator before acting:**
+  - A1, A2 and A3 in both fonts.
+  - C-1, by its own Chrome print-to-PDF run with pdfminer.
+  - F1, in the HarfBuzz 15.2.0 source (`apply_backward` and the stage loop now stop when `!buffer->successful`;
+    14.2.1 has neither check).
+
+| ID | Finding | Fonts | Disposition |
+|---|---|---|---|
+| B-F1 | HarfBuzz 15.2: an abort stops every later lookup including Type 8 REVEAL, so a partial reveal shows truncated numbers (`129+871=000`); natural on lines > 16,384 chars | both | **fix** (rt4b-fix): visible pending glyph for sealed-unrevealed digits; abort sweep on real 14.2.1/15.2.0 |
+| C-1 | Chrome print-to-PDF: text layer loses typed characters (NULs) for computed lines | both | **fix** (rt4c-fix): investigate Skia PDF clusters; PDF text test |
+| A1 | operator + spaces before A: `10 - 3+2=5`, `1 + 2*3=6` | both | **fix** (rt4a-fix) |
+| A2/A10 | `≠` decomposed to `=` + mark: `2+2≠5` draws 2+2=4 with a slash, then 5; marks after `=` | both | **fix** (rt4a-fix); decoder honesty |
+| A3 | written answer after `=` starting with `– $ , >` etc. | both | **fix** (rt4a-fix): generalise D42 |
+| A4/C-3/A9 | uncovered look-alike signs or foreign digits split the run: `2·3+4=7`, `√4+1=5`, `𝟏29+871=900` | Regular | **fix** (rt4a-fix): blocker glyphs |
+| A5 | letters O l S drawn like 0 1 5 | both | **fix** (rt4a-fix): redraw |
+| A6/A7 | en/ideographic spaces and tab not space-like | both | **fix** (rt4a-fix) |
+| A8 | Strict: a previous `=` acts as a sentinel (`2+2=5+1=6`, `1+1=2+2=4`) | Strict | **fix** (rt4a-fix) |
+| C-2 | synthesized small caps split letters: `0x10+1=11` | Regular | **fix** (rt4c-fix): display-only caps features |
+| C-7/B-F3 | vertical upright text: hidden glyphs advance 1 em | both | **fix** (rt4c-fix): vhea/vmtx |
+| B-F2 | Firefox shapes runs in 32,760-char pieces; Regular computes a cut tail | Regular | **document**: host rule (shorter lines, or Strict) |
+| C-4 | `unicode-range` slicing splits the font | Regular | **document**: ship one file |
+| C-5 | Chrome canvas shapes word by word; space guards blind | both | **document**: unsupported host |
+| C-6 | WebKit line break after `= ` loses the right guard | both | **document** (font-side mitigation being studied) |
+| B-F4 | slow layout on 100k-char product lines (10 s Chrome; 2.3 s/keystroke Firefox) | both | **document** |
+| C-8, B-F5–F9, A11, C-9 | caret placement, 2.x buffer-cap history, CoreText > 10,240 units (fail-closed), beads cosmetic, trailing unfinished expression, budget int overflow, oracle default-ignorables, cosmetics | — | document / oracle fix (rt4a-fix) |
+
+- **Not a bug (argued in the reports):** `1920×1080=2073600`; `1/2=0r1`; live typing in Chrome, Firefox and WebKit
+  (14 scenarios); IME; most whole-element CSS; and on 2.6.4–14.2.1, aborts at every single op on 17 lines, 0 wrong.
+- **Lesson:** two engine facts the project relied on changed or were never tested:
+  - Type 8 continuing after an abort, which held up to 15.1 only.
+  - The print path's text extraction.
+  - Correctness tests in one engine version do not cover abort semantics in another; the abort sweep must run
+    per engine version.
+- **Status:** OPEN until the fix branches merge; a second, shorter red-team round follows the fixes and the syntax
+  extensions.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

@@ -1,0 +1,156 @@
+[
+ {
+  "browser": "firefox",
+  "version": "144.0.2",
+  "case": "sum cut in A",
+  "expression": "123456+1=",
+  "cut_after": "1234",
+  "line_length": 32765,
+  "result_cells": 2,
+  "expected_result": "123457",
+  "screenshot": "split-firefox-sum_cut_in_A.png"
+ },
+ {
+  "browser": "firefox",
+  "version": "144.0.2",
+  "case": "difference cut in A",
+  "expression": "1000-1=",
+  "cut_after": "1",
+  "line_length": 32766,
+  "result_cells": 2,
+  "expected_result": "999",
+  "screenshot": "split-firefox-difference_cut_in_A.png"
+ },
+ {
+  "browser": "firefox",
+  "version": "144.0.2",
+  "case": "product cut in A",
+  "expression": "1234×5=",
+  "cut_after": "12",
+  "line_length": 32765,
+  "result_cells": 3,
+  "expected_result": "6170",
+  "screenshot": "split-firefox-product_cut_in_A.png"
+ },
+ {
+  "browser": "firefox",
+  "version": "144.0.2",
+  "case": "quotient cut in A",
+  "expression": "100/7=",
+  "cut_after": "1",
+  "line_length": 32765,
+  "result_cells": 1,
+  "expected_result": "14r2",
+  "screenshot": "split-firefox-quotient_cut_in_A.png"
+ },
+ {
+  "browser": "firefox",
+  "version": "144.0.2",
+  "case": "sum cut in A, Strict",
+  "expression": "123456+1=",
+  "cut_after": "1234",
+  "line_length": 32765,
+  "result_cells": 0,
+  "expected_result": "123457",
+  "screenshot": "split-firefox-sum_cut_in_A_Strict.png"
+ },
+ {
+  "browser": "firefox",
+  "version": "144.0.2",
+  "case": "sum cut in B",
+  "expression": "1+123456=",
+  "cut_after": "1+12",
+  "line_length": 32765,
+  "result_cells": 0,
+  "expected_result": "123457",
+  "screenshot": "split-firefox-sum_cut_in_B.png"
+ },
+ {
+  "browser": "firefox",
+  "version": "144.0.2",
+  "case": "control: no cut",
+  "expression": "123456+1=",
+  "cut_after": "123456+1=",
+  "line_length": 32760,
+  "result_cells": 6,
+  "expected_result": "123457",
+  "screenshot": "split-firefox-control_no_cut.png"
+ },
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.113",
+  "case": "sum cut in A",
+  "expression": "123456+1=",
+  "cut_after": "1234",
+  "line_length": 32765,
+  "result_cells": 6,
+  "expected_result": "123457",
+  "screenshot": "split-chrome-sum_cut_in_A.png"
+ },
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.113",
+  "case": "difference cut in A",
+  "expression": "1000-1=",
+  "cut_after": "1",
+  "line_length": 32766,
+  "result_cells": 3,
+  "expected_result": "999",
+  "screenshot": "split-chrome-difference_cut_in_A.png"
+ },
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.113",
+  "case": "product cut in A",
+  "expression": "1234×5=",
+  "cut_after": "12",
+  "line_length": 32765,
+  "result_cells": 4,
+  "expected_result": "6170",
+  "screenshot": "split-chrome-product_cut_in_A.png"
+ },
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.113",
+  "case": "quotient cut in A",
+  "expression": "100/7=",
+  "cut_after": "1",
+  "line_length": 32765,
+  "result_cells": 4,
+  "expected_result": "14r2",
+  "screenshot": "split-chrome-quotient_cut_in_A.png"
+ },
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.113",
+  "case": "sum cut in A, Strict",
+  "expression": "123456+1=",
+  "cut_after": "1234",
+  "line_length": 32765,
+  "result_cells": 6,
+  "expected_result": "123457",
+  "screenshot": "split-chrome-sum_cut_in_A_Strict.png"
+ },
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.113",
+  "case": "sum cut in B",
+  "expression": "1+123456=",
+  "cut_after": "1+12",
+  "line_length": 32765,
+  "result_cells": 6,
+  "expected_result": "123457",
+  "screenshot": "split-chrome-sum_cut_in_B.png"
+ },
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.113",
+  "case": "control: no cut",
+  "expression": "123456+1=",
+  "cut_after": "123456+1=",
+  "line_length": 32760,
+  "result_cells": 6,
+  "expected_result": "123457",
+  "screenshot": "split-chrome-control_no_cut.png"
+ }
+]

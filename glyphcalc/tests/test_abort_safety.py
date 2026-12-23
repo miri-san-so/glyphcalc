@@ -12,6 +12,16 @@ place stay. A font is
     fail-closed   if it shows the correct result or no result at all,
     unsafe        if some abort shows a wrong result.
 
+Sweep (D46): each line is swept over EVERY lookup of the pipeline, not just the last ones. Truncated copies
+of the font (the first k lookups of rlig) give, for every k, the smallest burner count that aborts; from
+those thresholds the lookup running at each abort is known, the burner counts from the first abort up to
+the count where the burners alone exhaust the budget are sampled (at most SAMPLES_PER_LOOKUP per lookup),
+and 10 more "fine" burner groups (cv14..cv23, matching only a trailing '~') place extra aborts inside the
+lookups that cost less than one coarse burner step. The report lists the hits per lookup; every long
+line must hit each lookup that charges ops for it (a lookup the fine search shows to be free for
+that line is reported as zero-cost instead; front end, the heavy lookups of its operators, ZEROS
+and SEAL when a result shows). The v1 control keeps the original sweep.
+
 Method: a test copy of the font gets BURNER passes in front of the whole pipeline. Each burner
 pass is a chain lookup that matches every glyph and calls an identity lookup, so it costs a fixed
 number of ops per glyph and changes nothing. The burners are split into 13 groups of 1, 2, 4, ...,
@@ -35,6 +45,7 @@ import argparse
 import io
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +64,35 @@ CHAIN_CONTEXT_TYPE = 6
 CONTEXT_TYPE = 5
 DEFAULT_SWEEP = 600
 MINIMUM_LINE_LENGTH = 8
+# Sweep design (D46): every line is swept from its first abort (the burners just exhaust the budget
+# as the last lookup runs) up to the burner count at which the burners ALONE exhaust it (the
+# pipeline never starts), so no step is spent where nothing of the font is tested. The lookup
+# running at each abort is found from fonts truncated to their first k lookups, and the fine burners
+# place extra abort points inside the lookups that cost less than one coarse step.
+BURNER_LIMIT = 2 ** BURNER_GROUP_COUNT - 1
+BURNER_MARGIN = 2
+# FINE burners (D46): burners that match ONE glyph (the trailing '~' of every swept line), so each costs
+# a couple of ops instead of a couple of ops per glyph. They move an abort point by a few ops, which
+# reaches lookups that cost less than one coarse burner step (e.g. FETCH_A of a 169-digit line).
+FINE_GROUP_COUNT = 10
+FINE_LIMIT = 2 ** FINE_GROUP_COUNT - 1
+FINE_GLYPH = "asciitilde"
+FINE_CHAR = "~"
+# At most this many coarse burner counts are run per lookup and line (evenly spaced, both ends included).
+SAMPLES_PER_LOOKUP = 32
+FINE_IF_STEPS_AT_MOST = 2
+LONG_LINE_LENGTH = 20
+# x with a B of 2 or more digits builds more than one grid row, so MUL_FILL_A and MUL_CSA charge ops.
+MULTI_DIGIT_MULTIPLIER = re.compile("[" + re.escape(testlib.MUL_OPERATORS) + "][0-9]{2,}")
+LOOKUP_BURNERS = "burners"
+FEATURE_RLIG = constants.FEATURE_TAGS[0]
+ALWAYS_HIT_LOOKUPS = (constants.LOOKUP_GLUE, constants.LOOKUP_TAG, constants.LOOKUP_CONFIRM)
+RESULT_HIT_LOOKUPS = (constants.LOOKUP_ZEROS, constants.LOOKUP_SEAL)
+OPERATOR_HIT_LOOKUPS = (
+    (testlib.ADD_SUB_OPERATORS, (constants.LOOKUP_FETCH_B, constants.LOOKUP_FETCH_A)),
+    (testlib.MUL_OPERATORS, (constants.LOOKUP_MUL_FILL_A0, constants.LOOKUP_MUL_READ)),
+    (testlib.DIV_OPERATORS, (constants.LOOKUP_COPY_A, constants.LOOKUP_LOCAL)),
+)
 OUTCOME_CORRECT = "correct"
 OUTCOME_NO_RESULT = "no_result"
 OUTCOME_PARTIAL = "partial"
@@ -73,7 +113,8 @@ def parse_arguments(argv=None):
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
         parser.add_argument("--style", choices=list(test_harfbuzz.STYLE_BOUNDARY), default=constants.STYLE_REGULAR)
         parser.add_argument("--sweep", type=int, default=DEFAULT_SWEEP,
-                            help="burner counts tested above the largest abort-free count")
+                            help="--control only: burner counts tested above the first abort (the shipped fonts are swept "
+                                 "from the first abort to the burner-only threshold, D46)")
         parser.add_argument("--control", action="store_true", help="run on the pre-rework v1 font instead")
         parser.add_argument("--report", default=None)
         return parser.parse_args(argv)
@@ -136,16 +177,17 @@ def make_identity_lookup(glyph_order):
         raise RuntimeError(f"make_identity_lookup failed: {error}") from error
 
 
-def make_burner_lookup(glyph_order, identity_index):
+def make_burner_lookup(glyph_order, identity_index, matched_glyphs=None):
     """Return a chain lookup that matches any glyph and calls the identity lookup (a no-op that costs ops).
 
     Args:
         glyph_order: list of all glyph names.
         identity_index: LookupList index of the identity lookup.
+        matched_glyphs: glyphs the burner matches (None: every glyph).
     """
     try:
         coverage = otTables.Coverage()
-        coverage.glyphs = list(glyph_order)
+        coverage.glyphs = list(glyph_order if matched_glyphs is None else matched_glyphs)
         record = otTables.SubstLookupRecord()
         record.SequenceIndex = 0
         record.LookupListIndex = identity_index
@@ -169,19 +211,27 @@ def make_burner_lookup(glyph_order, identity_index):
         raise RuntimeError(f"make_burner_lookup failed: {error}") from error
 
 
-def build_burner_font(font_path):
+def build_burner_font(font_path, lookup_limit=None):
     """Return the bytes of a copy of the font with 13 feature-switchable burner groups in front.
 
     Args:
         font_path: path of the TTF to instrument.
+        lookup_limit: keep only the first k lookups of rlig (None: all); used to find which lookup
+            is running when an abort hits.
     """
     try:
         font = TTFont(font_path)
+        if lookup_limit is not None:
+            for feature_record in font["GSUB"].table.FeatureList.FeatureRecord:
+                if feature_record.FeatureTag == FEATURE_RLIG:
+                    feature_record.Feature.LookupListIndex = feature_record.Feature.LookupListIndex[:lookup_limit]
+                    feature_record.Feature.LookupCount = len(feature_record.Feature.LookupListIndex)
         glyph_order = font.getGlyphOrder()
         gsub = font["GSUB"].table
         old_lookups = list(gsub.LookupList.Lookup)
         burner_total = 2 ** BURNER_GROUP_COUNT - 1
-        shift = 1 + burner_total
+        fine_total = 2 ** FINE_GROUP_COUNT - 1
+        shift = 1 + burner_total + fine_total
         for lookup in old_lookups:
             for lookup_type, subtable in inner_subtables(lookup):
                 for record in substitution_records(lookup_type, subtable):
@@ -190,12 +240,14 @@ def build_burner_font(font_path):
             feature_record.Feature.LookupListIndex = [index + shift for index in feature_record.Feature.LookupListIndex]
             feature_record.Feature.LookupCount = len(feature_record.Feature.LookupListIndex)
         burner = make_burner_lookup(glyph_order, 0)
-        gsub.LookupList.Lookup = [make_identity_lookup(glyph_order)] + [burner] * burner_total + old_lookups
+        fine_burner = make_burner_lookup(glyph_order, 0, [FINE_GLYPH] if FINE_GLYPH in glyph_order else glyph_order[:1])
+        gsub.LookupList.Lookup = ([make_identity_lookup(glyph_order)] + [burner] * burner_total
+                                  + [fine_burner] * fine_total + old_lookups)
         gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
         next_burner_index = 1
         new_feature_indices = []
-        for group_index in range(BURNER_GROUP_COUNT):
-            group_size = 2 ** group_index
+        for group_index in range(BURNER_GROUP_COUNT + FINE_GROUP_COUNT):
+            group_size = 2 ** (group_index if group_index < BURNER_GROUP_COUNT else group_index - BURNER_GROUP_COUNT)
             feature = otTables.Feature()
             feature.FeatureParams = None
             feature.LookupListIndex = list(range(next_burner_index, next_burner_index + group_size))
@@ -219,23 +271,27 @@ def build_burner_font(font_path):
         font.save(output)
         return output.getvalue()
     except Exception as error:
-        raise RuntimeError(f"build_burner_font({font_path}) failed: {error}") from error
+        raise RuntimeError(f"build_burner_font({font_path}, {lookup_limit}) failed: {error}") from error
 
 
-def burner_features(burner_count):
-    """Return the feature dict that switches on exactly ``burner_count`` burner passes.
+def burner_features(burner_count, fine_count=0):
+    """Return the feature dict that switches on exactly ``burner_count`` coarse and ``fine_count`` fine burner passes.
 
     Args:
-        burner_count: 0 .. 2**BURNER_GROUP_COUNT - 1.
+        burner_count: 0 .. 2**BURNER_GROUP_COUNT - 1 (each pass costs ops on every glyph).
+        fine_count: 0 .. 2**FINE_GROUP_COUNT - 1 (each pass costs ops on the trailing '~' only).
     """
     try:
-        return {f"{BURNER_FEATURE_PREFIX}{group_index + 1:02d}": bool(burner_count >> group_index & 1)
-                for group_index in range(BURNER_GROUP_COUNT)}
+        features = {f"{BURNER_FEATURE_PREFIX}{group_index + 1:02d}": bool(burner_count >> group_index & 1)
+                    for group_index in range(BURNER_GROUP_COUNT)}
+        features.update({f"{BURNER_FEATURE_PREFIX}{BURNER_GROUP_COUNT + group_index + 1:02d}": bool(fine_count >> group_index & 1)
+                         for group_index in range(FINE_GROUP_COUNT)})
+        return features
     except Exception as error:
         raise RuntimeError(f"burner_features failed: {error}") from error
 
 
-def test_lines(max_digits, prefix):
+def test_lines(max_digits, prefix, addsub_digits=None):
     """Return representative lines: every operator, maximum lengths, negatives, several per line.
 
     Short lines are padded with trailing spaces so the burner groups can exhaust the budget.
@@ -243,6 +299,8 @@ def test_lines(max_digits, prefix):
     Args:
         max_digits: N.
         prefix: strict sentinel or nothing.
+        addsub_digits: W; when given, also add the W-digit + and - lines and a multi-expression
+            W-digit line (D46). None for the v1 control, which has no such widths.
     """
     try:
         longest = "9" * max_digits
@@ -266,6 +324,11 @@ def test_lines(max_digits, prefix):
         lines += [f"{prefix}{longest}\u00d7{longest}=", f"{prefix}1\u00d7{longest}=", f"{prefix}512*512=",
                   f"{prefix}{half}\u00d7{half}9=", f"{prefix}1\u00d7{longest}9=",
                   f"{prefix}3\u00d77= {prefix}45\u00d767= {prefix}891\u00d7234= {prefix}5678*9012="]
+        if addsub_digits is not None:
+            wide = "9" * addsub_digits
+            wide_low = "1" * addsub_digits
+            lines += [f"{prefix}{wide}+{wide}=", f"{prefix}{wide}-{wide_low}=", f"{prefix}{wide_low}-{wide}=",
+                      f"{prefix}{wide}+1= {prefix}{wide_low}-{wide_low}= {prefix}{wide}+{wide}="]
         return [line.ljust(MINIMUM_LINE_LENGTH) for line in lines]
     except Exception as error:
         raise RuntimeError(f"test_lines failed: {error}") from error
@@ -337,8 +400,213 @@ def classify(decoded, text, oracle):
         raise RuntimeError(f"classify failed: {error}") from error
 
 
-def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidden_advances=False):
+def run_burners(shaper, burner_font, display_map, oracle, text, burner_count, hidden_advances=False, fine_count=0):
+    """Shape ``text`` with ``burner_count`` burners; return (succeeded, outcome, decoded).
+
+    Args:
+        shaper: HarfBuzzShaper.
+        burner_font: uharfbuzz.Font of the instrumented copy.
+        display_map: display map of the font.
+        oracle: testlib.Oracle.
+        text: input line.
+        burner_count: number of burner passes switched on.
+        hidden_advances: True for the v1 control, whose hidden glyphs are blank 600-unit cells.
+        fine_count: number of fine burner passes switched on.
+    """
+    try:
+        names, clusters, succeeded = shaper.shape_full(text, burner_features(burner_count, fine_count), font=burner_font)
+        decoded = visible_text(testlib.decode_glyphs(names, clusters, text, display_map), hidden_advances)
+        return succeeded, classify(decoded, text, oracle), decoded
+    except Exception as error:
+        raise RuntimeError(f"run_burners({text!r}, {burner_count}) failed: {error}") from error
+
+
+def first_abort_count(shaper, burner_font, text, lower):
+    """Return the smallest burner count >= ``lower`` at which shaping aborts (None if none up to the limit).
+
+    Abort thresholds are monotone in the burner count, so a galloping search from ``lower`` is used.
+
+    Args:
+        shaper: HarfBuzzShaper.
+        burner_font: uharfbuzz.Font of the instrumented copy.
+        text: input line.
+        lower: a burner count known not to be above the answer.
+    """
+    try:
+        def aborts(burner_count):
+            """Return True if shaping with this many burners hits the budget."""
+            try:
+                return not shaper.shape_full(text, burner_features(burner_count), font=burner_font)[2]
+            except Exception as inner_error:
+                raise RuntimeError(f"aborts({burner_count}) failed: {inner_error}") from inner_error
+
+        if not aborts(BURNER_LIMIT):
+            return None
+        if aborts(lower):
+            return lower
+        low, step, high = lower, 1, None
+        while high is None:
+            probe = min(BURNER_LIMIT, low + step)
+            if aborts(probe):
+                high = probe
+            else:
+                low, step = probe, step * 2
+        while high - low > 1:
+            middle = (low + high) // 2
+            if aborts(middle):
+                high = middle
+            else:
+                low = middle
+        return high
+    except Exception as error:
+        raise RuntimeError(f"first_abort_count({text!r}) failed: {error}") from error
+
+
+def lookup_thresholds(shaper, truncated_fonts, text):
+    """Return [A_0 .. A_n]: A_k is the smallest burner count that aborts when only the first k lookups
+    of rlig run. A_0 is where the burners alone exhaust the budget; A_n is the font's own first abort.
+
+    Args:
+        shaper: HarfBuzzShaper.
+        truncated_fonts: [uharfbuzz.Font] for k = 0 .. n lookups.
+        text: input line.
+    """
+    try:
+        count = len(truncated_fonts) - 1
+        thresholds = [None] * (count + 1)
+        lower = 0
+        for lookup_count in range(count, -1, -1):
+            found = first_abort_count(shaper, truncated_fonts[lookup_count], text, lower)
+            if found is None:
+                raise RuntimeError(f"{text.strip()[:30]!r}: no abort with {lookup_count} lookups and {BURNER_LIMIT} burners")
+            thresholds[lookup_count] = lower = found
+        return thresholds
+    except Exception as error:
+        raise RuntimeError(f"lookup_thresholds({text!r}) failed: {error}") from error
+
+
+def expected_hit_lookups(text, shows_result):
+    """Return the lookups every abort sweep of a long line must hit at least once (those that charge ops
+    for this line): the front end always, ZEROS and SEAL when a result is shown, and the heavy
+    lookups of each operator that occurs in the line.
+
+    Args:
+        text: input line.
+        shows_result: True if the oracle shows a result on this line.
+    """
+    try:
+        expected = list(ALWAYS_HIT_LOOKUPS)
+        if shows_result:
+            expected += list(RESULT_HIT_LOOKUPS)
+        for operator_chars, lookups in OPERATOR_HIT_LOOKUPS:
+            if any(character in text for character in operator_chars):
+                expected += [name for name in lookups if name not in expected]
+        if MULTI_DIGIT_MULTIPLIER.search(text):
+            expected += [constants.LOOKUP_MUL_FILL_A, constants.LOOKUP_MUL_CSA]
+        return expected
+    except Exception as error:
+        raise RuntimeError(f"expected_hit_lookups failed: {error}") from error
+
+
+def first_abort_fine(shaper, burner_font, text, burner_count):
+    """Return the smallest fine burner count that makes shaping abort at ``burner_count`` coarse burners
+    (None if even FINE_LIMIT fine passes do not).
+
+    Args:
+        shaper: HarfBuzzShaper.
+        burner_font: uharfbuzz.Font of the instrumented copy.
+        text: input line (with the trailing fine glyph).
+        burner_count: coarse burner passes switched on.
+    """
+    try:
+        def aborts(fine_count):
+            """Return True if shaping with this many fine passes hits the budget."""
+            try:
+                return not shaper.shape_full(text, burner_features(burner_count, fine_count), font=burner_font)[2]
+            except Exception as inner_error:
+                raise RuntimeError(f"aborts({fine_count}) failed: {inner_error}") from inner_error
+
+        if not aborts(FINE_LIMIT):
+            return None
+        low, high = -1, FINE_LIMIT
+        while high - low > 1:
+            middle = (low + high) // 2
+            if aborts(middle):
+                high = middle
+            else:
+                low = middle
+        return high
+    except Exception as error:
+        raise RuntimeError(f"first_abort_fine({text!r}, {burner_count}) failed: {error}") from error
+
+
+def evenly_spaced(first, stop, limit):
+    """Return at most ``limit`` evenly spaced integers of range(first, stop), both ends included.
+
+    Args:
+        first: first integer.
+        stop: one past the last integer.
+        limit: maximum number of integers returned.
+    """
+    try:
+        count = stop - first
+        if count <= limit:
+            return list(range(first, stop))
+        return sorted({first + round(index * (count - 1) / (limit - 1)) for index in range(limit)})
+    except Exception as error:
+        raise RuntimeError(f"evenly_spaced({first}, {stop}) failed: {error}") from error
+
+
+def plan_runs(shaper, truncated_fonts, lookup_names, text, fine_lookups=()):
+    """Return ([(label, coarse burners, fine burners)], {lookup: number of coarse burner steps}, [zero-cost lookups]).
+
+    A lookup is zero-cost for the line when the fine search shows that running it moves no abort point
+    (it charges fewer ops than the 2-op resolution of one fine burner), so no abort can land inside it.
+
+    Per lookup k: up to SAMPLES_PER_LOOKUP coarse burner counts whose abort first happens in k; for the
+    lookups in ``fine_lookups`` that have at most FINE_IF_STEPS_AT_MOST coarse steps, also two fine-burner
+    runs placed inside k (so lookups cheaper than one coarse step are still hit); then the burner-only region.
+
+    Args:
+        shaper: HarfBuzzShaper.
+        truncated_fonts: [uharfbuzz.Font] for k = 0 .. n lookups.
+        lookup_names: names of the n lookups of rlig in order.
+        text: input line (with the trailing fine glyph).
+        fine_lookups: names of the lookups worth a fine search (those expected to charge ops).
+    """
+    try:
+        thresholds = lookup_thresholds(shaper, truncated_fonts, text)
+        if thresholds[0] + BURNER_MARGIN > BURNER_LIMIT:
+            raise RuntimeError(f"{text.strip()[:30]!r}: burner-only region not reached below {BURNER_LIMIT}")
+        plan, steps, zero_cost = [], {}, []
+        for lookup_count in range(1, len(thresholds)):
+            name = lookup_names[lookup_count - 1]
+            low, high = thresholds[lookup_count], thresholds[lookup_count - 1]
+            steps[name] = high - low
+            plan += [(name, burner_count, 0) for burner_count in evenly_spaced(low, high, SAMPLES_PER_LOOKUP)]
+            if low >= 1 and name in fine_lookups and high - low <= FINE_IF_STEPS_AT_MOST:
+                with_lookup = first_abort_fine(shaper, truncated_fonts[lookup_count], text, low - 1)
+                without_lookup = first_abort_fine(shaper, truncated_fonts[lookup_count - 1], text, low - 1)
+                without_lookup = FINE_LIMIT + 1 if without_lookup is None else without_lookup
+                if with_lookup is not None and without_lookup == with_lookup and high == low:
+                    zero_cost.append(name)
+                if with_lookup is not None and without_lookup > with_lookup:
+                    plan += [(name, low - 1, fine) for fine in sorted({with_lookup, (with_lookup + without_lookup - 1) // 2})]
+        steps[LOOKUP_BURNERS] = BURNER_MARGIN + 1
+        plan += [(LOOKUP_BURNERS, burner_count, 0)
+                 for burner_count in range(thresholds[0], thresholds[0] + BURNER_MARGIN + 1)]
+        return plan, steps, zero_cost
+    except Exception as error:
+        raise RuntimeError(f"plan_runs({text!r}) failed: {error}") from error
+
+
+def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidden_advances=False,
+               truncated_fonts=None, lookup_names=None):
     """Sweep the abort point through the pipeline for one line; return a summary dict.
+
+    Without ``truncated_fonts`` (the v1 control) the old sweep runs: from the first abort upward for
+    ``sweep_count`` burner counts. With them (D46) the line gets a trailing fine-burner glyph and every
+    lookup of the pipeline is sampled (see plan_runs), with the lookup running at each abort recorded.
 
     Args:
         shaper: HarfBuzzShaper (for glyph names).
@@ -346,48 +614,76 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
         display_map: display map of the font.
         oracle: testlib.Oracle.
         text: input line.
-        sweep_count: number of burner counts to test above the largest abort-free count.
+        sweep_count: control sweep length (burner counts above the first abort).
         hidden_advances: True for the v1 control, whose hidden glyphs are blank 600-unit cells.
+        truncated_fonts: burner fonts keeping the first k lookups, k = 0..n (None for the control).
+        lookup_names: names of the n lookups of rlig in order.
     """
     try:
-        burner_limit = 2 ** BURNER_GROUP_COUNT - 1
-
-        def run(burner_count):
-            """Shape with ``burner_count`` burners; return (succeeded, outcome, decoded)."""
-            try:
-                names, clusters, succeeded = shaper.shape_full(text, burner_features(burner_count), font=burner_font)
-                decoded = visible_text(testlib.decode_glyphs(names, clusters, text, display_map), hidden_advances)
-                return succeeded, classify(decoded, text, oracle), decoded
-            except Exception as inner_error:
-                raise RuntimeError(f"run({burner_count}) failed: {inner_error}") from inner_error
-
-        low, high = 0, burner_limit
-        if not run(low)[0]:
-            raise RuntimeError(f"{text!r} aborts even without burners")
-        if run(high)[0]:
-            raise RuntimeError(f"{text!r}: {burner_limit} burner passes do not exhaust the budget")
-        while high - low > 1:
-            middle = (low + high) // 2
-            if run(middle)[0]:
-                low = middle
-            else:
-                high = middle
         counts = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_PARTIAL: 0, OUTCOME_WRONG: 0}
         wrong_examples = []
+        hits, fine_hits = {}, {}
+        swept = text if truncated_fonts is None else text + FINE_CHAR
+
+        def run(burner_count, fine_count=0):
+            """Shape the line with this many burners."""
+            try:
+                return run_burners(shaper, burner_font, display_map, oracle, swept, burner_count, hidden_advances, fine_count)
+            except Exception as inner_error:
+                raise RuntimeError(f"run({burner_count}, {fine_count}) failed: {inner_error}") from inner_error
+
+        if not run(0)[0]:
+            raise RuntimeError(f"{swept!r} aborts even without burners")
+        clean_outcome = run(0)[1]
+        steps, zero_cost = {}, []
+        if truncated_fonts is None:
+            if run(BURNER_LIMIT)[0]:
+                raise RuntimeError(f"{swept!r}: {BURNER_LIMIT} burner passes do not exhaust the budget")
+            first = first_abort_count(shaper, burner_font, swept, 0)
+            plan = [(None, burner_count, 0) for burner_count in range(first, min(BURNER_LIMIT, first + sweep_count) + 1)]
+        else:
+            shows_result = oracle.render(swept) != swept
+            expected = expected_hit_lookups(text, shows_result) if len(text.strip()) >= LONG_LINE_LENGTH else []
+            plan, steps, zero_cost = plan_runs(shaper, truncated_fonts, lookup_names, swept, expected)
+            first = min(burner_count for _label, burner_count, _fine in plan)
         aborted_runs = 0
-        for burner_count in range(high, min(burner_limit, high + sweep_count) + 1):
-            succeeded, outcome, decoded = run(burner_count)
+        for label, burner_count, fine_count in plan:
+            succeeded, outcome, decoded = run(burner_count, fine_count)
             if succeeded:
                 continue
             aborted_runs += 1
             counts[outcome] += 1
+            if label is not None:
+                hits[label] = hits.get(label, 0) + 1
+                fine_hits[label] = fine_hits.get(label, 0) + (1 if fine_count else 0)
             if outcome == OUTCOME_WRONG and len(wrong_examples) < 5:
-                wrong_examples.append({"burners": burner_count, "shown": decoded})
-        clean_outcome = run(low)[1]
-        return {"input": text, "largest_abort_free_burners": low, "clean_outcome": clean_outcome,
-                "aborted_runs": aborted_runs, "outcomes_after_abort": counts, "wrong_examples": wrong_examples}
+                wrong_examples.append({"burners": burner_count, "fine": fine_count, "shown": decoded})
+        summary = {"input": text, "clean_outcome": clean_outcome, "aborted_runs": aborted_runs,
+                   "outcomes_after_abort": counts, "wrong_examples": wrong_examples,
+                   "largest_abort_free_burners": first - 1}
+        if truncated_fonts is not None:
+            summary.update({"lookup_hits": hits, "fine_hits": fine_hits, "coarse_steps_per_lookup": steps,
+                            "expected_hits": expected, "zero_cost_lookups": zero_cost,
+                            "missing_hits": [name for name in expected if not hits.get(name) and name not in zero_cost]})
+        return summary
     except Exception as error:
         raise RuntimeError(f"sweep_line({text!r}) failed: {error}") from error
+
+
+def build_truncated_fonts(shaper, font_path):
+    """Return ([uharfbuzz.Font for k = 0..n lookups of rlig], [lookup names]) for attributing aborts.
+
+    Args:
+        shaper: HarfBuzzShaper.
+        font_path: path of the TTF.
+    """
+    try:
+        names = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+        fonts = [shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path, lookup_limit)))
+                 for lookup_limit in range(len(names) + 1)]
+        return fonts, names
+    except Exception as error:
+        raise RuntimeError(f"build_truncated_fonts({font_path}) failed: {error}") from error
 
 
 def main(argv=None):
@@ -411,13 +707,22 @@ def main(argv=None):
         shaper = testlib.HarfBuzzShaper(font_path)
         burner_font = shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
         prefix = "" if arguments.control else test_harfbuzz.sentinel_prefix(boundary_mode)
+        truncated_fonts, lookup_names = (None, None) if arguments.control else build_truncated_fonts(shaper, font_path)
+        addsub_digits = None if arguments.control else constants.DEFAULT_ADDSUB_DIGITS
+        hits_total = {}
+        missing_hits = []
         results = []
         totals = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_PARTIAL: 0, OUTCOME_WRONG: 0}
         clean_failures = 0
-        for text in test_lines(max_digits, prefix):
+        for text in test_lines(max_digits, prefix, addsub_digits):
             summary = sweep_line(shaper, burner_font, display_map, oracle, text, arguments.sweep,
-                                 hidden_advances=arguments.control)
+                                 hidden_advances=arguments.control, truncated_fonts=truncated_fonts,
+                                 lookup_names=lookup_names)
             results.append(summary)
+            for name, count in summary.get("lookup_hits", {}).items():
+                hits_total[name] = hits_total.get(name, 0) + count
+            if summary.get("missing_hits"):
+                missing_hits.append({"input": text.strip()[:60], "missing": summary["missing_hits"]})
             for outcome, count in summary["outcomes_after_abort"].items():
                 totals[outcome] += count
             if summary["clean_outcome"] != OUTCOME_CORRECT:
@@ -438,7 +743,9 @@ def main(argv=None):
         report = {"font": font_path, "label": label, "harfbuzz": shaper.uharfbuzz.version_string(),
                   "burner_groups": BURNER_GROUP_COUNT, "sweep_per_line": arguments.sweep,
                   "aborted_runs_total": sum(totals.values()), "outcomes_after_abort": totals,
-                  "lines_wrong_without_abort": clean_failures, "verdict": verdict, "lines": results}
+                  "lines_wrong_without_abort": clean_failures, "verdict": verdict,
+                  "lookup_hits_total": hits_total,
+                  "long_lines_missing_expected_hits": missing_hits, "lines": results}
         os.makedirs(os.path.dirname(report_path), exist_ok=True)
         with open(report_path, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=1, ensure_ascii=False)
@@ -446,9 +753,13 @@ def main(argv=None):
               f"no result {totals[OUTCOME_NO_RESULT]}, partial {totals[OUTCOME_PARTIAL]}, "
               f"WRONG {totals[OUTCOME_WRONG]} => {verdict.upper()} "
               f"-> {report_path}")
+        if not arguments.control:
+            print(f"per-lookup abort hits (all lines, all pads): {hits_total}")
+            for entry in missing_hits:
+                print(f"  MISSING HITS {entry['input']!r}: {entry['missing']}")
         if arguments.control:
             return 0 if verdict == "unsafe" else 1
-        return 0 if verdict != "unsafe" and clean_failures == 0 else 1
+        return 0 if verdict != "unsafe" and clean_failures == 0 and not missing_hits else 1
     except Exception as error:
         raise RuntimeError(f"test_abort_safety main failed: {error}") from error
 

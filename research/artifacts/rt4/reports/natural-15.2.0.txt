@@ -1,0 +1,7 @@
+HarfBuzz 15.2.0: 656700 chars, status=0, budget=1073741823, ops left=-22, 26.6 s; expressions: {'full': 0, 'truncated': 29595, 'none': 14185}
+   shown: 9×99999999999=1  (true 899999999991)
+   shown: 9×99999999999=1  (true 899999999991)
+   shown: 9×99999999999=1  (true 899999999991)
+   shown: 9×99999999999=1  (true 899999999991)
+   shown: 9×99999999999=1  (true 899999999991)
+HarfBuzz 15.2.0: 654000 chars, status=1, budget=1073741823, ops left=1519726, 23.2 s; expressions: {'full': 43600, 'truncated': 0, 'none': 0}

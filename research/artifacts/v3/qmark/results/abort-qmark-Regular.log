@@ -1,0 +1,27 @@
+[abort qmark-Regular] 129+871=                             aborted  601 {'correct': 10, 'no_result': 591, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 10, 'no_result_with_qmark': 591}
+[abort qmark-Regular] 3-5=                                 aborted  601 {'correct': 10, 'no_result': 591, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 10, 'no_result_with_qmark': 591}
+[abort qmark-Regular] 1−2=                                 aborted  601 {'correct': 10, 'no_result': 591, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 10, 'no_result_with_qmark': 591}
+[abort qmark-Regular] 12×9=                                aborted  601 {'correct': 2, 'no_result': 599, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 2, 'no_result_with_qmark': 599}
+[abort qmark-Regular] 17/5=                                aborted  601 {'correct': 2, 'no_result': 599, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 2, 'no_result_with_qmark': 599}
+[abort qmark-Regular] 7÷0=                                 aborted  601 {'correct': 1, 'no_result': 600, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 1, 'no_result_with_qmark': 600}
+[abort qmark-Regular] 1+1=                                 aborted  601 {'correct': 11, 'no_result': 590, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 11, 'no_result_with_qmark': 590}
+[abort qmark-Regular] 99999999999999999999+999999999999999 aborted  601 {'correct': 2, 'no_result': 599, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 2, 'no_result_with_qmark': 599}
+[abort qmark-Regular] 99999999999999999999+1=              aborted  601 {'correct': 4, 'no_result': 597, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 4, 'no_result_with_qmark': 597}
+[abort qmark-Regular] 1-99999999999999999999=              aborted  601 {'correct': 4, 'no_result': 597, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 4, 'no_result_with_qmark': 597}
+[abort qmark-Regular] 10000000000000000000-1=              aborted  601 {'correct': 4, 'no_result': 597, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 4, 'no_result_with_qmark': 597}
+[abort qmark-Regular] 99999999999999999999-100000000000000 aborted  601 {'correct': 3, 'no_result': 598, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 3, 'no_result_with_qmark': 598}
+[abort qmark-Regular] 99999999999999999999*9=              aborted  601 {'correct': 1, 'no_result': 600, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 1, 'no_result_with_qmark': 600}
+[abort qmark-Regular] 99999999999999999999×7=              aborted  601 {'correct': 1, 'no_result': 600, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 1, 'no_result_with_qmark': 600}
+[abort qmark-Regular] 99999999999999999999/7=              aborted  601 {'correct': 1, 'no_result': 600, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 1, 'no_result_with_qmark': 600}
+[abort qmark-Regular] 10000000000000000000÷9=              aborted  601 {'correct': 1, 'no_result': 600, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 1, 'no_result_with_qmark': 600}
+[abort qmark-Regular] 12345678901234567890-987654321098765 aborted  601 {'correct': 2, 'no_result': 599, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 2, 'no_result_with_qmark': 599}
+[abort qmark-Regular] 98765432109876543210/3=              aborted  601 {'correct': 0, 'no_result': 601, 'partial': 0, 'WRONG': 0} {'no_result_with_qmark': 601}
+[abort qmark-Regular] 129+871= 3-5= 12×9= 17/5=            aborted  601 {'correct': 9, 'no_result': 587, 'partial': 5, 'WRONG': 0} {'result_with_plain_equal': 42, 'no_result_with_qmark': 2362}
+[abort qmark-Regular] 99999999999999999999+999999999999999 aborted  601 {'correct': 2, 'no_result': 597, 'partial': 2, 'WRONG': 0} {'result_with_plain_equal': 10, 'no_result_with_qmark': 1793}
+[abort qmark-Regular] 99999999999999999999×999999999999999 aborted  601 {'correct': 1, 'no_result': 600, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 1, 'no_result_with_qmark': 600}
+[abort qmark-Regular] 1×99999999999999999999=              aborted  601 {'correct': 1, 'no_result': 600, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 1, 'no_result_with_qmark': 600}
+[abort qmark-Regular] 512*512=                             aborted  601 {'correct': 3, 'no_result': 598, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 3, 'no_result_with_qmark': 598}
+[abort qmark-Regular] 7777777777×77777777779=              aborted  601 {'correct': 2, 'no_result': 599, 'partial': 0, 'WRONG': 0} {'result_with_plain_equal': 2, 'no_result_with_qmark': 599}
+[abort qmark-Regular] 1×999999999999999999999=             aborted  601 {'correct': 601, 'no_result': 0, 'partial': 0, 'WRONG': 0} {}
+[abort qmark-Regular] 3×7= 45×67= 891×234= 5678*9012=      aborted  601 {'correct': 3, 'no_result': 595, 'partial': 3, 'WRONG': 0} {'result_with_plain_equal': 18, 'no_result_with_qmark': 2386}
+ABORT qmark-Regular: 15626 aborted shapings {'correct': 691, 'no_result': 14925, 'partial': 10, 'WRONG': 0}; expression states {'result_with_plain_equal': 146, 'no_result_with_qmark': 19687}; signal coverage 1.0; bare '=' where {'untouched': 0, 'tagged_other': 0} -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a57f8128f8b5b655c/research/artifacts/v3/qmark/results/abort-qmark-Regular.json

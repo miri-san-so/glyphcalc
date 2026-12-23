@@ -1,0 +1,164 @@
+{
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a57f8128f8b5b655c/research/artifacts/v3/qmark/build/qmark/GlyphCalc-Regular.ttf",
+ "label": "qmark-Regular-packed",
+ "harfbuzz": "15.0.0",
+ "sweep_per_line": 8192,
+ "aborted_runs_total": 37776,
+ "outcomes_after_abort": {
+  "correct": 67,
+  "no_result": 37646,
+  "partial": 63,
+  "WRONG": 0
+ },
+ "expression_states": {
+  "result_with_plain_equal": 1633,
+  "no_result_with_qmark": 565089
+ },
+ "expressions_without_result": 565089,
+ "signal_coverage": 1.0,
+ "bare_equal_where": {
+  "untouched": 0,
+  "tagged_other": 0
+ },
+ "lines_wrong_or_marked_without_abort": 0,
+ "lines": [
+  {
+   "input": "1+1= 1+1= 1+1= 1+1= 1+1= 1+1= ",
+   "largest_abort_free_burners": 1891,
+   "clean_outcome": "correct",
+   "clean_qmarks": 0,
+   "aborted_runs": 6300,
+   "outcomes_after_abort": {
+    "correct": 17,
+    "no_result": 6269,
+    "partial": 14,
+    "WRONG": 0
+   },
+   "expression_states": {
+    "result_with_plain_equal": 146,
+    "no_result_with_qmark": 37654
+   },
+   "bare_equal_where": {
+    "untouched": 0,
+    "tagged_other": 0
+   },
+   "bare_equal_glyph_before": {},
+   "wrong_examples": []
+  },
+  {
+   "input": "1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= ",
+   "largest_abort_free_burners": 1891,
+   "clean_outcome": "correct",
+   "clean_qmarks": 0,
+   "aborted_runs": 6300,
+   "outcomes_after_abort": {
+    "correct": 17,
+    "no_result": 6266,
+    "partial": 17,
+    "WRONG": 0
+   },
+   "expression_states": {
+    "result_with_plain_equal": 760,
+    "no_result_with_qmark": 188240
+   },
+   "bare_equal_where": {
+    "untouched": 0,
+    "tagged_other": 0
+   },
+   "bare_equal_glyph_before": {},
+   "wrong_examples": []
+  },
+  {
+   "input": "3-5= 3-5= 3-5= 3-5= 3-5= 3-5= 3-5= 3-5= 3-5= 3-5= 3-5= 3-5= ",
+   "largest_abort_free_burners": 1890,
+   "clean_outcome": "correct",
+   "clean_qmarks": 0,
+   "aborted_runs": 6301,
+   "outcomes_after_abort": {
+    "correct": 17,
+    "no_result": 6268,
+    "partial": 16,
+    "WRONG": 0
+   },
+   "expression_states": {
+    "result_with_plain_equal": 301,
+    "no_result_with_qmark": 75311
+   },
+   "bare_equal_where": {
+    "untouched": 0,
+    "tagged_other": 0
+   },
+   "bare_equal_glyph_before": {},
+   "wrong_examples": []
+  },
+  {
+   "input": "12×9= 12×9= 12×9= 12×9= 12×9= 12×9= 12×9= 12×9= ",
+   "largest_abort_free_burners": 1829,
+   "clean_outcome": "correct",
+   "clean_qmarks": 0,
+   "aborted_runs": 6362,
+   "outcomes_after_abort": {
+    "correct": 4,
+    "no_result": 6354,
+    "partial": 4,
+    "WRONG": 0
+   },
+   "expression_states": {
+    "result_with_plain_equal": 45,
+    "no_result_with_qmark": 50851
+   },
+   "bare_equal_where": {
+    "untouched": 0,
+    "tagged_other": 0
+   },
+   "bare_equal_glyph_before": {},
+   "wrong_examples": []
+  },
+  {
+   "input": "17/5= 17/5= 17/5= 17/5= 17/5= 17/5= 17/5= 17/5= 17/5= 17/5= ",
+   "largest_abort_free_burners": 1984,
+   "clean_outcome": "correct",
+   "clean_qmarks": 0,
+   "aborted_runs": 6207,
+   "outcomes_after_abort": {
+    "correct": 2,
+    "no_result": 6203,
+    "partial": 2,
+    "WRONG": 0
+   },
+   "expression_states": {
+    "result_with_plain_equal": 29,
+    "no_result_with_qmark": 62041
+   },
+   "bare_equal_where": {
+    "untouched": 0,
+    "tagged_other": 0
+   },
+   "bare_equal_glyph_before": {},
+   "wrong_examples": []
+  },
+  {
+   "input": "1+1= 3-5= 2×3= 7/2= 1+1= 3-5= 2×3= 7/2= 1+1= 3-5= 2×3= 7/2= 1+1= 3-5= 2×3= 7/2= 1+1= 3-5= 2×3= 7/2= 1+1= 3-5= 2×3= 7/2= ",
+   "largest_abort_free_burners": 1885,
+   "clean_outcome": "correct",
+   "clean_qmarks": 0,
+   "aborted_runs": 6306,
+   "outcomes_after_abort": {
+    "correct": 10,
+    "no_result": 6286,
+    "partial": 10,
+    "WRONG": 0
+   },
+   "expression_states": {
+    "result_with_plain_equal": 352,
+    "no_result_with_qmark": 150992
+   },
+   "bare_equal_where": {
+    "untouched": 0,
+    "tagged_other": 0
+   },
+   "bare_equal_glyph_before": {},
+   "wrong_examples": []
+  }
+ ]
+}
