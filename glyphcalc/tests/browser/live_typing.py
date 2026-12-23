@@ -33,6 +33,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 
 import websockets
 
@@ -452,6 +453,19 @@ async def measure(session, row_id):
         raise RuntimeError(f"measure failed: {error}") from error
 
 
+def display_cells(text):
+    """Return the 0.6 em cells a rendering takes: its characters without the combining marks (a repetend's
+    U+0305 overline is drawn over its digit, D55).
+
+    Args:
+        text: an oracle rendering.
+    """
+    try:
+        return sum(1 for character in text if not unicodedata.combining(character))
+    except Exception as error:
+        raise RuntimeError(f"display_cells failed: {error}") from error
+
+
 def to_cells(width):
     """Convert a pixel width to a whole number of 0.6 em cells (None stays None).
 
@@ -499,7 +513,7 @@ async def check_state(session, row_id, kind, typed_text, expected_text):
         await session.evaluate(f"window.typing.blurEditor({js_quote(row_id)})")
         await session.evaluate(JS_AWAIT_FRAMES, wait=True)
         data = await measure(session, row_id)
-        expected_cells = len(expected_text)
+        expected_cells = display_cells(expected_text)
         reference_cells = to_cells(data["referenceWidth"])
         outcome = {
             "text": data["text"], "expected_cells": expected_cells, "reference_cells": reference_cells,
@@ -782,7 +796,7 @@ async def demo_check_state(session, oracle, typed_text, crops, label):
         expects_result = expected_text != typed_text
         outcome = {
             "text": value, "text_ok": value == typed_text, "expected_text": expected_text,
-            "expected_cells": len(expected_text), "measured_cells": None,
+            "expected_cells": display_cells(expected_text), "measured_cells": None,
             "typed_matches_full_reshape": typed_png == reshaped_png,
             "result_drawn": reshaped_png != plain_png,
         }
@@ -888,7 +902,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
         await demo_type(session, "=")
         steps["after_equals_again"] = await demo_check_state(session, oracle, typed_text, crops, "'=' typed again")
         results.append({"font": report_name, "editor": KIND_DEMO_BACKSPACE, "input": typed_text, "steps": steps,
-                        "expected_cells": len(oracle.render(typed_text)), "measured_cells": None,
+                        "expected_cells": display_cells(oracle.render(typed_text)), "measured_cells": None,
                         "passed": all(step["passed"] for step in steps.values())})
         await session.evaluate(JS_DEMO_CLEAR)
         await demo_type(session, typed_text)
