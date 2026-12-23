@@ -688,3 +688,43 @@ PDF_TEXT_ENGINE_FIREFOX = "Firefox"
 PDF_TEXT_ACTUAL_TEXT_KEY = "ActualText"
 PDF_TEXT_FONT_SIZE_PX = 28
 PDF_TEXT_ZERO_WIDTH_SPACE = "\u200b"
+
+
+# ---------------------------------------------------------------------------
+# v3 item 2.8 prototype: `=?` for a recognised expression without a result (research/v3-qmark-v2.md).
+# Off by default: build_font.py --qmark. A default build emits exactly main's glyphs and GSUB.
+# ---------------------------------------------------------------------------
+# The confirmed '=' states (CONFIRM recognised the expression) and the sealed '=' draw `=?` until
+# REVEAL_EQ (Type 8, right after REVEAL) turns the sealed '=' next to a visible result glyph into eqShown.
+LOOKUP_REVEAL_EQ = "REVEAL_EQ"
+GLYPH_EQ_SHOWN = "eqShown"
+# Outline helper: the result-underlined '?' one cell to the right (a component only, zero advance).
+GLYPH_QMARK_TAIL = "qmarkTail"
+GLYPH_QUESTION = "question"
+QMARK_ADVANCE = 2 * ADVANCE_WIDTH
+QMARK_TAIL_OFFSET = ADVANCE_WIDTH
+QMARK_FAMILY_SUFFIX = "Qmark"
+# Display-map keys of a qmark build: the flag and the glyphs that draw `=?` (their display text stays
+# '=', so the exported post name, the PDF text layer and copy and paste read '=').
+DISPLAY_KEY_QMARK = "qmark"
+DISPLAY_KEY_QMARK_GLYPHS = "qmark_glyphs"
+# Test decoders write this after a '=' drawn as `=?` (mark_qmark=True); the Oracle puts it after every
+# recognised '=' that has no result.
+QMARK_SENTINEL = "\ue000"
+
+
+def top_level_lookups(qmark=False):
+    """Return the top-level lookup names in lookup-list order: main's, plus REVEAL_EQ after REVEAL for a
+    qmark build (v3 item 2.8 prototype).
+
+    Args:
+        qmark: True for a `=?` prototype build.
+    """
+    try:
+        if not qmark:
+            return TOP_LEVEL_LOOKUPS
+        names = list(TOP_LEVEL_LOOKUPS)
+        names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
+        return tuple(names)
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({qmark}) failed: {error}") from error
