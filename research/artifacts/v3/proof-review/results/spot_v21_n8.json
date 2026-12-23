@@ -1,0 +1,18 @@
+{
+  "checked": 16312,
+  "mismatched": 0,
+  "errors": 0,
+  "total_cases": 16312,
+  "examples": [],
+  "error_examples": [],
+  "args": {
+    "ttf": "/private/tmp/claude-501/s/017868631822/scratchpad/proofreview/v21/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+    "display": "/private/tmp/claude-501/s/017868631822/scratchpad/proofreview/v21/glyphcalc/build/GlyphCalc-Regular.display.json",
+    "width": 8,
+    "samples": 30,
+    "seed": 1,
+    "frame": 160,
+    "wrong_oracle": false
+  },
+  "status": "PASS"
+}

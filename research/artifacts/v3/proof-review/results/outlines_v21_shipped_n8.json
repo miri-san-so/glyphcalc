@@ -1,0 +1,25 @@
+{
+ "ttf": "/private/tmp/claude-501/s/017868631822/scratchpad/proofreview/v21/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "width": 8,
+ "frame": null,
+ "final_glyphs": 27,
+ "marked_results_digit_plus_underbar": 11,
+ "problems": [],
+ "display_texts": {
+  "": 2,
+  "+": 1,
+  "-": 2,
+  "0": 2,
+  "1": 2,
+  "2": 2,
+  "3": 2,
+  "4": 2,
+  "5": 2,
+  "6": 2,
+  "7": 2,
+  "8": 2,
+  "9": 2,
+  "=": 1,
+  "−": 1
+ }
+}
