@@ -3,31 +3,50 @@
 Only used by a build with ``build_font.py --div-digits K``. With K = None (the default) nothing here
 is called, and the shipped fonts stay byte-identical.
 
-A / B with A of 1..N digits and B of 2..K digits (a one-digit B keeps the v2.1 path, D55):
+A / B with A of 1..N digits and B of 2..K digits (a one-digit B keeps the v2.1 path, D55). Display
+option (c): the long division continues for F = 8 fraction digits; the exact decimal (bar over the
+repetend, as D55) when the expansion ends or repeats within them, else the 8 digits truncated and the
+cut marker `…`. Under ss02: `quotient r remainder` for every division.
 
     TAG       '=' preceded by digit, operator, 2..K digits becomes kdEqT; B digits get their
               position from the right (kdT{v}_{p}); the operator is tagged as for a one-digit B
     CONFIRM   the operator of a grid division becomes kdOp_{raw}; B digits are confirmed left to
               right (first digit kdF / kdFz, then kdV / kdVz, a zero chain for B = 0); '=' becomes
               kdEq (B > 0) or kdEq0 (B = 0)
-    PAD       B padded to K digits, N slots after the operator, N quotient rods, the 'r' rod and K
-              remainder rods after kdEq (hErr after kdEq0)
+    KDIV_FORM ss02 only: kdEq becomes kdEqR (the remainder form layout)
+    PAD       B padded to K digits, N slots after the operator; after kdEq the N quotient rods, the
+              point rod, F fraction rods and the marker rod; after kdEqR the N quotient rods, the 'r'
+              rod and K remainder rods; hErr after kdEq0
     KDIV_COPY     Type 8: slot t reads A position t at distance 2t (padding: a null slot, a mark)
-    KDIV_EXPAND   Type 2: every copied slot becomes its phase block (5K+15 glyphs)
+    KDIV_EXPAND   Type 2: every copied slot becomes its phase block (5K+15 glyphs); slot 1 also
+                  gets the F fraction phases (dividend 0) on its left
     KDIV_FILL_B   Type 8, IgnoreMarks: every cell gets its divisor digit
     KDIV_CASCADE  Type 8: every row of every phase and every row head, in one pass
-    KDIV_QREAD    Type 8, IgnoreLigatures: quotient rod p reads head 4 of slot p
-    KDIV_RREAD    Type 8, IgnoreLigatures: remainder rod j reads the final row's cell j
-    ZEROS     leading quotient zeros blank; 'r' after the quotient when the remainder is not 0; the
-              leading remainder zeros after 'r' become the empty result glyph hNull (sealed and
-              revealed like a digit); remainder 0: no 'r', the rods are trailing blanks
+    KDIV_QREAD    Type 8, IgnoreLigatures (marks: the null slot only): quotient rod p reads head 4
+                  of slot p
+    KDIV_RREAD    Type 8, IgnoreLigatures (marks: null slot and cells): remainder rod j reads slot 1's
+                  final-row cell j (ss02 layout only)
+    KDIV_EQ0..F   Type 8, view of the final rows (cells are GDEF marks in a mark filtering set):
+                  EQ0 tests r_j = 0, EQp tests r_j = r_{j-p}, an equality chain over the K remainder
+                  cells; the phase's c_K cell keeps the result (kdS)
+    KDIV_DECIDE   Type 8: c_{K+1} of every phase records the first event (kdD: pre, evZ, ev{p}, post)
+    KDIV_STATUS   Type 8: head 4 of every fraction phase becomes its digit with a status (hidden,
+                  plain, barred, cut); slot 1's head 4 records whether the result is an integer
+    KDIV_FREAD    Type 8, IgnoreLigatures (marks: the null slot only): the marker rod, the fraction
+                  rods and the point rod become hidden final glyphs, marker first (right to left)
+    ZEROS     leading quotient zeros blank; ss02 layout: 'r' after the quotient when the remainder is
+              not 0, the leading remainder zeros after 'r' become the empty result glyph hNull
 
 Layout after KDIV_EXPAND (left to right; the most significant phase is the rightmost block, so
 every Type 8 pass meets the phases in the order of long division):
 
-    A(N, padded)  op  [block slot 1] .. [block slot |A|]  null..null  B(K, padded)  =
-        qrod_N .. qrod_1  rTop  rrod x K
+    A(N, padded)  op  [fraction phase F] .. [fraction phase 1] [block slot 1] .. [block slot |A|]
+        null..null  B(K, padded)  =  qrod_N .. qrod_1  ptrod frod_1 .. frod_F mkrod
     block: [row 5: c_{K+1} .. c_0] h4 [row 4] h3 [row 3] h2 [row 2] h1 [row 1] dividend
+
+Row 5 of slot 1 and of every fraction phase is the final row (kind F): its cells hold the remainder
+r_j of phase j (j = 0 for slot 1) and are GDEF marks, so a mark filtering set shows them to the
+comparison passes and hides them from QREAD and FREAD.
 """
 
 import constants
@@ -309,9 +328,10 @@ def remainder_digits():
 
 
 def equal_forms():
-    """Return the confirmed '=' glyphs of a grid division (they join the eqD family's classes)."""
+    """Return the confirmed '=' glyphs of a grid division (they join the eqD family's classes): kdEq,
+    kdEq0 (B = 0) and kdEqR (ss02)."""
     try:
-        return [constants.KDIV_GLYPH_EQ, constants.KDIV_GLYPH_EQ_ZERO]
+        return [constants.KDIV_GLYPH_EQ, constants.KDIV_GLYPH_EQ_ZERO, constants.KDIV_GLYPH_EQ_REMAINDER]
     except Exception as error:
         raise RuntimeError(f"equal_forms failed: {error}") from error
 
@@ -330,6 +350,149 @@ def confirmed_b_glyphs(div_digits):
         return names
     except Exception as error:
         raise RuntimeError(f"confirmed_b_glyphs failed: {error}") from error
+
+
+def remainder_cell(value, equal):
+    """Return a final-row cell after an EQ pass (display option (c)).
+
+    Args:
+        value: the cell's digit.
+        equal: 1 if this cell and every cell right of it in the phase matched in the latest pass.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_CELL}{value}_{equal}"
+    except Exception as error:
+        raise RuntimeError(f"remainder_cell({value}, {equal}) failed: {error}") from error
+
+
+def summary_states():
+    """Return the states of a phase's summary cell c_K: none, zero, then the match distance 1..F."""
+    try:
+        return ([constants.KDIV_SUMMARY_NONE, constants.KDIV_SUMMARY_ZERO]
+                + [str(shift) for shift in range(1, constants.KDIV_FRACTION_DIGITS + 1)])
+    except Exception as error:
+        raise RuntimeError(f"summary_states failed: {error}") from error
+
+
+def summary_glyph(state):
+    """Return the summary cell glyph of a state.
+
+    Args:
+        state: a summary_states() entry.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_SUMMARY}{state}"
+    except Exception as error:
+        raise RuntimeError(f"summary_glyph({state}) failed: {error}") from error
+
+
+def repeat_decision(shift):
+    """Return the decision state of a first event r_j = r_{j-shift}.
+
+    Args:
+        shift: 1..F.
+    """
+    try:
+        return f"{constants.KDIV_DECISION_REPEAT}{shift}"
+    except Exception as error:
+        raise RuntimeError(f"repeat_decision({shift}) failed: {error}") from error
+
+
+def decision_states():
+    """Return the states of a phase's decision cell c_{K+1}: pre, evZ, ev1..evF, post."""
+    try:
+        return ([constants.KDIV_DECISION_PRE, constants.KDIV_DECISION_ZERO]
+                + [repeat_decision(shift) for shift in range(1, constants.KDIV_FRACTION_DIGITS + 1)]
+                + [constants.KDIV_DECISION_POST])
+    except Exception as error:
+        raise RuntimeError(f"decision_states failed: {error}") from error
+
+
+def decision_glyph(state):
+    """Return the decision cell glyph of a state.
+
+    Args:
+        state: a decision_states() entry.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_DECISION}{state}"
+    except Exception as error:
+        raise RuntimeError(f"decision_glyph({state}) failed: {error}") from error
+
+
+def fraction_holder(value, status):
+    """Return a fraction phase's quotient holder after KDIV_STATUS.
+
+    Args:
+        value: the fraction digit.
+        status: a KDIV_STATUSES entry.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_FRACTION_HOLDER}{value}{status}"
+    except Exception as error:
+        raise RuntimeError(f"fraction_holder({value}, {status}) failed: {error}") from error
+
+
+def point_holder(status):
+    """Return slot 1's quotient holder after KDIV_STATUS (integer result or not).
+
+    Args:
+        status: KDIV_POINT_INTEGER or KDIV_POINT_FRACTION.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_POINT_HOLDER}{status}"
+    except Exception as error:
+        raise RuntimeError(f"point_holder({status}) failed: {error}") from error
+
+
+def fraction_rod(position):
+    """Return the rod of fraction digit ``position``.
+
+    Args:
+        position: 1..F.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_FRACTION_ROD}{position}"
+    except Exception as error:
+        raise RuntimeError(f"fraction_rod({position}) failed: {error}") from error
+
+
+def extra_barred(prefix):
+    """Return the barred digit glyphs of one state family that v2.1 lacks (0 and 9).
+
+    Args:
+        prefix: inventory.HIDDEN_PREFIX, SEALED_PREFIX or VISIBLE_PREFIX.
+    """
+    try:
+        return [inventory.barred_glyph(prefix, value) for value in constants.KDIV_EXTRA_BARRED_DIGITS]
+    except Exception as error:
+        raise RuntimeError(f"extra_barred({prefix}) failed: {error}") from error
+
+
+def final_glyph_extras():
+    """Return (hidden, sealed, visible) final result glyphs of the grid, index-aligned: the empty
+    glyph, the barred 0 and 9 and the cut marker (they join SEAL's and REVEAL's families)."""
+    try:
+        hidden = [constants.KDIV_HIDDEN_NULL] + extra_barred(inventory.HIDDEN_PREFIX) + [constants.KDIV_HIDDEN_CUT]
+        sealed = [constants.KDIV_SEALED_NULL] + extra_barred(inventory.SEALED_PREFIX) + [constants.KDIV_SEALED_CUT]
+        visible = ([constants.KDIV_VISIBLE_NULL] + extra_barred(inventory.VISIBLE_PREFIX)
+                   + [constants.KDIV_VISIBLE_CUT])
+        return hidden, sealed, visible
+    except Exception as error:
+        raise RuntimeError(f"final_glyph_extras failed: {error}") from error
+
+
+def holder_value(partial, sign):
+    """Return the quotient digit a head-4 state holds (partial - sign; impossible states wrap).
+
+    Args:
+        partial: partial quotient.
+        sign: 1 if the last trial row was negative.
+    """
+    try:
+        return (partial - sign) % constants.RADIX
+    except Exception as error:
+        raise RuntimeError(f"holder_value({partial}, {sign}) failed: {error}") from error
 
 
 # ---------------------------------------------------------------------------
@@ -407,6 +570,41 @@ def inventory_entries(max_digits, div_digits):
         entries.append((constants.KDIV_HIDDEN_NULL, inventory.GRID_ENTRY_BLANK, None))
         entries.append((constants.KDIV_SEALED_NULL, inventory.GRID_ENTRY_SEALED, None))
         entries.append((constants.KDIV_VISIBLE_NULL, inventory.GRID_ENTRY_RESULT_EMPTY, None))
+        # Display option (c): appended after the option (a) glyphs.
+        entries.append((constants.KDIV_GLYPH_EQ_REMAINDER, inventory.GRID_ENTRY_EQUAL, None))
+        for value in DIGITS:
+            for equal in (0, 1):
+                entries.append((remainder_cell(value, equal), inventory.GRID_ENTRY_BLANK, None))
+        for state in summary_states():
+            entries.append((summary_glyph(state), inventory.GRID_ENTRY_BLANK, None))
+        for state in decision_states():
+            entries.append((decision_glyph(state), inventory.GRID_ENTRY_BLANK, None))
+        for value in DIGITS:
+            for status in constants.KDIV_STATUSES:
+                entries.append((fraction_holder(value, status), inventory.GRID_ENTRY_BLANK, None))
+        for status in (constants.KDIV_POINT_INTEGER, constants.KDIV_POINT_FRACTION):
+            entries.append((point_holder(status), inventory.GRID_ENTRY_BLANK, None))
+        entries.append((constants.KDIV_GLYPH_POINT_ROD, inventory.GRID_ENTRY_BLANK, None))
+        for position in range(1, constants.KDIV_FRACTION_DIGITS + 1):
+            entries.append((fraction_rod(position), inventory.GRID_ENTRY_BLANK, None))
+        entries.append((constants.KDIV_GLYPH_MARKER_ROD, inventory.GRID_ENTRY_BLANK, None))
+        # New final result glyphs: barred 0 and 9, the cut marker (hidden, sealed, visible).
+        for name in extra_barred(inventory.HIDDEN_PREFIX) + [constants.KDIV_HIDDEN_CUT]:
+            entries.append((name, inventory.GRID_ENTRY_HIDDEN_FINAL, None))
+        for name in extra_barred(inventory.SEALED_PREFIX):
+            entries.append((name, inventory.GRID_ENTRY_COMPOSITE,
+                            (constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, inventory.GLYPH_UNDERBAR),
+                             False)))
+        entries.append((constants.KDIV_SEALED_CUT, inventory.GRID_ENTRY_COMPOSITE,
+                        (constants.DISPLAY_PENDING_CUT, (constants.GLYPH_PENDING_CUT, inventory.GLYPH_UNDERBAR),
+                         False)))
+        for value, name in zip(constants.KDIV_EXTRA_BARRED_DIGITS, extra_barred(inventory.VISIBLE_PREFIX)):
+            entries.append((name, inventory.GRID_ENTRY_COMPOSITE,
+                            (str(value) + constants.CHAR_COMBINING_OVERLINE,
+                             (constants.DIGIT_NAMES[value], inventory.GLYPH_UNDERBAR, inventory.GLYPH_OVERBAR), True)))
+        entries.append((constants.KDIV_VISIBLE_CUT, inventory.GRID_ENTRY_COMPOSITE,
+                        (constants.CHAR_ELLIPSIS, (constants.GLYPH_ELLIPSIS, inventory.GLYPH_UNDERBAR), True)))
+        entries.append((constants.GLYPH_PENDING_CUT, inventory.GRID_ENTRY_HELPER, None))
         return entries
     except Exception as error:
         raise RuntimeError(f"inventory_entries(N={max_digits}, K={div_digits}) failed: {error}") from error
@@ -500,19 +698,91 @@ def emit_classes(writer, max_digits, div_digits):
                                                   if partial - sign == value])
         rods = [quotient_rod(position) for position in range(max_digits, 0, -1)]
         holders = [head_glyph(last_head, partial, sign) for partial, sign in head_states(last_head)]
-        writer.define_class("WILD_KQREAD", holders + [constants.KDIV_GLYPH_NULL, constants.KDIV_GLYPH_EQ] + rods)
+        grid_equals = [constants.KDIV_GLYPH_EQ, constants.KDIV_GLYPH_EQ_REMAINDER]
+        writer.define_class("WILD_KQREAD", holders + [constants.KDIV_GLYPH_NULL] + grid_equals + rods)
         quotient_digits = [quotient_digit(value) for value in DIGITS]
         writer.define_class("KQR_ALL", quotient_digits)
-        writer.define_class("WILD_KRREAD", final_outputs + holders + [constants.KDIV_GLYPH_NULL,
-                                                                      constants.KDIV_GLYPH_EQ] + rods
+        writer.define_class("WILD_KRREAD", final_outputs + holders + [constants.KDIV_GLYPH_NULL] + grid_equals + rods
                             + quotient_digits + [constants.KDIV_GLYPH_REMAINDER_TOP,
                                                  constants.KDIV_GLYPH_REMAINDER_ROD])
         writer.define_class("KRR_ALL", remainder_digits())
         writer.define_class("KRR_N", [remainder_digit(value, constants.KDIV_FLAG_NONZERO) for value in DIGITS])
         writer.define_class("KRR_ZERO", [remainder_digit(0, constants.KDIV_FLAG_NONZERO),
                                          remainder_digit(0, constants.KDIV_FLAG_ZERO)])
+        emit_fraction_classes(writer, max_digits)
     except Exception as error:
         raise RuntimeError(f"emit_classes(N={max_digits}, K={div_digits}) failed: {error}") from error
+
+
+def emit_fraction_classes(writer, max_digits):
+    """Emit the classes of display option (c): row-1 reads of a final row, the final-row cell states,
+    the two mark filtering sets, the head-4 status outputs and the FREAD wildcard.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        final_tags = op_carry_tags(final_row=True)
+        final_outputs = [out_glyph(digit, operation, carry, final_row=True) for digit in DIGITS
+                         for operation, carry in final_tags]
+        # CASCADE row 1 reads the previous phase's remainder: a final row for fraction phase 1 and on.
+        for digit in DIGITS:
+            writer.define_class(f"KDIGF_{digit}", [f"@KDIG_{digit}", f"@KFIN_DIG_{digit}"])
+        cells = [remainder_cell(value, equal) for value in DIGITS for equal in (0, 1)]
+        summaries = [summary_glyph(state) for state in summary_states()]
+        decisions = [decision_glyph(state) for state in decision_states()]
+        cell_inputs = final_outputs + cells
+        cell_values = [digit for digit in DIGITS for _tag in final_tags] + [value for value in DIGITS for _equal in (0, 1)]
+        writer.define_class("KCELL_IN", cell_inputs)
+        for equal in (0, 1):
+            writer.define_class(f"KCELL_E{equal}", [remainder_cell(value, equal) for value in cell_values])
+        for value in DIGITS:
+            writer.define_class(f"KCD_{value}", [out_glyph(value, operation, carry, final_row=True)
+                                                 for operation, carry in final_tags]
+                                + [remainder_cell(value, 0), remainder_cell(value, 1)])
+        writer.define_class("KC_E1", [remainder_cell(value, 1) for value in DIGITS])
+        writer.define_class("KC_ANY", cell_inputs + summaries + decisions)
+        writer.define_class("KS_ALL", summaries)
+        writer.define_class("KD_ALL", decisions)
+        writer.define_class("KTOP_IN", [out_glyph(0, operation, carry, final_row=True)
+                                        for operation, carry in final_tags])
+        writer.define_class("KD_DONE", decisions[1:])
+        writer.define_class("KD_REPEAT", [decision_glyph(repeat_decision(shift))
+                                          for shift in range(1, constants.KDIV_FRACTION_DIGITS + 1)])
+        for distance in range(1, constants.KDIV_FRACTION_DIGITS):
+            writer.define_class(f"KD_REPEAT_GT{distance}",
+                                [decision_glyph(repeat_decision(shift))
+                                 for shift in range(distance + 1, constants.KDIV_FRACTION_DIGITS + 1)])
+        # Mark filtering sets: the null slot alone (QREAD, FREAD), or with every final-row cell state
+        # (RREAD and the comparison passes).
+        writer.define_class("KMS_NULL", [constants.KDIV_GLYPH_NULL])
+        writer.define_class("KMS_CELLS", [constants.KDIV_GLYPH_NULL] + cell_inputs + summaries + decisions)
+        # Head 4 (KH_ANY, in head_states order) and its STATUS outputs.
+        last_head = constants.KDIV_HEAD_KINDS[-1]
+        states = head_states(last_head)
+        writer.define_class("KH_ANY", [head_glyph(last_head, partial, sign) for partial, sign in states])
+        for status in constants.KDIV_STATUSES:
+            writer.define_class(f"KFD_{status}", [fraction_holder(holder_value(partial, sign), status)
+                                                  for partial, sign in states])
+        for value in DIGITS:
+            writer.define_class(f"KFD_SHOWN_{value}", [fraction_holder(value, constants.KDIV_STATUS_PLAIN),
+                                                       fraction_holder(value, constants.KDIV_STATUS_CUT)])
+            writer.define_class(f"KFD_BARRED_{value}", [fraction_holder(value, constants.KDIV_STATUS_BARRED)])
+        writer.define_class("KFD_HIDDEN", [fraction_holder(value, constants.KDIV_STATUS_HIDDEN) for value in DIGITS])
+        writer.define_class("KFD_NOT_CUT", [fraction_holder(value, status) for value in DIGITS
+                                            for status in constants.KDIV_STATUSES
+                                            if status != constants.KDIV_STATUS_CUT])
+        fraction_holders = [fraction_holder(value, status) for value in DIGITS for status in constants.KDIV_STATUSES]
+        point_holders = [point_holder(status) for status in (constants.KDIV_POINT_INTEGER,
+                                                             constants.KDIV_POINT_FRACTION)]
+        rods = [quotient_rod(position) for position in range(max_digits, 0, -1)]
+        fraction_rods = [fraction_rod(position) for position in range(1, constants.KDIV_FRACTION_DIGITS + 1)]
+        writer.define_class("WILD_KFREAD", ["@KH_ANY", constants.KDIV_GLYPH_NULL, constants.KDIV_GLYPH_EQ]
+                            + rods + ["@KQR_ALL", constants.KDIV_GLYPH_POINT_ROD] + fraction_rods
+                            + fraction_holders + point_holders)
+    except Exception as error:
+        raise RuntimeError(f"emit_fraction_classes failed: {error}") from error
 
 
 # ---------------------------------------------------------------------------
@@ -604,8 +874,9 @@ def emit_confirm_rules(writer):
 
 
 def emit_pad_rules(writer, max_digits, div_digits):
-    """PAD: B padded to K digits; N slots after the grid operator; the quotient rods, the 'r' rod and
-    K remainder rods after kdEq; hErr after kdEq0.
+    """PAD: B padded to K digits; N slots after the grid operator; after kdEq the quotient rods, the
+    point rod, F fraction rods and the marker rod; after kdEqR (ss02) the quotient rods, the 'r' rod and
+    K remainder rods; hErr after kdEq0.
 
     Args:
         writer: FeaWriter.
@@ -622,17 +893,23 @@ def emit_pad_rules(writer, max_digits, div_digits):
         slots = " ".join(slot(index) for index in range(1, max_digits + 1))
         for raw_glyph in division_raw_operators():
             writer.rule(f"sub {grid_operator(raw_glyph)} by {grid_operator(raw_glyph)} {slots}")
-        rods = [quotient_rod(position) for position in range(max_digits, 0, -1)]
-        rods += [constants.KDIV_GLYPH_REMAINDER_TOP] + [constants.KDIV_GLYPH_REMAINDER_ROD] * div_digits
-        writer.rule(f"sub {constants.KDIV_GLYPH_EQ} by {constants.KDIV_GLYPH_EQ} {' '.join(rods)}")
+        quotient_rods = [quotient_rod(position) for position in range(max_digits, 0, -1)]
+        decimal_rods = ([constants.KDIV_GLYPH_POINT_ROD]
+                        + [fraction_rod(position) for position in range(1, constants.KDIV_FRACTION_DIGITS + 1)]
+                        + [constants.KDIV_GLYPH_MARKER_ROD])
+        remainder_rods = [constants.KDIV_GLYPH_REMAINDER_TOP] + [constants.KDIV_GLYPH_REMAINDER_ROD] * div_digits
+        writer.rule(f"sub {constants.KDIV_GLYPH_EQ} by {constants.KDIV_GLYPH_EQ} {' '.join(quotient_rods + decimal_rods)}")
+        writer.rule(f"sub {constants.KDIV_GLYPH_EQ_REMAINDER} by {constants.KDIV_GLYPH_EQ_REMAINDER} "
+                    f"{' '.join(quotient_rods + remainder_rods)}")
         writer.rule(f"sub {constants.KDIV_GLYPH_EQ_ZERO} by {constants.KDIV_GLYPH_EQ_ZERO} {inventory.HIDDEN_ERROR}")
     except Exception as error:
         raise RuntimeError(f"emit_pad_rules failed: {error}") from error
 
 
 def emit_zero_rules(writer):
-    """ZEROS: the grid's quotient and remainder become hidden final glyphs.
+    """ZEROS: the grid's quotient (and, in the ss02 layout, remainder) become hidden final glyphs.
 
+    The fraction, the point and the marker are already hidden final glyphs (KDIV_FREAD).
     Leading quotient zeros become blanks (bq, left of the result). 'r' follows the quotient when
     the remainder is not 0, and the leading zeros of the remainder after it become the empty result
     glyph hNull (sealed and revealed like a digit, so the result stays one unbroken run). A zero
@@ -644,7 +921,8 @@ def emit_zero_rules(writer):
     try:
         blank = inventory.GLYPH_BLANK
         hidden_digits = [f"{inventory.HIDDEN_PREFIX}{value}" for value in DIGITS]
-        writer.rule(f"sub {glyph_list([constants.KDIV_GLYPH_EQ, blank])} {quotient_digit(0)}' @KQR_ALL by {blank}")
+        grid_equals = [constants.KDIV_GLYPH_EQ, constants.KDIV_GLYPH_EQ_REMAINDER]
+        writer.rule(f"sub {glyph_list(grid_equals + [blank])} {quotient_digit(0)}' @KQR_ALL by {blank}")
         writer.rule(f"sub {constants.KDIV_GLYPH_REMAINDER_TOP}' @KRR_N by {inventory.HIDDEN_REMAINDER}")
         writer.rule(f"sub {constants.KDIV_GLYPH_REMAINDER_TOP}' by {blank}")
         after_r = glyph_list([inventory.HIDDEN_REMAINDER, constants.KDIV_HIDDEN_NULL])
@@ -654,6 +932,21 @@ def emit_zero_rules(writer):
         writer.rule(f"sub @KRR_ALL' by {glyph_list([hidden for hidden in hidden_digits for _flag in (0, 1)])}")
     except Exception as error:
         raise RuntimeError(f"emit_zero_rules failed: {error}") from error
+
+
+def emit_form(writer):
+    """Emit KDIV_FORM (Type 1, under ss02 only, after CONFIRM): kdEq becomes kdEqR, so PAD lays out the
+    remainder form (`q r rem`) instead of the decimal.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_KDIV_FORM)
+        writer.rule(f"sub {constants.KDIV_GLYPH_EQ} by {constants.KDIV_GLYPH_EQ_REMAINDER}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_form failed: {error}") from error
 
 
 # ---------------------------------------------------------------------------
@@ -704,7 +997,7 @@ def phase_block(value, div_digits, final_block):
     Args:
         value: the phase's dividend digit.
         div_digits: K.
-        final_block: True for the last phase (slot 1), whose correction row is the final row.
+        final_block: True for slot 1 and the fraction phases, whose correction row is the final row.
     """
     try:
         correction_kind = constants.KDIV_ROW_FINAL if final_block else constants.KDIV_ROW_CORRECTION
@@ -717,25 +1010,24 @@ def phase_block(value, div_digits, final_block):
         raise RuntimeError(f"phase_block({value}) failed: {error}") from error
 
 
-def emit_expand(writer, div_digits, cost_phases=constants.DEFAULT_DIV_COST_PHASES):
-    """Emit KDIV_EXPAND (Type 2): every copied slot becomes its phase block.
+def emit_expand(writer, div_digits):
+    """Emit KDIV_EXPAND (Type 2): every copied slot becomes its phase block; slot 1 (the last integer
+    phase) also gets the F fraction phases (dividend 0) on its left. Slot 1 and every fraction phase
+    end in a final row.
 
     Args:
         writer: FeaWriter.
         div_digits: K.
-        cost_phases: cost experiment only: this many extra phase blocks of dividend 0 left of the last
-            phase (the fraction phases of display options (b)/(c)); computed by FILL_B and CASCADE but
-            never read, so the shown result is unchanged.
     """
     try:
         writer.begin_lookup(constants.LOOKUP_KDIV_EXPAND)
-        extra = []
-        for _phase in range(cost_phases):
-            extra += phase_block(0, div_digits, False)
+        fraction_phases = []
+        for _phase in range(constants.KDIV_FRACTION_DIGITS):
+            fraction_phases += phase_block(0, div_digits, True)
         for value in DIGITS:
             for prefix, final_block in ((constants.KDIV_PREFIX_COPIED, False),
                                         (constants.KDIV_PREFIX_COPIED_LAST, True)):
-                leading = extra if final_block else []
+                leading = fraction_phases if final_block else []
                 writer.rule(f"sub {prefix}{value} by "
                             f"{' '.join(leading + phase_block(value, div_digits, final_block))}")
         writer.end_lookup()
@@ -821,7 +1113,8 @@ def emit_cascade(writer, div_digits):
     least significant first, so every value a cell needs is already computed (raster-scan lemma,
     research/05 §6.3, mirrored): its right neighbour's (op, carry) at distance 1, the previous row's
     digit at distance K+3 (the row stride), or for row 1 the previous phase's remainder one column
-    lower at K+4 (x 10 + the dividend digit, which sits right of c_0).
+    lower at K+4 (x 10 + the dividend digit, which sits right of c_0); for fraction phase 1 and on that
+    remainder is a final row (KDIGF).
 
     Args:
         writer: FeaWriter.
@@ -843,7 +1136,7 @@ def emit_cascade(writer, div_digits):
         for operation, carry in sub_tags:
             neighbour = f"@KOPC_{tag_name(operation, carry)}"
             for value in DIGITS:
-                writer.rule(f"rsub @KVF_ROW1' {neighbour} {shifted} @KDIG_{value} "
+                writer.rule(f"rsub @KVF_ROW1' {neighbour} {shifted} @KDIGF_{value} "
                             f"by {cell_outputs(('1',), value, operation, carry)}")
             writer.rule(f"rsub @KVF_ROW1' {neighbour} by {cell_outputs(('1',), 0, operation, carry)}")
         # Rows 2..4, c_0: the head of the row to the right gives the sign, hence the operation.
@@ -889,8 +1182,9 @@ def emit_cascade(writer, div_digits):
 def emit_qread(writer, max_digits):
     """Emit KDIV_QREAD (Type 8, IgnoreLigatures): quotient rod p reads head 4 of slot p.
 
-    In this view only the operator, the final row, the N holders or null slots, '=' and the rods are
-    visible: holder p is N-p+1 glyphs left of '=' and rod p is N-p+1 glyphs right of it.
+    In this view (IgnoreLigatures, the null slot the only mark) only the operator, the head-4
+    holders, the N-|A| null slots, '=' and the rods are visible: holder p is N-p+1 glyphs left of '='
+    and rod p is N-p+1 glyphs right of it.
 
     Args:
         writer: FeaWriter.
@@ -898,7 +1192,7 @@ def emit_qread(writer, max_digits):
     """
     try:
         writer.begin_lookup(constants.LOOKUP_KDIV_QREAD)
-        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES};")
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES} UseMarkFilteringSet @KMS_NULL;")
         for position in range(1, max_digits + 1):
             distance = 2 * (max_digits - position + 1)
             wildcards = repeat_class("WILD_KQREAD", distance - 1)
@@ -912,9 +1206,11 @@ def emit_qread(writer, max_digits):
 
 
 def emit_rread(writer, max_digits, div_digits):
-    """Emit KDIV_RREAD (Type 8, IgnoreLigatures): remainder rod j reads the final row's c_j.
+    """Emit KDIV_RREAD (Type 8, IgnoreLigatures, marks: null slot and cells): remainder rod j (ss02
+    layout) reads slot 1's final-row c_j.
 
-    Distance 2N+K+2 for every j. Each rod also records whether a nonzero remainder digit is at or
+    Distance 2N+K+2 for every j (the fraction phases are left of slot 1). Each rod also records whether
+    a nonzero remainder digit is at or
     right of it (its right neighbour, already rewritten), so ZEROS can place 'r' and blank a zero
     remainder.
 
@@ -927,7 +1223,7 @@ def emit_rread(writer, max_digits, div_digits):
         wildcards = repeat_class("WILD_KRREAD", 2 * max_digits + div_digits + 1)
         rod = constants.KDIV_GLYPH_REMAINDER_ROD
         writer.begin_lookup(constants.LOOKUP_KDIV_RREAD)
-        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES};")
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES} UseMarkFilteringSet @KMS_CELLS;")
         for value in DIGITS:
             writer.rule(f"rsub @KFIN_DIG_{value} {wildcards} {rod}' @KRR_N "
                         f"by {remainder_digit(value, constants.KDIV_FLAG_NONZERO)}")
@@ -939,22 +1235,211 @@ def emit_rread(writer, max_digits, div_digits):
         raise RuntimeError(f"emit_rread failed: {error}") from error
 
 
-def emit_grid_lookups(writer, max_digits, div_digits, cost_phases=constants.DEFAULT_DIV_COST_PHASES):
-    """Emit the six grid lookups in execution order.
+def comparison_view(writer):
+    """Write the lookup flag of the comparison passes: IgnoreLigatures, marks: the final-row cells.
+
+    In this view a phase is its K+2 final-row cells and its head 4: [c_{K+1} c_K c_{K-1} .. c_0] h4,
+    a stride of K+3 glyphs. Rows 1..4, heads 1..3 and the dividend are ligatures (hidden); the
+    correction rows of the integer phases 2..|A| are ligatures too, so only slot 1 and the fraction
+    phases show cells, and the rules spell out every glyph between two phases (no wildcards): a rule can
+    never reach a phase of another expression.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES} UseMarkFilteringSet @KMS_CELLS;")
+    except Exception as error:
+        raise RuntimeError(f"comparison_view failed: {error}") from error
+
+
+def phase_group(div_digits):
+    """Return the classes of one whole phase in the comparison view: K+2 cells, then head 4.
+
+    Args:
+        div_digits: K.
+    """
+    try:
+        return ["@KC_ANY"] * (div_digits + 2) + ["@KH_ANY"]
+    except Exception as error:
+        raise RuntimeError(f"phase_group failed: {error}") from error
+
+
+def emit_equal_pass(writer, div_digits, shift):
+    """Emit KDIV_EQ{shift} (Type 8): every remainder r_j tests r_j = 0 (shift 0) or r_j = r_{j-shift}.
+
+    Right to left, cell c_i of phase j becomes kdc{v}_1 when its digit equals the digit in the same
+    column of phase j-shift (shift x (K+3) glyphs to the right) and its right neighbour c_{i-1} is
+    kdc_1 from this pass (c_0 has no neighbour condition); else kdc{v}_0. The phase's c_K then reads
+    c_{K-1}: all K digits equal. EQ0 writes the summary (kdSz or kdSn); EQ{shift} overwrites it with
+    kdS{shift} on a match. Up to the first event the match is unique (r_0 .. r_{J-1} are distinct and
+    not 0), so the order of the passes does not matter there. A phase with j < shift finds no phase at
+    that distance (the glyph there is not a cell), so it never matches.
+
+    Args:
+        writer: FeaWriter.
+        div_digits: K.
+        shift: 0..F.
+    """
+    try:
+        writer.begin_lookup(f"{constants.LOOKUP_KDIV_EQ_PREFIX}{shift}")
+        comparison_view(writer)
+        middle = []
+        for _phase in range(shift - 1):
+            middle += phase_group(div_digits)
+        for column in range(div_digits):
+            own_tail = (["@KC_E1"] + ["@KC_ANY"] * (column - 1) if column else []) + ["@KH_ANY"]
+            if shift == 0:
+                writer.rule(f"rsub @KCD_0' {' '.join(own_tail)} by {remainder_cell(0, 1)}")
+            else:
+                counterpart_lead = ["@KC_ANY"] * (div_digits + 1 - column)
+                for value in DIGITS:
+                    context = own_tail + middle + counterpart_lead + [f"@KCD_{value}"]
+                    writer.rule(f"rsub @KCD_{value}' {' '.join(context)} by {remainder_cell(value, 1)}")
+            fallback_tail = ["@KC_ANY"] * column + ["@KH_ANY"]
+            writer.rule(f"rsub @KCELL_IN' {' '.join(fallback_tail)} by @KCELL_E0")
+        summary_tail = " ".join(["@KC_E1"] + ["@KC_ANY"] * (div_digits - 1) + ["@KH_ANY"])
+        if shift == 0:
+            writer.rule(f"rsub @KCELL_IN' {summary_tail} by {summary_glyph(constants.KDIV_SUMMARY_ZERO)}")
+            plain_tail = " ".join(["@KC_ANY"] * div_digits + ["@KH_ANY"])
+            writer.rule(f"rsub @KCELL_IN' {plain_tail} by {summary_glyph(constants.KDIV_SUMMARY_NONE)}")
+        else:
+            writer.rule(f"rsub @KS_ALL' {summary_tail} by {summary_glyph(str(shift))}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_equal_pass({shift}) failed: {error}") from error
+
+
+def emit_decide(writer, div_digits):
+    """Emit KDIV_DECIDE (Type 8): c_{K+1} of every phase records the first event, right to left
+    (slot 1 first, then fraction phase 1, 2, ...).
+
+    post if the previous phase (K+3 glyphs to the right, already rewritten) holds an event or post;
+    else from the phase's own summary: pre (none), evZ (r_j = 0: the decimal ends), ev{p}
+    (r_j = r_{j-p}: the repetend is the last p digits).
+
+    Args:
+        writer: FeaWriter.
+        div_digits: K.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_KDIV_DECIDE)
+        comparison_view(writer)
+        own_tail = " ".join(["@KS_ALL"] + ["@KC_ANY"] * div_digits + ["@KH_ANY"])
+        writer.rule(f"rsub @KTOP_IN' {own_tail} @KD_DONE by {decision_glyph(constants.KDIV_DECISION_POST)}")
+        writer.rule(f"rsub @KTOP_IN' {summary_glyph(constants.KDIV_SUMMARY_NONE)} "
+                    f"by {decision_glyph(constants.KDIV_DECISION_PRE)}")
+        writer.rule(f"rsub @KTOP_IN' {summary_glyph(constants.KDIV_SUMMARY_ZERO)} "
+                    f"by {decision_glyph(constants.KDIV_DECISION_ZERO)}")
+        for shift in range(1, constants.KDIV_FRACTION_DIGITS + 1):
+            writer.rule(f"rsub @KTOP_IN' {summary_glyph(str(shift))} by {decision_glyph(repeat_decision(shift))}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_decide failed: {error}") from error
+
+
+def emit_status(writer, div_digits):
+    """Emit KDIV_STATUS (Type 8): head 4 of every fraction phase k becomes its digit and a status.
+
+    hidden after the first event (post); plain at an end (evZ); barred at a repeat (ev{p}: d_J is the
+    last repetend digit); before the event (pre): barred if the event phase k+d, d glyph groups to
+    the left, repeats with p > d (digit k is inside the repetend d_{J-p+1} .. d_J), else plain; cut for
+    phase F when no event happened at all (the operator is its left neighbour). A fraction phase has
+    the next phase's decision cell on its right; slot 1 has not, and its head 4 becomes kdptI (r_0 = 0:
+    an integer, no point) or kdptF.
+
+    Args:
+        writer: FeaWriter.
+        div_digits: K.
+    """
+    try:
+        own = ["@KS_ALL"] + ["@KC_ANY"] * div_digits
+        own_text = " ".join(own)
+        writer.begin_lookup(constants.LOOKUP_KDIV_STATUS)
+        comparison_view(writer)
+        pre = decision_glyph(constants.KDIV_DECISION_PRE)
+        writer.rule(f"rsub {decision_glyph(constants.KDIV_DECISION_POST)} {own_text} @KH_ANY' @KD_ALL "
+                    f"by @KFD_{constants.KDIV_STATUS_HIDDEN}")
+        writer.rule(f"rsub {decision_glyph(constants.KDIV_DECISION_ZERO)} {own_text} @KH_ANY' @KD_ALL "
+                    f"by @KFD_{constants.KDIV_STATUS_PLAIN}")
+        writer.rule(f"rsub @KD_REPEAT {own_text} @KH_ANY' @KD_ALL by @KFD_{constants.KDIV_STATUS_BARRED}")
+        writer.rule(f"rsub @KDOP {pre} {own_text} @KH_ANY' @KD_ALL by @KFD_{constants.KDIV_STATUS_CUT}")
+        for distance in range(1, constants.KDIV_FRACTION_DIGITS):
+            backtrack = [f"@KD_REPEAT_GT{distance}"] + own + ["@KH_ANY"]
+            for _phase in range(distance - 1):
+                backtrack += ["@KD_ALL"] + own + ["@KH_ANY"]
+            backtrack += [pre] + own
+            writer.rule(f"rsub {' '.join(backtrack)} @KH_ANY' @KD_ALL by @KFD_{constants.KDIV_STATUS_BARRED}")
+        writer.rule(f"rsub {pre} {own_text} @KH_ANY' @KD_ALL by @KFD_{constants.KDIV_STATUS_PLAIN}")
+        writer.rule(f"rsub {decision_glyph(constants.KDIV_DECISION_ZERO)} {own_text} @KH_ANY' "
+                    f"by {point_holder(constants.KDIV_POINT_INTEGER)}")
+        writer.rule(f"rsub @KD_ALL {own_text} @KH_ANY' by {point_holder(constants.KDIV_POINT_FRACTION)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_status failed: {error}") from error
+
+
+def emit_fread(writer, max_digits):
+    """Emit KDIV_FREAD (Type 8, IgnoreLigatures, the null slot the only mark): the decimal rods become
+    hidden final glyphs.
+
+    In this view the fraction phases show only their head 4: kdfd_k is k glyphs left of slot 1's
+    kdpt, which is N glyphs left of '='. Fraction rod k reads kdfd_k at distance 2N+2k+1, the point rod
+    reads kdpt at 2N+1, the marker rod reads kdfd_F at 2N+F+F+2. Right to left, the marker rod is
+    written first: it becomes the blank unless phase F's status is a proven end (hidden, plain or
+    barred), so a digit is never written without its marker. A rod that finds nothing becomes a blank
+    (fraction) or the point.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        digits = constants.KDIV_FRACTION_DIGITS
+        blank = inventory.GLYPH_BLANK
+        writer.begin_lookup(constants.LOOKUP_KDIV_FREAD)
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES} UseMarkFilteringSet @KMS_NULL;")
+        marker_wild = repeat_class("WILD_KFREAD", 2 * max_digits + 2 * digits + 1)
+        writer.rule(f"rsub @KFD_NOT_CUT {marker_wild} {constants.KDIV_GLYPH_MARKER_ROD}' by {blank}")
+        writer.rule(f"rsub {constants.KDIV_GLYPH_MARKER_ROD}' by {constants.KDIV_HIDDEN_CUT}")
+        for position in range(digits, 0, -1):
+            wildcards = repeat_class("WILD_KFREAD", 2 * max_digits + 2 * position)
+            rod = fraction_rod(position)
+            for value in DIGITS:
+                writer.rule(f"rsub @KFD_SHOWN_{value} {wildcards} {rod}' by {inventory.HIDDEN_PREFIX}{value}")
+                writer.rule(f"rsub @KFD_BARRED_{value} {wildcards} {rod}' "
+                            f"by {inventory.barred_glyph(inventory.HIDDEN_PREFIX, value)}")
+            writer.rule(f"rsub @KFD_HIDDEN {wildcards} {rod}' by {blank}")
+            writer.rule(f"rsub {rod}' by {blank}")
+        point_wild = repeat_class("WILD_KFREAD", 2 * max_digits)
+        writer.rule(f"rsub {point_holder(constants.KDIV_POINT_INTEGER)} {point_wild} "
+                    f"{constants.KDIV_GLYPH_POINT_ROD}' by {blank}")
+        writer.rule(f"rsub {constants.KDIV_GLYPH_POINT_ROD}' by {inventory.HIDDEN_POINT}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_fread failed: {error}") from error
+
+
+def emit_grid_lookups(writer, max_digits, div_digits):
+    """Emit the grid lookups in execution order (after MUL_READ, before LOCAL).
 
     Args:
         writer: FeaWriter.
         max_digits: N.
         div_digits: K.
-        cost_phases: cost experiment only (emit_expand).
     """
     try:
         emit_copy(writer, max_digits)
-        emit_expand(writer, div_digits, cost_phases)
+        emit_expand(writer, div_digits)
         emit_fill_b(writer, div_digits)
         emit_cascade(writer, div_digits)
         emit_qread(writer, max_digits)
         emit_rread(writer, max_digits, div_digits)
+        for shift in range(constants.KDIV_FRACTION_DIGITS + 1):
+            emit_equal_pass(writer, div_digits, shift)
+        emit_decide(writer, div_digits)
+        emit_status(writer, div_digits)
+        emit_fread(writer, max_digits)
     except Exception as error:
         raise RuntimeError(f"emit_grid_lookups failed: {error}") from error
 
@@ -990,8 +1475,13 @@ def gdef_ligatures(div_digits):
 
 
 def gdef_marks():
-    """Return the grid glyphs in the GDEF mark class: the null slot (hidden from FILL_B only)."""
+    """Return the grid glyphs in the GDEF mark class: the null slot (hidden from FILL_B only) and every
+    final-row cell state after CASCADE (shown only to the views whose mark filtering set lists them)."""
     try:
-        return [constants.KDIV_GLYPH_NULL]
+        final_outputs = [out_glyph(digit, operation, carry, final_row=True) for digit in DIGITS
+                         for operation, carry in op_carry_tags(final_row=True)]
+        cells = [remainder_cell(value, equal) for value in DIGITS for equal in (0, 1)]
+        return ([constants.KDIV_GLYPH_NULL] + final_outputs + cells + [summary_glyph(state) for state in summary_states()]
+                + [decision_glyph(state) for state in decision_states()])
     except Exception as error:
         raise RuntimeError(f"gdef_marks failed: {error}") from error

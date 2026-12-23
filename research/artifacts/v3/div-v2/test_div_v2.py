@@ -9,7 +9,17 @@ Usage:
 
 The font is built with `glyphcalc/src/build_font.py --div-digits K --output-dir DIR`; its display map
 names K, and testlib.Oracle (A of 1..N digits, B of 1..K digits; a one-digit B shows the v2.1 exact
-decimal, a longer B the remainder form) decides what every line must show. uharfbuzz (HarfBuzz 15).
+decimal, a longer B display option (c): the exact decimal when the expansion ends or repeats within 8
+fraction digits, else 8 digits truncated and the cut marker `…`; ss02: the remainder form) decides what
+every line must show. uharfbuzz (HarfBuzz 15).
+
+Property check (independent of the Oracle's number theory): every single-division line `A/B=` with
+|B| = 2..K that is not under ss02 also has its shown result checked by exact rational arithmetic and a
+long-division simulation: a result with the marker shows the true first 8 digits truncated and the
+expansion has neither ended nor repeated within 8 digits; a result without the marker equals A/B
+exactly (Fraction of the shown digits, the barred suffix read as the repetend), its bar is over the
+shortest repetend after the shortest pre-period, and it never shows the marker when the expansion
+ends or repeats within 8 digits.
 
 Suites:
     random       A / B, |A| in 1..N and |B| in 1..K (biased to nines, zeros, powers of ten)
@@ -22,13 +32,16 @@ Suites:
     exhaustive   every A of 1..3 digits with every B of 1..2 digits as typed (leading zeros included;
                  both division signs for |A| <= 2)
     context      divisions with guards around them (written answers, prose equality, signs, spaces)
-    ss02         the multi-digit lines of the suites above with ss02 on: unchanged (always the remainder form)
-A line passes when hb_shape_full succeeds and the decoded text, results marked, equals the oracle.
+    ss02         the multi-digit lines of the suites above with ss02 on (the remainder form)
+A line passes when hb_shape_full succeeds, the decoded text, results marked, equals the oracle, and
+(single grid divisions) the property check holds.
 """
 
 import argparse
+import fractions
 import json
 import os
+import re
 import sys
 import time
 
@@ -50,6 +63,7 @@ SEPARATOR = " "
 DIV_CHARS = testlib.DIV_OPERATORS
 ALL_SUITES = ("random", "lengths", "edges", "overflow", "multi", "every-b", "exhaustive", "context", "ss02")
 REMAINDER_FEATURES = {constants.REMAINDER_FORM_FEATURE_TAG: True}
+SINGLE_DIVISION = re.compile(r"^ ?([0-9]+)([/\u00f7])([0-9]+)=$")
 
 
 def parse_arguments(argv=None):
@@ -292,19 +306,142 @@ def context_lines(random_source, prefix):
         raise RuntimeError(f"context_lines failed: {error}") from error
 
 
-def run_lines(shaper, display_map, oracle, lines, features=None):
-    """Shape and check lines; return (failures, aborts).
+def long_division(left_value, right_value, fraction_digits):
+    """Simulate long division; return (fraction digits, remainders r_0..r_F, first event index or None,
+    the earlier index it repeats or None for an end). Independent of testlib's number theory.
+
+    Args:
+        left_value: A.
+        right_value: B >= 1.
+        fraction_digits: F.
+    """
+    try:
+        remainder = left_value % right_value
+        remainders, digits, seen = [remainder], [], {remainder: 0}
+        event, earlier = (0, None) if remainder == 0 else (None, None)
+        for index in range(1, fraction_digits + 1):
+            digits.append(constants.RADIX * remainder // right_value)
+            remainder = constants.RADIX * remainder % right_value
+            remainders.append(remainder)
+            if event is None:
+                if remainder == 0:
+                    event = index
+                elif remainder in seen:
+                    event, earlier = index, seen[remainder]
+            seen.setdefault(remainder, index)
+        return digits, remainders, event, earlier
+    except Exception as error:
+        raise RuntimeError(f"long_division({left_value}, {right_value}) failed: {error}") from error
+
+
+def check_display(left_value, right_value, shown):
+    """Return None if a grid division's shown result is right by the properties of display option (c),
+    else a description of the problem.
+
+    Args:
+        left_value: A.
+        right_value: B >= 1 (0 must show E).
+        shown: the decoded result text.
+    """
+    try:
+        if right_value == 0:
+            return None if shown == constants.DISPLAY_ERROR else "B = 0 must show E"
+        fraction_digits = constants.KDIV_FRACTION_DIGITS
+        digits, _remainders, event, earlier = long_division(left_value, right_value, fraction_digits)
+        quotient = left_value // right_value
+        if shown.endswith(constants.CHAR_ELLIPSIS):
+            if event is not None:
+                return "cut marker on a decimal that ends or repeats within F digits"
+            expected = f"{quotient}{constants.CHAR_PERIOD}{''.join(map(str, digits))}{constants.CHAR_ELLIPSIS}"
+            return None if shown == expected else f"cut digits are not the truncated expansion ({expected})"
+        if constants.CHAR_ELLIPSIS in shown:
+            return "cut marker inside a result"
+        if event is None:
+            return "no cut marker on a decimal that neither ends nor repeats within F digits"
+        units = testlib.result_units(shown)
+        has_point = constants.CHAR_PERIOD in units
+        point_index = units.index(constants.CHAR_PERIOD) if has_point else len(units)
+        integer_text, fraction_units = "".join(units[:point_index]), units[point_index + 1:]
+        if integer_text != str(quotient):
+            return "integer part wrong"
+        if has_point and not fraction_units:
+            return "point without fraction digits"
+        barred = [unit.endswith(constants.CHAR_COMBINING_OVERLINE) for unit in fraction_units]
+        plain_count = barred.index(True) if True in barred else len(barred)
+        if not all(barred[plain_count:]):
+            return "bar not over a suffix"
+        pre_text = "".join(unit[0] for unit in fraction_units[:plain_count])
+        repetend = "".join(unit[0] for unit in fraction_units[plain_count:])
+        if repetend:
+            numerator = int(pre_text + repetend) - int(pre_text or "0")
+            denominator = 10 ** len(pre_text) * (10 ** len(repetend) - 1)
+        else:
+            numerator, denominator = int(pre_text or "0"), 10 ** len(pre_text)
+        value = quotient + fractions.Fraction(numerator, denominator)
+        if value != fractions.Fraction(left_value, right_value):
+            return "shown decimal is not A/B"
+        expected_pre = event if earlier is None else earlier
+        expected_period = 0 if earlier is None else event - earlier
+        if len(pre_text) != expected_pre or len(repetend) != expected_period:
+            return "bar not over the shortest repetend after the shortest pre-period"
+        return None
+    except Exception as error:
+        raise RuntimeError(f"check_display({left_value}, {right_value}, {shown!r}) failed: {error}") from error
+
+
+def is_grid_division(text, div_digits):
+    """Return True if the line is one division A/B= with |A| <= N and |B| = 2..K (property check).
+
+    Args:
+        text: input line.
+        div_digits: K.
+    """
+    try:
+        match = SINGLE_DIVISION.match(text)
+        return bool(match) and constants.KDIV_MIN_DIVISOR_DIGITS <= len(match.group(3)) <= div_digits \
+            and len(match.group(1)) <= constants.DEFAULT_MAX_DIGITS
+    except Exception as error:
+        raise RuntimeError(f"is_grid_division({text!r}) failed: {error}") from error
+
+
+def property_problem(text, actual, div_digits):
+    """Return None, or the property-check problem of a single grid division line.
+
+    Args:
+        text: input line.
+        actual: decoded text, results marked.
+        div_digits: K.
+    """
+    try:
+        match = SINGLE_DIVISION.match(text)
+        if not match or not constants.KDIV_MIN_DIVISOR_DIGITS <= len(match.group(3)) <= div_digits:
+            return None
+        if len(match.group(1)) > constants.DEFAULT_MAX_DIGITS:
+            return None
+        marked = actual[len(text):]
+        if not (marked.startswith(testlib.RESULT_OPEN) and marked.endswith(testlib.RESULT_CLOSE)):
+            return "no result shown"
+        shown = marked[len(testlib.RESULT_OPEN):-len(testlib.RESULT_CLOSE)]
+        return check_display(int(match.group(1)), int(match.group(3)), shown)
+    except Exception as error:
+        raise RuntimeError(f"property_problem({text!r}) failed: {error}") from error
+
+
+def run_lines(shaper, display_map, oracle, lines, div_digits, features=None):
+    """Shape and check lines; return (failures, aborts, property checks).
 
     Args:
         shaper: testlib.HarfBuzzShaper.
         display_map: from testlib.load_display_map.
         oracle: testlib.Oracle.
         lines: input lines.
-        features: optional feature dict (ss02).
+        div_digits: K.
+        features: optional feature dict (ss02: no property check, the remainder form).
     """
     try:
         failures = []
         aborts = 0
+        property_checks = 0
         for text in lines:
             names, clusters, succeeded = shaper.shape_full(text, features)
             actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
@@ -315,9 +452,12 @@ def run_lines(shaper, display_map, oracle, lines, features=None):
                 problem = "aborted"
             elif actual != expected:
                 problem = "differs from oracle"
+            elif features is None and is_grid_division(text, div_digits):
+                property_checks += 1
+                problem = property_problem(text, actual, div_digits)
             if problem:
                 failures.append({"input": text, "problem": problem, "expected": expected, "actual": actual})
-        return failures, aborts
+        return failures, aborts, property_checks
     except Exception as error:
         raise RuntimeError(f"run_lines failed: {error}") from error
 
@@ -379,13 +519,15 @@ def main(argv=None):
                 lines, suite_oracle, features = builders[name](), oracle, None
                 ss02_lines += [text for text in lines if is_multi_digit_division(text, div_digits)][:2000]
             started = time.perf_counter()
-            failures, aborts = run_lines(shaper, display_map, suite_oracle, lines, features)
+            failures, aborts, property_checks = run_lines(shaper, display_map, suite_oracle, lines, div_digits,
+                                                          features)
             any_failed = any_failed or bool(failures)
             summary[name] = {"cases": len(lines), "failures": len(failures), "aborts": aborts,
+                             "property_checks": property_checks,
                              "seconds": round(time.perf_counter() - started, 2),
                              "examples": failures[:MAX_FAILURES_SHOWN]}
             print(f"K={div_digits} {arguments.style} {name:12s} {len(lines) - len(failures):7d}/{len(lines):7d} pass, "
-                  f"aborts {aborts}", flush=True)
+                  f"aborts {aborts}, property checks {property_checks}", flush=True)
             for failure in failures[:MAX_FAILURES_SHOWN]:
                 print(f"      {failure['problem']}: {failure['input'][:90]!r}\n"
                       f"        expected {failure['expected'][:120]!r}\n        actual   {failure['actual'][:120]!r}")

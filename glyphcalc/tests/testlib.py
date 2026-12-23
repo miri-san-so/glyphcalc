@@ -645,15 +645,17 @@ class Oracle:
             raise RuntimeError(f"starts_expression failed: {error}") from error
 
     def form_of(self, right_text):
-        """Return the division form of a divisor: the v3 grid (B of 2..K digits, research/v3-div-v2.md)
-        always shows the remainder form (`1000/37=27r1`); a one-digit B shows the oracle's form.
+        """Return the division form of a divisor: the v3 grid (B of 2..K digits, research/v3-div-v2.md,
+        display option (c)) shows the decimal cut after KDIV_FRACTION_DIGITS digits unless it ends or
+        repeats within them (`1/97=0.01030927…`, `1000/37=27.0̅2̅7̅`), and the remainder form under ss02;
+        a one-digit B shows the oracle's form.
 
         Args:
             right_text: digits of B.
         """
         try:
-            if len(right_text) >= constants.KDIV_MIN_DIVISOR_DIGITS:
-                return constants.DIVISION_FORM_REMAINDER
+            if len(right_text) >= constants.KDIV_MIN_DIVISOR_DIGITS and self.division_form == constants.DIVISION_FORM_DECIMAL:
+                return constants.DIVISION_FORM_CUT
             return self.division_form
         except Exception as error:
             raise RuntimeError(f"form_of({right_text!r}) failed: {error}") from error
@@ -801,6 +803,55 @@ def multiplicative_order(base, modulus):
         raise RuntimeError(f"multiplicative_order({base}, {modulus}) failed: {error}") from error
 
 
+def decimal_periods(remainder, right_value):
+    """Return (pre-period, period) of remainder / right_value by number theory (D55): with
+    q = d / gcd(r, d), the pre-period is the larger exponent of 2 and 5 in q, the period the
+    multiplicative order of 10 modulo q without its factors 2 and 5 (0 when that part is 1).
+
+    Args:
+        remainder: 1 <= r < right_value.
+        right_value: B >= 2.
+    """
+    try:
+        reduced = right_value // math.gcd(remainder, right_value)
+        exponents, core = {}, reduced
+        for prime in PRE_PERIOD_PRIMES:
+            exponents[prime] = 0
+            while core % prime == 0:
+                core //= prime
+                exponents[prime] += 1
+        pre_period = max(exponents.values())
+        period = 0 if core == 1 else multiplicative_order(constants.RADIX, core)
+        return pre_period, period
+    except Exception as error:
+        raise RuntimeError(f"decimal_periods({remainder}, {right_value}) failed: {error}") from error
+
+
+def cut_decimal_quotient(left_value, right_value, fraction_digits=constants.KDIV_FRACTION_DIGITS):
+    """Return the display of left_value / right_value for a grid divisor (display option (c)).
+
+    The exact decimal of decimal_quotient when the expansion ends or repeats within ``fraction_digits``
+    digits (pre-period + period <= fraction_digits); otherwise the integer part, the point, the first
+    ``fraction_digits`` fraction digits truncated (not rounded) and CHAR_ELLIPSIS.
+
+    Args:
+        left_value: A >= 0.
+        right_value: B >= 1.
+        fraction_digits: F.
+    """
+    try:
+        quotient, remainder = divmod(left_value, right_value)
+        if not remainder:
+            return str(quotient)
+        pre_period, period = decimal_periods(remainder, right_value)
+        if pre_period + period <= fraction_digits:
+            return decimal_quotient(left_value, right_value)
+        digits = str(remainder * constants.RADIX ** fraction_digits // right_value).rjust(fraction_digits, "0")
+        return f"{quotient}{constants.CHAR_PERIOD}{digits}{constants.CHAR_ELLIPSIS}"
+    except Exception as error:
+        raise RuntimeError(f"cut_decimal_quotient({left_value}, {right_value}) failed: {error}") from error
+
+
 def decimal_quotient(left_value, right_value):
     """Return the exact decimal of left_value / right_value in standard form (D55), repetend digits
     each followed by U+0305.
@@ -858,7 +909,8 @@ def compute_result(left_text, operator_char, right_text, division_form=constants
         left_text: digits of A.
         operator_char: the operator character as typed.
         right_text: digits of B.
-        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
+        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55), DIVISION_FORM_CUT (a grid divisor of the
+            v3 prototype: cut_decimal_quotient) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
     """
     try:
         left_value, right_value = int(left_text), int(right_text)
@@ -873,6 +925,8 @@ def compute_result(left_text, operator_char, right_text, division_form=constants
                 return constants.DISPLAY_ERROR
             if division_form == constants.DIVISION_FORM_DECIMAL:
                 return decimal_quotient(left_value, right_value)
+            if division_form == constants.DIVISION_FORM_CUT:
+                return cut_decimal_quotient(left_value, right_value)
             quotient, remainder = divmod(left_value, right_value)
             return str(quotient) + (f"{constants.DISPLAY_REMAINDER}{remainder}" if remainder else "")
         raise ValueError(f"unknown operator {operator_char!r}")

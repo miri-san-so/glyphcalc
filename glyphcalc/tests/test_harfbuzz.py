@@ -975,7 +975,9 @@ def run_feature_variants(shaper, display_map, oracle, prefix):
         else:
             rlig_indexes = lookups_by_tag[constants.FEATURE_TAGS[0]]
             display_indexes = set().union(*(lookups_by_tag[tag] for tag in constants.DISPLAY_FEATURE_TAGS))
-            display_count = len(constants.DISPLAY_LOOKUPS)
+            # The v3 prototype (display map K >= 2) adds KDIV_FORM under ss02 (research/v3-div-v2.md).
+            grid_digits = oracle.div_digits if oracle.div_digits > 1 else None
+            display_count = len(constants.display_lookups(grid_digits))
             checked += 1
             if len(display_indexes) != display_count or display_indexes & rlig_indexes:
                 failures.append({"variant": "display features must hold only the display lookups, none of them in rlig",

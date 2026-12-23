@@ -417,7 +417,8 @@ def final_glyph_families(div_digits=None):
     """Return (hidden, sealed, visible) final result glyph lists, index-aligned (SEAL and REVEAL).
 
     The multi-digit division prototype adds its empty result glyph (a leading zero of the remainder after
-    'r'), so the result stays one unbroken run of result glyphs (research/v3-div-v2.md).
+    'r', so the result stays one unbroken run of result glyphs), the barred digits 0 and 9 and the cut
+    marker (display option (c), research/v3-div-v2.md).
 
     Args:
         div_digits: K of the multi-digit division prototype, or None (main).
@@ -427,9 +428,10 @@ def final_glyph_families(div_digits=None):
         sealed = [inventory.HIDDEN_TO_SEALED[name] for name in hidden]
         visible = [inventory.HIDDEN_TO_VISIBLE[name][0] for name in hidden]
         if div_digits:
-            hidden.append(constants.KDIV_HIDDEN_NULL)
-            sealed.append(constants.KDIV_SEALED_NULL)
-            visible.append(constants.KDIV_VISIBLE_NULL)
+            grid_hidden, grid_sealed, grid_visible = div_grid.final_glyph_extras()
+            hidden += grid_hidden
+            sealed += grid_sealed
+            visible += grid_visible
         return hidden, sealed, visible
     except Exception as error:
         raise RuntimeError(f"final_glyph_families({div_digits}) failed: {error}") from error
@@ -1828,16 +1830,17 @@ def emit_features(writer, div_digits=None):
 
     Args:
         writer: FeaWriter.
-        div_digits: K of the multi-digit division prototype (adds its grid lookups), or None.
+        div_digits: K of the multi-digit division prototype (adds its grid lookups, and KDIV_FORM under
+            ss02), or None.
     """
     try:
         for feature_tag in constants.FEATURE_TAGS:
             writer.line(f"feature {feature_tag} {{")
             for lookup_name in constants.top_level_lookups(div_digits):
-                if lookup_name not in constants.DISPLAY_LOOKUPS:
+                if lookup_name not in constants.display_lookups(div_digits):
                     writer.line(f"{INDENT}lookup {lookup_name};")
             writer.line(f"}} {feature_tag};")
-        for feature_tag, lookup_names in constants.DISPLAY_FEATURES:
+        for feature_tag, lookup_names in constants.display_features(div_digits):
             writer.line(f"feature {feature_tag} {{")
             for lookup_name in lookup_names:
                 writer.line(f"{INDENT}lookup {lookup_name};")
@@ -1847,7 +1850,7 @@ def emit_features(writer, div_digits=None):
 
 
 def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None,
-                 div_digits=constants.DEFAULT_DIV_DIGITS, div_cost_phases=constants.DEFAULT_DIV_COST_PHASES):
+                 div_digits=constants.DEFAULT_DIV_DIGITS):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
@@ -1856,7 +1859,6 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         addsub_digits: W, maximum integer digits per operand of + and - (default DEFAULT_ADDSUB_DIGITS).
         div_digits: K, maximum digits of a divisor (v3 prototype, research/v3-div-v2.md; None: main's
             one-digit division only).
-        div_cost_phases: cost experiment only: extra never-read grid phases (div_grid.emit_expand).
     """
     try:
         if boundary_mode not in constants.BOUNDARY_MODES:
@@ -1873,6 +1875,8 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_glue(writer)
         emit_tag(writer, max_digits, div_digits)
         emit_confirm(writer, max_digits, boundary_mode, div_digits)
+        if div_digits:
+            div_grid.emit_form(writer)
         emit_pad_operands(writer)
         emit_pad(writer, max_digits, addsub_digits, div_digits)
         emit_copy_a(writer, max_digits)
@@ -1885,7 +1889,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_mul_carry(writer)
         emit_mul_read(writer, max_digits)
         if div_digits:
-            div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_cost_phases)
+            div_grid.emit_grid_lookups(writer, max_digits, div_digits)
         emit_local(writer)
         emit_ripple(writer)
         emit_remainder(writer)

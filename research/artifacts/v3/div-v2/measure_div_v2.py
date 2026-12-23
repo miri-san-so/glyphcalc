@@ -39,8 +39,7 @@ import testlib  # noqa: E402
 DEFAULT_REPEAT = 41
 DEFAULT_REPORT = os.path.join(ARTIFACT_DIR, "results", "measure_div_v2.json")
 ALL_SECTIONS = ("time", "growth", "ops", "packed")
-PACKED_UNITS = ("1000/37= ", "12345678901234567890/77= ", "12345678901234567890/7777= ",
-                "12345678901234567890/77777777= ")
+PACKED_UNITS = ("1/97= ", "1000/37= ", "12345678901234567890/77= ", "12345678901234567890/7777= ")
 PACKED_REPETITIONS = (1, 10, 100, 400)
 PACKED_MAX_CHARS = 10000
 PACKED_VERSIONS = ("2.6.4", "14.2.1", "15.2.0")
@@ -87,12 +86,17 @@ def measured_lines():
             ("1/10=", "1/10="),
             ("1000/37=", "1000/37="),
             ("84/12=", "84/12="),
+            ("1/97= (cut)", "1/97="),
+            ("1/12=", "1/12="),
+            ("1/256= (|B| = 3)", "1/256="),
+            ("1/7777= (|B| = 4, cut)", "1/7777="),
             ("20 digits / 1 digit", "12345678901234567890/7="),
             ("20 digits / 2 digits", "12345678901234567890/77="),
+            ("20 digits / 3 digits", "12345678901234567890/777="),
             ("20 digits / 4 digits", "12345678901234567890/7777="),
-            ("20 digits / 8 digits", "12345678901234567890/77777777="),
             ("20 nines / 4 nines", "99999999999999999999/9999="),
             ("10 x 1000/37= in one line", SPACE.join(["1000/37="] * 10)),
+            ("10 x 1/97= in one line", SPACE.join(["1/97="] * 10)),
             ("16x16 multiply (control)", "1234567890123456\u00d79876543210987654="),
         ]
     except Exception as error:

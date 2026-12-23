@@ -227,7 +227,7 @@ def rlig_lookup_names(control=False, display_path=None):
         if control:
             return list(CONTROL_RLIG_LOOKUPS)
         top_level = constants.TOP_LEVEL_LOOKUPS if display_path is None else testlib.top_level_lookups(display_path)
-        return [name for name in top_level if name not in constants.DISPLAY_LOOKUPS]
+        return [name for name in top_level if name not in constants.DISPLAY_LOOKUPS + constants.KDIV_DISPLAY_LOOKUPS]
     except Exception as error:
         raise RuntimeError(f"rlig_lookup_names failed: {error}") from error
 

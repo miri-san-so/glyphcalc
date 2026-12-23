@@ -97,6 +97,9 @@ class OutlineDecoder:
                 (0, glyph_outlines.UNDERBAR_BOTTOM), (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_BOTTOM),
                 (constants.ADVANCE_WIDTH, glyph_outlines.UNDERBAR_TOP), (0, glyph_outlines.UNDERBAR_TOP)))
             self.pending_signature = frozenset(frozenset(contour) for contour in glyph_outlines.pending_block_contours())
+            # v3 prototype (research/v3-div-v2.md, option (c)): the sealed cut marker.
+            self.pending_cut_signature = frozenset(frozenset(contour)
+                                                   for contour in glyph_outlines.pending_cut_contours())
             self.overbar_signature = frozenset(frozenset(contour) for contour in glyph_outlines.overbar_contours())
             self.signature_cache = {}
             self.class_cache = {}
@@ -191,6 +194,8 @@ class OutlineDecoder:
                     glyph_class = GlyphClass(KIND_SOURCE, "", False)
             elif body == self.pending_signature:
                 glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING, False)
+            elif body == self.pending_cut_signature:
+                glyph_class = GlyphClass(KIND_PENDING, constants.DISPLAY_PENDING_CUT, False)
             elif body in self.reference:
                 characters = self.reference[body]
                 if barred:

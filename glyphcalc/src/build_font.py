@@ -74,9 +74,6 @@ def parse_arguments(argv=None):
         parser.add_argument("--div-digits", type=int, default=constants.DEFAULT_DIV_DIGITS,
                             help="v3 prototype: divide by a divisor of up to K digits on a Type 8 grid "
                                  "(research/v3-div-v2.md; default: off, main's one-digit division)")
-        parser.add_argument("--div-cost-phases", type=int, default=constants.DEFAULT_DIV_COST_PHASES,
-                            help="cost experiment only, with --div-digits: this many extra never-read grid "
-                                 "phases (the fraction phases of display options (b)/(c))")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -101,6 +98,8 @@ def build_raw_outline(glyph_name):
             return outlines.draw_contours(outlines.pending_block_contours())
         if glyph_name == inventory.GLYPH_OVERBAR:
             return outlines.draw_contours(outlines.overbar_contours())
+        if glyph_name == constants.GLYPH_PENDING_CUT:
+            return outlines.draw_contours(outlines.pending_cut_contours())
         if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
             return outlines.draw_contours(segment_glyphs.text_glyph_contours(glyph_name))
         return outlines.draw_contours(outlines.symbol_contours(glyph_name))
@@ -330,8 +329,9 @@ def wrap_lookups_in_extension(font):
 def div_growth_ratio(max_digits, div_digits, dividend_digits):
     """Return the CoreText growth (glyphs out / characters in) of a grid division with |B| = 2.
 
-    Glyphs: A padded to N, the operator, |A| phase blocks of 5K+15 glyphs and N-|A| null slots, B
-    padded to K, '=', N quotient rods, the 'r' rod and K remainder rods.
+    Glyphs (display option (c)): A padded to N, the operator, |A| + F phase blocks of 5K+15 glyphs and
+    N-|A| null slots, B padded to K, '=', N quotient rods, the point rod, F fraction rods and the marker
+    rod (the ss02 layout has K+1 rods instead of F+2, never more).
 
     Args:
         max_digits: N.
@@ -340,8 +340,9 @@ def div_growth_ratio(max_digits, div_digits, dividend_digits):
     """
     try:
         block = 5 * div_digits + 15
-        glyphs = (max_digits + 1 + dividend_digits * block + (max_digits - dividend_digits) + div_digits + 1
-                  + max_digits + 1 + div_digits)
+        fraction = constants.KDIV_FRACTION_DIGITS
+        glyphs = (max_digits + 1 + (dividend_digits + fraction) * block + (max_digits - dividend_digits)
+                  + div_digits + 1 + max_digits + fraction + 2)
         return round(glyphs / (dividend_digits + 1 + constants.KDIV_MIN_DIVISOR_DIGITS + 1), 2)
     except Exception as error:
         raise RuntimeError(f"div_growth_ratio failed: {error}") from error
@@ -443,7 +444,7 @@ def style_for(boundary_mode, use_colr):
 
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
-               div_digits=constants.DEFAULT_DIV_DIGITS, div_cost_phases=constants.DEFAULT_DIV_COST_PHASES):
+               div_digits=constants.DEFAULT_DIV_DIGITS):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -454,7 +455,6 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
         div_digits: K of the multi-digit division prototype (research/v3-div-v2.md), or None (main). A
             prototype build is named GlyphCalc Div and needs output_dir, so it never replaces a shipped font.
-        div_cost_phases: cost experiment only (gsub_program.generate_fea); 0 builds the prototype itself.
     """
     try:
         started = time.perf_counter()
@@ -502,8 +502,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupPost(keepGlyphNames=True, isFixedPitch=1)
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
-        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, div_digits,
-                                                    div_cost_phases)
+        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, div_digits)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -569,7 +568,7 @@ def main(argv=None):
         for _style, boundary_mode, use_colr in variants:
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
                                boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
-                               div_digits=arguments.div_digits, div_cost_phases=arguments.div_cost_phases)
+                               div_digits=arguments.div_digits)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

@@ -581,11 +581,11 @@ GLYPH_OVERFLOW_MUL = "ovfX"
 # A / B with A of 1..N digits and B of 2..K digits runs on a grid of Type 8 passes: one phase block
 # of five rows per digit of A (non-restoring trial rows 8B, +-4B, +-2B, +-B and one correction row),
 # the first phase rightmost, so every read is a constant distance (research/v3-research.md §1). A
-# one-digit B keeps the v2.1 path (exact decimal, D55). The result is `quotient r remainder`.
+# one-digit B keeps the v2.1 path (exact decimal, D55). Display option (c) (the user's decision): the
+# long division continues into KDIV_FRACTION_DIGITS fraction phases; the exact decimal (bar over the
+# repetend) when the expansion ends or repeats within them, else the truncated digits and the cut
+# marker `…`. Under ss02 every division shows `quotient r remainder`.
 DEFAULT_DIV_DIGITS = None
-# Cost experiment only (research/v3-div-v2.md §5): extra phases of dividend 0 after the last integer
-# phase, computed but never read, to measure what the fraction phases of display options (b)/(c) cost.
-DEFAULT_DIV_COST_PHASES = 0
 DIV_FAMILY_SUFFIX = "Div"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"
 DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
@@ -593,7 +593,7 @@ KDIV_MIN_DIVISOR_DIGITS = 2
 KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
 KDIV_ROW_TRIAL_KINDS = ("1", "2", "3", "4")
 KDIV_ROW_CORRECTION = "5"
-KDIV_ROW_FINAL = "F"           # the correction row of the last phase (slot 1): base glyphs, read by RREAD
+KDIV_ROW_FINAL = "F"           # the correction row of slot 1 and of every fraction phase: GDEF marks
 KDIV_ROW_KINDS = KDIV_ROW_TRIAL_KINDS + (KDIV_ROW_CORRECTION, KDIV_ROW_FINAL)
 KDIV_ROW_WEIGHT = {"1": 8, "2": 4, "3": 2, "4": 1, KDIV_ROW_CORRECTION: 1, KDIV_ROW_FINAL: 1}
 KDIV_HEAD_KINDS = ("1", "2", "3", "4")
@@ -623,7 +623,7 @@ KDIV_PREFIX_BLANK_TOP = "kdvbt"     # kdvbt{row}: blank top cell (b = 0)
 KDIV_PREFIX_FILLED = "kdvf"         # kdvf{row}_{b}: cell that knows its divisor digit
 KDIV_PREFIX_DIVIDEND = "kddvd"      # kddvd{a}: the phase's dividend digit
 KDIV_PREFIX_OUT = "kdvo"            # kdvo{d}_{op}{carry}: cell after CASCADE
-KDIV_PREFIX_FINAL_OUT = "kdvF"      # kdvF{d}_{op}{carry}: final-row cell after CASCADE (base)
+KDIV_PREFIX_FINAL_OUT = "kdvF"      # kdvF{d}_{op}{carry}: final-row cell after CASCADE (GDEF mark)
 KDIV_PREFIX_HEAD_BLANK = "kdhb"     # kdhb{r}: blank row head
 KDIV_PREFIX_HEAD = "kdhd"           # kdhd{r}_{partial}_{sign}
 KDIV_PREFIX_QUOTIENT_ROD = "kdqrod"  # kdqrod{p}: quotient rod of position p
@@ -646,8 +646,56 @@ LOOKUP_KDIV_FILL_B = "KDIV_FILL_B"
 LOOKUP_KDIV_CASCADE = "KDIV_CASCADE"
 LOOKUP_KDIV_QREAD = "KDIV_QREAD"
 LOOKUP_KDIV_RREAD = "KDIV_RREAD"
+# Display option (c): the fraction phases, the remainder comparisons and the fraction rods.
+KDIV_FRACTION_DIGITS = 8            # F: fraction phases after the last integer phase
+KDIV_GLYPH_EQ_REMAINDER = "kdEqR"   # confirmed '=' under ss02 (KDIV_FORM): the remainder form layout
+KDIV_PREFIX_CELL = "kdc"            # kdc{v}_{e}: remainder cell after an EQ pass (e: equal so far)
+KDIV_PREFIX_SUMMARY = "kdS"         # kdS{state}: the phase's c_K cell, which earlier remainder r_j equals
+KDIV_PREFIX_DECISION = "kdD"        # kdD{state}: the phase's c_{K+1} cell, first event so far
+KDIV_PREFIX_FRACTION_HOLDER = "kdfd"  # kdfd{v}{status}: a fraction phase's quotient holder with its status
+KDIV_PREFIX_POINT_HOLDER = "kdpt"   # kdpt{status}: slot 1's quotient holder, integer (I) or not (F)
+KDIV_GLYPH_POINT_ROD = "kdptrod"    # becomes the point or a blank
+KDIV_PREFIX_FRACTION_ROD = "kdfrod"  # kdfrod{k}: fraction digit k
+KDIV_GLYPH_MARKER_ROD = "kdmkrod"   # becomes the cut marker or a blank
+KDIV_SUMMARY_NONE = "n"             # r_j matches no earlier remainder and is not 0
+KDIV_SUMMARY_ZERO = "z"             # r_j = 0
+KDIV_DECISION_PRE = "pre"           # no event at or before this phase
+KDIV_DECISION_ZERO = "evZ"          # first event here: r_j = 0 (the decimal ends)
+KDIV_DECISION_REPEAT = "ev"         # ev{p}: first event here: r_j = r_{j-p} (repetend of p digits)
+KDIV_DECISION_POST = "post"         # the first event was at an earlier phase
+KDIV_STATUS_HIDDEN = "H"            # fraction digit after the end of the shown decimal: blank
+KDIV_STATUS_PLAIN = "P"             # shown digit
+KDIV_STATUS_BARRED = "B"            # shown digit of the repetend
+KDIV_STATUS_CUT = "C"               # last fraction digit, the expansion goes on: the marker follows
+KDIV_STATUSES = (KDIV_STATUS_HIDDEN, KDIV_STATUS_PLAIN, KDIV_STATUS_BARRED, KDIV_STATUS_CUT)
+KDIV_POINT_INTEGER = "I"
+KDIV_POINT_FRACTION = "F"
+# Barred digits v2.1 lacks (its repetends use 1..8 only); added to the hidden/sealed/visible families.
+KDIV_EXTRA_BARRED_DIGITS = (0, 9)
+# The cut marker (U+2026, drawn in the result style with the underline). Its sealed form draws three
+# small blocks (GLYPH_PENDING_CUT), never a digit-sized block or a point, and decodes as
+# DISPLAY_PENDING_CUT, so a cut REVEAL shows one block per hidden digit plus the pending marker.
+KDIV_HIDDEN_CUT = "hCut"
+KDIV_SEALED_CUT = "hsCut"
+KDIV_VISIBLE_CUT = "resCut"
+GLYPH_ELLIPSIS = "uni2026"
+CHAR_ELLIPSIS = "\u2026"
+GLYPH_PENDING_CUT = "pendingCut"
+DISPLAY_PENDING_CUT = "\u22ef"     # decoded text of the sealed marker (one pending unit)
+# Oracle form of a divisor of 2..K digits (testlib): exact decimal when the expansion ends or repeats
+# within KDIV_FRACTION_DIGITS digits, else those digits truncated plus CHAR_ELLIPSIS.
+DIVISION_FORM_CUT = "cut"
+LOOKUP_KDIV_FORM = "KDIV_FORM"      # ss02 only, between CONFIRM and PAD: kdEq -> kdEqR
+LOOKUP_KDIV_EQ_PREFIX = "KDIV_EQ"   # KDIV_EQ0 (r_j = 0?), KDIV_EQ1 .. KDIV_EQ8 (r_j = r_{j-p}?)
+LOOKUP_KDIV_DECIDE = "KDIV_DECIDE"
+LOOKUP_KDIV_STATUS = "KDIV_STATUS"
+LOOKUP_KDIV_FREAD = "KDIV_FREAD"
 KDIV_GRID_LOOKUPS = (LOOKUP_KDIV_COPY, LOOKUP_KDIV_EXPAND, LOOKUP_KDIV_FILL_B, LOOKUP_KDIV_CASCADE,
-                     LOOKUP_KDIV_QREAD, LOOKUP_KDIV_RREAD)
+                     LOOKUP_KDIV_QREAD, LOOKUP_KDIV_RREAD) + tuple(
+    f"{LOOKUP_KDIV_EQ_PREFIX}{shift}" for shift in range(KDIV_FRACTION_DIGITS + 1)) + (
+    LOOKUP_KDIV_DECIDE, LOOKUP_KDIV_STATUS, LOOKUP_KDIV_FREAD)
+# Display-only lookups of a prototype build (registered under ss02, not rlig).
+KDIV_DISPLAY_LOOKUPS = (LOOKUP_KDIV_FORM,)
 LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
 
 
@@ -672,10 +720,40 @@ def top_level_lookups(div_digits=None):
     try:
         if div_digits is None:
             return TOP_LEVEL_LOOKUPS
+        form_at = TOP_LEVEL_LOOKUPS.index(LOOKUP_CONFIRM) + 1
         split = TOP_LEVEL_LOOKUPS.index(LOOKUP_LOCAL)
-        return TOP_LEVEL_LOOKUPS[:split] + KDIV_GRID_LOOKUPS + TOP_LEVEL_LOOKUPS[split:]
+        return (TOP_LEVEL_LOOKUPS[:form_at] + KDIV_DISPLAY_LOOKUPS + TOP_LEVEL_LOOKUPS[form_at:split]
+                + KDIV_GRID_LOOKUPS + TOP_LEVEL_LOOKUPS[split:])
     except Exception as error:
         raise RuntimeError(f"top_level_lookups({div_digits}) failed: {error}") from error
+
+
+def display_lookups(div_digits=None):
+    """Return the display-only lookup names of a build (never under rlig).
+
+    Args:
+        div_digits: K of the multi-digit division prototype (adds KDIV_FORM), or None (main's list).
+    """
+    try:
+        return DISPLAY_LOOKUPS if div_digits is None else DISPLAY_LOOKUPS + KDIV_DISPLAY_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"display_lookups({div_digits}) failed: {error}") from error
+
+
+def display_features(div_digits=None):
+    """Return (feature tag, lookup names) of the display features of a build.
+
+    Args:
+        div_digits: K of the multi-digit division prototype (KDIV_FORM joins ss02, first), or None.
+    """
+    try:
+        if div_digits is None:
+            return DISPLAY_FEATURES
+        return tuple((feature_tag, KDIV_DISPLAY_LOOKUPS + lookup_names)
+                     if feature_tag == REMAINDER_FORM_FEATURE_TAG else (feature_tag, lookup_names)
+                     for feature_tag, lookup_names in DISPLAY_FEATURES)
+    except Exception as error:
+        raise RuntimeError(f"display_features({div_digits}) failed: {error}") from error
 
 # ---------------------------------------------------------------------------
 # HarfBuzz sanitizer limits (research/01 section 7.4)

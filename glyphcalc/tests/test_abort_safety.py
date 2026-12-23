@@ -317,7 +317,8 @@ def burner_features(burner_count, fine_count=0):
 
 def grid_division_lines(max_digits, prefix):
     """Return the v3 multi-digit division lines (research/v3-div-v2.md) for a font whose display map
-    names K >= 2: B of 2..K digits, B = 0, the widest A, leading remainder zeros, several per line.
+    names K >= 2: B of 2..K digits, B = 0, the widest A, leading remainder zeros (ss02), decimals that
+    are cut (`1/97=`, `1/81=`), end (`17/50=`) or repeat (`1/12=`), several per line.
 
     Args:
         max_digits: OperandWidths (K is ``.divisor``).
@@ -332,9 +333,10 @@ def grid_division_lines(max_digits, prefix):
         power_b = "1" + "0" * (div_digits - 1)
         bodies = ["1000/37=", "1/10=", "84/12=", f"{longest}/{widest_b}=", f"{longest}÷{power_b}=",
                   f"12345678901234567890/{'7' * div_digits}=", f"5/{'0' * div_digits}=", f"{power_b}1/{power_b}=",
-                  "007/03="]
+                  "007/03=", "1/97=", "1/12=", "17/50=", "1/81="]
         lines = [prefix + body for body in bodies]
         lines.append(f"{prefix}1000/37= {prefix}22/7= {prefix}129+871= {prefix}84/12= {prefix}1/10=")
+        lines.append(f"{prefix}1/97= {prefix}1/12= {prefix}1000/37=")
         return lines
     except Exception as error:
         raise RuntimeError(f"grid_division_lines failed: {error}") from error
@@ -411,17 +413,20 @@ def pending_forms(result):
     stopped inside it on HarfBuzz >= 15.2.
 
     m blocks then the last k-m glyphs of the result (REVEAL stopped, 1 <= m <= k), and m blocks
-    alone (SEAL stopped after sealing m glyphs, 1 <= m < k). Longest first.
+    alone (SEAL stopped after sealing m glyphs, 1 <= m < k). Longest first. The cut marker of the v3
+    prototype (CHAR_ELLIPSIS, the last unit of a cut decimal) is pending as DISPLAY_PENDING_CUT, never
+    as a block.
 
     Args:
         result: the oracle's result text (testlib.result_units: one unit per result glyph, a barred
             digit being its digit + U+0305, D55).
     """
     try:
-        block = constants.DISPLAY_PENDING
         units = testlib.result_units(result)
-        revealing = [block * count + "".join(units[count:]) for count in range(1, len(units) + 1)]
-        sealing = [block * count for count in range(1, len(units))]
+        pending = "".join(constants.DISPLAY_PENDING_CUT if unit == constants.CHAR_ELLIPSIS else constants.DISPLAY_PENDING
+                          for unit in units)
+        revealing = [pending[:count] + "".join(units[count:]) for count in range(1, len(units) + 1)]
+        sealing = [pending[:count] for count in range(1, len(units))]
         return sorted(set(revealing + sealing), key=len, reverse=True)
     except Exception as error:
         raise RuntimeError(f"pending_forms({result!r}) failed: {error}") from error
@@ -828,7 +833,7 @@ def build_truncated_fonts(shaper, font_path, top_level=constants.TOP_LEVEL_LOOKU
         top_level: the build's top-level lookup names (testlib.top_level_lookups; main's by default).
     """
     try:
-        names = [name for name in top_level if name not in constants.DISPLAY_LOOKUPS]
+        names = [name for name in top_level if name not in constants.DISPLAY_LOOKUPS + constants.KDIV_DISPLAY_LOOKUPS]
         fonts = [shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path, lookup_limit)))
                  for lookup_limit in range(len(names) + 1)]
         return fonts, names

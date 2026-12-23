@@ -265,6 +265,9 @@ GRID_ENTRY_EQUAL = "equal"
 GRID_ENTRY_BLANK = "blank"
 GRID_ENTRY_SEALED = "sealed"
 GRID_ENTRY_RESULT_EMPTY = "result_empty"
+GRID_ENTRY_HIDDEN_FINAL = "hidden_final"   # a hidden final result glyph (empty, zero advance)
+GRID_ENTRY_COMPOSITE = "composite"         # argument (display text, component names, is_result)
+GRID_ENTRY_HELPER = "helper"               # an outline helper (component only, zero advance)
 
 # Glyph-name templates of the + - chain families (one place, so the generator and the inventory agree).
 CHAIN_NAMES = {
@@ -1066,6 +1069,13 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                     add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
                 elif kind == GRID_ENTRY_RESULT_EMPTY:
                     add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH, is_result=True)
+                elif kind == GRID_ENTRY_HIDDEN_FINAL:
+                    add_hidden_state(name)
+                elif kind == GRID_ENTRY_COMPOSITE:
+                    display_text, component_names, is_result = argument
+                    add(name, display_text, component_names, is_result=is_result)
+                elif kind == GRID_ENTRY_HELPER:
+                    add(name, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
                 else:
                     add_grid_cell(name)
         return inventory
