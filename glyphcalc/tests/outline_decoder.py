@@ -82,6 +82,8 @@ class OutlineDecoder:
         """
         try:
             self.font = TTFont(font_path)
+            # Shipped fonts carry PDF export names (`uni0031.aP1`, RT4-C C-1): use the internal ones.
+            self.font.setGlyphOrder([constants.internal_glyph_name(name) for name in self.font.getGlyphOrder()])
             self.glyph_order = self.font.getGlyphOrder()
             self.glyph_set = self.font.getGlyphSet()
             self.advances = self.font["hmtx"]

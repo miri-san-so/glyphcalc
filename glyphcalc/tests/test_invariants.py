@@ -8,20 +8,26 @@ For each font (Regular, Strict, LCD), read from fonts/*.ttf AND from the WOFF2 d
 sfnt tables, it checks the invariants that were previously guarded only indirectly (the
 sanitizer percentage, the end-to-end tests) or not at all:
 
-  1. Feature registration (D25, D39): exactly `rlig` (every computing lookup) and `ss01` (only
-     constants.DISPLAY_LOOKUPS, none of them in rlig), nothing else.
+  1. Feature registration (D25, D39, RT4-C): exactly `rlig` (every computing lookup) and the
+     display features of constants.DISPLAY_FEATURES (an explicit allow-list: `ss01` holds only
+     BEADS, `smcp`/`pcap` only CAPS_LOWER, `c2sc`/`c2pc` only CAPS_UPPER), none of them in rlig,
+     nothing else. The caps lookups map letters to letters and nothing else.
   2. Lookup order (D26, D33, D34): the top-level lookups are the lookups the features reference;
      in index order they equal constants.TOP_LEVEL_LOOKUPS; GLUE is the first lookup of rlig; SEAL is
      the last forward (Type 1/2/6) pass and only REVEAL (Type 8) and CLOSURE (Type 3) follow it; each
      top-level lookup has the documented inner type and lookup flag; CLOSURE maps zero to
      [zero, every other glyph].
-  3. Tables (D16, D27): no morx / mort / kerx; no COLR/CPAL in Regular and Strict; COLR in LCD with
-     exactly the layer count of the build statistics.
+  3. Tables (D16, D27, RT4-C): no morx / mort / kerx; no COLR/CPAL in Regular and Strict; COLR in
+     LCD with exactly the layer count of the build statistics; vhea + vmtx present (C-7).
   4. Internal glyphs have advance width 0 (D33). Internal = a glyph that is not a typed character
      (not in the cmap) and displays as nothing or as the unfinished marker in the glyph inventory
      (hidden states, grid cells, padding, `bq`, `dead`). The visible-width state glyphs that look
      like what was typed (aT/aV/baV digits, opV_*, eqA, spG/spD, ...) and the visible results keep
-     their width, and every glyph's advance must equal the inventory's.
+     their width, and every glyph's advance must equal the inventory's. The same holds for the
+     vertical advance (vmtx, RT4-C C-7): 0 for internal glyphs, 1 em for every glyph with a width.
+  4b. PDF export names (RT4-C C-1): every glyph the cmap does not reach is named
+     `uniXXXX.<internal name>` in the shipped post table, XXXX = the typed character for a state
+     glyph of a typed character and U+0020 for everything else; no result glyph names a digit.
   5. Wildcard glyph-ID ranges (RT2): every class used as a repeated wildcard in a long
      fixed-distance read (WILD_FETCH_*, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ) and the
      REVEAL/SEAL classes is resolved from the generated build/<font>.fea, mapped to glyph IDs of the
@@ -96,8 +102,12 @@ EXPECTED_INNER_TYPES = {
     constants.LOOKUP_MUL_CARRY: 8, constants.LOOKUP_MUL_READ: 8, constants.LOOKUP_LOCAL: 6,
     constants.LOOKUP_RIPPLE: 8, constants.LOOKUP_REMAINDER: 6, constants.LOOKUP_ZEROS: 6,
     constants.LOOKUP_SEAL: 6, constants.LOOKUP_REVEAL: 8, constants.LOOKUP_BEADS: 1,
-    constants.LOOKUP_CLOSURE: 3,
+    constants.LOOKUP_CAPS_LOWER: 1, constants.LOOKUP_CAPS_UPPER: 1, constants.LOOKUP_CLOSURE: 3,
 }
+TABLE_VHEA = "vhea"
+TABLE_VMTX = "vmtx"
+VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
+CAPS_LOOKUPS = (constants.LOOKUP_CAPS_LOWER, constants.LOOKUP_CAPS_UPPER)
 # Lookup flags: FETCH_A and SEAL hide the GDEF ligatures (D36, D38); the two grid views also hide
 # marks (D43). Every other top-level lookup has no flag.
 EXPECTED_LOOKUP_FLAGS = {
@@ -205,7 +215,7 @@ def load_font(style, source):
         source: SOURCE_TTF or SOURCE_WOFF2.
     """
     try:
-        return TTFont(constants.font_paths(style)[source])
+        return testlib.open_font(constants.font_paths(style)[source])
     except Exception as error:
         raise RuntimeError(f"load_font({style}, {source}) failed: {error}") from error
 
@@ -272,7 +282,7 @@ def inner_subtables(lookup):
 
 
 def check_features(results, label, font):
-    """Check 1: features are exactly rlig (computing lookups) and ss01 (display lookups only).
+    """Check 1: features are exactly rlig (computing lookups) and the allow-listed display features.
 
     Args:
         results: list collecting results.
@@ -282,8 +292,8 @@ def check_features(results, label, font):
     try:
         by_tag, record_count = feature_lookup_lists(font)
         names = top_level_names(font)
-        expected_tags = sorted(list(constants.FEATURE_TAGS) + [constants.BEAD_FEATURE_TAG])
-        record(results, label, "1 feature tags are exactly rlig + ss01",
+        expected_tags = sorted(list(constants.FEATURE_TAGS) + list(constants.DISPLAY_FEATURE_TAGS))
+        record(results, label, f"1 feature tags are exactly rlig + {', '.join(constants.DISPLAY_FEATURE_TAGS)}",
                sorted(by_tag) == expected_tags and record_count == len(expected_tags),
                f"tags={sorted(by_tag)} records={record_count}")
         if names is None:
@@ -293,15 +303,45 @@ def check_features(results, label, font):
         computing = {names[name] for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS}
         display = {names[name] for name in constants.DISPLAY_LOOKUPS}
         rlig_set = set(by_tag.get(constants.FEATURE_TAGS[0], []))
-        bead_set = set(by_tag.get(constants.BEAD_FEATURE_TAG, []))
         record(results, label, "1 rlig holds every computing lookup and no display lookup",
                rlig_set == computing and not rlig_set & display,
                f"rlig={len(rlig_set)} expected computing={len(computing)} overlap with display={len(rlig_set & display)}")
-        record(results, label, "1 ss01 holds exactly the display lookups",
-               bead_set == display and not bead_set & rlig_set,
-               f"ss01={sorted(bead_set)} expected={sorted(display)} ({', '.join(constants.DISPLAY_LOOKUPS)})")
+        for feature_tag, lookup_names in constants.DISPLAY_FEATURES:
+            feature_set = set(by_tag.get(feature_tag, []))
+            expected_set = {names[name] for name in lookup_names}
+            record(results, label, f"1 {feature_tag} holds exactly its display lookups ({', '.join(lookup_names)})",
+                   feature_set == expected_set and not feature_set & rlig_set,
+                   f"{feature_tag}={sorted(feature_set)} expected={sorted(expected_set)}")
+        check_caps_lookups(results, label, font, names)
     except Exception as error:
         raise RuntimeError(f"check_features({label}) failed: {error}") from error
+
+
+def check_caps_lookups(results, label, font, names):
+    """Check 1 (C-2): CAPS_LOWER maps exactly a-z to the A-Z glyphs, CAPS_UPPER maps A-Z to themselves.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+        names: {top-level lookup name: lookup index}.
+    """
+    try:
+        lookups = font[TABLE_GSUB].table.LookupList.Lookup
+        cmap = font.getBestCmap()
+        lowercase = [cmap[code] for code in constants.LATIN_LOWERCASE_RANGE]
+        capitals = [cmap[code - constants.LATIN_CASE_OFFSET] for code in constants.LATIN_LOWERCASE_RANGE]
+        expected = {constants.LOOKUP_CAPS_LOWER: dict(zip(lowercase, capitals)),
+                    constants.LOOKUP_CAPS_UPPER: dict(zip(capitals, capitals))}
+        for lookup_name in CAPS_LOOKUPS:
+            mapping = {}
+            for subtable in inner_subtables(lookups[names[lookup_name]]):
+                mapping.update(subtable.mapping)
+            record(results, label, f"1 {lookup_name} maps letters to letters only (display only)",
+                   mapping == expected[lookup_name],
+                   f"{len(mapping)} mappings, expected {len(expected[lookup_name])}")
+    except Exception as error:
+        raise RuntimeError(f"check_caps_lookups({label}) failed: {error}") from error
 
 
 def check_lookup_order(results, label, font):
@@ -405,6 +445,9 @@ def check_tables(results, label, style, font, stats):
         else:
             record(results, label, "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)", not has_color,
                    f"colour tables present={has_color}" if has_color else "none")
+        missing_vertical = [tag for tag in VERTICAL_TABLES if tag not in font]
+        record(results, label, "3 vhea + vmtx present (upright vertical text, RT4-C C-7)", not missing_vertical,
+               f"missing={missing_vertical}" if missing_vertical else "both present")
     except Exception as error:
         raise RuntimeError(f"check_tables({label}) failed: {error}") from error
 
@@ -447,8 +490,57 @@ def check_advances(results, label, font, stats):
         mismatched = [spec.name for spec in specs if metrics[spec.name][0] != spec.advance]
         record(results, label, "4 every glyph's hmtx advance equals the inventory's", not mismatched,
                f"{len(specs) - len(mismatched)}/{len(specs)} match {mismatched[:5]}")
+        if TABLE_VMTX in font:
+            vertical = font[TABLE_VMTX].metrics
+            # The D49 pending glyphs are visible blocks: 1 em vertically too (the rule checked just below).
+            vertical_nonzero = [name for name in internal if vertical[name][0] != 0 and name not in PENDING_GLYPHS]
+            record(results, label, "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 "
+                   "pending glyphs", not vertical_nonzero,
+                   f"{len(internal)} internal glyphs ({len(PENDING_GLYPHS)} allow-listed pending), "
+                   f"{len(vertical_nonzero)} other non-zero {vertical_nonzero[:5]}")
+            vertical_wrong = [spec.name for spec in specs
+                              if vertical[spec.name][0] != (constants.VERTICAL_ADVANCE if spec.advance > 0 else 0)]
+            record(results, label, "4 vertical advance is 1 em exactly for the glyphs with a width", not vertical_wrong,
+                   f"{len(specs) - len(vertical_wrong)}/{len(specs)} match {vertical_wrong[:5]}")
     except Exception as error:
         raise RuntimeError(f"check_advances({label}) failed: {error}") from error
+
+
+def check_export_names(results, label, style, source, stats):
+    """Check 4b (C-1): the shipped post-table names tell Quartz-made PDFs the typed text and nothing more.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        style: font style.
+        source: SOURCE_TTF or SOURCE_WOFF2.
+        stats: build statistics (for N).
+    """
+    try:
+        raw_order = TTFont(constants.font_paths(style)[source]).getGlyphOrder()
+        specs = inventory.build_inventory(stats["max_digits"])
+        typed = set(constants.CMAP_ENTRIES.values())
+        wrong = []
+        result_digit_names = []
+        for raw_name, spec in zip(raw_order, specs):
+            if spec.name in typed or spec.name == constants.NOTDEF:
+                if raw_name != spec.name:
+                    wrong.append((raw_name, spec.name))
+                continue
+            stands_for = (spec.display if not spec.is_result and len(spec.display) == 1
+                          and ord(spec.display) in constants.CMAP_ENTRIES else chr(constants.EXPORT_FILLER_CODE_POINT))
+            if raw_name != constants.export_glyph_name(ord(stands_for), spec.name):
+                wrong.append((raw_name, spec.name))
+            match = constants.EXPORT_NAME_PATTERN.match(raw_name)
+            if spec.is_result and (match is None or not raw_name.startswith(
+                    constants.export_glyph_name(constants.EXPORT_FILLER_CODE_POINT, ""))):
+                result_digit_names.append(raw_name)
+        record(results, label, "4b post names: typed-character state glyphs name their character, all others U+0020",
+               not wrong and len(raw_order) == len(specs), f"{len(specs) - len(wrong)}/{len(specs)} as expected {wrong[:4]}")
+        record(results, label, "4b post names: no result glyph names a character (the result never enters a PDF text layer)",
+               not result_digit_names, f"result glyphs not on U+0020: {result_digit_names[:4]}")
+    except Exception as error:
+        raise RuntimeError(f"check_export_names({label}) failed: {error}") from error
 
 
 def parse_fea_classes(fea_path):
@@ -758,7 +850,7 @@ def check_shaping_sanity(results, style):
         buffer.add_str(SANITY_TEXT)
         buffer.guess_segment_properties()
         uharfbuzz.shape(font, buffer, {})
-        shown = [font.glyph_to_string(info.codepoint) for info in buffer.glyph_infos]
+        shown = [constants.internal_glyph_name(font.glyph_to_string(info.codepoint)) for info in buffer.glyph_infos]
         visible = [name for name in shown if name.startswith(SANITY_RESULT_PREFIX)]
         record(results, label, f"11 sanity: '{SANITY_TEXT.strip()}' shapes to {''.join(SANITY_RESULT_GLYPHS)}",
                visible == SANITY_RESULT_GLYPHS, f"result glyphs {visible or NO_RESULTS_ANYWHERE} from {len(shown)} glyphs")
@@ -786,6 +878,7 @@ def main(argv=None):
                 check_lookup_order(results, label, font)
                 check_tables(results, label, style, font, stats)
                 check_advances(results, label, font, stats)
+                check_export_names(results, label, style, source, stats)
                 check_wildcard_ranges(results, label, style, font)
                 check_gdef(results, label, font)
                 check_rtl_scripts(results, label, style, font)

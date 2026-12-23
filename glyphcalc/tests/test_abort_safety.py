@@ -231,7 +231,7 @@ def build_burner_font(font_path, lookup_limit=None):
             is running when an abort hits.
     """
     try:
-        font = TTFont(font_path)
+        font = testlib.open_font(font_path)
         if lookup_limit is not None:
             for feature_record in font["GSUB"].table.FeatureList.FeatureRecord:
                 if feature_record.FeatureTag == FEATURE_RLIG:

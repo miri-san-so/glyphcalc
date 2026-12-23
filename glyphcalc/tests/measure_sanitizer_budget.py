@@ -86,7 +86,7 @@ def canary_computes(font_bytes):
         buffer.add_str(CANARY_TEXT)
         buffer.guess_segment_properties()
         uharfbuzz.shape(font, buffer, {})
-        names = [font.glyph_to_string(info.codepoint) for info in buffer.glyph_infos]
+        names = [constants.internal_glyph_name(font.glyph_to_string(info.codepoint)) for info in buffer.glyph_infos]
         return CANARY_GLYPH in names
     except Exception as error:
         raise RuntimeError(f"canary_computes failed: {error}") from error

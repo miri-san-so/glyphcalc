@@ -634,25 +634,25 @@ def run_feature_variants(shaper, display_map, oracle, prefix):
         # Structural check (D25): the GSUB registers its lookups under rlig and nothing else. With the
         # sealed pipeline a duplicate registration no longer prints twice in HarfBuzz 15, so the
         # runtime checks above alone would not catch a regression to calt+rclt+rlig.
-        from fontTools.ttLib import TTFont
-
-        # D39 refines it: ss01 may exist, but only with the display-only lookups (BEADS), and rlig
-        # must not contain them.
-        gsub_table = TTFont(shaper.font_path)["GSUB"].table
+        # D39 and RT4-C refine it: the display features of constants.DISPLAY_FEATURES (ss01 BEADS,
+        # smcp/pcap CAPS_LOWER, c2sc/c2pc CAPS_UPPER) may exist, each holding only display lookups,
+        # and rlig must hold none of them.
+        gsub_table = testlib.open_font(shaper.font_path)["GSUB"].table
         lookups_by_tag = {}
         for record in gsub_table.FeatureList.FeatureRecord:
             lookups_by_tag.setdefault(record.FeatureTag, set()).update(record.Feature.LookupListIndex)
-        expected_tags = sorted(list(constants.FEATURE_TAGS) + [constants.BEAD_FEATURE_TAG])
+        expected_tags = sorted(list(constants.FEATURE_TAGS) + list(constants.DISPLAY_FEATURE_TAGS))
         checked += 1
         if sorted(lookups_by_tag) != expected_tags:
-            failures.append({"variant": "GSUB features must be exactly rlig + ss01", "input": "",
+            failures.append({"variant": f"GSUB features must be exactly {expected_tags}", "input": "",
                              "actual": sorted(lookups_by_tag)})
         else:
-            display_indexes = lookups_by_tag[constants.BEAD_FEATURE_TAG]
+            rlig_indexes = lookups_by_tag[constants.FEATURE_TAGS[0]]
+            display_indexes = set().union(*(lookups_by_tag[tag] for tag in constants.DISPLAY_FEATURE_TAGS))
             display_count = len(constants.DISPLAY_LOOKUPS)
             checked += 1
-            if len(display_indexes) != display_count or display_indexes & lookups_by_tag[constants.FEATURE_TAGS[0]]:
-                failures.append({"variant": "ss01 must hold only the display lookups, none of them in rlig",
+            if len(display_indexes) != display_count or display_indexes & rlig_indexes:
+                failures.append({"variant": "display features must hold only the display lookups, none of them in rlig",
                                  "input": "", "actual": sorted(display_indexes)})
         return {"cases": checked, "failures": failures}
     except Exception as error:

@@ -155,6 +155,81 @@ def compute_metrics(font, glyph_specs):
         raise RuntimeError(f"compute_metrics failed: {error}") from error
 
 
+def compute_vertical_metrics(font, glyph_specs):
+    """Return vmtx entries (advance height, top side bearing) for every glyph (RT4-C C-7).
+
+    A glyph with a horizontal advance gets a 1 em vertical advance; an internal glyph (horizontal
+    advance 0, D33) gets 0, so the rods and grid cells take no room in upright vertical text and
+    the result sits right after the '='.
+
+    Args:
+        font: TTFont with a glyf table whose bounds are computed.
+        glyph_specs: list of GlyphSpec.
+    """
+    try:
+        glyf_table = font["glyf"]
+        metrics = {}
+        for spec in glyph_specs:
+            glyph = glyf_table[spec.name]
+            has_outline = glyph.numberOfContours != 0 and hasattr(glyph, "yMax")
+            top_side_bearing = constants.ASCENT - glyph.yMax if has_outline else 0
+            advance_height = constants.VERTICAL_ADVANCE if spec.advance > 0 else 0
+            metrics[spec.name] = (advance_height, top_side_bearing)
+        return metrics
+    except Exception as error:
+        raise RuntimeError(f"compute_vertical_metrics failed: {error}") from error
+
+
+def export_name_map(glyph_specs):
+    """Return {internal name: shipped post-table name} for every glyph the cmap does not reach.
+
+    The name tells Quartz-made PDFs (Safari, WebKit, Firefox on macOS) which character the glyph
+    stands for: a state glyph of a typed character gets that character, anything else (rods,
+    padding, grid cells, result digits) gets U+0020. See constants.export_glyph_name (RT4-C C-1).
+
+    Args:
+        glyph_specs: list of GlyphSpec.
+    """
+    try:
+        cmap_glyphs = set(constants.CMAP_ENTRIES.values())
+        renames = {}
+        for spec in glyph_specs:
+            if spec.name in cmap_glyphs or spec.name == constants.NOTDEF:
+                continue
+            code_point = constants.EXPORT_FILLER_CODE_POINT
+            if (not spec.is_result and len(spec.display) == 1
+                    and ord(spec.display) in constants.CMAP_ENTRIES):
+                code_point = ord(spec.display)
+            renames[spec.name] = constants.export_glyph_name(code_point, spec.name)
+        return renames
+    except Exception as error:
+        raise RuntimeError(f"export_name_map failed: {error}") from error
+
+
+def apply_export_names(font_path, glyph_specs):
+    """Rewrite the saved font's post table with the export names; every other table stays byte-identical.
+
+    Args:
+        font_path: path of the saved TTF (rewritten in place).
+        glyph_specs: list of GlyphSpec.
+    """
+    try:
+        renames = export_name_map(glyph_specs)
+        font = TTFont(font_path)
+        internal_order = font.getGlyphOrder()
+        post_table = font[constants.TABLE_POST]
+        post_table.formatType = constants.POST_FORMAT_NAMES
+        # Drop the decompiled internal names, or fontTools keeps them as unused extra names.
+        post_table.extraNames = []
+        post_table.mapping = {}
+        font.setGlyphOrder([renames.get(name, name) for name in internal_order])
+        font.save(font_path)
+        font.close()
+        return len(renames)
+    except Exception as error:
+        raise RuntimeError(f"apply_export_names({font_path}) failed: {error}") from error
+
+
 def add_color_layers(font, glyph_specs):
     """Add COLRv0/CPAL: each result glyph = faint ghost '8' + the lit glyph in currentColor.
 
@@ -347,6 +422,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupGlyf(build_glyphs(glyph_specs))
         builder.setupHorizontalMetrics(compute_metrics(builder.font, glyph_specs))
         builder.setupHorizontalHeader(ascent=constants.ASCENT, descent=constants.DESCENT)
+        builder.setupVerticalMetrics(compute_vertical_metrics(builder.font, glyph_specs))
+        builder.setupVerticalHeader(ascent=constants.VERTICAL_ASCENT, descent=constants.VERTICAL_DESCENT)
         builder.setupNameTable({
             "familyName": family_name,
             "styleName": constants.STYLE_NAME,
@@ -373,6 +450,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             disable_rtl_scripts(builder.font)
         colr_layer_count = add_color_layers(builder.font, glyph_specs) if use_colr else 0
         builder.save(paths["ttf"])
+        export_named_count = apply_export_names(paths["ttf"], glyph_specs)
 
         woff2_font = TTFont(paths["ttf"])
         woff2_font.flavor = "woff2"
@@ -389,6 +467,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             "style": style_name,
             "boundary": boundary_mode,
             "colr_result_glyphs": colr_layer_count,
+            "export_named_glyphs": export_named_count,
             "lookups_wrapped_in_extension": wrapped_count,
             "ttf_bytes": os.path.getsize(paths["ttf"]),
             "woff2_bytes": os.path.getsize(paths["woff2"]),

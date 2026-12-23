@@ -314,7 +314,7 @@ class Judge:
             self.max_digits, self.display_map = testlib.load_display_map(display_path)
             self.oracle = testlib.build_oracle_pattern(self.max_digits, boundary_mode)
             self.decoder = outline_decoder.OutlineDecoder(font_path)
-            self.name_to_id = {name: glyph_id for glyph_id, name in enumerate(self.decoder.glyph_order)}
+            self.name_to_id = {internal_name(name): glyph_id for glyph_id, name in enumerate(self.decoder.glyph_order)}
         except Exception as error:
             raise RuntimeError(f"Judge({font_path}) failed: {error}") from error
 
@@ -347,7 +347,7 @@ class Judge:
             internal_names = [internal_name(name) for name in names]
             by_name = test_abort_safety.visible_text(
                 testlib.decode_glyphs(internal_names, clusters, text, self.display_map), False)
-            by_outline = self.decoder.decode([self.glyph_id(name) for name in names], clusters, text,
+            by_outline = self.decoder.decode([self.glyph_id(name) for name in internal_names], clusters, text,
                                              mark_results=False)
             return test_abort_safety.classify(by_name, text, self.oracle), by_name, by_name == by_outline
         except Exception as error:

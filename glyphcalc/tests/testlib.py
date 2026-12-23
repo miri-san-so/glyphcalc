@@ -449,7 +449,8 @@ class HarfBuzzShaper:
                 font_bytes = font_file.read()
             self.face = uharfbuzz.Face(font_bytes)
             self.font = uharfbuzz.Font(self.face)
-            self.glyph_names = [self.font.glyph_to_string(glyph_id) for glyph_id in range(self.face.glyph_count)]
+            self.glyph_names = [constants.internal_glyph_name(self.font.glyph_to_string(glyph_id))
+                                for glyph_id in range(self.face.glyph_count)]
         except Exception as error:
             raise RuntimeError(f"HarfBuzzShaper({font_path}) failed: {error}") from error
 
@@ -497,6 +498,26 @@ class HarfBuzzShaper:
             raise RuntimeError(f"shape_full({text[:60]!r}) failed: {error}") from error
 
 
+def open_font(font_source, **options):
+    """Return a fontTools TTFont whose glyph names are the internal (build) names.
+
+    The shipped fonts carry PDF export names in their post table (`uni0031.aP1`, RT4-C C-1); every
+    test compares glyph names with the generator's, so the export prefix is removed here, before
+    any other table is decompiled with those names.
+
+    Args:
+        font_source: path or file object of a TTF / WOFF2.
+        options: extra keyword arguments for TTFont.
+    """
+    try:
+        from fontTools.ttLib import TTFont
+
+        font = TTFont(font_source, **options)
+        font.setGlyphOrder([constants.internal_glyph_name(name) for name in font.getGlyphOrder()])
+        return font
+    except Exception as error:
+        raise RuntimeError(f"open_font({font_source!r}) failed: {error}") from error
+
 def shape_with_cli(font_path, lines, scratch_path):
     """Shape many lines with one hb-shape CLI process; return (names, clusters) per line.
 
@@ -517,7 +538,7 @@ def shape_with_cli(font_path, lines, scratch_path):
             names, clusters = [], []
             for item in output_line.strip()[1:-1].split("|"):
                 glyph_name, _, cluster_text = item.rpartition("=")
-                names.append(glyph_name)
+                names.append(constants.internal_glyph_name(glyph_name))
                 clusters.append(int(cluster_text))
             results.append((names, clusters))
         return results

@@ -1299,9 +1299,36 @@ def emit_beads(writer):
         raise RuntimeError(f"emit_beads failed: {error}") from error
 
 
+def emit_caps(writer):
+    """Emit CAPS_LOWER and CAPS_UPPER (Type 1, display only; RT4-C C-2).
+
+    CAPS_LOWER maps the lowercase Latin letters to the capital glyphs (registered under smcp and
+    pcap); CAPS_UPPER maps the capitals to themselves (c2sc and c2pc). Their only job is to exist:
+    a font that has these features is shaped by the browser in one run, while a font without them
+    gets synthesized small caps, which shapes every letter as a separate scaled run and so splits
+    `0x10+1=` before the digits. Both lookups touch letters only and run after every computing
+    lookup, so they cannot change what an expression computes.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        lowercase = [constants.CMAP_ENTRIES[code] for code in constants.LATIN_LOWERCASE_RANGE]
+        capitals = [constants.CMAP_ENTRIES[code - constants.LATIN_CASE_OFFSET] for code in constants.LATIN_LOWERCASE_RANGE]
+        writer.begin_lookup(constants.LOOKUP_CAPS_LOWER)
+        writer.rule(f"sub {glyph_list(lowercase)} by {glyph_list(capitals)}")
+        writer.end_lookup()
+        writer.begin_lookup(constants.LOOKUP_CAPS_UPPER)
+        writer.rule(f"sub {glyph_list(capitals)} by {glyph_list(capitals)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_caps failed: {error}") from error
+
+
 def emit_features(writer):
     """Register every computing lookup under rlig only (decision D25), and the display-only
-    BEADS lookup under ss01 only (D39).
+    lookups under their display features only: BEADS under ss01 (D39), CAPS_LOWER under smcp and
+    pcap, CAPS_UPPER under c2sc and c2pc (RT4-C C-2).
 
     Args:
         writer: FeaWriter.
@@ -1313,10 +1340,11 @@ def emit_features(writer):
                 if lookup_name not in constants.DISPLAY_LOOKUPS:
                     writer.line(f"{INDENT}lookup {lookup_name};")
             writer.line(f"}} {feature_tag};")
-        writer.line(f"feature {constants.BEAD_FEATURE_TAG} {{")
-        for lookup_name in constants.DISPLAY_LOOKUPS:
-            writer.line(f"{INDENT}lookup {lookup_name};")
-        writer.line(f"}} {constants.BEAD_FEATURE_TAG};")
+        for feature_tag, lookup_names in constants.DISPLAY_FEATURES:
+            writer.line(f"feature {feature_tag} {{")
+            for lookup_name in lookup_names:
+                writer.line(f"{INDENT}lookup {lookup_name};")
+            writer.line(f"}} {feature_tag};")
     except Exception as error:
         raise RuntimeError(f"emit_features failed: {error}") from error
 
@@ -1358,6 +1386,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_seal(writer)
         emit_reveal(writer)
         emit_beads(writer)
+        emit_caps(writer)
         glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
         emit_closure(writer, glyph_order)
         emit_gdef(writer, glyph_order)
