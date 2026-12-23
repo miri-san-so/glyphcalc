@@ -209,11 +209,15 @@ def expected_rendering(oracle, text):
         raise RuntimeError(f"expected_rendering failed: {error}") from error
 
 
-def typing_cases():
+def typing_cases(include_qmark=True):
     """Return the typed cases: TYPING_CASES, plus QMARK_TYPING_CASES in a `=?` build and DIV_TYPING_CASES in a
-    multi-digit division build (both are the default since v3.0)."""
+    multi-digit division build (both are the default since v3.0).
+
+    Args:
+        include_qmark: False for the demo page, whose pixel check (result drawn or not) has no `=?` state.
+    """
     try:
-        return (TYPING_CASES + (QMARK_TYPING_CASES if QMARK else ())
+        return (TYPING_CASES + (QMARK_TYPING_CASES if QMARK and include_qmark else ())
                 + (DIV_TYPING_CASES if testlib.fonts_div_digits() > 1 else ()))
     except Exception as error:
         raise RuntimeError(f"typing_cases failed: {error}") from error
@@ -1003,7 +1007,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
         results = []
         crops = []
         report_name = (DEMO_STRIPPED_PREFIX if strip_media else DEMO_PREFIX) + font_name
-        for case_text in typing_cases():
+        for case_text in typing_cases(include_qmark=False):
             typed_text = prefix + case_text
             await session.evaluate(JS_DEMO_CLEAR)
             await demo_type(session, typed_text)
