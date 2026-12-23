@@ -45,7 +45,7 @@ sys.path.insert(0, os.path.join(PROJECT_DIR, "src"))
 import constants  # noqa: E402
 import testlib  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent"
+SCRATCH_DIR = os.path.join(constants.SCRATCH_ROOT, "typing-agent")
 PROFILE_DIR = os.path.join(SCRATCH_DIR, "chrome-profile")
 CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, "GlyphCalc-Control.woff2")
 SCRATCH_URL_PREFIX = "/__scratch__/"
@@ -209,7 +209,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         try:
             if path.startswith(SCRATCH_URL_PREFIX):
                 return os.path.join(SCRATCH_DIR, path[len(SCRATCH_URL_PREFIX):].split("?")[0])
-            return super().translate_path(path)
+            return testlib.served_font_path(path) or super().translate_path(path)
         except Exception as error:
             raise RuntimeError(f"translate_path failed: {error}") from error
 

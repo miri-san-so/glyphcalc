@@ -31,12 +31,14 @@ import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import make_test_page  # noqa: E402
 
-SERVER_PORT = 18941
+# GLYPHCALC_BROWSER_PORT lets a second run (e.g. run_all.sh --tiers-dir next to a main run) use its own port.
+SERVER_PORT_ENV = "GLYPHCALC_BROWSER_PORT"
+SERVER_PORT = int(os.environ.get(SERVER_PORT_ENV) or 18941)
 BASE_URL = f"http://localhost:{SERVER_PORT}"
 TEST_PAGE_PATH = "/tests/browser/test.html"
 DEMO_PAGE_PATH = "/demo/index.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers"
+SCRATCH_DIR = os.path.join(constants.SCRATCH_ROOT, "browsers")
 WINDOW_SIZE = (1300, 2000)
 REPORT_TIMEOUT_SECONDS = 40
 # Grace period for the page's POSTed report after a headless browser has exited. It returns as soon as
@@ -60,6 +62,17 @@ class ReportHandler(http.server.SimpleHTTPRequestHandler):
             super().__init__(*args, directory=constants.PROJECT_DIR, **kwargs)
         except Exception as error:
             raise RuntimeError(f"ReportHandler init failed: {error}") from error
+
+    def translate_path(self, path):
+        """Serve the project folder; with GLYPHCALC_TIERS_DIR set, /fonts/GlyphCalc-* are the tiered builds.
+
+        Args:
+            path: request path.
+        """
+        try:
+            return testlib.served_font_path(path) or super().translate_path(path)
+        except Exception as error:
+            raise RuntimeError(f"translate_path failed: {error}") from error
 
     def do_POST(self):
         """Store a JSON report posted by the test page, keyed by its browser name."""

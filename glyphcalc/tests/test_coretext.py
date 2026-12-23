@@ -37,7 +37,7 @@ MINIMAL_INPUTS = ("1+1=", "1-2=", "1\u22122=", "1*2=", "1\u00d72=", "9/3=", "7/3
 
 SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
-SCRATCH_TEXT_FILE = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/ct_cases.txt"
+SCRATCH_TEXT_FILE = os.path.join(constants.SCRATCH_ROOT, "ct_cases.txt")
 MAX_FAILURES_SHOWN = 8
 BMP_LIMIT = 0xFFFF
 BIDI_RIGHT_TO_LEFT = ("R", "AL", "AN")

@@ -60,8 +60,8 @@ Every check prints PASS or FAIL with its numbers; the exit status is 1 if any ch
 report is written to tests/reports/invariants.json (--report overrides).
 
 --tiers-dir DIR checks the v3 tiered-rod prototype instead (research/v3-tiers-v2.md, D56 draft): the
-GlyphCalcTiers-<style> builds in DIR (`build_font.py --tier1-digits W1 --output-dir DIR`, Regular and
-Strict when present; LCD is not built for the prototype, so check 8 is skipped). Two invariants differ
+GlyphCalcTiers-<style> builds in DIR (`build_font.py --tier1-digits W1 --output-dir DIR`; the styles present,
+check 8 only when LCD is built too). GLYPHCALC_TIERS_DIR has the same effect. Two invariants differ
 there, by design: the top-level lookup list is constants.TIERED_TOP_LEVEL_LOOKUPS (EXPAND Type 2,
 UNHIDE Type 1, FETCH_1L..FETCH_ML Type 8 with IgnoreLigatures, between FETCH_M and NORMALIZE), and the
 GDEF ligature class also holds the short tier's hidden operands hd{t}*, hpt{t}, hpad{t}. Everything
@@ -284,8 +284,7 @@ def configure_tiers(build_dir):
     """
     try:
         TIERS_BUILD[KEY_TIERS_DIR] = os.path.abspath(build_dir)
-        styles = [style for style in (constants.STYLE_REGULAR, constants.STYLE_STRICT)
-                  if os.path.exists(artefact_paths(style)["ttf"])]
+        styles = [style for style in STYLES if os.path.exists(artefact_paths(style)["ttf"])]
         if not styles:
             raise RuntimeError(f"no {constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-<style>.ttf in {build_dir}")
         with open(artefact_paths(styles[0])["stats"], encoding="utf-8") as stats_file:
@@ -1040,8 +1039,9 @@ def main(argv=None):
     """
     try:
         arguments = parse_arguments(argv)
-        styles = STYLES if arguments.tiers_dir is None else tuple(configure_tiers(arguments.tiers_dir))
-        report_path = arguments.report or (REPORT_PATH if arguments.tiers_dir is None else REPORT_PATH_TIERS)
+        tiers_dir = arguments.tiers_dir or constants.TIERS_DIR
+        styles = STYLES if tiers_dir is None else tuple(configure_tiers(tiers_dir))
+        report_path = arguments.report or (REPORT_PATH if tiers_dir is None else REPORT_PATH_TIERS)
         results = []
         fonts = {}
         for style in styles:

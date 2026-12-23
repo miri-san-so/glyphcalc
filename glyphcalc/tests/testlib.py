@@ -919,6 +919,29 @@ def tiers_font_paths(build_dir, style_name):
         raise RuntimeError(f"tiers_font_paths({build_dir}, {style_name}) failed: {error}") from error
 
 
+SERVED_FONT_PATTERN = re.compile(r"^/fonts/GlyphCalc-(Regular|Strict|LCD)\.(woff2|ttf)$")
+
+
+def served_font_path(url_path):
+    """Return the file a local test server should send for a /fonts/GlyphCalc-<style>.<ext> URL, or None.
+
+    None (serve the project file) unless GLYPHCALC_TIERS_DIR is set: then the test pages, the demo and the
+    typing page, which name the shipped fonts by URL, get the tiered-rod builds of the same style.
+
+    Args:
+        url_path: request path (query string allowed).
+    """
+    try:
+        if constants.TIERS_DIR is None:
+            return None
+        match = SERVED_FONT_PATTERN.match(url_path.split("?")[0])
+        if match is None:
+            return None
+        return constants.font_paths(match.group(1))[match.group(2)]
+    except Exception as error:
+        raise RuntimeError(f"served_font_path({url_path}) failed: {error}") from error
+
+
 def build_options(display_path):
     """Return (top-level lookup names, W1) of a build from its display map (v3 tiered-rod prototype).
 

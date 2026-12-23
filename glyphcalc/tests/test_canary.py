@@ -35,9 +35,7 @@ from testlib import constants  # noqa: E402
 
 from fontTools.ttLib import TTFont  # noqa: E402
 
-# The run wipes this directory first; GLYPHCALC_CANARY_SCRATCH gives a concurrent run its own one.
-SCRATCH_ENV = "GLYPHCALC_CANARY_SCRATCH"
-SCRATCH_DIR = os.environ.get(SCRATCH_ENV, "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/canary")
+SCRATCH_DIR = os.path.join(constants.SCRATCH_ROOT, "canary")  # wiped at the start of every run
 BANNER = "!" * 72
 PYFTSUBSET = "pyftsubset"
 HB_SUBSET = "/opt/homebrew/bin/hb-subset"

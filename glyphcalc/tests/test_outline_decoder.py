@@ -37,7 +37,7 @@ import testlib  # noqa: E402
 from outline_decoder import OutlineDecoder  # noqa: E402
 from testlib import constants  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/decoder-agent"
+SCRATCH_DIR = os.path.join(constants.SCRATCH_ROOT, "decoder-agent")
 REPORT_NAME = "outline-decoder.json"
 STYLES = (constants.STYLE_REGULAR, constants.STYLE_STRICT)
 RANDOM_SUBSET_LINES = 200

@@ -70,6 +70,10 @@ WHY_SEAL_LAST = ("{glyph} is always followed by a result glyph ({reason}), so it
                  "glyph, which is the only one SEAL turns into a visible glyph")
 WHY_ERR_LAST = ("division by zero ends in hErr (eqD0 -> eqD0 hErr), and no sealable glyph can follow it: a "
                 "digit after '=' guards the '=', so hErr is always last and never takes the sealed form")
+WHY_TIER1_OVERFLOW_DEAD = ("ovf1 (tiered rods) is replaced by EXPAND, a forward Type 2 pass with no condition, in "
+                           "every expression; it can reach ZEROS only if shaping stopped before EXPAND (an abort or "
+                           "the output cap), which this corpus never does. ABORT-ONLY, not impossible: RT6-A's max_len "
+                           "sweep stops inside EXPAND and shows no result there")
 WHY_REVEAL = "hsErr only exists if hErr is sealed, which never happens (see SEAL)"
 WHY_POINT_LAST = ("a result point is followed by its fraction digits (a point with no fraction digit after it "
                   "is the blank bq), so hPoint is never the last result glyph")
@@ -199,11 +203,12 @@ def repetend_digits_only_last():
         raise RuntimeError(f"repetend_digits_only_last failed: {error}") from error
 
 
-def unreachable_mappings(max_digits):
+def unreachable_mappings(max_digits, tier1_digits=None):
     """Return {lookup name: {(input glyph, output glyph tuple): one-line justification}}.
 
     Args:
         max_digits: N of the font (the widest operand position tag).
+        tier1_digits: W1 of a tiered-rod build (research/v3-tiers-v2.md), or None (main).
     """
     try:
         seal, reveal = seal_family()
@@ -215,7 +220,9 @@ def unreachable_mappings(max_digits):
             LOOKUP_SEAL: seal,
             LOOKUP_REVEAL: reveal,
         }
-        claims.update(coverage_chain.chain_claims())
+        claims.update(coverage_chain.chain_claims(tier1_digits))
+        if tier1_digits is not None:
+            claims[LOOKUP_ZEROS][(inventory.GLYPH_TIER1_OVERFLOW, (GLYPH_DEAD,))] = WHY_TIER1_OVERFLOW_DEAD
         return claims
     except Exception as error:
         raise RuntimeError(f"unreachable_mappings failed: {error}") from error

@@ -56,7 +56,7 @@ from testlib import constants  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 
 CLI_SAMPLE_SIZE = 2500
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
+SCRATCH_DIR = constants.SCRATCH_ROOT
 MAX_FAILURES_SHOWN = 8
 CASES_PER_LENGTH_PAIR = 3
 OVERFLOW_SEED = 36

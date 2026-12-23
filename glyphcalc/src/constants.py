@@ -15,7 +15,19 @@ PROJECT_DIR = os.path.dirname(SOURCE_DIR)
 BUILD_DIR = os.path.join(PROJECT_DIR, "build")
 FONTS_DIR = os.path.join(PROJECT_DIR, "fonts")
 TESTS_DIR = os.path.join(PROJECT_DIR, "tests")
-REPORTS_DIR = os.path.join(TESTS_DIR, "reports")
+# Test-run switches (environment, unset by default): GLYPHCALC_REPORTS_DIR sends every report elsewhere;
+# GLYPHCALC_TIERS_DIR makes font_paths() name the v3 tiered-rod prototype builds in that directory
+# (GlyphCalcTiers-<style>.*, research/v3-tiers-v2.md), so `tests/run_all.sh --tiers-dir DIR` runs every step
+# on them. Neither changes anything when unset.
+REPORTS_DIR_ENV = "GLYPHCALC_REPORTS_DIR"
+TIERS_DIR_ENV = "GLYPHCALC_TIERS_DIR"
+REPORTS_DIR = os.environ.get(REPORTS_DIR_ENV) or os.path.join(TESTS_DIR, "reports")
+TIERS_DIR = os.environ.get(TIERS_DIR_ENV) or None
+TIERS_FAMILY_SUFFIX = "Tiers"
+# Scratch root of the test scripts (each uses its own subfolder or file under it). GLYPHCALC_SCRATCH_DIR gives a
+# concurrent run its own root (the scripts wipe and rewrite their subfolders).
+SCRATCH_ROOT_ENV = "GLYPHCALC_SCRATCH_DIR"
+SCRATCH_ROOT = os.environ.get(SCRATCH_ROOT_ENV) or "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
 
 # Font variants (decision RT1-1/RT1-6). "loose" accepts an expression at the start of a run
 # (`129+871=`); "strict" needs a space or an '=' sentinel right before A in the same run
@@ -44,12 +56,16 @@ def font_basename(style_name):
 def font_paths(style_name):
     """Return a dict of every build artefact path of one font style.
 
-    Keys: ttf, woff2, fea, display_map, stats.
+    Keys: ttf, woff2, fea, display_map, stats. With GLYPHCALC_TIERS_DIR set: the tiered-rod builds there.
 
     Args:
         style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
     """
     try:
+        if TIERS_DIR is not None:
+            stem = os.path.join(TIERS_DIR, f"{FAMILY_NAME}{TIERS_FAMILY_SUFFIX}-{style_name}")
+            return {"ttf": stem + ".ttf", "woff2": stem + ".woff2", "fea": stem + ".fea",
+                    "display_map": stem + ".display.json", "stats": stem + ".stats.json"}
         basename = font_basename(style_name)
         return {
             "ttf": os.path.join(FONTS_DIR, basename + ".ttf"),
@@ -530,7 +546,6 @@ LOOKUP_FLAG_GRID_VIEW = "IgnoreLigatures IgnoreMarks"
 # makes the operands readable again, and FETCH_1L..FETCH_ML read the columns R1+1..R+1.
 DEFAULT_TIER1_DIGITS = None
 PROTOTYPE_TIER1_DIGITS = 20
-TIERS_FAMILY_SUFFIX = "Tiers"
 LOOKUP_EXPAND = "EXPAND"
 LOOKUP_UNHIDE = "UNHIDE"
 LOOKUP_FETCH_LONG_SUFFIX = "L"
