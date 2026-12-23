@@ -65,7 +65,7 @@ Status of the chapters in this folder:
 - + and −: rods at constant distances W+2 and W+3 (Lemma 5 with K = W+1), exhaustion, overflow to `dead`,
   sign-magnitude subtraction; W = 169 set by the CoreText growth cap [D29, D36, D38].
 - ×: the N×N soroban grid of five Type 8 passes, GDEF fill and read views, carry-save invariant; N = 20 [D43].
-- ÷ by one digit: the remainder transducer; `÷0` gives `E`; long division as design only [research/06 §5].
+- ÷ by one digit: the remainder transducer, and from v2.1 the exact decimal with a repetend bar (`ss02` for `3r2`; D55, D55a); `÷0` gives `E`; long division as design only [research/06 §5].
 - Guards: loose and strict left boundary; right guard including space runs and signed answers [RT1, D35, D40, D42];
   layout safety [D19]; column locality.
 - Fail-closed per expression, argued per failure mode, with the abort-sweep evidence [D33, D37, D38].

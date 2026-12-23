@@ -6,12 +6,13 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | Version | Status | Page | Git |
 |---|---|---|---|
 | v1.0 | released 2026-12-23 | [versions/v1.md](versions/v1.md) | tag `v1.0` |
-| v2.0 | release candidate (`main` at `97d7099` plus log edits; not tagged) | [versions/v2.md](versions/v2.md) | `main` |
+| v2.0 | released 2026-12-23 (Version 2.000) | [versions/v2.md](versions/v2.md) | tag `v2.0` |
+| v2.1 | released 2026-12-23 (Version 2.100) | [versions/v2.1.md](versions/v2.1.md) | tag `v2.1` |
 | v3 | planned (research) | [versions/v3.md](versions/v3.md) | — |
 
 ---
 
-## v1.0 → v2.0 (release candidate)
+## v1.0 → v2.0
 
 ### Bigger numbers for + and −
 - **Before:** + and − took up to 20 digits per number.
@@ -169,7 +170,28 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 
 ---
 
-## v2.0 → v3 (planned)
+## v2.0 → v2.1: exact decimal division (D55, D55a)
+
+### Exact decimal division with a repetend bar (D55)
+- **Before (v2.0):** `÷` by one digit gave quotient and remainder: `17/5=3r2`, `10/3=3r1`, `22/7=3r1`.
+- **After (v2.1, user decision 2026-12-23: "use the bar and keep 3r2"):** the exact decimal in standard form (shortest pre-period, minimal repetend), with a bar over the repeating digits: `17/5=3.4`, `15/5=3`, `7/8=0.875`, `10/3=3.3̅`, `1/6=0.16̅`, `22/7=3.1̅4̅2̅8̅5̅7̅`. `÷0` gives `E`, a longer operand shows no result, as before. The remainder form `3r2` comes back with the stylistic set `ss02`.
+- **How:** the fraction depends only on the divisor and the final remainder (36 pairs with a remainder). REM_INSERT (Type 2, called from REMAINDER) writes the point and the whole fraction in one substitution, so it is written whole or not at all. Plain digits are `h{v}`, barred digits `hBar{v}` (only 1 to 8 exist), the point `hDivPt{r}` carries the remainder. Visible barred digits are the digit, the underline and a zero-advance `overbar` helper glyph. The Q-state machine, SEAL and REVEAL are unchanged. `ss02` adds REMFORM_JOIN (Type 4) and REMFORM_SPLIT (Type 2) between ZEROS and SEAL, on hidden glyphs, which turn the fraction back into `r` and the remainder.
+- **Fail-closed:** a cut REM_INSERT loses its output, so SEAL never runs; a cut after SEAL shows pending blocks or blocks followed by the true last digits (`▮▮▮▮5̅7̅`), never `3.1` or a bar-less `3.3`. The pending family grows from 14 to 30 glyphs (`hsBar1` to `hsBar8`, `hsDivPt1` to `hsDivPt8`).
+- **Tests:** a `div-decimal` suite (20,920 lines per font) and an `ss02` remainder check; 24 abort sweeps (6 versions × 2 fonts × plain and `ss02`) with 0 WRONG; invariants 318/318; HarfBuzz 471,909 (Regular) and 471,954 (Strict) cases, 0 aborts; CoreText 3,163/3,163; coverage 13,663/13,663 (3,113 unreachable); browsers 100/98/89 and real Safari 89/89; version matrix 12/12; 24 abort sweeps with 185,723 cut shapings. Controls fail as required (v1 1,096 wrong of 26,444, pre-D50 6,198 wrong on 15.2.0). Verified by the orchestrator's full `sh tests/run_all.sh` on main, real Safari included: ALL GREEN (an earlier sub-agent run on `298a2c1` was ALL GREEN too).
+- **Cost (Regular):** glyphs 3,109 to 3,166; lookups 135 to 137; GSUB 169,202 to 170,848 B; TTF 328,012 to 332,012 B; WOFF2 35,416 to 36,240 B (Strict 36,624 B, LCD 36,352 B). Speed within noise (`22/7=` 20.4 to 21.3 µs).
+
+### A Type 4 ligature is not abort-atomic on HarfBuzz 12 and newer (D55a)
+- **Before:** the first `ss02` design joined the visible point and fraction after REVEAL, assuming one ligature substitution is atomic.
+- **Finding:** on 15.2.0 that gave 72 WRONG (uharfbuzz: `99999999999999999999÷7=14285714285714285714r11̅4̅2̅8̅5̅7̅`). From HarfBuzz 12.0, `ligate_input` charges the work budget through `merge_clusters` and the glyph-flag code; an abort there resets the pass but keeps the input array, and the ligature glyph already written in place stays while the removal of the other components is lost. HarfBuzz 11 and older charge only nested calls, so 2.6.4 showed 0 WRONG.
+- **After:** `ss02` runs on hidden glyphs before SEAL, so a cut leaves only invisible glyphs and SEAL never runs. 0 WRONG on all six versions.
+- **Rule:** no ligature, and no multi-glyph Type 4, may touch visible glyphs (HANDOFF §2). Measured (engine sweep and source reading), not proven.
+
+### Unchanged
+- `+`, `−`, chains, `×`, the guards, Strict and LCD, and every invariant in HANDOFF.md §2 except the pending allow-list (now 30 glyphs) and the new ligature rule.
+
+---
+
+## v2.1 → v3 (planned)
 
 See [versions/v3.md](versions/v3.md): long division, precedence and brackets, formal verification,
 and the multi-board fallback. D46 measured three prototypes for it (tiered rods, `=?`, multi-digit division).

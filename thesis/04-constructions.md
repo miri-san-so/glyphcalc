@@ -719,6 +719,8 @@ number of passes and context C = Θ(N). It says nothing about Conjecture 2, whic
 
 ## 4.7 Division by one digit: the remainder transducer
 
+*Status at v2.1 (D55).* This section describes the remainder transducer, which v1 and v2.0 showed as `17÷5=3r2`. It is still the computing part of v2.1. What changed is the end of the pass: REMAINDER now calls REM_INSERT (Type 2), which writes the point and the exact fraction, repetend barred, in one substitution (the fraction depends only on the divisor and the final remainder, 36 pairs with r ≠ 0), and the stylistic set `ss02` restores `hRem h{r}` with two lookups, REMFORM_JOIN (Type 4) and REMFORM_SPLIT (Type 2), that run on hidden glyphs before SEAL. They must not run later: a Type 4 ligature that touches visible glyphs is not abort-atomic on HarfBuzz 12 and newer (D55a, Chapter 6 §6.3.5; MEASURED, not PROVEN). The worked example below is the v2.0 form; in v2.1 `17÷5=` shows `3.4` and `22÷7=` shows `3.1̅4̅2̅8̅5̅7̅`. The bounded-fraction fact (at most 3 digits before the repeat, a repetend of at most 6) is elementary and PROVEN; the v2.1 measurements are in `docs/versions/v2.1.md` (orchestrator's full run ALL GREEN).
+
 ### 4.7.1 Layout and passes
 
 `A ÷ d =` with A ≤ N digits and one divisor digit. TAG accepts `÷` only with exactly one divisor digit. After

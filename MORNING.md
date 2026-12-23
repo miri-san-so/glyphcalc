@@ -14,7 +14,7 @@ server above: some browsers block fonts loaded from a parent folder over `file:/
 
 To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.ttf` → *Install Font*.
 Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
-To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet).
+To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet). The stylistic set `ss02` shows division as quotient and remainder (`17÷5=3r2`).
 
 ## What's ready
 
@@ -26,7 +26,7 @@ To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feat
 
 Operations (v2 release candidate, not tagged):
 - `+` and `−`: up to **160 digits before the point and 8 after**, a signed first number (`-3+5=2`), and chains of 2 to 4 numbers left to right (`12-4+7=15`, `1.5+2.25-0.75=3.00`). The result keeps the longest number's fraction length (`1.50+2.5=4.00`).
-- `×` of two numbers of up to **20 digits** each (`12×34=408`, `512*512=262144`). `÷` by one digit (`17÷5=3r2`; `÷0` gives `E`). `×` and `÷` take no decimals, sign or chain.
+- `×` of two numbers of up to **20 digits** each (`12×34=408`, `512*512=262144`). `÷` by one digit gives the exact decimal with the repeating digits barred (`17÷5=3.4`, `22÷7=3.1̅4̅2̅8̅5̅7̅`; `÷0` gives `E`); turn on the stylistic set `ss02` for the remainder form `3r2` (v2.1, D55; verified ALL GREEN, real Safari included). `×` and `÷` take no decimals, sign or chain.
 - Left alone: dates and phone numbers (`2024-12-23=`, `555-123-4567=`), `10-2-3=` (type `10−2−3=` with U+2212 to compute it), written answers (`2+2= 5`), `1 000+1=`, `0x10+1=`, `2+3*4=`, a fifth number in a chain.
 
 **The promise (D51):** an expression shows its correct result, nothing, or pending blocks (▮) possibly followed by the true last digits of its result. It never shows a number that isn't its result. Blocks appear only on HarfBuzz 15.2 and newer, when a very long line stops partway.

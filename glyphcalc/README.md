@@ -3,7 +3,7 @@
 A font that does arithmetic. Type `129+871=` in GlyphCalc and you see `129+871=1000`. The
 expression stays as typed and the font itself draws the result after `=`, underlined. There is
 no JavaScript, plug-in or app logic: all the arithmetic happens in the font's OpenType `GSUB`
-table (feature `rlig` for every computing lookup; the optional display features `ss01`, `smcp`,
+table (feature `rlig` for every computing lookup; the optional display features `ss01`, `ss02`, `smcp`,
 `pcap`, `c2sc` and `c2pc` only change how text is drawn, never what a result says) while the text is shaped.
 
 ![GlyphCalc test page rendered in Chrome](tests/reports/screens/chrome-test.png)
@@ -74,7 +74,7 @@ computing the part after the split.
 | `12-4+7=` | `12-4+7=15` | chains of **2 to 4 operands** joined by `+ - −`, evaluated left to right |
 | `1.5+2.25-0.75=` | `1.5+2.25-0.75=3.00` | decimals and a chain together (checked on the shipped Regular font with HarfBuzz 15) |
 | `12*34=` / `12×34=` | `12×34=408` | multiplication, A and B **1 to 20 digits each** (D43); `512*512=262144`, 20 nines × 20 nines gives all 40 digits |
-| `17/5=` / `17÷5=` | `17÷5=3r2` | division by **one** digit, A up to 20 digits: quotient, then `r` and the remainder (no `r0`) |
+| `17/5=` / `17÷5=` | `17÷5=3.4` | division by **one** digit, A up to 20 digits: exact decimal; repeating digits drawn with a bar (`22÷7=3.1̅4̅2̅8̅5̅7̅`); `ss02` shows the remainder form `3r2` (D55) |
 | `7÷0=` | `7÷0=E` | division by zero |
 | `total 64+36= ok` | `total 64+36=100 ok` | expressions inside other text; a space ends an expression |
 | `12+30= 7-9= 6×7=` | `12+30=42 7-9=-2 6×7=42` | several expressions separated by spaces (or no-break spaces) |
@@ -83,7 +83,7 @@ computing the part after the split.
 Limits of `+` and `−` (D52, D53): up to **160 digits before the point** and 8 after it, in each
 operand, and 2 to 4 operands. A result can have 161 integer digits (160 nines plus 1 gives a 1 and 160 zeros; checked on the shipped Regular font).
 An operand with 161 integer digits, a ninth fraction digit or a fifth operand shows no result.
-`×` and `÷` take no decimals, no sign and no chains.
+`×` and `÷` take no decimals, no sign and no chains. For the remainder form (`17÷5=3r2`, as in v1 and v2.0) set `font-feature-settings: "ss02";`. It changes only how a finished `÷` result is drawn and runs before SEAL (D55, D55a); `10/3` shows `3r1`.
 
 Results are underlined (a bar below the baseline), so a computed result can never be mistaken
 for typed text. Leading zeros in operands are allowed (`007+005=12`); results have none.
@@ -123,10 +123,10 @@ Each of the 151 red-team (RT1) inputs and 185 RT4 inputs is a regression test wi
 fonts (`tests/rt1_cases.py`: `RT1_CASES`, 151 entries; `tests/rt4_cases.py`: `RT4_CASES`, 185 entries; an earlier version of this file said 83 RT1 inputs). The full input
 rule is the `Oracle` class in `tests/testlib.py`.
 
-Glyphs: digits, `+ - − * × / ÷ = r E` and the point, all printable ASCII (14-segment style, so ordinary text
+Glyphs: digits, `+ - − * × / ÷ = r E` and the point, the barred digits and the division point (D55), all printable ASCII (14-segment style, so ordinary text
 around an expression renders in GlyphCalc), 162 look-alike signs, dashes, currency signs and foreign digits (D50), full-width digits,
 the space, no-break space (U+00A0), narrow no-break space (U+202F), the fixed-width spaces U+2000 to U+2006, U+205F, U+3000 and TAB (all drawn with the
-space glyph), 285 inert script, number-form and punctuation glyphs and 11 point/separator look-alikes (D54). The font has 3,109 glyphs. Every internal glyph has zero advance and no outline, except the 14 pending-block glyphs (D51, D53), which are only
+space glyph), 285 inert script, number-form and punctuation glyphs and 11 point/separator look-alikes (D54). The font has 3,166 glyphs. Every internal glyph has zero advance and no outline, except the 30 pending-block glyphs (D51, D53, D55), which are only
 visible when HarfBuzz 15.2 or newer stops shaping part-way.
 
 ## Host rules
@@ -142,7 +142,7 @@ Every rule below was found by a test. A page or app that follows them gets the b
 7. **Right-to-left text: isolate the expression** with `unicode-bidi: isolate; direction: ltr`. Use **Strict** if the page may run on HarfBuzz 2.7 or older.
 8. **Load with `font-display: block`, regular weight.** Do not subset with a feature whitelist (it strips the rules); use `pyftsubset`, or do not subset.
 9. **Use Strict for untrusted text and for any host that splits runs** (Firefox at no-break spaces and ZWSP, WebKit at elements, SHY and ZWSP). Strict shows no result where Regular would compute the part after a split.
-10. **Display features:** `ss01`, `smcp`, `pcap`, `c2sc` and `c2pc` are the only features besides `rlig`, and none can change a result. With small caps or petite caps (real or synthesized) letters draw as full-size capitals and `0x10+1=` still shows nothing (D49 C-2, fixed).
+10. **Display features:** `ss01`, `ss02`, `smcp`, `pcap`, `c2sc` and `c2pc` are the only features besides `rlig`, and none can change a result. With small caps or petite caps (real or synthesized) letters draw as full-size capitals and `0x10+1=` still shows nothing (D49 C-2, fixed).
 11. **WebKit: `word-break: keep-all`, or write minus as U+2212 `−`.** Without one of them WebKit measures the box of `3-5=` word by word and the width can be off (RT5-B B3). Rule 2 already asks for `keep-all`.
 
 ## Known limits
@@ -163,6 +163,8 @@ Every rule below was found by a test. A page or app that follows them gets the b
 - **Uncovered characters** (CJK, emoji, `➖`) still end the run: `字 -3+5=` computes (D54).
 - **The word look-back is 8 letters** (D54).
 - **Prose equality is narrow.** `(2+3) = 5+1=` and `2*3*4= 5+1=` still compute; only "digit, spaces, `=`" counts as prose equality (D54).
+- **Division shows a bar, not text.** The barred digits are drawn with an overbar; copy, search and PDF text see only what was typed (`22/7=`). The bar needs the font's own digits: a host that replaces the result glyphs breaks it. `ss02` shows the remainder form, and with `ss02` on the decimal never appears (D55).
+- **No ligature may touch visible glyphs (D55a).** From HarfBuzz 12, a Type 4 ligature cut by the budget leaves its ligature glyph plus the leftover components. `ss02` therefore joins hidden glyphs before SEAL, so a cut shows nothing.
 - **Word joiner inside a decimal.** A word joiner (U+2060) between the digits of a decimal shows no result in Firefox and WebKit (RT5-B B5). Fail-closed.
 - **Firefox 32,760-character cut inside a decimal.** The cut can land inside a decimal number (RT5-B B2). Covered by the 10,000-character rule (host rule 5).
 - **WebKit vertical text.** In upright vertical text Chrome and Firefox are fixed (D49: the vertical advance is 1 em for a visible glyph and 0 for the others, so `12+30=` at 40 px is 320 px tall, not 7,040). WebKit draws this font sideways in upright vertical text for any string, plain digits included: cosmetic.
@@ -231,7 +233,7 @@ GlyphCalc is built so that none of these can show a wrong number:
   seals the hidden result glyphs and makes only the last one visible;
 - **REVEAL** (Type 8) uncovers the sealed glyphs right to left from that visible end. SEAL can only
   have started if every earlier pass finished;
-- on 15.2 and newer, sealed digits that were not revealed draw as **pending blocks (▮)**: 14 glyphs, the sealed digits `hs0` to `hs9`, `hsMinus`, `hsRem`, `hsErr` (D51, 13 glyphs) and `hsPoint` (D53), each an underlined block crossed by a white X (D54), so it cannot pass for a digit beside a point, at digit width. A REVEAL rule also re-hides the sealed glyphs of an expression whose SEAL was cut, on engines that keep running Type 8.
+- on 15.2 and newer, sealed digits that were not revealed draw as **pending blocks (▮)**: 30 glyphs, the sealed digits `hs0` to `hs9`, `hsMinus`, `hsRem`, `hsErr` (D51, 13 glyphs), `hsPoint` (D53) and, for the division fraction, `hsBar1` to `hsBar8` and `hsDivPt1` to `hsDivPt8` (D55), each an underlined block crossed by a white X (D54), so it cannot pass for a digit beside a point, at digit width. A REVEAL rule also re-hides the sealed glyphs of an expression whose SEAL was cut, on engines that keep running Type 8.
   An atomic reveal is impossible on 15.2: every visibility change is its own substitution and an abort can land between any two, so every intermediate state is made non-numeric.
 
 So an expression shows its correct result, nothing, or blocks followed by the true last digits of its result. CoreText's growth cap (128× the input length) has the same effect, and the worst growth (48.25×) is below it.
@@ -247,12 +249,15 @@ Each expression on a line is classified on its own. **Partial** means a line of 
 
 | sweep (current corpus; `tests/reports/`) | aborted shapings | correct | no result | partial | pending | **wrong** |
 |---|---|---|---|---|---|---|
-| uharfbuzz 15.0, Regular (`abort-safety-Regular.json`) | 4,115 | 146 | 3,949 | 20 | 0 | **0** |
-| uharfbuzz 15.0, Strict | 4,102 | 131 | 3,953 | 18 | 0 | **0** |
-| negative control: pre-rework v1 font (`tests/fixtures/v1-control/`) | 21,636 | 6,016 | 14,830 | 0 | 0 | **790** (unsafe) |
-| real HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, Regular / Strict (`abort-engines.json`; same result on each) | 4,310 / 4,554 | 120 / 73 | 3,928 / 4,219 | 262 / 262 | 0 | **0** |
-| real HarfBuzz 14.2.1, Regular / Strict | 22,917 / 24,220 | 2,966 / 3,234 | 17,610 / 18,645 | 2,341 / 2,341 | 0 | **0** |
-| real HarfBuzz 15.2.0, Regular / Strict | 27,861 / 29,107 | 1,158 / 855 | 16,500 / 16,975 | 0 / 0 | 10,203 / 11,277 | **0** |
+| uharfbuzz 15.0, Regular (`abort-safety-Regular.json`) | 5,191 | 158 | 5,004 | 29 | 0 | **0** |
+| uharfbuzz 15.0, Strict | 5,159 | 143 | 4,987 | 29 | 0 | **0** |
+| negative control: pre-rework v1 font (`tests/fixtures/v1-control/`) | 26,444 | | | | 0 | **1,096** (unsafe) |
+| real HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, Regular / Strict (`abort-engines.json`; same result on each) | 5,113 / 5,364 | 120 / 73 | 4,710 / 5,008 | 283 / 283 | 0 | **0** |
+| real HarfBuzz 14.2.1, Regular / Strict | 24,917 / 26,250 | 3,164 / 3,432 | 19,264 / 20,329 | 2,489 / 2,489 | 0 | **0** |
+| real HarfBuzz 15.2.0, Regular / Strict | 30,116 / 31,405 | 1,205 / 903 | 18,009 / 18,524 | 0 / 0 | 10,902 / 11,978 | **0** |
+| `ss02` sweeps, 2.6.4 to 11.0.0, Regular / Strict | 1,530 / 1,542 | 0 / 0 | 1,500 / 1,512 | 30 / 30 | 0 | **0** |
+| `ss02`, 14.2.1 | 4,372 / 4,414 | 340 / 340 | 3,626 / 3,668 | 406 / 406 | 0 | **0** |
+| `ss02`, 15.2.0 | 5,001 / 5,052 | 78 / 78 | 3,461 / 3,512 | 0 / 0 | 1,462 / 1,462 | **0** |
 | negative control: pre-D50 font on 15.2.0 (`abort-engines-control.json`) | | | | | | **5,948** |
 
 (Blocks occur on 15.2.0 only. Older figures in D47 and D51 are from smaller corpora: 2,412 and 2,386 aborted shapings before the syntax work; on 15.2.0 5,094 wrong for the control.)
@@ -272,9 +277,9 @@ the top row and let each of 40 result rods read its column. They are all Type 8 
 HarfBuzz 2.6.4 to 11.x charge the grid nothing. The B row heads are GDEF ligatures, and the blank
 upper cells and carry-save body cells are GDEF marks, which is what keeps every read at a fixed distance.
 
-There are 26 top-level lookups (135 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 26, `lookup_count_total` 135; D53 says 24 top-level, which the stats file does not support). Twenty-three are
+There are 28 top-level lookups (137 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 28, `lookup_count_total` 137; D53 says 24 top-level, which the stats file does not support). Twenty-three are
 registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning those off does nothing, and
-`rlig` cannot be turned off by `font-variant-ligatures`). The other three are display-only, each under its own feature (D39, D49): BEADS under `ss01`, CAPS_LOWER under `smcp` and `pcap`, CAPS_UPPER under `c2sc` and `c2pc`. Display lookups come from the `constants.DISPLAY_FEATURES` allow-list and are disjoint from `rlig`; `test_invariants` and `test_harfbuzz` assert it. The table lists the `rlig` lookups in the order of `constants.TOP_LEVEL_LOOKUPS`; rules are Regular's `rule_counts_top_level`.
+`rlig` cannot be turned off by `font-variant-ligatures`). The other five are display-only, each under its own feature (D39, D49, D55): BEADS under `ss01`, REMFORM_JOIN and REMFORM_SPLIT under `ss02`, CAPS_LOWER under `smcp` and `pcap`, CAPS_UPPER under `c2sc` and `c2pc`. Display lookups come from the `constants.DISPLAY_FEATURES` allow-list and are disjoint from `rlig`; `test_invariants` and `test_harfbuzz` assert it. The table lists the `rlig` lookups in the order of `constants.TOP_LEVEL_LOOKUPS`; rules are Regular's `rule_counts_top_level`.
 
 | # | lookup | type | rules | job |
 |---|---|---|---|---|
@@ -293,12 +298,13 @@ registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning
 | 15 | MUL_READ | 8, IgnoreLigatures IgnoreMarks | 13 | `×`: rod c reads column c at distance 2N+2; the top rod reads a cell only on overflow |
 | 16 | LOCAL | 6 | 60 | `+`, `−`: sign of the result and the overflow flag `ovfC` (D53); `÷`: remainder transducer |
 | 17 | RIPPLE | 8 | 14 | carry (`+`) and borrow (`−`) in one right-to-left pass; blanks rods above both operands directly (D38) |
-| 18 | REMAINDER | 6 | 2 | `÷`: append `r` and the remainder |
+| 18 | REMAINDER | 6 | 2 | `÷`: append the point and the exact fraction, repetend barred (D55); REM_INSERT (Type 2) writes the whole fraction in one substitution |
 | 19 | ZEROS | 6 | 14 | blank leading zeros (and a point with no fraction); put `-` on the blank rod before a negative result's first digit; normalise to hidden final digits; an overflowed result becomes `dead` |
+| 19a | REMFORM_JOIN, REMFORM_SPLIT | 4, 2 | 1 each | `ss02` only: hidden fraction → `r` + remainder, before SEAL (D55; on hidden glyphs because of D55a) |
 | 20 | SEAL | 6, IgnoreLigatures | 3 | `=` of every finished expression becomes `eqDone`; seal the result and make its last glyph visible (last forward pass) |
 | 21 | REVEAL | 8 | 2 | sealed glyphs left of a visible one become visible, right to left (D33); since D51 also re-hides the sealed glyphs of an expression whose SEAL was cut |
 | 22 | CLOSURE | 3 | 1 | `zero` → alternates [`zero`, every other glyph]; `rlig` picks alternate 0, a no-op. It exists for subsetters: hb-subset's GSUB closure is depth-limited and otherwise drops deep pipeline glyphs, silently losing long results |
-| | BEADS, CAPS_LOWER, CAPS_UPPER | 1 | 1 each | display only: `ss01` beads; `smcp`/`pcap` a-z to A-Z; `c2sc`/`c2pc` A-Z identity |
+| | BEADS, CAPS_LOWER, CAPS_UPPER | 1 | 1 each | display only (REMFORM_JOIN and REMFORM_SPLIT above run before SEAL): `ss01` beads; `smcp`/`pcap` a-z to A-Z; `c2sc`/`c2pc` A-Z identity |
 
 Nesting depth is 1 (far below HarfBuzz's limit of 64). Glyph IDs are ordered so that each
 wildcard class is a few ID ranges, which keeps the sanitizer cost low (each chain wildcard WILD_t takes 2 ranges; WILD_READ takes 3, amended in D45). The GDEF ligature class holds
@@ -311,11 +317,11 @@ Post names (D49): every glyph the cmap does not reach is exported as `uniXXXX.<i
 
 | font | glyphs | lookups (top-level) | subtables | rules | GSUB | TTF | WOFF2 |
 |---|---|---|---|---|---|---|---|
-| Regular | 3,109 | 135 (26) | 639 | 1,766 | 169,202 B | 328,012 B | 35,416 B |
-| Strict | 3,109 | 135 (26) | 642 | 1,769 | 169,642 B | 328,488 B | 35,448 B |
-| LCD | 3,109 (14 COLR) | 135 (26) | 639 | 1,766 | 169,202 B | 328,276 B | 35,540 B |
+| Regular | 3,166 | 137 (28) | 641 | 1,810 | 170,848 B | 332,012 B | 36,240 B |
+| Strict | 3,166 | 137 (28) | 644 | 1,813 | 171,288 B | 332,488 B | 36,624 B |
+| LCD | 3,166 (14 COLR) | 137 (28) | 641 | 1,810 | 170,848 B | 332,532 B | 36,352 B |
 
-(`build/*.stats.json`.) The stats file gives longest backtrack 174 and longest context 175; these two fields come from a formula in `build_font.py`, not from the compiled rules. History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
+(`build/*.stats.json`.) The stats file gives longest backtrack 174 and longest context 175; these two fields come from a formula in `build_font.py`, not from the compiled rules. History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB; D55 (+57 glyphs: barred digits, fraction state, 16 pending blocks; +2 lookups) 36.2 KB. Release fonts for v2.1 are Version 2.100. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
 
 ## Speed
 
@@ -339,31 +345,31 @@ Figures are from `tests/reports/*.json` as they stand in the working tree at the
 
 | suite | Regular | Strict |
 |---|---|---|
-| Structural invariants (`test_invariants.py`: features, lookup order, tables, zero advances with the 14-glyph pending allow-list, wildcard ranges, GDEF classes, RTL script records, LCD = Regular; TTF and decoded WOFF2) | 288 / 288 checks over the three fonts | |
-| HarfBuzz 15.0 (uharfbuzz), total; every shaping also asserted abort-free | **290,447 / 290,447, 0 aborts** | **290,476 / 290,476, 0 aborts** |
+| Structural invariants (`test_invariants.py`: features, lookup order, tables, zero advances with the 30-glyph pending allow-list, no ligature on visible glyphs (D55a), wildcard ranges, GDEF classes, RTL script records, LCD = Regular; TTF and decoded WOFF2) | 318 / 318 checks over the three fonts | |
+| HarfBuzz 15.0 (uharfbuzz), total; every shaping also asserted abort-free | **471,909 / 471,909, 0 aborts** | **471,954 / 471,954, 0 aborts** (includes the `div-decimal` suite of 20,920 per font and the `ss02` remainder check of 160,542 / 160,558) |
 | … exhaustive: every operand pair of 1 to 2 digits for all seven operator characters, every 3-digit A with a 1-digit B for `* × / ÷`, every 3-digit A with a 2-digit B for `*` | 224,700 | 224,700 |
 | … exhaustive chains (`exhaustive-chain`) | 10,431 | 10,431 |
-| … random 3,000 each: add, sub, mul, div, chain, chain-short, answer-guard; 10,425 length pairs; 776 edge; 62 chain-edge; 151 RT1 and 185 RT4 hand-written lines; 9,000 `=`-space-guard fuzz lines; multi-expression, text and noise lines | all pass | all pass, plus 44 strict run-split lines |
+| … random 3,000 each: add, sub, mul, div, chain, chain-short, answer-guard; 10,425 length pairs; 776 edge; 77 chain-edge (Strict 62); 153 RT1, 185 RT4 and 110 RT5 hand-written lines; 20,920 div-decimal lines; 3,000 sign-context lines; 9,000 `=`-space-guard fuzz lines; multi-expression, text and noise lines | all pass | all pass, plus 44 strict run-split lines |
 | `rlig` off: untouched; `calt`/`rclt` off: still computes; Arabic context: result printed once; display features disjoint from `rlig` | see `harfbuzz-*.json` `feature_variants` | same |
 | hb-shape CLI (HarfBuzz 14.2.1), random sample | 2,500 / 2,500 | 2,500 / 2,500 |
-| CoreText (Swift `ctbatch`): oracle / glyph streams identical to HarfBuzz | 3,163 / 3,163 and 3,154 / 3,154 | 3,163 / 3,163 and 3,154 / 3,154 |
+| CoreText (Swift `ctbatch`): oracle / glyph streams identical to HarfBuzz | 3,163 / 3,163 and 3,154 / 3,154 | same |
 | CoreText worst growth ratio (limit 64×, cap 128×) | 48.25× (`1+1=`, `1-2=`); `1*2=` 21.25×; `7/3=` 11.25×; `9÷3=` 10.75× | 38.8× (`=1+1=`); `=1*2=` 17.2×; `=7/3=` 9.2× |
-| Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 15,586 / 15,586 | 15,615 / 15,615 |
-| … pyftsubset and hb-subset copies (defaults, all code points) | 209 / 209 each | 209 / 209 each |
+| Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 61,149 / 61,149 | 61,186 / 61,186 |
+| … pyftsubset and hb-subset copies (defaults, all code points) | 210 / 210 each | 210 / 210 each |
 | Glyph distinctness (`tests/glyph_distinctness.py`, in the outline-decoder step): each letter/digit pair differs by at least one full stroke, 126 px (D50) | 52 / 52 pairs; closest T~7 at 141 px | same |
-| Reachable coverage (`test_coverage.py` with `coverage_chain.py`, `coverage_reach.py`, `coverage_unreachable.py`; D44, D53) | 13,611 / 13,611 = 100% of 16,696 defined mappings; 3,085 proven unreachable; 92,256 lines, 0 wrong | 13,611 / 13,611; 92,285 lines, 0 wrong |
-| Forced-abort sweep, uharfbuzz 15.0 (above) | fail-closed, 0 wrong of 4,115 aborted shapings | 0 wrong of 4,102 |
-| Abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (above) | 6 sweeps, 0 wrong; blocks only on 15.2.0 | 6 sweeps, 0 wrong |
-| PDF text layer (`test_pdf_text.py`: Chrome CLI, WKWebView createPDF, Firefox BiDi print) | 26 / 26 on each engine | 17 / 17 on each engine |
+| Reachable coverage (`test_coverage.py` with `coverage_chain.py`, `coverage_reach.py`, `coverage_unreachable.py`; D44, D53) | 13,663 / 13,663 = 100% reachable, 3,113 proven unreachable of 16,776 defined mappings; 113,176 lines, 0 wrong | 13,663 / 13,663; 113,205 lines, 0 wrong |
+| Forced-abort sweep, uharfbuzz 15.0 (above) | fail-closed, 0 wrong of 5,191 aborted shapings | 0 wrong of 5,159 |
+| Abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (above) | 24 sweeps in all (6 versions × 2 fonts × plain/`ss02`), 185,723 cut shapings, 0 wrong; blocks only on 15.2.0 | same |
+| PDF text layer (`test_pdf_text.py`: Chrome CLI, WKWebView createPDF, Firefox BiDi print) | 27 / 27 on each engine | 18 / 18 on each engine |
 
-Both negative controls must fail, so that the tests can see the bugs: the v1 control (790 wrong of 21,636 aborted shapings) and the pre-D50 control on 15.2.0 (5,948 wrong).
+Both negative controls must fail, so that the tests can see the bugs: the v1 control (1,096 wrong of 26,444 aborted shapings) and the pre-D50 control on 15.2.0 (6,198 wrong).
 
 | other checks | result |
 |---|---|
-| HarfBuzz version matrix (`tests/test_hb_versions.py`, `hb-versions.json`): six builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0, both fonts, 500 cases per family | verdict PASS: 12 / 12 runs. Correctness 4,888 / 4,888 (Regular) and 4,932 / 4,932 (Strict) per version, 0 aborts. Packed lines: 172 per run, all correct on 3.4.0 and later; on 2.6.4, 170 correct and 2 blank (output cap, never wrong). Sanitizer budget on the worst formula: 8.12% (Regular), 8.125% (Strict) on 2.6.4; 4.78% on 3.4.0; 3.50 to 3.52% on 8.0.0 to 15.2.0 (limit 25%) |
+| HarfBuzz version matrix (`tests/test_hb_versions.py`, `hb-versions.json`): six builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0, both fonts, 500 cases per family | verdict PASS: 12 / 12 runs. Correctness 5,000 / 5,000 (Regular) and 5,044 / 5,044 (Strict) per version, 0 aborts. Packed lines: 172 per run, all correct on 3.4.0 and later; on 2.6.4, 170 correct and 2 blank (output cap, never wrong). Sanitizer budget on the worst formula: 8.06% (Regular), 8.07% (Strict) on 2.6.4; 4.76 to 4.77% on 3.4.0; 3.50 to 3.51% on 8.0.0 to 15.2.0 (limit 25%) |
 | … Arabic-script lines (183 per run) | Regular correct on 3.4.0 to 15.2.0; on 2.6.4 the 10 backwards-typed lines compute (known limit, D41). Strict shows no result on every version, 0 wrong |
-| Sanitizer headroom (D21, `tests/measure_sanitizer_budget.py`) | one walk is 639 (Regular) or 642 (Strict) subtables, 3.9% / 3.92% of the 16,384 cap; both fonts survive 25 extra complete re-walks before HarfBuzz would drop the GSUB (40 at D43) |
-| Browsers, in-page width check (`tests/browser/test.html`, `browsers.json`) | Chrome 97/97; Firefox 95/95; WebKit (WKWebView) 86/86 (width rows, including two leading-space signed rows added at D54, are listed as known). Real Safari 17.6 (macOS 14.6.1) 86/86 on the D54 build |
+| Sanitizer headroom (D21, `tests/measure_sanitizer_budget.py`) | one walk is 641 (Regular) or 644 (Strict) subtables, 3.91% / 3.93% of the 16,384 cap; both fonts survive 25 extra complete re-walks before HarfBuzz would drop the GSUB (40 at D43) |
+| Browsers, in-page width check (`tests/browser/test.html`, `browsers.json`) | Chrome 100/100; Firefox 98/98; WebKit (WKWebView) 89/89 (width rows, including two leading-space signed rows added at D54, are listed as known); real Safari 17.6 (macOS 14.6.1) 89/89 |
 | Chrome **live typing** via CDP (character by character, backspace, edit in the middle), both fonts (`live-typing.json`) | 0 genuine failures. The negative control with GLUE removed fails 32 (required) |
 | Live typing, informational demo control (`live-typing.json`, `informational_demo_control`) | 9 of 9 cases fail, so the control detects the bug |
 | Live typing in Chrome, Firefox and WebKit (RT4-C: 14 scenarios, 3 editors; harness in `research/artifacts/rt4/`, not in `run_all.sh`) | every final state equals a freshly rendered element (D48, on the pre-fix build) |
