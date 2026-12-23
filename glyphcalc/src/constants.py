@@ -5,6 +5,7 @@ scripts) lives here so that all of them agree on glyph names, file names and lim
 """
 
 import os
+import re
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -110,6 +111,14 @@ FEATURE_TAGS = ("rlig",)
 # Decision D39: the optional soroban display of results. ONE display-only lookup (BEADS, Type 1,
 # after REVEAL) lives under ss01; it maps visible result digits to bead rods and computes nothing.
 BEAD_FEATURE_TAG = "ss01"
+# RT4-C (C-2): display-only caps features (see LOOKUP_CAPS_LOWER). Small caps and petite caps
+# draw lowercase letters as the capital glyphs; c2sc / c2pc keep capitals as they are.
+FEATURE_SMALL_CAPS = "smcp"
+FEATURE_PETITE_CAPS = "pcap"
+FEATURE_CAPS_TO_SMALL_CAPS = "c2sc"
+FEATURE_CAPS_TO_PETITE_CAPS = "c2pc"
+CAPS_LOWER_FEATURE_TAGS = (FEATURE_SMALL_CAPS, FEATURE_PETITE_CAPS)
+CAPS_UPPER_FEATURE_TAGS = (FEATURE_CAPS_TO_SMALL_CAPS, FEATURE_CAPS_TO_PETITE_CAPS)
 LANGUAGE_SYSTEMS = (("DFLT", "dflt"), ("latn", "dflt"))
 # Decision D41: HarfBuzz <= 2.7 shapes an LTR run whose script is right-to-left in REVERSED order,
 # so a backwards-typed `=99+21` is seen as `12+99=` and shows a false equation. The Strict font
@@ -143,12 +152,8 @@ GLYPH_SLASH = "slash"
 GLYPH_DIVIDE = "divide"
 GLYPH_EQUAL = "equal"
 GLYPH_PERIOD = "period"
-# Decision D42: '=' followed (directly or across spaces) by one of these and then a digit is an
-# answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`): no result, like `2+2=4`.
-SIGN_POINT_GLYPHS = ("plus", "hyphen", "minus", "period")
-SIGN_POINT_CHARS = "+-\u2212."
-# v2 syntax (D-SYNTAX): the guard reads [sign][point]digit (`3-5=-2`, `2+2=-.5`); only - and U+2212 can
-# be the sign of a first operand (`-3+5=`), so only they can release the guard after spaces.
+# v2 syntax (D-SYNTAX): only - and U+2212 can be the sign of a first operand (`-3+5=`); they are the
+# signs that can release the '=' guard across spaces when the signed number starts a valid chain.
 GUARD_SIGN_CHARS = "+-\u2212"
 LEADING_SIGN_CHARS = "-\u2212"
 LEADING_SIGN_GLYPHS = ("hyphen", "minus")
@@ -172,12 +177,67 @@ CHAR_COMMA = ","
 CHAR_SPACE = " "
 CHAR_NBSP = "\u00a0"
 CHAR_NNBSP = "\u202f"
+CHAR_TAB = "\t"
 # Every space-like character maps to the one space glyph (research/03 rule 4.1.2, RT1-2):
-# a font fallback at NBSP/NNBSP would otherwise split the run there.
-SPACE_LIKE_CHARS = CHAR_SPACE + CHAR_NBSP + CHAR_NNBSP + "\u2007\u2008\u2009\u200a"
+# a font fallback at NBSP/NNBSP would otherwise split the run there. RT4-A6/A7 adds the
+# other Zs spaces (U+2000-2006, U+205F, U+3000: HarfBuzz already drew them with the space glyph,
+# Firefox and CoreText fell back to another font and split the run) and the TAB.
+SPACE_LIKE_CHARS = (CHAR_SPACE + CHAR_NBSP + CHAR_NNBSP + "\u2007\u2008\u2009\u200a" + CHAR_TAB
+                    + "".join(chr(code) for code in range(0x2000, 0x2007)) + "\u205f\u3000")
 FULLWIDTH_DIGIT_CHARS = "".join(chr(0xFF10 + value) for value in range(10))
 FULLWIDTH_DIGIT_NAMES = tuple(f"uni{0xFF10 + value:04X}" for value in range(10))
 APOSTROPHE_LIKE = {"quoteleft": "\u2018", "quoteright": "\u2019"}
+
+
+def codepoint_glyph_name(code_point):
+    """Return the AGL-style glyph name of a code point: uniXXXX, or uXXXXX above the BMP.
+
+    Args:
+        code_point: integer code point.
+    """
+    try:
+        return f"uni{code_point:04X}" if code_point <= 0xFFFF else f"u{code_point:05X}"
+    except Exception as error:
+        raise RuntimeError(f"codepoint_glyph_name({code_point}) failed: {error}") from error
+
+
+# RT4-A: look-alike characters get visible glyphs, so they stay in the run (no
+# fallback split) and never compute. Each one is a bad predecessor of A like every covered glyph.
+# Operator look-alikes (A4): `2·3+4=`, `10–3+2=`, `1⁄2+1=` showed the last link alone.
+LOOKALIKE_OPERATOR_CHARS = "\u00b7\u22c5\u2219\u2044\u2215\u2217\u2715\u2a2f\uff0b\uff0d\uff0a\uff0f"
+# Dashes used as a minus (A3/A4): U+2010-2015 and the small hyphen-minus U+FE63.
+DASH_CHARS = "".join(chr(code) for code in range(0x2010, 0x2016)) + "\ufe63"
+CHAR_FULLWIDTH_EQUAL = "\uff1d"
+# Currency signs (A3): `5+3=$9` and `5+3= €9` are written answers. '$' is ASCII and already covered.
+CHAR_DOLLAR = "$"
+CURRENCY_CHARS = CHAR_DOLLAR + "\u20ac\u00a3\u00a5\u00a2\u20b9\u20a9\u20bd"
+# Negated relations (A2): HarfBuzz decomposed an uncovered U+2260 into '=' + U+0338 and computed.
+NEGATED_RELATION_CHARS = "\u2260\u226e\u226f"
+# A modifier apostrophe used as a thousands separator (`1ʼ000+1=`).
+SEPARATOR_LOOKALIKE_CHARS = "\u02bc"
+# Math signs, primes and number suffixes (RT4-C): `√4+1=5`, `4′30+1=31`, `±2+1=` showed a result.
+MATH_SIGN_CHARS = "\u221a\u221b\u221c\u00b1\u2213\u2032\u2033\u2034\u00b0\u2030"
+# Digits of other notations (A9): drawn like the matching digit, never computed. They are
+# digit-like everywhere a guard reads a digit: `𝟏 000+1=`, `2+2=𝟓`, `2+2= ٥` stay untouched.
+MATH_DIGIT_FIRST = 0x1D7CE
+MATH_DIGIT_STYLES = 5
+MATH_DIGIT_CHARS = "".join(chr(MATH_DIGIT_FIRST + index) for index in range(10 * MATH_DIGIT_STYLES))
+SUPERSCRIPT_DIGIT_CHARS = "\u2070\u00b9\u00b2\u00b3" + "".join(chr(code) for code in range(0x2074, 0x207A))
+SUBSCRIPT_DIGIT_CHARS = "".join(chr(code) for code in range(0x2080, 0x208A))
+ARABIC_INDIC_DIGIT_CHARS = "".join(chr(code) for code in range(0x0660, 0x066A))
+EXTENDED_ARABIC_INDIC_DIGIT_CHARS = "".join(chr(code) for code in range(0x06F0, 0x06FA))
+DEVANAGARI_DIGIT_CHARS = "".join(chr(code) for code in range(0x0966, 0x0970))
+# Circled numbers 0..20 (`①3+4=` read 13+4=7 in Regular).
+CIRCLED_NUMBER_CHARS = "\u24ea" + "".join(chr(code) for code in range(0x2460, 0x2474))
+FOREIGN_DIGIT_CHARS = (MATH_DIGIT_CHARS + SUPERSCRIPT_DIGIT_CHARS + SUBSCRIPT_DIGIT_CHARS
+                       + ARABIC_INDIC_DIGIT_CHARS + EXTENDED_ARABIC_INDIC_DIGIT_CHARS + DEVANAGARI_DIGIT_CHARS
+                       + CIRCLED_NUMBER_CHARS)
+FOREIGN_DIGIT_NAMES = tuple(codepoint_glyph_name(ord(character)) for character in FOREIGN_DIGIT_CHARS)
+LOOKALIKE_CHARS = (LOOKALIKE_OPERATOR_CHARS + DASH_CHARS + CHAR_FULLWIDTH_EQUAL + CURRENCY_CHARS[1:]
+                   + NEGATED_RELATION_CHARS + SEPARATOR_LOOKALIKE_CHARS + MATH_SIGN_CHARS)
+LOOKALIKE_GLYPH_NAMES = {codepoint_glyph_name(ord(character)): character for character in LOOKALIKE_CHARS}
+# Glyphs drawn on a full-width (1000 unit) advance.
+FULLWIDTH_ADVANCE_CHARS = FULLWIDTH_DIGIT_CHARS + "\uff0b\uff0d\uff0a\uff0f" + CHAR_FULLWIDTH_EQUAL
 GLYPH_COMBINING_MARK = "combiningmark"
 COMBINING_MARK_RANGE = range(0x0300, 0x0370)
 # Space runs of ANY length are looked through (no bound): `1 000+1=` (a digit, spaces, then A) is
@@ -248,7 +308,27 @@ TEXT_GLYPH_CHARS = {
        if glyph_name not in RAW_GLYPH_CHARS},
     **dict(zip(FULLWIDTH_DIGIT_NAMES, FULLWIDTH_DIGIT_CHARS)),
     **APOSTROPHE_LIKE,
+    # RT4-A: look-alikes, then the foreign digits (one contiguous glyph-ID range, class FOREIGN_DIGIT).
+    **LOOKALIKE_GLYPH_NAMES,
+    **dict(zip(FOREIGN_DIGIT_NAMES, FOREIGN_DIGIT_CHARS)),
 }
+
+# Decision D42, widened by RT4-A3: '=' followed across spaces by one of these and then a
+# digit is an answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`, `7-9= –2`, `5+3= $9`): no
+# result, like `2+2=4`. Directly after '=' EVERY visible glyph followed by a digit guards it
+# (`5+3=$9`, `2+2=,5`, `1+1=>2`), see GUARD_VISIBLE in gsub_program.
+SIGN_POINT_CHARS = CHAR_PLUS + CHAR_HYPHEN + CHAR_MINUS + CHAR_PERIOD + DASH_CHARS + "\uff0b\uff0d" + CURRENCY_CHARS
+SIGN_POINT_GLYPHS = tuple(
+    {**{character: name for name, character in RAW_GLYPH_CHARS.items()},
+     **{character: name for name, character in TEXT_GLYPH_CHARS.items()}}[character]
+    for character in SIGN_POINT_CHARS)
+# RT4-A1: a space run that follows one of these cannot be the left boundary of A,
+# like a run after a digit (D40): `1 + 2*3=` and `10 - 3+2=` showed the last link alone. '=' and
+# its full-width look-alike are not in it: `1+1= 2+2=` computes both (D35).
+SPACE_RUN_BLOCKER_CHARS = "".join(OPERATOR_CHARS.values()) + LOOKALIKE_OPERATOR_CHARS + DASH_CHARS + MATH_SIGN_CHARS
+# A letter x / X used as "times" blocks the run after it when a blocker or a blocked space run
+# stands right before it (`2 x 3+4=`, `2x 3+4=`): the same chain, one more context glyph.
+TIMES_LETTER_CHARS = "xX"
 
 # Characters that, directly before the first digit of A, make the expression invalid in the
 # loose font: every character the font covers except the spaces (a space is a valid boundary
@@ -267,6 +347,8 @@ CMAP_ENTRIES = {
     **{ord(character): GLYPH_SPACE for character in SPACE_LIKE_CHARS},
     **{code: GLYPH_COMBINING_MARK for code in COMBINING_MARK_RANGE},
 }
+SPACE_RUN_BLOCKER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in SPACE_RUN_BLOCKER_CHARS)
+TIMES_LETTER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in TIMES_LETTER_CHARS)
 
 # ---------------------------------------------------------------------------
 # Display strings used by the test harness
@@ -303,6 +385,12 @@ LOOKUP_REVEAL = "REVEAL"
 # step, so a subset font keeps the whole engine.
 LOOKUP_CLOSURE = "CLOSURE"
 LOOKUP_BEADS = "BEADS"
+# RT4-C (C-2): display-only caps lookups. A font without smcp/pcap/c2sc/c2pc makes every browser
+# SYNTHESIZE small caps, shaping each letter as its own scaled run, which splits `0x10+1=` into
+# `0x` | `10+1=`. With the features present no synthesis happens. CAPS_LOWER maps a-z to the A-Z
+# glyphs (smcp, pcap); CAPS_UPPER maps A-Z to themselves (c2sc, c2pc). Letters only, after REVEAL.
+LOOKUP_CAPS_LOWER = "CAPS_LOWER"
+LOOKUP_CAPS_UPPER = "CAPS_UPPER"
 CLOSURE_ANCHOR_GLYPH = "zero"
 # The multiplication grid (decision D43, research/v2-multiply.md): five Type 8 lookups.
 LOOKUP_MUL_FILL_A0 = "MUL_FILL_A0"
@@ -315,10 +403,10 @@ TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
 ) + LOOKUP_FETCH_PASSES + (LOOKUP_NORMALIZE,) + MUL_GRID_LOOKUPS + (
     LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
-    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CLOSURE,
+    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
 )
-# Lookups registered under the optional display feature instead of rlig (D39).
-DISPLAY_LOOKUPS = (LOOKUP_BEADS,)
+# Lookups registered under the optional display features instead of rlig (D39, RT4-C C-2).
+DISPLAY_LOOKUPS = (LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER)
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
 FORWARD_LOOKUPS = (
@@ -405,3 +493,91 @@ CANARY_CASES = (
     ("9999999999999-99999999=", "9999999999999-99999999=9999900000000"),
     ("99999999999999999999+1=", "99999999999999999999+1=100000000000000000000"),
 )
+
+# ---------------------------------------------------------------------------
+# Display-only feature registration (D25 refined by D39 and RT4-C): every computing lookup lives
+# in rlig only; each display feature holds only display lookups. (feature tag, lookup names)
+# ---------------------------------------------------------------------------
+DISPLAY_FEATURES = (
+    (BEAD_FEATURE_TAG, (LOOKUP_BEADS,)),
+    (FEATURE_SMALL_CAPS, (LOOKUP_CAPS_LOWER,)),
+    (FEATURE_PETITE_CAPS, (LOOKUP_CAPS_LOWER,)),
+    (FEATURE_CAPS_TO_SMALL_CAPS, (LOOKUP_CAPS_UPPER,)),
+    (FEATURE_CAPS_TO_PETITE_CAPS, (LOOKUP_CAPS_UPPER,)),
+)
+DISPLAY_FEATURE_TAGS = tuple(feature_tag for feature_tag, _lookups in DISPLAY_FEATURES)
+LATIN_LOWERCASE_RANGE = range(ord("a"), ord("z") + 1)
+LATIN_CASE_OFFSET = ord("a") - ord("A")
+
+# ---------------------------------------------------------------------------
+# Vertical metrics (RT4-C C-7): without vhea/vmtx every engine gives every glyph a 1 em vertical
+# advance, so the ~170 zero-width rods of an expression push its result ~170 em down a vertical
+# (`text-orientation: upright`) line. Glyphs with a horizontal advance get 1 em, internal
+# (zero-advance) glyphs get 0, exactly like their horizontal advance (D33).
+# ---------------------------------------------------------------------------
+VERTICAL_ADVANCE = UNITS_PER_EM
+VERTICAL_ASCENT = UNITS_PER_EM // 2
+VERTICAL_DESCENT = -(UNITS_PER_EM // 2)
+
+# ---------------------------------------------------------------------------
+# PDF export glyph names (RT4-C C-1). Quartz (CoreGraphics), which writes the PDFs of Safari /
+# WebKit and of Firefox on macOS, draws glyph IDs without their text and builds the PDF ToUnicode
+# map from the cmap and, for glyphs the cmap does not reach, from the post-table glyph NAME (Adobe
+# Glyph List rules: `uni0031.anything` -> "1"). Internal names (`aP1`, `eqDone`, rods, results)
+# mean nothing to it, so a computed line extracted as `!"#$%&'()`. The shipped fonts therefore name
+# every glyph that the cmap does not reach `uniXXXX.<internal name>`: XXXX is the typed character
+# the glyph stands for (a state glyph of a typed digit, operator, '=', space), and U+0020 for
+# everything else (rods, padding, grid cells, result digits), so the drawn result and the engine's
+# working glyphs extract as whitespace, never as digits. Shaping never reads glyph names.
+# Tools that read names (fontTools, hb-shape, CoreText) map them back with internal_glyph_name().
+# ---------------------------------------------------------------------------
+EXPORT_NAME_PREFIX = "uni"
+EXPORT_NAME_SEPARATOR = "."
+EXPORT_FILLER_CODE_POINT = 0x20
+TABLE_POST = "post"
+POST_FORMAT_NAMES = 2.0
+EXPORT_NAME_PATTERN = re.compile(r"^uni[0-9A-F]{4}\.(.+)$")
+
+
+def export_glyph_name(code_point, internal_name):
+    """Return the shipped (post table) name of an internal glyph: `uniXXXX.<internal name>`.
+
+    Args:
+        code_point: the character a PDF text layer should show for the glyph.
+        internal_name: the glyph's name in the build (GSUB program, display map).
+    """
+    try:
+        return f"{EXPORT_NAME_PREFIX}{code_point:04X}{EXPORT_NAME_SEPARATOR}{internal_name}"
+    except Exception as error:
+        raise RuntimeError(f"export_glyph_name({code_point}, {internal_name}) failed: {error}") from error
+
+
+def internal_glyph_name(glyph_name):
+    """Return the internal (build) name of a glyph name read from a shipped font.
+
+    Names written by export_glyph_name lose their `uniXXXX.` prefix; every other name (cmap glyphs
+    such as `one`, `uniFF10`, `.notdef`) is returned unchanged.
+
+    Args:
+        glyph_name: glyph name as read from the post table (fontTools, hb-shape, CoreText).
+    """
+    try:
+        match = EXPORT_NAME_PATTERN.match(glyph_name)
+        return match.group(1) if match else glyph_name
+    except Exception as error:
+        raise RuntimeError(f"internal_glyph_name({glyph_name!r}) failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# PDF text-layer test (RT4-C C-1)
+# ---------------------------------------------------------------------------
+PDF_TEXT_SCRATCH_DIR = os.path.join(BUILD_DIR, "pdf_text")
+PDF_TEXT_REPORT_PATH = os.path.join(REPORTS_DIR, "pdf-text.json")
+PDF_TEXT_WEBKIT_SOURCE = os.path.join(TESTS_DIR, "browser", "webkit_pdf.swift")
+PDF_TEXT_WEBKIT_BINARY = os.path.join(BUILD_DIR, "webkit_pdf")
+PDF_TEXT_ENGINE_CHROME = "Chrome"
+PDF_TEXT_ENGINE_WEBKIT = "WebKit"
+PDF_TEXT_ENGINE_FIREFOX = "Firefox"
+PDF_TEXT_ACTUAL_TEXT_KEY = "ActualText"
+PDF_TEXT_FONT_SIZE_PX = 28
+PDF_TEXT_ZERO_WIDTH_SPACE = "\u200b"

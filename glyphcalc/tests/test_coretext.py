@@ -25,6 +25,7 @@ import unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import rt1_cases  # noqa: E402
+import rt4_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import test_harfbuzz  # noqa: E402
@@ -37,6 +38,29 @@ SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
 SCRATCH_TEXT_FILE = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/ct_cases.txt"
 MAX_FAILURES_SHOWN = 8
+BMP_LIMIT = 0xFFFF
+BIDI_RIGHT_TO_LEFT = ("R", "AL", "AN")
+
+
+def coretext_comparable(text):
+    """Return True if an RT4 line means the same on CoreText as in the HarfBuzz harness.
+
+    Left out: default-ignorables (CoreText drops their glyphs, and after a digit it treats ZWJ /
+    VS16 as an emoji sequence and falls back: Strict is safe there, Regular's left boundary is
+    the documented run-split limit), characters above the BMP (ctbatch reports UTF-16 clusters),
+    and right-to-left characters (CoreText applies the bidi algorithm and splits the line into
+    runs, like a browser).
+
+    Args:
+        text: input line.
+    """
+    try:
+        return not any(testlib.is_default_ignorable(character) or ord(character) > BMP_LIMIT
+                       or unicodedata.bidirectional(character) in BIDI_RIGHT_TO_LEFT
+                       or character in testlib.RIGHT_TO_LEFT_SCRIPT_DIGITS
+                       for character in text)
+    except Exception as error:
+        raise RuntimeError(f"coretext_comparable failed: {error}") from error
 
 
 def parse_arguments(argv=None):
@@ -93,7 +117,7 @@ def shape_with_coretext(font_path, lines):
             names, clusters = [], []
             for item in output_line.strip()[1:-1].split("|"):
                 glyph_name, _, cluster_text = item.rpartition("=")
-                names.append(glyph_name)
+                names.append(constants.internal_glyph_name(glyph_name))
                 clusters.append(int(cluster_text))
             results.append((names, clusters))
         if len(results) != len(lines):
@@ -105,7 +129,7 @@ def shape_with_coretext(font_path, lines):
 
 def build_lines(max_digits, count, seed, prefix):
     """Return the CoreText case list: minimal inputs, random per operator, maximum length, edge,
-    RT1 regressions, + - chains (D-SYNTAX), multi-expression, text and noise lines.
+    RT1 and RT4 regressions, + - chains (D-SYNTAX), multi-expression, text and noise lines.
 
     Args:
         max_digits: N.
@@ -122,6 +146,7 @@ def build_lines(max_digits, count, seed, prefix):
         lines += test_harfbuzz.max_length_lines(max_digits, prefix)
         lines += test_harfbuzz.edge_case_lines(max_digits)
         lines += [case[0] for case in rt1_cases.RT1_CASES]
+        lines += [case[0] for case in rt4_cases.RT4_CASES if coretext_comparable(case[0])]
         # v2 syntax (D-SYNTAX): + - chains with decimals and signs, and what may follow their '='.
         lines += [prefix + line for line in test_harfbuzz.chain_edge_lines(max_digits)]
         lines += test_harfbuzz.chain_lines(random_source, max_digits, count, prefix)
@@ -172,7 +197,8 @@ def main(argv=None):
         max_digits, display_map = testlib.load_display_map(arguments.display)
         pattern = testlib.build_oracle_pattern(max_digits, boundary_mode, decomposes=False)
         mode = rt1_cases.STRICT if boundary_mode == constants.BOUNDARY_STRICT else rt1_cases.LOOSE
-        hand_written = {case[0]: rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES}
+        hand_written = {case[0]: rt1_cases.expected_line(case, mode)
+                        for case in rt1_cases.RT1_CASES + rt4_cases.RT4_CASES}
         lines = build_lines(max_digits, arguments.cases_per_operator, arguments.seed, prefix)
         coretext_results = shape_with_coretext(arguments.font, lines)
         harfbuzz_shaper = testlib.HarfBuzzShaper(arguments.font)

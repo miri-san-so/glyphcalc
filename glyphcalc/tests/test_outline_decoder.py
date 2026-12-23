@@ -10,7 +10,8 @@ the rt1 and edge suites, no exhaustive suite) with uharfbuzz and require
 Then each font is subset with pyftsubset (default options, --unicodes='*') and, if it works, with
 hb-subset; glyph names and glyph IDs may change, which is why the decoder is outline based. The
 canary cases plus 200 random lines are shaped on every subset font, decoded with an OutlineDecoder
-built from the SUBSET font and compared with the oracle.
+built from the SUBSET font and compared with the oracle. Finally glyph_distinctness.py checks from
+the outlines that no letter is drawn like a digit (RT4-A5).
 
 Writes tests/reports/outline-decoder.json and exits 1 on any failure.
 """
@@ -24,6 +25,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import glyph_distinctness  # noqa: E402
 import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
 from outline_decoder import OutlineDecoder  # noqa: E402
@@ -74,7 +76,8 @@ class IdShaper:
             with open(font_path, "rb") as font_file:
                 self.font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
             self.glyph_count = self.font.face.glyph_count
-            self.glyph_names = [self.font.glyph_to_string(glyph_id) for glyph_id in range(self.glyph_count)]
+            self.glyph_names = [constants.internal_glyph_name(self.font.glyph_to_string(glyph_id))
+                                for glyph_id in range(self.glyph_count)]
         except Exception as error:
             raise RuntimeError(f"IdShaper({font_path}) failed: {error}") from error
 
@@ -224,7 +227,7 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         os.makedirs(SCRATCH_DIR, exist_ok=True)
-        report = {"full": {}, "subset": {}}
+        report = {"full": {}, "subset": {}, "distinctness": {}}
         total_failures = 0
         started = time.perf_counter()
         for style in STYLES:
@@ -245,6 +248,10 @@ def main(argv=None):
                           f"{subset['passed']}/{subset['cases']}")
                 for failure in subset["failures"][:5]:
                     print(f"    FAIL {failure}")
+            distinctness = glyph_distinctness.check_font(constants.font_paths(style)["ttf"])
+            report["distinctness"][style] = distinctness
+            total_failures += len(distinctness["failures"])
+            print(f"[{style} glyph shapes] {glyph_distinctness.describe(distinctness)}")
         report["seconds"] = round(time.perf_counter() - started, 1)
         report["total_failures"] = total_failures
         os.makedirs(os.path.dirname(arguments.report), exist_ok=True)

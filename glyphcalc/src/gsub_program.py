@@ -314,17 +314,29 @@ def emit_classes(writer, max_digits, boundary_mode):
         # Guard and boundary classes.
         writer.define_class("GLUE_ALL", covered_glyphs())
         writer.define_class("FW_DIGIT", constants.FULLWIDTH_DIGIT_NAMES)
-        writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@ALL_AT", "@AO", "@DT", "@XANY_ALL"])
+        # Digits of other notations (RT4-A9): never computed, but digit-like for every guard.
+        writer.define_class("FOREIGN_DIGIT", constants.FOREIGN_DIGIT_NAMES)
+        writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@ALL_AT", "@AO", "@DT",
+                                           "@XANY_ALL"])
         # '=' + spaces + one of these stays untouched. The leftmost element of another expression
         # there (an A tag of x or /, a digit of a chain operand t >= 2, a chain's sign) lets the
         # '=' compute ("1+1= 2+2=", "2+2= -3+5="); operand 1 of a chain can never be leftmost.
-        writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@AO", "@DT", "@XANY_1"])
-        # D42 + D-SYNTAX: a sign or point and then a digit after '=' is a written answer. Directly after
-        # '=' even a tagged sign guards (it cannot be a valid leftmost element there in loose
-        # mode, and in strict mode the second expression still computes after its '=' sentinel).
+        writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@AO", "@DT",
+                                                   "@XANY_1"])
+        # D42 widened by RT4-A3: across spaces a raw sign, point, dash or currency sign and then a
+        # digit is a written answer. A TAGGED sign there is the leftmost element of another chain
+        # (D-SYNTAX: `2+2= -3+5=` computes both), so it is not in this class.
         writer.define_class("SIGN_POINT", list(constants.SIGN_POINT_GLYPHS))
-        writer.define_class("SIGN_POINT_ANY", list(constants.SIGN_POINT_GLYPHS) + ["@SGT"])
+        # RT4-A3: directly after '=', every visible glyph followed by a digit is a written answer.
+        # A tagged sign there guards too: no expression starts right after '=' (loose: '=' is a bad
+        # predecessor; strict: RT4-A8, '=' after a digit is no sentinel).
+        writer.define_class("GUARD_VISIBLE", [glyph for glyph in covered_glyphs() if glyph != constants.GLYPH_SPACE]
+                            + ["@SGT"])
         writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@DV", "@BX_ALL", "@CD_ALL"])
+        # RT4-A1: a space run after one of these is never the left boundary of an expression (spD chain);
+        # this also covers a chain's leading sign (`- 5+3=`, `10 - 3+2=`, `1 - -3+5=` do not compute).
+        writer.define_class("SPACE_RUN_BLOCKER", ["@DIGIT_ANY"] + list(constants.SPACE_RUN_BLOCKER_GLYPHS))
+        writer.define_class("TIMES_LETTER", list(constants.TIMES_LETTER_GLYPHS))
         writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
                                           inventory.GLYPH_EQ_TAG_DIV])
         writer.define_class("BAD_PREDECESSOR", bad_predecessors(boundary_mode) + [
@@ -360,10 +372,12 @@ def emit_tag(writer, max_digits):
     integer digits left of it xI{t}, the operator oT{t} left of operand t, and a leading sign sgT
     (D-SYNTAX). The '=' guard must list every tagged digit form too (research/06: ``8/2=9/3=``).
 
-    '=' directly followed by a digit, '=', or [sign][point]digit is always guarded. '=' followed
+    '=' directly followed by a digit, '=', a combining mark (RT4-A2), [sign]point digit, or ANY
+    visible glyph and then a digit (RT4-A3, a tagged sign included) is always guarded. '=' followed
     by spaces (any number, via the spG chain, D40) is guarded when a raw digit (or an operand-1
-    tag), or a raw sign / point and a digit, comes next: a tagged leftmost element there means a
-    valid expression starts after the spaces ("1+1= 2+2=", "2+2= -3+5=" compute both).
+    tag), or a raw sign / point / dash / currency sign and a digit, comes next: a tagged leftmost
+    element there means a valid expression starts after the spaces ("1+1= 2+2=", "2+2= -3+5="
+    compute both; only - and U+2212 are tagged as a chain's sign).
 
     Args:
         writer: FeaWriter.
@@ -377,7 +391,13 @@ def emit_tag(writer, max_digits):
         writer.begin_lookup(constants.LOOKUP_TAG)
         writer.rule(f"rsub {equal}' @DIGIT_LIKE by {equal}")
         writer.rule(f"rsub {equal}' @EQUAL_ANY by {equal}")
-        writer.rule(f"rsub {equal}' @SIGN_POINT_ANY @DIGIT_LIKE by {equal}")
+        # RT4-A2/A10: '=' followed by a combining mark ('=' + U+0338 is a decomposed U+2260;
+        # CGJ, a strike-through) is not an '=' a reader sees: it stays untouched.
+        writer.rule(f"rsub {equal}' {constants.GLYPH_COMBINING_MARK} by {equal}")
+        # A signed or decimal number after '=' is a written answer (D42): '=' stays untouched,
+        # directly or across spaces. RT4-A3 widens the direct case to ANY visible glyph then a
+        # digit (`5+3=$9`, `2+2=,5`, `1+1=>2`, `3-5=–2`); D-SYNTAX adds [sign]point digit (`2+2=-.5`).
+        writer.rule(f"rsub {equal}' @GUARD_VISIBLE @DIGIT_LIKE by {equal}")
         writer.rule(f"rsub {equal}' @GUARD_SIGN_RAW {period} @DIGIT_LIKE by {equal}")
         writer.rule(f"rsub {space}' @SIGN_POINT @DIGIT_LIKE by {space_guard}")
         writer.rule(f"rsub {space}' @GUARD_SIGN_RAW {period} @DIGIT_LIKE by {space_guard}")
@@ -441,7 +461,10 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule(f"sub @AO' by {raw_digits}")
         # Space runs of any length (D40): a space after a digit (or after such a space) becomes spD,
         # so a leftmost element only has to look at the glyph next to it. TAG's spG goes back to a space.
-        writer.rule(f"sub @DIGIT_ANY {space_raw}' by {space_after}")
+        # RT4-A1: an operator (or look-alike) starts the run too: `1 + 2*3=`, `- 5+3=` are no
+        # expression; so does a letter x / X after a digit, an operator or such a run (`2 x 3+4=`).
+        writer.rule(f"sub @SPACE_RUN_BLOCKER {space_raw}' by {space_after}")
+        writer.rule(f"sub {glyph_list(['@SPACE_RUN_BLOCKER', space_after])} @TIMES_LETTER {space_raw}' by {space_after}")
         writer.rule(f"sub {space_after} {space_raw}' by {space_after}")
         writer.rule(f"sub {constants.GLYPH_SPACE_BEFORE_DIGIT}' by {constants.GLYPH_SPACE}")
         # + - chains: continuations first (their left neighbour proves they are not leftmost).
@@ -485,6 +508,8 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule("sub @BAD_PREDECESSOR @FIRSTABLE' by @FIRSTABLE_RAW")
         writer.rule(f"sub {space_after} @FIRSTABLE' by @FIRSTABLE_RAW")
         if strict:
+            # RT4-A8 for chains: '=' after a digit is no sentinel (` 2+2=-3+5=`, ` 1+1=2+2-1=`).
+            writer.rule(f"sub @DIGIT_ANY {constants.GLYPH_EQUAL} @FIRSTABLE' by @FIRSTABLE_RAW")
             writer.rule(f"sub {sentinels} @FIRSTABLE' by @FIRSTABLE_OK")
         else:
             writer.rule("sub @FIRSTABLE' by @FIRSTABLE_OK")
@@ -495,6 +520,9 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule(f"sub {space_after} @A_TAGS' by {raw_per_tag}")
         writer.rule(f"sub @A_VALID @A_TAGS' by {valid_per_tag}")
         if strict:
+            # RT4-A8: an '=' right after a digit ends an earlier equation (` 2+2=5+1=`,
+            # ` 1+1=2+2=`, ` 8/2=9/3=`); it is not the start marker.
+            writer.rule(f"sub @DIGIT_ANY {constants.GLYPH_EQUAL} @A_TAGS' by {raw_per_tag}")
             writer.rule(f"sub {sentinels} @A_TAGS' by {first_per_tag}")
             writer.rule(f"sub @A_TAGS' by {raw_per_tag}")
         else:
@@ -1601,9 +1629,36 @@ def emit_beads(writer):
         raise RuntimeError(f"emit_beads failed: {error}") from error
 
 
+def emit_caps(writer):
+    """Emit CAPS_LOWER and CAPS_UPPER (Type 1, display only; RT4-C C-2).
+
+    CAPS_LOWER maps the lowercase Latin letters to the capital glyphs (registered under smcp and
+    pcap); CAPS_UPPER maps the capitals to themselves (c2sc and c2pc). Their only job is to exist:
+    a font that has these features is shaped by the browser in one run, while a font without them
+    gets synthesized small caps, which shapes every letter as a separate scaled run and so splits
+    `0x10+1=` before the digits. Both lookups touch letters only and run after every computing
+    lookup, so they cannot change what an expression computes.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        lowercase = [constants.CMAP_ENTRIES[code] for code in constants.LATIN_LOWERCASE_RANGE]
+        capitals = [constants.CMAP_ENTRIES[code - constants.LATIN_CASE_OFFSET] for code in constants.LATIN_LOWERCASE_RANGE]
+        writer.begin_lookup(constants.LOOKUP_CAPS_LOWER)
+        writer.rule(f"sub {glyph_list(lowercase)} by {glyph_list(capitals)}")
+        writer.end_lookup()
+        writer.begin_lookup(constants.LOOKUP_CAPS_UPPER)
+        writer.rule(f"sub {glyph_list(capitals)} by {glyph_list(capitals)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_caps failed: {error}") from error
+
+
 def emit_features(writer):
     """Register every computing lookup under rlig only (decision D25), and the display-only
-    BEADS lookup under ss01 only (D39).
+    lookups under their display features only: BEADS under ss01 (D39), CAPS_LOWER under smcp and
+    pcap, CAPS_UPPER under c2sc and c2pc (RT4-C C-2).
 
     Args:
         writer: FeaWriter.
@@ -1615,10 +1670,11 @@ def emit_features(writer):
                 if lookup_name not in constants.DISPLAY_LOOKUPS:
                     writer.line(f"{INDENT}lookup {lookup_name};")
             writer.line(f"}} {feature_tag};")
-        writer.line(f"feature {constants.BEAD_FEATURE_TAG} {{")
-        for lookup_name in constants.DISPLAY_LOOKUPS:
-            writer.line(f"{INDENT}lookup {lookup_name};")
-        writer.line(f"}} {constants.BEAD_FEATURE_TAG};")
+        for feature_tag, lookup_names in constants.DISPLAY_FEATURES:
+            writer.line(f"feature {feature_tag} {{")
+            for lookup_name in lookup_names:
+                writer.line(f"{INDENT}lookup {lookup_name};")
+            writer.line(f"}} {feature_tag};")
     except Exception as error:
         raise RuntimeError(f"emit_features failed: {error}") from error
 
@@ -1663,6 +1719,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_seal(writer)
         emit_reveal(writer)
         emit_beads(writer)
+        emit_caps(writer)
         glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
         emit_closure(writer, glyph_order)
         emit_gdef(writer, glyph_order)

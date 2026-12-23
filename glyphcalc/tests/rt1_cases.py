@@ -165,7 +165,14 @@ RT1_CASES = (
     ("2+2= -3+5=", "2+2=4 -3+5=2", "2+2= -3+5=2"),  # a signed expression after '= ' releases the guard
     ("2+2= -3=", NO_RESULT, NO_RESULT),  # a signed number that is not an expression keeps the guard
     ("2+2= 1.123456789+1=", NO_RESULT, NO_RESULT),  # fraction > F is not tagged: guard holds, second is invalid
-    ("1+1=-3+5=", NO_RESULT, "1+1=-3+5=2"),  # sign right after '=' guards; strict reads '=' as sentinel
+    ("1+1=-3+5=", NO_RESULT, NO_RESULT),  # sign right after '=' guards; strict: '=' after a digit is no sentinel (RT4-A8)
+    (" 1+1= -3+5=", " 1+1=2 -3+5=2", " 1+1=2 -3+5=2"),  # a valid signed chain after '= ' releases the guard
+    (" 1 - -3+5=", NO_RESULT, NO_RESULT),  # RT4-A1: operator, spaces, then the sign of a chain
+    (" - 3+5=", NO_RESULT, NO_RESULT),  # RT4-A1: the sign must touch the first digit
+    (" 2+2= \u20133+5=", NO_RESULT, NO_RESULT),  # RT4-A3: a dash is no sign; across spaces it guards
+    (" 2+2= -3+5=4", NO_RESULT, NO_RESULT),  # the second '=' is guarded, so the sign is an answer
+    (" 2+2=$-3+5=", " 2+2=4$-3+5=", " 2+2=4$-3+5="),  # RT4-A3 guards visible+digit only; '$' blocks the second chain
+    (" 3 x -2+5=", NO_RESULT, NO_RESULT),  # RT4-A1 times letter before the sign
     ("0.1+0.2=", "0.1+0.2=0.3", NO_RESULT),  # exact decimal, no binary rounding
     ("1.50+2.5=", "1.50+2.5=4.00", NO_RESULT),  # scale = max fraction length
     ("0.5-0.5=", "0.5-0.5=0.0", NO_RESULT),  # zero keeps its scale, no sign

@@ -39,7 +39,6 @@ import re
 import sys
 import time
 
-from fontTools.ttLib import TTFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,9 +55,14 @@ LOOKUP_TYPE_SINGLE = 1
 LOOKUP_TYPE_MULTIPLE = 2
 LOOKUP_TYPE_CHAIN = 6
 LOOKUP_TYPE_REVERSE = 8
-ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1", "reach")
+ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1", "rt4", "reach")
 MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '(?:" + FEATURE_TAG + "|"
-                             + constants.BEAD_FEATURE_TAG + ")'$")
+                             + "|".join(constants.DISPLAY_FEATURE_TAGS) + ")'$")
+# RT4-C C-2: the caps lookups touch letters only. One extra line with every Latin letter is shaped
+# with smcp and c2sc on (not decoded: small caps draw a-z as the capital glyphs on purpose).
+CAPS_LINE = "".join(chr(code) for code in constants.LATIN_LOWERCASE_RANGE) + "".join(
+    chr(code - constants.LATIN_CASE_OFFSET) for code in constants.LATIN_LOWERCASE_RANGE)
+CAPS_FEATURES = {constants.FEATURE_SMALL_CAPS: True, constants.FEATURE_CAPS_TO_SMALL_CAPS: True}
 MESSAGE_START = "start"
 MESSAGE_END = "end"
 HB_OT_SHAPER = "ot"
@@ -213,13 +217,13 @@ def extract_program(font_path):
         font_path: path of the TTF.
     """
     try:
-        font = TTFont(font_path)
+        font = testlib.open_font(font_path)
         table = font["GSUB"].table
         indexes = []
-        # rlig holds every computing lookup; ss01 the display-only ones (D39). Together, in lookup
-        # list order, they are TOP_LEVEL_LOOKUPS.
+        # rlig holds every computing lookup; the display features the display-only ones (D39,
+        # RT4-C). Together, in lookup list order, they are TOP_LEVEL_LOOKUPS.
         for feature_record in table.FeatureList.FeatureRecord:
-            if feature_record.FeatureTag in (FEATURE_TAG, constants.BEAD_FEATURE_TAG):
+            if feature_record.FeatureTag in (FEATURE_TAG,) + constants.DISPLAY_FEATURE_TAGS:
                 indexes = sorted(set(indexes) | set(feature_record.Feature.LookupListIndex))
         names = list(constants.TOP_LEVEL_LOOKUPS)
         if len(indexes) != len(names):
@@ -356,13 +360,14 @@ class LookupObserver:
         except Exception as error:
             raise RuntimeError(f"on_message failed: {error}") from error
 
-    def shape(self, uharfbuzz, font, text):
+    def shape(self, uharfbuzz, font, text, features=None):
         """Shape one line with tracing; return (glyph ids, clusters) or None if shaping aborted.
 
         Args:
             uharfbuzz: the uharfbuzz module.
             font: uharfbuzz.Font.
             text: input line.
+            features: feature settings (default: ss01 on).
         """
         try:
             buffer = uharfbuzz.Buffer()
@@ -375,7 +380,7 @@ class LookupObserver:
             try:
                 # ss01 on (D39): BEADS runs after every computing lookup and its rods decode as their
                 # digits, so it observes the display lookup without changing anything else.
-                uharfbuzz.shape(font, buffer, {constants.BEAD_FEATURE_TAG: True}, shapers=[HB_OT_SHAPER])
+                uharfbuzz.shape(font, buffer, features or {constants.BEAD_FEATURE_TAG: True}, shapers=[HB_OT_SHAPER])
             except (MemoryError, RuntimeError):
                 return None
             snapshot = self.snapshot()
@@ -521,6 +526,8 @@ def run_style(style, arguments):
                 wrong.append({"suite": suite_name, "input": text, "expected": expected, "actual": actual})
             else:
                 record_length_pairs(text, oracle, families, pairs)
+        if observer.shape(uharfbuzz, font, CAPS_LINE, CAPS_FEATURES) is None:
+            aborted += 1
         observed_named = {(name, glyph_order[glyph_id], tuple(glyph_order[out] for out in outputs))
                           for name, glyph_id, outputs in observer.observed}
         lookup_reports = {}

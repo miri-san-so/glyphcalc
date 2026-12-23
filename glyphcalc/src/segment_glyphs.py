@@ -1,10 +1,17 @@
-"""Outlines for the text glyphs (printable ASCII, full-width digits, quotes, combining mark).
+"""Outlines for the text glyphs (printable ASCII, full-width digits, quotes, combining mark, and
+the look-alike operators, dashes, currency signs and foreign digits of RT4-A).
 
 A 14-segment LCD look that matches the 7-segment digits of glyph_outlines.py: the same
 segment thickness, the same cell (x 90..510, y 0..700) and the same hexagonal bar tips.
 Every glyph is a list of named segments (SEGMENT_SPECS) drawn on top of each other; the
 letters and punctuation are table-driven (CHARACTER_SEGMENTS, keyed by the character).
+
+No letter may look like a digit (RT4-A5: `2+2=OK` read `2+2=40K`): O and Q have large
+rounded corners, S a diagonal lower stroke, G a low spur, l and i a foot. The digits themselves
+are unchanged. tests/test_outline_decoder.py checks it from the outlines.
 """
+
+import math
 
 import constants
 import glyph_outlines as outlines
@@ -52,6 +59,70 @@ COMMA_HEAD_BOTTOM = 620
 COMMA_HALF_WIDTH = 40
 BRACE_AXIS = AXIS_CENTER - 20
 SEGMENT_SEPARATOR = " "
+# RT4-A5 letter shapes (RT4-A5).
+ROUND_CORNER = 150
+G_SPUR_HEIGHT = 280
+L_STEM_X = AXIS_CENTER - 60
+I_SERIF_HALF = 140
+# RT4-A look-alike glyphs (RT4-A2/A3/A4).
+FULLWIDTH_OPERATOR_SHIFT = FULLWIDTH_SHIFT
+MIDDLE_DOT_HALF = 40
+OPERATOR_DOT_HALF = 32
+BULLET_DOT_HALF = 55
+FRACTION_SLASH_HALF_WIDTH = 110
+DIVISION_SLASH_INSET = 60
+ASTERISK_OPERATOR_ARM = 130
+ASTERISK_SPOKE_HALF = 30
+ASTERISK_ANGLES = (90, 30, 150)
+LARGE_CROSS_DIAGONAL = 170
+SMALL_CROSS_DIAGONAL = 110
+NEGATION_HALF_WIDTH = 120
+NEGATION_HALF_HEIGHT = 210
+THIN_BAR_HALF = 25
+PLUS_MINUS_ARM = 150
+PLUS_MINUS_RAISE = 70
+PLUS_MINUS_BAR_OFFSET = 200
+PRIME_HALF_WIDTH = 30
+PRIME_TOP = 720
+PRIME_BOTTOM = 520
+PRIME_SPACING = 90
+DEGREE_CENTER_Y = 600
+DEGREE_OUTER_HALF = 85
+DEGREE_INNER_HALF = 40
+RADICAL_INDEX_BOX = (40, 160, 430, 640)
+RADICAL_INDEX_HALF = 15
+RADICAL_INDEX_GAP = 4
+APOSTROPHE_SHIFT = -40
+# Dash half-lengths (U+2010 .. U+2015, U+FE63): each one differs, so the outline decoder can tell
+# every dash from the hyphen and the minus by its outline alone.
+DASH_SPECS = {
+    "\u2010": (145, outlines.SEGMENT_HALF),
+    "\u2011": (140, outlines.SEGMENT_HALF),
+    "\u2012": (165, outlines.SEGMENT_HALF),
+    "\u2013": (250, outlines.SEGMENT_HALF),
+    "\u2014": (300, outlines.SEGMENT_HALF),
+    "\u2015": (300, 28),
+    "\ufe63": (100, outlines.SEGMENT_HALF),
+}
+# Foreign digits (RT4-A9): the 7-segment digit drawn in a box (left, right, bottom, top) with a bar
+# half-thickness and a segment gap. Each notation has its own thickness or box, so no two share
+# an outline with each other or with the ASCII digits.
+DIGIT_BOX_FULL = (outlines.DIGIT_LEFT, outlines.DIGIT_RIGHT, outlines.DIGIT_BOTTOM, outlines.DIGIT_TOP)
+DIGIT_BOX_SUPERSCRIPT = (195, 405, 400, 760)
+DIGIT_BOX_SUBSCRIPT = (195, 405, -160, 200)
+SCRIPT_DIGIT_HALF = 22
+SCRIPT_DIGIT_GAP = 6
+MATH_DIGIT_HALVES = (45, 24, 30, 42, 32)   # bold, double-struck, sans-serif, sans-serif bold, monospace
+ARABIC_INDIC_DIGIT_HALF = 38
+EXTENDED_ARABIC_INDIC_DIGIT_HALF = 40
+DEVANAGARI_DIGIT_HALF = 28
+CIRCLE_BOX = (50, 550, -60, 760)
+CIRCLE_CORNER = 150
+CIRCLE_HALF = 20
+CIRCLED_DIGIT_HALF = 18
+CIRCLED_DIGIT_GAP = 5
+CIRCLED_SINGLE_BOX = (225, 375, 170, 530)
+CIRCLED_PAIR_BOXES = ((140, 285, 170, 530), (315, 460, 170, 530))
 
 SEGMENT_SPECS = {
     "wide_middle_left": (KIND_HORIZONTAL, BAR_LEFT, AXIS_CENTER - GAP, AXIS_MIDDLE),
@@ -115,6 +186,21 @@ SEGMENT_SPECS = {
     "octagon_upper_right": (KIND_DIAGONAL, (AXIS_RIGHT - 4, AXIS_TOP - OCTAGON_CORNER - 4), (AXIS_RIGHT - OCTAGON_CORNER - 4, AXIS_TOP - 4)),
     "octagon_lower_left": (KIND_DIAGONAL, (AXIS_LEFT + 4, AXIS_BOTTOM + OCTAGON_CORNER + 4), (AXIS_LEFT + OCTAGON_CORNER + 4, AXIS_BOTTOM + 4)),
     "octagon_lower_right": (KIND_DIAGONAL, (AXIS_RIGHT - 4, AXIS_BOTTOM + OCTAGON_CORNER + 4), (AXIS_RIGHT - OCTAGON_CORNER - 4, AXIS_BOTTOM + 4)),
+    "round_top": (KIND_HORIZONTAL, AXIS_LEFT + ROUND_CORNER, AXIS_RIGHT - ROUND_CORNER, AXIS_TOP),
+    "round_bottom": (KIND_HORIZONTAL, AXIS_LEFT + ROUND_CORNER, AXIS_RIGHT - ROUND_CORNER, AXIS_BOTTOM),
+    "round_left": (KIND_VERTICAL, AXIS_LEFT, AXIS_BOTTOM + ROUND_CORNER, AXIS_TOP - ROUND_CORNER),
+    "round_right": (KIND_VERTICAL, AXIS_RIGHT, AXIS_BOTTOM + ROUND_CORNER, AXIS_TOP - ROUND_CORNER),
+    "round_upper_left": (KIND_DIAGONAL, (AXIS_LEFT + 4, AXIS_TOP - ROUND_CORNER - 4), (AXIS_LEFT + ROUND_CORNER + 4, AXIS_TOP - 4)),
+    "round_upper_right": (KIND_DIAGONAL, (AXIS_RIGHT - 4, AXIS_TOP - ROUND_CORNER - 4), (AXIS_RIGHT - ROUND_CORNER - 4, AXIS_TOP - 4)),
+    "round_lower_left": (KIND_DIAGONAL, (AXIS_LEFT + 4, AXIS_BOTTOM + ROUND_CORNER + 4), (AXIS_LEFT + ROUND_CORNER + 4, AXIS_BOTTOM + 4)),
+    "round_lower_right": (KIND_DIAGONAL, (AXIS_RIGHT - 4, AXIS_BOTTOM + ROUND_CORNER + 4), (AXIS_RIGHT - ROUND_CORNER - 4, AXIS_BOTTOM + 4)),
+    "g_spur_stem": (KIND_VERTICAL, AXIS_RIGHT, AXIS_BOTTOM + GAP, G_SPUR_HEIGHT - GAP),
+    "g_spur_bar": (KIND_HORIZONTAL, AXIS_CENTER, BAR_RIGHT, G_SPUR_HEIGHT),
+    "l_flag": (KIND_HORIZONTAL, BAR_LEFT + 40, L_STEM_X, AXIS_TOP),
+    "l_stem": (KIND_VERTICAL, L_STEM_X, AXIS_BOTTOM, AXIS_TOP),
+    "l_foot": (KIND_HORIZONTAL, L_STEM_X, BAR_RIGHT, AXIS_BOTTOM),
+    "i_flag": (KIND_HORIZONTAL, AXIS_CENTER - I_SERIF_HALF, AXIS_CENTER, AXIS_XHEIGHT),
+    "i_foot": (KIND_HORIZONTAL, AXIS_CENTER - I_SERIF_HALF, AXIS_CENTER + I_SERIF_HALF, AXIS_BOTTOM),
     "q_tail": (KIND_DIAGONAL, (AXIS_CENTER + 20, 180), (AXIS_RIGHT + 60, AXIS_BOTTOM - 25)),
     "s_middle_left": (KIND_HORIZONTAL, BAR_LEFT, AXIS_CENTER - 20, AXIS_MIDDLE),
     "s_middle_right": (KIND_HORIZONTAL, AXIS_CENTER + 20, BAR_RIGHT, AXIS_MIDDLE),
@@ -217,7 +303,7 @@ CHARACTER_SEGMENTS = {
     "C": "a d e f",
     "D": "a b c d ci cl",
     "F": "a e f g",
-    "G": "a c d e f g2",
+    "G": "a f e d g_spur_stem g_spur_bar",
     "H": "b c e f g",
     "I": "a d ci cl",
     "J": "b c d e",
@@ -225,13 +311,13 @@ CHARACTER_SEGMENTS = {
     "L": "d e f",
     "M": "e f b c h j",
     "N": "e f b c h m",
-    "O": "octagon_top octagon_bottom octagon_left octagon_right octagon_upper_left "
-         "octagon_upper_right octagon_lower_left octagon_lower_right",
+    "O": "round_top round_bottom round_left round_right round_upper_left "
+         "round_upper_right round_lower_left round_lower_right",
     "P": "a b e f g",
-    "Q": "octagon_top octagon_bottom octagon_left octagon_right octagon_upper_left "
-         "octagon_upper_right octagon_lower_left octagon_lower_right q_tail",
+    "Q": "round_top round_bottom round_left round_right round_upper_left "
+         "round_upper_right round_lower_left round_lower_right q_tail",
     "R": "a b e f g1 g2 m",
-    "S": "a f s_middle_left s_middle_right c d",
+    "S": "a f g1 m d",
     "T": "a ci cl",
     "U": "b c d e f",
     "V": "v_cap_left v_cap_right",
@@ -247,10 +333,10 @@ CHARACTER_SEGMENTS = {
     "f": "f_stem f_hook f_bar",
     "g": "xa xf xg dr dd",
     "h": "lw xa xrw",
-    "i": "xci i_dot",
+    "i": "xci i_dot i_flag i_foot",
     "j": "j_stem j_hook j_dot",
     "k": "lw k_upper k_lower",
-    "l": "tw",
+    "l": "l_flag l_stem l_foot",
     "m": "xlw xa xrw xci",
     "n": "xlw xa xrw",
     "o": "xa xd xlw xrw",
@@ -400,9 +486,315 @@ def text_glyph_contours(glyph_name):
             return fullwidth_digit_contours(glyph_name)
         if glyph_name in QUOTE_SEGMENTS:
             return segments_contours(QUOTE_SEGMENTS[glyph_name])
+        if glyph_name in constants.LOOKALIKE_GLYPH_NAMES:
+            return lookalike_contours(constants.LOOKALIKE_GLYPH_NAMES[glyph_name])
+        if glyph_name in constants.FOREIGN_DIGIT_NAMES:
+            return foreign_digit_contours(constants.FOREIGN_DIGIT_CHARS[constants.FOREIGN_DIGIT_NAMES.index(glyph_name)])
         character = constants.TEXT_GLYPH_CHARS.get(glyph_name)
         if character not in CHARACTER_SEGMENTS:
             raise KeyError(f"{ERROR_UNKNOWN_GLYPH} {glyph_name!r}")
         return segments_contours(CHARACTER_SEGMENTS[character])
     except Exception as error:
         raise RuntimeError(f"text_glyph_contours({glyph_name}) failed: {error}") from error
+
+
+def boxed_digit_contours(digit_value, box, half_thickness, gap=GAP):
+    """Return a 7-segment digit drawn in any box, with any bar thickness (foreign digits, RT4-A9).
+
+    The geometry is glyph_outlines.segment_polygon's, with the box and thickness as parameters.
+
+    Args:
+        digit_value: integer 0..9.
+        box: (left, right, bottom, top) of the digit's ink.
+        half_thickness: half of the bar thickness.
+        gap: gap between neighbouring segments.
+    """
+    try:
+        left, right, bottom, top = box
+        left_axis, right_axis = left + half_thickness, right - half_thickness
+        bottom_axis, top_axis = bottom + half_thickness, top - half_thickness
+        middle_axis = (top + bottom) // 2
+        polygons = {
+            "a": outlines.horizontal_segment(left_axis + gap, right_axis - gap, top_axis, half_thickness),
+            "b": outlines.vertical_segment(right_axis, middle_axis + gap, top_axis - gap, half_thickness),
+            "c": outlines.vertical_segment(right_axis, bottom_axis + gap, middle_axis - gap, half_thickness),
+            "d": outlines.horizontal_segment(left_axis + gap, right_axis - gap, bottom_axis, half_thickness),
+            "e": outlines.vertical_segment(left_axis, bottom_axis + gap, middle_axis - gap, half_thickness),
+            "f": outlines.vertical_segment(left_axis, middle_axis + gap, top_axis - gap, half_thickness),
+            "g": outlines.horizontal_segment(left_axis + gap, right_axis - gap, middle_axis, half_thickness),
+        }
+        return [polygons[segment_letter] for segment_letter in outlines.DIGIT_SEGMENTS[digit_value]]
+    except Exception as error:
+        raise RuntimeError(f"boxed_digit_contours({digit_value}) failed: {error}") from error
+
+
+def foreign_digit_contours(character):
+    """Return the outline of a foreign digit: the matching digit, in its notation's box and weight.
+
+    Args:
+        character: one of constants.FOREIGN_DIGIT_CHARS.
+    """
+    try:
+        if character in constants.MATH_DIGIT_CHARS:
+            index = constants.MATH_DIGIT_CHARS.index(character)
+            return boxed_digit_contours(index % 10, DIGIT_BOX_FULL, MATH_DIGIT_HALVES[index // 10])
+        if character in constants.SUPERSCRIPT_DIGIT_CHARS:
+            return boxed_digit_contours(constants.SUPERSCRIPT_DIGIT_CHARS.index(character), DIGIT_BOX_SUPERSCRIPT,
+                                        SCRIPT_DIGIT_HALF, SCRIPT_DIGIT_GAP)
+        if character in constants.SUBSCRIPT_DIGIT_CHARS:
+            return boxed_digit_contours(constants.SUBSCRIPT_DIGIT_CHARS.index(character), DIGIT_BOX_SUBSCRIPT,
+                                        SCRIPT_DIGIT_HALF, SCRIPT_DIGIT_GAP)
+        if character in constants.CIRCLED_NUMBER_CHARS:
+            return circled_number_contours(constants.CIRCLED_NUMBER_CHARS.index(character))
+        notations = (
+            (constants.ARABIC_INDIC_DIGIT_CHARS, ARABIC_INDIC_DIGIT_HALF),
+            (constants.EXTENDED_ARABIC_INDIC_DIGIT_CHARS, EXTENDED_ARABIC_INDIC_DIGIT_HALF),
+            (constants.DEVANAGARI_DIGIT_CHARS, DEVANAGARI_DIGIT_HALF),
+        )
+        for digit_chars, half_thickness in notations:
+            if character in digit_chars:
+                return boxed_digit_contours(digit_chars.index(character), DIGIT_BOX_FULL, half_thickness)
+        raise KeyError(f"{ERROR_UNKNOWN_GLYPH} {character!r}")
+    except Exception as error:
+        raise RuntimeError(f"foreign_digit_contours({character!r}) failed: {error}") from error
+
+
+def shifted_symbol(glyph_name, shift_x=FULLWIDTH_OPERATOR_SHIFT):
+    """Return a raw symbol's contours moved right (the full-width forms of + - * / =).
+
+    Args:
+        glyph_name: raw glyph name known to glyph_outlines.symbol_contours.
+        shift_x: units to move right.
+    """
+    try:
+        return [shift_contour(contour, shift_x) for contour in outlines.symbol_contours(glyph_name)]
+    except Exception as error:
+        raise RuntimeError(f"shifted_symbol({glyph_name}) failed: {error}") from error
+
+
+def centered_dot(half_size):
+    """Return a square dot centred on the operator axis (middle dots, bullet operator).
+
+    Args:
+        half_size: half the side of the square.
+    """
+    try:
+        return [outlines.rectangle(AXIS_CENTER - half_size, AXIS_MIDDLE - half_size,
+                                   AXIS_CENTER + half_size, AXIS_MIDDLE + half_size)]
+    except Exception as error:
+        raise RuntimeError(f"centered_dot failed: {error}") from error
+
+
+def cross(diagonal):
+    """Return a multiplication cross of the given half-diagonal, centred on the operator axis.
+
+    Args:
+        diagonal: half the horizontal (and vertical) extent of each bar.
+    """
+    try:
+        return [
+            outlines.slanted_bar((AXIS_CENTER - diagonal, AXIS_MIDDLE - diagonal),
+                                 (AXIS_CENTER + diagonal, AXIS_MIDDLE + diagonal)),
+            outlines.slanted_bar((AXIS_CENTER - diagonal, AXIS_MIDDLE + diagonal),
+                                 (AXIS_CENTER + diagonal, AXIS_MIDDLE - diagonal)),
+        ]
+    except Exception as error:
+        raise RuntimeError(f"cross({diagonal}) failed: {error}") from error
+
+
+def asterisk_operator():
+    """Return the asterisk operator U+2217: a six-spoke star centred on the operator axis."""
+    try:
+        spokes = []
+        for angle_degrees in ASTERISK_ANGLES:
+            angle = math.radians(angle_degrees)
+            offset_x = ASTERISK_OPERATOR_ARM * math.cos(angle)
+            offset_y = ASTERISK_OPERATOR_ARM * math.sin(angle)
+            spokes.append(outlines.slanted_bar((AXIS_CENTER - offset_x, AXIS_MIDDLE - offset_y),
+                                               (AXIS_CENTER + offset_x, AXIS_MIDDLE + offset_y),
+                                               half_thickness=ASTERISK_SPOKE_HALF))
+        return spokes
+    except Exception as error:
+        raise RuntimeError(f"asterisk_operator failed: {error}") from error
+
+
+def negation_slash():
+    """Return the slash that negates a relation (U+2260, U+226E, U+226F)."""
+    try:
+        return outlines.slanted_bar((AXIS_CENTER - NEGATION_HALF_WIDTH, AXIS_MIDDLE - NEGATION_HALF_HEIGHT),
+                                    (AXIS_CENTER + NEGATION_HALF_WIDTH, AXIS_MIDDLE + NEGATION_HALF_HEIGHT))
+    except Exception as error:
+        raise RuntimeError(f"negation_slash failed: {error}") from error
+
+
+def thin_bar(left_x, right_x, center_y):
+    """Return a thin horizontal bar (the strokes of currency signs).
+
+    Args:
+        left_x: left tip.
+        right_x: right tip.
+        center_y: bar axis.
+    """
+    try:
+        return outlines.horizontal_segment(left_x, right_x, center_y, THIN_BAR_HALF)
+    except Exception as error:
+        raise RuntimeError(f"thin_bar failed: {error}") from error
+
+
+def lookalike_contours(character):
+    """Return the outline of an RT4-A look-alike glyph (operators, dashes, currency, negated relations).
+
+    Args:
+        character: one of constants.LOOKALIKE_CHARS.
+    """
+    try:
+        if character in DASH_SPECS:
+            half_length, half_thickness = DASH_SPECS[character]
+            return [outlines.horizontal_segment(AXIS_CENTER - half_length, AXIS_CENTER + half_length,
+                                                AXIS_MIDDLE, half_thickness)]
+        fullwidth = {"\uff0b": constants.GLYPH_PLUS, "\uff0d": constants.GLYPH_MINUS,
+                     "\uff0a": constants.GLYPH_ASTERISK, "\uff0f": constants.GLYPH_SLASH,
+                     constants.CHAR_FULLWIDTH_EQUAL: constants.GLYPH_EQUAL}
+        if character in fullwidth:
+            return shifted_symbol(fullwidth[character])
+        builders = {
+            "\u00b7": lambda: centered_dot(MIDDLE_DOT_HALF),
+            "\u22c5": lambda: centered_dot(OPERATOR_DOT_HALF),
+            "\u2219": lambda: centered_dot(BULLET_DOT_HALF),
+            "\u2044": lambda: [outlines.slanted_bar((AXIS_CENTER - FRACTION_SLASH_HALF_WIDTH, outlines.DIGIT_BOTTOM),
+                                                    (AXIS_CENTER + FRACTION_SLASH_HALF_WIDTH, outlines.DIGIT_TOP))],
+            "\u2215": lambda: [outlines.slanted_bar((outlines.DIGIT_LEFT + DIVISION_SLASH_INSET, outlines.DIGIT_BOTTOM),
+                                                    (outlines.DIGIT_RIGHT - DIVISION_SLASH_INSET, outlines.DIGIT_TOP))],
+            "\u2217": asterisk_operator,
+            "\u2715": lambda: cross(LARGE_CROSS_DIAGONAL),
+            "\u2a2f": lambda: cross(SMALL_CROSS_DIAGONAL),
+            "\u2260": lambda: outlines.symbol_contours(constants.GLYPH_EQUAL) + [negation_slash()],
+            "\u226e": lambda: segments_contours(CHARACTER_SEGMENTS["<"]) + [negation_slash()],
+            "\u226f": lambda: segments_contours(CHARACTER_SEGMENTS[">"]) + [negation_slash()],
+            "\u20ac": lambda: segments_contours("a d e f") + [thin_bar(AXIS_LEFT - 60, AXIS_CENTER + 60, 420),
+                                                             thin_bar(AXIS_LEFT - 60, AXIS_CENTER + 60, 280)],
+            "\u00a3": lambda: [outlines.vertical_segment(AXIS_CENTER - 60, AXIS_BOTTOM, AXIS_TOP),
+                               outlines.horizontal_segment(AXIS_CENTER - 60, BAR_RIGHT, AXIS_TOP),
+                               thin_bar(BAR_LEFT, AXIS_CENTER + 80, AXIS_MIDDLE),
+                               outlines.horizontal_segment(BAR_LEFT, BAR_RIGHT, AXIS_BOTTOM)],
+            "\u00a5": lambda: segments_contours("h j cl") + [thin_bar(BAR_LEFT, BAR_RIGHT, 260),
+                                                            thin_bar(BAR_LEFT, BAR_RIGHT, 130)],
+            "\u00a2": lambda: segments_contours("xa xd xlw") + [outlines.vertical_segment(AXIS_CENTER, -60, 480)],
+            "\u20b9": lambda: segments_contours("a b g") + [
+                thin_bar(BAR_LEFT, BAR_RIGHT, 520),
+                outlines.slanted_bar((AXIS_LEFT + 60, AXIS_MIDDLE - 20), (AXIS_RIGHT - 10, AXIS_BOTTOM + 8))],
+            "\u20a9": lambda: segments_contours(CHARACTER_SEGMENTS["W"]) + [
+                thin_bar(AXIS_LEFT - 40, AXIS_RIGHT + 40, 430)],
+            "\u20bd": lambda: segments_contours(CHARACTER_SEGMENTS["P"]) + [
+                thin_bar(AXIS_LEFT - 60, AXIS_CENTER + 60, 180)],
+            "\u02bc": lambda: [shift_contour(contour, APOSTROPHE_SHIFT)
+                               for contour in segments_contours(QUOTE_SEGMENTS["quoteright"])],
+            "\u221a": lambda: radical_contours(None),
+            "\u221b": lambda: radical_contours(3),
+            "\u221c": lambda: radical_contours(4),
+            "\u00b1": lambda: plus_minus_contours(True),
+            "\u2213": lambda: plus_minus_contours(False),
+            "\u2032": lambda: prime_contours(1),
+            "\u2033": lambda: prime_contours(2),
+            "\u2034": lambda: prime_contours(3),
+            "\u00b0": degree_contours,
+            "\u2030": lambda: segments_contours("percent_upper percent_slash") + [
+                outlines.rectangle(250, 30, 350, 150), outlines.rectangle(420, 30, 520, 150)],
+        }
+        if character not in builders:
+            raise KeyError(f"{ERROR_UNKNOWN_GLYPH} {character!r}")
+        return builders[character]()
+    except Exception as error:
+        raise RuntimeError(f"lookalike_contours({character!r}) failed: {error}") from error
+
+
+def radical_contours(index_digit):
+    """Return a radical sign (U+221A), with a small index digit for the cube and fourth roots.
+
+    Args:
+        index_digit: None, 3 or 4.
+    """
+    try:
+        contours = [
+            outlines.slanted_bar((AXIS_LEFT - 20, 330), (AXIS_LEFT + 60, 40)),
+            outlines.slanted_bar((AXIS_LEFT + 60, 40), (AXIS_CENTER + 60, AXIS_TOP)),
+            outlines.horizontal_segment(AXIS_CENTER + 60, BAR_RIGHT + 20, AXIS_TOP),
+        ]
+        if index_digit is not None:
+            contours += boxed_digit_contours(index_digit, RADICAL_INDEX_BOX, RADICAL_INDEX_HALF, RADICAL_INDEX_GAP)
+        return contours
+    except Exception as error:
+        raise RuntimeError(f"radical_contours({index_digit}) failed: {error}") from error
+
+
+def plus_minus_contours(plus_on_top):
+    """Return U+00B1 (plus above a bar) or U+2213 (bar above a plus).
+
+    Args:
+        plus_on_top: True for U+00B1, False for U+2213.
+    """
+    try:
+        plus_y = AXIS_MIDDLE + PLUS_MINUS_RAISE if plus_on_top else AXIS_MIDDLE - PLUS_MINUS_RAISE
+        bar_y = plus_y - PLUS_MINUS_BAR_OFFSET if plus_on_top else plus_y + PLUS_MINUS_BAR_OFFSET
+        return [
+            outlines.horizontal_segment(AXIS_CENTER - PLUS_MINUS_ARM, AXIS_CENTER + PLUS_MINUS_ARM, plus_y),
+            outlines.vertical_segment(AXIS_CENTER, plus_y - PLUS_MINUS_ARM + 20, plus_y + PLUS_MINUS_ARM - 20),
+            outlines.horizontal_segment(AXIS_CENTER - PLUS_MINUS_ARM, AXIS_CENTER + PLUS_MINUS_ARM, bar_y),
+        ]
+    except Exception as error:
+        raise RuntimeError(f"plus_minus_contours failed: {error}") from error
+
+
+def prime_contours(count):
+    """Return one, two or three prime strokes (U+2032, U+2033, U+2034).
+
+    Args:
+        count: number of strokes.
+    """
+    try:
+        first_x = AXIS_CENTER - PRIME_SPACING * (count - 1) // 2
+        return [outlines.slanted_bar((first_x + index * PRIME_SPACING + PRIME_HALF_WIDTH, PRIME_TOP),
+                                     (first_x + index * PRIME_SPACING - PRIME_HALF_WIDTH, PRIME_BOTTOM))
+                for index in range(count)]
+    except Exception as error:
+        raise RuntimeError(f"prime_contours({count}) failed: {error}") from error
+
+
+def degree_contours():
+    """Return the degree sign U+00B0: a small square ring (the inner contour is a hole)."""
+    try:
+        outer = outlines.rectangle(AXIS_CENTER - DEGREE_OUTER_HALF, DEGREE_CENTER_Y - DEGREE_OUTER_HALF,
+                                   AXIS_CENTER + DEGREE_OUTER_HALF, DEGREE_CENTER_Y + DEGREE_OUTER_HALF)
+        inner = list(reversed(outlines.rectangle(AXIS_CENTER - DEGREE_INNER_HALF, DEGREE_CENTER_Y - DEGREE_INNER_HALF,
+                                                 AXIS_CENTER + DEGREE_INNER_HALF, DEGREE_CENTER_Y + DEGREE_INNER_HALF)))
+        return [outer, inner]
+    except Exception as error:
+        raise RuntimeError(f"degree_contours failed: {error}") from error
+
+
+def circled_number_contours(number):
+    """Return a circled number 0..20: a thin rounded ring around one or two small digits.
+
+    Args:
+        number: integer 0..20.
+    """
+    try:
+        left, right, bottom, top = CIRCLE_BOX
+        corner, half = CIRCLE_CORNER, CIRCLE_HALF
+        contours = [
+            outlines.horizontal_segment(left + corner, right - corner, top - half, half),
+            outlines.horizontal_segment(left + corner, right - corner, bottom + half, half),
+            outlines.vertical_segment(left + half, bottom + corner, top - corner, half),
+            outlines.vertical_segment(right - half, bottom + corner, top - corner, half),
+            outlines.slanted_bar((left + half, top - corner), (left + corner, top - half), half),
+            outlines.slanted_bar((right - half, top - corner), (right - corner, top - half), half),
+            outlines.slanted_bar((left + half, bottom + corner), (left + corner, bottom + half), half),
+            outlines.slanted_bar((right - half, bottom + corner), (right - corner, bottom + half), half),
+        ]
+        digits = [int(digit_text) for digit_text in str(number)]
+        boxes = (CIRCLED_SINGLE_BOX,) if len(digits) == 1 else CIRCLED_PAIR_BOXES
+        for digit_value, box in zip(digits, boxes):
+            contours += boxed_digit_contours(digit_value, box, CIRCLED_DIGIT_HALF, CIRCLED_DIGIT_GAP)
+        return contours
+    except Exception as error:
+        raise RuntimeError(f"circled_number_contours({number}) failed: {error}") from error

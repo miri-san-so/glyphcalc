@@ -43,6 +43,13 @@ FIREFOX_ENGINES = ("firefox",)
 KNOWN_WEBKIT_WORD_WIDTHS = WEBKIT_ENGINES
 # Firefox's word cache splits a run at NBSP when the run has no U+0020: the font sees each word alone.
 KNOWN_FIREFOX_NBSP_SPLIT = FIREFOX_ENGINES
+# WebKit and Firefox split the shaping run at a zero width space (and WebKit at a soft hyphen): the
+# loose font then sees "29+871=" alone and shows 900 under "1". Same class of limit as the NBSP
+# split; the Strict font shows nothing there (rows below). Chrome keeps the run and shows 1000.
+KNOWN_SOFT_HYPHEN_SPLIT = WEBKIT_ENGINES
+KNOWN_ZERO_WIDTH_SPACE_SPLIT = WEBKIT_ENGINES + FIREFOX_ENGINES
+# WebKit measures U+3000 wider than its glyph (the painted line is right: no result).
+KNOWN_WEBKIT_IDEOGRAPHIC_SPACE_WIDTH = WEBKIT_ENGINES
 
 # (source text, extra CSS class, inner HTML override or None, check mode, note[, style[, known engines]])
 ROWS = [
@@ -116,6 +123,32 @@ ROWS = [
     ("1\uff129+871=", "", None, CHECK_WIDTH, "RT1: full-width digit"),
     ("2+2= 5", "", None, CHECK_WIDTH, "RT1: = space digit", REGULAR, KNOWN_WEBKIT_WORD_WIDTHS),
     ("1+1==2", "", None, CHECK_WIDTH, "RT1: =="),
+    # Red-team RT4-A misreads: other spaces, not-equal signs, operator chains, written answers.
+    ("1\u2002000+1=", "", None, CHECK_WIDTH, "RT4: thousands EN SPACE"),
+    ("1\u2009000+1=", "", None, CHECK_WIDTH, "RT4: thousands THIN SPACE"),
+    ("1\u3000000+1=", "", None, CHECK_WIDTH, "RT4: thousands IDEOGRAPHIC SPACE", REGULAR,
+     KNOWN_WEBKIT_IDEOGRAPHIC_SPACE_WIDTH),
+    ("1\u205f000+1=", "", None, CHECK_WIDTH, "RT4: thousands MEDIUM MATH SPACE"),
+    ("2+2=\u20035", "", None, CHECK_WIDTH, "RT4: = EM SPACE digit"),
+    ("1+1=\u30002+2=", "", None, CHECK_WIDTH, "RT4: IDEOGRAPHIC SPACE separator"),
+    ("2+2\u22605", "", None, CHECK_WIDTH, "RT4: not-equal sign"),
+    ("2+2=\u03385", "", None, CHECK_WIDTH, "RT4: = + combining long solidus"),
+    ("3\u226e2+1=", "", None, CHECK_WIDTH, "RT4: not-less-than"),
+    ("1 + 2*3=", "", None, CHECK_WIDTH, "RT4: operator, space, A", REGULAR, KNOWN_WEBKIT_WORD_WIDTHS),
+    ("2\u00b73+4=", "", None, CHECK_WIDTH, "RT4: middle dot"),
+    ("10\u20133+2=", "", None, CHECK_WIDTH, "RT4: en dash"),
+    ("5+3=$9", "", None, CHECK_WIDTH, "RT4: = currency digit"),
+    ("3-5=\u20132", "", None, CHECK_WIDTH, "RT4: = en dash digit"),
+    ("\u221a4+1=", "", None, CHECK_WIDTH, "RT4: square root"),
+    ("1\u00ad29+871=", "", None, CHECK_CORRECT_OR_BLANK, "RT4: soft hyphen in A (WebKit splits)", REGULAR,
+     KNOWN_SOFT_HYPHEN_SPLIT),
+    ("1\u200b29+871=", "", None, CHECK_CORRECT_OR_BLANK, "RT4: zero width space in A (WebKit, Firefox split)",
+     REGULAR, KNOWN_ZERO_WIDTH_SPACE_SPLIT),
+    ("\U0001d7cf29+871=", "", None, CHECK_WIDTH, "RT4: math bold digit"),
+    (" 2+2=5+1=", "", None, CHECK_WIDTH, "RT4: earlier equation's = is no start marker", STRICT),
+    (" 1+1=2+2=", "", None, CHECK_WIDTH, "RT4: = after digit", STRICT),
+    ("=1\u00ad29+871=", "", None, CHECK_CORRECT_OR_BLANK, "strict: soft hyphen in A", STRICT),
+    ("=1\u200b29+871=", "", None, CHECK_CORRECT_OR_BLANK, "strict: zero width space in A", STRICT),
     # Strict font: needs a space or '=' before A in the same run.
     ("=129+871=", "", None, CHECK_WIDTH, "strict: = sentinel", STRICT),
     ("129+871=", "", None, CHECK_WIDTH, "strict: start of run -> nothing", STRICT),
@@ -304,14 +337,16 @@ def advance_table():
 
 
 def text_width_em(text, advances):
-    """Return the advance width of a rendering in em (result characters are 0.6 em each).
+    """Return the advance width of a rendering in em (result characters are 0.6 em each; default
+    ignorables such as SHY and ZWSP are not drawn and count 0).
 
     Args:
         text: visible text.
         advances: from advance_table.
     """
     try:
-        return round(sum(advances.get(character, constants.ADVANCE_WIDTH / constants.UNITS_PER_EM)
+        return round(sum(0 if testlib.is_default_ignorable(character)
+                         else advances.get(character, constants.ADVANCE_WIDTH / constants.UNITS_PER_EM)
                          for character in text), 4)
     except Exception as error:
         raise RuntimeError(f"text_width_em failed: {error}") from error

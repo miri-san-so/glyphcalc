@@ -15,17 +15,31 @@ The oracle states the input policy independently of the GSUB program:
     multiplicative (v1 grammar):  A op B =  where A is the maximal run of ASCII digits before op
       op in * \u00d7 : A and B have 1..N digits (N = 20, the multiplication grid, decision D43)
       op in / \u00f7 : A has 1..N digits and B is exactly one digit
-    right guard: '=' is not followed by a digit (ASCII or full-width), by '=', by [sign][point]digit
-      (sign + - \u2212; `3-5=-2`, `2+2=.5`, `2+2=-.5`; D42, D-SYNTAX), nor across any number of space-like
-      characters by such a number, unless that number is the leftmost element of an expression
-      the font tags (a chain of at most M operands with fractions of at most F digits whose own
-      '=' is not guarded, or a multiplicative expression whose A fits): `2+2= -3+5=` computes both
+    "digit" in the guards below means any digit-like character: ASCII, full-width, and the digits of
+      other notations the font covers (mathematical, super/subscript, Arabic-Indic, Devanagari,
+      circled; RT4-A9); only ASCII digits form operands
+    right guard: '=' is not followed by a digit, by '=', by a combining mark (RT4-A2: `2+2=\u03385`),
+      by [sign]point digit (`2+2=-.5`, D-SYNTAX), or (RT4-A3) directly by ANY covered visible character
+      and then a digit (`5+3=$9`, `2+2=,5`, `3-5=-2`); nor, across any number of space-like characters,
+      by a digit, by a sign, point, dash or currency sign and then a digit (D42 widened by RT4-A3:
+      `7-9= -2`, `5+3= $9`), or by [sign]point digit -- unless that is the leftmost element of an
+      expression the font tags (a chain of at most M operands with fractions of at most F digits
+      whose own '=' is not guarded, or a multiplicative expression whose A fits): `1+1= 2+2=` and
+      `2+2= -3+5=` compute both, since `-3+5=` is itself valid (only - and \u2212 can lead a chain)
     left boundary (character just before A, or before the chain's sign):
-      a space-like character preceded (through any number of spaces, D40) by a digit -> invalid (`1 000+1=`)
+      a space-like character preceded (through any number of spaces, D40) by a digit, an operator or a
+      look-alike operator (RT4-A1: `1 + 2*3=`, `- 5+3=`, `10 - 3+2=`, `1 - -3+5=`), or by a letter
+      x / X that itself follows one of those (directly or across spaces: `2 x 3+4=`) -> invalid;
+      a chain's sign is written directly before its first digit (`-3+5=`)
       loose:  start of text, a space-like character, or a character the font does not cover
               (a browser shapes it in a fallback font, i.e. a new run) -> valid; any other
               covered character (letters, punctuation, digits, '=', operators) -> invalid
-      strict: only a space-like character or '=' -> valid; start of text -> invalid
+      strict: only a space-like character, or an '=' that does not follow a digit (RT4-A8: ` 2+2=5+1=`
+              is a run-on chain) -> valid; start of text -> invalid; nothing at all in a line whose
+              script HarfBuzz guesses as right-to-left (D41)
+    default-ignorable characters the font does not cover (ZWSP, ZWJ, SHY, LRM, VS16, ...) are
+    transparent on HarfBuzz engines (its context matching skips them, RT4-A11): the policy is
+    applied to the line without them, e.g. `1\u200b29+871=` is 129+871
 
 Anything that is not such an expression must render exactly as typed.
 """
@@ -49,7 +63,19 @@ MUL_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_MUL]
 DIV_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_DIV]
 SUBTRACTION_CHARS = constants.OPERATOR_CHARS[constants.OPERATOR_SUB]
 ALL_OPERATOR_CHARS = ADD_SUB_OPERATORS + MUL_OPERATORS + DIV_OPERATORS
-DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS
+DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS + constants.FOREIGN_DIGIT_CHARS
+SPACE_RUN_BLOCKER_CHARS = DIGIT_ANY_CHARS + constants.SPACE_RUN_BLOCKER_CHARS
+# HarfBuzz's hb_unicode_funcs_t::is_default_ignorable (hb-unicode.hh), as code-point ranges.
+DEFAULT_IGNORABLE_RANGES = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x17B4, 0x17B5), (0x180B, 0x180E),
+    (0x200B, 0x200F), (0x202A, 0x202E), (0x2060, 0x206F), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+    (0xFFF0, 0xFFF8), (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF),
+)
+BIDI_RIGHT_TO_LEFT = ("R", "AL", "AN")
+BIDI_LEFT_TO_RIGHT = "L"
+LETTER_CATEGORY_PREFIX = "L"
+MATH_ALPHANUMERIC_RANGE = range(0x1D400, 0x1D800)
+RIGHT_TO_LEFT_SCRIPT_DIGITS = constants.ARABIC_INDIC_DIGIT_CHARS + constants.EXTENDED_ARABIC_INDIC_DIGIT_CHARS
 RESULT_OPEN = "\u27e6"    # marks the start of a run of visible result glyphs in decoded text
 RESULT_CLOSE = "\u27e7"
 CANDIDATE_PATTERN = re.compile(rf"(?<![0-9])([0-9]+)([{re.escape(ALL_OPERATOR_CHARS)}])([0-9]+)=")
@@ -159,10 +185,76 @@ class AdditiveChain:
             raise RuntimeError(f"AdditiveChain init failed: {error}") from error
 
 
+def is_default_ignorable(character):
+    """Return True if HarfBuzz treats the character as default-ignorable.
+
+    Args:
+        character: one character.
+    """
+    try:
+        code_point = ord(character)
+        return any(first <= code_point <= last for first, last in DEFAULT_IGNORABLE_RANGES)
+    except Exception as error:
+        raise RuntimeError(f"is_default_ignorable({character!r}) failed: {error}") from error
+
+
+def is_transparent(character):
+    """Return True if HarfBuzz's context matching steps over the character: a default-ignorable that
+    the font does not cover (it is .notdef during GSUB and hidden afterwards).
+
+    Args:
+        character: one character.
+    """
+    try:
+        return is_default_ignorable(character) and ord(character) not in COVERED_CODEPOINTS
+    except Exception as error:
+        raise RuntimeError(f"is_transparent({character!r}) failed: {error}") from error
+
+
+def guessed_right_to_left(text):
+    """Return True if HarfBuzz's guess_segment_properties makes the line a right-to-left-script run.
+
+    HarfBuzz takes the script of the first character whose script is not Common or Inherited. The
+    test corpus only needs this approximation: a right-to-left letter or an Arabic-Indic digit
+    decides right-to-left; a letter of a left-to-right script (not a mathematical letter, which is
+    Common) or a Devanagari digit decides left-to-right.
+
+    Args:
+        text: input line.
+    """
+    try:
+        for character in text:
+            if character in RIGHT_TO_LEFT_SCRIPT_DIGITS:
+                return True
+            if character in constants.DEVANAGARI_DIGIT_CHARS:
+                return False
+            bidi_class = unicodedata.bidirectional(character)
+            if bidi_class in BIDI_RIGHT_TO_LEFT:
+                return True
+            if bidi_class == BIDI_LEFT_TO_RIGHT and unicodedata.category(character).startswith(LETTER_CATEGORY_PREFIX) \
+                    and ord(character) not in MATH_ALPHANUMERIC_RANGE:
+                return False
+        return False
+    except Exception as error:
+        raise RuntimeError(f"guessed_right_to_left failed: {error}") from error
+
+
+def is_mark_glyph_character(character):
+    """Return True if the font draws the character with its combining-mark glyph.
+
+    Args:
+        character: one character.
+    """
+    try:
+        return constants.CMAP_ENTRIES.get(ord(character)) == constants.GLYPH_COMBINING_MARK
+    except Exception as error:
+        raise RuntimeError(f"is_mark_glyph_character({character!r}) failed: {error}") from error
+
+
 class Oracle:
     """Reference implementation of the input policy for one set of widths and one boundary mode."""
 
-    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True):
+    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True, skips_ignorables=None):
         """Store the policy parameters.
 
         Args:
@@ -171,6 +263,8 @@ class Oracle:
             boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
             decomposes: whether the engine decomposes uncovered precomposed characters (HarfBuzz
                 does, CoreText does not); see is_covered.
+            skips_ignorables: whether uncovered default-ignorables are transparent (HarfBuzz: yes);
+                None means the same as ``decomposes`` (HarfBuzz-like engines).
         """
         try:
             self.max_digits = int(max_digits)
@@ -179,6 +273,7 @@ class Oracle:
             self.chain_operands = getattr(max_digits, "chain", constants.DEFAULT_CHAIN_OPERANDS)
             self.boundary_mode = boundary_mode
             self.decomposes = decomposes
+            self.skips_ignorables = decomposes if skips_ignorables is None else skips_ignorables
         except Exception as error:
             raise RuntimeError(f"Oracle init failed: {error}") from error
 
@@ -195,36 +290,63 @@ class Oracle:
                 return not strict
             previous = text[start - 1]
             if previous in constants.SPACE_LIKE_CHARS:
-                space_count = 0
-                while start - 1 - space_count >= 0 and text[start - 1 - space_count] in constants.SPACE_LIKE_CHARS:
-                    space_count += 1
-                before_spaces = start - 1 - space_count
-                if before_spaces >= 0 \
-                        and text[before_spaces] in DIGIT_ANY_CHARS:
-                    return False
-                return True
+                return not self.space_run_blocked(text, start - 1)
             if previous == constants.CHAR_EQUAL:
-                return strict
+                # RT4-A8: an '=' right after a digit closes an earlier equation, it is no start marker.
+                return strict and not (start >= 2 and text[start - 2] in DIGIT_ANY_CHARS)
             if strict:
                 return False
             return not is_covered(previous, self.decomposes)
         except Exception as error:
             raise RuntimeError(f"left_boundary_ok failed: {error}") from error
 
+    def space_run_blocked(self, text, last_space):
+        """Return True if the space run ending at ``last_space`` cannot be a left boundary of A.
+
+        It is blocked when the character before the run is a digit (D40), an operator or a
+        look-alike operator (RT4-A1), or a letter x / X that directly follows such a character
+        or a blocked space run (`2 x 3+4=`): CONFIRM's spD chain.
+
+        Args:
+            text: the whole line.
+            last_space: index of the last space of the run.
+        """
+        try:
+            before_spaces = last_space
+            while before_spaces >= 0 and text[before_spaces] in constants.SPACE_LIKE_CHARS:
+                before_spaces -= 1
+            if before_spaces < 0:
+                return False
+            character = text[before_spaces]
+            if character in SPACE_RUN_BLOCKER_CHARS:
+                return True
+            if character in constants.TIMES_LETTER_CHARS and before_spaces >= 1:
+                previous = text[before_spaces - 1]
+                if previous in SPACE_RUN_BLOCKER_CHARS:
+                    return True
+                if previous in constants.SPACE_LIKE_CHARS:
+                    return self.space_run_blocked(text, before_spaces - 1)
+            return False
+        except Exception as error:
+            raise RuntimeError(f"space_run_blocked failed: {error}") from error
+
     def signed_number_at(self, text, index):
-        """Return True if [sign][point]digit starts at ``index`` (a written answer, D42 / D-SYNTAX).
+        """Return True if a written signed or decimal number starts at ``index`` (D42 / RT4-A3 / D-SYNTAX):
+        a sign, point, dash or currency sign and then a digit, or [+ - \u2212] point digit.
 
         Args:
             text: the whole line.
             index: position to look at.
         """
         try:
+            if index + 1 < len(text) and text[index] in constants.SIGN_POINT_CHARS \
+                    and text[index + 1] in DIGIT_ANY_CHARS:
+                return True
             cursor = index
             if cursor < len(text) and text[cursor] in constants.GUARD_SIGN_CHARS:
                 cursor += 1
-            if cursor < len(text) and text[cursor] == constants.CHAR_PERIOD:
-                cursor += 1
-            return cursor > index and cursor < len(text) and text[cursor] in DIGIT_ANY_CHARS
+            return cursor + 1 < len(text) and text[cursor] == constants.CHAR_PERIOD \
+                and text[cursor + 1] in DIGIT_ANY_CHARS
         except Exception as error:
             raise RuntimeError(f"signed_number_at failed: {error}") from error
 
@@ -241,7 +363,15 @@ class Oracle:
             following = text[end]
             if following in DIGIT_ANY_CHARS or following == constants.CHAR_EQUAL:
                 return False
+            if is_mark_glyph_character(following):
+                # RT4-A2/A10: '=' + a combining mark (a decomposed \u2260, CGJ) is not a plain '='.
+                return False
             if self.signed_number_at(text, end):
+                # D42 / D-SYNTAX: a written signed or decimal answer (`3-5=-2`, `2+2=.5`, `2+2=-.5`).
+                return False
+            if ord(following) in COVERED_CODEPOINTS and following not in constants.SPACE_LIKE_CHARS \
+                    and end + 1 < len(text) and text[end + 1] in DIGIT_ANY_CHARS:
+                # RT4-A3: any visible glyph and then a digit is a written answer (`5+3=$9`).
                 return False
             if following in constants.SPACE_LIKE_CHARS:
                 space_count = 0
@@ -422,10 +552,31 @@ class Oracle:
     def expressions(self, text):
         """Return a list of (end index after '=', result text) for every valid expression.
 
+        Uncovered default-ignorables are removed first on engines that skip them (the indexes
+        returned are those of the original line).
+
         Args:
             text: input line.
         """
         try:
+            if self.skips_ignorables and any(is_transparent(character) for character in text):
+                kept = [index for index, character in enumerate(text) if not is_transparent(character)]
+                stripped = "".join(text[index] for index in kept)
+                return [(kept[end - 1] + 1, result) for end, result in self.expressions_in(stripped)]
+            return self.expressions_in(text)
+        except Exception as error:
+            raise RuntimeError(f"expressions({text!r}) failed: {error}") from error
+
+    def expressions_in(self, text):
+        """Return a list of (end index after '=', result text) for every valid expression of a line
+        that holds no transparent character.
+
+        Args:
+            text: input line.
+        """
+        try:
+            if self.boundary_mode == constants.BOUNDARY_STRICT and guessed_right_to_left(text):
+                return []
             found = []
             for equal_index, character in enumerate(text):
                 if character != constants.CHAR_EQUAL:
@@ -448,7 +599,7 @@ class Oracle:
                 found.append((chain.end_index, chain_result(chain)))
             return found
         except Exception as error:
-            raise RuntimeError(f"expressions({text!r}) failed: {error}") from error
+            raise RuntimeError(f"expressions_in({text!r}) failed: {error}") from error
 
     def render(self, text, mark_results=False):
         """Return what a correct GlyphCalc font must display for one line of text.
@@ -571,11 +722,135 @@ RESULT_GLYPHS_KEY = "__result_glyphs__"
 SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE) + constants.SPACE_STATE_GLYPHS)
 
 
+def logical_order(glyph_names, clusters):
+    """Return (glyph names, clusters) in logical order: a right-to-left run comes out of the shaper
+    in visual order (clusters decreasing), so it is reversed.
+
+    Args:
+        glyph_names: shaped glyph names or IDs.
+        clusters: cluster value per glyph.
+    """
+    try:
+        if len(clusters) > 1 and clusters[0] > clusters[-1]:
+            return list(reversed(glyph_names)), list(reversed(clusters))
+        return list(glyph_names), list(clusters)
+    except Exception as error:
+        raise RuntimeError(f"logical_order failed: {error}") from error
+
+
+def cluster_spans(clusters, text_length):
+    """Return {cluster start: end index} of every cluster (logical order).
+
+    Args:
+        clusters: cluster value per glyph, non-decreasing.
+        text_length: length of the input line.
+    """
+    try:
+        starts = sorted(set(clusters))
+        return {start: (starts[index + 1] if index + 1 < len(starts) else text_length)
+                for index, start in enumerate(starts)}
+    except Exception as error:
+        raise RuntimeError(f"cluster_spans failed: {error}") from error
+
+
+def source_characters(text, start, end):
+    """Return the characters of a cluster that the font draws with a source-character glyph (the
+    shared space glyph or .notdef): space-like, uncovered, or default-ignorable characters.
+
+    Args:
+        text: the input line.
+        start: first index of the cluster.
+        end: index after the cluster.
+    """
+    try:
+        return [character for character in text[start:end]
+                if character in constants.SPACE_LIKE_CHARS or ord(character) not in COVERED_CODEPOINTS
+                or is_default_ignorable(character)]
+    except Exception as error:
+        raise RuntimeError(f"source_characters failed: {error}") from error
+
+
+def composed_source(shown, text, start, end):
+    """Return the typed characters of a cluster when the glyph shown is their canonical composition.
+
+    HarfBuzz composes '=' + U+0338 into the font's U+2260 glyph (RT4-A2): the reader sees the
+    composed character, which is exactly what was typed, so the decoded text keeps the typed form.
+
+    Args:
+        shown: the glyph's display text.
+        text: the input line.
+        start: first index of the glyph's cluster.
+        end: index after the cluster.
+    """
+    try:
+        source = text[start:end]
+        if len(source) > 1 and source != shown and unicodedata.normalize("NFC", source) == shown:
+            return source
+        return shown
+    except Exception as error:
+        raise RuntimeError(f"composed_source failed: {error}") from error
+
+
+class MarkDecoder:
+    """Shared combining-mark decoding of testlib.decode_glyphs and the outline decoder (RT4-A2).
+
+    A mark glyph is decoded honestly: it rebuilds a precomposed character (HarfBuzz decomposed
+    U+00E9 into e + U+0301) ONLY when it directly follows its own base glyph, drawn in the same
+    cluster and not as a result glyph. Anywhere else (e.g. after a result digit: the old font drew
+    `2+2\u22605` as '=' + result 4 + the mark) it shows the bare combining character, so the line can
+    never decode as the precomposed character a reader no longer sees.
+    """
+
+    def __init__(self, text):
+        """Start decoding one line.
+
+        Args:
+            text: the input line.
+        """
+        try:
+            self.text = text
+            self.marks_seen = {}
+        except Exception as error:
+            raise RuntimeError(f"MarkDecoder init failed: {error}") from error
+
+    def decode(self, pieces, cluster, previous_cluster, previous_piece_is_base):
+        """Append (or merge) the text of one mark glyph into ``pieces``.
+
+        Args:
+            pieces: decoded pieces so far (modified).
+            cluster: cluster of the mark glyph.
+            previous_cluster: cluster of the glyph just before it (None at the start).
+            previous_piece_is_base: True if pieces[-1] is the plain (non-result) text of that glyph.
+        """
+        try:
+            source_character = self.text[cluster]
+            decomposed = unicodedata.normalize("NFD", source_character)
+            self.marks_seen[cluster] = self.marks_seen.get(cluster, 0) + 1
+            mark_count = self.marks_seen[cluster]
+            if decomposed != source_character:
+                mark_text = decomposed[mark_count] if mark_count < len(decomposed) else ""
+                if previous_cluster == cluster and previous_piece_is_base and pieces \
+                        and pieces[-1] == decomposed[:mark_count]:
+                    merged = decomposed[:mark_count + 1]
+                    pieces[-1] = source_character if merged == decomposed else merged
+                else:
+                    pieces.append(mark_text)
+                return
+            # The k-th mark glyph of a cluster shows the k-th combining character after its base.
+            mark_index = cluster + mark_count
+            pieces.append(self.text[mark_index] if mark_index < len(self.text) else "")
+        except Exception as error:
+            raise RuntimeError(f"MarkDecoder.decode failed: {error}") from error
+
+
 def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False):
     """Turn shaped glyph names back into the text a reader would see.
 
     Characters missing from the font (.notdef) are shown as their source character, which is
-    what a browser does with font fallback.
+    what a browser does with font fallback. The shared space glyph shows the space-like character
+    typed, or the default-ignorable HarfBuzz hid in it (RT4-A11: each source glyph of a cluster
+    takes the cluster's next such character, so `2+2=\u200d5` no longer decodes as `2+2==5`).
+    Combining marks are decoded by MarkDecoder (honestly, RT4-A2).
 
     Args:
         glyph_names: shaped glyph names.
@@ -585,32 +860,37 @@ def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False):
         mark_results: wrap each run of visible result glyphs in RESULT_OPEN / RESULT_CLOSE.
     """
     try:
+        glyph_names, clusters = logical_order(glyph_names, clusters)
         result_glyphs = display_map.get(RESULT_GLYPHS_KEY, frozenset())
+        spans = cluster_spans(clusters, len(text))
+        pending_sources = {}
+        mark_decoder = MarkDecoder(text)
         pieces = []
-        marks_seen = {}
         inside_result = False
+        previous_cluster = None
+        previous_piece_is_base = False
         for glyph_name, cluster in zip(glyph_names, clusters):
             is_result = glyph_name in result_glyphs
             if mark_results and is_result != inside_result:
                 pieces.append(RESULT_OPEN if is_result else RESULT_CLOSE)
                 inside_result = is_result
+            piece_is_base = False
             if glyph_name in SOURCE_CHARACTER_GLYPHS:
                 # .notdef (browser fallback) and glyphs shared by several code points (every
-                # space-like character uses the space glyph) show the character that was typed.
-                pieces.append(text[cluster])
+                # space-like character, and every hidden default-ignorable, uses the space glyph).
+                if cluster not in pending_sources:
+                    pending_sources[cluster] = source_characters(text, cluster, spans[cluster])
+                queue = pending_sources[cluster]
+                pieces.append(queue.pop(0) if queue else text[cluster])
             elif glyph_name == constants.GLYPH_COMBINING_MARK:
-                source_character = text[cluster]
-                if unicodedata.normalize("NFD", source_character) != source_character:
-                    # HarfBuzz decomposed a precomposed character (e.g. U+00E9 -> e + U+0301).
-                    if pieces:
-                        pieces[-1] = source_character
-                else:
-                    # The k-th mark glyph of a cluster shows the k-th combining character after its base.
-                    marks_seen[cluster] = marks_seen.get(cluster, 0) + 1
-                    mark_index = cluster + marks_seen[cluster]
-                    pieces.append(text[mark_index] if mark_index < len(text) else "")
+                mark_decoder.decode(pieces, cluster, previous_cluster, previous_piece_is_base)
+                piece_is_base = previous_piece_is_base   # a further mark may extend the same base
             else:
-                pieces.append(display_map.get(glyph_name, f"<{glyph_name}>"))
+                pieces.append(composed_source(display_map.get(glyph_name, f"<{glyph_name}>"), text, cluster,
+                                              spans[cluster]))
+                piece_is_base = not is_result
+            previous_cluster = cluster
+            previous_piece_is_base = piece_is_base
         if mark_results and inside_result:
             pieces.append(RESULT_CLOSE)
         return "".join(pieces)
@@ -643,7 +923,8 @@ class HarfBuzzShaper:
                 font_bytes = font_file.read()
             self.face = uharfbuzz.Face(font_bytes)
             self.font = uharfbuzz.Font(self.face)
-            self.glyph_names = [self.font.glyph_to_string(glyph_id) for glyph_id in range(self.face.glyph_count)]
+            self.glyph_names = [constants.internal_glyph_name(self.font.glyph_to_string(glyph_id))
+                                for glyph_id in range(self.face.glyph_count)]
         except Exception as error:
             raise RuntimeError(f"HarfBuzzShaper({font_path}) failed: {error}") from error
 
@@ -691,6 +972,26 @@ class HarfBuzzShaper:
             raise RuntimeError(f"shape_full({text[:60]!r}) failed: {error}") from error
 
 
+def open_font(font_source, **options):
+    """Return a fontTools TTFont whose glyph names are the internal (build) names.
+
+    The shipped fonts carry PDF export names in their post table (`uni0031.aP1`, RT4-C C-1); every
+    test compares glyph names with the generator's, so the export prefix is removed here, before
+    any other table is decompiled with those names.
+
+    Args:
+        font_source: path or file object of a TTF / WOFF2.
+        options: extra keyword arguments for TTFont.
+    """
+    try:
+        from fontTools.ttLib import TTFont
+
+        font = TTFont(font_source, **options)
+        font.setGlyphOrder([constants.internal_glyph_name(name) for name in font.getGlyphOrder()])
+        return font
+    except Exception as error:
+        raise RuntimeError(f"open_font({font_source!r}) failed: {error}") from error
+
 def shape_with_cli(font_path, lines, scratch_path):
     """Shape many lines with one hb-shape CLI process; return (names, clusters) per line.
 
@@ -711,7 +1012,7 @@ def shape_with_cli(font_path, lines, scratch_path):
             names, clusters = [], []
             for item in output_line.strip()[1:-1].split("|"):
                 glyph_name, _, cluster_text = item.rpartition("=")
-                names.append(glyph_name)
+                names.append(constants.internal_glyph_name(glyph_name))
                 clusters.append(int(cluster_text))
             results.append((names, clusters))
         return results
