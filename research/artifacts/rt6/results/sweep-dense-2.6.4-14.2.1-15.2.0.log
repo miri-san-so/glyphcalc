@@ -1,0 +1,15 @@
+===== sweep =====
+[ 2.6.4        tiers-Regular]    2122 cuts: correct 0 no_result 2020 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 2.6.4   tiers-Regular ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[14.2.1        tiers-Regular]   68029 cuts: correct 782 no_result 66341 partial 906 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 11565 FETCH_2L 39728 FETCH_3L 3933 FETCH_4L 3690
+[14.2.1   tiers-Regular ss02]    4153 cuts: correct 94 no_result 3520 partial 539 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 592 FETCH_2L 996 FETCH_3L 562 FETCH_4L 562
+[15.2.0        tiers-Regular]   71425 cuts: correct 266 no_result 68068 partial 151 pending 2940 WRONG 0  tier hits EXPAND 108 UNHIDE 243 FETCH_1L 11808 FETCH_2L 40596 FETCH_3L 4347 FETCH_4L 4104
+[15.2.0   tiers-Regular ss02]    4587 cuts: correct 47 no_result 3845 partial 0 pending 695 WRONG 0  tier hits EXPAND 26 UNHIDE 42 FETCH_1L 634 FETCH_2L 1038 FETCH_3L 604 FETCH_4L 604
+[ 2.6.4         tiers-Strict]    2126 cuts: correct 0 no_result 2024 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 2.6.4    tiers-Strict ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[14.2.1         tiers-Strict]   68029 cuts: correct 782 no_result 66341 partial 906 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 11565 FETCH_2L 39728 FETCH_3L 3933 FETCH_4L 3690
+[14.2.1    tiers-Strict ss02]    4153 cuts: correct 94 no_result 3520 partial 539 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 592 FETCH_2L 996 FETCH_3L 562 FETCH_4L 562
+[15.2.0         tiers-Strict]   71448 cuts: correct 267 no_result 68089 partial 151 pending 2941 WRONG 0  tier hits EXPAND 109 UNHIDE 246 FETCH_1L 11811 FETCH_2L 40599 FETCH_3L 4350 FETCH_4L 4107
+[15.2.0    tiers-Strict ss02]    4599 cuts: correct 47 no_result 3857 partial 0 pending 695 WRONG 0  tier hits EXPAND 26 UNHIDE 44 FETCH_1L 636 FETCH_2L 1040 FETCH_3L 606 FETCH_4L 606
+elapsed 240 s
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a70b9ba0532abd469/research/artifacts/rt6/results/sweep-dense.json

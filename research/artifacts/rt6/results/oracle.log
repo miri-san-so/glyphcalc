@@ -1,0 +1,39 @@
+===== oracle =====
+[Regular boundary      ]   1728/  1728 pass, computed 1452, aborts 0, differs from main 0, correct 1728 no_result 0 partial 0 pending 0 WRONG 0
+[Regular late          ]   1500/  1500 pass, computed 1500, aborts 0, differs from main 0, correct 1500 no_result 0 partial 0 pending 0 WRONG 0
+[Regular carry         ]   1540/  1540 pass, computed 1538, aborts 0, differs from main 0, correct 1540 no_result 0 partial 0 pending 0 WRONG 0
+[Regular packed        ]    183/   183 pass, computed 144, aborts 0, differs from main 0, correct 183 no_result 0 partial 0 pending 0 WRONG 0
+[Regular interact      ]    981/   981 pass, computed 640, aborts 0, differs from main 0, correct 981 no_result 0 partial 0 pending 0 WRONG 0
+[Regular interact+ss02 ]    200/   200 pass, computed 161, aborts 0, differs from main 0, correct 200 no_result 0 partial 0 pending 0 WRONG 0
+[Regular misread       ]    110/   110 pass, computed 2, aborts 0, differs from main 0, correct 110 no_result 0 partial 0 pending 0 WRONG 0
+[Regular random        ] 100000/100000 pass, computed 23101, aborts 0, differs from main 0, correct 100000 no_result 0 partial 0 pending 0 WRONG 0
+[Regular ss02          ]      7/     7 pass, computed 6, aborts 0, differs from main 0, correct 7 no_result 0 partial 0 pending 0 WRONG 0
+[Regular ss02+ss02     ]      7/     7 pass, computed 6, aborts 0, differs from main 0, correct 7 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  boundary      ]   1728/  1728 pass, computed 1452, aborts 0, differs from main 0, correct 1728 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  late          ]   1500/  1500 pass, computed 1500, aborts 0, differs from main 0, correct 1500 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  carry         ]   1540/  1540 pass, computed 1538, aborts 0, differs from main 0, correct 1540 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  packed        ]    183/   183 pass, computed 176, aborts 0, differs from main 0, correct 183 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  interact      ]    937/   981 pass, computed 604, aborts 0, differs from main 0, correct 937 no_result 44 partial 0 pending 0 WRONG 0
+    FAIL no_result '=1\u061c222222222222222222223+1='
+         tiers '=1\u061c222222222222222222223+1='
+      expected '=1\u061c222222222222222222223+1=1222222222222222222224'
+          main '=1\u061c222222222222222222223+1='
+    FAIL no_result '=12\u061c22222222222222222223+1='
+         tiers '=12\u061c22222222222222222223+1='
+      expected '=12\u061c22222222222222222223+1=1222222222222222222224'
+          main '=12\u061c22222222222222222223+1='
+    FAIL no_result '=122\u061c2222222222222222223+1='
+         tiers '=122\u061c2222222222222222223+1='
+      expected '=122\u061c2222222222222222223+1=1222222222222222222224'
+          main '=122\u061c2222222222222222223+1='
+    FAIL no_result '=12222\u061c22222222222222223+1='
+         tiers '=12222\u061c22222222222222223+1='
+      expected '=12222\u061c22222222222222223+1=1222222222222222222224'
+          main '=12222\u061c22222222222222223+1='
+[Strict  interact+ss02 ]    200/   200 pass, computed 155, aborts 0, differs from main 0, correct 200 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  misread       ]    110/   110 pass, computed 1, aborts 0, differs from main 0, correct 110 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  random        ] 100000/100000 pass, computed 23284, aborts 0, differs from main 0, correct 100000 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  ss02          ]      7/     7 pass, computed 6, aborts 0, differs from main 0, correct 7 no_result 0 partial 0 pending 0 WRONG 0
+[Strict  ss02+ss02     ]      7/     7 pass, computed 6, aborts 0, differs from main 0, correct 7 no_result 0 partial 0 pending 0 WRONG 0
+elapsed 404 s
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a70b9ba0532abd469/research/artifacts/rt6/results/oracle.json

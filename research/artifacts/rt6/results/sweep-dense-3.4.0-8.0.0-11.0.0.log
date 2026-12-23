@@ -1,0 +1,15 @@
+===== sweep =====
+[ 3.4.0        tiers-Regular]    2122 cuts: correct 0 no_result 2020 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 3.4.0   tiers-Regular ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 8.0.0        tiers-Regular]    2122 cuts: correct 0 no_result 2020 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 8.0.0   tiers-Regular ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[11.0.0        tiers-Regular]    2122 cuts: correct 0 no_result 2020 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[11.0.0   tiers-Regular ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 3.4.0         tiers-Strict]    2126 cuts: correct 0 no_result 2024 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 3.4.0    tiers-Strict ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 8.0.0         tiers-Strict]    2126 cuts: correct 0 no_result 2024 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[ 8.0.0    tiers-Strict ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[11.0.0         tiers-Strict]    2126 cuts: correct 0 no_result 2024 partial 102 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+[11.0.0    tiers-Strict ss02]     306 cuts: correct 0 no_result 253 partial 53 pending 0 WRONG 0  tier hits EXPAND 0 UNHIDE 0 FETCH_1L 0 FETCH_2L 0 FETCH_3L 0 FETCH_4L 0
+elapsed 16 s
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a70b9ba0532abd469/research/artifacts/rt6/results/sweep-dense.json

@@ -1,0 +1,164 @@
+{
+ "LCD": {
+  "boundary": {
+   "cases": 1728,
+   "pass": 1728,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 1452,
+   "outcomes": {
+    "correct": 1728,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "late": {
+   "cases": 1500,
+   "pass": 1500,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 1500,
+   "outcomes": {
+    "correct": 1500,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "carry": {
+   "cases": 1540,
+   "pass": 1540,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 1538,
+   "outcomes": {
+    "correct": 1540,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "packed": {
+   "cases": 183,
+   "pass": 183,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 144,
+   "outcomes": {
+    "correct": 183,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "interact": {
+   "cases": 981,
+   "pass": 981,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 640,
+   "outcomes": {
+    "correct": 981,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "interact+ss02": {
+   "cases": 200,
+   "pass": 200,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 161,
+   "outcomes": {
+    "correct": 200,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "misread": {
+   "cases": 110,
+   "pass": 110,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 2,
+   "outcomes": {
+    "correct": 110,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "random": {
+   "cases": 20000,
+   "pass": 20000,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 4662,
+   "outcomes": {
+    "correct": 20000,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "ss02": {
+   "cases": 7,
+   "pass": 7,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 6,
+   "outcomes": {
+    "correct": 7,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  },
+  "ss02+ss02": {
+   "cases": 7,
+   "pass": 7,
+   "aborts": 0,
+   "main_differs": 0,
+   "computed": 6,
+   "outcomes": {
+    "correct": 7,
+    "no_result": 0,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "failures": [],
+   "diffs": []
+  }
+ }
+}

@@ -1,0 +1,22 @@
+[pdf-text] Chrome Regular 31/31 lines equal the typed text
+[pdf-text] Chrome Regular: 74 ActualText spans in the PDF
+[pdf-text] Chrome Regular: plain pdfminer extract_text (informational, ActualText-unaware): 59 lines with text, 1634 NUL-only lines; first lines ['<NUL><NUL>1<NUL>', '<NUL><NUL>×<NUL><NUL>', '<NUL><NUL>9<NUL>', '<NUL>\tok', '<NUL><NUL>871<NUL>', '129<NUL>', '<NUL><NUL>5<NUL>', '3<NUL>']
+[pdf-text] Chrome Strict 21/21 lines equal the typed text
+[pdf-text] Chrome Strict: 46 ActualText spans in the PDF
+[pdf-text] Chrome Strict: plain pdfminer extract_text (informational, ActualText-unaware): 44 lines with text, 1130 NUL-only lines; first lines ['<NUL>\tok', '<NUL>\t7<NUL>', '<NUL><NUL>36<NUL>', '<NUL><NUL>9<NUL>', '<NUL><NUL>871<NUL>', '=129<NUL>', '=3<NUL>', '<NUL><NUL>5<NUL>']
+[pdf-text] WebKit Regular 31/31 lines equal the typed text
+[pdf-text] WebKit Regular PDFKit 29/31 lines equal the typed text
+    MISMATCH (PDFKit) typed='total -555555555555555555555.25+1= ok' extracted='total -555555555555555555555.25+1='
+    MISMATCH (PDFKit) typed='1+1= 100000000000000000000-1= 22/7=' extracted='1+1=  100000000000000000000-1=                     22'
+    MISMATCH (PDFKit) typed=None extracted=['/']
+[pdf-text] WebKit Strict 21/21 lines equal the typed text
+[pdf-text] WebKit Strict PDFKit 21/21 lines equal the typed text
+[pdf-text] Firefox Regular 31/31 lines equal the typed text
+[pdf-text] Firefox Regular PDFKit 29/31 lines equal the typed text
+    MISMATCH (PDFKit) typed='total -555555555555555555555.25+1= ok' extracted='total -555555555555555555555.25+1='
+    MISMATCH (PDFKit) typed='1+1= 100000000000000000000-1= 22/7=' extracted='1+1=  100000000000000000000-1='
+    MISMATCH (PDFKit) typed=None extracted=['ok 22/7=']
+[pdf-text] Firefox Strict 21/21 lines equal the typed text
+[pdf-text] Firefox Strict PDFKit 21/21 lines equal the typed text
+[pdf-text] report: ../research/artifacts/rt6/results/pdf-text-tiers.json (12.1s)
+[pdf-text] FAILED: 6 mismatch(es)

@@ -1,0 +1,62 @@
+{
+ "Regular": {
+  "hidden": 88,
+  "internal": 151,
+  "problems": [],
+  "problem_count": 0,
+  "post_samples": {
+   "hd1P_0": "uni0030.hd1P_0",
+   "hd1P_1": "uni0031.hd1P_1",
+   "hd1P_2": "uni0032.hd1P_2",
+   "hd4N_9": "uni0039.hd4N_9",
+   "hpt4": "uni002E.hpt4",
+   "hpad4": "uni0020.hpad4",
+   "ovf1": "uni0020.ovf1",
+   "topL": "uni0020.topL",
+   "topLX": "uni0020.topLX",
+   "vL": "uni0020.vL"
+  },
+  "post_prefix_mismatch": [],
+  "post_prefix_mismatch_count": 0
+ },
+ "Strict": {
+  "hidden": 88,
+  "internal": 151,
+  "problems": [],
+  "problem_count": 0,
+  "post_samples": {
+   "hd1P_0": "uni0030.hd1P_0",
+   "hd1P_1": "uni0031.hd1P_1",
+   "hd1P_2": "uni0032.hd1P_2",
+   "hd4N_9": "uni0039.hd4N_9",
+   "hpt4": "uni002E.hpt4",
+   "hpad4": "uni0020.hpad4",
+   "ovf1": "uni0020.ovf1",
+   "topL": "uni0020.topL",
+   "topLX": "uni0020.topLX",
+   "vL": "uni0020.vL"
+  },
+  "post_prefix_mismatch": [],
+  "post_prefix_mismatch_count": 0
+ },
+ "LCD": {
+  "hidden": 88,
+  "internal": 151,
+  "problems": [],
+  "problem_count": 0,
+  "post_samples": {
+   "hd1P_0": "uni0030.hd1P_0",
+   "hd1P_1": "uni0031.hd1P_1",
+   "hd1P_2": "uni0032.hd1P_2",
+   "hd4N_9": "uni0039.hd4N_9",
+   "hpt4": "uni002E.hpt4",
+   "hpad4": "uni0020.hpad4",
+   "ovf1": "uni0020.ovf1",
+   "topL": "uni0020.topL",
+   "topLX": "uni0020.topLX",
+   "vL": "uni0020.vL"
+  },
+  "post_prefix_mismatch": [],
+  "post_prefix_mismatch_count": 0
+ }
+}

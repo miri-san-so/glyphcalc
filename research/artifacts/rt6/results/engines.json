@@ -1,0 +1,1769 @@
+[
+ {
+  "version": "2.6.4",
+  "style": "Regular",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 1,
+    "examples": [
+     {
+      "input": "1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= ",
+      "tiers": " 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2",
+      "main": " 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1=",
+      "outcome": "correct",
+      "ok": true
+     }
+    ]
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 955,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 45
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": [
+     {
+      "input": "1͏222222222222222222223+1=",
+      "tiers": "1͏222222222222222222223+1=1222222222222222222224",
+      "main": "1͏222222222222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "12͏22222222222222222223+1=",
+      "tiers": "12͏22222222222222222223+1=1222222222222222222224",
+      "main": "12͏22222222222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "122͏2222222222222222223+1=",
+      "tiers": "122͏2222222222222222223+1=1222222222222222222224",
+      "main": "122͏2222222222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "12222222͏22222222222223+1=",
+      "tiers": "12222222͏22222222222223+1=1222222222222222222224",
+      "main": "12222222͏22222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "122222222͏2222222222223+1=",
+      "tiers": "122222222͏2222222222223+1=1222222222222222222224",
+      "main": "122222222͏2222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "122222222222222222͏2223+1=",
+      "tiers": "122222222222222222͏2223+1=1222222222222222222224",
+      "main": "122222222222222222͏2223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "1222222222222222222͏223+1=",
+      "tiers": "1222222222222222222͏223+1=1222222222222222222224",
+      "main": "1222222222222222222͏223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "122222222222222222222͏3+1=",
+      "tiers": "122222222222222222222͏3+1=1222222222222222222224",
+      "main": "122222222222222222222͏3+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "1222222222222222222223͏+1=",
+      "tiers": "1222222222222222222223͏+1=1222222222222222222224",
+      "main": "1222222222222222222223͏+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "1222222222222222222223+͏1=",
+      "tiers": "1222222222222222222223+͏1=1222222222222222222224",
+      "main": "1222222222222222222223+͏1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "1222222222222222222223+1͏=",
+      "tiers": "1222222222222222222223+1͏=1222222222222222222224",
+      "main": "1222222222222222222223+1͏=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "1͏+1222222222222222222223=",
+      "tiers": "1͏+1222222222222222222223=1222222222222222222224",
+      "main": "1͏+1222222222222222222223=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     }
+    ]
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "3.4.0",
+  "style": "Regular",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 1000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "8.0.0",
+  "style": "Regular",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 1000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "11.0.0",
+  "style": "Regular",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 1000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "14.2.1",
+  "style": "Regular",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 1000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "15.2.0",
+  "style": "Regular",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 1000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "2.6.4",
+  "style": "Strict",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 910,
+     "no_result": 45,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 45
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": [
+     {
+      "input": "=1͏222222222222222222223+1=",
+      "tiers": "=1͏222222222222222222223+1=1222222222222222222224",
+      "main": "=1͏222222222222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=12͏22222222222222222223+1=",
+      "tiers": "=12͏22222222222222222223+1=1222222222222222222224",
+      "main": "=12͏22222222222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=122͏2222222222222222223+1=",
+      "tiers": "=122͏2222222222222222223+1=1222222222222222222224",
+      "main": "=122͏2222222222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=12222222͏22222222222223+1=",
+      "tiers": "=12222222͏22222222222223+1=1222222222222222222224",
+      "main": "=12222222͏22222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=122222222͏2222222222223+1=",
+      "tiers": "=122222222͏2222222222223+1=1222222222222222222224",
+      "main": "=122222222͏2222222222223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222͏2223+1=",
+      "tiers": "=122222222222222222͏2223+1=1222222222222222222224",
+      "main": "=122222222222222222͏2223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222͏223+1=",
+      "tiers": "=1222222222222222222͏223+1=1222222222222222222224",
+      "main": "=1222222222222222222͏223+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222222͏3+1=",
+      "tiers": "=122222222222222222222͏3+1=1222222222222222222224",
+      "main": "=122222222222222222222͏3+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223͏+1=",
+      "tiers": "=1222222222222222222223͏+1=1222222222222222222224",
+      "main": "=1222222222222222222223͏+1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+͏1=",
+      "tiers": "=1222222222222222222223+͏1=1222222222222222222224",
+      "main": "=1222222222222222222223+͏1=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+1͏=",
+      "tiers": "=1222222222222222222223+1͏=1222222222222222222224",
+      "main": "=1222222222222222222223+1͏=1222222222222222222224",
+      "outcome": "WRONG",
+      "ok": true
+     },
+     {
+      "input": "=1؜222222222222222222223+1=",
+      "tiers": "=1؜222222222222222222223+1=",
+      "main": "=1؜222222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     }
+    ]
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "3.4.0",
+  "style": "Strict",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 955,
+     "no_result": 45,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": [
+     {
+      "input": "=1؜222222222222222222223+1=",
+      "tiers": "=1؜222222222222222222223+1=",
+      "main": "=1؜222222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12؜22222222222222222223+1=",
+      "tiers": "=12؜22222222222222222223+1=",
+      "main": "=12؜22222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122؜2222222222222222223+1=",
+      "tiers": "=122؜2222222222222222223+1=",
+      "main": "=122؜2222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12222222؜22222222222223+1=",
+      "tiers": "=12222222؜22222222222223+1=",
+      "main": "=12222222؜22222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222؜2222222222223+1=",
+      "tiers": "=122222222؜2222222222223+1=",
+      "main": "=122222222؜2222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222؜2223+1=",
+      "tiers": "=122222222222222222؜2223+1=",
+      "main": "=122222222222222222؜2223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222؜223+1=",
+      "tiers": "=1222222222222222222؜223+1=",
+      "main": "=1222222222222222222؜223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222222؜3+1=",
+      "tiers": "=122222222222222222222؜3+1=",
+      "main": "=122222222222222222222؜3+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223؜+1=",
+      "tiers": "=1222222222222222222223؜+1=",
+      "main": "=1222222222222222222223؜+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+؜1=",
+      "tiers": "=1222222222222222222223+؜1=",
+      "main": "=1222222222222222222223+؜1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+1؜=",
+      "tiers": "=1222222222222222222223+1؜=",
+      "main": "=1222222222222222222223+1؜=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1؜+1222222222222222222223=",
+      "tiers": "=1؜+1222222222222222222223=",
+      "main": "=1؜+1222222222222222222223=",
+      "outcome": "no_result",
+      "ok": true
+     }
+    ]
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "8.0.0",
+  "style": "Strict",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 955,
+     "no_result": 45,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": [
+     {
+      "input": "=1؜222222222222222222223+1=",
+      "tiers": "=1؜222222222222222222223+1=",
+      "main": "=1؜222222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12؜22222222222222222223+1=",
+      "tiers": "=12؜22222222222222222223+1=",
+      "main": "=12؜22222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122؜2222222222222222223+1=",
+      "tiers": "=122؜2222222222222222223+1=",
+      "main": "=122؜2222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12222222؜22222222222223+1=",
+      "tiers": "=12222222؜22222222222223+1=",
+      "main": "=12222222؜22222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222؜2222222222223+1=",
+      "tiers": "=122222222؜2222222222223+1=",
+      "main": "=122222222؜2222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222؜2223+1=",
+      "tiers": "=122222222222222222؜2223+1=",
+      "main": "=122222222222222222؜2223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222؜223+1=",
+      "tiers": "=1222222222222222222؜223+1=",
+      "main": "=1222222222222222222؜223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222222؜3+1=",
+      "tiers": "=122222222222222222222؜3+1=",
+      "main": "=122222222222222222222؜3+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223؜+1=",
+      "tiers": "=1222222222222222222223؜+1=",
+      "main": "=1222222222222222222223؜+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+؜1=",
+      "tiers": "=1222222222222222222223+؜1=",
+      "main": "=1222222222222222222223+؜1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+1؜=",
+      "tiers": "=1222222222222222222223+1؜=",
+      "main": "=1222222222222222222223+1؜=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1؜+1222222222222222222223=",
+      "tiers": "=1؜+1222222222222222222223=",
+      "main": "=1؜+1222222222222222222223=",
+      "outcome": "no_result",
+      "ok": true
+     }
+    ]
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "11.0.0",
+  "style": "Strict",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 955,
+     "no_result": 45,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": [
+     {
+      "input": "=1؜222222222222222222223+1=",
+      "tiers": "=1؜222222222222222222223+1=",
+      "main": "=1؜222222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12؜22222222222222222223+1=",
+      "tiers": "=12؜22222222222222222223+1=",
+      "main": "=12؜22222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122؜2222222222222222223+1=",
+      "tiers": "=122؜2222222222222222223+1=",
+      "main": "=122؜2222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12222222؜22222222222223+1=",
+      "tiers": "=12222222؜22222222222223+1=",
+      "main": "=12222222؜22222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222؜2222222222223+1=",
+      "tiers": "=122222222؜2222222222223+1=",
+      "main": "=122222222؜2222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222؜2223+1=",
+      "tiers": "=122222222222222222؜2223+1=",
+      "main": "=122222222222222222؜2223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222؜223+1=",
+      "tiers": "=1222222222222222222؜223+1=",
+      "main": "=1222222222222222222؜223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222222؜3+1=",
+      "tiers": "=122222222222222222222؜3+1=",
+      "main": "=122222222222222222222؜3+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223؜+1=",
+      "tiers": "=1222222222222222222223؜+1=",
+      "main": "=1222222222222222222223؜+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+؜1=",
+      "tiers": "=1222222222222222222223+؜1=",
+      "main": "=1222222222222222222223+؜1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+1؜=",
+      "tiers": "=1222222222222222222223+1؜=",
+      "main": "=1222222222222222222223+1؜=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1؜+1222222222222222222223=",
+      "tiers": "=1؜+1222222222222222222223=",
+      "main": "=1؜+1222222222222222222223=",
+      "outcome": "no_result",
+      "ok": true
+     }
+    ]
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "14.2.1",
+  "style": "Strict",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 955,
+     "no_result": 45,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": [
+     {
+      "input": "=1؜222222222222222222223+1=",
+      "tiers": "=1؜222222222222222222223+1=",
+      "main": "=1؜222222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12؜22222222222222222223+1=",
+      "tiers": "=12؜22222222222222222223+1=",
+      "main": "=12؜22222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122؜2222222222222222223+1=",
+      "tiers": "=122؜2222222222222222223+1=",
+      "main": "=122؜2222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12222222؜22222222222223+1=",
+      "tiers": "=12222222؜22222222222223+1=",
+      "main": "=12222222؜22222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222؜2222222222223+1=",
+      "tiers": "=122222222؜2222222222223+1=",
+      "main": "=122222222؜2222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222؜2223+1=",
+      "tiers": "=122222222222222222؜2223+1=",
+      "main": "=122222222222222222؜2223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222؜223+1=",
+      "tiers": "=1222222222222222222؜223+1=",
+      "main": "=1222222222222222222؜223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222222؜3+1=",
+      "tiers": "=122222222222222222222؜3+1=",
+      "main": "=122222222222222222222؜3+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223؜+1=",
+      "tiers": "=1222222222222222222223؜+1=",
+      "main": "=1222222222222222222223؜+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+؜1=",
+      "tiers": "=1222222222222222222223+؜1=",
+      "main": "=1222222222222222222223+؜1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+1؜=",
+      "tiers": "=1222222222222222222223+1؜=",
+      "main": "=1222222222222222222223+1؜=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1؜+1222222222222222222223=",
+      "tiers": "=1؜+1222222222222222222223=",
+      "main": "=1؜+1222222222222222222223=",
+      "outcome": "no_result",
+      "ok": true
+     }
+    ]
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ },
+ {
+  "version": "15.2.0",
+  "style": "Strict",
+  "groups": {
+   "boundary": {
+    "cases": 1728,
+    "outcomes": {
+     "correct": 1728,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "late": {
+    "cases": 1500,
+    "outcomes": {
+     "correct": 1500,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "carry": {
+    "cases": 1540,
+    "outcomes": {
+     "correct": 1540,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "packed": {
+    "cases": 183,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "interact": {
+    "cases": 1000,
+    "outcomes": {
+     "correct": 955,
+     "no_result": 45,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": [
+     {
+      "input": "=1؜222222222222222222223+1=",
+      "tiers": "=1؜222222222222222222223+1=",
+      "main": "=1؜222222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12؜22222222222222222223+1=",
+      "tiers": "=12؜22222222222222222223+1=",
+      "main": "=12؜22222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122؜2222222222222222223+1=",
+      "tiers": "=122؜2222222222222222223+1=",
+      "main": "=122؜2222222222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=12222222؜22222222222223+1=",
+      "tiers": "=12222222؜22222222222223+1=",
+      "main": "=12222222؜22222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222؜2222222222223+1=",
+      "tiers": "=122222222؜2222222222223+1=",
+      "main": "=122222222؜2222222222223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222؜2223+1=",
+      "tiers": "=122222222222222222؜2223+1=",
+      "main": "=122222222222222222؜2223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222؜223+1=",
+      "tiers": "=1222222222222222222؜223+1=",
+      "main": "=1222222222222222222؜223+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=122222222222222222222؜3+1=",
+      "tiers": "=122222222222222222222؜3+1=",
+      "main": "=122222222222222222222؜3+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223؜+1=",
+      "tiers": "=1222222222222222222223؜+1=",
+      "main": "=1222222222222222222223؜+1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+؜1=",
+      "tiers": "=1222222222222222222223+؜1=",
+      "main": "=1222222222222222222223+؜1=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1222222222222222222223+1؜=",
+      "tiers": "=1222222222222222222223+1؜=",
+      "main": "=1222222222222222222223+1؜=",
+      "outcome": "no_result",
+      "ok": true
+     },
+     {
+      "input": "=1؜+1222222222222222222223=",
+      "tiers": "=1؜+1222222222222222222223=",
+      "main": "=1؜+1222222222222222222223=",
+      "outcome": "no_result",
+      "ok": true
+     }
+    ]
+   },
+   "misread": {
+    "cases": 110,
+    "outcomes": {
+     "correct": 110,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   },
+   "random": {
+    "cases": 3000,
+    "outcomes": {
+     "correct": 3000,
+     "no_result": 0,
+     "partial": 0,
+     "pending": 0,
+     "WRONG": 0
+    },
+    "engine_failures": 0,
+    "differs_from_main": 0,
+    "examples": []
+   }
+  }
+ }
+]

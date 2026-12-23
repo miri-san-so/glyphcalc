@@ -1,0 +1,70 @@
+{
+ "Regular": [
+  {
+   "input": "100000000000000000000+1=",
+   "before_expand": 73,
+   "after_expand": 213,
+   "final": 213,
+   "caps": 191,
+   "caps_inside_expand": 140
+  },
+  {
+   "input": "1+2+3+444444444444444444444=",
+   "before_expand": 95,
+   "after_expand": 235,
+   "final": 235,
+   "caps": 209,
+   "caps_inside_expand": 140
+  },
+  {
+   "input": "1+1= 100000000000000000000+1= 12×9= 22/7= 99999999999999999999+1=",
+   "before_expand": 330,
+   "after_expand": 470,
+   "final": 477,
+   "caps": 414,
+   "caps_inside_expand": 140
+  },
+  {
+   "input": "99999999999999999999.99999999+0.00000001=",
+   "before_expand": 72,
+   "after_expand": 72,
+   "final": 72,
+   "caps": 33,
+   "caps_inside_expand": 0
+  }
+ ],
+ "Strict": [
+  {
+   "input": "=100000000000000000000+1=",
+   "before_expand": 74,
+   "after_expand": 214,
+   "final": 214,
+   "caps": 191,
+   "caps_inside_expand": 140
+  },
+  {
+   "input": "=1+2+3+444444444444444444444=",
+   "before_expand": 96,
+   "after_expand": 236,
+   "final": 236,
+   "caps": 209,
+   "caps_inside_expand": 140
+  },
+  {
+   "input": "=1+1= =100000000000000000000+1= =12×9= =22/7= =99999999999999999999+1=",
+   "before_expand": 335,
+   "after_expand": 475,
+   "final": 482,
+   "caps": 414,
+   "caps_inside_expand": 140
+  },
+  {
+   "input": "=99999999999999999999.99999999+0.00000001=",
+   "before_expand": 73,
+   "after_expand": 73,
+   "final": 73,
+   "caps": 33,
+   "caps_inside_expand": 0
+  }
+ ]
+}

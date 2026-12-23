@@ -1,0 +1,72 @@
+[abort GlyphCalcTiers-Strict] =129+871=                                    aborted   71: correct    1 no-result   70 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =3-5=                                        aborted   65: correct    0 no-result   65 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1−2=                                        aborted   65: correct    0 no-result   65 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =12×9=                                       aborted   79: correct    0 no-result   79 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =17/5=                                       aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =7÷0=                                        aborted    6: correct    0 no-result    6 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1+1=                                        aborted   65: correct    0 no-result   65 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999+99999999999999999999=  aborted   57: correct    0 no-result   57 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999+1=                     aborted   62: correct    1 no-result   61 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1-99999999999999999999=                     aborted   61: correct    0 no-result   61 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =10000000000000000000-1=                     aborted   62: correct    1 no-result   61 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999-10000000000000000000=  aborted   57: correct    1 no-result   56 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999*9=                     aborted   65: correct    1 no-result   64 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999×7=                     aborted   65: correct    1 no-result   64 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999/7=                     aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =10000000000000000000÷9=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =12345678901234567890-98765432109876543210=  aborted   57: correct    0 no-result   57 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =98765432109876543210/3=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1.5+2.25=                                   aborted   57: correct    0 no-result   57 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =-3+5=                                       aborted   65: correct    0 no-result   65 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =0.5-0.5=                                    aborted   61: correct    0 no-result   61 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =-1.25-0.75=                                 aborted   50: correct    0 no-result   50 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =10−2−3=                                     aborted   96: correct    0 no-result   96 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1-2+3-4=                                    aborted  118: correct    0 no-result  118 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1+2+3+4=                                    aborted  118: correct    0 no-result  118 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =22/7=                                       aborted   48: correct    1 no-result   47 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1/7=                                        aborted   48: correct    1 no-result   47 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =10/3=                                       aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1/6=                                        aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =7/8=                                        aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999÷7=                     aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =10000000000000000000/7=                     aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =-99999999999999999999.99999999-999999999999 aborted   62: correct    1 no-result   61 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999.99999999+0.00000001=   aborted   46: correct    1 no-result   45 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =129+871= =3-5= =12×9= =17/5=                aborted  111: correct    0 no-result  109 partial    2 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =22/7= =1/7= =10/3= =7/8= =15/5=             aborted   61: correct    0 no-result   58 partial    3 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999+99999999999999999999=  aborted   64: correct    1 no-result   60 partial    3 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1.5+2= =-3+5= =1-2+3-4= =0.1+0.2=           aborted   99: correct    1 no-result   95 partial    3 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999×99999999999999999999=  aborted  104: correct    1 no-result  103 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1×99999999999999999999=                     aborted  117: correct    0 no-result  117 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =512*512=                                    aborted  147: correct    1 no-result  146 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =7777777777×77777777779=                     aborted  150: correct    1 no-result  149 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1×999999999999999999999=                    aborted  112: correct  112 no-result    0 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =3×7= =45×67= =891×234= =5678*9012=          aborted  155: correct    0 no-result  152 partial    3 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =9999999999999999999999999999999999999999999 aborted   70: correct    0 no-result   70 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =9999999999999999999999999999999999999999999 aborted   70: correct    1 no-result   69 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1111111111111111111111111111111111111111111 aborted   70: correct    1 no-result   69 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =9999999999999999999999999999999999999999999 aborted   83: correct    1 no-result   80 partial    2 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =-999999999999999999999999999999999999999999 aborted   48: correct    1 no-result   47 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =99999999999999999999+1=                     aborted   62: correct    1 no-result   61 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =100000000000000000000-1=                    aborted   88: correct    1 no-result   87 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1-100000000000000000000=                    aborted   87: correct    0 no-result   87 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1+999999999999999999999+2−3=                aborted  105: correct    0 no-result  105 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =999999999999999999999.5+0.5=                aborted   79: correct    1 no-result   78 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =-9999999999999999999999+1=                  aborted   86: correct    1 no-result   85 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict] =1+1= =999999999999999999999+1= =2-3= =99999 aborted   76: correct    1 no-result   71 partial    4 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =17/5=                                       aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =7÷0=                                        aborted    6: correct    0 no-result    6 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =99999999999999999999/7=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =10000000000000000000÷9=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =98765432109876543210/3=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =22/7=                                       aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =1/7=                                        aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =10/3=                                       aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =1/6=                                        aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =7/8=                                        aborted   46: correct    0 no-result   46 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =99999999999999999999÷7=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =10000000000000000000/7=                     aborted   35: correct    1 no-result   34 partial    0 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =129+871= =3-5= =12×9= =17/5=                aborted  111: correct    0 no-result  109 partial    2 pending    0 WRONG    0
+[abort GlyphCalcTiers-Strict [ss02]] =22/7= =1/7= =10/3= =7/8= =15/5=             aborted   62: correct    0 no-result   58 partial    4 pending    0 WRONG    0
+ABORT SAFETY GlyphCalcTiers-Strict: 4644 aborted shapings -> correct 148, no result 4470, partial 26, pending 0, WRONG 0 => FAIL-CLOSED -> research/artifacts/rt6/results/abort-safety-tiers-Strict.json
+per-lookup abort hits (all lines, all pads): {'GLUE': 199, 'TAG': 156, 'CONFIRM': 148, 'FETCH_1': 446, 'FETCH_2': 698, 'FETCH_3': 182, 'FETCH_4': 152, 'FETCH_1L': 191, 'FETCH_2L': 72, 'NORMALIZE': 84, 'LOCAL': 120, 'ZEROS': 210, 'SEAL': 190, 'REVEAL': 36, 'burners': 210, 'MUL_FILL_A0': 163, 'MUL_CSA': 193, 'MUL_CARRY': 14, 'MUL_READ': 343, 'COPY_A': 510, 'REMAINDER': 60, 'RIPPLE': 6, 'PAD_OPERANDS': 4, 'FETCH_3L': 35, 'MUL_FILL_A': 192, 'FETCH_4L': 30}

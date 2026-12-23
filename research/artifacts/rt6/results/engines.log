@@ -1,0 +1,108 @@
+===== engines =====
+[ 2.6.4 Regular boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Regular late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Regular carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Regular packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 1
+     {'input': '1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= ', 'tiers': ' 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2 1+1=2', 'main': ' 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1= 1+1=', 'outcome': 'correct', 'ok': True}
+[ 2.6.4 Regular interact ]   1000: correct 955 no_result 0 partial 0 pending 0 WRONG 45 engine-failures 0 differs-from-main 0
+     {'input': '1͏222222222222222222223+1=', 'tiers': '1͏222222222222222222223+1=1222222222222222222224', 'main': '1͏222222222222222222223+1=1222222222222222222224', 'outcome': 'WRONG', 'ok': True}
+     {'input': '12͏22222222222222222223+1=', 'tiers': '12͏22222222222222222223+1=1222222222222222222224', 'main': '12͏22222222222222222223+1=1222222222222222222224', 'outcome': 'WRONG', 'ok': True}
+     {'input': '122͏2222222222222222223+1=', 'tiers': '122͏2222222222222222223+1=1222222222222222222224', 'main': '122͏2222222222222222223+1=1222222222222222222224', 'outcome': 'WRONG', 'ok': True}
+[ 2.6.4 Regular misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Regular random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Regular boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Regular late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Regular carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Regular packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Regular interact ]   1000: correct 1000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Regular misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Regular random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Regular boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Regular late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Regular carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Regular packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Regular interact ]   1000: correct 1000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Regular misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Regular random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Regular boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Regular late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Regular carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Regular packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Regular interact ]   1000: correct 1000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Regular misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Regular random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Regular boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Regular late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Regular carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Regular packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Regular interact ]   1000: correct 1000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Regular misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Regular random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Regular boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Regular late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Regular carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Regular packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Regular interact ]   1000: correct 1000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Regular misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Regular random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Strict  boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Strict  late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Strict  carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Strict  packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Strict  interact ]   1000: correct 910 no_result 45 partial 0 pending 0 WRONG 45 engine-failures 0 differs-from-main 0
+     {'input': '=1͏222222222222222222223+1=', 'tiers': '=1͏222222222222222222223+1=1222222222222222222224', 'main': '=1͏222222222222222222223+1=1222222222222222222224', 'outcome': 'WRONG', 'ok': True}
+     {'input': '=12͏22222222222222222223+1=', 'tiers': '=12͏22222222222222222223+1=1222222222222222222224', 'main': '=12͏22222222222222222223+1=1222222222222222222224', 'outcome': 'WRONG', 'ok': True}
+     {'input': '=122͏2222222222222222223+1=', 'tiers': '=122͏2222222222222222223+1=1222222222222222222224', 'main': '=122͏2222222222222222223+1=1222222222222222222224', 'outcome': 'WRONG', 'ok': True}
+[ 2.6.4 Strict  misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 2.6.4 Strict  random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Strict  boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Strict  late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Strict  carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Strict  packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Strict  interact ]   1000: correct 955 no_result 45 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+     {'input': '=1\u061c222222222222222222223+1=', 'tiers': '=1\u061c222222222222222222223+1=', 'main': '=1\u061c222222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=12\u061c22222222222222222223+1=', 'tiers': '=12\u061c22222222222222222223+1=', 'main': '=12\u061c22222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=122\u061c2222222222222222223+1=', 'tiers': '=122\u061c2222222222222222223+1=', 'main': '=122\u061c2222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+[ 3.4.0 Strict  misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 3.4.0 Strict  random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Strict  boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Strict  late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Strict  carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Strict  packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Strict  interact ]   1000: correct 955 no_result 45 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+     {'input': '=1\u061c222222222222222222223+1=', 'tiers': '=1\u061c222222222222222222223+1=', 'main': '=1\u061c222222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=12\u061c22222222222222222223+1=', 'tiers': '=12\u061c22222222222222222223+1=', 'main': '=12\u061c22222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=122\u061c2222222222222222223+1=', 'tiers': '=122\u061c2222222222222222223+1=', 'main': '=122\u061c2222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+[ 8.0.0 Strict  misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[ 8.0.0 Strict  random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Strict  boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Strict  late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Strict  carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Strict  packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Strict  interact ]   1000: correct 955 no_result 45 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+     {'input': '=1\u061c222222222222222222223+1=', 'tiers': '=1\u061c222222222222222222223+1=', 'main': '=1\u061c222222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=12\u061c22222222222222222223+1=', 'tiers': '=12\u061c22222222222222222223+1=', 'main': '=12\u061c22222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=122\u061c2222222222222222223+1=', 'tiers': '=122\u061c2222222222222222223+1=', 'main': '=122\u061c2222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+[11.0.0 Strict  misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[11.0.0 Strict  random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Strict  boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Strict  late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Strict  carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Strict  packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Strict  interact ]   1000: correct 955 no_result 45 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+     {'input': '=1\u061c222222222222222222223+1=', 'tiers': '=1\u061c222222222222222222223+1=', 'main': '=1\u061c222222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=12\u061c22222222222222222223+1=', 'tiers': '=12\u061c22222222222222222223+1=', 'main': '=12\u061c22222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=122\u061c2222222222222222223+1=', 'tiers': '=122\u061c2222222222222222223+1=', 'main': '=122\u061c2222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+[14.2.1 Strict  misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[14.2.1 Strict  random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Strict  boundary ]   1728: correct 1728 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Strict  late     ]   1500: correct 1500 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Strict  carry    ]   1540: correct 1540 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Strict  packed   ]    183: correct 183 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Strict  interact ]   1000: correct 955 no_result 45 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+     {'input': '=1\u061c222222222222222222223+1=', 'tiers': '=1\u061c222222222222222222223+1=', 'main': '=1\u061c222222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=12\u061c22222222222222222223+1=', 'tiers': '=12\u061c22222222222222222223+1=', 'main': '=12\u061c22222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+     {'input': '=122\u061c2222222222222222223+1=', 'tiers': '=122\u061c2222222222222222223+1=', 'main': '=122\u061c2222222222222222223+1=', 'outcome': 'no_result', 'ok': True}
+[15.2.0 Strict  misread  ]    110: correct 110 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+[15.2.0 Strict  random   ]   3000: correct 3000 no_result 0 partial 0 pending 0 WRONG 0 engine-failures 0 differs-from-main 0
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a70b9ba0532abd469/research/artifacts/rt6/results/engines.json
