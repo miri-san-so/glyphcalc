@@ -50,6 +50,9 @@ SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typi
 PROFILE_DIR = os.path.join(SCRATCH_DIR, f"chrome-profile-{os.getpid()}")
 CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, f"GlyphCalc-Control-{os.getpid()}.woff2")
 SCRATCH_URL_PREFIX = "/__scratch__/"
+# typing.html loads the control font under this fixed name; the handler serves this process's file for it (without
+# that, a fresh scratch folder gives a NetworkError, and an old folder serves a stale control font).
+CONTROL_FONT_URL_NAME = "GlyphCalc-Control.woff2"
 PAGE_URL_PATH = "/tests/browser/typing.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
 REPORT_PATH = os.path.join(constants.REPORTS_DIR, "live-typing.json")
@@ -202,14 +205,15 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     """Static handler: project folder, plus the scratch folder under /__scratch__/."""
 
     def translate_path(self, path):
-        """Map /__scratch__/ URLs to the scratch folder.
+        """Map /__scratch__/ URLs to the scratch folder (the fixed control font name to this process's file).
 
         Args:
             path: request path.
         """
         try:
             if path.startswith(SCRATCH_URL_PREFIX):
-                return os.path.join(SCRATCH_DIR, path[len(SCRATCH_URL_PREFIX):].split("?")[0])
+                name = path[len(SCRATCH_URL_PREFIX):].split("?")[0]
+                return CONTROL_FONT_PATH if name == CONTROL_FONT_URL_NAME else os.path.join(SCRATCH_DIR, name)
             return super().translate_path(path)
         except Exception as error:
             raise RuntimeError(f"translate_path failed: {error}") from error
