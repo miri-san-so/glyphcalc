@@ -1583,6 +1583,523 @@
      "examples": []
     },
     {
+     "text": "22/7=",
+     "cost": 788,
+     "prefix_costs": [
+      0,
+      12,
+      26,
+      39,
+      39,
+      541,
+      541,
+      543,
+      543,
+      543,
+      543,
+      543,
+      543,
+      605,
+      607,
+      668,
+      748,
+      782,
+      788,
+      788
+     ],
+     "shapes": 179,
+     "counts": {
+      "correct": 2,
+      "no_result": 173,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 4
+     },
+     "lookup_hits": {
+      "GLUE": 12,
+      "TAG": 14,
+      "CONFIRM": 13,
+      "COPY_A": 24,
+      "FETCH_A": 2,
+      "LOCAL": 24,
+      "RIPPLE": 2,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 34,
+      "REVEAL": 6
+     },
+     "examples": [
+      {
+       "budget": 782,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=1"
+      },
+      {
+       "budget": 783,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=1"
+      },
+      {
+       "budget": 784,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=r1"
+      },
+      {
+       "budget": 785,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=r1"
+      }
+     ]
+    },
+    {
+     "text": "1/7=",
+     "cost": 780,
+     "prefix_costs": [
+      0,
+      9,
+      21,
+      31,
+      31,
+      533,
+      533,
+      535,
+      535,
+      535,
+      535,
+      535,
+      535,
+      597,
+      599,
+      660,
+      740,
+      774,
+      780,
+      780
+     ],
+     "shapes": 171,
+     "counts": {
+      "correct": 2,
+      "no_result": 165,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 4
+     },
+     "lookup_hits": {
+      "GLUE": 9,
+      "TAG": 12,
+      "CONFIRM": 10,
+      "COPY_A": 24,
+      "FETCH_A": 2,
+      "LOCAL": 24,
+      "RIPPLE": 2,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 34,
+      "REVEAL": 6
+     },
+     "examples": [
+      {
+       "budget": 774,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/7=1"
+      },
+      {
+       "budget": 775,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/7=1"
+      },
+      {
+       "budget": 776,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/7=r1"
+      },
+      {
+       "budget": 777,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/7=r1"
+      }
+     ]
+    },
+    {
+     "text": "10/3=",
+     "cost": 790,
+     "prefix_costs": [
+      0,
+      12,
+      26,
+      39,
+      39,
+      541,
+      541,
+      543,
+      543,
+      543,
+      543,
+      543,
+      543,
+      605,
+      607,
+      668,
+      748,
+      782,
+      788,
+      790
+     ],
+     "shapes": 181,
+     "counts": {
+      "correct": 4,
+      "no_result": 173,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 4
+     },
+     "lookup_hits": {
+      "GLUE": 12,
+      "TAG": 14,
+      "CONFIRM": 13,
+      "COPY_A": 24,
+      "FETCH_A": 2,
+      "LOCAL": 24,
+      "RIPPLE": 2,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 34,
+      "REVEAL": 6,
+      "CLOSURE": 2
+     },
+     "examples": [
+      {
+       "budget": 782,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10/3=1"
+      },
+      {
+       "budget": 783,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10/3=1"
+      },
+      {
+       "budget": 784,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10/3=r1"
+      },
+      {
+       "budget": 785,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10/3=r1"
+      }
+     ]
+    },
+    {
+     "text": "1/6=",
+     "cost": 780,
+     "prefix_costs": [
+      0,
+      9,
+      21,
+      31,
+      31,
+      533,
+      533,
+      535,
+      535,
+      535,
+      535,
+      535,
+      535,
+      597,
+      599,
+      660,
+      740,
+      774,
+      780,
+      780
+     ],
+     "shapes": 171,
+     "counts": {
+      "correct": 2,
+      "no_result": 165,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 4
+     },
+     "lookup_hits": {
+      "GLUE": 9,
+      "TAG": 12,
+      "CONFIRM": 10,
+      "COPY_A": 24,
+      "FETCH_A": 2,
+      "LOCAL": 24,
+      "RIPPLE": 2,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 34,
+      "REVEAL": 6
+     },
+     "examples": [
+      {
+       "budget": 774,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/6=1"
+      },
+      {
+       "budget": 775,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/6=1"
+      },
+      {
+       "budget": 776,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/6=r1"
+      },
+      {
+       "budget": 777,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "1/6=r1"
+      }
+     ]
+    },
+    {
+     "text": "7/8=",
+     "cost": 780,
+     "prefix_costs": [
+      0,
+      9,
+      21,
+      31,
+      31,
+      533,
+      533,
+      535,
+      535,
+      535,
+      535,
+      535,
+      535,
+      597,
+      599,
+      660,
+      740,
+      774,
+      780,
+      780
+     ],
+     "shapes": 171,
+     "counts": {
+      "correct": 2,
+      "no_result": 165,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 4
+     },
+     "lookup_hits": {
+      "GLUE": 9,
+      "TAG": 12,
+      "CONFIRM": 10,
+      "COPY_A": 24,
+      "FETCH_A": 2,
+      "LOCAL": 24,
+      "RIPPLE": 2,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 34,
+      "REVEAL": 6
+     },
+     "examples": [
+      {
+       "budget": 774,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "7/8=7"
+      },
+      {
+       "budget": 775,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "7/8=7"
+      },
+      {
+       "budget": 776,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "7/8=r7"
+      },
+      {
+       "budget": 777,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "7/8=r7"
+      }
+     ]
+    },
+    {
+     "text": "99999999999999999999÷7=",
+     "cost": 995,
+     "prefix_costs": [
+      0,
+      67,
+      118,
+      186,
+      187,
+      689,
+      691,
+      693,
+      693,
+      693,
+      693,
+      693,
+      693,
+      755,
+      757,
+      818,
+      860,
+      951,
+      995,
+      995
+     ],
+     "shapes": 310,
+     "counts": {
+      "correct": 2,
+      "no_result": 266,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 42
+     },
+     "lookup_hits": {
+      "GLUE": 24,
+      "TAG": 24,
+      "CONFIRM": 24,
+      "PAD": 1,
+      "COPY_A": 24,
+      "FETCH_B": 2,
+      "FETCH_A": 2,
+      "LOCAL": 24,
+      "RIPPLE": 2,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 91,
+      "REVEAL": 44
+     },
+     "examples": [
+      {
+       "budget": 951,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "99999999999999999999÷7=1"
+      },
+      {
+       "budget": 952,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "99999999999999999999÷7=1"
+      },
+      {
+       "budget": 953,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "99999999999999999999÷7=r1"
+      },
+      {
+       "budget": 954,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "99999999999999999999÷7=r1"
+      }
+     ]
+    },
+    {
+     "text": "10000000000000000000/7=",
+     "cost": 994,
+     "prefix_costs": [
+      0,
+      67,
+      118,
+      186,
+      187,
+      689,
+      691,
+      693,
+      693,
+      693,
+      693,
+      693,
+      693,
+      755,
+      757,
+      818,
+      862,
+      950,
+      992,
+      994
+     ],
+     "shapes": 307,
+     "counts": {
+      "correct": 4,
+      "no_result": 263,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 40
+     },
+     "lookup_hits": {
+      "GLUE": 24,
+      "TAG": 24,
+      "CONFIRM": 24,
+      "PAD": 1,
+      "COPY_A": 24,
+      "FETCH_B": 2,
+      "FETCH_A": 2,
+      "LOCAL": 24,
+      "RIPPLE": 2,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 88,
+      "REVEAL": 42,
+      "CLOSURE": 2
+     },
+     "examples": [
+      {
+       "budget": 950,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10000000000000000000/7=3"
+      },
+      {
+       "budget": 951,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10000000000000000000/7=3"
+      },
+      {
+       "budget": 952,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10000000000000000000/7=r3"
+      },
+      {
+       "budget": 953,
+       "lookup": "REVEAL",
+       "outcome": "WRONG",
+       "seen": "10000000000000000000/7=r3"
+      }
+     ]
+    },
+    {
      "text": "-99999999999999999999.99999999-99999999999999999999.99999999+99999999999999999999.5−10000000000000000000.00000001=",
      "cost": 410,
      "prefix_costs": [
@@ -1743,6 +2260,81 @@
        "lookup": "SEAL",
        "outcome": "WRONG",
        "seen": "129+871=0 3-5= 12×9= 17/5="
+      }
+     ]
+    },
+    {
+     "text": "22/7= 1/7= 10/3= 7/8= 15/5=",
+     "cost": 3864,
+     "prefix_costs": [
+      0,
+      79,
+      146,
+      206,
+      207,
+      2720,
+      2720,
+      2733,
+      2733,
+      2733,
+      2733,
+      2733,
+      2733,
+      3046,
+      3059,
+      3250,
+      3654,
+      3820,
+      3850,
+      3864
+     ],
+     "shapes": 405,
+     "counts": {
+      "correct": 16,
+      "no_result": 241,
+      "partial": 0,
+      "pending": 0,
+      "WRONG": 148
+     },
+     "lookup_hits": {
+      "GLUE": 24,
+      "TAG": 24,
+      "CONFIRM": 24,
+      "PAD": 1,
+      "COPY_A": 24,
+      "FETCH_A": 13,
+      "LOCAL": 24,
+      "RIPPLE": 13,
+      "REMAINDER": 24,
+      "ZEROS": 24,
+      "SEAL": 166,
+      "REVEAL": 30,
+      "CLOSURE": 14
+     },
+     "examples": [
+      {
+       "budget": 3700,
+       "lookup": "SEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=1 1/7= 10/3= 7/8= 15/5="
+      },
+      {
+       "budget": 3701,
+       "lookup": "SEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=1 1/7= 10/3= 7/8= 15/5="
+      },
+      {
+       "budget": 3702,
+       "lookup": "SEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=1 1/7= 10/3= 7/8= 15/5="
+      },
+      {
+       "budget": 3703,
+       "lookup": "SEAL",
+       "outcome": "WRONG",
+       "seen": "22/7=1 1/7= 10/3= 7/8= 15/5="
       }
      ]
     },
@@ -2812,32 +3404,32 @@
     }
    ],
    "totals": {
-    "correct": 1103,
-    "no_result": 14113,
+    "correct": 1137,
+    "no_result": 15724,
     "partial": 0,
     "pending": 0,
-    "WRONG": 5948
+    "WRONG": 6198
    },
    "lookup_hits": {
-    "GLUE": 915,
-    "TAG": 812,
-    "CONFIRM": 823,
-    "FETCH_B": 572,
-    "FETCH_A": 579,
-    "LOCAL": 595,
-    "RIPPLE": 579,
-    "ZEROS": 710,
-    "SEAL": 9723,
-    "REVEAL": 3488,
+    "GLUE": 1038,
+    "TAG": 948,
+    "CONFIRM": 951,
+    "FETCH_B": 576,
+    "FETCH_A": 606,
+    "LOCAL": 787,
+    "RIPPLE": 606,
+    "ZEROS": 902,
+    "SEAL": 10238,
+    "REVEAL": 3634,
     "MUL_FILL_A0": 454,
     "MUL_FILL_A": 255,
     "MUL_CSA": 312,
     "MUL_CARRY": 312,
     "MUL_READ": 312,
-    "COPY_A": 144,
-    "REMAINDER": 267,
-    "CLOSURE": 152,
-    "PAD": 160
+    "COPY_A": 336,
+    "REMAINDER": 459,
+    "CLOSURE": 170,
+    "PAD": 163
    },
    "problems": [
     "'129+871=': 15 WRONG",
@@ -2857,7 +3449,15 @@
     "'12345678901234567890-9876543210987654321': 51 WRONG",
     "'98765432109876543210/3=': 38 WRONG",
     "'-3+5=': unlimited shaping no_result '-3+5='",
+    "'22/7=': 4 WRONG",
+    "'1/7=': 4 WRONG",
+    "'10/3=': 4 WRONG",
+    "'1/6=': 4 WRONG",
+    "'7/8=': 4 WRONG",
+    "'99999999999999999999÷7=': 42 WRONG",
+    "'10000000000000000000/7=': 40 WRONG",
     "'129+871= 3-5= 12×9= 17/5=': 310 WRONG",
+    "'22/7= 1/7= 10/3= 7/8= 15/5=': 148 WRONG",
     "'99999999999999999999+9999999999999999999': 491 WRONG",
     "'99999999999999999999×9999999999999999999': 107 WRONG",
     "'1×99999999999999999999=': 67 WRONG",

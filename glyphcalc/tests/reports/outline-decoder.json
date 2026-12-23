@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 15159,
-   "passed": 15159,
+   "cases": 60620,
+   "passed": 60620,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 15203,
-   "passed": 15203,
+   "cases": 60673,
+   "passed": 60673,
    "failures": [],
    "failure_count": 0
   }
@@ -17,43 +17,43 @@
   "Regular/pyftsubset": {
    "tool": "pyftsubset",
    "skipped": null,
-   "cases": 209,
-   "passed": 209,
-   "glyph_count": 2812,
+   "cases": 210,
+   "passed": 210,
+   "glyph_count": 2869,
    "failures": [],
    "failure_count": 0
   },
   "Regular/hb-subset": {
    "tool": "hb-subset",
    "skipped": null,
-   "cases": 209,
-   "passed": 209,
-   "glyph_count": 2812,
+   "cases": 210,
+   "passed": 210,
+   "glyph_count": 2869,
    "failures": [],
    "failure_count": 0
   },
   "Strict/pyftsubset": {
    "tool": "pyftsubset",
    "skipped": null,
-   "cases": 209,
-   "passed": 209,
-   "glyph_count": 2812,
+   "cases": 210,
+   "passed": 210,
+   "glyph_count": 2869,
    "failures": [],
    "failure_count": 0
   },
   "Strict/hb-subset": {
    "tool": "hb-subset",
    "skipped": null,
-   "cases": 209,
-   "passed": 209,
-   "glyph_count": 2812,
+   "cases": 210,
+   "passed": 210,
+   "glyph_count": 2869,
    "failures": [],
    "failure_count": 0
   }
  },
  "distinctness": {
   "Regular": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -105,10 +105,62 @@
      "difference_pixels": 203
     }
    ],
-   "failures": []
+   "failures": [],
+   "barred_closest": [
+    {
+     "letter": "1̅",
+     "digit": "0",
+     "shift_units": -20,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "2̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "3̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "4̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "5̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "6̅",
+     "digit": "0",
+     "shift_units": -20,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "7̅",
+     "digit": "0",
+     "shift_units": -40,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "8̅",
+     "digit": "0",
+     "shift_units": -20,
+     "difference_pixels": 360
+    }
+   ],
+   "barred_count": 8,
+   "barred_failures": []
   },
   "Strict": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -160,9 +212,61 @@
      "difference_pixels": 203
     }
    ],
-   "failures": []
+   "failures": [],
+   "barred_closest": [
+    {
+     "letter": "1̅",
+     "digit": "0",
+     "shift_units": -20,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "2̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "3̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "4̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "5̅",
+     "digit": "0",
+     "shift_units": 0,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "6̅",
+     "digit": "0",
+     "shift_units": -20,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "7̅",
+     "digit": "0",
+     "shift_units": -40,
+     "difference_pixels": 360
+    },
+    {
+     "letter": "8̅",
+     "digit": "0",
+     "shift_units": -20,
+     "difference_pixels": 360
+    }
+   ],
+   "barred_count": 8,
+   "barred_failures": []
   }
  },
- "seconds": 76.9,
+ "seconds": 107.7,
  "total_failures": 0
 }

@@ -1,33 +1,33 @@
 {
  "chrome": {
-  "passed": 91,
-  "total": 91,
+  "passed": 94,
+  "total": 94,
   "failures": [],
   "known": [],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
  },
  "firefox": {
-  "passed": 89,
-  "total": 89,
+  "passed": 92,
+  "total": 92,
   "failures": [],
   "known": [
-   "row 54: other width",
-   "row 79: other width"
+   "row 57: other width",
+   "row 82: other width"
   ],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:151.0) Gecko/20100101 Firefox/151.0"
  },
  "webkit": {
-  "passed": 82,
-  "total": 82,
+  "passed": 85,
+  "total": 85,
   "failures": [],
   "known": [
-   "row 53: other width",
-   "row 61: other width",
-   "row 65: other width",
-   "row 72: other width",
-   "row 78: other width",
-   "row 79: other width",
-   "row 87: no result"
+   "row 56: other width",
+   "row 64: other width",
+   "row 68: other width",
+   "row 75: other width",
+   "row 81: other width",
+   "row 82: other width",
+   "row 90: no result"
   ],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)"
  }
