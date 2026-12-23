@@ -19,8 +19,16 @@ mappings that really fired.
 Length-pair coverage: per operator family, which (len(A), len(B)) pairs computed a result. Required:
 every pair in 1..N x 1..N for + and - and (decision D43) x, every (1..N, 1) for /.
 
-Writes tests/reports/coverage-<style>.json. Exits 1 if a top-level lookup with non-identity mappings never fired, a line
-decodes wrongly, or length-pair coverage is incomplete (unobserved mappings are only reported).
+Reachability (decision D44): every defined mapping must be either observed or listed in
+coverage_unreachable.py with a proof that no input can make it fire (observed U unreachable == defined).
+A mapping that is listed as unreachable but observed is a bug in the analysis and fails. The
+"reachable coverage" observed / (defined - unreachable) must be 100%. The extra suite "reach"
+(coverage_reach.py) holds the inputs a uniform random corpus almost never produces.
+
+Writes tests/reports/coverage-<style>.json (with the complete lists of unobserved, unreachable,
+unreachable-but-observed and reachable-but-unobserved mappings). Exits 1 if a top-level lookup with non-identity
+mappings never fired, a line decodes wrongly, length-pair coverage is incomplete, or the reachability equation above
+does not hold.
 """
 
 import argparse
@@ -35,6 +43,8 @@ from fontTools.ttLib import TTFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import coverage_reach  # noqa: E402
+import coverage_unreachable  # noqa: E402
 import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
@@ -46,7 +56,7 @@ LOOKUP_TYPE_SINGLE = 1
 LOOKUP_TYPE_MULTIPLE = 2
 LOOKUP_TYPE_CHAIN = 6
 LOOKUP_TYPE_REVERSE = 8
-ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1")
+ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1", "reach")
 MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '(?:" + FEATURE_TAG + "|"
                              + constants.BEAD_FEATURE_TAG + ")'$")
 MESSAGE_START = "start"
@@ -66,6 +76,7 @@ FAMILIES_FULL_GRID = (FAMILY_ADD, FAMILY_SUB, FAMILY_MUL)
 FAMILIES_ONE_DIGIT_B = (FAMILY_DIV,)
 FAMILY_ORDER = (FAMILY_ADD, FAMILY_SUB, FAMILY_MUL, FAMILY_DIV)
 UNKNOWN_GLYPH_TEMPLATE = "gid{glyph_id}"
+SUITE_REACH = "reach"
 
 
 def parse_arguments(argv=None):
@@ -407,6 +418,8 @@ def collect_lines(style, arguments, max_digits):
             if suite_name not in ALWAYS_COMPLETE_SUITES and len(lines) > arguments.sample_limit:
                 lines = random_source.sample(lines, arguments.sample_limit)
             collected.extend((suite_name, text) for text in lines)
+        collected.extend((SUITE_REACH, text) for text in coverage_reach.reach_lines(
+            max_digits, test_harfbuzz.sentinel_prefix(boundary), arguments.seed))
         return collected
     except Exception as error:
         raise RuntimeError(f"collect_lines failed: {error}") from error
@@ -512,6 +525,8 @@ def run_style(style, arguments):
                           for name, glyph_id, outputs in observer.observed}
         lookup_reports = {}
         total_defined = total_observed = 0
+        total_unreachable = total_reachable_observed = total_reachable_unobserved = reach_failures = 0
+        unreachable = coverage_unreachable.unreachable_mappings(max_digits)
         for name in constants.TOP_LEVEL_LOOKUPS:
             identity = {mapping for mapping in defined[name] if mapping[1] == (mapping[0],)}
             real = defined[name] - identity
@@ -519,13 +534,34 @@ def run_style(style, arguments):
             seen_real = seen & real
             seen_identity_style = seen - real
             unobserved = sorted(real - seen_real)
+            unreachable_claims = unreachable.get(name, {})
+            claimed = set(unreachable_claims)
+            claimed_not_defined = sorted(claimed - real)
+            claimed_but_observed = sorted(claimed & seen_real)
+            reachable_unobserved = sorted(real - seen_real - claimed)
+            reachable_defined = real - claimed
             total_defined += len(real)
             total_observed += len(seen_real)
+            total_unreachable += len(claimed & real)
+            total_reachable_observed += len(seen_real - claimed)
+            total_reachable_unobserved += len(reachable_unobserved)
+            reach_failures += len(claimed_not_defined) + len(claimed_but_observed) + len(reachable_unobserved)
             lookup_reports[name] = {
                 "defined_non_identity": len(real), "identity_mappings": len(identity),
                 "observed": len(seen_real), "fraction": round(len(seen_real) / len(real), 4) if real else None,
                 "fired": bool(seen) or not real, "observed_not_in_program_extraction": len(seen_identity_style),
                 "unobserved_examples": [format_mapping(glyph, outputs) for glyph, outputs in unobserved[:MAX_EXAMPLES]],
+                "unobserved_all": [format_mapping(glyph, outputs) for glyph, outputs in unobserved],
+                "unreachable": len(claimed & real),
+                "reachable_defined": len(reachable_defined),
+                "reachable_fraction": round(len(seen_real - claimed) / len(reachable_defined), 4)
+                if reachable_defined else None,
+                "unreachable_claimed_but_observed": [format_mapping(glyph, outputs)
+                                                     for glyph, outputs in claimed_but_observed],
+                "unreachable_claimed_but_not_defined": [format_mapping(glyph, outputs)
+                                                        for glyph, outputs in claimed_not_defined],
+                "reachable_but_unobserved": [format_mapping(glyph, outputs)
+                                             for glyph, outputs in reachable_unobserved],
             }
         missing = missing_pairs(pairs, max_digits)
         never_fired = [name for name, entry in lookup_reports.items() if not entry["fired"]]
@@ -535,11 +571,17 @@ def run_style(style, arguments):
             "lookups": lookup_reports, "never_fired": never_fired,
             "overall_defined": total_defined, "overall_observed": total_observed,
             "overall_fraction": round(total_observed / total_defined, 4) if total_defined else None,
+            "overall_unreachable": total_unreachable,
+            "overall_reachable_defined": total_defined - total_unreachable,
+            "overall_reachable_observed": total_reachable_observed,
+            "overall_reachable_fraction": round(total_reachable_observed / (total_defined - total_unreachable), 4)
+            if total_defined > total_unreachable else None,
+            "reachability_failures": reach_failures,
             "length_pairs_observed": {family: sorted(pairs[family]) for family in FAMILY_ORDER},
             "length_pairs_missing": missing,
             "seconds": round(time.perf_counter() - started, 1),
         }
-        failed = bool(never_fired or wrong or aborted or any(missing.values()))
+        failed = bool(never_fired or wrong or aborted or any(missing.values()) or reach_failures)
         return report, failed
     except Exception as error:
         raise RuntimeError(f"run_style({style}) failed: {error}") from error
@@ -554,12 +596,22 @@ def print_summary(report):
     try:
         print(f"[{report['style']}] {report['lines']} lines, {report['wrong_lines']} wrong, "
               f"{report['aborted_lines']} aborted, {report['seconds']}s")
-        print(f"  {'lookup':10s} {'defined':>8s} {'observed':>9s} {'fraction':>9s} {'identity':>9s}")
+        print(f"  {'lookup':10s} {'defined':>8s} {'observed':>9s} {'fraction':>9s} {'identity':>9s} "
+              f"{'unreach.':>9s} {'reachable':>10s}")
         for name, entry in report["lookups"].items():
             fraction = "-" if entry["fraction"] is None else f"{entry['fraction']:.3f}"
+            reachable = "-" if entry["reachable_fraction"] is None else f"{entry['reachable_fraction']:.3f}"
             print(f"  {name:10s} {entry['defined_non_identity']:8d} {entry['observed']:9d} {fraction:>9s} "
-                  f"{entry['identity_mappings']:9d}{'' if entry['fired'] else '  NEVER FIRED'}")
+                  f"{entry['identity_mappings']:9d} {entry['unreachable']:9d} {reachable:>10s}"
+                  f"{'' if entry['fired'] else '  NEVER FIRED'}")
+            for key in ("unreachable_claimed_but_observed", "unreachable_claimed_but_not_defined",
+                        "reachable_but_unobserved"):
+                if entry[key]:
+                    print(f"    {key.upper()} ({len(entry[key])}): {', '.join(entry[key][:MAX_EXAMPLES])}")
         print(f"  overall {report['overall_observed']}/{report['overall_defined']} = {report['overall_fraction']}")
+        print(f"  reachable coverage {report['overall_reachable_observed']}/{report['overall_reachable_defined']} = "
+              f"{report['overall_reachable_fraction']} ({report['overall_unreachable']} mappings proven unreachable, "
+              f"{report['reachability_failures']} reachability failures)")
         for family in FAMILY_ORDER:
             print(f"  length pairs {family}: {len(report['length_pairs_observed'][family])} observed, "
                   f"{len(report['length_pairs_missing'][family])} required pairs missing")

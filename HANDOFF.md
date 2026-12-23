@@ -7,7 +7,7 @@ no apps. v1 is tagged and verified. v2 is partly built on `main` (see §1 and §
 **Read in this order (about 30 minutes):**
 1. `MORNING.md`: what works today, how to test it in 2 minutes, and the known limits.
 2. `PLAN.md`: the design in simple English with ASCII diagrams (§3 abacus trick, §5 roadmap, §6 host rules).
-3. `research/DECISION-LOG.md`: **every** decision (D1–D42) and every red-team objection, with its defense
+3. `research/DECISION-LOG.md`: **every** decision (D1–D43) and every red-team objection, with its defense
    and verdict. Before you change anything, check that it doesn't contradict an entry here.
 4. `glyphcalc/README.md`: build, test, file layout, results table, limitations.
 
@@ -15,33 +15,37 @@ no apps. v1 is tagged and verified. v2 is partly built on `main` (see §1 and §
 
 ## 1. Where things stand (2026-12-23)
 
-- **Repo:** https://github.com/miri-san-so/glyphcalc (private, branch `main`, last commit `90c18a4`).
+- **Repo:** https://github.com/miri-san-so/glyphcalc (private, branch `main`, last commit `80d0e45`).
   - Use the `miri-san-so` gh account.
   - Commit at every checkpoint; push after each.
   - Per-version documents: `docs/versions/v1.md` (tag `v1.0`), `docs/versions/v2.md`, `docs/versions/v3.md`
     (research plan, nothing built); `docs/CHANGELOG.md` has what changed between them.
-- **Fonts:** `glyphcalc/fonts/GlyphCalc-{Regular,Strict,LCD}.{ttf,woff2}`. At `90c18a4`: 1,537 glyphs, 15
-  top-level lookups (14 under `rlig`, BEADS under `ss01`), Regular WOFF2 15,492 B (`glyphcalc/build/*.stats.json`).
+- **Fonts:** `glyphcalc/fonts/GlyphCalc-{Regular,Strict,LCD}.{ttf,woff2}`. At `80d0e45` (D43): 2,239 glyphs, 97 lookups
+  (20 top-level: 19 under `rlig`, BEADS under `ss01`), Regular GSUB 127,548 B, Regular WOFF2 20,776 B
+  (`glyphcalc/build/*.stats.json`).
   - **Regular:** loose syntax, the default the user chose.
   - **Strict:** needs `=` or a space before the first number; never computes in a right-to-left-script run (D41).
   - **LCD:** COLRv0 digits drawn over a faint ghost 8.
   - The copies installed in `~/Library/Fonts` are the v1 builds from before; reinstall to test v2.
-  - D42 (a signed or decimal number after `=` guards the `=`) is committed on top of `90c18a4`; sizes in
-    this file are the `90c18a4` ones (D42 adds a few dozen GSUB bytes).
+  - D42 (a signed or decimal number after `=` guards the `=`) and D43 (N×N multiplication) are on `main`;
+    the sizes in this file are the D43 build's.
 - **What v2 does today:**
   - `+` and `−` up to **169 digits** each (rod adder, D36); several sums per line.
-  - `×` and `÷` by one digit, A up to 20 digits, as in v1.
+  - `×` of A by B, each 1 to 20 digits (D43; `512*512=262144`, 20 nines × 20 nines gives all 40 digits).
+  - `÷` by one digit, A up to 20 digits, as in v1.
   - `ss01` draws results as soroban rods (D39).
   - Space guards look through runs of any length (D40).
   - Work per expression grows with its digits, not with the width (D38).
-- **Verification (`sh glyphcalc/tests/run_all.sh`, ALL GREEN per D41; figures from D41 and `glyphcalc/tests/reports/`):**
-  - HarfBuzz: 167,463 (Regular) and 167,503 (Strict) cases, 0 aborts. CoreText: 2,299 cases, 2,221 glyph
-    streams identical to HarfBuzz.
-  - Forced-abort sweep: 0 wrong of 12,020 per font; the v1 control is still UNSAFE (779 wrong).
-  - HarfBuzz version matrix (6 builds, 2.6.4 to 15.2.0): PASS, packed lines correct on all.
-  - Outline decoder, coverage (86.7% of mappings observed, 0 wrong), pyftsubset and hb-subset copies.
-  - Browsers: Chrome 53/53, Firefox 52/52 + 1 known, WebKit 48/48 + 3 known. Chrome live typing: 0 failures.
+- **Verification (`sh glyphcalc/tests/run_all.sh --no-safari`, ALL GREEN per D43; figures from D43 and `glyphcalc/tests/reports/`):**
+  - HarfBuzz: 267,574 (Regular) and 267,618 (Strict) cases, 0 aborts; the exhaustive suite includes every
+    3-digit × 2-digit pair. CoreText: 2,402 cases per style, 2,311 glyph streams identical to HarfBuzz.
+  - Forced-abort sweep: 0 wrong of 15,626 per font; the v1 control is still UNSAFE (790 wrong).
+  - HarfBuzz version matrix (6 builds, 2.6.4 to 15.2.0): PASS 12/12, packed lines correct on all (132 per run).
+  - Outline decoder, coverage (85.7% of mappings observed, 0 wrong), pyftsubset and hb-subset copies.
+  - Browsers: Chrome 56/56, Firefox 55/55 + 1 known, WebKit 51/51 + 3 known. Chrome live typing: 0 failures.
     Safari itself is not in the current report.
+  - Budgets (D43): sanitizer 6.38% worst (HarfBuzz 2.6.4); 2.6.4 nested calls `512*512=` 12.3%, 20 × 20 6.1%,
+    worst line in the font `÷` `17/5=` 23.1%; HarfBuzz 14.2.1 peak 42.2%.
 - **Red team (RT1, RT2, RT3):** all objections are answered in the DECISION-LOG. RT2's six-version idea is now
   a CI step (`tests/test_hb_versions.py`).
 - **The user is testing on Windows next.** No DirectWrite results exist yet. `glyphcalc/tests/windows/` holds
@@ -59,10 +63,10 @@ no apps. v1 is tagged and verified. v2 is partly built on `main` (see §1 and §
 | No COLR in Regular/Strict | Forced-colours mode in Chrome drops COLR fonts; results are underlined instead | D27 |
 | Every font is abort-exact or fail-closed, never unsafe | HarfBuzz aborts silently mid-pipeline; SEAL (last forward pass) + REVEAL (Type 8) guarantee a blank, not a wrong number | D32, D33 |
 | Internal glyphs have zero advance | Needed for fail-closed | D33 |
-| GDEF ligature class holds the confirmed B digits (`baV`, `bsV`) and the blank `bq`, and nothing else | FETCH_A's fixed distance W+3 needs the first; SEAL's walk over only the result digits needs the second | D36, D38 |
+| GDEF ligature class holds the confirmed B digits (`baV`, `bsV`), the blank `bq` and the `×` row heads (`bx*`), and nothing else; the GDEF mark class holds only the `×` grid's blank upper cells and carry-save body cells | FETCH_A's fixed distance W+3 needs the first; SEAL's walk over only the result digits needs the second; the grid's fixed read distances need the heads and marks | D36, D38, D43 |
 | Nested lookup calls per expression grow with its digits, not with W | HarfBuzz 2.6.4 allows `64 × length` calls and then refuses further ones silently | D38 |
 | Strict registers every RTL script tag with an empty language system | HarfBuzz 2.7 and older reverse RTL-script runs, so a backwards-typed expression would compute a false line | D41 |
-| Few passes; sanitizer use < 25% on the worst formula (including HarfBuzz ≤ 2.7's 8× budget; v2 uses 11.6% on 2.6.4, `hb-versions.json`) | Otherwise the WHOLE GSUB is silently dropped | D21, D23, RT2 |
+| Few passes; sanitizer use < 25% on the worst formula (including HarfBuzz ≤ 2.7's 8× budget; v2 uses 6.38% on 2.6.4, `hb-versions.json`) | Otherwise the WHOLE GSUB is silently dropped | D21, D23, RT2 |
 | Glyph order keeps wildcard classes in contiguous ID ranges | Glyph order alone can push a font over the sanitizer budget | RT2 |
 | CoreText growth stays under 128× the input length (target ≤ 64×) | Past that, CoreText skips all later lookups | D29 |
 | Keep the CLOSURE lookup | Without it, hb-subset drops deep glyphs | D34 |
@@ -85,12 +89,11 @@ no apps. v1 is tagged and verified. v2 is partly built on `main` (see §1 and §
    test page. Add the outcome as a D-entry, and add a row to the PLAN.md §6 table. **Open.**
 2. **v2 adder.** **DONE** (D36): rod adder, W = 169, both fonts fail-closed. Cost per expression fixed in
    D38. Remaining idea: a cheaper FETCH_B / FETCH_A (O(W²) per expression on modern HarfBuzz, D38).
-3. **v2 multiply.** **IN PROGRESS**: N×N multiplication at N = 20, being integrated from a prototype in
-   `.claude/worktrees/agent-ab14a85869d1b6179/` (design summary `research/v2-multiply.md` there; it claims
-   N = 2 to 24 verified, 22.5 ops per character on HarfBuzz 2.6.4 at N = 20, 21.9x growth; based on
-   `4ebbed3`, not yet merged or re-measured on `main`).
-   - Measure the cost per expression on the merged build, on all six HarfBuzz versions.
-4. **v2 syntax.** **IN PROGRESS (being designed):**
+3. **v2 multiply.** **DONE** (D43): N×N multiplication at N = 20, a grid of five Type 8 lookups
+   (`research/v2-multiply.md`), merged and re-verified on `main`. Remaining: DirectWrite is untested (the Windows
+   kit includes `512*512=` and 20 × 20); on modern HarfBuzz the cost is O(q·N²), and a cheaper MUL_CSA is
+   described in `research/v2-multiply.md` section 7 (not built).
+4. **v2 syntax.** **IN PROGRESS (being integrated):**
    - decimals (`1.5+2.25=`)
    - a negative first number
    - chains (`1+2+3=`, left to right)
@@ -159,5 +162,7 @@ no apps. v1 is tagged and verified. v2 is partly built on `main` (see §1 and §
 | Run splits (Firefox NBSP, WebKit per-element shaping) | unchanged since v1; Strict shows no result instead of a wrong one | RT1-1 |
 | DirectWrite, Android | untested | — |
 | Short sums about 2x slower than v1 | accepted price of W = 169 | D36 |
-| Coverage 86.7% (v1: 91.5%) | the unobserved mappings have not been shown unreachable | — |
+| Coverage 85.7% (v1: 91.5%; 86.7% before D43); MUL_CSA 4,335 of 5,700 observed | the unobserved mappings have not been shown unreachable; a reachability analysis is in progress | — |
+| Product cost O(q·N²) on modern HarfBuzz (20 × 20 digits about 4.6 ms median, 3.8 ms in Chrome layout) | accepted; a cheaper MUL_CSA is described, not built | D43 |
+| Multiplication grid on DirectWrite | untested (needs `IgnoreLigatures IgnoreMarks` on Type 8 and a 42-glyph backtrack) | D43 |
 

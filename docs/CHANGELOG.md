@@ -6,7 +6,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | Version | Status | Page | Git |
 |---|---|---|---|
 | v1.0 | released 2026-12-23 | [versions/v1.md](versions/v1.md) | tag `v1.0` |
-| v2.0 | in progress (`main` at `90c18a4`) | [versions/v2.md](versions/v2.md) | `main` |
+| v2.0 | in progress (`main` at `80d0e45`) | [versions/v2.md](versions/v2.md) | `main` |
 | v3 | planned (research) | [versions/v3.md](versions/v3.md) | — |
 
 ---
@@ -22,9 +22,11 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 - **Cost:** a short sum takes about 75 µs instead of 35 µs, because every sum now carries 170 rods.
   A 169+169-digit sum takes about 4 ms, inside one screen frame.
 
-### Smaller font
-- 1,537 glyphs instead of 2,074. The Regular WOFF2 is 15.5 KB instead of 19.2 KB
-  (`build/GlyphCalc-Regular.stats.json`; D36 gave 1,524 and 15.3 KB before `ss01` was added).
+### Smaller font (until the multiplication grid)
+- At `90c18a4`: 1,537 glyphs instead of 2,074. The Regular WOFF2 was 15.5 KB instead of 19.2 KB
+  (D36 gave 1,524 and 15.3 KB before `ss01` was added). The multiplication grid (below, D43) made the font
+  larger again: now 2,239 glyphs, 97 lookups (20 top-level), GSUB 127,548 B and Regular WOFF2 20,776 B
+  (`build/GlyphCalc-Regular.stats.json`). It is still smaller than v1 in lookups (v1: 117) but not in glyphs.
 
 ### Faster, still fail-closed reveal
 - **Before:** REVEAL tried one rule per distance from `=`, so its cost grew with the square of the
@@ -72,13 +74,35 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 - **After:** Strict does not calculate in any right-to-left script, on any engine. Regular still
   does, which is correct from HarfBuzz 2.8 and documented as a limit before that.
 
+### A signed or decimal answer after `=` is left alone (D42)
+- **Before:** `3-5=-2` showed `3-5=-2-2`, `7-9= -2` showed `7-9=-2 -2`, `2+2=.5` showed `2+2=4.5` and
+  `1+1=+2` showed `1+1=2+2`. The font treated the written answer as a new number to guard against.
+- **After:** `=` followed, directly or across spaces, by `+ - − .` and a digit is not computed. The line
+  stays as typed. `2+2=-` and `1+1=-x` still compute, and `2+2= 3+5=` still computes both.
+- **Why it was missed:** the test oracle had the same gap, so no test could fail. Found by the v2 syntax study.
+
+### N×N multiplication (D43)
+- **Before:** `×` took a one-digit B and A up to 20 digits. `12×34=` and `512*512=` stayed as typed.
+- **After:** A and B of 1 to 20 digits each, with `*` or `×`. `512*512=262144`, and 20 nines times 20 nines
+  shows all 40 digits. An operand over 20 digits shows no result, as before.
+- **How:** the font builds a soroban-style grid after the `=`, one row of cells per digit of B, filled and
+  added up by five new Type 8 lookups (MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_CARRY, MUL_READ). GDEF ligature
+  and mark views keep every read at a fixed distance. The v1 one-digit path is removed (its 10 nested MB_*
+  lookups, the multiplier broadcast and the `×` rules in COPY_A, LOCAL and RIPPLE).
+- **Cost:** 2,239 glyphs (was 1,537), 97 lookups (was 102), GSUB 127,548 B (was 53,932 B), Regular WOFF2
+  20.8 KB (was 15.5 KB). HarfBuzz 2.6.4 nested calls per character: `1×1=` 19.5% of the budget, `512*512=`
+  12.3%, 20 × 20 digits 6.1%; the worst line in the font is now `÷` `17/5=` at 23.1%. Sanitizer 6.38% (was
+  11.6%). Chrome layout: `512*512=` 0.33 ms, 20 × 20 digits 3.8 ms. Growth at most 21.9×.
+- **Side effect:** `2+2= 3*12=` now computes (36; in Regular also the 4).
+- **Not checked:** DirectWrite.
+
 ### Unchanged
-- × and ÷ still take one digit after the operator and up to 20 digits before it.
+- `÷` still takes one digit after the operator and up to 20 digits before it.
 - Syntax, the three fonts, the host rules, and every invariant in HANDOFF.md §2.
 
 ### Still in progress
-- N×N multiplication (20 digits by 20 digits) and syntax extensions (decimals, a negative first
-  number, chains). Not on `main` yet. See [versions/v2.md](versions/v2.md) section 12.
+- Syntax extensions (decimals, a negative first number, chains), being integrated, and a coverage
+  reachability analysis. Not on `main` yet. See [versions/v2.md](versions/v2.md) section 12.
 
 ---
 

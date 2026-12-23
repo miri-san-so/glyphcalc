@@ -131,6 +131,9 @@ but not both. Both of our designs sit at the optimal ends of that curve.
 7 passes for any size (research/08). It is limited by HarfBuzz's work budget to about 16–22 digits.
 Above that, use the 2-passes-per-digit multiplier (safe to 32 digits).
 
+**Built (D43):** N = 20 with 5 Type 8 passes, a version of this grid that works from the last digit (LSB first)
+and uses GDEF views to keep every read at a fixed distance; see `research/v2-multiply.md`.
+
 ---
 
 ## 4. What each operation costs
@@ -139,15 +142,16 @@ N = maximum digits per number. "Passes" = top-level lookups.
 
 | Operation | Example | Best design | Passes | Tested | Practical max N |
 |---|---|---|---|---|---|
-| Add / subtract | `129+871=` | **v2 built (D36):** rod adder, FETCH_B + FETCH_A read at fixed distance, B hidden by GDEF ligatures | 2 fetch lookups, 14 `rlig` lookups in all | HarfBuzz 167,463 / 167,463 (Regular, `tests/reports/harfbuzz-Regular.json`); research adder 100% to N = 32,000 | **169 built** (CoreText growth 43.5x for `1+1=`); ~230 within one 16 ms frame (est.) |
-| × one digit | `1234*7=` | fixed frame (06) | ~9 (shared) | 100% | ~253 (Safari) |
+| Add / subtract | `129+871=` | **v2 built (D36):** rod adder, FETCH_B + FETCH_A read at fixed distance, B hidden by GDEF ligatures | 2 fetch lookups, 19 `rlig` lookups in all | HarfBuzz 267,574 / 267,574 (Regular, `tests/reports/harfbuzz-Regular.json`); research adder 100% to N = 32,000 | **169 built** (CoreText growth 43.5x for `1+1=`); ~230 within one 16 ms frame (est.) |
+| × one digit | `1234*7=` | fixed frame (06); **v1 path, removed by D43** (a one-digit B now goes through the grid below) | ~9 (shared) | 100% (v1) | ~253 (Safari) |
 | ÷ one digit, remainder | `17/5=3r2` | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
-| Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit); **N = 20 grid in progress, not on `main`** | ~16–32 |
+| Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit); **N = 20 grid built (D43): 5 Type 8 lookups, HarfBuzz 267,574 / 267,574 Regular** | ~16–32 (N = 20 built, N = 24 verified in the prototype) |
 | Long ÷ | `1000/37=` | SRT grid (conjectured) or 4N+7 | ~8 (conjectured) | design only | ~39 (Safari) |
 | Precedence, brackets | `2+3*4=` | chained stages | many | design only | small |
 
 Speed (HarfBuzz 15, my run on `90c18a4`): `12+30=` 56 µs, 20+20 digits 330 µs, 169+169 digits 2.6 ms. The cost
-of one expression is O(W²) in the rods' backtrack scans (D38); a cheaper fetch is a v2.x item.
+of one expression is O(W²) in the rods' backtrack scans (D38); a cheaper fetch is a v2.x item. A 20 × 20 digit
+product takes 4.6 ms to shape (median, `harfbuzz-Regular.json`, D43 build) and `512*512=` 0.36 ms; the cost is O(q·N²).
 
 ---
 
@@ -159,8 +163,8 @@ of one expression is O(W²) in the rods' backtrack scans (D38); a cheaper fetch 
         |
   v2                    DONE: rod adder W = 169 (D36), cost per expression (D38), ss01 beads (D39),
         |                     space runs of any length (D40), Strict off in RTL scripts (D41)
-        |               IN PROGRESS: N x N multiply (N = 20 grid being integrated);
-        |               syntax: decimals 1.5+2.25=, negative first number, 1+2+3= (being designed)
+        |                     N x N multiply, N = 20 (D43), signed answer after = guarded (D42)
+        |               IN PROGRESS: syntax: decimals 1.5+2.25=, negative first number, 1+2+3= (being integrated)
         |
   v3  (research)        long division (SRT grid), precedence, brackets, formal verification,
                         DirectWrite study, multi-board fallback for engines that cap reach
@@ -180,9 +184,9 @@ v1 pipeline (lookup order):
 
 | Place | Engine | Status |
 |---|---|---|
-| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 53/53 (`browsers.json`) |
-| Firefox | HarfBuzz | **works**: v1 30/30; v2 52/52 + 1 known width row |
-| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2: WebKit 48/48 + 3 known, CoreText 2,299/2,299 with 2,221/2,221 glyph streams identical to HarfBuzz. Safari itself was not re-run on v2 (D41: `--no-safari`) |
+| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 56/56 (`browsers.json`) |
+| Firefox | HarfBuzz | **works**: v1 30/30; v2 55/55 + 1 known width row |
+| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2: WebKit 51/51 + 3 known, CoreText 2,402/2,402 with 2,311/2,311 glyph streams identical to HarfBuzz. v2 in real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`) |
 | TextEdit, Pages, Keynote | CoreText | engine-level tests pass; not yet tried inside the apps |
 | Figma, InDesign, LibreOffice, Android | HarfBuzz | expected to work (same engine); untested |
 | Word, native Windows apps | DirectWrite | **unknown**: no Windows machine; probably ignores `rlig` by default |

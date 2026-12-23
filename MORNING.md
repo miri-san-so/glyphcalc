@@ -24,19 +24,19 @@ To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feat
 | **GlyphCalc Strict** | `=129+871=` or ` 129+871=` | Must start after `=` or a space; safest when a page splits text |
 | **GlyphCalc LCD** | like the default | Optional; colour digits (COLR) |
 
-Operations: `+` and `−` up to **169 digits** each (v2); `×` and `÷` by one digit (`÷` gives `3r2`; `÷0` gives `E`).
+Operations: `+` and `−` up to **169 digits** each (v2); `×` of two numbers of up to **20 digits** each (v2, D43: `12×34=408`, `512*512=262144`); `÷` by one digit (`÷` gives `3r2`; `÷0` gives `E`).
 
 ## What's been checked, and how
 
-- **Shaping tests:** about 167,500 HarfBuzz cases per font (167,463 and 167,503, D41), plus 2,299 CoreText cases. **0 wrong.**
+- **Shaping tests:** about 267,600 HarfBuzz cases per font (267,574 and 267,618, D43), plus 2,402 CoreText cases per font. **0 wrong.**
   CoreText's glyph output is identical to HarfBuzz's.
-- **Browsers:** in-page checks pass in Chrome (53/53), Firefox (52/52 + 1 known) and WebKit (48/48 + 3 known); the v1 screenshots were checked by eye, the v2 ones not re-checked. Safari was not re-run on v2.
+- **Browsers:** in-page checks pass in Chrome (56/56), Firefox (55/55 + 1 known) and WebKit (51/51 + 3 known); the v1 screenshots were checked by eye, the v2 ones not re-checked. Real Safari 17.6 also passes 51/51 + 3 known (same rows as WebKit).
 - **Live typing in Chrome (the hard one):** automated keystrokes, backspace, editing in the middle.
   All pass. A control font without the fix fails, which proves the test works.
-- **Abort safety:** 12,020 forced shaping aborts per font gave 0 wrong answers (blank, or on a line of several sums, some sums answered and some blank).
+- **Abort safety:** 15,626 forced shaping aborts per font gave 0 wrong answers (blank, or on a line of several sums, some sums answered and some blank).
 - **Red team, 3 agents:** every objection has a written defense in `research/DECISION-LOG.md`.
   - The GSUB-drop risk you asked about is measured on 6 HarfBuzz versions on every full run. v2 uses
-    2.9 to 4.8% of the budget on 3.4.0 and later, and 11.6% on HarfBuzz 2.6.4 (`hb-versions.json`).
+    2.5 to 3.5% of the budget on 3.4.0 and later, and 6.4% on HarfBuzz 2.6.4 (`hb-versions.json`).
 - **Fuzzing:** about 1.9M random strings, 0 wrong answers from the arithmetic logic (a v1-build figure; not repeated for v2).
 
 ## Known limits (documented, not bugs we can fix in a font)
@@ -49,7 +49,8 @@ Operations: `+` and `−` up to **169 digits** each (v2); `×` and `÷` by one d
   such text. Browsers are unaffected.
 - **Old HarfBuzz 2.x, very many one-digit sums on one line** (`1+1= ` repeated 48 to 51 times on 2.6.4):
   the whole line shows no result. Never a wrong digit (D38).
-- **A sum is about 2x slower than in v1** (`12+30=` about 56 µs, 169+169 digits about 2.6 ms on my run).
+- **A sum is about 2x slower than in v1** (`12+30=` about 56 µs, 169+169 digits about 2.6 ms on my run on `90c18a4`; the grid build's test run gives 78 µs for `12+30=`).
+- **A product of two 20-digit numbers** takes about 4.6 ms to shape (`512*512=` about 0.36 ms); many of them on one line re-shape noticeably on each edit.
 - **Chrome, long wrapping paragraphs of many sums:** slow (10,000 sums take ~4 s). Use
   `white-space: nowrap` (host rule).
 - **Subsetting:** use `pyftsubset` or don't subset. hb-subset is now fixed via a CLOSURE lookup.
@@ -58,9 +59,10 @@ Operations: `+` and `−` up to **169 digits** each (v2); `×` and `÷` by one d
 
 1. **Windows / DirectWrite:** not tested; no Windows machine here.
 2. **The repo is private:** https://github.com/miri-san-so/glyphcalc. Make it public when you're ready.
-3. **Not built yet:** the "?" box for aborted sums (it conflicts with abort safety). N×N multiplication and
-   decimals, a negative first number and chains are in progress for v2 (`docs/versions/v2.md` section 12).
-   `ss01` bead digits are built (D39).
+3. **Not built yet:** the "?" box for aborted sums (it conflicts with abort safety). Decimals, a negative first
+   number and chains are in progress for v2 (`docs/versions/v2.md` section 12), and so is a coverage
+   reachability analysis. `ss01` bead digits (D39) and N×N multiplication (D43) are built. A 20 × 20 digit product
+   takes about 4.6 ms to shape (3.8 ms in Chrome layout); DirectWrite is untested.
 
 ## Where to read more
 

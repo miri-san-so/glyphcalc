@@ -16,7 +16,7 @@ Type `129+871=`. The font should draw `1000` after the `=`, underlined.
 2. If the banner stays on "waiting for fonts" or says FAIL with every row "no result drawn", the fonts did not load from `file://`. Use the fallback:
    open a terminal in the `glyphcalc` folder, run `python -m http.server 8000`, then open
    `http://localhost:8000/tests/windows/windows-test.html`.
-3. Expected: green banner "ALL PASS: 35 of 35 rows". The browsers use HarfBuzz, like on the Mac.
+3. Expected: green banner "ALL PASS: 58 of 58 rows". The browsers use HarfBuzz, like on the Mac.
 4. **Screenshot:** the top of the page (banner and first rows), and the whole page if there is any FAIL. Do it in Chrome and in Edge.
 
 ## 2. Notepad (Windows 11 uses DirectWrite)
