@@ -38,6 +38,9 @@ import test_harfbuzz  # noqa: E402
 GROWTH_RATIO_LIMIT = 64
 CORETEXT_GROWTH_CAP = 128
 MINIMAL_INPUTS = ("1+1=", "1-2=", "1\u22122=", "1*2=", "1\u00d72=", "9/3=", "7/3=", "9\u00f73=", "1/0=", "0+0=")
+# v3.0 division grid (D58 draft; builds with K >= 2 only): the shortest grid division is its worst growth (1/10=, about
+# 60x against the 64x target), then a repeating, a cut and the widest division.
+GRID_MINIMAL_INPUTS = ("1/10=", "1000/37=", "1/97=", "12345678901234567890/77=")
 
 SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
@@ -133,6 +136,20 @@ def shape_with_coretext(font_path, lines):
         raise RuntimeError(f"shape_with_coretext failed: {error}") from error
 
 
+def minimal_inputs(max_digits):
+    """Return the shortest inputs per operator whose growth is measured: MINIMAL_INPUTS, plus GRID_MINIMAL_INPUTS
+    when the build has the division grid (K >= 2 in ``max_digits.divisor``).
+
+    Args:
+        max_digits: OperandWidths of the build.
+    """
+    try:
+        has_grid = getattr(max_digits, "divisor", 1) >= constants.KDIV_MIN_DIVISOR_DIGITS
+        return MINIMAL_INPUTS + (GRID_MINIMAL_INPUTS if has_grid else ())
+    except Exception as error:
+        raise RuntimeError(f"minimal_inputs failed: {error}") from error
+
+
 def build_lines(max_digits, count, seed, prefix):
     """Return the CoreText case list: minimal inputs, random per operator, maximum length, edge,
     RT1 and RT4 regressions, + - chains (D-SYNTAX), multi-expression, text and noise lines.
@@ -145,7 +162,8 @@ def build_lines(max_digits, count, seed, prefix):
     """
     try:
         random_source = testlib.make_random_source(seed)
-        lines = [prefix + text for text in MINIMAL_INPUTS]
+        lines = [prefix + text for text in minimal_inputs(max_digits)]
+        lines += testlib.grid_interaction_lines(max_digits, prefix)
         for operator_chars in ("+", testlib.SUBTRACTION_CHARS, testlib.MUL_OPERATORS, testlib.DIV_OPERATORS):
             lines += [prefix + testlib.random_expression(random_source, max_digits, operator_chars)
                       for _ in range(count)]
@@ -166,7 +184,7 @@ def build_lines(max_digits, count, seed, prefix):
         raise RuntimeError(f"build_lines failed: {error}") from error
 
 
-def growth_ratios(lines, coretext_results, oracle, prefix):
+def growth_ratios(lines, coretext_results, oracle, prefix, max_digits=None):
     """Return per-operator worst output/input glyph ratios measured on CoreText's output.
 
     Args:
@@ -174,10 +192,11 @@ def growth_ratios(lines, coretext_results, oracle, prefix):
         coretext_results: (names, clusters) per line.
         oracle: testlib.Oracle.
         prefix: strict sentinel or nothing.
+        max_digits: OperandWidths of the build (the grid's minimal inputs count when it has the grid), or None.
     """
     try:
         ratios = {}
-        minimal_lines = {prefix + text for text in MINIMAL_INPUTS}
+        minimal_lines = {prefix + text for text in minimal_inputs(max_digits)}
         for text, (names, _clusters) in zip(lines, coretext_results):
             if text not in minimal_lines or not oracle.expressions(text):
                 continue
@@ -237,7 +256,7 @@ def main(argv=None):
                     identical_count += 1
                 else:
                     engine_mismatches.append({"input": text, "coretext": names, "harfbuzz": harfbuzz_names})
-        ratios = growth_ratios(lines, coretext_results, pattern, prefix)
+        ratios = growth_ratios(lines, coretext_results, pattern, prefix, max_digits)
         worst_ratio = max(entry["ratio"] for entry in ratios.values())
         report = {
             "font": arguments.font, "style": arguments.style, "cases": len(lines),

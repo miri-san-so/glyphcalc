@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 61168,
-   "passed": 61168,
+   "cases": 61219,
+   "passed": 61219,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 61205,
-   "passed": 61205,
+   "cases": 61256,
+   "passed": 61256,
    "failures": [],
    "failure_count": 0
   }
@@ -17,43 +17,43 @@
   "Regular/pyftsubset": {
    "tool": "pyftsubset",
    "skipped": null,
-   "cases": 210,
-   "passed": 210,
-   "glyph_count": 3409,
+   "cases": 226,
+   "passed": 226,
+   "glyph_count": 4004,
    "failures": [],
    "failure_count": 0
   },
   "Regular/hb-subset": {
    "tool": "hb-subset",
    "skipped": null,
-   "cases": 210,
-   "passed": 210,
-   "glyph_count": 3409,
+   "cases": 226,
+   "passed": 226,
+   "glyph_count": 4004,
    "failures": [],
    "failure_count": 0
   },
   "Strict/pyftsubset": {
    "tool": "pyftsubset",
    "skipped": null,
-   "cases": 210,
-   "passed": 210,
-   "glyph_count": 3409,
+   "cases": 226,
+   "passed": 226,
+   "glyph_count": 4004,
    "failures": [],
    "failure_count": 0
   },
   "Strict/hb-subset": {
    "tool": "hb-subset",
    "skipped": null,
-   "cases": 210,
-   "passed": 210,
-   "glyph_count": 3409,
+   "cases": 226,
+   "passed": 226,
+   "glyph_count": 4004,
    "failures": [],
    "failure_count": 0
   }
  },
  "distinctness": {
   "Regular": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a81f2ae80369d7f86/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -160,7 +160,7 @@
    "barred_failures": []
   },
   "Strict": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-afd38ec4575bb2f61/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a81f2ae80369d7f86/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -267,6 +267,6 @@
    "barred_failures": []
   }
  },
- "seconds": 107.3,
+ "seconds": 203.4,
  "total_failures": 0
 }

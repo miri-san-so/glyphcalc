@@ -1,0 +1,81 @@
+{
+ "font": "GlyphCalc-Strict.ttf",
+ "div_digits": 2,
+ "style": "Strict",
+ "seed": 20261224,
+ "harfbuzz": "15.0.0",
+ "suites": {
+  "random": {
+   "cases": 3000,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 2440,
+   "seconds": 2.9,
+   "examples": []
+  },
+  "lengths": {
+   "cases": 120,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 60,
+   "seconds": 0.07,
+   "examples": []
+  },
+  "edges": {
+   "cases": 44,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 24,
+   "seconds": 0.03,
+   "examples": []
+  },
+  "overflow": {
+   "cases": 60,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 0,
+   "seconds": 0.0,
+   "examples": []
+  },
+  "multi": {
+   "cases": 300,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 0,
+   "seconds": 0.59,
+   "examples": []
+  },
+  "every-b": {
+   "cases": 180,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 180,
+   "seconds": 0.21,
+   "examples": []
+  },
+  "exhaustive": {
+   "cases": 134200,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 122000,
+   "seconds": 88.14,
+   "examples": []
+  },
+  "context": {
+   "cases": 1980,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 8,
+   "seconds": 0.19,
+   "examples": []
+  },
+  "ss02": {
+   "cases": 6059,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 0,
+   "seconds": 4.17,
+   "examples": []
+  }
+ }
+}
