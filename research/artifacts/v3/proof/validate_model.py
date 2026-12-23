@@ -167,10 +167,10 @@ def font_choice(arguments):
     try:
         if arguments.shipped:
             frame = pc.constants.DEFAULT_ADDSUB_DIGITS
-            return pc.SHIPPED_TTF_PATH, pc.SHIPPED_DISPLAY_PATH, "shipped", frame, testlib.default_widths()
+            return pc.SHIPPED_TTF_PATH, pc.SHIPPED_DISPLAY_PATH, pc.SHIPPED_LABEL, frame, testlib.default_widths()
         ttf_path, display_path = build_fonts.ensure_font(arguments.frame)
         widths = testlib.OperandWidths(pc.constants.DEFAULT_MAX_DIGITS, arguments.frame)
-        return ttf_path, display_path, f"W{arguments.frame}", arguments.frame, widths
+        return ttf_path, display_path, pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame), arguments.frame, widths
     except Exception as error:
         raise RuntimeError(f"font_choice failed: {error}") from error
 

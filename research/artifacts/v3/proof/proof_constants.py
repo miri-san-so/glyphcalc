@@ -23,7 +23,12 @@ BUILD_DIR = os.path.join(PROOF_DIR, "build")
 RESULTS_DIR = os.path.join(PROOF_DIR, "results")
 SHIPPED_TTF_PATH = constants.TTF_PATH
 SHIPPED_DISPLAY_PATH = constants.DISPLAY_MAP_PATH
-SMALL_FONT_DIR_TEMPLATE = os.path.join(BUILD_DIR, "W{width}")
+# Builds are kept per generator version (build/v2.0/W3, build/v2.1/W3), so a font built by an older
+# glyphcalc/src is never mistaken for the current one.
+GENERATOR_TAG = f"v{constants.FONT_VERSION_NUMBER}"
+SMALL_FONT_DIR_TEMPLATE = os.path.join(BUILD_DIR, GENERATOR_TAG, "W{width}")
+SHIPPED_LABEL = f"shipped-{GENERATOR_TAG}"
+SMALL_LABEL_TEMPLATE = "W{width}-" + GENERATOR_TAG
 SMALL_FONT_STYLE = constants.STYLE_REGULAR
 SOURCE_DATE_EPOCH = "1798000000"
 SOURCE_DATE_EPOCH_VARIABLE = "SOURCE_DATE_EPOCH"
@@ -57,6 +62,7 @@ GDEF_CLASS_COMPONENT = 4
 # LookupFlag Ignore* flags, so `props & flags & IGNORE_FLAGS` is HarfBuzz's check_glyph_property).
 GLYPH_PROPS_OF_CLASS = {GDEF_CLASS_BASE: 0x02, GDEF_CLASS_LIGATURE: 0x04, GDEF_CLASS_MARK: 0x08,
                         GDEF_CLASS_COMPONENT: 0x00}
+LOOKUP_KIND_UNREACHABLE = "unreachable"  # a lookup no rlig lookup can reach: loaded as a stub that raises
 LOOKUP_FLAG_IGNORE_FLAGS = 0x000E
 LOOKUP_FLAG_USE_MARK_FILTERING_SET = 0x0010
 LOOKUP_FLAG_MARK_ATTACHMENT_TYPE = 0xFF00
@@ -64,6 +70,9 @@ LOOKUP_FLAG_MARK_ATTACHMENT_SHIFT = 8
 GLYPH_PROPS_MARK = 0x08
 
 FEATURE_RLIG = "rlig"
+# (rule-set attribute, rule attribute) of the context formats whose rules carry SubstLookupRecords.
+RULE_SET_ATTRIBUTES = (("ChainSubClassSet", "ChainSubClassRule"), ("ChainSubRuleSet", "ChainSubRule"),
+                       ("SubClassSet", "SubClassRule"), ("SubRuleSet", "SubRule"))
 SCRIPT_DEFAULT = "DFLT"
 
 # The slice of the language that is proven (research/v3-proof.md §2).
@@ -82,6 +91,7 @@ KEY_INPUTS = "inputs"
 KEY_PATHS = "paths"
 KEY_MDD_NODES = "mdd_nodes"
 KEY_MISMATCHES = "mismatches"
+KEY_BROKEN_CELLS = "broken_cell_partitions"
 VERDICT_PROVEN = "PROVEN"
 VERDICT_REFUTED = "REFUTED"
 VERDICT_AGREE = "AGREE"

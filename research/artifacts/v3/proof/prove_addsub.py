@@ -20,6 +20,7 @@ counterexample.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import resource
@@ -37,6 +38,19 @@ import build_fonts  # noqa: E402
 FALSE = mdd.FALSE
 TRUE = mdd.TRUE
 BYTES_PER_MB = 1024 * 1024
+
+
+def file_md5(file_path):
+    """Return the hex md5 of a file (which font a report is about).
+
+    Args:
+        file_path: path.
+    """
+    try:
+        with open(file_path, "rb") as handle:
+            return hashlib.md5(handle.read()).hexdigest()
+    except Exception as error:
+        raise RuntimeError(f"file_md5({file_path}) failed: {error}") from error
 
 
 def peak_rss_mb():
@@ -186,6 +200,35 @@ def check_class(manager, specification, items, path, class_guard, lengths, texts
         raise RuntimeError(f"check_class failed: {error}") from error
 
 
+def broken_cell_partitions(manager, paths):
+    """Return how many cells' guards fail to partition their path guard (pairwise disjoint, union covers it).
+
+    The final comparison reads every assignment of a path through every cell's guards. An assignment
+    missing from some cell would fall out of every length class and never be compared, so the proof
+    would be vacuous for it. The construction keeps the invariant; this checks it instead of trusting it.
+
+    Args:
+        manager: MddManager.
+        paths: final paths of one shape.
+    """
+    try:
+        broken = 0
+        for path in paths:
+            for cell in path.cells:
+                union = FALSE
+                disjoint = True
+                for guard in cell.values():
+                    if manager.conjunction(union, guard) != FALSE:
+                        disjoint = False
+                        break
+                    union = manager.disjunction(union, guard)
+                if not disjoint or manager.conjunction(union, path.guard) != path.guard:
+                    broken += 1
+        return broken
+    except Exception as error:
+        raise RuntimeError(f"broken_cell_partitions failed: {error}") from error
+
+
 def prove_shape(model, display_map, shape, keep_paths=False):
     """Prove one shape; return a report dict (and the manager and paths when keep_paths).
 
@@ -216,6 +259,7 @@ def prove_shape(model, display_map, shape, keep_paths=False):
                 mismatch = manager.disjunction(mismatch, check_class(manager, specification, items, path,
                                                                      class_guard, lengths, texts))
         coverage = manager.disjunction_all(path.guard for path in paths)
+        broken_cells = broken_cell_partitions(manager, paths)
         roots = [path.guard for path in paths] + [guard for path in paths for cell in path.cells
                                                   for guard in cell.values()]
         report = {
@@ -230,11 +274,12 @@ def prove_shape(model, display_map, shape, keep_paths=False):
             "max_cell_nodes": max(manager.reachable_size(cell.values()) for path in paths for cell in path.cells),
             pc.KEY_MDD_NODES: manager.node_count(),
             "paths_cover_all_inputs": coverage == TRUE,
+            pc.KEY_BROKEN_CELLS: broken_cells,
             "seconds_simulation": round(simulated - started, 3),
             pc.KEY_SECONDS: round(time.perf_counter() - started, 3),
             "counterexamples": manager.satisfying_count(mismatch),
         }
-        proven = mismatch == FALSE and coverage == TRUE
+        proven = mismatch == FALSE and coverage == TRUE and broken_cells == 0
         report[pc.KEY_VERDICT] = pc.VERDICT_PROVEN if proven else pc.VERDICT_REFUTED
         if mismatch != FALSE:
             witness = manager.one_assignment(mismatch)
@@ -265,6 +310,9 @@ def parse_arguments(argv=None):
         parser.add_argument("--diagonal", action="store_true",
                             help="only the largest shapes |A| = |B| = width (per-shape scaling runs)")
         parser.add_argument("--output", help="report path (default results/prove_<font>_n<width>.json)")
+        parser.add_argument("--ttf", help="prove this TTF instead (needs --display, --label and --frame)")
+        parser.add_argument("--display", help="display map (*.display.json) of --ttf")
+        parser.add_argument("--label", help="font label of --ttf in the report and the file name")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -278,13 +326,19 @@ def main(argv=None):
     """
     try:
         arguments = parse_arguments(argv)
-        if arguments.shipped:
-            ttf_path, display_path, font_label, frame = (pc.SHIPPED_TTF_PATH, pc.SHIPPED_DISPLAY_PATH, "shipped",
+        if arguments.ttf:
+            if not (arguments.display and arguments.label and arguments.frame):
+                raise ValueError("--ttf needs --display, --label and --frame")
+            ttf_path, display_path, font_label, frame = (os.path.abspath(arguments.ttf),
+                                                         os.path.abspath(arguments.display), arguments.label,
+                                                         arguments.frame)
+        elif arguments.shipped:
+            ttf_path, display_path, font_label, frame = (pc.SHIPPED_TTF_PATH, pc.SHIPPED_DISPLAY_PATH, pc.SHIPPED_LABEL,
                                                          pc.constants.DEFAULT_ADDSUB_DIGITS)
         else:
             frame = arguments.frame
             ttf_path, display_path = build_fonts.ensure_font(frame)
-            font_label = f"W{frame}"
+            font_label = pc.SMALL_LABEL_TEMPLATE.format(width=frame)
         overflow_width = None if (arguments.no_overflow or arguments.shipped) else frame
         started = time.perf_counter()
         cpu_started = cpu_seconds()
@@ -306,6 +360,7 @@ def main(argv=None):
         summary = {
             pc.KEY_FONT: font_label,
             "ttf": os.path.relpath(ttf_path, pc.REPO_DIR),
+            "ttf_md5": file_md5(ttf_path),
             "frame_W": frame,
             pc.KEY_WIDTH: arguments.width,
             "overflow_shapes": overflow_width is not None and not arguments.diagonal,
@@ -319,6 +374,7 @@ def main(argv=None):
             pc.KEY_PEAK_RSS_MB: peak_rss_mb(),
             "max_cell_nodes": max(report["max_cell_nodes"] for report in reports),
             "max_paths": max(report[pc.KEY_PATHS] for report in reports),
+            pc.KEY_BROKEN_CELLS: sum(report[pc.KEY_BROKEN_CELLS] for report in reports),
             "max_mdd_nodes_result": max(report["mdd_nodes_result"] for report in reports),
             "max_mdd_nodes_total": max(report[pc.KEY_MDD_NODES] for report in reports),
             "max_shape_seconds": max(report[pc.KEY_SECONDS] for report in reports),

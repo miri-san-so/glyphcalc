@@ -26,7 +26,13 @@ hb-ot-layout-gsubgpos.hh; research/01 and research/05 §1.2):
 
 Not modelled (out of scope, see research/v3-proof.md §5): the max_ops / max_len budgets and aborts,
 unsafe-to-break flags (no glyph effect), Unicode normalisation and default-ignorable handling
-(the proven slice contains neither), Type 4 / 5 lookups (absent from the font).
+(the proven slice contains neither), Type 4 / 5 lookups (absent from the rlig program).
+
+Only the lookups the rlig feature can reach (directly, or through SubstLookupRecords of reachable
+lookups, in any script) are read. Every other lookup (for example the Type 4 ligatures v2.1 put
+under the off-by-default ss02) is loaded as an UNREACHABLE stub, and applying or nesting a stub
+raises. So an unmodelled lookup can never be skipped silently: it is either unreachable from the
+program that runs, or the run fails.
 
 Symbolic representation. A buffer is a list of CELLS; a cell is a dict glyph id -> MDD guard (the
 set of digit assignments under which that position holds that glyph), guards pairwise disjoint.
@@ -209,8 +215,13 @@ class FontModel:
             gsub = font["GSUB"].table
             self.class_cache = {}
             self.rule_counter = 0
-            self.lookups = [self.read_lookup(index, lookup) for index, lookup in enumerate(gsub.LookupList.Lookup)]
             self.feature_lookups = self.read_feature_lookups(gsub, pc.FEATURE_RLIG)
+            self.reachable = self.reachable_lookup_indices(gsub, pc.FEATURE_RLIG)
+            if set(self.feature_lookups) - self.reachable:
+                raise ValueError("an rlig lookup is missing from the reachable set")
+            self.lookups = [self.read_lookup(index, lookup) if index in self.reachable
+                            else Lookup(index, pc.LOOKUP_KIND_UNREACHABLE, lookup.LookupFlag, None, [])
+                            for index, lookup in enumerate(gsub.LookupList.Lookup)]
             self.skip_cache = {}
         except Exception as error:
             raise RuntimeError(f"FontModel({ttf_path}) failed: {error}") from error
@@ -396,6 +407,65 @@ class FontModel:
         except Exception as error:
             raise RuntimeError(f"read_subtable(type {kind}) failed: {error}") from error
 
+    def nested_indices_of(self, raw_lookup):
+        """Return every lookup index the SubstLookupRecords of one raw lookup reference (any format).
+
+        Args:
+            raw_lookup: fontTools Lookup (Type 7 extensions are unwrapped).
+        """
+        try:
+            raw_subtables = list(raw_lookup.SubTable)
+            if raw_lookup.LookupType == pc.LOOKUP_EXTENSION:
+                raw_subtables = [raw.ExtSubTable for raw in raw_subtables]
+            found = set()
+            for raw in raw_subtables:
+                holders = [raw]
+                for set_name, rule_name in pc.RULE_SET_ATTRIBUTES:
+                    for rule_set in getattr(raw, set_name, None) or []:
+                        if rule_set is not None:
+                            holders.extend(getattr(rule_set, rule_name, None) or [])
+                for holder in holders:
+                    found.update(lookup_index for _sequence, lookup_index in self.records_of(holder))
+            return found
+        except Exception as error:
+            raise RuntimeError(f"nested_indices_of failed: {error}") from error
+
+    def reachable_lookup_indices(self, gsub, feature_tag):
+        """Return the lookup indices reachable from ``feature_tag`` (any script), following nested records.
+
+        Args:
+            gsub: fontTools GSUB table.
+            feature_tag: e.g. 'rlig'.
+        """
+        try:
+            pending = set()
+            for record in gsub.FeatureList.FeatureRecord:
+                if record.FeatureTag == feature_tag:
+                    pending.update(record.Feature.LookupListIndex)
+            reachable = set()
+            while pending:
+                index = pending.pop()
+                if index in reachable:
+                    continue
+                reachable.add(index)
+                pending.update(self.nested_indices_of(gsub.LookupList.Lookup[index]) - reachable)
+            return reachable
+        except Exception as error:
+            raise RuntimeError(f"reachable_lookup_indices failed: {error}") from error
+
+    def require_reachable(self, lookup):
+        """Raise if ``lookup`` is an UNREACHABLE stub: the model never applies a lookup it did not read.
+
+        Args:
+            lookup: Lookup.
+        """
+        try:
+            if lookup.kind == pc.LOOKUP_KIND_UNREACHABLE:
+                raise RuntimeError(f"lookup {lookup.index} was loaded as unreachable from rlig but is being applied")
+            return lookup
+        except Exception as error:
+            raise RuntimeError(f"require_reachable failed: {error}") from error
+
     def read_lookup(self, index, raw_lookup):
         """Normalise one lookup (unwrapping Type 7 extensions).
 
@@ -543,7 +613,7 @@ class FontModel:
             glyph_id: the glyph at the record's position.
         """
         try:
-            lookup = self.lookups[lookup_index]
+            lookup = self.require_reachable(self.lookups[lookup_index])
             for subtable in lookup.subtables:
                 if subtable.kind == pc.LOOKUP_SINGLE:
                     if glyph_id in subtable.mapping:
@@ -749,7 +819,7 @@ class FontModel:
             lookup_index: index of the lookup.
         """
         try:
-            lookup = self.lookups[lookup_index]
+            lookup = self.require_reachable(self.lookups[lookup_index])
             if lookup.kind == pc.LOOKUP_REVERSE_CHAIN:
                 for path in paths:
                     self.reverse_pass(manager, path, lookup)

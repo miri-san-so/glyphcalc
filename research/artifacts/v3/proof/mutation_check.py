@@ -15,6 +15,10 @@ and requires a REFUTED verdict with a concrete counterexample that is confirmed 
     engine: no lookup flags      IgnoreLigatures / IgnoreMarks are not honoured
     engine: Type 6 backtrack     forward context backtrack reads the pass's INPUT, not its output
     spec: off by one             the specification of + is A + B + 1
+    checker: dropped guard       one final cell loses one glyph's guard, so the assignments under it are
+                                 in no length class and are never compared. Only the cell-partition
+                                 assertion of prove_shape can catch this: it must REFUTE with 0
+                                 counterexamples and a broken partition, not pass vacuously.
 
 A font or engine mutant's counterexample is confirmed by running the mutated model concretely on
 that line and decoding it (it must differ from testlib's Oracle). A spec mutant's counterexample is
@@ -43,6 +47,7 @@ KIND_CONTROL = "control"
 KIND_FONT = "font"
 KIND_ENGINE = "engine"
 KIND_SPEC = "spec"
+KIND_CHECKER = "checker"
 
 
 class LookaheadBeforePassModel(gsub_model.FontModel):
@@ -119,6 +124,29 @@ class BacktrackInputModel(gsub_model.FontModel):
             return super().position_outcomes(manager, lookup, input_cells[:position], input_cells, position)
         except Exception as error:
             raise RuntimeError(f"BacktrackInputModel.position_outcomes failed: {error}") from error
+
+
+class DroppedGuardModel(gsub_model.FontModel):
+    """Checker mutant: the first final cell with several glyphs loses one of them (a vacuity hole)."""
+
+    def shape_symbolic(self, manager, items, observer=None):
+        """Run the real model, then delete one glyph entry from one cell of every final path.
+
+        Args:
+            manager: MddManager.
+            items: shape items.
+            observer: optional per-lookup callback.
+        """
+        try:
+            paths = super().shape_symbolic(manager, items, observer)
+            for path in paths:
+                for cell in path.cells:
+                    if len(cell) > 1:
+                        del cell[max(cell)]
+                        break
+            return paths
+        except Exception as error:
+            raise RuntimeError(f"DroppedGuardModel.shape_symbolic failed: {error}") from error
 
 
 def retarget(model, pipeline_name, old_target, new_target, without_lookahead=True):
@@ -209,6 +237,7 @@ def mutants():
             ("engine: lookup flags ignored", KIND_ENGINE, NoLookupFlagsModel, None, None),
             ("engine: Type 6 backtrack reads the input buffer", KIND_ENGINE, BacktrackInputModel, None, None),
             ("spec: + is A + B + 1", KIND_SPEC, gsub_model.FontModel, None, off_by_one_ripple),
+            ("checker: one final cell loses one glyph's guard", KIND_CHECKER, DroppedGuardModel, None, None),
         ]
     except Exception as error:
         raise RuntimeError(f"mutants failed: {error}") from error
@@ -249,11 +278,14 @@ def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model):
             spec.ripple = ripple
         try:
             refuted_shapes, witness = [], None
+            broken_cells, counterexamples = 0, 0
             for shape in shapes:
                 try:
                     report = prove_addsub.prove_shape(model, display_map, shape)
                 except RuntimeError as error:
                     report = {pc.KEY_VERDICT: pc.VERDICT_REFUTED, "error": str(error)[:300]}
+                broken_cells += report.get(pc.KEY_BROKEN_CELLS, 0)
+                counterexamples += report.get("counterexamples", 0)
                 if report[pc.KEY_VERDICT] != pc.VERDICT_PROVEN:
                     refuted_shapes.append(shape.label())
                     if witness is None and "counterexample_text" in report:
@@ -261,7 +293,10 @@ def run_mutant(mutant, ttf_path, display_map, shapes, oracle, reference_model):
         finally:
             spec.ripple = original_ripple
         result = {"mutant": name, "kind": kind, "edits": edited, "refuted_shapes": len(refuted_shapes),
-                  "shapes": len(shapes), pc.KEY_SECONDS: round(time.perf_counter() - started, 2)}
+                  "shapes": len(shapes), pc.KEY_BROKEN_CELLS: broken_cells, "counterexamples": counterexamples,
+                  pc.KEY_SECONDS: round(time.perf_counter() - started, 2)}
+        if kind == KIND_CHECKER:
+            result["confirmed"] = broken_cells > 0 and counterexamples == 0 and len(refuted_shapes) == len(shapes)
         if witness is not None:
             text = witness["counterexample_text"]
             result["counterexample"] = text
@@ -307,7 +342,7 @@ def main(argv=None):
             print(json.dumps(result, ensure_ascii=False), flush=True)
         summary = {"frame_W": arguments.frame, pc.KEY_WIDTH: arguments.width,
                    "all_as_expected": all(result["as_expected"] for result in results), "mutants": results}
-        output = os.path.join(pc.RESULTS_DIR, f"mutation_check_W{arguments.frame}_n{arguments.width}.json")
+        output = os.path.join(pc.RESULTS_DIR, f"mutation_check_{pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame)}_n{arguments.width}.json")
         with open(output, "w", encoding="utf-8") as report_file:
             json.dump(summary, report_file, indent=1, ensure_ascii=False)
         print(json.dumps({"all_as_expected": summary["all_as_expected"]}))

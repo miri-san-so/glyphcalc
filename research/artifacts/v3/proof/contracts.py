@@ -275,7 +275,7 @@ def main(argv=None):
                    pc.KEY_VERDICT: pc.VERDICT_PROVEN if not any(totals.values()) else pc.VERDICT_REFUTED,
                    pc.KEY_SECONDS: round(time.perf_counter() - started, 2), pc.KEY_SHAPES: reports}
         suffix = "" if arguments.plant is None else f"_mutant{arguments.plant}"
-        output = os.path.join(pc.RESULTS_DIR, f"contracts_W{arguments.frame}_n{arguments.width}{suffix}.json")
+        output = os.path.join(pc.RESULTS_DIR, f"contracts_{pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame)}_n{arguments.width}{suffix}.json")
         with open(output, "w", encoding="utf-8") as report_file:
             json.dump(summary, report_file, indent=1)
         print(json.dumps({key: value for key, value in summary.items() if key != pc.KEY_SHAPES}))

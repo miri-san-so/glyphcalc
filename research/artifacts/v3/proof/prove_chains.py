@@ -131,7 +131,7 @@ def main(argv=None):
                 print(json.dumps(report, ensure_ascii=False), flush=True)
         proven = all(report[pc.KEY_VERDICT] == pc.VERDICT_PROVEN for report in reports)
         summary = {
-            pc.KEY_FONT: f"W{arguments.frame}", "frame_W": arguments.frame, "max_operands": arguments.operands,
+            pc.KEY_FONT: pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame), "frame_W": arguments.frame, "max_operands": arguments.operands,
             "integer_digits": arguments.integer, "fraction_digits": arguments.fraction,
             "shape_count": len(reports),
             "computing_shapes": sum(1 for report in reports if report["computes"]),
@@ -147,7 +147,7 @@ def main(argv=None):
             pc.KEY_VERDICT: pc.VERDICT_PROVEN if proven else pc.VERDICT_REFUTED,
             pc.KEY_SHAPES: reports,
         }
-        output = os.path.join(pc.RESULTS_DIR, f"chains_W{arguments.frame}_m{arguments.operands}_i{arguments.integer}"
+        output = os.path.join(pc.RESULTS_DIR, f"chains_{pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame)}_m{arguments.operands}_i{arguments.integer}"
                                               f"_f{arguments.fraction}.json")
         with open(output, "w", encoding="utf-8") as report_file:
             json.dump(summary, report_file, indent=1, ensure_ascii=False)
