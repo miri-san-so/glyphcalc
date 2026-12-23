@@ -251,7 +251,7 @@ when writing this file.
 | CoreText worst growth ratio (limit 64×, cap 128×) | 43.5× (`1+1=`, `1-2=`, 174 glyphs); `1*2=` 11.0×; `7/3=` 11.25×; `9÷3=` 10.75× | 35.0× (`=1+1=`); `=1*2=` 9.0×; `=7/3=` 9.2× |
 | Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 13,833 / 13,833 | 13,873 / 13,873 |
 | … pyftsubset and hb-subset copies (defaults, all code points) | 207 / 207 each | 207 / 207 each |
-| Lookup/rule coverage (traced per lookup with HarfBuzz's message callback) | 3,814 / 4,401 mappings observed (86.7%), every lookup fires, BEADS 10 / 10; 67,233 lines, 0 wrong | 67,273 lines, 0 wrong |
+| Lookup/rule coverage (traced per lookup with HarfBuzz's message callback; D44: every unobserved mapping is proven unreachable in `tests/coverage_unreachable.py`) | 9,281 / 10,767 mappings observed (86.2%); 1,486 proven unreachable; reachable coverage 9,281 / 9,281 = 100%; every lookup fires; 68,564 lines, 0 wrong | 9,281 / 9,281 reachable; 68,608 lines, 0 wrong |
 | Forced-abort sweep (above) | fail-closed, 0 wrong of 12,020 | fail-closed, 0 wrong of 12,020 |
 
 I did not analyse which of the 587 unobserved mappings are unreachable by construction (v1 had a
@@ -307,6 +307,7 @@ Individual steps (each writes a JSON report to `tests/reports/`):
 `tests/test_outline_decoder.py`, `tests/test_coverage.py`, `tests/measure_sanitizer_budget.py`,
 `tests/browser/run_browsers.py`, `tests/browser/live_typing.py`, `tests/test_hb_versions.py`.
 `src/build_font.py --max-digits N` builds other widths (N=4 was used to test boundaries densely).
+`tests/test_coverage.py` also checks that every defined mapping is observed or listed (with a one-line proof) in `tests/coverage_unreachable.py`, and that no listed mapping is ever observed; `tests/coverage_reach.py` holds the extra inputs for the rare reachable ones.
 
 ## Files
 
