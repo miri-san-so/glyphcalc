@@ -1,0 +1,83 @@
+"""Shared helpers for the explainer data generator (read-only use of the repo)."""
+import os
+import sys
+
+REPO = "/Users/miri/Desktop/apps/font-calculator/glyphcalc"
+sys.path.insert(0, os.path.join(REPO, "tests"))
+sys.path.insert(0, os.path.join(REPO, "src"))
+
+import uharfbuzz  # noqa: E402
+from fontTools.ttLib import TTFont  # noqa: E402
+
+import test_abort_safety  # noqa: E402
+import testlib  # noqa: E402
+from testlib import constants  # noqa: E402
+
+WORK = "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-data/work"
+FONT = os.path.join(REPO, "fonts", "GlyphCalc-Regular.ttf")
+DISPLAY = os.path.join(REPO, "build", "GlyphCalc-Regular.display.json")
+LOOKUPS = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+
+
+def truncated_paths(font_path, label):
+    """Write truncated copies (first k rlig lookups) into WORK; return paths for k = 0..n.
+
+    Args:
+        font_path: source TTF.
+        label: subdirectory name.
+    """
+    try:
+        directory = os.path.join(WORK, label)
+        os.makedirs(directory, exist_ok=True)
+        paths = []
+        for count in range(len(LOOKUPS) + 1):
+            path = os.path.join(directory, f"first-{count:02d}.ttf")
+            if not os.path.exists(path):
+                font = TTFont(font_path)
+                for record in font["GSUB"].table.FeatureList.FeatureRecord:
+                    if record.FeatureTag == "rlig":
+                        if len(record.Feature.LookupListIndex) != len(LOOKUPS):
+                            raise RuntimeError("rlig lookup count mismatch")
+                        record.Feature.LookupListIndex = record.Feature.LookupListIndex[:count]
+                        record.Feature.LookupCount = count
+                font.save(path)
+            paths.append(path)
+        return paths
+    except Exception as error:
+        raise RuntimeError(f"truncated_paths failed: {error}") from error
+
+
+class Shaper:
+    """uharfbuzz shaper returning names, clusters, advances."""
+
+    def __init__(self, path):
+        """Load a font.
+
+        Args:
+            path: TTF path.
+        """
+        try:
+            with open(path, "rb") as handle:
+                self.face = uharfbuzz.Face(handle.read())
+            self.font = uharfbuzz.Font(self.face)
+            self.names = [constants.internal_glyph_name(self.font.glyph_to_string(index))
+                          for index in range(self.face.glyph_count)]
+        except Exception as error:
+            raise RuntimeError(f"Shaper({path}) failed: {error}") from error
+
+    def shape(self, text):
+        """Return (names, clusters, advances).
+
+        Args:
+            text: input line.
+        """
+        try:
+            buffer = uharfbuzz.Buffer()
+            buffer.add_codepoints([ord(character) for character in text])
+            buffer.guess_segment_properties()
+            uharfbuzz.shape(self.font, buffer, {}, shapers=["ot"])
+            names = [self.names[info.codepoint] for info in buffer.glyph_infos]
+            return (names, [info.cluster for info in buffer.glyph_infos],
+                    [pos.x_advance for pos in buffer.glyph_positions])
+        except Exception as error:
+            raise RuntimeError(f"shape failed: {error}") from error
