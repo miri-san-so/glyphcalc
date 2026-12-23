@@ -749,7 +749,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     | MUL_FILL_A | | Every other row copies A from the row to its right |
     | MUL_CSA | | Carry-save cell sums, each ≤ 99 (101 rules) |
     | MUL_CARRY | | Ripples the carries along the top row (21 rules) |
-    | MUL_READ | | Rod c reads column c at distance 2N+2 (13 rules) |
+    | MUL_READ | IgnoreLigatures, IgnoreMarks | Rod c reads column c at distance 2N+2 (13 rules) |
 
   - **Marks.** Blank upper cells and carry-save body cells are GDEF marks, so the fill and read
     lookups see the rows at fixed distances.
@@ -798,6 +798,46 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - DirectWrite is untested; the Windows kit now includes `512*512=` and 20×20.
   - Cost on modern HarfBuzz is O(q·N²), mostly from MUL_CSA. A cheaper version is described in
     research/v2-multiply.md §7.
+- **Status:** ADOPTED.
+
+## D44. Coverage means reachable coverage: every defined mapping is observed or proven unreachable
+- **Before:**
+  - `test_coverage.py` reported about 86% of GSUB mappings observed.
+  - It never said which unobserved mappings were impossible and which were a test gap.
+  - The report listed only 40 examples.
+- **After** (Sonnet sub-agent, branch `coverage-reach`):
+  - The report lists every unobserved mapping.
+  - `tests/coverage_unreachable.py` lists 1,486 mappings that cannot fire, in 8 families, each with a reason.
+    Examples:
+    - MUL_CSA: 1,350 cells whose carry-in sum exceeds 9 + a.
+    - CONFIRM: `aT*_20 -> aV*` (10).
+    - LOCAL: `dx* -> sg*P` (10).
+    - ZEROS: `state -> dead` (110), plus two single mappings.
+    - SEAL/REVEAL: 4 glyphs that are never the last result glyph.
+  - `tests/coverage_reach.py` adds a "reach" suite that is never sampled:
+    - 214 × pairs from a set cover;
+    - all A in 0..99 ÷ 1..9;
+    - borrow-chain lines such as `1999-2000=`;
+    - over-width lines.
+  - The test asserts four things:
+    - observed ∪ unreachable = defined;
+    - observed ∩ unreachable = ∅;
+    - no stale entries;
+    - reachable coverage = 100%.
+- **MUL_CSA proof** (orchestrator check):
+  - In each row the high part of column k is at most a_k, and the low part at most 9.
+  - Induction: s ≤ 9 + 9a + a = 10a + 9, so the new high part ≤ a.
+  - So carry-in = low + high ≤ 9 + a, and any cell rule with a larger carry-in is unreachable.
+  - A separate 200,000-product simulation found 0 violations.
+  - The sub-agent's exact Python model of MUL_CSA/MUL_CARRY reproduces the font's observed set and never reaches the
+    predicted set in 400k inputs.
+- **Evidence:**
+  - Regular and Strict: reachable coverage 9,281 / 9,281 = 100%, over 68,564 and 68,608 lines, 0 wrong, 0 aborts.
+  - Previously unobserved but reachable: 15 mappings (MUL_CSA/MUL_CARRY, ZEROS, REMAINDER), all test gaps. None
+    produced a wrong output.
+  - Orchestrator re-runs with other seeds: recorded below.
+- **Limit:** a much smaller corpus (`--cases-per-operator 200 --sample-limit 1000`) misses some revert rules, and the test
+  then fails. That is a sampling gap, so the default corpus size is part of the test.
 - **Status:** ADOPTED.
 
 ## D24. Parallel execution (user request)
