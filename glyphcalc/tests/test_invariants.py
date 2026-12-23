@@ -20,16 +20,18 @@ sanitizer percentage, the end-to-end tests) or not at all:
   4. Internal glyphs have advance width 0 (D33). Internal = a glyph that is not a typed character
      (not in the cmap) and displays as nothing or as the unfinished marker in the glyph inventory
      (hidden states, grid cells, padding, `bq`, `dead`). The visible-width state glyphs that look
-     like what was typed (aT/aV/baV digits, opV_*, eqA, spG/spD, ...) and the visible results keep
+     like what was typed (aT/aV digits, chain tags and confirmed digits, opV_*, oV*, spG/spD, ...) and the
+     visible results keep
      their width, and every glyph's advance must equal the inventory's.
   5. Wildcard glyph-ID ranges (RT2): every class used as a repeated wildcard in a long
-     fixed-distance read (WILD_FETCH_*, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ) and the
+     fixed-distance read (WILD_1..WILD_M of FETCH_t, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ) and the
      REVEAL/SEAL classes is resolved from the generated build/<font>.fea, mapped to glyph IDs of the
      built font, and counted in maximal runs of consecutive IDs. The documented design is "one or
      two contiguous ID ranges" (research/v2-multiply.md; glyph_inventory layout comments). The same
      glyph set must also exist as a coverage table in the compiled GSUB (that is what the HarfBuzz
      sanitizer walks), and its range count is taken from the font itself.
-  6. GDEF (D36, D38, D43): the ligature class is exactly baV*, bsV*, bq and the bx* row heads; the
+  6. GDEF (D38, D43, v2 syntax): the ligature class is exactly the read chain operands (dH*, ptH, padH),
+     bq and the bx* row heads; the
      mark class is exactly the combining-mark glyph and the grid's blank upper cells and carry-save
      body cells; everything else except .notdef is base. Compared with the generator's sets and with
      an independent name-pattern derivation.
@@ -91,21 +93,22 @@ FLAG_IGNORE_MARKS = 0x0008
 # Inner (Extension-wrapped) lookup type of every top-level lookup (gsub_program docstring).
 EXPECTED_INNER_TYPES = {
     constants.LOOKUP_GLUE: 6, constants.LOOKUP_TAG: 8, constants.LOOKUP_CONFIRM: 6, constants.LOOKUP_PAD: 2,
-    constants.LOOKUP_COPY_A: 6, constants.LOOKUP_FETCH_B: 8, constants.LOOKUP_FETCH_A: 8,
+    constants.LOOKUP_PAD_OPERANDS: 6, constants.LOOKUP_COPY_A: 6, constants.LOOKUP_NORMALIZE: 8,
     constants.LOOKUP_MUL_FILL_A0: 8, constants.LOOKUP_MUL_FILL_A: 8, constants.LOOKUP_MUL_CSA: 8,
     constants.LOOKUP_MUL_CARRY: 8, constants.LOOKUP_MUL_READ: 8, constants.LOOKUP_LOCAL: 6,
     constants.LOOKUP_RIPPLE: 8, constants.LOOKUP_REMAINDER: 6, constants.LOOKUP_ZEROS: 6,
     constants.LOOKUP_SEAL: 6, constants.LOOKUP_REVEAL: 8, constants.LOOKUP_BEADS: 1,
     constants.LOOKUP_CLOSURE: 3,
 }
-# Lookup flags: FETCH_A and SEAL hide the GDEF ligatures (D36, D38); the two grid views also hide
-# marks (D43). Every other top-level lookup has no flag.
+EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_PASSES})
+# Lookup flags: FETCH_1..FETCH_M (operands already read are ligatures, v2 syntax) and SEAL hide the
+# GDEF ligatures (D38); the two grid views also hide marks (D43). Every other top-level lookup has no flag.
 EXPECTED_LOOKUP_FLAGS = {
-    constants.LOOKUP_FETCH_A: FLAG_IGNORE_LIGATURES,
     constants.LOOKUP_SEAL: FLAG_IGNORE_LIGATURES,
     constants.LOOKUP_MUL_FILL_A0: FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS,
     constants.LOOKUP_MUL_READ: FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS,
 }
+EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_PASSES})
 # Wildcard classes of the long fixed-distance reads and the maximum number of contiguous
 # glyph-ID ranges each may occupy. "one or two contiguous ID ranges" is the documented design
 # (research/v2-multiply.md, glyph_inventory layout block); the one-range entries are the ones the
@@ -113,13 +116,15 @@ EXPECTED_LOOKUP_FLAGS = {
 MAX_DOCUMENTED_RANGES = 2
 # WILD_READ (MUL_READ's wildcard, D43) is 3 ranges in the shipped build ([591-601], [629-630],
 # [1131-1533]); D45 amends its bound to 3 after measuring sanitizer use at 2.5% (HarfBuzz 15) and
-# 6.38% worst (HarfBuzz 2.6.4). Any further fragmentation still fails.
+# 6.38% worst (HarfBuzz 2.6.4). Any further fragmentation still fails. (The v2 syntax layout puts
+# it back to 2 ranges; the bound stays.)
 WILD_READ_MAX_RANGES = 3
 WILDCARD_MAX_RANGES = {
-    "WILD_FETCH_B_ADD": 1,
-    "WILD_FETCH_B_SUB": 1,
-    "WILD_FETCH_A_ADD": 1,
-    "WILD_FETCH_A_SUB": 1,
+    # FETCH_t of a + - chain: [frame, operators 1..t-1] + [operand t] (glyph_inventory layout block).
+    "WILD_1": MAX_DOCUMENTED_RANGES,
+    "WILD_2": MAX_DOCUMENTED_RANGES,
+    "WILD_3": MAX_DOCUMENTED_RANGES,
+    "WILD_4": MAX_DOCUMENTED_RANGES,
     "LAYOUT_DIV": 2,
     "WILD_FILL_A0": MAX_DOCUMENTED_RANGES,
     "WILD_FILL_A": 1,
@@ -133,7 +138,7 @@ COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAh
 FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
 # Independent name-pattern derivation of the GDEF classes (see glyph_inventory naming functions).
-LIGATURE_NAME_PATTERN = re.compile(r"^(baV\d|bsV\d|bq|bx[LMTU]\d)$")
+LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d)$")
 MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
 GDEF_CLASS_BASE = 1
 GDEF_CLASS_LIGATURE = 2
@@ -339,7 +344,7 @@ def check_lookup_order(results, label, font):
         wrong_flags = {name: (lookups[index].LookupFlag, EXPECTED_LOOKUP_FLAGS.get(name, 0))
                        for name, index in names.items()
                        if lookups[index].LookupFlag != EXPECTED_LOOKUP_FLAGS.get(name, 0)}
-        record(results, label, "2 lookup flags: only FETCH_A, SEAL (ligatures) and the grid views (ligatures+marks)",
+        record(results, label, "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
                not wrong_flags, f"mismatches (actual, expected)={wrong_flags}" if wrong_flags else
                f"flags {sorted(set(EXPECTED_LOOKUP_FLAGS))} as documented, others 0")
         check_closure(results, label, font, names)
@@ -548,11 +553,12 @@ def check_gdef(results, label, font):
         glyph_order = font.getGlyphOrder()
         actual = {value: {name for name in glyph_order if class_defs.get(name, 0) == value}
                   for value in (0, GDEF_CLASS_BASE, GDEF_CLASS_LIGATURE, GDEF_CLASS_MARK, 4)}
-        ligatures = set(inventory.family("baV") + inventory.family("bsV") + [gsub_program.BLANK]
+        ligatures = set([inventory.hidden_operand_digit(value) for value in range(constants.RADIX)]
+                        + [inventory.GLYPH_HIDDEN_POINT, inventory.GLYPH_HIDDEN_PAD, gsub_program.BLANK]
                         + gsub_program.mul_b_digits())
         marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
         bases = set(glyph_order) - ligatures - marks - {constants.NOTDEF}
-        record(results, label, "6 GDEF ligature class = baV*, bsV*, bq and the bx* row heads (generator sets)",
+        record(results, label, "6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets)",
                actual[GDEF_CLASS_LIGATURE] == ligatures,
                f"font {len(actual[GDEF_CLASS_LIGATURE])} glyphs, expected {len(ligatures)}")
         record(results, label, "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
