@@ -33,6 +33,10 @@ For every built version and every font:
                   EVERY version (on 2.6.4 the nested-lookup op budget is 64 x input length, so this guards the
                   per-sum cost). Independently each line is classified correct / no_result / partial / WRONG
                   (test_abort_safety.classify); any WRONG on any version fails hard. Counts go in the report.
+                  Exception (D38 platform limit): on HarfBuzz 2.x a line whose output exceeds the 2.x buffer
+                  cap max(32 x length, 8192) glyphs may be fully blank (fail-closed); it is reported under
+                  blank_over_hb2_buffer_cap. One-digit + - units grow about 39x, so ~43 or more of them
+                  per line can hit the cap.
     arabic        a separate check: the same expressions as an LTR run with script=Arab, lang=ar (what a browser
                   hands the font after Arabic text). KNOWN DIFFERENCE: HarfBuzz <= 2.7 reverses Arabic-script
                   LTR runs, so Strict shows a wrong order there (RT2); that is recorded as informational for
@@ -458,6 +462,37 @@ def trim_failure(failure):
         raise RuntimeError(f"trim_failure failed: {error}") from error
 
 
+def split_buffer_cap_blanks(version, font_path, failures, outcome_by_text):
+    """Return (real failures, fully blank lines over the HarfBuzz 2.x output cap).
+
+    On HarfBuzz 2.x a line whose output (measured with HarfBuzz 15) exceeds max(32 x input length, 8192)
+    glyphs overflows the buffer; the whole line then shows no result (fail-closed, D38). Such a line is
+    reported separately; on every other version, and for any partial or WRONG line, nothing is excused.
+
+    Args:
+        version: HarfBuzz version of the run.
+        font_path: font TTF.
+        failures: failure dicts from check_lines.
+        outcome_by_text: input line -> test_abort_safety outcome.
+    """
+    try:
+        if parse_version(version) > hb_constants.HB2_BUFFER_LAST_VERSION or not failures:
+            return failures, []
+        shaper = testlib.HarfBuzzShaper(font_path)
+        real, over_cap = [], []
+        for failure in failures:
+            text = failure["input"]
+            cap = max(hb_constants.HB2_MAX_LEN_FACTOR * len(text), hb_constants.HB2_MAX_LEN_MIN)
+            blank = outcome_by_text.get(text) == test_abort_safety.OUTCOME_NO_RESULT
+            if blank and len(shaper.shape(text)[0]) > cap:
+                over_cap.append(dict(failure, output_glyphs_hb15=len(shaper.shape(text)[0]), hb2_cap=cap))
+            else:
+                real.append(failure)
+        return real, over_cap
+    except Exception as error:
+        raise RuntimeError(f"split_buffer_cap_blanks({version}) failed: {error}") from error
+
+
 def run_packed_suite(version, font_path, scratch_dir, random_source, max_digits, display_map, oracle):
     """Shape the packed family; return (suite dict for entry['suites'], outcome dict, problems list).
 
@@ -477,17 +512,22 @@ def run_packed_suite(version, font_path, scratch_dir, random_source, max_digits,
         outcomes = {test_abort_safety.OUTCOME_CORRECT: 0, test_abort_safety.OUTCOME_NO_RESULT: 0,
                     test_abort_safety.OUTCOME_PARTIAL: 0, test_abort_safety.OUTCOME_WRONG: 0}
         wrong_examples = []
+        outcome_by_text = {}
         for index, text in enumerate(lines):
             _, names, clusters = shaped[index]
             decoded = test_abort_safety.visible_text(
                 testlib.decode_glyphs(names, clusters, text, display_map), False)
             outcome = test_abort_safety.classify(decoded, text, oracle)
             outcomes[outcome] += 1
+            outcome_by_text[text] = outcome
             if outcome == test_abort_safety.OUTCOME_WRONG and len(wrong_examples) < MAX_FAILURES_KEPT:
                 wrong_examples.append({"input": text[:hb_constants.PACKED_TRIM_CHARS],
                                        "actual": decoded[:hb_constants.PACKED_TRIM_CHARS]})
-        suite = {"cases": len(lines), "passed": len(lines) - len(failures), "aborts": aborts,
+        failures, over_cap = split_buffer_cap_blanks(version, font_path, failures, outcome_by_text)
+        suite = {"cases": len(lines), "passed": len(lines) - len(failures) - len(over_cap), "aborts": aborts,
                  "failures": [trim_failure(failure) for failure in failures[:MAX_FAILURES_KEPT]],
+                 "blank_over_hb2_buffer_cap": [trim_failure(failure) for failure in over_cap[:MAX_FAILURES_KEPT]],
+                 "blank_over_hb2_buffer_cap_count": len(over_cap),
                  "outcomes": outcomes, "wrong_examples": wrong_examples}
         problems = []
         if failures:
@@ -590,7 +630,8 @@ def test_one(version, font_path, arguments, scratch_dir):
             display_map, oracle)
         entry["suites"][hb_constants.PACKED_SUITE] = packed_suite
         entry["packed"] = {"cases": packed_suite["cases"], "passed": packed_suite["passed"],
-                           "aborts": packed_suite["aborts"], "outcomes": packed_outcomes}
+                           "aborts": packed_suite["aborts"], "outcomes": packed_outcomes,
+                           "blank_over_hb2_buffer_cap": packed_suite["blank_over_hb2_buffer_cap_count"]}
         entry["problems"] += packed_problems
 
         arabic = arabic_lines(arguments.seed, max_digits, boundary_mode)
@@ -667,7 +708,9 @@ def summary_line(entry):
             f"  correct {correctness['passed']}/{correctness['cases']} aborts {correctness['aborts']}")
         packed = entry.get("packed")
         packed_text = "" if packed is None else (
-            f"  packed {packed['passed']}/{packed['cases']} " + "/".join(
+            f"  packed {packed['passed']}/{packed['cases']}"
+            + (f" (+{packed['blank_over_hb2_buffer_cap']} blank over the 2.x buffer cap)"
+               if packed.get("blank_over_hb2_buffer_cap") else "") + " " + "/".join(
                 f"{name}={count}" for name, count in packed["outcomes"].items()))
         correct_text += packed_text
         arabic = entry.get("arabic_ltr")

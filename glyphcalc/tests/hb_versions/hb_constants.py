@@ -43,6 +43,14 @@ PACKED_UNITS = ("1+1= ", "7-9= ", "9+9=x", "6\u00d77= ", "85\u00f74= ", "12+30= 
                 "1.5+2.25= ", "-3+5= ", "0.5-0.5= ", "1-2+3-4= ", "-1.25+0.5\u22122+9.99999999= ")
 PACKED_MIXED_UNITS = ("total: 12+30= ok ", "a 7-9= b 6\u00d77= c ", "x1+1=y 85\u00f74= z ")
 PACKED_TRIM_CHARS = 300
+# HarfBuzz 2.x caps the output buffer at max(32 x input length, 8192) glyphs (64 and 16384 from 3.0).
+# A packed line that grows past it shows no result at all on 2.x: fail-closed, the documented D38
+# platform limit. The packed check accepts exactly that (a fully blank line whose HarfBuzz 15 output
+# is over the 2.x cap); anything partial or WRONG, or any line under the cap that is not fully
+# correct, still fails.
+HB2_BUFFER_LAST_VERSION = (2, 99)
+HB2_MAX_LEN_FACTOR = 32
+HB2_MAX_LEN_MIN = 8192
 # Multiplication grid units (D43): the HarfBuzz 12-15.1 peak (9 x a B of about 255/(N+1) digits,
 # where the buffer passes ~255 glyphs) and the full N x N grid, at most this many per line.
 PACKED_GRID_PEAK_GLYPHS = 255

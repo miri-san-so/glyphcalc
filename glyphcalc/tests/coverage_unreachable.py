@@ -9,12 +9,16 @@ being listed one by one. Glyph names are those of the compiled font (see glyph_i
 
 Families (lookup: input -> output, why it cannot happen):
   CONFIRM  aT{d}_N -> aV{d}                the tag of an operand's N-th digit has no valid digit to its left
-  LOCAL    dx{b} -> sg..P                  a column where A is exhausted never follows a decided-positive sign
+  CONFIRM  xT{M}_d / xI{M}_d / ptT{M} -> cd{M}H_d / cp{M}H
+                                           operand M of a chain has no operator to its left (D46)
+  FETCH_t, NORMALIZE, LOCAL                the chain column model of coverage_chain.py (D47): rod states
+                                           that never exist before a pass, steps no column takes, column
+                                           sums with impossible carries, impossible left contexts
   MUL_CSA  xf{K}_a_b -> xs{K}_lo_hi        carry-in sum lo + hi of a cell can not exceed 9 + a
-  ZEROS    ra0_1 -> bq                     a zero digit with carry-out is never a leading zero
-  ZEROS    rs0_1 -> hMinus                 a decided-positive column is never followed by a negative one
-  ZEROS    <state> -> dead                 RIPPLE rewrites every state but the ones after an overflow
-  SEAL     hErr / hMinus / hRem -> sealed  these glyphs are never the last result glyph
+  RIPPLE   pU -> pRP1 / pRM1               the first non-zero digit right of an undecided point never borrows
+  ZEROS    rs0_{b} -> hMinus               a decided-positive column is never followed by a negative one
+  ZEROS    pRU1 -> *                       RIPPLE never writes pRU1
+  SEAL     hErr / hMinus / hRem / hPoint -> sealed  these glyphs are never the last result glyph
   REVEAL   hsErr -> resErr                 hErr is never sealed (see SEAL)
 """
 
@@ -25,87 +29,63 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import testlib  # noqa: E402,F401  (puts src/ on the path)
 import constants  # noqa: E402
+import coverage_chain  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 
 LOOKUP_CONFIRM = constants.LOOKUP_CONFIRM
-LOOKUP_LOCAL = constants.LOOKUP_LOCAL
 LOOKUP_MUL_CSA = constants.LOOKUP_MUL_CSA
+LOOKUP_RIPPLE = constants.LOOKUP_RIPPLE
 LOOKUP_ZEROS = constants.LOOKUP_ZEROS
 LOOKUP_SEAL = constants.LOOKUP_SEAL
 LOOKUP_REVEAL = constants.LOOKUP_REVEAL
 GLYPH_DEAD = inventory.GLYPH_DEAD
-GLYPH_BLANK = "bq"
 TAG_NAME_TEMPLATE = "aT{digit}_{position}"
 VALID_NAME_TEMPLATE = "aV{digit}"
-EXHAUSTED_DIFFERENCE_TEMPLATE = "dx{digit}"
 FILLED_TEMPLATE = "xf{kind}_{a_value}_{b_value}"
 SUM_TEMPLATE = "xs{kind}_{low}_{high}"
-SUM_STATE_TEMPLATE = "s{total}"
-SUM_EXHAUSTED_TEMPLATE = "sx{digit}"
-RIPPLE_ADD_TEMPLATE = "ra{digit}_{carry}"
-RIPPLE_SUB_TEMPLATES = ("rs{digit}_{borrow}", "rn{digit}_{borrow}")
-ADD_ZERO_WITH_CARRY = "ra0_1"
-SUB_ZERO_POSITIVE_WITH_BORROW = "rs0_1"
 MAX_CARRY_IN_ABOVE_A = 9
 MAX_COLUMN_SUM = 18
 RADIX = constants.RADIX
 
 WHY_CONFIRM = ("a tag at position N is the farthest digit of an N-digit operand; its left neighbour is the reverted "
                "overflow digit or a non-digit, never a confirmed operand digit, so only the first-digit rule applies")
-WHY_LOCAL = ("columns above A's top digit are all to the left of the columns that hold A digits, so every column "
-             "left of a dx is dx, stop or both-exhausted: the sign there is undecided or negative, never positive")
+WHY_CONFIRM_LEFTMOST = ("operand M is the leftmost operand of a chain: no operator stands left of it, so no "
+                        "hyphen-signed digit or point of operand M ever exists for the continuation rules")
 WHY_CSA = ("high(j,k) <= a_k by induction over the rows (h0 = floor(a*b/10) <= a; h' <= a gives "
            "floor((9 + 9a + a) / 10) = a) and low <= 9, so lo + hi <= 9 + a, while this mapping needs more")
-WHY_ZERO_CARRY = ("a zero digit with carry-out feeds the column to its left, whose result is nonzero or again a "
-                  "zero with carry-out, up to the top rod ra1_0: the blank/'=' left context never matches")
+WHY_RIPPLE_POINT = ("pU means every integer column is zero; the first non-zero column right of the point is decided "
+                    "by its own sign, so |digit| - borrow >= 0 and it never borrows (zero columns become rs0_0 or rnz)")
 WHY_ZERO_BORROW = ("sign is decided left to right and stays: a decided-positive column (rs) is never followed by "
-                   "a negative column (rn), and hMinus needs an rn digit after the zero")
-WHY_DEAD_ADD = ("RIPPLE (Type 8, no context) rewrites every sum state, sx{b} and sxx before ZEROS runs, so none "
-                "can follow the dead top rod")
-WHY_DEAD_SUB_STATES = ("after an overflowed + / - top rod one operand covers every lower column, so LOCAL's "
-                       "left context (stop, both-exhausted, sign) never matches; RIPPLE rewrites every sign "
-                       "state, so none of these reach ZEROS")
-WHY_DEAD_RIPPLE_SUB = ("an overflowed subtraction never gets a sign (LOCAL cannot start), so RIPPLE never "
-                       "produces rs / rn digits there")
-WHY_DEAD_BOTH_EXHAUSTED = ("RIPPLE rewrites both-exhausted rods straight to the blank; and with one operand "
-                           "longer than W no column has both operands exhausted")
+                   "a negative column (rn) or a negative point, and hMinus needs one after the zero")
+WHY_POINT_BORROW = "RIPPLE turns pU into pRU0, pRM* or pRP*: pRU1 is never written"
 WHY_SEAL_LAST = ("{glyph} is always followed by a result glyph ({reason}), so it is never the last result "
                  "glyph, which is the only one SEAL turns into a visible glyph")
 WHY_ERR_LAST = ("division by zero ends in hErr (eqD0 -> eqD0 hErr), and no sealable glyph can follow it: a "
                 "digit after '=' guards the '=', so hErr is always last and never takes the sealed form")
 WHY_REVEAL = "hsErr only exists if hErr is sealed, which never happens (see SEAL)"
-
-
-def signed_glyph_names():
-    """Return every LOCAL sign-state glyph name (sg + signed difference + P or M)."""
-    try:
-        return [inventory.signed_difference_glyph(value, sign) for sign in inventory.SIGNS
-                for value in inventory.signed_range()]
-    except Exception as error:
-        raise RuntimeError(f"signed_glyph_names failed: {error}") from error
+WHY_POINT_LAST = ("a result point is followed by its fraction digits (a point with no fraction digit after it "
+                  "is the blank bq), so hPoint is never the last result glyph")
 
 
 def confirm_family(max_digits):
-    """Return CONFIRM aT{d}_N -> aV{d} (N = the widest position tag).
+    """Return CONFIRM aT{d}_N -> aV{d} (N = the widest position tag) and the chain's operand-M hyphen tags.
 
     Args:
         max_digits: N.
     """
     try:
-        return {(TAG_NAME_TEMPLATE.format(digit=digit, position=max_digits),
-                 (VALID_NAME_TEMPLATE.format(digit=digit),)): WHY_CONFIRM for digit in range(RADIX)}
+        family = {(TAG_NAME_TEMPLATE.format(digit=digit, position=max_digits),
+                   (VALID_NAME_TEMPLATE.format(digit=digit),)): WHY_CONFIRM for digit in range(RADIX)}
+        leftmost = constants.DEFAULT_CHAIN_OPERANDS
+        for digit in range(RADIX):
+            target = (inventory.confirmed_digit(leftmost, inventory.TERM_HYPHEN, digit),)
+            family[(inventory.tag_digit(leftmost, digit), target)] = WHY_CONFIRM_LEFTMOST
+            family[(inventory.tag_integer_digit(leftmost, digit), target)] = WHY_CONFIRM_LEFTMOST
+        family[(inventory.tag_point(leftmost), (inventory.confirmed_point(leftmost, inventory.TERM_HYPHEN),))] = \
+            WHY_CONFIRM_LEFTMOST
+        return family
     except Exception as error:
         raise RuntimeError(f"confirm_family failed: {error}") from error
-
-
-def local_family():
-    """Return LOCAL dx{b} -> the decided-positive sign glyph of the difference -b."""
-    try:
-        return {(EXHAUSTED_DIFFERENCE_TEMPLATE.format(digit=digit),
-                 (inventory.signed_difference_glyph(-digit, inventory.SIGN_POSITIVE),)): WHY_LOCAL
-                for digit in range(RADIX)}
-    except Exception as error:
-        raise RuntimeError(f"local_family failed: {error}") from error
 
 
 def csa_family():
@@ -124,24 +104,23 @@ def csa_family():
         raise RuntimeError(f"csa_family failed: {error}") from error
 
 
-def zeros_family():
-    """Return the ZEROS mappings that no input reaches (zeros with carry or borrow, states after 'dead')."""
+def ripple_family():
+    """Return the RIPPLE point mappings that need a borrow right of an undecided point."""
     try:
-        family = {(ADD_ZERO_WITH_CARRY, (GLYPH_BLANK,)): WHY_ZERO_CARRY,
-                  (SUB_ZERO_POSITIVE_WITH_BORROW, (inventory.HIDDEN_MINUS,)): WHY_ZERO_BORROW}
-        dead = (GLYPH_DEAD,)
-        for total in range(inventory.MAX_ADD_SUM + 1):
-            family[(SUM_STATE_TEMPLATE.format(total=total), dead)] = WHY_DEAD_ADD
-        for digit in range(RADIX):
-            family[(SUM_EXHAUSTED_TEMPLATE.format(digit=digit), dead)] = WHY_DEAD_ADD
-        family[(inventory.BOTH_EXHAUSTED[constants.OPERATOR_ADD], dead)] = WHY_DEAD_ADD
-        family[(inventory.BOTH_EXHAUSTED[constants.OPERATOR_SUB], dead)] = WHY_DEAD_BOTH_EXHAUSTED
-        for glyph_name in signed_glyph_names() + [inventory.GLYPH_SIGN_UNDECIDED]:
-            family[(glyph_name, dead)] = WHY_DEAD_SUB_STATES
-        for template in RIPPLE_SUB_TEMPLATES:
-            for digit in range(RADIX):
-                for borrow in range(2):
-                    family[(template.format(digit=digit, borrow=borrow), dead)] = WHY_DEAD_RIPPLE_SUB
+        undecided = inventory.point_signed(inventory.POINT_UNDECIDED)
+        return {(undecided, (inventory.point_rippled(letter, 1),)): WHY_RIPPLE_POINT
+                for letter in (inventory.SIGN_POSITIVE, inventory.SIGN_NEGATIVE)}
+    except Exception as error:
+        raise RuntimeError(f"ripple_family failed: {error}") from error
+
+
+def zeros_family():
+    """Return the ZEROS mappings that no input reaches (a positive zero before a negative digit, pRU1)."""
+    try:
+        family = {(f"rs0_{borrow}", (inventory.HIDDEN_MINUS,)): WHY_ZERO_BORROW for borrow in range(2)}
+        never_written = inventory.point_rippled(inventory.POINT_UNDECIDED, 1)
+        family[(never_written, (GLYPH_DEAD,))] = WHY_POINT_BORROW
+        family[(never_written, (inventory.HIDDEN_POINT,))] = WHY_POINT_BORROW
         return family
     except Exception as error:
         raise RuntimeError(f"zeros_family failed: {error}") from error
@@ -156,6 +135,7 @@ def seal_family():
                 glyph=inventory.HIDDEN_MINUS, reason="the first nonzero digit of the magnitude"),
             (inventory.HIDDEN_REMAINDER, (inventory.VISIBLE_REMAINDER,)): WHY_SEAL_LAST.format(
                 glyph=inventory.HIDDEN_REMAINDER, reason="the nonzero remainder digit"),
+            (inventory.HIDDEN_POINT, (inventory.VISIBLE_POINT,)): WHY_POINT_LAST,
         }
         reveal = {(inventory.HIDDEN_TO_SEALED[inventory.HIDDEN_ERROR], (inventory.VISIBLE_ERROR,)): WHY_REVEAL}
         return seal, reveal
@@ -171,13 +151,15 @@ def unreachable_mappings(max_digits):
     """
     try:
         seal, reveal = seal_family()
-        return {
+        claims = {
             LOOKUP_CONFIRM: confirm_family(int(max_digits)),
-            LOOKUP_LOCAL: local_family(),
             LOOKUP_MUL_CSA: csa_family(),
+            LOOKUP_RIPPLE: ripple_family(),
             LOOKUP_ZEROS: zeros_family(),
             LOOKUP_SEAL: seal,
             LOOKUP_REVEAL: reveal,
         }
+        claims.update(coverage_chain.chain_claims())
+        return claims
     except Exception as error:
         raise RuntimeError(f"unreachable_mappings failed: {error}") from error
