@@ -30,7 +30,7 @@ Operations: `+` and `−` up to **169 digits** each (v2); `×` of two numbers of
 
 - **Shaping tests:** about 267,600 HarfBuzz cases per font (267,574 and 267,618, D43), plus 2,402 CoreText cases per font. **0 wrong.**
   CoreText's glyph output is identical to HarfBuzz's.
-- **Browsers:** in-page checks pass in Chrome (56/56), Firefox (55/55 + 1 known) and WebKit (51/51 + 3 known); the v1 screenshots were checked by eye, the v2 ones not re-checked. Safari was not re-run on v2.
+- **Browsers:** in-page checks pass in Chrome (56/56), Firefox (55/55 + 1 known) and WebKit (51/51 + 3 known); the v1 screenshots were checked by eye, the v2 ones not re-checked. Real Safari 17.6 also passes 51/51 + 3 known (same rows as WebKit).
 - **Live typing in Chrome (the hard one):** automated keystrokes, backspace, editing in the middle.
   All pass. A control font without the fix fails, which proves the test works.
 - **Abort safety:** 15,626 forced shaping aborts per font gave 0 wrong answers (blank, or on a line of several sums, some sums answered and some blank).

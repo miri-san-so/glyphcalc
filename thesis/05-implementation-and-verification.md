@@ -574,10 +574,8 @@ What the evidence does not show. These are ordered roughly by how much a reader 
 Firefox on Windows use HarfBuzz, so the Windows browsers are probably covered, and that is an inference. Native Windows apps,
 Word included, are an open question [research/02 §6; D15; Chapter 6, Section 6.1 row 26]. `[[v2: Windows DirectWrite results]]`
 
-**2. Safari itself was not run for v2.** The current `browsers.json` has Chrome, Firefox and WebKit through `WKWebView`.
-WebKit is the engine inside Safari, and v1 runs used real Safari 17.6 (D35 records "WebKit and Safari 48/48"), but v2 has not
-been checked in the Safari application. Safari 17.6 on macOS 14.6.1 is also one version; newer CoreText may differ.
-`[[v2: Safari re-run]]`
+**2. Safari is one version.** v2 was checked in real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`) [report: browsers.json].
+Safari 17.6 on macOS 14.6.1 is one version; newer CoreText may differ.
 
 **3. The browser checks are width checks.** A width row cannot tell digits apart (Section 5.2.10). The page has
 62 rows. Six are look-only (no automatic check). WebKit's counted rows plus its known rows give 54, so two more rows are

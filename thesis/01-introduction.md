@@ -113,10 +113,9 @@ that no later chapter has to be read with a larger claim in mind.
 - **The model is of engines, not of OpenType** [RT3-8].
 - **Not tested on DirectWrite.** No Windows machine has run these fonts. Word and native Windows applications
   are therefore unsupported until tested [research/02 §6; D15; v2 §11].
-- **Safari evidence is partial for v2.** Safari itself was last run on v1 (28 of 28). For v2 the evidence is
-  CoreText through a Swift harness (2,402 of 2,402 oracle checks; 2,311 of 2,311 glyph streams identical to
-  HarfBuzz) and WebKit (51 of 51 plus 3 known rows); the full suite was run with `--no-safari` [v2 §10; PLAN §6;
-  D41].
+- **Safari is one version.** For v2 the evidence is CoreText through a Swift harness (2,402 of 2,402 oracle
+  checks; 2,311 of 2,311 glyph streams identical to HarfBuzz), WebKit (51 of 51 plus 3 known rows) and
+  real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`) [v2 §10; PLAN §6; report: browsers.json]. Other Safari and macOS versions are untested.
 - **A wrong answer is possible in one way that cannot be removed.** If a host splits the shaping run inside the
   first number, the font sees a valid-looking suffix and shows a plausible wrong sum. No font can see across a
   style change. The project ships a second font (Strict) that turns such splits into "no result", and states the

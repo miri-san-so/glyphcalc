@@ -186,7 +186,7 @@ v1 pipeline (lookup order):
 |---|---|---|
 | Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 56/56 (`browsers.json`) |
 | Firefox | HarfBuzz | **works**: v1 30/30; v2 55/55 + 1 known width row |
-| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2: WebKit 51/51 + 3 known, CoreText 2,402/2,402 with 2,311/2,311 glyph streams identical to HarfBuzz. Safari itself was not re-run on v2 (D41: `--no-safari`) |
+| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2: WebKit 51/51 + 3 known, CoreText 2,402/2,402 with 2,311/2,311 glyph streams identical to HarfBuzz. v2 in real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`) |
 | TextEdit, Pages, Keynote | CoreText | engine-level tests pass; not yet tried inside the apps |
 | Figma, InDesign, LibreOffice, Android | HarfBuzz | expected to work (same engine); untested |
 | Word, native Windows apps | DirectWrite | **unknown**: no Windows machine; probably ignores `rlig` by default |

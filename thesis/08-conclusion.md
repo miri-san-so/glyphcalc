@@ -56,7 +56,7 @@ Collected so that the summary cannot be read more strongly than the evidence:
   match to the span of the outer match [research/02 §6; research/04 §1.2]. No D-entry for Windows exists [v2 §11].
 - **No Android test, no test inside TextEdit, Pages or Keynote** (engine-level CoreText tests pass; the apps were
   not tried) [PLAN §6; v2 §11].
-- **Safari itself was not re-run on v2.** CoreText through a harness and WebKit were [v2 §10; D41].
+- **Only one Safari version was tested.** v2 passes in real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`); other versions are untested.
 - **The independence of the engines is limited.** hb-shape, uharfbuzz, Chrome and Firefox are one engine at
   different versions and wrappers. CoreText is the only independent implementation tested [RT3-11; Ch. 2 §2.1].
 - **No performance comparison against any other way of adding.** No JavaScript or native baseline was measured,
