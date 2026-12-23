@@ -274,12 +274,12 @@ the suite when writing this file.
 | CoreText worst growth ratio (limit 64×, cap 128×) | 43.5× (`1+1=`, `1-2=`, 174 glyphs); `1*2=` 21.25× (85 glyphs); `7/3=` 11.25×; `9÷3=` 10.75×. Multiplication growth is at most 21.9× (D43, `research/v2-multiply.md`) | 35.0× (`=1+1=`); `=1*2=` 17.2×; `=7/3=` 9.2× |
 | Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 13,944 / 13,944 | 13,988 / 13,988 |
 | … pyftsubset and hb-subset copies (defaults, all code points) | 208 / 208 each | 208 / 208 each |
-| Lookup/rule coverage (traced per lookup with HarfBuzz's message callback) | 9,227 / 10,767 mappings observed (85.7%), every lookup fires, BEADS 10 / 10; 67,344 lines, 0 wrong | 9,230 / 10,767 (85.7%); 67,388 lines, 0 wrong |
+| Lookup/rule coverage (traced per lookup with HarfBuzz's message callback; D44: every unobserved mapping is proven unreachable in `tests/coverage_unreachable.py`) | 9,281 / 10,767 mappings observed (86.2%); 1,486 proven unreachable; reachable coverage 9,281 / 9,281 = 100%; every lookup fires; 68,564 lines, 0 wrong | 9,281 / 9,281 reachable; 68,608 lines, 0 wrong |
 | Forced-abort sweep (above) | fail-closed, 0 wrong of 15,626 (614 correct, 15,002 no result, 10 partial) | fail-closed, 0 wrong of 15,626 (611 correct, 15,006 no result, 9 partial) |
 
-The v1 control font: 790 wrong of 15,626 (unsafe), as before. I did not analyse which of the 1,540 unobserved mappings
-(Regular) are unreachable by construction (v1 had a written argument for its 480); MUL_CSA is the weakest, 4,335 of
-5,700 observed (76%).
+The v1 control font: 790 wrong of 15,626 (unsafe), as before. Every unobserved mapping is listed in
+`tests/coverage_unreachable.py` with a reason it cannot fire (D44); MUL_CSA has the most (1,350 cells whose carry-in
+sum exceeds 9 + a, impossible by a row induction), and the test fails if any of them is ever observed.
 
 | other checks | result |
 |---|---|
@@ -333,6 +333,7 @@ Individual steps (each writes a JSON report to `tests/reports/`):
 `tests/test_outline_decoder.py`, `tests/test_coverage.py`, `tests/measure_sanitizer_budget.py`,
 `tests/browser/run_browsers.py`, `tests/browser/live_typing.py`, `tests/test_hb_versions.py`.
 `src/build_font.py --max-digits N` builds other widths (N=4 was used to test boundaries densely).
+`tests/test_coverage.py` also checks that every defined mapping is observed or listed (with a one-line proof) in `tests/coverage_unreachable.py`, and that no listed mapping is ever observed; `tests/coverage_reach.py` holds the extra inputs for the rare reachable ones.
 
 ## Files
 
