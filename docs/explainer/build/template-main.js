@@ -21,12 +21,12 @@
   const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
   const PRESETS = [
-    ["129+871=", ""], ["512*512=", ""], ["17/5=", ""], ["1.5+2.25=", ""], ["Balance -3+5=", "space before a signed chain"], ["12-4+7=", ""],
+    ["129+871=", ""], ["512*512=", ""], ["17/5=", ""], ["22/7=", "repeating digits"], ["1.5+2.25=", ""], ["Balance -3+5=", "space before a signed chain"], ["12-4+7=", ""],
     ["2024-12-23=", "left alone"], ["2+2=5", "written answer, left alone"]
   ];
   const FONT_LABELS = {
-    regular: "GlyphCalc Regular 2.000 · woff2 · 35,416 bytes",
-    strict: "GlyphCalc Strict 2.000 · woff2 · 35,448 bytes"
+    regular: "GlyphCalc Regular 2.100 · woff2 · 36,240 bytes",
+    strict: "GlyphCalc Strict 2.100 · woff2 · 36,624 bytes"
   };
   const LOOKUP_INFO = {
     GLUE: ["6", "", 1], TAG: ["8", "", 84], CONFIRM: ["6", "", 91], PAD_OPERANDS: ["6", "", 36], PAD: ["2", "", 252],
@@ -42,7 +42,7 @@
     PAD: "build the rods", COPY_A: "copy (÷ only)", FETCH_1: "read number 1", FETCH_2: "read number 2",
     FETCH_3: "read number 3", FETCH_4: "read number 4", NORMALIZE: "carry", MUL_FILL_A0: "grid: fill row 0",
     MUL_FILL_A: "grid: copy rows", MUL_CSA: "grid: add up", MUL_CARRY: "grid: carry", MUL_READ: "grid: read",
-    LOCAL: "plus or minus", RIPPLE: "settle digits", REMAINDER: "remainder (÷ only)", ZEROS: "tidy zeros",
+    LOCAL: "plus or minus", RIPPLE: "settle digits", REMAINDER: "fraction (÷ only)", ZEROS: "tidy zeros",
     SEAL: "seal", REVEAL: "reveal", CLOSURE: "spare"
   };
   const KIND_WORDS = {
@@ -85,7 +85,7 @@
     { k: 22, lookup: "REVEAL", simple: "Sealed and revealed: the rods are now the drawn answer.", tech: "ZEROS blanks leading zero rods (bq), SEAL and REVEAL draw the digits (res*)." }
   ];
   const ABORT_FULL = {
-    "129+871=": "129+871=1000", "512*512=": "512*512=262144", "129+871= 3-5= 17/5=": "129+871=1000 3-5=-2 17/5=3r2"
+    "129+871=": "129+871=1000", "512*512=": "512*512=262144", "129+871= 3-5= 17/5=": "129+871=1000 3-5=-2 17/5=3.4"
   };
   const OUTCOME_NAMES = { correct: "correct", no_result: "no result", partial: "partial", pending: "pending", WRONG: "WRONG" };
   const OUTCOME_ORDER = ["correct", "partial", "no_result", "pending", "WRONG"];
@@ -104,22 +104,28 @@
     ["2 = 3+4=", "prose equality: digit, spaces, ="], ["1，000+1=", "full-width comma: a look-alike separator"]
   ];
   const LEVEL_D54_CASES = 3;
+  /* Section "Dividing, with a bar": live lines in the real font; the captions describe the input, the font draws the answer. */
+  const DIVIDE_EXAMPLES = [
+    ["17/5=", "ends after one digit"], ["15/5=", "no fraction at all"], ["7/8=", "ends after three digits"],
+    ["10/3=", "one digit repeats"], ["1/6=", "a digit, then one repeating"], ["22/7=", "six digits repeat"]
+  ];
   const PROOF_FIGS = [
-    { num: ["290,447 / 290,447", "290,476 / 290,476"], label: "lines shaped on HarfBuzz 15.0, all correct, 0 aborts (includes 224,700 exhaustive cases and 10,431 exhaustive chains)", src: "tests/reports/harfbuzz-*.json" },
-    { num: ["13,611 / 13,611", "13,611 / 13,611"], label: "reachable rule mappings observed; 3,085 more of the 16,696 are proven unreachable", src: "coverage-*.json (D44, D53)" },
-    { num: ["12 / 12", "12 / 12"], label: "HarfBuzz builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 × both fonts PASS (5,172 Regular / 5,216 Strict lines per build; on 2.6.4, 2 packed lines per font are blank over the HarfBuzz 2.x output cap, a documented limit; worst sanitizer budget 8.12%)", src: "hb-versions.json" },
+    { num: ["471,909 / 471,909", "471,954 / 471,954"], label: "lines shaped on HarfBuzz 15.0, all correct, 0 aborts (includes 224,700 exhaustive cases, 10,431 exhaustive chains and 20,920 decimal-division lines)", src: "tests/reports/harfbuzz-*.json" },
+    { num: ["13,663 / 13,663", "13,663 / 13,663"], label: "reachable rule mappings observed; 3,113 more of the 16,776 are proven unreachable", src: "coverage-*.json (D44, D55)" },
+    { num: ["12 / 12", "12 / 12"], label: "HarfBuzz builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 × both fonts PASS (on 2.6.4, 2 packed lines per font are blank over the HarfBuzz 2.x output cap, a documented limit; worst sanitizer budget 8.07%)", src: "hb-versions.json" },
     { num: ["3,163 / 3,163", "3,163 / 3,163"], label: "CoreText (macOS) lines correct; glyph streams identical to HarfBuzz on 3,154 / 3,154", src: "coretext-*.json" },
-    { num: ["97 · 95 · 86 · 86", "97 · 95 · 86 · 86"], label: "browser test rows passed in Chrome, Firefox, WebKit and Safari (plus 2, 9 and 9 rows of documented known limits)", src: "browsers.json" },
-    { num: ["15,586 / 15,586", "15,615 / 15,615"], label: "lines decoded from glyph outlines alone, with no glyph names or tables", src: "outline-decoder.json" },
+    { num: ["100 · 98 · 89 · 89", "100 · 98 · 89 · 89"], label: "browser test rows passed in Chrome, Firefox, WebKit and Safari (plus 2, 9 and 9 rows of documented known limits); PDF text 27 / 27 and 18 / 18 on Chrome, WebKit and Firefox", src: "browsers.json, pdf-text.json" },
+    { num: ["61,149 / 61,149", "61,186 / 61,186"], label: "lines decoded from glyph outlines alone, with no glyph names or tables; barred and plain digits 8 / 8 distinct", src: "outline-decoder.json" },
     { num: ["151 + 185 + 110", "151 + 185 + 110"], label: "red-team inputs (RT1, RT4, RT5) kept as regression tests with the exact expected line", src: "tests/rt1_cases.py, rt4_cases.py, rt5_cases.py" },
-    { num: ["0 wrong", "0 wrong"], label: "in 12 forced-abort sweeps (139,561 budget-cut shapings) on the real HarfBuzz 2.6.4 to 15.2.0 engines", src: "abort-engines.json" },
-    { num: ["790 · 5,948", "790 · 5,948"], label: "wrong results the abort tests catch in two older control fonts, as they must", src: "abort-safety-v1-control.json, abort-engines-control.json" }
+    { num: ["0 wrong", "0 wrong"], label: "in 24 forced-abort sweeps (185,723 budget-cut shapings; six engines × two fonts, with and without ss02) on the real HarfBuzz 2.6.4 to 15.2.0", src: "abort-engines.json" },
+    { num: ["1,096 · 6,198", "1,096 · 6,198"], label: "wrong results the abort tests catch in two older control fonts, as they must", src: "abort-safety-v1-control.json, abort-engines-control.json" }
   ];
   const PROOF_CHART = [
-    { name: "uharfbuzz 15.0", sub: "burner-lookup sweep", data: [[146, 3949, 20, 0, 0], [131, 3953, 18, 0, 0]] },
-    { name: "HarfBuzz 2.6.4–11.0.0", sub: "same on each of 4", data: [[120, 3928, 262, 0, 0], [73, 4219, 262, 0, 0]] },
-    { name: "HarfBuzz 14.2.1", sub: "real engine", data: [[2966, 17610, 2341, 0, 0], [3234, 18645, 2341, 0, 0]] },
-    { name: "HarfBuzz 15.2.0", sub: "real engine", data: [[1158, 16500, 0, 10203, 0], [855, 16975, 0, 11277, 0]] }
+    { name: "uharfbuzz 15.0", sub: "burner-lookup sweep", data: [[158, 5004, 29, 0, 0], [143, 4987, 29, 0, 0]] },
+    { name: "HarfBuzz 2.6.4–11.0.0", sub: "same on each of 4", data: [[120, 4710, 283, 0, 0], [73, 5008, 283, 0, 0]] },
+    { name: "HarfBuzz 14.2.1", sub: "real engine", data: [[3164, 19264, 2489, 0, 0], [3432, 20329, 2489, 0, 0]] },
+    { name: "HarfBuzz 15.2.0", sub: "real engine", data: [[1205, 18009, 0, 10902, 0], [903, 18524, 0, 11978, 0]] },
+    { name: "HarfBuzz 15.2.0, ss02", sub: "remainder form", data: [[78, 3461, 0, 1462, 0], [78, 3512, 0, 1462, 0]] }
   ];
   const PROOF_CHART_KEYS = ["correct", "no_result", "partial", "pending", "WRONG"];
 
@@ -132,6 +138,8 @@
     rodsStage: 2,
     rodsNormalized: -1,
     rodsTimer: 0,
+    rodsWidth: -1,
+    resizeFrame: 0,
     gridExample: "512*512=",
     gridStage: 3,
     abortVersion: "15.2.0",
@@ -141,7 +149,32 @@
     proofFont: 0
   };
   const glyphCache = new Map();
+  /* Last HTML written to each container: identical HTML is never written again, so unchanged GlyphCalc text is
+     never re-laid-out (every layout of a GlyphCalc line runs the font's whole GSUB program). */
+  const htmlCache = new WeakMap();
+  /* Sections whose animations stop as soon as they scroll out of view or the tab is hidden. */
+  const ANIMATED_SECTIONS = ["pipeline", "rods"];
   const GLOSSARY = DATA.glossary.map((entry) => ({ pattern: new RegExp(entry[0]), meaning: entry[1], kind: entry[2] }));
+
+  /**
+   * Write HTML into an element only when it differs from what this script last wrote there.
+   * @param {Element|null} element - target container.
+   * @param {string} html - new inner HTML.
+   * @returns {boolean} true when the element was rewritten.
+   */
+  function setHtmlIfChanged(element, html) {
+    try {
+      if (!element || htmlCache.get(element) === html) {
+        return false;
+      }
+      element.innerHTML = html;
+      htmlCache.set(element, html);
+      return true;
+    } catch (error) {
+      console.error("setHtmlIfChanged", error);
+      return false;
+    }
+  }
 
   /**
    * Log an error from a named place without breaking the page.
@@ -261,7 +294,7 @@
   function renderLevelTexts() {
     try {
       document.querySelectorAll("[data-text]").forEach((element) => {
-        element.innerHTML = levelText(element.dataset.text);
+        setHtmlIfChanged(element, levelText(element.dataset.text));
       });
       document.querySelectorAll("#level-ticks span").forEach((element, index) => {
         element.classList.toggle("on", index === state.level);
@@ -515,8 +548,10 @@
       const field = byId("demo-input");
       const strict = byId("font-strict")?.checked === true;
       const beads = byId("font-beads")?.checked === true;
+      const remainderForm = byId("font-remform")?.checked === true;
       field?.classList.toggle("strict", strict);
       field?.classList.toggle("beads", beads);
+      field?.classList.toggle("remform", remainderForm);
       const label = byId("font-label");
       if (label) {
         label.textContent = strict ? FONT_LABELS.strict : FONT_LABELS.regular;
@@ -758,6 +793,10 @@
         stopPipePlay();
         return;
       }
+      if (REDUCED_MOTION) {
+        setPipeStep(DATA.lookups.length);
+        return;
+      }
       if (state.pipeStep >= DATA.lookups.length) {
         setPipeStep(0);
       }
@@ -954,6 +993,7 @@
       }
       const rods = names.map(decodeRod);
       const available = svg.parentElement?.clientWidth ?? RODS_MAX_WIDTH;
+      state.rodsWidth = available;
       const width = Math.round(Math.max(RODS_MIN_WIDTH, Math.min(RODS_MAX_WIDTH, available)));
       const spacing = (width - 20) / RODS_COUNT;
       const startX = 10 + spacing / 2;
@@ -1493,7 +1533,7 @@
     try {
       byId("guard-filters").innerHTML = GUARD_FILTERS.map((filter, index) => `<button class="chip" type="button" id="guard-f-${index}" data-filter="${filter[0]}" ${ATTR_PRESSED}="${filter[0] === state.guardFilter}" style="font-family:var(--sans)">${escapeHtml(filter[1])}</button>`).join("");
       const rows = DATA.gallery.filter((entry) => state.guardFilter === "all" || guardKind(entry) === state.guardFilter);
-      byId("guard-rows").innerHTML = rows.map((entry) => `<tr><td data-label="typed"><div class="in">${markSpaces(entry.input)}</div><div class="why">${escapeHtml(GUARD_KIND_LABEL[guardKind(entry)])}</div></td><td data-label="older font drew"><div class="was">${beforeHtml(entry.input, entry.before)}</div><div class="why">${entry.era === "v1" ? "v1 control font" : "pre-D50 font"}</div></td><td data-label="this font, live"><span class="now" dir="ltr">${escapeHtml(entry.input)}</span></td></tr>`).join("");
+      setHtmlIfChanged(byId("guard-rows"), rows.map((entry) => `<tr><td data-label="typed"><div class="in">${markSpaces(entry.input)}</div><div class="why">${escapeHtml(GUARD_KIND_LABEL[guardKind(entry)])}</div></td><td data-label="older font drew"><div class="was">${beforeHtml(entry.input, entry.before)}</div><div class="why">${entry.era === "v1" ? "v1 control font" : "pre-D50 font"}</div></td><td data-label="this font, live"><span class="now" dir="ltr">${escapeHtml(entry.input)}</span></td></tr>`).join(""));
     } catch (error) {
       reportError("renderGuards", error);
     }
@@ -1506,7 +1546,7 @@
   function renderGuardLive() {
     try {
       const cases = state.level >= LEVEL_D54_CASES ? GUARD_LIVE.concat(GUARD_LIVE_D54) : GUARD_LIVE;
-      byId("guard-live").innerHTML = cases.map((item) => `<figure><div class="drawn" dir="ltr" style="font-size:28px">${escapeHtml(item[0])}</div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join("");
+      setHtmlIfChanged(byId("guard-live"), cases.map((item) => `<figure><div class="drawn" dir="ltr" style="font-size:28px">${escapeHtml(item[0])}</div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join(""));
     } catch (error) {
       reportError("renderGuardLive", error);
     }
@@ -1548,8 +1588,8 @@
         return `<div class="chart-row"><div><div class="nm">${escapeHtml(row.name)}</div><div class="sub">${escapeHtml(row.sub)} · ${formatNumber(total)} aborts · <b>${formatNumber(counts[4])} wrong</b></div></div><div class="stack">${bars}</div></div>`;
       }).join("");
       byId("proof-keys").innerHTML = PROOF_CHART_KEYS.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])}${key === "pending" ? ` ${pendingHtml()}` : ""}</span>`).join("");
-      byId("proof-coverage").innerHTML = `<span class="k-correct" style="flex-grow:13611"></span><span class="k-unreach" style="flex-grow:3085"></span>`;
-      byId("proof-coverage-keys").innerHTML = `<span><i class="k-correct"></i>observed in tests 13,611</span><span><i class="k-unreach"></i>proven unreachable 3,085</span><span>of 16,696 defined mappings; reachable coverage 100%</span>`;
+      byId("proof-coverage").innerHTML = `<span class="k-correct" style="flex-grow:13663"></span><span class="k-unreach" style="flex-grow:3113"></span>`;
+      byId("proof-coverage-keys").innerHTML = `<span><i class="k-correct"></i>observed in tests 13,663</span><span><i class="k-unreach"></i>proven unreachable 3,113</span><span>of 16,776 defined mappings; reachable coverage 100%</span>`;
     } catch (error) {
       reportError("renderProof", error);
     }
@@ -1600,6 +1640,74 @@
     }
   }
 
+  /**
+   * Draw the division examples live in the real font; the ss02 box switches the font's remainder form on.
+   * @returns {void}
+   */
+  function renderDivide() {
+    try {
+      const holder = byId("divide-live");
+      if (!holder) {
+        return;
+      }
+      holder.classList.toggle("remform", byId("divide-ss02")?.checked === true);
+      setHtmlIfChanged(holder, DIVIDE_EXAMPLES.map((item) => `<figure><div class="drawn" dir="ltr">${escapeHtml(item[0])}</div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join(""));
+    } catch (error) {
+      reportError("renderDivide", error);
+    }
+  }
+
+  /**
+   * Stop every running animation.
+   * @returns {void}
+   */
+  function stopAnimations() {
+    try {
+      stopPipePlay();
+      stopRods();
+    } catch (error) {
+      reportError("stopAnimations", error);
+    }
+  }
+
+  /**
+   * Stop an animation when its section scrolls out of view, and all of them when the tab is hidden.
+   * Animations only ever start from a click, so nothing runs while the reader is away.
+   * @returns {void}
+   */
+  function watchAnimatedSections() {
+    try {
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopAnimations();
+        }
+      });
+      if (!("IntersectionObserver" in window)) {
+        return;
+      }
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            return;
+          }
+          if (entry.target.id === "pipeline") {
+            stopPipePlay();
+          } else if (entry.target.id === "rods") {
+            stopRods();
+          }
+        });
+      });
+      ANIMATED_SECTIONS.forEach((id) => {
+        const section = byId(id);
+        if (section) {
+          observer.observe(section);
+        }
+      });
+    } catch (error) {
+      reportError("watchAnimatedSections", error);
+    }
+  }
+
   /* ---------- wiring ---------- */
 
   /**
@@ -1608,6 +1716,10 @@
    */
   function onResize() {
     try {
+      const width = byId("rods-svg")?.parentElement?.clientWidth ?? 0;
+      if (width === state.rodsWidth) {
+        return;
+      }
       window.cancelAnimationFrame(state.resizeFrame ?? 0);
       state.resizeFrame = window.requestAnimationFrame(renderRods);
     } catch (error) {
@@ -1624,7 +1736,7 @@
       byId("level")?.addEventListener(EVENT_INPUT, onLevelInput);
       window.addEventListener("hashchange", onHashChange);
       byId("preset-chips")?.addEventListener(EVENT_CLICK, onPresetClick);
-      document.querySelectorAll("input[name='font-choice'], #font-beads").forEach((input) => input.addEventListener(EVENT_CHANGE, applyHeroFont));
+      document.querySelectorAll("input[name='font-choice'], #font-beads, #font-remform").forEach((input) => input.addEventListener(EVENT_CHANGE, applyHeroFont));
       document.querySelectorAll("input[name='shape-stage']").forEach((input) => input.addEventListener(EVENT_CHANGE, onShapeStage));
       byId("pipe-chips")?.addEventListener(EVENT_CLICK, onPipeChip);
       byId("pipe-step")?.addEventListener(EVENT_INPUT, (event) => { stopPipePlay(); setPipeStep(Number(event.target.value)); });
@@ -1645,6 +1757,7 @@
       byId("guard-filters")?.addEventListener(EVENT_CLICK, onGuardFilter);
       document.querySelectorAll("input[name='proof-font']").forEach((input) => input.addEventListener(EVENT_CHANGE, onProofFont));
       document.querySelectorAll("#split-toggle, input[name='split-font']").forEach((input) => input.addEventListener(EVENT_CHANGE, renderSplit));
+      byId("divide-ss02")?.addEventListener(EVENT_CHANGE, renderDivide);
     } catch (error) {
       reportError("wire", error);
     }
@@ -1666,8 +1779,10 @@
       renderGuardLive();
       renderProof();
       renderSplit();
+      renderDivide();
       applyHeroFont();
       wire();
+      watchAnimatedSections();
       document.fonts?.load?.('1em "GlyphCalc Strict"').catch((error) => reportError("fonts.load", error));
       window.addEventListener("resize", onResize);
       const fromHash = hashLevel();

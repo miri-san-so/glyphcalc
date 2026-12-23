@@ -20,7 +20,7 @@
 
     <div class="specimen">
       <div class="specimen-meta">
-        <span id="font-label">GlyphCalc Regular 2.000 · woff2 · 35,416 bytes</span>
+        <span id="font-label">GlyphCalc Regular 2.100 · woff2 · 36,240 bytes</span>
         <span>set at the size you see, shaped by your browser</span>
       </div>
       <div class="field-wrap">
@@ -32,6 +32,7 @@
           <input type="radio" name="font-choice" id="font-strict" value="strict"><label for="font-strict">Strict</label>
         </div>
         <label class="check"><input type="checkbox" id="font-beads"> Draw results as abacus beads (<code>ss01</code>)</label>
+        <label class="check"><input type="checkbox" id="font-remform"> Division: show the remainder, <code>3r2</code> (<code>ss02</code>)</label>
       </div>
       <p class="strict-hint lv-hide" id="strict-hint">Strict computes only when a space or <code>=</code> comes right before the first number, in the same run. Try a leading space: <code> 129+871=</code></p>
     </div>
@@ -142,6 +143,22 @@
     </div>
   </section>
 
+  <section class="sec" id="divide" aria-labelledby="divide-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="divide-title">Dividing, with a bar</h2>
+        <div class="level-text" data-text="divide"></div>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="divide-ss02"> Show the remainder instead (<code>ss02</code>)</label>
+        </div>
+        <div class="div-live" id="divide-live"></div>
+        <p class="caption level-text" data-text="divideCaption"></p>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="abort" aria-labelledby="abort-title">
     <div class="wrap sec-grid">
       <div class="text">
@@ -211,7 +228,7 @@
         <h3 style="margin-top:26px">Rule coverage</h3>
         <div class="stack" id="proof-coverage" aria-hidden="true"></div>
         <div class="keys" id="proof-coverage-keys"></div>
-        <p class="caption">Sources: <code>glyphcalc/README.md</code> ("Test results"), <code>docs/versions/v2.md</code> §10 and <code>glyphcalc/tests/reports/*.json</code> for the v2.0 release (D54; the abort-engine bars are summed from <code>abort-engines.json</code>). The two negative controls are older fonts that must fail, to show the tests can see the bugs they look for.</p>
+        <p class="caption">Sources: <code>glyphcalc/README.md</code> ("Test results"), <code>docs/versions/v2.md</code> §10 and <code>glyphcalc/tests/reports/*.json</code> from the v2.1 verification run (D55: orchestrator run on main da28fda, <code>run_all</code> including real Safari, ALL GREEN; the abort-engine bars are summed from <code>abort-engines.json</code>). The two negative controls are older fonts that must fail, to show the tests can see the bugs they look for.</p>
       </div>
     </div>
   </section>
@@ -235,7 +252,7 @@
         <p class="caption level-text" data-text="splitCaption"></p>
         <h3 style="margin-top:24px">Planned and measured next steps</h3>
         <div class="road">
-          <div><span class="st p">planned</span><span><b>v2.1:</b> exact decimal division by default, with a bar over the repeating digits: <code>10/3=3.3̅</code>, <code>22/7=3.1̅4̅2̅8̅5̅7̅</code>; the remainder form <code>17÷5=3r2</code> moves to <code>ss02</code>. Not in a shipped font yet.</span></div>
+          <div><span class="st s">in this font</span><span><b>v2.1:</b> exact decimal division by default, with a bar over the repeating digits: <code>10/3=3.3̅</code>, <code>22/7=3.1̅4̅2̅8̅5̅7̅</code>; the remainder form <code>17÷5=3r2</code> moved to <code>ss02</code> (D55).</span></div>
           <div><span class="st m">measured</span><span><b>v3:</b> division by divisors of up to 4 digits (one Type 8 grid, 5 lookups; 482,332 HarfBuzz cases, 0 wrong).</span></div>
           <div><span class="st m">measured</span><span><b>v3:</b> tiered rods for <code>+</code> and <code>−</code>: 20 rods unless an operand is longer (<code>12+30=</code> 81 → 14 µs on the pre-chain build).</span></div>
           <div><span class="st m">measured</span><span><b>v3:</b> a visible <code>=?</code> until a result is revealed (+42 bytes of GSUB).</span></div>
@@ -249,7 +266,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Every number on this page comes from the GlyphCalc repository: <code>glyphcalc/README.md</code>, <code>docs/versions/v1.md</code>, <code>v2.md</code>, <code>v2.1.md</code>, <code>v3.md</code>, <code>docs/CHANGELOG.md</code>, <code>research/DECISION-LOG.md</code> (D25, D33, D36 to D54), <code>research/v2-syntax.md</code>, <code>research/v2-multiply.md</code> and the thesis chapters 3, 4 and 6. The glyph streams, the grid, the abort runs and the "older font" column were generated for this page by shaping the shipped <code>GlyphCalc-Regular.ttf</code> (Version 2.000) with uharfbuzz (HarfBuzz 15), with copies of the font cut after k lookups, and with the repository's budget-override builds of HarfBuzz 15.2.0, 14.2.1 and 11.0.0.</p>
-    <p>The live text on this page is set in the real fonts, <code>fonts/GlyphCalc-Regular.woff2</code> and <code>fonts/GlyphCalc-Strict.woff2</code>. They are the v2.0 release fonts (Version 2.000, after D54).</p>
+    <p>Every number on this page comes from the GlyphCalc repository: <code>glyphcalc/README.md</code>, <code>docs/versions/v1.md</code>, <code>v2.md</code>, <code>v2.1.md</code>, <code>v3.md</code>, <code>docs/CHANGELOG.md</code>, <code>research/DECISION-LOG.md</code> (D25, D33, D36 to D55a), <code>research/v2-syntax.md</code>, <code>research/v2-multiply.md</code> and the thesis chapters 3, 4 and 6. The glyph streams, the grid, the abort runs and the "older font" column were generated for this page by shaping the shipped <code>GlyphCalc-Regular.ttf</code> (Version 2.100) with uharfbuzz (HarfBuzz 15), with copies of the font cut after k lookups, and with the repository's budget-override builds of HarfBuzz 15.2.0, 14.2.1 and 11.0.0.</p>
+    <p>The live text on this page is set in the real fonts, <code>fonts/GlyphCalc-Regular.woff2</code> and <code>fonts/GlyphCalc-Strict.woff2</code>. They are the v2.1 release fonts (Version 2.100, D55).</p>
   </div>
 </footer>

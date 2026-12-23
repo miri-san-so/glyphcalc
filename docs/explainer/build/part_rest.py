@@ -153,9 +153,13 @@ GLOSSARY = [
     ("h<v>", r"^h\d$", "Final hidden result digit v (after ZEROS), invisible, zero advance.", "result-hidden"),
     ("hMinus / hPoint / hRem / hErr", r"^h(Minus|Point|Rem|Err)$", "Final hidden result sign, point, remainder 'r' or error mark.", "result-hidden"),
     ("eqDone", r"^eqDone$", "SEAL: the '=' of a finished expression.", "frame"),
-    ("hs<v>", r"^hs\d$", "SEAL: sealed result digit v, not yet revealed: a solid block of digit width.", "result-sealed"),
-    ("hsMinus / hsPoint / hsRem / hsErr", r"^hs(Minus|Point|Rem|Err)$", "SEAL: sealed minus, point, remainder or error mark: a solid block.", "result-sealed"),
+    ("hBar<v>", r"^hBar\d$", "Final hidden repeating fraction digit v (D55): drawn with a bar over it once revealed; invisible, zero advance.", "result-hidden"),
+    ("hDivPt<r>", r"^hDivPt\d$", "Final hidden decimal point of a division, carrying the last remainder r for ss02 (D55). One Type 2 substitution writes it together with the whole fraction.", "result-hidden"),
+    ("hs<v>", r"^hs\d$", "SEAL: sealed result digit v, not yet revealed: an underlined block crossed by a white X (D54).", "result-sealed"),
+    ("hsMinus / hsPoint / hsRem / hsErr", r"^hs(Minus|Point|Rem|Err)$", "SEAL: sealed minus, point, remainder or error mark: the crossed pending block.", "result-sealed"),
+    ("hsBar<v> / hsDivPt<r>", r"^hs(Bar|DivPt)\d$", "SEAL: sealed barred digit or division point: the crossed pending block (D55).", "result-sealed"),
     ("res<v>", r"^res\d$", "Visible, underlined result digit v (the last is written by SEAL, the rest by REVEAL).", "result-visible"),
+    ("resBar<v> / resDivPt<r>", r"^res(Bar|DivPt)\d$", "Visible underlined result: a repeating digit v with a bar (digit, underline and a zero-advance overbar helper), or the division point (D55).", "result-visible"),
     ("resMinus / resPoint / resRem / resErr", r"^res(Minus|Point|Rem|Err)$", "Visible underlined result minus, point, remainder 'r' or error mark.", "result-visible"),
 ]
 
