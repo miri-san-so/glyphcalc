@@ -367,6 +367,8 @@ def grid_division_lines(max_digits, prefix):
         lines = [prefix + body for body in bodies]
         lines.append(f"{prefix}1000/37= {prefix}22/7= {prefix}129+871= {prefix}84/12= {prefix}1/10=")
         lines.append(f"{prefix}1/97= {prefix}1/12= {prefix}1000/37=")
+        # v3.0: the grid next to the long tier, `=?` and a typed U+2026.
+        lines += testlib.grid_interaction_lines(max_digits, prefix)
         return lines
     except Exception as error:
         raise RuntimeError(f"grid_division_lines failed: {error}") from error

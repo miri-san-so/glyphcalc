@@ -916,6 +916,35 @@ def decimal_periods(remainder, right_value):
         raise RuntimeError(f"decimal_periods({remainder}, {right_value}) failed: {error}") from error
 
 
+def grid_interaction_lines(max_digits, prefix):
+    """Return the lines where the v3.0 division grid meets the other v3.0 items (tiers, `=?`, the cut marker): a
+    grid division next to + / - sums on the long tier, A of N digits (computes) and of N+1 digits (not
+    recognised: a bare '='), an over-limit x (`=?`) beside a grid result, and a typed U+2026 next to a result
+    and to the cut marker. Empty unless the build has the grid (K >= 2 in ``max_digits.divisor``).
+
+    Args:
+        max_digits: OperandWidths of the build.
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        if getattr(max_digits, "divisor", 1) < constants.KDIV_MIN_DIVISOR_DIGITS:
+            return []
+        widest = "9" * int(max_digits)
+        too_wide = "9" * (int(max_digits) + 1)
+        long_tier = "1" * (constants.DEFAULT_TIER1_DIGITS + 5)
+        ellipsis = constants.CHAR_ELLIPSIS
+        return [
+            f"{prefix}{long_tier}+1= {prefix}{widest}/37= {prefix}{too_wide}/37= end",
+            f"{prefix}{too_wide}+1= {prefix}1/97= {prefix}{widest}/99=",
+            f"{prefix}{widest}/12= {prefix}{long_tier}-{long_tier}9=",
+            f"{prefix}3\u00d7{too_wide}= {prefix}1000/37= {prefix}1/97=",
+            f"{prefix}1/97={ellipsis} {prefix}1000/37=",
+            f"a{ellipsis}b {prefix}17/50= {ellipsis} {prefix}1/81=",
+        ]
+    except Exception as error:
+        raise RuntimeError(f"grid_interaction_lines failed: {error}") from error
+
+
 def cut_decimal_quotient(left_value, right_value, fraction_digits=constants.KDIV_FRACTION_DIGITS):
     """Return the display of left_value / right_value for a grid divisor (display option (c)).
 

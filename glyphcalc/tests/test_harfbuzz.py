@@ -748,6 +748,8 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("sign-context", sign_context_lines(random_source, count), None),
             ("noise", noise_lines(random_source, count), None),
             ("div-decimal", division_decimal_lines(max_digits, prefix), None),
+            # v3.0: the division grid next to the long tier, `=?` and a typed U+2026 (empty without the grid).
+            ("grid-merge", testlib.grid_interaction_lines(max_digits, prefix), None),
         ]
         if arguments.exhaustive:
             sample_every = max(1, getattr(arguments, "sample_every", 1))
