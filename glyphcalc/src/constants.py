@@ -500,6 +500,46 @@ LOOKUP_FLAG_IGNORE_LIGATURES = "IgnoreLigatures"
 # The fill and read views of the multiplication grid (D43) also hide GDEF marks: the B row heads
 # are ligatures, the blank cells of rows above row 0 and the carry-save body cells are marks.
 LOOKUP_FLAG_GRID_VIEW = "IgnoreLigatures IgnoreMarks"
+# v3 item 2.7 prototype (research/v3-tiers-v2.md): tiered + / - rods, behind the build flag
+# --tier1-digits. None (the default) builds main's single 169-rod frame, byte for byte. With W1 set,
+# PAD gives every chain only the short tier (R1 = W1 + F + 1 rods), FETCH_1..FETCH_M read it, an
+# expression whose integer part is longer than W1 gets the rest of the frame from EXPAND, UNHIDE
+# makes the operands readable again, and FETCH_1L..FETCH_ML read the columns R1+1..R+1.
+DEFAULT_TIER1_DIGITS = None
+PROTOTYPE_TIER1_DIGITS = 20
+TIERS_FAMILY_SUFFIX = "Tiers"
+LOOKUP_EXPAND = "EXPAND"
+LOOKUP_UNHIDE = "UNHIDE"
+LOOKUP_FETCH_LONG_SUFFIX = "L"
+LOOKUP_FETCH_LONG_PASSES = tuple(f"{name}{LOOKUP_FETCH_LONG_SUFFIX}" for name in LOOKUP_FETCH_PASSES)
+TIERED_TOP_LEVEL_LOOKUPS = (
+    LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
+) + LOOKUP_FETCH_PASSES + (LOOKUP_EXPAND, LOOKUP_UNHIDE) + LOOKUP_FETCH_LONG_PASSES + (
+    LOOKUP_NORMALIZE,) + MUL_GRID_LOOKUPS + (
+    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
+    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
+)
+TIERED_FORWARD_LOOKUPS = (
+    LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_EXPAND, LOOKUP_UNHIDE,
+    LOOKUP_LOCAL, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
+)
+# Key of the display map that lists the top-level lookups of a build (tests name truncated fonts by it).
+DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
+DISPLAY_KEY_TIER1_DIGITS = "tier1_digits"
+
+
+def top_level_lookups(tier1_digits=None):
+    """Return the top-level lookup names, in LookupList order, of a build with or without tiers.
+
+    Args:
+        tier1_digits: W1 of the tiered-rod prototype, or None for main's pipeline.
+    """
+    try:
+        return TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({tier1_digits}) failed: {error}") from error
+
+
 GDEF_CLASS_BASE = "base"
 GDEF_CLASS_LIGATURE = "ligature"
 GDEF_CLASS_MARK = "mark"

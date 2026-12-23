@@ -5,6 +5,9 @@ Usage:
     python3 src/build_font.py                      # all three: Regular, Strict, LCD
     python3 src/build_font.py --boundary strict    # one font (style picked from the options)
     python3 src/build_font.py --boundary loose --colr --max-digits 4 --output-dir /tmp/x
+    python3 src/build_font.py --boundary loose --tier1-digits 20 --output-dir /tmp/tiers
+                                                   # v3 item 2.7 prototype (research/v3-tiers-v2.md):
+                                                   # tiered + / - rods, family "GlyphCalc Tiers"
 
 Fonts (decisions RT1-1 and RT1-6):
     GlyphCalc-Regular  loose left boundary (`129+871=`), no COLR, underlined result digits
@@ -68,6 +71,9 @@ def parse_arguments(argv=None):
                             help="build one font with this left-boundary rule (default: build all fonts)")
         parser.add_argument("--colr", action="store_true",
                             help="with --boundary: add the COLRv0 ghost-8 result layers (the LCD style)")
+        parser.add_argument("--tier1-digits", type=int, default=constants.DEFAULT_TIER1_DIGITS,
+                            help="v3 prototype: tiered + / - rods with a short tier of W1 integer digits "
+                                 "(research/v3-tiers-v2.md; default: off, main's single frame)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -316,7 +322,7 @@ def wrap_lookups_in_extension(font):
         raise RuntimeError(f"wrap_lookups_in_extension failed: {error}") from error
 
 
-def collect_statistics(font_path, writer, max_digits, addsub_digits):
+def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None):
     """Read back the compiled font and return counts and sizes.
 
     Args:
@@ -324,6 +330,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
         writer: FeaWriter with per-lookup rule counts.
         max_digits: N (operand digits of x and /).
         addsub_digits: W (operand digits of + and -).
+        tier1_digits: W1 of the tiered-rod prototype, or None (main).
     """
     try:
         font = TTFont(font_path)
@@ -338,17 +345,20 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
             feature_lookups.setdefault(feature_record.FeatureTag, list(feature_record.Feature.LookupListIndex))
         chain_rods = gsub_program.rod_count(addsub_digits)
         chain_backtrack = chain_rods + constants.DEFAULT_CHAIN_OPERANDS + 1
+        top_level = constants.top_level_lookups(tier1_digits)
+        # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
+        short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
         return {
             "max_digits": max_digits,
             "addsub_digits": addsub_digits,
             "glyph_count": len(font.getGlyphOrder()),
             "lookup_count_total": len(lookups),
-            "lookup_count_top_level": len(constants.TOP_LEVEL_LOOKUPS),
+            "lookup_count_top_level": len(top_level),
             "lookup_types_inside_extension": inner_types,
             "all_lookups_extension": all(lookup.LookupType == 7 for lookup in lookups),
             "subtable_count": sum(lookup.SubTableCount for lookup in lookups),
             "rule_count_total": sum(writer.rule_counts.values()),
-            "rule_counts_top_level": {name: writer.rule_counts[name] for name in constants.TOP_LEVEL_LOOKUPS},
+            "rule_counts_top_level": {name: writer.rule_counts[name] for name in top_level},
             "features": {tag: len(indices) for tag, indices in feature_lookups.items()},
             "gsub_bytes": len(font.reader["GSUB"]),
             "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
@@ -359,7 +369,8 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
             # CoreText growth of the shortest + expression `1+1=` (D29 cap 128x, target 64x): the
             # typed 4 glyphs, F+1 padding glyphs per operand, the sign slot, the top rod and R rods.
             "worst_growth_ratio_addsub": round(
-                (4 + 2 * (constants.DEFAULT_FRACTION_DIGITS + 1) + 2 + chain_rods) / 4, 2),
+                (4 + 2 * (constants.DEFAULT_FRACTION_DIGITS + 1) + 2 + short_rods) / 4, 2),
+            **({} if tier1_digits is None else {constants.DISPLAY_KEY_TIER1_DIGITS: tier1_digits}),
         }
     except Exception as error:
         raise RuntimeError(f"collect_statistics failed: {error}") from error
@@ -385,6 +396,18 @@ def output_paths(style_name, output_dir):
         raise RuntimeError(f"output_paths failed: {error}") from error
 
 
+def tiers_basename(style_name):
+    """Return the file base name of a tiered-rod prototype font, e.g. GlyphCalcTiers-Regular.
+
+    Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        return f"{constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-{style_name}"
+    except Exception as error:
+        raise RuntimeError(f"tiers_basename({style_name}) failed: {error}") from error
+
+
 def style_for(boundary_mode, use_colr):
     """Return the style name for a boundary mode and COLR choice.
 
@@ -401,7 +424,8 @@ def style_for(boundary_mode, use_colr):
 
 
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
-               boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS):
+               boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
+               tier1_digits=constants.DEFAULT_TIER1_DIGITS):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -410,16 +434,29 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         output_dir: None for the default layout, else a single output directory.
         use_colr: add the COLRv0 ghost-8 result layers (LCD style).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
+        tier1_digits: W1 of the tiered-rod prototype (research/v3-tiers-v2.md), or None (main). A
+            tiered build is named GlyphCalc Tiers and needs output_dir, so it never replaces a shipped font.
     """
     try:
         started = time.perf_counter()
         style_name = style_for(boundary_mode, use_colr)
-        basename = constants.font_basename(style_name)
-        family_name = constants.FAMILY_NAME if style_name == constants.STYLE_REGULAR else f"{constants.FAMILY_NAME} {style_name}"
+        if tier1_digits is None:
+            basename = constants.font_basename(style_name)
+            family_base = constants.FAMILY_NAME
+        else:
+            if output_dir is None:
+                raise ValueError("a tiered-rod prototype build needs --output-dir (it never replaces fonts/)")
+            basename = tiers_basename(style_name)
+            family_base = f"{constants.FAMILY_NAME} {constants.TIERS_FAMILY_SUFFIX}"
+        family_name = family_base if style_name == constants.STYLE_REGULAR else f"{family_base} {style_name}"
         paths = output_paths(style_name, output_dir)
+        if tier1_digits is not None:
+            paths = {key: os.path.join(output_dir, os.path.basename(path).replace(constants.font_basename(style_name),
+                                                                                  basename))
+                     for key, path in paths.items()}
         for path in paths.values():
             os.makedirs(os.path.dirname(path), exist_ok=True)
-        glyph_specs = inventory.build_inventory(max_digits)
+        glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits)
         glyph_order = [spec.name for spec in glyph_specs]
 
         builder = FontBuilder(constants.UNITS_PER_EM, isTTF=True)
@@ -445,7 +482,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupPost(keepGlyphNames=True, isFixedPitch=1)
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
-        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits)
+        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, tier1_digits)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -463,15 +500,20 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         woff2_font.save(paths["woff2"])
 
         display_map = {spec.name: spec.display for spec in glyph_specs}
+        display_payload = {"max_digits": max_digits, "addsub_digits": addsub_digits,
+                           "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
+                           "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
+                           "boundary": boundary_mode, "style": style_name,
+                           "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
+                           "display": display_map}
+        if tier1_digits is not None:
+            # Tiered builds name their own lookup list (the test harness truncates fonts by it).
+            display_payload[constants.DISPLAY_KEY_TIER1_DIGITS] = tier1_digits
+            display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(tier1_digits))
         with open(paths["display"], "w", encoding="utf-8") as display_file:
-            json.dump({"max_digits": max_digits, "addsub_digits": addsub_digits,
-                       "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
-                       "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
-                       "boundary": boundary_mode, "style": style_name,
-                       "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
-                       "display": display_map}, display_file, indent=0, ensure_ascii=False)
+            json.dump(display_payload, display_file, indent=0, ensure_ascii=False)
 
-        stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits)
+        stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits, tier1_digits)
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
@@ -506,7 +548,8 @@ def main(argv=None):
             variants = ((None, arguments.boundary, arguments.colr),)
         for _style, boundary_mode, use_colr in variants:
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
-                               boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits)
+                               boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
+                               tier1_digits=arguments.tier1_digits)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))
