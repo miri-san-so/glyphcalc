@@ -72,6 +72,7 @@ from fontTools.ttLib.tables import otTables  # noqa: E402
 
 import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
+import testpool  # noqa: E402
 from testlib import constants  # noqa: E402
 
 BURNER_GROUP_COUNT = 13
@@ -139,6 +140,7 @@ def parse_arguments(argv=None):
                                  "from the first abort to the burner-only threshold, D46)")
         parser.add_argument("--control", action="store_true", help="run on the pre-rework v1 font instead")
         parser.add_argument("--report", default=None)
+        testpool.add_jobs_argument(parser)
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -507,6 +509,24 @@ class FeatureShaper:
             raise RuntimeError(f"FeatureShaper.shape_full failed: {error}") from error
 
 
+def remainder_form_checkers(shaper, oracle, control):
+    """Return {variant label: (shaper, oracle)}: "" is the font as is, REMAINDER_FORM_LABEL has ss02 on (D55).
+
+    Args:
+        shaper: testlib.HarfBuzzShaper of the font.
+        oracle: testlib.Oracle of the font.
+        control: True for the v1 control (no ss02 variant).
+    """
+    try:
+        checkers = {"": (shaper, oracle)}
+        if not control:
+            checkers[REMAINDER_FORM_LABEL] = (FeatureShaper(shaper, REMAINDER_FORM_FEATURES),
+                                              remainder_form_oracle(oracle))
+        return checkers
+    except Exception as error:
+        raise RuntimeError(f"remainder_form_checkers failed: {error}") from error
+
+
 def run_burners(shaper, burner_font, display_map, oracle, text, burner_count, hidden_advances=False, fine_count=0):
     """Shape ``text`` with ``burner_count`` burners; return (succeeded, outcome, decoded).
 
@@ -807,6 +827,100 @@ def build_truncated_fonts(shaper, font_path):
         raise RuntimeError(f"build_truncated_fonts({font_path}) failed: {error}") from error
 
 
+def _build_burner_bytes(task):
+    """Return build_burner_font(font path, lookup limit) in a worker (sharded setup).
+
+    Args:
+        task: (font path, lookup limit or None).
+    """
+    try:
+        font_path, lookup_limit = task
+        return build_burner_font(font_path, lookup_limit)
+    except Exception as error:
+        raise RuntimeError(f"_build_burner_bytes failed: {error}") from error
+
+
+# Per-worker state of the sharded sweep (filled by _init_sweep_worker in each spawned worker).
+_SWEEP_WORKER = {}
+
+
+def _init_sweep_worker(font_path, display_path, boundary_mode, sweep_count, control, burner_bytes, truncated_bytes,
+                       lookup_names):
+    """Open this worker's own shaper, oracle, burner font and truncated burner fonts (testpool initializer).
+
+    Args:
+        font_path: TTF path.
+        display_path: display-map path.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        sweep_count: --sweep.
+        control: True for the v1 control.
+        burner_bytes: bytes of build_burner_font(font_path).
+        truncated_bytes: bytes of build_burner_font(font_path, k) for k = 0..n, or None (control).
+        lookup_names: names of the n lookups of rlig in order, or None (control).
+    """
+    try:
+        max_digits, display_map = testlib.load_display_map(display_path)
+        shaper = testlib.HarfBuzzShaper(font_path)
+        uharfbuzz = shaper.uharfbuzz
+        oracle = testlib.build_oracle_pattern(max_digits, boundary_mode)
+        _SWEEP_WORKER.update({
+            "variant_checkers": remainder_form_checkers(shaper, oracle, control), "display_map": display_map,
+            "burner_font": uharfbuzz.Font(uharfbuzz.Face(burner_bytes)),
+            "truncated_fonts": None if truncated_bytes is None else [
+                uharfbuzz.Font(uharfbuzz.Face(font_bytes)) for font_bytes in truncated_bytes],
+            "lookup_names": lookup_names, "sweep_count": sweep_count, "control": control})
+    except Exception as error:
+        raise RuntimeError(f"_init_sweep_worker failed: {error}") from error
+
+
+def _sweep_one_line(task):
+    """Run sweep_line on one (line, variant) in a worker; return its summary dict.
+
+    Args:
+        task: (input line, variant label: "" or REMAINDER_FORM_LABEL).
+    """
+    try:
+        text, variant = task
+        line_shaper, line_oracle = _SWEEP_WORKER["variant_checkers"][variant]
+        return sweep_line(line_shaper, _SWEEP_WORKER["burner_font"], _SWEEP_WORKER["display_map"],
+                          line_oracle, text, _SWEEP_WORKER["sweep_count"],
+                          hidden_advances=_SWEEP_WORKER["control"], truncated_fonts=_SWEEP_WORKER["truncated_fonts"],
+                          lookup_names=_SWEEP_WORKER["lookup_names"])
+    except Exception as error:
+        raise RuntimeError(f"_sweep_one_line failed: {error}") from error
+
+
+def sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, lines, jobs):
+    """Return [sweep_line summary] for every (line, variant), in order, computed by ``jobs`` workers.
+
+    The burner fonts (the full one and, unless --control, the copies truncated to k = 0..n lookups, the
+    slow part of the setup) are compiled in parallel once and handed to every worker as bytes; then one
+    task per line (longest lines first, results back in line order). Each summary is exactly the one
+    sweep_line returns in-process.
+
+    Args:
+        font_path: TTF path.
+        display_path: display-map path.
+        boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        arguments: parsed arguments (sweep, control).
+        lines: (input line, variant label) pairs, as main sweeps them.
+        jobs: worker count.
+    """
+    try:
+        # Same lookup list as build_truncated_fonts.
+        lookup_names = None if arguments.control else [
+            name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+        limits = [None] + ([] if arguments.control else list(range(len(lookup_names) + 1)))
+        font_bytes = testpool.map_ordered(_build_burner_bytes, [(font_path, limit) for limit in limits], jobs)
+        truncated_bytes = None if arguments.control else font_bytes[1:]
+        return testpool.map_ordered(_sweep_one_line, list(lines), jobs, _init_sweep_worker,
+                                    (font_path, display_path, boundary_mode, arguments.sweep, arguments.control,
+                                     font_bytes[0], truncated_bytes, lookup_names),
+                                    cost=lambda task: len(task[0].strip()))
+    except Exception as error:
+        raise RuntimeError(f"sweep_lines_sharded failed: {error}") from error
+
+
 def main(argv=None):
     """Run the forced-abort sweep and write the report; return the exit status.
 
@@ -826,26 +940,33 @@ def main(argv=None):
         max_digits, display_map = testlib.load_display_map(display_path)
         oracle = testlib.build_oracle_pattern(max_digits, boundary_mode)
         shaper = testlib.HarfBuzzShaper(font_path)
-        burner_font = shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
         prefix = "" if arguments.control else test_harfbuzz.sentinel_prefix(boundary_mode)
-        truncated_fonts, lookup_names = (None, None) if arguments.control else build_truncated_fonts(shaper, font_path)
         addsub_digits = None if arguments.control else constants.DEFAULT_ADDSUB_DIGITS
+        jobs = testpool.resolve_jobs(arguments.jobs)
+        sweeps = [(text, "") for text in test_lines(max_digits, prefix, addsub_digits)]
+        if not arguments.control:
+            # D55: every division line again with ss02 on (the remainder form, display only).
+            sweeps += [(text, REMAINDER_FORM_LABEL) for text, _label in list(sweeps)
+                       if test_harfbuzz.is_division_line(text)]
+        summaries = sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, sweeps, jobs) \
+            if jobs > 1 else None
+        variant_checkers = None if summaries else remainder_form_checkers(shaper, oracle, arguments.control)
+        burner_font = None if summaries else shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
+        truncated_fonts, lookup_names = (None, None) if arguments.control or summaries \
+            else build_truncated_fonts(shaper, font_path)
         hits_total = {}
         missing_hits = []
         results = []
         totals = {outcome: 0 for outcome in OUTCOMES}
         clean_failures = 0
-        sweeps = [(text, shaper, oracle, "") for text in test_lines(max_digits, prefix, addsub_digits)]
-        if not arguments.control:
-            # D55: every division line again with ss02 on (the remainder form, display only).
-            display_shaper = FeatureShaper(shaper, REMAINDER_FORM_FEATURES)
-            display_oracle = remainder_form_oracle(oracle)
-            sweeps += [(text, display_shaper, display_oracle, REMAINDER_FORM_LABEL)
-                       for text, _shaper, _oracle, _label in list(sweeps) if test_harfbuzz.is_division_line(text)]
-        for text, line_shaper, line_oracle, variant in sweeps:
-            summary = sweep_line(line_shaper, burner_font, display_map, line_oracle, text, arguments.sweep,
-                                 hidden_advances=arguments.control, truncated_fonts=truncated_fonts,
-                                 lookup_names=lookup_names)
+        for line_index, (text, variant) in enumerate(sweeps):
+            if summaries:
+                summary = summaries[line_index]
+            else:
+                line_shaper, line_oracle = variant_checkers[variant]
+                summary = sweep_line(line_shaper, burner_font, display_map, line_oracle, text, arguments.sweep,
+                                     hidden_advances=arguments.control, truncated_fonts=truncated_fonts,
+                                     lookup_names=lookup_names)
             summary["variant"] = variant.strip()
             results.append(summary)
             for name, count in summary.get("lookup_hits", {}).items():

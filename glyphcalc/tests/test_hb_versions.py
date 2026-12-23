@@ -64,6 +64,7 @@ import rt5_cases  # noqa: E402
 import test_abort_safety  # noqa: E402
 import test_harfbuzz  # noqa: E402
 import testlib  # noqa: E402
+import testpool  # noqa: E402
 from testlib import constants  # noqa: E402
 
 import hb_constants  # noqa: E402  (tests/hb_versions/hb_constants.py)
@@ -117,6 +118,7 @@ def parse_arguments(argv=None):
         parser.add_argument("--cases", type=int, default=DEFAULT_CASES, help="random cases per operator family")
         parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
         parser.add_argument("--report", default=os.path.join(constants.REPORTS_DIR, hb_constants.REPORT_NAME))
+        testpool.add_jobs_argument(parser)
         arguments = parser.parse_args(argv)
         if not arguments.fonts:
             arguments.fonts = [constants.font_paths(style)["ttf"] for style in DEFAULT_STYLES]
@@ -725,6 +727,40 @@ def summary_line(entry):
         raise RuntimeError(f"summary_line failed: {error}") from error
 
 
+def _test_one_task(task):
+    """Run test_one in a worker (one font on one HarfBuzz version).
+
+    Args:
+        task: (version, font path, parsed arguments, scratch directory).
+    """
+    try:
+        version, font_path, arguments, scratch_dir = task
+        return test_one(version, font_path, arguments, scratch_dir)
+    except Exception as error:
+        raise RuntimeError(f"_test_one_task failed: {error}") from error
+
+
+def run_entries_sharded(arguments, built_versions, scratch_dir, jobs):
+    """Return {(font path, version): test_one entry} for every built version and font, run by ``jobs`` workers.
+
+    Every entry is independent (its own driver processes; case files are named by version and pid), so
+    the entries are exactly those of the sequential loop, which then prints and reports them in order.
+
+    Args:
+        arguments: parsed arguments.
+        built_versions: versions whose driver binary exists.
+        scratch_dir: scratch directory.
+        jobs: worker count.
+    """
+    try:
+        tasks = [(version, font_path, arguments, scratch_dir) for font_path in arguments.fonts
+                 for version in arguments.versions if version in built_versions]
+        entries = testpool.map_ordered(_test_one_task, tasks, jobs)
+        return {(font_path, version): entry for (version, font_path, _arguments, _scratch), entry in zip(tasks, entries)}
+    except Exception as error:
+        raise RuntimeError(f"run_entries_sharded failed: {error}") from error
+
+
 def main(argv=None):
     """Run the matrix, write the JSON report, print a summary; return the process exit status.
 
@@ -740,13 +776,16 @@ def main(argv=None):
             if version not in built_versions:
                 print(f"!!!!!! HarfBuzz {version} NOT BUILT - SKIPPED ({BUILD_HINT}) !!!!!!")
         with tempfile.TemporaryDirectory(prefix="hb-versions-") as scratch_dir:
+            jobs = testpool.resolve_jobs(arguments.jobs)
+            precomputed = run_entries_sharded(arguments, built_versions, scratch_dir, jobs) if jobs > 1 else {}
             for font_path in arguments.fonts:
                 for version in arguments.versions:
                     if version not in built_versions:
                         entry = {"version": version, "font": font_path, "status": hb_constants.RESULT_SKIPPED,
                                  "reason": f"binary {binary_path(version)} missing; {BUILD_HINT}", "problems": []}
                     else:
-                        entry = test_one(version, font_path, arguments, scratch_dir)
+                        entry = precomputed[(font_path, version)] if precomputed \
+                            else test_one(version, font_path, arguments, scratch_dir)
                     entries.append(entry)
                     print(summary_line(entry), flush=True)
                     for suite_name, suite in (entry.get("suites") or {}).items():
