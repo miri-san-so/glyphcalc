@@ -1441,6 +1441,33 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Rule (added to HANDOFF §2):** no ligature, and no multi-glyph Type 4, may touch visible glyphs.
 - **Status:** ADOPTED. It is a general engine result for the thesis (ch6).
 
+## D59. Formal verification of + / − (proof relative to a validated HarfBuzz 15.0 model)
+- **Before.** The + / − engine was *tested*: exhaustively for short operands (D33: 2.46 million cases at N = 3),
+  randomly for long ones, plus abort sweeps. "For all inputs up to the width" was a research item (v3 §2.4),
+  and research/05 Corollary 2c argued it decidable in principle through one transducer.
+- **After.** It is *proven* relative to a model of HarfBuzz 15.0 GSUB, for shapings that complete, through the
+  display map. For every bare `A op B =` (op `+`, `-`, U+2212; 1 ≤ |A|, |B| ≤ n, leading zeros allowed) the
+  font displays the line followed by exactly `str(int(A) op int(B))`. Proven for the shipped v2.0 and v2.1 fonts
+  with n = 8 (3.7 × 10¹⁶ lines each), for test builds with W = 3, 4, 5, 8 (n = W, plus one operand at W + 1
+  displaying unchanged) and W = 16 (|A| = |B| = 16 only), and for short signed decimal chains (§6; which chain
+  shapes compute is taken from the Oracle). The method is symbolic simulation over column-ordered MDDs; one
+  transducer (form (b)) is rejected because it provably needs ≥ 10^W states. x, ÷, text around the expression,
+  aborts, other HarfBuzz versions, CoreText and DirectWrite stay tested, not proven.
+- **Evidence.**
+  - Proofs: research/artifacts/v3/proof/results/prove_*.json, all PROVEN, one path per shape, 0 broken cell
+    partitions (asserted since the review). W = 8: 7.0 × 10¹⁷ inputs in 77 to 102 CPU-seconds.
+  - Model validation (MEASURED): 15.9 million final buffers and 161,000 per-lookup snapshots on the v2.0 fonts,
+    3,757,866 lines and 57,500 snapshots on v2.1, 0 disagreements with uharfbuzz 15.0 and 0 with the Oracle, 0 aborts.
+  - Mutants: 7 planted defects (3 font, 3 engine, 1 spec) all REFUTED with confirmed counterexamples; a checker
+    mutant that drops an assignment from a cell is REFUTED only by the partition assertion (0 counterexamples);
+    the review's 7 narrower mutants all REFUTED, with prover counterexample counts equal to brute force.
+  - Independent review: research/v3-proof-review.md, verdict SOUND WITH CAVEATS, no soundness hole. Its issues 1
+    (v2.1 loader) and 2 (partition invariant) are fixed in code, 7 (path split) has a unit test, and 3–6, 8, 9
+    (wording) are applied in this document.
+- **Status.** ADOPTED as a research result, merged to main (2574475). No font change. The proof is a regression check to re-run on
+  any GSUB change to + / − (first: v3 tiered rods, §2.2).
+- **Numbering note:** D56 (tiered rods), D57 (`=?`) and D58 (multi-digit division) are drafts on their v3 branches; each gets its entry when it merges.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
