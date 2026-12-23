@@ -1,0 +1,2762 @@
+{
+ "Regular 2.6.4": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 1488,
+   "WRONG": 636,
+   "no_result": 390,
+   "partial": 36
+  },
+  "states": {
+   "result_plain": 1017,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 462,
+   "unfinished_marked": 70,
+   "unfinished_unmarked": 156,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "1<U+E0020>234+1=",
+    "rc": "1<U+E0020>234+1=235",
+    "v21": "1<U+E0020>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "12<U+E0020>34+1=",
+    "rc": "12<U+E0020>34+1=35",
+    "v21": "12<U+E0020>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "123<U+E0020>4+1=",
+    "rc": "123<U+E0020>4+1=5",
+    "v21": "123<U+E0020>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1<U+E0031>234+1=",
+    "rc": "1<U+E0031>234+1=235",
+    "v21": "1<U+E0031>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "12<U+E0031>34+1=",
+    "rc": "12<U+E0031>34+1=35",
+    "v21": "12<U+E0031>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "123<U+E0031>4+1=",
+    "rc": "123<U+E0031>4+1=5",
+    "v21": "123<U+E0031>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "1<U+E0061>234+1=",
+    "rc": "1<U+E0061>234+1=235",
+    "v21": "1<U+E0061>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "12<U+E0061>34+1=",
+    "rc": "12<U+E0061>34+1=35",
+    "v21": "12<U+E0061>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "123<U+E0061>4+1=",
+    "rc": "123<U+E0061>4+1=5",
+    "v21": "123<U+E0061>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "1<U+E007F>234+1=",
+    "rc": "1<U+E007F>234+1=235",
+    "v21": "1<U+E007F>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "12<U+E007F>34+1=",
+    "rc": "12<U+E007F>34+1=35",
+    "v21": "12<U+E007F>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "123<U+E007F>4+1=",
+    "rc": "123<U+E007F>4+1=5",
+    "v21": "123<U+E007F>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "1᠋234+1=",
+    "rc": "1᠋234+1=235",
+    "v21": "1᠋234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "12᠋34+1=",
+    "rc": "12᠋34+1=35",
+    "v21": "12᠋34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "123᠋4+1=",
+    "rc": "123᠋4+1=5",
+    "v21": "123᠋4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "1᠍234+1=",
+    "rc": "1᠍234+1=235",
+    "v21": "1᠍234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "12᠍34+1=",
+    "rc": "12᠍34+1=35",
+    "v21": "12᠍34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "123᠍4+1=",
+    "rc": "123᠍4+1=5",
+    "v21": "123᠍4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020>5",
+    "rc": "2+2=4<U+E0020>5",
+    "v21": "2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031>5",
+    "rc": "2+2=4<U+E0031>5",
+    "v21": "2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061>5",
+    "rc": "2+2=4<U+E0061>5",
+    "v21": "2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F>5",
+    "rc": "2+2=4<U+E007F>5",
+    "v21": "2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋5",
+    "rc": "2+2=4᠋5",
+    "v21": "2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍5",
+    "rc": "2+2=4᠍5",
+    "v21": "2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020> 5",
+    "rc": "2+2=4<U+E0020> 5",
+    "v21": "2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2= <U+E0020>5",
+    "rc": "2+2=4 <U+E0020>5",
+    "v21": "2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031> 5",
+    "rc": "2+2=4<U+E0031> 5",
+    "v21": "2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2= <U+E0031>5",
+    "rc": "2+2=4 <U+E0031>5",
+    "v21": "2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061> 5",
+    "rc": "2+2=4<U+E0061> 5",
+    "v21": "2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2= <U+E0061>5",
+    "rc": "2+2=4 <U+E0061>5",
+    "v21": "2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F> 5",
+    "rc": "2+2=4<U+E007F> 5",
+    "v21": "2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2= <U+E007F>5",
+    "rc": "2+2=4 <U+E007F>5",
+    "v21": "2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋ 5",
+    "rc": "2+2=4᠋ 5",
+    "v21": "2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2= ᠋5",
+    "rc": "2+2=4 ᠋5",
+    "v21": "2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍ 5",
+    "rc": "2+2=4᠍ 5",
+    "v21": "2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2= ᠍5",
+    "rc": "2+2=4 ᠍5",
+    "v21": "2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 1<U+E0020>000/7=",
+    "rc": "1+1= 1<U+E0020>000/7=0",
+    "v21": "1+1= 1<U+E0020>000/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 10<U+E0020>00/7=",
+    "rc": "1+1= 10<U+E0020>00/7=0",
+    "v21": "1+1= 10<U+E0020>00/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 100<U+E0020>0/7=",
+    "rc": "1+1= 100<U+E0020>0/7=0",
+    "v21": "1+1= 100<U+E0020>0/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1+1= 1<U+E0031>000/7=",
+    "rc": "1+1= 1<U+E0031>000/7=0",
+    "v21": "1+1= 1<U+E0031>000/7=0",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 636,
+  "cosmetic_count": 0
+ },
+ "Regular 3.4.0": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 1488,
+   "WRONG": 636,
+   "no_result": 390,
+   "partial": 36
+  },
+  "states": {
+   "result_plain": 1017,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 462,
+   "unfinished_marked": 70,
+   "unfinished_unmarked": 156,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "1<U+E0020>234+1=",
+    "rc": "1<U+E0020>234+1=235",
+    "v21": "1<U+E0020>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "12<U+E0020>34+1=",
+    "rc": "12<U+E0020>34+1=35",
+    "v21": "12<U+E0020>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "123<U+E0020>4+1=",
+    "rc": "123<U+E0020>4+1=5",
+    "v21": "123<U+E0020>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1<U+E0031>234+1=",
+    "rc": "1<U+E0031>234+1=235",
+    "v21": "1<U+E0031>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "12<U+E0031>34+1=",
+    "rc": "12<U+E0031>34+1=35",
+    "v21": "12<U+E0031>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "123<U+E0031>4+1=",
+    "rc": "123<U+E0031>4+1=5",
+    "v21": "123<U+E0031>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "1<U+E0061>234+1=",
+    "rc": "1<U+E0061>234+1=235",
+    "v21": "1<U+E0061>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "12<U+E0061>34+1=",
+    "rc": "12<U+E0061>34+1=35",
+    "v21": "12<U+E0061>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "123<U+E0061>4+1=",
+    "rc": "123<U+E0061>4+1=5",
+    "v21": "123<U+E0061>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "1<U+E007F>234+1=",
+    "rc": "1<U+E007F>234+1=235",
+    "v21": "1<U+E007F>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "12<U+E007F>34+1=",
+    "rc": "12<U+E007F>34+1=35",
+    "v21": "12<U+E007F>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "123<U+E007F>4+1=",
+    "rc": "123<U+E007F>4+1=5",
+    "v21": "123<U+E007F>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "1᠋234+1=",
+    "rc": "1᠋234+1=235",
+    "v21": "1᠋234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "12᠋34+1=",
+    "rc": "12᠋34+1=35",
+    "v21": "12᠋34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "123᠋4+1=",
+    "rc": "123᠋4+1=5",
+    "v21": "123᠋4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "1᠍234+1=",
+    "rc": "1᠍234+1=235",
+    "v21": "1᠍234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "12᠍34+1=",
+    "rc": "12᠍34+1=35",
+    "v21": "12᠍34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "123᠍4+1=",
+    "rc": "123᠍4+1=5",
+    "v21": "123᠍4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020>5",
+    "rc": "2+2=4<U+E0020>5",
+    "v21": "2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031>5",
+    "rc": "2+2=4<U+E0031>5",
+    "v21": "2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061>5",
+    "rc": "2+2=4<U+E0061>5",
+    "v21": "2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F>5",
+    "rc": "2+2=4<U+E007F>5",
+    "v21": "2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋5",
+    "rc": "2+2=4᠋5",
+    "v21": "2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍5",
+    "rc": "2+2=4᠍5",
+    "v21": "2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020> 5",
+    "rc": "2+2=4<U+E0020> 5",
+    "v21": "2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2= <U+E0020>5",
+    "rc": "2+2=4 <U+E0020>5",
+    "v21": "2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031> 5",
+    "rc": "2+2=4<U+E0031> 5",
+    "v21": "2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2= <U+E0031>5",
+    "rc": "2+2=4 <U+E0031>5",
+    "v21": "2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061> 5",
+    "rc": "2+2=4<U+E0061> 5",
+    "v21": "2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2= <U+E0061>5",
+    "rc": "2+2=4 <U+E0061>5",
+    "v21": "2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F> 5",
+    "rc": "2+2=4<U+E007F> 5",
+    "v21": "2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2= <U+E007F>5",
+    "rc": "2+2=4 <U+E007F>5",
+    "v21": "2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋ 5",
+    "rc": "2+2=4᠋ 5",
+    "v21": "2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2= ᠋5",
+    "rc": "2+2=4 ᠋5",
+    "v21": "2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍ 5",
+    "rc": "2+2=4᠍ 5",
+    "v21": "2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2= ᠍5",
+    "rc": "2+2=4 ᠍5",
+    "v21": "2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 1<U+E0020>000/7=",
+    "rc": "1+1= 1<U+E0020>000/7=0",
+    "v21": "1+1= 1<U+E0020>000/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 10<U+E0020>00/7=",
+    "rc": "1+1= 10<U+E0020>00/7=0",
+    "v21": "1+1= 10<U+E0020>00/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 100<U+E0020>0/7=",
+    "rc": "1+1= 100<U+E0020>0/7=0",
+    "v21": "1+1= 100<U+E0020>0/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1+1= 1<U+E0031>000/7=",
+    "rc": "1+1= 1<U+E0031>000/7=0",
+    "v21": "1+1= 1<U+E0031>000/7=0",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 636,
+  "cosmetic_count": 0
+ },
+ "Regular 8.0.0": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 1488,
+   "WRONG": 636,
+   "no_result": 390,
+   "partial": 36
+  },
+  "states": {
+   "result_plain": 1017,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 462,
+   "unfinished_marked": 70,
+   "unfinished_unmarked": 156,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "1<U+E0020>234+1=",
+    "rc": "1<U+E0020>234+1=235",
+    "v21": "1<U+E0020>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "12<U+E0020>34+1=",
+    "rc": "12<U+E0020>34+1=35",
+    "v21": "12<U+E0020>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "123<U+E0020>4+1=",
+    "rc": "123<U+E0020>4+1=5",
+    "v21": "123<U+E0020>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1<U+E0031>234+1=",
+    "rc": "1<U+E0031>234+1=235",
+    "v21": "1<U+E0031>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "12<U+E0031>34+1=",
+    "rc": "12<U+E0031>34+1=35",
+    "v21": "12<U+E0031>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "123<U+E0031>4+1=",
+    "rc": "123<U+E0031>4+1=5",
+    "v21": "123<U+E0031>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "1<U+E0061>234+1=",
+    "rc": "1<U+E0061>234+1=235",
+    "v21": "1<U+E0061>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "12<U+E0061>34+1=",
+    "rc": "12<U+E0061>34+1=35",
+    "v21": "12<U+E0061>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "123<U+E0061>4+1=",
+    "rc": "123<U+E0061>4+1=5",
+    "v21": "123<U+E0061>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "1<U+E007F>234+1=",
+    "rc": "1<U+E007F>234+1=235",
+    "v21": "1<U+E007F>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "12<U+E007F>34+1=",
+    "rc": "12<U+E007F>34+1=35",
+    "v21": "12<U+E007F>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "123<U+E007F>4+1=",
+    "rc": "123<U+E007F>4+1=5",
+    "v21": "123<U+E007F>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "1᠋234+1=",
+    "rc": "1᠋234+1=235",
+    "v21": "1᠋234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "12᠋34+1=",
+    "rc": "12᠋34+1=35",
+    "v21": "12᠋34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "123᠋4+1=",
+    "rc": "123᠋4+1=5",
+    "v21": "123᠋4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "1᠍234+1=",
+    "rc": "1᠍234+1=235",
+    "v21": "1᠍234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "12᠍34+1=",
+    "rc": "12᠍34+1=35",
+    "v21": "12᠍34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "123᠍4+1=",
+    "rc": "123᠍4+1=5",
+    "v21": "123᠍4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020>5",
+    "rc": "2+2=4<U+E0020>5",
+    "v21": "2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031>5",
+    "rc": "2+2=4<U+E0031>5",
+    "v21": "2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061>5",
+    "rc": "2+2=4<U+E0061>5",
+    "v21": "2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F>5",
+    "rc": "2+2=4<U+E007F>5",
+    "v21": "2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋5",
+    "rc": "2+2=4᠋5",
+    "v21": "2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍5",
+    "rc": "2+2=4᠍5",
+    "v21": "2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020> 5",
+    "rc": "2+2=4<U+E0020> 5",
+    "v21": "2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2= <U+E0020>5",
+    "rc": "2+2=4 <U+E0020>5",
+    "v21": "2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031> 5",
+    "rc": "2+2=4<U+E0031> 5",
+    "v21": "2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2= <U+E0031>5",
+    "rc": "2+2=4 <U+E0031>5",
+    "v21": "2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061> 5",
+    "rc": "2+2=4<U+E0061> 5",
+    "v21": "2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2= <U+E0061>5",
+    "rc": "2+2=4 <U+E0061>5",
+    "v21": "2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F> 5",
+    "rc": "2+2=4<U+E007F> 5",
+    "v21": "2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2= <U+E007F>5",
+    "rc": "2+2=4 <U+E007F>5",
+    "v21": "2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋ 5",
+    "rc": "2+2=4᠋ 5",
+    "v21": "2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2= ᠋5",
+    "rc": "2+2=4 ᠋5",
+    "v21": "2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍ 5",
+    "rc": "2+2=4᠍ 5",
+    "v21": "2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2= ᠍5",
+    "rc": "2+2=4 ᠍5",
+    "v21": "2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 1<U+E0020>000/7=",
+    "rc": "1+1= 1<U+E0020>000/7=0",
+    "v21": "1+1= 1<U+E0020>000/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 10<U+E0020>00/7=",
+    "rc": "1+1= 10<U+E0020>00/7=0",
+    "v21": "1+1= 10<U+E0020>00/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 100<U+E0020>0/7=",
+    "rc": "1+1= 100<U+E0020>0/7=0",
+    "v21": "1+1= 100<U+E0020>0/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1+1= 1<U+E0031>000/7=",
+    "rc": "1+1= 1<U+E0031>000/7=0",
+    "v21": "1+1= 1<U+E0031>000/7=0",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 636,
+  "cosmetic_count": 0
+ },
+ "Regular 11.0.0": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 1488,
+   "WRONG": 636,
+   "no_result": 390,
+   "partial": 36
+  },
+  "states": {
+   "result_plain": 1017,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 462,
+   "unfinished_marked": 70,
+   "unfinished_unmarked": 156,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "1<U+E0020>234+1=",
+    "rc": "1<U+E0020>234+1=235",
+    "v21": "1<U+E0020>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "12<U+E0020>34+1=",
+    "rc": "12<U+E0020>34+1=35",
+    "v21": "12<U+E0020>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "123<U+E0020>4+1=",
+    "rc": "123<U+E0020>4+1=5",
+    "v21": "123<U+E0020>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1<U+E0031>234+1=",
+    "rc": "1<U+E0031>234+1=235",
+    "v21": "1<U+E0031>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "12<U+E0031>34+1=",
+    "rc": "12<U+E0031>34+1=35",
+    "v21": "12<U+E0031>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "123<U+E0031>4+1=",
+    "rc": "123<U+E0031>4+1=5",
+    "v21": "123<U+E0031>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "1<U+E0061>234+1=",
+    "rc": "1<U+E0061>234+1=235",
+    "v21": "1<U+E0061>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "12<U+E0061>34+1=",
+    "rc": "12<U+E0061>34+1=35",
+    "v21": "12<U+E0061>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "123<U+E0061>4+1=",
+    "rc": "123<U+E0061>4+1=5",
+    "v21": "123<U+E0061>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "1<U+E007F>234+1=",
+    "rc": "1<U+E007F>234+1=235",
+    "v21": "1<U+E007F>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "12<U+E007F>34+1=",
+    "rc": "12<U+E007F>34+1=35",
+    "v21": "12<U+E007F>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "123<U+E007F>4+1=",
+    "rc": "123<U+E007F>4+1=5",
+    "v21": "123<U+E007F>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "1᠋234+1=",
+    "rc": "1᠋234+1=235",
+    "v21": "1᠋234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "12᠋34+1=",
+    "rc": "12᠋34+1=35",
+    "v21": "12᠋34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "123᠋4+1=",
+    "rc": "123᠋4+1=5",
+    "v21": "123᠋4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "1᠍234+1=",
+    "rc": "1᠍234+1=235",
+    "v21": "1᠍234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "12᠍34+1=",
+    "rc": "12᠍34+1=35",
+    "v21": "12᠍34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "123᠍4+1=",
+    "rc": "123᠍4+1=5",
+    "v21": "123᠍4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020>5",
+    "rc": "2+2=4<U+E0020>5",
+    "v21": "2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031>5",
+    "rc": "2+2=4<U+E0031>5",
+    "v21": "2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061>5",
+    "rc": "2+2=4<U+E0061>5",
+    "v21": "2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F>5",
+    "rc": "2+2=4<U+E007F>5",
+    "v21": "2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋5",
+    "rc": "2+2=4᠋5",
+    "v21": "2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍5",
+    "rc": "2+2=4᠍5",
+    "v21": "2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020> 5",
+    "rc": "2+2=4<U+E0020> 5",
+    "v21": "2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2= <U+E0020>5",
+    "rc": "2+2=4 <U+E0020>5",
+    "v21": "2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031> 5",
+    "rc": "2+2=4<U+E0031> 5",
+    "v21": "2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2= <U+E0031>5",
+    "rc": "2+2=4 <U+E0031>5",
+    "v21": "2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061> 5",
+    "rc": "2+2=4<U+E0061> 5",
+    "v21": "2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2= <U+E0061>5",
+    "rc": "2+2=4 <U+E0061>5",
+    "v21": "2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F> 5",
+    "rc": "2+2=4<U+E007F> 5",
+    "v21": "2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2= <U+E007F>5",
+    "rc": "2+2=4 <U+E007F>5",
+    "v21": "2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋ 5",
+    "rc": "2+2=4᠋ 5",
+    "v21": "2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2= ᠋5",
+    "rc": "2+2=4 ᠋5",
+    "v21": "2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍ 5",
+    "rc": "2+2=4᠍ 5",
+    "v21": "2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2= ᠍5",
+    "rc": "2+2=4 ᠍5",
+    "v21": "2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 1<U+E0020>000/7=",
+    "rc": "1+1= 1<U+E0020>000/7=0",
+    "v21": "1+1= 1<U+E0020>000/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 10<U+E0020>00/7=",
+    "rc": "1+1= 10<U+E0020>00/7=0",
+    "v21": "1+1= 10<U+E0020>00/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 100<U+E0020>0/7=",
+    "rc": "1+1= 100<U+E0020>0/7=0",
+    "v21": "1+1= 100<U+E0020>0/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1+1= 1<U+E0031>000/7=",
+    "rc": "1+1= 1<U+E0031>000/7=0",
+    "v21": "1+1= 1<U+E0031>000/7=0",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 636,
+  "cosmetic_count": 0
+ },
+ "Regular 14.2.1": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 1488,
+   "WRONG": 636,
+   "no_result": 390,
+   "partial": 36
+  },
+  "states": {
+   "result_plain": 1017,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 462,
+   "unfinished_marked": 70,
+   "unfinished_unmarked": 156,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "1<U+E0020>234+1=",
+    "rc": "1<U+E0020>234+1=235",
+    "v21": "1<U+E0020>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "12<U+E0020>34+1=",
+    "rc": "12<U+E0020>34+1=35",
+    "v21": "12<U+E0020>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "123<U+E0020>4+1=",
+    "rc": "123<U+E0020>4+1=5",
+    "v21": "123<U+E0020>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1<U+E0031>234+1=",
+    "rc": "1<U+E0031>234+1=235",
+    "v21": "1<U+E0031>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "12<U+E0031>34+1=",
+    "rc": "12<U+E0031>34+1=35",
+    "v21": "12<U+E0031>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "123<U+E0031>4+1=",
+    "rc": "123<U+E0031>4+1=5",
+    "v21": "123<U+E0031>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "1<U+E0061>234+1=",
+    "rc": "1<U+E0061>234+1=235",
+    "v21": "1<U+E0061>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "12<U+E0061>34+1=",
+    "rc": "12<U+E0061>34+1=35",
+    "v21": "12<U+E0061>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "123<U+E0061>4+1=",
+    "rc": "123<U+E0061>4+1=5",
+    "v21": "123<U+E0061>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "1<U+E007F>234+1=",
+    "rc": "1<U+E007F>234+1=235",
+    "v21": "1<U+E007F>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "12<U+E007F>34+1=",
+    "rc": "12<U+E007F>34+1=35",
+    "v21": "12<U+E007F>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "123<U+E007F>4+1=",
+    "rc": "123<U+E007F>4+1=5",
+    "v21": "123<U+E007F>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "1᠋234+1=",
+    "rc": "1᠋234+1=235",
+    "v21": "1᠋234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "12᠋34+1=",
+    "rc": "12᠋34+1=35",
+    "v21": "12᠋34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "123᠋4+1=",
+    "rc": "123᠋4+1=5",
+    "v21": "123᠋4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "1᠍234+1=",
+    "rc": "1᠍234+1=235",
+    "v21": "1᠍234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "12᠍34+1=",
+    "rc": "12᠍34+1=35",
+    "v21": "12᠍34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "123᠍4+1=",
+    "rc": "123᠍4+1=5",
+    "v21": "123᠍4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020>5",
+    "rc": "2+2=4<U+E0020>5",
+    "v21": "2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031>5",
+    "rc": "2+2=4<U+E0031>5",
+    "v21": "2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061>5",
+    "rc": "2+2=4<U+E0061>5",
+    "v21": "2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F>5",
+    "rc": "2+2=4<U+E007F>5",
+    "v21": "2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋5",
+    "rc": "2+2=4᠋5",
+    "v21": "2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍5",
+    "rc": "2+2=4᠍5",
+    "v21": "2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020> 5",
+    "rc": "2+2=4<U+E0020> 5",
+    "v21": "2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2= <U+E0020>5",
+    "rc": "2+2=4 <U+E0020>5",
+    "v21": "2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031> 5",
+    "rc": "2+2=4<U+E0031> 5",
+    "v21": "2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2= <U+E0031>5",
+    "rc": "2+2=4 <U+E0031>5",
+    "v21": "2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061> 5",
+    "rc": "2+2=4<U+E0061> 5",
+    "v21": "2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2= <U+E0061>5",
+    "rc": "2+2=4 <U+E0061>5",
+    "v21": "2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F> 5",
+    "rc": "2+2=4<U+E007F> 5",
+    "v21": "2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2= <U+E007F>5",
+    "rc": "2+2=4 <U+E007F>5",
+    "v21": "2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋ 5",
+    "rc": "2+2=4᠋ 5",
+    "v21": "2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2= ᠋5",
+    "rc": "2+2=4 ᠋5",
+    "v21": "2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍ 5",
+    "rc": "2+2=4᠍ 5",
+    "v21": "2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2= ᠍5",
+    "rc": "2+2=4 ᠍5",
+    "v21": "2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 1<U+E0020>000/7=",
+    "rc": "1+1= 1<U+E0020>000/7=0",
+    "v21": "1+1= 1<U+E0020>000/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 10<U+E0020>00/7=",
+    "rc": "1+1= 10<U+E0020>00/7=0",
+    "v21": "1+1= 10<U+E0020>00/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 100<U+E0020>0/7=",
+    "rc": "1+1= 100<U+E0020>0/7=0",
+    "v21": "1+1= 100<U+E0020>0/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1+1= 1<U+E0031>000/7=",
+    "rc": "1+1= 1<U+E0031>000/7=0",
+    "v21": "1+1= 1<U+E0031>000/7=0",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 636,
+  "cosmetic_count": 0
+ },
+ "Regular 15.2.0": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 1488,
+   "WRONG": 636,
+   "no_result": 390,
+   "partial": 36
+  },
+  "states": {
+   "result_plain": 1017,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 462,
+   "unfinished_marked": 70,
+   "unfinished_unmarked": 156,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "1<U+E0020>234+1=",
+    "rc": "1<U+E0020>234+1=235",
+    "v21": "1<U+E0020>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "12<U+E0020>34+1=",
+    "rc": "12<U+E0020>34+1=35",
+    "v21": "12<U+E0020>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "123<U+E0020>4+1=",
+    "rc": "123<U+E0020>4+1=5",
+    "v21": "123<U+E0020>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1<U+E0031>234+1=",
+    "rc": "1<U+E0031>234+1=235",
+    "v21": "1<U+E0031>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "12<U+E0031>34+1=",
+    "rc": "12<U+E0031>34+1=35",
+    "v21": "12<U+E0031>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "123<U+E0031>4+1=",
+    "rc": "123<U+E0031>4+1=5",
+    "v21": "123<U+E0031>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "1<U+E0061>234+1=",
+    "rc": "1<U+E0061>234+1=235",
+    "v21": "1<U+E0061>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "12<U+E0061>34+1=",
+    "rc": "12<U+E0061>34+1=35",
+    "v21": "12<U+E0061>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "123<U+E0061>4+1=",
+    "rc": "123<U+E0061>4+1=5",
+    "v21": "123<U+E0061>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "1<U+E007F>234+1=",
+    "rc": "1<U+E007F>234+1=235",
+    "v21": "1<U+E007F>234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "12<U+E007F>34+1=",
+    "rc": "12<U+E007F>34+1=35",
+    "v21": "12<U+E007F>34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "123<U+E007F>4+1=",
+    "rc": "123<U+E007F>4+1=5",
+    "v21": "123<U+E007F>4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "1᠋234+1=",
+    "rc": "1᠋234+1=235",
+    "v21": "1᠋234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "12᠋34+1=",
+    "rc": "12᠋34+1=35",
+    "v21": "12᠋34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "123᠋4+1=",
+    "rc": "123᠋4+1=5",
+    "v21": "123᠋4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "1᠍234+1=",
+    "rc": "1᠍234+1=235",
+    "v21": "1᠍234+1=235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "12᠍34+1=",
+    "rc": "12᠍34+1=35",
+    "v21": "12᠍34+1=35",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "123᠍4+1=",
+    "rc": "123᠍4+1=5",
+    "v21": "123᠍4+1=5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020>5",
+    "rc": "2+2=4<U+E0020>5",
+    "v21": "2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031>5",
+    "rc": "2+2=4<U+E0031>5",
+    "v21": "2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061>5",
+    "rc": "2+2=4<U+E0061>5",
+    "v21": "2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F>5",
+    "rc": "2+2=4<U+E007F>5",
+    "v21": "2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋5",
+    "rc": "2+2=4᠋5",
+    "v21": "2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍5",
+    "rc": "2+2=4᠍5",
+    "v21": "2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2=<U+E0020> 5",
+    "rc": "2+2=4<U+E0020> 5",
+    "v21": "2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "2+2= <U+E0020>5",
+    "rc": "2+2=4 <U+E0020>5",
+    "v21": "2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2=<U+E0031> 5",
+    "rc": "2+2=4<U+E0031> 5",
+    "v21": "2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "2+2= <U+E0031>5",
+    "rc": "2+2=4 <U+E0031>5",
+    "v21": "2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2=<U+E0061> 5",
+    "rc": "2+2=4<U+E0061> 5",
+    "v21": "2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "2+2= <U+E0061>5",
+    "rc": "2+2=4 <U+E0061>5",
+    "v21": "2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2=<U+E007F> 5",
+    "rc": "2+2=4<U+E007F> 5",
+    "v21": "2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "2+2= <U+E007F>5",
+    "rc": "2+2=4 <U+E007F>5",
+    "v21": "2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2=᠋ 5",
+    "rc": "2+2=4᠋ 5",
+    "v21": "2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "2+2= ᠋5",
+    "rc": "2+2=4 ᠋5",
+    "v21": "2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2=᠍ 5",
+    "rc": "2+2=4᠍ 5",
+    "v21": "2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "2+2= ᠍5",
+    "rc": "2+2=4 ᠍5",
+    "v21": "2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 1<U+E0020>000/7=",
+    "rc": "1+1= 1<U+E0020>000/7=0",
+    "v21": "1+1= 1<U+E0020>000/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 10<U+E0020>00/7=",
+    "rc": "1+1= 10<U+E0020>00/7=0",
+    "v21": "1+1= 10<U+E0020>00/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "1+1= 100<U+E0020>0/7=",
+    "rc": "1+1= 100<U+E0020>0/7=0",
+    "v21": "1+1= 100<U+E0020>0/7=0",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "1+1= 1<U+E0031>000/7=",
+    "rc": "1+1= 1<U+E0031>000/7=0",
+    "v21": "1+1= 1<U+E0031>000/7=0",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 636,
+  "cosmetic_count": 0
+ },
+ "Strict 2.6.4": {
+  "lines": 2540,
+  "outcomes": {
+   "no_result": 1068,
+   "correct": 1394,
+   "WRONG": 18,
+   "partial": 60
+  },
+  "states": {
+   "result_plain": 536,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 1182,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 192,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020>5",
+    "rc": "=2+2=4<U+E0020>5",
+    "v21": "=2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031>5",
+    "rc": "=2+2=4<U+E0031>5",
+    "v21": "=2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061>5",
+    "rc": "=2+2=4<U+E0061>5",
+    "v21": "=2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F>5",
+    "rc": "=2+2=4<U+E007F>5",
+    "v21": "=2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋5",
+    "rc": "=2+2=4᠋5",
+    "v21": "=2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍5",
+    "rc": "=2+2=4᠍5",
+    "v21": "=2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020> 5",
+    "rc": "=2+2=4<U+E0020> 5",
+    "v21": "=2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2= <U+E0020>5",
+    "rc": "=2+2=4 <U+E0020>5",
+    "v21": "=2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031> 5",
+    "rc": "=2+2=4<U+E0031> 5",
+    "v21": "=2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2= <U+E0031>5",
+    "rc": "=2+2=4 <U+E0031>5",
+    "v21": "=2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061> 5",
+    "rc": "=2+2=4<U+E0061> 5",
+    "v21": "=2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2= <U+E0061>5",
+    "rc": "=2+2=4 <U+E0061>5",
+    "v21": "=2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F> 5",
+    "rc": "=2+2=4<U+E007F> 5",
+    "v21": "=2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2= <U+E007F>5",
+    "rc": "=2+2=4 <U+E007F>5",
+    "v21": "=2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋ 5",
+    "rc": "=2+2=4᠋ 5",
+    "v21": "=2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2= ᠋5",
+    "rc": "=2+2=4 ᠋5",
+    "v21": "=2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍ 5",
+    "rc": "=2+2=4᠍ 5",
+    "v21": "=2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2= ᠍5",
+    "rc": "=2+2=4 ᠍5",
+    "v21": "=2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 18,
+  "cosmetic_count": 0
+ },
+ "Strict 3.4.0": {
+  "lines": 2540,
+  "outcomes": {
+   "no_result": 1068,
+   "correct": 1394,
+   "WRONG": 18,
+   "partial": 60
+  },
+  "states": {
+   "result_plain": 536,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 1182,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 192,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020>5",
+    "rc": "=2+2=4<U+E0020>5",
+    "v21": "=2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031>5",
+    "rc": "=2+2=4<U+E0031>5",
+    "v21": "=2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061>5",
+    "rc": "=2+2=4<U+E0061>5",
+    "v21": "=2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F>5",
+    "rc": "=2+2=4<U+E007F>5",
+    "v21": "=2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋5",
+    "rc": "=2+2=4᠋5",
+    "v21": "=2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍5",
+    "rc": "=2+2=4᠍5",
+    "v21": "=2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020> 5",
+    "rc": "=2+2=4<U+E0020> 5",
+    "v21": "=2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2= <U+E0020>5",
+    "rc": "=2+2=4 <U+E0020>5",
+    "v21": "=2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031> 5",
+    "rc": "=2+2=4<U+E0031> 5",
+    "v21": "=2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2= <U+E0031>5",
+    "rc": "=2+2=4 <U+E0031>5",
+    "v21": "=2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061> 5",
+    "rc": "=2+2=4<U+E0061> 5",
+    "v21": "=2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2= <U+E0061>5",
+    "rc": "=2+2=4 <U+E0061>5",
+    "v21": "=2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F> 5",
+    "rc": "=2+2=4<U+E007F> 5",
+    "v21": "=2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2= <U+E007F>5",
+    "rc": "=2+2=4 <U+E007F>5",
+    "v21": "=2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋ 5",
+    "rc": "=2+2=4᠋ 5",
+    "v21": "=2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2= ᠋5",
+    "rc": "=2+2=4 ᠋5",
+    "v21": "=2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍ 5",
+    "rc": "=2+2=4᠍ 5",
+    "v21": "=2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2= ᠍5",
+    "rc": "=2+2=4 ᠍5",
+    "v21": "=2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 18,
+  "cosmetic_count": 0
+ },
+ "Strict 8.0.0": {
+  "lines": 2540,
+  "outcomes": {
+   "no_result": 1068,
+   "correct": 1394,
+   "WRONG": 18,
+   "partial": 60
+  },
+  "states": {
+   "result_plain": 536,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 1182,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 192,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020>5",
+    "rc": "=2+2=4<U+E0020>5",
+    "v21": "=2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031>5",
+    "rc": "=2+2=4<U+E0031>5",
+    "v21": "=2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061>5",
+    "rc": "=2+2=4<U+E0061>5",
+    "v21": "=2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F>5",
+    "rc": "=2+2=4<U+E007F>5",
+    "v21": "=2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋5",
+    "rc": "=2+2=4᠋5",
+    "v21": "=2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍5",
+    "rc": "=2+2=4᠍5",
+    "v21": "=2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020> 5",
+    "rc": "=2+2=4<U+E0020> 5",
+    "v21": "=2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2= <U+E0020>5",
+    "rc": "=2+2=4 <U+E0020>5",
+    "v21": "=2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031> 5",
+    "rc": "=2+2=4<U+E0031> 5",
+    "v21": "=2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2= <U+E0031>5",
+    "rc": "=2+2=4 <U+E0031>5",
+    "v21": "=2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061> 5",
+    "rc": "=2+2=4<U+E0061> 5",
+    "v21": "=2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2= <U+E0061>5",
+    "rc": "=2+2=4 <U+E0061>5",
+    "v21": "=2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F> 5",
+    "rc": "=2+2=4<U+E007F> 5",
+    "v21": "=2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2= <U+E007F>5",
+    "rc": "=2+2=4 <U+E007F>5",
+    "v21": "=2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋ 5",
+    "rc": "=2+2=4᠋ 5",
+    "v21": "=2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2= ᠋5",
+    "rc": "=2+2=4 ᠋5",
+    "v21": "=2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍ 5",
+    "rc": "=2+2=4᠍ 5",
+    "v21": "=2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2= ᠍5",
+    "rc": "=2+2=4 ᠍5",
+    "v21": "=2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 18,
+  "cosmetic_count": 0
+ },
+ "Strict 11.0.0": {
+  "lines": 2540,
+  "outcomes": {
+   "no_result": 1068,
+   "correct": 1394,
+   "WRONG": 18,
+   "partial": 60
+  },
+  "states": {
+   "result_plain": 536,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 1182,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 192,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020>5",
+    "rc": "=2+2=4<U+E0020>5",
+    "v21": "=2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031>5",
+    "rc": "=2+2=4<U+E0031>5",
+    "v21": "=2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061>5",
+    "rc": "=2+2=4<U+E0061>5",
+    "v21": "=2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F>5",
+    "rc": "=2+2=4<U+E007F>5",
+    "v21": "=2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋5",
+    "rc": "=2+2=4᠋5",
+    "v21": "=2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍5",
+    "rc": "=2+2=4᠍5",
+    "v21": "=2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020> 5",
+    "rc": "=2+2=4<U+E0020> 5",
+    "v21": "=2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2= <U+E0020>5",
+    "rc": "=2+2=4 <U+E0020>5",
+    "v21": "=2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031> 5",
+    "rc": "=2+2=4<U+E0031> 5",
+    "v21": "=2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2= <U+E0031>5",
+    "rc": "=2+2=4 <U+E0031>5",
+    "v21": "=2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061> 5",
+    "rc": "=2+2=4<U+E0061> 5",
+    "v21": "=2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2= <U+E0061>5",
+    "rc": "=2+2=4 <U+E0061>5",
+    "v21": "=2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F> 5",
+    "rc": "=2+2=4<U+E007F> 5",
+    "v21": "=2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2= <U+E007F>5",
+    "rc": "=2+2=4 <U+E007F>5",
+    "v21": "=2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋ 5",
+    "rc": "=2+2=4᠋ 5",
+    "v21": "=2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2= ᠋5",
+    "rc": "=2+2=4 ᠋5",
+    "v21": "=2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍ 5",
+    "rc": "=2+2=4᠍ 5",
+    "v21": "=2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2= ᠍5",
+    "rc": "=2+2=4 ᠍5",
+    "v21": "=2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 18,
+  "cosmetic_count": 0
+ },
+ "Strict 14.2.1": {
+  "lines": 2540,
+  "outcomes": {
+   "no_result": 1068,
+   "correct": 1394,
+   "WRONG": 18,
+   "partial": 60
+  },
+  "states": {
+   "result_plain": 536,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 1182,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 192,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020>5",
+    "rc": "=2+2=4<U+E0020>5",
+    "v21": "=2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031>5",
+    "rc": "=2+2=4<U+E0031>5",
+    "v21": "=2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061>5",
+    "rc": "=2+2=4<U+E0061>5",
+    "v21": "=2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F>5",
+    "rc": "=2+2=4<U+E007F>5",
+    "v21": "=2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋5",
+    "rc": "=2+2=4᠋5",
+    "v21": "=2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍5",
+    "rc": "=2+2=4᠍5",
+    "v21": "=2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020> 5",
+    "rc": "=2+2=4<U+E0020> 5",
+    "v21": "=2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2= <U+E0020>5",
+    "rc": "=2+2=4 <U+E0020>5",
+    "v21": "=2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031> 5",
+    "rc": "=2+2=4<U+E0031> 5",
+    "v21": "=2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2= <U+E0031>5",
+    "rc": "=2+2=4 <U+E0031>5",
+    "v21": "=2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061> 5",
+    "rc": "=2+2=4<U+E0061> 5",
+    "v21": "=2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2= <U+E0061>5",
+    "rc": "=2+2=4 <U+E0061>5",
+    "v21": "=2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F> 5",
+    "rc": "=2+2=4<U+E007F> 5",
+    "v21": "=2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2= <U+E007F>5",
+    "rc": "=2+2=4 <U+E007F>5",
+    "v21": "=2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋ 5",
+    "rc": "=2+2=4᠋ 5",
+    "v21": "=2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2= ᠋5",
+    "rc": "=2+2=4 ᠋5",
+    "v21": "=2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍ 5",
+    "rc": "=2+2=4᠍ 5",
+    "v21": "=2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2= ᠍5",
+    "rc": "=2+2=4 ᠍5",
+    "v21": "=2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 18,
+  "cosmetic_count": 0
+ },
+ "Strict 15.2.0": {
+  "lines": 2540,
+  "outcomes": {
+   "no_result": 1068,
+   "correct": 1394,
+   "WRONG": 18,
+   "partial": 60
+  },
+  "states": {
+   "result_plain": 536,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 1182,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 192,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020>5",
+    "rc": "=2+2=4<U+E0020>5",
+    "v21": "=2+2=4<U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031>5",
+    "rc": "=2+2=4<U+E0031>5",
+    "v21": "=2+2=4<U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061>5",
+    "rc": "=2+2=4<U+E0061>5",
+    "v21": "=2+2=4<U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F>5",
+    "rc": "=2+2=4<U+E007F>5",
+    "v21": "=2+2=4<U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋5",
+    "rc": "=2+2=4᠋5",
+    "v21": "=2+2=4᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍5",
+    "rc": "=2+2=4᠍5",
+    "v21": "=2+2=4᠍5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2=<U+E0020> 5",
+    "rc": "=2+2=4<U+E0020> 5",
+    "v21": "=2+2=4<U+E0020> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SPACE",
+    "input": "=2+2= <U+E0020>5",
+    "rc": "=2+2=4 <U+E0020>5",
+    "v21": "=2+2=4 <U+E0020>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2=<U+E0031> 5",
+    "rc": "=2+2=4<U+E0031> 5",
+    "v21": "=2+2=4<U+E0031> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_DIGIT_ONE",
+    "input": "=2+2= <U+E0031>5",
+    "rc": "=2+2=4 <U+E0031>5",
+    "v21": "=2+2=4 <U+E0031>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2=<U+E0061> 5",
+    "rc": "=2+2=4<U+E0061> 5",
+    "v21": "=2+2=4<U+E0061> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "TAG_SMALL_A",
+    "input": "=2+2= <U+E0061>5",
+    "rc": "=2+2=4 <U+E0061>5",
+    "v21": "=2+2=4 <U+E0061>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2=<U+E007F> 5",
+    "rc": "=2+2=4<U+E007F> 5",
+    "v21": "=2+2=4<U+E007F> 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CANCEL_TAG",
+    "input": "=2+2= <U+E007F>5",
+    "rc": "=2+2=4 <U+E007F>5",
+    "v21": "=2+2=4 <U+E007F>5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2=᠋ 5",
+    "rc": "=2+2=4᠋ 5",
+    "v21": "=2+2=4᠋ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS1",
+    "input": "=2+2= ᠋5",
+    "rc": "=2+2=4 ᠋5",
+    "v21": "=2+2=4 ᠋5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2=᠍ 5",
+    "rc": "=2+2=4᠍ 5",
+    "v21": "=2+2=4᠍ 5",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "FVS3",
+    "input": "=2+2= ᠍5",
+    "rc": "=2+2=4 ᠍5",
+    "v21": "=2+2=4 ᠍5",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 0,
+  "wrong_count": 18,
+  "cosmetic_count": 0
+ }
+}

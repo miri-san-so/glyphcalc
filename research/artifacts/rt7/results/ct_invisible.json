@@ -1,0 +1,682 @@
+[
+ {
+  "style": "Regular",
+  "code": "U+200D",
+  "name": "ZERO WIDTH JOINER",
+  "category": "Cf",
+  "ct_rc": "123[F:4<U+200D>]5678+1=⟦5679⟧",
+  "ct_v21": "123[F:4<U+200D>]5678+1=⟦5679⟧",
+  "hb_rc": "1234‍5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+200C",
+  "name": "ZERO WIDTH NON-JOINER",
+  "category": "Cf",
+  "ct_rc": "1234[F:<U+200C>]5678+1=⟦5679⟧",
+  "ct_v21": "1234[F:<U+200C>]5678+1=⟦5679⟧",
+  "hb_rc": "1234‌5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+200B",
+  "name": "ZERO WIDTH SPACE",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234​5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+2060",
+  "name": "WORD JOINER",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234⁠5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+034F",
+  "name": "COMBINING GRAPHEME JOINER",
+  "category": "Mn",
+  "ct_rc": "1234͏5678+1=",
+  "ct_v21": "1234͏5678+1=",
+  "hb_rc": "1234͏5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Regular",
+  "code": "U+180E",
+  "name": "MONGOLIAN VOWEL SEPARATOR",
+  "category": "Cf",
+  "ct_rc": "1234[F:<U+180E>]5678+1=⟦5679⟧",
+  "ct_v21": "1234[F:<U+180E>]5678+1=⟦5679⟧",
+  "hb_rc": "1234᠎5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+00AD",
+  "name": "SOFT HYPHEN",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234­5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+FE00",
+  "name": "VARIATION SELECTOR-1",
+  "category": "Mn",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234︀5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+FE0D",
+  "name": "VARIATION SELECTOR-14",
+  "category": "Mn",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234︍5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+FE0E",
+  "name": "VARIATION SELECTOR-15",
+  "category": "Mn",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234︎5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+FE0F",
+  "name": "VARIATION SELECTOR-16",
+  "category": "Mn",
+  "ct_rc": "1234️5678+1=",
+  "ct_v21": "123[F:4<U+FE0F>]5678+1=⟦5679⟧",
+  "hb_rc": "1234️5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Regular",
+  "code": "U+20E3",
+  "name": "COMBINING ENCLOSING KEYCAP",
+  "category": "Me",
+  "ct_rc": "1234⃣5678+1=",
+  "ct_v21": "123[F:4<U+20E3>]5678+1=⟦5679⟧",
+  "hb_rc": "1234⃣5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Regular",
+  "code": "U+20DD",
+  "name": "COMBINING ENCLOSING CIRCLE",
+  "category": "Me",
+  "ct_rc": "123[F:4][F:<U+20DD>]5678+1=⟦5679⟧",
+  "ct_v21": "123[F:4][F:<U+20DD>]5678+1=⟦5679⟧",
+  "hb_rc": "1234⃝5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+20E0",
+  "name": "COMBINING ENCLOSING CIRCLE BACKSLASH",
+  "category": "Me",
+  "ct_rc": "123[F:4][F:<U+20E0>]5678+1=⟦5679⟧",
+  "ct_v21": "123[F:4][F:<U+20E0>]5678+1=⟦5679⟧",
+  "hb_rc": "1234⃠5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+0301",
+  "name": "COMBINING ACUTE ACCENT",
+  "category": "Mn",
+  "ct_rc": "1234́5678+1=",
+  "ct_v21": "1234́5678+1=",
+  "hb_rc": "1234́5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Regular",
+  "code": "U+0308",
+  "name": "COMBINING DIAERESIS",
+  "category": "Mn",
+  "ct_rc": "1234̈5678+1=",
+  "ct_v21": "1234̈5678+1=",
+  "hb_rc": "1234̈5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Regular",
+  "code": "U+E0020",
+  "name": "TAG SPACE",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234󠀠5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+E0031",
+  "name": "TAG DIGIT ONE",
+  "category": "Cf",
+  "ct_rc": "1234[F:<U+E0031>]5678+1=⟦5679⟧",
+  "ct_v21": "1234[F:<U+E0031>]5678+1=⟦5679⟧",
+  "hb_rc": "1234󠀱5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+E007F",
+  "name": "CANCEL TAG",
+  "category": "Cf",
+  "ct_rc": "123[F:4][F:<U+E007F>]5678+1=⟦5679⟧",
+  "ct_v21": "123[F:4][F:<U+E007F>]5678+1=⟦5679⟧",
+  "hb_rc": "1234󠁿5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+E0100",
+  "name": "VARIATION SELECTOR-17",
+  "category": "Mn",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234󠄀5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+1F3FB",
+  "name": "EMOJI MODIFIER FITZPATRICK TYPE-1-2",
+  "category": "Sk",
+  "ct_rc": "123[F:4][F:<U+1F3FB>]5678+1=⟦5679⟧",
+  "ct_v21": "123[F:4][F:<U+1F3FB>]5678+1=⟦5679⟧",
+  "hb_rc": "1234🏻5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+1F3FF",
+  "name": "EMOJI MODIFIER FITZPATRICK TYPE-6",
+  "category": "Sk",
+  "ct_rc": "123[F:4][F:<U+1F3FF>]5678+1=⟦5679⟧",
+  "ct_v21": "123[F:4][F:<U+1F3FF>]5678+1=⟦5679⟧",
+  "hb_rc": "1234🏿5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+200E",
+  "name": "LEFT-TO-RIGHT MARK",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234‎5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+200F",
+  "name": "RIGHT-TO-LEFT MARK",
+  "category": "Cf",
+  "ct_rc": "43211+8765=",
+  "ct_v21": "43211+8765=",
+  "hb_rc": "1234‏5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+061C",
+  "name": "ARABIC LETTER MARK",
+  "category": "Cf",
+  "ct_rc": "43218765+1=",
+  "ct_v21": "43218765+1=",
+  "hb_rc": "1234؜5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+2061",
+  "name": "FUNCTION APPLICATION",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234⁡5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+2062",
+  "name": "INVISIBLE TIMES",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234⁢5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+2063",
+  "name": "INVISIBLE SEPARATOR",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234⁣5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+2064",
+  "name": "INVISIBLE PLUS",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234⁤5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+FEFF",
+  "name": "ZERO WIDTH NO-BREAK SPACE",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234﻿5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+1D173",
+  "name": "MUSICAL SYMBOL BEGIN BEAM",
+  "category": "Cf",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234𝅳5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+115F",
+  "name": "HANGUL CHOSEONG FILLER",
+  "category": "Lo",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234ᅟ5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+3164",
+  "name": "HANGUL FILLER",
+  "category": "Lo",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234ㅤ5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Regular",
+  "code": "U+FFA0",
+  "name": "HALFWIDTH HANGUL FILLER",
+  "category": "Lo",
+  "ct_rc": "12345678+1=⟦12345679⟧",
+  "ct_v21": "12345678+1=⟦12345679⟧",
+  "hb_rc": "1234ﾠ5678+1=⟦5679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+200D",
+  "name": "ZERO WIDTH JOINER",
+  "category": "Cf",
+  "ct_rc": "=123[F:4<U+200D>]5678+1=",
+  "ct_v21": "=123[F:4<U+200D>]5678+1=",
+  "hb_rc": "=1234‍5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+200C",
+  "name": "ZERO WIDTH NON-JOINER",
+  "category": "Cf",
+  "ct_rc": "=1234[F:<U+200C>]5678+1=",
+  "ct_v21": "=1234[F:<U+200C>]5678+1=",
+  "hb_rc": "=1234‌5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+200B",
+  "name": "ZERO WIDTH SPACE",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234​5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+2060",
+  "name": "WORD JOINER",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234⁠5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+034F",
+  "name": "COMBINING GRAPHEME JOINER",
+  "category": "Mn",
+  "ct_rc": "=1234͏5678+1=",
+  "ct_v21": "=1234͏5678+1=",
+  "hb_rc": "=1234͏5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Strict",
+  "code": "U+180E",
+  "name": "MONGOLIAN VOWEL SEPARATOR",
+  "category": "Cf",
+  "ct_rc": "=1234[F:<U+180E>]5678+1=",
+  "ct_v21": "=1234[F:<U+180E>]5678+1=",
+  "hb_rc": "=1234᠎5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+00AD",
+  "name": "SOFT HYPHEN",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234­5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+FE00",
+  "name": "VARIATION SELECTOR-1",
+  "category": "Mn",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234︀5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+FE0D",
+  "name": "VARIATION SELECTOR-14",
+  "category": "Mn",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234︍5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+FE0E",
+  "name": "VARIATION SELECTOR-15",
+  "category": "Mn",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234︎5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+FE0F",
+  "name": "VARIATION SELECTOR-16",
+  "category": "Mn",
+  "ct_rc": "=1234️5678+1=",
+  "ct_v21": "=123[F:4<U+FE0F>]5678+1=",
+  "hb_rc": "=1234️5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Strict",
+  "code": "U+20E3",
+  "name": "COMBINING ENCLOSING KEYCAP",
+  "category": "Me",
+  "ct_rc": "=1234⃣5678+1=",
+  "ct_v21": "=123[F:4<U+20E3>]5678+1=",
+  "hb_rc": "=1234⃣5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Strict",
+  "code": "U+20DD",
+  "name": "COMBINING ENCLOSING CIRCLE",
+  "category": "Me",
+  "ct_rc": "=123[F:4][F:<U+20DD>]5678+1=",
+  "ct_v21": "=123[F:4][F:<U+20DD>]5678+1=",
+  "hb_rc": "=1234⃝5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+20E0",
+  "name": "COMBINING ENCLOSING CIRCLE BACKSLASH",
+  "category": "Me",
+  "ct_rc": "=123[F:4][F:<U+20E0>]5678+1=",
+  "ct_v21": "=123[F:4][F:<U+20E0>]5678+1=",
+  "hb_rc": "=1234⃠5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+0301",
+  "name": "COMBINING ACUTE ACCENT",
+  "category": "Mn",
+  "ct_rc": "=1234́5678+1=",
+  "ct_v21": "=1234́5678+1=",
+  "hb_rc": "=1234́5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Strict",
+  "code": "U+0308",
+  "name": "COMBINING DIAERESIS",
+  "category": "Mn",
+  "ct_rc": "=1234̈5678+1=",
+  "ct_v21": "=1234̈5678+1=",
+  "hb_rc": "=1234̈5678+1=",
+  "in_cmap_rc": true
+ },
+ {
+  "style": "Strict",
+  "code": "U+E0020",
+  "name": "TAG SPACE",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234󠀠5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+E0031",
+  "name": "TAG DIGIT ONE",
+  "category": "Cf",
+  "ct_rc": "=1234[F:<U+E0031>]5678+1=",
+  "ct_v21": "=1234[F:<U+E0031>]5678+1=",
+  "hb_rc": "=1234󠀱5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+E007F",
+  "name": "CANCEL TAG",
+  "category": "Cf",
+  "ct_rc": "=123[F:4][F:<U+E007F>]5678+1=",
+  "ct_v21": "=123[F:4][F:<U+E007F>]5678+1=",
+  "hb_rc": "=1234󠁿5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+E0100",
+  "name": "VARIATION SELECTOR-17",
+  "category": "Mn",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234󠄀5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+1F3FB",
+  "name": "EMOJI MODIFIER FITZPATRICK TYPE-1-2",
+  "category": "Sk",
+  "ct_rc": "=123[F:4][F:<U+1F3FB>]5678+1=",
+  "ct_v21": "=123[F:4][F:<U+1F3FB>]5678+1=",
+  "hb_rc": "=1234🏻5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+1F3FF",
+  "name": "EMOJI MODIFIER FITZPATRICK TYPE-6",
+  "category": "Sk",
+  "ct_rc": "=123[F:4][F:<U+1F3FF>]5678+1=",
+  "ct_v21": "=123[F:4][F:<U+1F3FF>]5678+1=",
+  "hb_rc": "=1234🏿5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+200E",
+  "name": "LEFT-TO-RIGHT MARK",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234‎5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+200F",
+  "name": "RIGHT-TO-LEFT MARK",
+  "category": "Cf",
+  "ct_rc": "=43211+8765=",
+  "ct_v21": "=43211+8765=",
+  "hb_rc": "=1234‏5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+061C",
+  "name": "ARABIC LETTER MARK",
+  "category": "Cf",
+  "ct_rc": "=43218765+1=",
+  "ct_v21": "=43218765+1=",
+  "hb_rc": "=1234؜5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+2061",
+  "name": "FUNCTION APPLICATION",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234⁡5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+2062",
+  "name": "INVISIBLE TIMES",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234⁢5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+2063",
+  "name": "INVISIBLE SEPARATOR",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234⁣5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+2064",
+  "name": "INVISIBLE PLUS",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234⁤5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+FEFF",
+  "name": "ZERO WIDTH NO-BREAK SPACE",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234﻿5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+1D173",
+  "name": "MUSICAL SYMBOL BEGIN BEAM",
+  "category": "Cf",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234𝅳5678+1=⟦12345679⟧",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+115F",
+  "name": "HANGUL CHOSEONG FILLER",
+  "category": "Lo",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234ᅟ5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+3164",
+  "name": "HANGUL FILLER",
+  "category": "Lo",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234ㅤ5678+1=",
+  "in_cmap_rc": false
+ },
+ {
+  "style": "Strict",
+  "code": "U+FFA0",
+  "name": "HALFWIDTH HANGUL FILLER",
+  "category": "Lo",
+  "ct_rc": "=12345678+1=⟦12345679⟧",
+  "ct_v21": "=12345678+1=⟦12345679⟧",
+  "hb_rc": "=1234ﾠ5678+1=",
+  "in_cmap_rc": false
+ }
+]

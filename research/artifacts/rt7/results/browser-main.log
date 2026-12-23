@@ -1,0 +1,397 @@
+[chromium] {'changed': 164, 'unchanged': 200, 'flagged': 86}
+    Reg pre '1<U+FE0F><U+20E3>2+3=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-001.png
+    Reg pre '12<U+FE0F><U+20E3>3+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-002.png
+    Reg pre '1 2<U+FE0F><U+20E3>34+1=' cells=2.0 marks=0.0 single=0/0 v21=2.0 chromium-003.png
+    Reg pre '#<U+FE0F><U+20E3>1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-006.png
+    Reg pre '*<U+FE0F><U+20E3>1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-007.png
+    Reg pre '1+1=1<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-008.png
+    Reg pre '1+1= 2<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-009.png
+    Reg pre '1<U+FE0E>+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-011.png
+    Reg pre '12<U+FE0F>3+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-013.png
+    Reg pre '1<U+200D>2+3=' cells=0.0 marks=0.0 single=2/0 v21=0.0 chromium-016.png
+    Reg pre '2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-024.png
+    Reg pre '1<U+FE0F><U+20E3>0/7=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-025.png
+    Reg pre '1<U+FE0F>000/7=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-027.png
+    Reg pre '1<U+FE0F><U+20E3>234567890123456789012345+1=' cells=24.0 marks=0.0 single=0/0 v21=24.0 chromium-031.png
+    Reg pre '1<U+FE0F>234567890123456789012345+1=' cells=24.0 marks=0.0 single=0/0 v21=24.0 chromium-033.png
+    Reg pre '1<U+200D>234567890123456789012345+1=' cells=23.0 marks=0.0 single=25/0 v21=23.0 chromium-034.png
+    Reg pre '12345<U+FE0F><U+20E3>67890123456789012345+1=' cells=20.0 marks=0.0 single=0/0 v21=20.0 chromium-036.png
+    Reg pre '12345<U+FE0F>67890123456789012345+1=' cells=20.0 marks=0.0 single=0/0 v21=20.0 chromium-038.png
+    Reg pre '12345<U+200D>67890123456789012345+1=' cells=19.0 marks=0.0 single=25/0 v21=19.0 chromium-039.png
+    Reg pre '1234567890123456789<U+FE0F><U+20E3>012345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 chromium-041.png
+    Reg pre '1234567890123456789<U+FE0F>012345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 chromium-043.png
+    Reg pre '1234567890123456789<U+200D>012345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 chromium-044.png
+    Reg pre '12345678901234567890<U+FE0F><U+20E3>12345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 chromium-046.png
+    Reg pre '12345678901234567890<U+FE0F>12345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 chromium-048.png
+    Reg pre '12345678901234567890<U+200D>12345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 chromium-049.png
+    Reg pre '123456789012345678901<U+FE0F><U+20E3>2345+1=' cells=4.0 marks=0.0 single=0/0 v21=4.0 chromium-051.png
+    Reg pre '123456789012345678901<U+FE0F>2345+1=' cells=4.0 marks=0.0 single=0/0 v21=4.0 chromium-053.png
+    Reg pre '123456789012345678901<U+200D>2345+1=' cells=3.0 marks=0.0 single=25/0 v21=3.0 chromium-054.png
+    Reg pre '123456789012345678901234<U+FE0F><U+20E3>5+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-056.png
+    Reg pre '123456789012345678901234<U+FE0F>5+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-058.png
+    Reg pre '123456789012345678901234<U+200D>5+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-059.png
+    Reg pre '1<U+FE0F><U+20E3>1{160}+1=' cells=160.0 marks=0.0 single=0/0 v21=160.0 chromium-061.png
+    Reg pre '1{140}<U+FE0F><U+20E3>1{21}+1=' cells=21.0 marks=0.0 single=0/0 v21=21.0 chromium-063.png
+    Reg pre '1{141}<U+FE0F><U+20E3>1{20}+1=' cells=20.0 marks=0.0 single=0/0 v21=20.0 chromium-065.png
+    Reg pre '1{160}<U+FE0F><U+20E3>1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-067.png
+    Reg pre '1234<U+200D>5678+1=' cells=3.0 marks=0.0 single=8/0 v21=3.0 chromium-069.png
+    Reg pre '1234<U+200C>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 chromium-070.png
+    Reg pre '1234<U+FE0E>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 chromium-078.png
+    Reg pre '1234<U+FE0F>5678+1=' cells=4.0 marks=0.0 single=0/0 v21=4.0 chromium-079.png
+    Reg pre '1234<U+200F>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 chromium-092.png
+    Reg pre '1234<U+061C>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 chromium-093.png
+    Reg pre '1<U+200D>234567890123456789012345+1=' cells=23.0 marks=0.0 single=25/0 v21=23.0 chromium-155.png
+    Reg pre '12345<U+200D>67890123456789012345+1=' cells=19.0 marks=0.0 single=25/0 v21=19.0 chromium-156.png
+    Reg pre '12345678901234567890<U+200D>12345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 chromium-157.png
+    Reg pre '123456789012345678901<U+200D>2345+1=' cells=3.0 marks=0.0 single=25/0 v21=3.0 chromium-158.png
+    Reg pre '1<U+200D>1{160}+1=' cells=159.0 marks=0.0 single=0/1 v21=159.0 chromium-159.png
+    Reg pre '1{141}<U+200D>1{20}+1=' cells=19.0 marks=0.0 single=0/1 v21=19.0 chromium-160.png
+    Reg pre '1{160}<U+200D>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-161.png
+    Reg wrap 'aaaa bbbb 1{30}-1{30}=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-168.png
+    Reg wrap 'aaaa 1{161}+1= cc' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-169.png
+    Reg wrap 'aaaa bbbb cccc 10{20}+1=' cells=0.0 marks=0.0 single=21/0 v21=0.0 chromium-170.png
+    Reg rtl '1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-172.png
+    Reg rtl 'المجموع 1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-173.png
+    Reg rtl '1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-174.png
+    Reg rtl 'المجموع 1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-175.png
+    Reg rtl 'المجموع 9{20}+1= المجموع' cells=0.0 marks=0.0 single=21/0 v21=0.0 chromium-176.png
+    Reg rtl-isolated 'المجموع 1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-178.png
+    Reg rtl-isolated 'المجموع 1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-180.png
+    Reg rtl-isolated 'المجموع 9{20}+1= المجموع' cells=0.0 marks=0.0 single=21/0 v21=0.0 chromium-181.png
+    Str pre '=1+1=1<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-190.png
+    Str pre '=1+1= 2<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-191.png
+    Str pre '=1<U+FE0E>+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-193.png
+    Str pre '=1<U+200D>2+3=' cells=0.0 marks=0.0 single=2/0 v21=0.0 chromium-198.png
+    Str pre '=2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 chromium-206.png
+    Str pre '=1<U+200D>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-216.png
+    Str pre '=12345<U+200D>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-221.png
+    Str pre '=1234567890123456789<U+200D>012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-226.png
+    Str pre '=12345678901234567890<U+200D>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-231.png
+    Str pre '=123456789012345678901<U+200D>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-236.png
+    Str pre '=123456789012345678901234<U+200D>5+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-241.png
+    Str pre '=1234<U+200D>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 chromium-251.png
+    Str pre '=1234<U+200C>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 chromium-252.png
+    Str pre '=1234<U+FE0E>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 chromium-260.png
+    Str pre '=1234<U+200F>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 chromium-274.png
+    Str pre '=1<U+200D>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-337.png
+    Str pre '=12345<U+200D>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-338.png
+    Str pre '=12345678901234567890<U+200D>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-339.png
+    Str pre '=123456789012345678901<U+200D>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 chromium-340.png
+    Str pre '=1<U+200D>1{160}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-341.png
+    Str pre '=1{141}<U+200D>1{20}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-342.png
+    Str pre '=1{160}<U+200D>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-343.png
+    Str wrap 'aaaa bbbb =1{30}-1{30}=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-350.png
+    Str wrap 'aaaa =1{161}+1= cc' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-351.png
+    Str wrap 'aaaa bbbb cccc =10{20}+1=' cells=0.0 marks=0.0 single=21/0 v21=0.0 chromium-352.png
+    Str rtl '=1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 chromium-354.png
+    Str rtl '=1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 chromium-356.png
+[firefox] {'changed': 177, 'unchanged': 187, 'flagged': 111}
+    Reg pre '1<U+FE0F><U+20E3>2+3=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-001.png
+    Reg pre '12<U+FE0F><U+20E3>3+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-002.png
+    Reg pre '1 2<U+FE0F><U+20E3>34+1=' cells=2.0 marks=0.0 single=0/0 v21=2.0 firefox-003.png
+    Reg pre '#<U+FE0F><U+20E3>1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-006.png
+    Reg pre '*<U+FE0F><U+20E3>1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-007.png
+    Reg pre '1+1=1<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-008.png
+    Reg pre '1+1= 2<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-009.png
+    Reg pre '12<U+FE0F>3+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-013.png
+    Reg pre '2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-024.png
+    Reg pre '1<U+FE0F><U+20E3>0/7=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-025.png
+    Reg pre '1<U+FE0F>000/7=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-027.png
+    Reg pre '1<U+FE0F><U+20E3>234567890123456789012345+1=' cells=24.0 marks=0.0 single=0/0 v21=24.0 firefox-031.png
+    Reg pre '1<U+FE0F>234567890123456789012345+1=' cells=24.0 marks=0.0 single=0/0 v21=24.0 firefox-033.png
+    Reg pre '12345<U+FE0F><U+20E3>67890123456789012345+1=' cells=20.0 marks=0.0 single=0/0 v21=20.0 firefox-036.png
+    Reg pre '12345<U+FE0F>67890123456789012345+1=' cells=20.0 marks=0.0 single=0/0 v21=20.0 firefox-038.png
+    Reg pre '1234567890123456789<U+FE0F><U+20E3>012345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 firefox-041.png
+    Reg pre '1234567890123456789<U+FE0F>012345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 firefox-043.png
+    Reg pre '12345678901234567890<U+FE0F><U+20E3>12345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 firefox-046.png
+    Reg pre '12345678901234567890<U+FE0F>12345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 firefox-048.png
+    Reg pre '123456789012345678901<U+FE0F><U+20E3>2345+1=' cells=4.0 marks=0.0 single=0/0 v21=4.0 firefox-051.png
+    Reg pre '123456789012345678901<U+FE0F>2345+1=' cells=4.0 marks=0.0 single=0/0 v21=4.0 firefox-053.png
+    Reg pre '123456789012345678901234<U+FE0F><U+20E3>5+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-056.png
+    Reg pre '123456789012345678901234<U+FE0F>5+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-058.png
+    Reg pre '1<U+FE0F><U+20E3>1{160}+1=' cells=160.0 marks=0.0 single=0/0 v21=160.0 firefox-061.png
+    Reg pre '1{140}<U+FE0F><U+20E3>1{21}+1=' cells=21.0 marks=0.0 single=0/0 v21=21.0 firefox-063.png
+    Reg pre '1{141}<U+FE0F><U+20E3>1{20}+1=' cells=20.0 marks=0.0 single=0/0 v21=20.0 firefox-065.png
+    Reg pre '1{160}<U+FE0F><U+20E3>1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-067.png
+    Reg pre '1234<U+200B>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 firefox-071.png
+    Reg pre '1234<U+2060>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 firefox-072.png
+    Reg pre '1234<U+FE0F>5678+1=' cells=4.0 marks=0.0 single=0/0 v21=4.0 firefox-079.png
+    Reg pre '1234<U+200F>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 firefox-092.png
+    Reg pre '1234<U+061C>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 firefox-093.png
+    Reg pre '1234<U+FEFF>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 firefox-098.png
+    Reg pre '1<U+00A0>234567890123456789012345+1=' cells=24.0 marks=0.0 single=0/0 v21=24.0 firefox-103.png
+    Reg pre '12345<U+00A0>67890123456789012345+1=' cells=20.0 marks=0.0 single=0/0 v21=20.0 firefox-104.png
+    Reg pre '12345678901234567890<U+00A0>12345+1=' cells=5.0 marks=0.0 single=0/0 v21=5.0 firefox-105.png
+    Reg pre '123456789012345678901<U+00A0>2345+1=' cells=4.0 marks=0.0 single=0/0 v21=4.0 firefox-106.png
+    Reg pre '2+2=<U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-114.png
+    Reg pre '1<U+200B>234567890123456789012345+1=' cells=24.0 marks=0.0 single=25/0 v21=24.0 firefox-116.png
+    Reg pre '12345<U+200B>67890123456789012345+1=' cells=20.0 marks=0.0 single=25/0 v21=20.0 firefox-117.png
+    Reg pre '12345678901234567890<U+200B>12345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 firefox-118.png
+    Reg pre '123456789012345678901<U+200B>2345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 firefox-119.png
+    Reg pre '1<U+200B>1{160}+1=' cells=160.0 marks=0.0 single=0/1 v21=160.0 firefox-120.png
+    Reg pre '1{141}<U+200B>1{20}+1=' cells=20.0 marks=0.0 single=0/1 v21=20.0 firefox-121.png
+    Reg pre '1{160}<U+200B>1+1=' cells=1.0 marks=0.0 single=0/1 v21=1.0 firefox-122.png
+    Reg pre '129+871<U+200B>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 firefox-123.png
+    Reg pre '1{161}+1<U+200B>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-124.png
+    Reg pre 'x<U+200B>1{161}+1=' cells=0.0 marks=1.0 single=0/0 v21=0.0 firefox-125.png
+    Reg pre 'x<U+200B>12+3=' cells=2.0 marks=0.0 single=0/0 v21=2.0 firefox-126.png
+    Reg pre '2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-127.png
+    Reg pre '1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 firefox-128.png
+    Reg pre '1<U+2060>234567890123456789012345+1=' cells=24.0 marks=0.0 single=25/0 v21=24.0 firefox-142.png
+    Reg pre '12345<U+2060>67890123456789012345+1=' cells=20.0 marks=0.0 single=25/0 v21=20.0 firefox-143.png
+    Reg pre '12345678901234567890<U+2060>12345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 firefox-144.png
+    Reg pre '123456789012345678901<U+2060>2345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 firefox-145.png
+    Reg pre '1<U+2060>1{160}+1=' cells=160.0 marks=0.0 single=0/1 v21=160.0 firefox-146.png
+    Reg pre '1{141}<U+2060>1{20}+1=' cells=20.0 marks=0.0 single=0/1 v21=20.0 firefox-147.png
+    Reg pre '1{160}<U+2060>1+1=' cells=1.0 marks=0.0 single=0/1 v21=1.0 firefox-148.png
+    Reg pre '129+871<U+2060>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 firefox-149.png
+    Reg pre '1{161}+1<U+2060>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-150.png
+    Reg pre 'x<U+2060>1{161}+1=' cells=0.0 marks=1.0 single=0/0 v21=0.0 firefox-151.png
+    Reg pre 'x<U+2060>12+3=' cells=2.0 marks=0.0 single=0/0 v21=2.0 firefox-152.png
+    Reg pre '2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-153.png
+    Reg pre '1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 firefox-154.png
+    Reg wrap 'aaaa bbbb 1{30}-1{30}=' cells=0.0 marks=0.0 single=1/0 v21=0.0 firefox-168.png
+    Reg wrap 'aaaa 1{161}+1= cc' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-169.png
+    Reg wrap 'aaaa bbbb cccc 10{20}+1=' cells=0.0 marks=0.0 single=21/0 v21=0.0 firefox-170.png
+    Reg rtl '1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 firefox-172.png
+    Reg rtl 'المجموع 1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 firefox-173.png
+    Reg rtl '1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-174.png
+    Reg rtl 'المجموع 1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-175.png
+    Reg rtl 'المجموع 9{20}+1= المجموع' cells=0.0 marks=0.0 single=21/0 v21=0.0 firefox-176.png
+    Reg rtl-isolated 'المجموع 1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 firefox-178.png
+    Reg rtl-isolated 'المجموع 1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-180.png
+    Reg rtl-isolated 'المجموع 9{20}+1= المجموع' cells=0.0 marks=0.0 single=21/0 v21=0.0 firefox-181.png
+    Str pre '=1+1=1<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-190.png
+    Str pre '=1+1= 2<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-191.png
+    Str pre '=2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-206.png
+    Str pre '=1234<U+200B>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 firefox-253.png
+    Str pre '=1234<U+2060>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 firefox-254.png
+    Str pre '=1234<U+200F>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 firefox-274.png
+    Str pre '=1234<U+FEFF>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 firefox-280.png
+    Str pre 'x<U+00A0>12+3=' cells=0.0 marks=0.0 single=2/0 v21=0.0 firefox-295.png
+    Str pre '=2+2=<U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-296.png
+    Str pre '=1<U+200B>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-298.png
+    Str pre '=12345<U+200B>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-299.png
+    Str pre '=12345678901234567890<U+200B>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-300.png
+    Str pre '=123456789012345678901<U+200B>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-301.png
+    Str pre '=1<U+200B>1{160}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-302.png
+    Str pre '=1{141}<U+200B>1{20}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-303.png
+    Str pre '=1{160}<U+200B>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-304.png
+    Str pre '=129+871<U+200B>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 firefox-305.png
+    Str pre '=1{161}+1<U+200B>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-306.png
+    Str pre '=2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-309.png
+    Str pre '=1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 firefox-310.png
+    Str pre '=1<U+2060>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-324.png
+    Str pre '=12345<U+2060>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-325.png
+    Str pre '=12345678901234567890<U+2060>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-326.png
+    Str pre '=123456789012345678901<U+2060>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 firefox-327.png
+    Str pre '=1<U+2060>1{160}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-328.png
+    Str pre '=1{141}<U+2060>1{20}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-329.png
+    Str pre '=1{160}<U+2060>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-330.png
+    Str pre '=129+871<U+2060>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 firefox-331.png
+    Str pre '=1{161}+1<U+2060>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-332.png
+    Str pre '=2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 firefox-335.png
+    Str pre '=1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 firefox-336.png
+    Str wrap 'aaaa bbbb =1{30}-1{30}=' cells=0.0 marks=0.0 single=1/0 v21=0.0 firefox-350.png
+    Str wrap 'aaaa =1{161}+1= cc' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-351.png
+    Str wrap 'aaaa bbbb cccc =10{20}+1=' cells=0.0 marks=0.0 single=21/0 v21=0.0 firefox-352.png
+    Str rtl '=1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 firefox-354.png
+    Str rtl '=1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 firefox-356.png
+[webkit] {'changed': 140, 'unchanged': 224, 'flagged': 197}
+    Reg pre '12<U+20E3>22+1=' cells=0.88 marks=0.0 single=0/0 v21=2.55 webkit-004.png
+    Reg pre '2<U+20E3>22+1=' cells=0.88 marks=0.0 single=0/0 v21=2.55 webkit-005.png
+    Reg pre '1+1= 2<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=0.74 webkit-009.png
+    Reg pre '1<U+FE0E>+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-011.png
+    Reg pre '1<U+200D>2+3=' cells=1.0 marks=0.0 single=2/0 v21=1.0 webkit-016.png
+    Reg pre '2+2=<U+20E3>5' cells=0.83 marks=0.0 single=0/0 v21=0.5 webkit-023.png
+    Reg pre '1<U+20E3>000/7=' cells=0.59 marks=0.0 single=0/0 v21=1.26 webkit-026.png
+    Reg pre '1<U+20E3>234567890123456789012345+1=' cells=0.59 marks=0.0 single=0/0 v21=24.26 webkit-032.png
+    Reg pre '1<U+200D>234567890123456789012345+1=' cells=24.0 marks=0.0 single=25/0 v21=24.0 webkit-034.png
+    Reg pre '12345<U+20E3>67890123456789012345+1=' cells=0.88 marks=0.0 single=0/0 v21=20.55 webkit-037.png
+    Reg pre '12345<U+200D>67890123456789012345+1=' cells=20.0 marks=0.0 single=25/0 v21=20.0 webkit-039.png
+    Reg pre '1234567890123456789<U+20E3>012345+1=' cells=0.88 marks=0.0 single=0/0 v21=5.55 webkit-042.png
+    Reg pre '1234567890123456789<U+200D>012345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 webkit-044.png
+    Reg pre '12345678901234567890<U+20E3>12345+1=' cells=0.88 marks=0.0 single=0/0 v21=5.55 webkit-047.png
+    Reg pre '12345678901234567890<U+200D>12345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 webkit-049.png
+    Reg pre '123456789012345678901<U+20E3>2345+1=' cells=0.59 marks=0.0 single=0/0 v21=4.26 webkit-052.png
+    Reg pre '123456789012345678901<U+200D>2345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 webkit-054.png
+    Reg pre '123456789012345678901234<U+20E3>5+1=' cells=0.88 marks=0.0 single=0/0 v21=1.55 webkit-057.png
+    Reg pre '123456789012345678901234<U+200D>5+1=' cells=1.0 marks=0.0 single=25/0 v21=1.0 webkit-059.png
+    Reg pre '1<U+20E3>1{160}+1=' cells=0.59 marks=0.0 single=0/0 v21=160.26 webkit-062.png
+    Reg pre '1{140}<U+20E3>1{21}+1=' cells=0.59 marks=0.0 single=0/0 v21=21.26 webkit-064.png
+    Reg pre '1{141}<U+20E3>1{20}+1=' cells=0.59 marks=0.0 single=0/0 v21=20.26 webkit-066.png
+    Reg pre '1{160}<U+20E3>1+1=' cells=0.59 marks=0.0 single=0/0 v21=1.26 webkit-068.png
+    Reg pre '1234<U+200D>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-069.png
+    Reg pre '1234<U+200C>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-070.png
+    Reg pre '1234<U+200B>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-071.png
+    Reg pre '1234<U+2060>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-072.png
+    Reg pre '1234<U+180E>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-074.png
+    Reg pre '1234<U+00AD>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-075.png
+    Reg pre '1234<U+FE00>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-076.png
+    Reg pre '1234<U+FE0D>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-077.png
+    Reg pre '1234<U+FE0E>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-078.png
+    Reg pre '1234<U+20E3>5678+1=' cells=0.88 marks=0.0 single=0/0 v21=4.55 webkit-080.png
+    Reg pre '1234<U+E0100>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-088.png
+    Reg pre '1234<U+200E>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-091.png
+    Reg pre '1234<U+200F>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-092.png
+    Reg pre '1234<U+061C>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-093.png
+    Reg pre '1234<U+2061>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-094.png
+    Reg pre '1234<U+2062>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-095.png
+    Reg pre '1234<U+2063>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-096.png
+    Reg pre '1234<U+2064>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-097.png
+    Reg pre '1234<U+FEFF>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-098.png
+    Reg pre '1234<U+1D173>5678+1=' cells=4.0 marks=0.0 single=8/0 v21=4.0 webkit-099.png
+    Reg pre '1<U+200B>234567890123456789012345+1=' cells=24.0 marks=0.0 single=25/0 v21=24.0 webkit-116.png
+    Reg pre '12345<U+200B>67890123456789012345+1=' cells=20.0 marks=0.0 single=25/0 v21=20.0 webkit-117.png
+    Reg pre '12345678901234567890<U+200B>12345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 webkit-118.png
+    Reg pre '123456789012345678901<U+200B>2345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 webkit-119.png
+    Reg pre '1<U+200B>1{160}+1=' cells=160.0 marks=0.0 single=0/1 v21=160.0 webkit-120.png
+    Reg pre '1{141}<U+200B>1{20}+1=' cells=20.0 marks=0.0 single=0/1 v21=20.0 webkit-121.png
+    Reg pre '1{160}<U+200B>1+1=' cells=1.0 marks=0.0 single=0/1 v21=1.0 webkit-122.png
+    Reg pre '129+871<U+200B>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-123.png
+    Reg pre '1{161}+1<U+200B>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-124.png
+    Reg pre 'x<U+200B>1{161}+1=' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-125.png
+    Reg pre 'x<U+200B>12+3=' cells=2.0 marks=0.0 single=0/0 v21=2.0 webkit-126.png
+    Reg pre '2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-127.png
+    Reg pre '1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-128.png
+    Reg pre '1<U+00AD>234567890123456789012345+1=' cells=24.0 marks=0.0 single=25/0 v21=24.0 webkit-129.png
+    Reg pre '12345<U+00AD>67890123456789012345+1=' cells=20.0 marks=0.0 single=25/0 v21=20.0 webkit-130.png
+    Reg pre '12345678901234567890<U+00AD>12345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 webkit-131.png
+    Reg pre '123456789012345678901<U+00AD>2345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 webkit-132.png
+    Reg pre '1<U+00AD>1{160}+1=' cells=160.0 marks=0.0 single=0/1 v21=160.0 webkit-133.png
+    Reg pre '1{141}<U+00AD>1{20}+1=' cells=20.0 marks=0.0 single=0/1 v21=20.0 webkit-134.png
+    Reg pre '1{160}<U+00AD>1+1=' cells=1.0 marks=0.0 single=0/1 v21=1.0 webkit-135.png
+    Reg pre '129+871<U+00AD>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-136.png
+    Reg pre '1{161}+1<U+00AD>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-137.png
+    Reg pre 'x<U+00AD>1{161}+1=' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-138.png
+    Reg pre 'x<U+00AD>12+3=' cells=2.0 marks=0.0 single=0/0 v21=2.0 webkit-139.png
+    Reg pre '2+2=<U+00AD>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-140.png
+    Reg pre '1{161}+1=<U+00AD>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-141.png
+    Reg pre '1<U+2060>234567890123456789012345+1=' cells=24.0 marks=0.0 single=25/0 v21=24.0 webkit-142.png
+    Reg pre '12345<U+2060>67890123456789012345+1=' cells=20.0 marks=0.0 single=25/0 v21=20.0 webkit-143.png
+    Reg pre '12345678901234567890<U+2060>12345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 webkit-144.png
+    Reg pre '123456789012345678901<U+2060>2345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 webkit-145.png
+    Reg pre '1<U+2060>1{160}+1=' cells=160.0 marks=0.0 single=0/1 v21=160.0 webkit-146.png
+    Reg pre '1{141}<U+2060>1{20}+1=' cells=20.0 marks=0.0 single=0/1 v21=20.0 webkit-147.png
+    Reg pre '1{160}<U+2060>1+1=' cells=1.0 marks=0.0 single=0/1 v21=1.0 webkit-148.png
+    Reg pre '129+871<U+2060>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-149.png
+    Reg pre '1{161}+1<U+2060>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-150.png
+    Reg pre 'x<U+2060>1{161}+1=' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-151.png
+    Reg pre 'x<U+2060>12+3=' cells=2.0 marks=0.0 single=0/0 v21=2.0 webkit-152.png
+    Reg pre '2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-153.png
+    Reg pre '1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-154.png
+    Reg pre '1<U+200D>234567890123456789012345+1=' cells=24.0 marks=0.0 single=25/0 v21=24.0 webkit-155.png
+    Reg pre '12345<U+200D>67890123456789012345+1=' cells=20.0 marks=0.0 single=25/0 v21=20.0 webkit-156.png
+    Reg pre '12345678901234567890<U+200D>12345+1=' cells=5.0 marks=0.0 single=25/0 v21=5.0 webkit-157.png
+    Reg pre '123456789012345678901<U+200D>2345+1=' cells=4.0 marks=0.0 single=25/0 v21=4.0 webkit-158.png
+    Reg pre '1<U+200D>1{160}+1=' cells=160.0 marks=0.0 single=0/1 v21=160.0 webkit-159.png
+    Reg pre '1{141}<U+200D>1{20}+1=' cells=20.0 marks=0.0 single=0/1 v21=20.0 webkit-160.png
+    Reg pre '1{160}<U+200D>1+1=' cells=1.0 marks=0.0 single=0/1 v21=1.0 webkit-161.png
+    Reg pre '129+871<U+200D>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-162.png
+    Reg pre '1{161}+1<U+200D>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-163.png
+    Reg pre 'x<U+200D>1{161}+1=' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-164.png
+    Reg pre 'x<U+200D>12+3=' cells=2.0 marks=0.0 single=0/0 v21=2.0 webkit-165.png
+    Reg pre '2+2=<U+200D>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-166.png
+    Reg pre '1{161}+1=<U+200D>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-167.png
+    Reg wrap 'aaaa bbbb 1{30}-1{30}=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-168.png
+    Reg wrap 'aaaa 1{161}+1= cc' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-169.png
+    Reg wrap 'aaaa bbbb cccc 10{20}+1=' cells=0.0 marks=0.0 single=21/0 v21=0.0 webkit-170.png
+    Reg rtl '1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-172.png
+    Reg rtl 'المجموع 1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-173.png
+    Reg rtl '1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-174.png
+    Reg rtl 'المجموع 1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-175.png
+    Reg rtl 'المجموع 9{20}+1= المجموع' cells=0.0 marks=0.0 single=21/0 v21=0.0 webkit-176.png
+    Reg rtl-isolated 'المجموع 1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-178.png
+    Reg rtl-isolated 'المجموع 1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-180.png
+    Reg rtl-isolated 'المجموع 9{20}+1= المجموع' cells=0.0 marks=0.0 single=21/0 v21=0.0 webkit-181.png
+    Str pre '12<U+20E3>22+1=' cells=0.88 marks=0.0 single=0/0 v21=0.55 webkit-186.png
+    Str pre '=2<U+20E3>22+1=' cells=0.88 marks=0.0 single=0/0 v21=0.55 webkit-187.png
+    Str pre '=1+1= 2<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=0.74 webkit-191.png
+    Str pre '=1<U+FE0E>+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-193.png
+    Str pre '=1<U+200D>2+3=' cells=0.0 marks=0.0 single=2/0 v21=0.0 webkit-198.png
+    Str pre '=2+2=<U+20E3>5' cells=0.83 marks=0.0 single=0/0 v21=0.5 webkit-205.png
+    Str pre '=1<U+20E3>000/7=' cells=0.59 marks=0.0 single=0/0 v21=0.26 webkit-208.png
+    Str pre '=1<U+20E3>234567890123456789012345+1=' cells=0.59 marks=0.0 single=0/0 v21=0.26 webkit-214.png
+    Str pre '=1<U+200D>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-216.png
+    Str pre '=12345<U+20E3>67890123456789012345+1=' cells=0.88 marks=0.0 single=0/0 v21=0.55 webkit-219.png
+    Str pre '=12345<U+200D>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-221.png
+    Str pre '=1234567890123456789<U+20E3>012345+1=' cells=0.88 marks=0.0 single=0/0 v21=0.55 webkit-224.png
+    Str pre '=1234567890123456789<U+200D>012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-226.png
+    Str pre '=12345678901234567890<U+20E3>12345+1=' cells=0.88 marks=0.0 single=0/0 v21=0.55 webkit-229.png
+    Str pre '=12345678901234567890<U+200D>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-231.png
+    Str pre '=123456789012345678901<U+20E3>2345+1=' cells=0.59 marks=0.0 single=0/0 v21=0.26 webkit-234.png
+    Str pre '=123456789012345678901<U+200D>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-236.png
+    Str pre '=123456789012345678901234<U+20E3>5+1=' cells=0.88 marks=0.0 single=0/0 v21=0.55 webkit-239.png
+    Str pre '=123456789012345678901234<U+200D>5+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-241.png
+    Str pre '=1<U+20E3>1{160}+1=' cells=0.59 marks=0.0 single=0/0 v21=0.26 webkit-244.png
+    Str pre '=1{140}<U+20E3>1{21}+1=' cells=0.59 marks=0.0 single=0/0 v21=0.26 webkit-246.png
+    Str pre '=1{141}<U+20E3>1{20}+1=' cells=0.59 marks=0.0 single=0/0 v21=0.26 webkit-248.png
+    Str pre '=1{160}<U+20E3>1+1=' cells=0.59 marks=0.0 single=0/0 v21=0.26 webkit-250.png
+    Str pre '=1234<U+200D>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-251.png
+    Str pre '=1234<U+200C>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-252.png
+    Str pre '=1234<U+200B>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-253.png
+    Str pre '=1234<U+2060>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-254.png
+    Str pre '=1234<U+180E>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-256.png
+    Str pre '=1234<U+00AD>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-257.png
+    Str pre '=1234<U+FE00>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-258.png
+    Str pre '=1234<U+FE0D>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-259.png
+    Str pre '=1234<U+FE0E>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-260.png
+    Str pre '=1234<U+20E3>5678+1=' cells=0.88 marks=0.0 single=0/0 v21=0.55 webkit-262.png
+    Str pre '=1234<U+E0100>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-270.png
+    Str pre '=1234<U+200E>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-273.png
+    Str pre '=1234<U+200F>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-274.png
+    Str pre '=1234<U+2061>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-276.png
+    Str pre '=1234<U+2062>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-277.png
+    Str pre '=1234<U+2063>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-278.png
+    Str pre '=1234<U+2064>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-279.png
+    Str pre '=1234<U+FEFF>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-280.png
+    Str pre '=1234<U+1D173>5678+1=' cells=0.0 marks=0.0 single=8/0 v21=0.0 webkit-281.png
+    Str pre '=1<U+200B>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-298.png
+    Str pre '=12345<U+200B>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-299.png
+    Str pre '=12345678901234567890<U+200B>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-300.png
+    Str pre '=123456789012345678901<U+200B>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-301.png
+    Str pre '=1<U+200B>1{160}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-302.png
+    Str pre '=1{141}<U+200B>1{20}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-303.png
+    Str pre '=1{160}<U+200B>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-304.png
+    Str pre '=129+871<U+200B>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-305.png
+    Str pre '=1{161}+1<U+200B>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-306.png
+    Str pre '=2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-309.png
+    Str pre '=1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-310.png
+    Str pre '=1<U+00AD>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-311.png
+    Str pre '=12345<U+00AD>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-312.png
+    Str pre '=12345678901234567890<U+00AD>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-313.png
+    Str pre '=123456789012345678901<U+00AD>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-314.png
+    Str pre '=1<U+00AD>1{160}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-315.png
+    Str pre '=1{141}<U+00AD>1{20}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-316.png
+    Str pre '=1{160}<U+00AD>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-317.png
+    Str pre '=129+871<U+00AD>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-318.png
+    Str pre '=1{161}+1<U+00AD>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-319.png
+    Str pre '=2+2=<U+00AD>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-322.png
+    Str pre '=1{161}+1=<U+00AD>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-323.png
+    Str pre '=1<U+2060>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-324.png
+    Str pre '=12345<U+2060>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-325.png
+    Str pre '=12345678901234567890<U+2060>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-326.png
+    Str pre '=123456789012345678901<U+2060>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-327.png
+    Str pre '=1<U+2060>1{160}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-328.png
+    Str pre '=1{141}<U+2060>1{20}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-329.png
+    Str pre '=1{160}<U+2060>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-330.png
+    Str pre '=129+871<U+2060>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-331.png
+    Str pre '=1{161}+1<U+2060>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-332.png
+    Str pre '=2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-335.png
+    Str pre '=1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-336.png
+    Str pre '=1<U+200D>234567890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-337.png
+    Str pre '=12345<U+200D>67890123456789012345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-338.png
+    Str pre '=12345678901234567890<U+200D>12345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-339.png
+    Str pre '=123456789012345678901<U+200D>2345+1=' cells=0.0 marks=0.0 single=25/0 v21=0.0 webkit-340.png
+    Str pre '=1<U+200D>1{160}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-341.png
+    Str pre '=1{141}<U+200D>1{20}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-342.png
+    Str pre '=1{160}<U+200D>1+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-343.png
+    Str pre '=129+871<U+200D>=' cells=0.0 marks=0.0 single=4/0 v21=0.0 webkit-344.png
+    Str pre '=1{161}+1<U+200D>=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-345.png
+    Str pre '=2+2=<U+200D>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 webkit-348.png
+    Str pre '=1{161}+1=<U+200D>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 webkit-349.png
+    Str wrap 'aaaa bbbb =1{30}-1{30}=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-350.png
+    Str wrap 'aaaa =1{161}+1= cc' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-351.png
+    Str wrap 'aaaa bbbb cccc =10{20}+1=' cells=0.0 marks=0.0 single=21/0 v21=0.0 webkit-352.png
+    Str rtl '=1+1=' cells=0.0 marks=0.0 single=1/0 v21=0.0 webkit-354.png
+    Str rtl '=1{161}+1=' cells=0.0 marks=0.0 single=0/1 v21=0.0 webkit-356.png

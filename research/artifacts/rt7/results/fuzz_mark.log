@@ -1,0 +1,13 @@
+Regular tier {'lines': 20000, 'pass': 20000, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 0, 'marked': 2016, 'computed': 5293}
+Regular carry {'lines': 5058, 'pass': 5058, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 0, 'marked': 252, 'computed': 4806}
+Regular prose {'lines': 19973, 'pass': 19781, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 42, 'MIRROR': 150, 'aborted': 0, 'results_differ_v21': 117, 'marked': 399, 'computed': 1256}
+Regular template {'lines': 19830, 'pass': 19830, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 271, 'marked': 631, 'computed': 1869}
+Regular emoji {'lines': 20000, 'pass': 20000, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 2601, 'marked': 418, 'computed': 4862}
+Regular guard {'lines': 19589, 'pass': 19589, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 0, 'marked': 1055, 'computed': 3656}
+Strict tier {'lines': 20000, 'pass': 20000, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 0, 'marked': 2861, 'computed': 6739}
+Strict carry {'lines': 5058, 'pass': 5058, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 0, 'marked': 272, 'computed': 4786}
+Strict prose {'lines': 19976, 'pass': 19770, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 64, 'MIRROR': 142, 'aborted': 0, 'results_differ_v21': 11, 'marked': 295, 'computed': 893}
+Strict template {'lines': 19853, 'pass': 19853, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 0, 'marked': 1152, 'computed': 3853}
+Strict emoji {'lines': 20000, 'pass': 20000, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 491, 'marked': 208, 'computed': 1380}
+Strict guard {'lines': 19753, 'pass': 19753, 'FALSE_MARK': 0, 'MISSED_MARK': 0, 'VALUE': 0, 'MIRROR': 0, 'aborted': 0, 'results_differ_v21': 0, 'marked': 696, 'computed': 2850}
+fails kept 106 new kept 320 hand kept 800 seconds 110.6

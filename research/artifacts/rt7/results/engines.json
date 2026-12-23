@@ -1,0 +1,1572 @@
+{
+ "Regular 2.6.4": {
+  "lines": 1530,
+  "outcomes": {
+   "correct": 1285,
+   "WRONG": 242,
+   "no_result": 3
+  },
+  "states": {
+   "result_plain": 566,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 3,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 60
+  },
+  "wrong": [
+   {
+    "piece": "VS16",
+    "input": "1+1= 1<U+FE0F>000/7=",
+    "rc": "1+1=2 1<U+FE0F>000/7=",
+    "v21": "1+1=2 1<U+FE0F>000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1+1= 10<U+FE0F>00/7=",
+    "rc": "1+1=2 10<U+FE0F>00/7=",
+    "v21": "1+1=2 10<U+FE0F>00/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1+1= 100<U+FE0F>0/7=",
+    "rc": "1+1=2 100<U+FE0F>0/7=",
+    "v21": "1+1=2 100<U+FE0F>0/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+1= 1͏000/7=",
+    "rc": "1+1=2 1͏000/7=",
+    "v21": "1+1=2 1͏000/7=",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+1= 10͏00/7=",
+    "rc": "1+1=2 10͏00/7=",
+    "v21": "1+1=2 10͏00/7=",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+1= 100͏0/7=",
+    "rc": "1+1=2 100͏0/7=",
+    "v21": "1+1=2 100͏0/7=",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [
+   {
+    "piece": "VS16",
+    "input": "1<U+FE0F>234+1=",
+    "rc": "1<U+FE0F>234+1=1235",
+    "v21": "1<U+FE0F>234+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "12<U+FE0F>34+1=",
+    "rc": "12<U+FE0F>34+1=1235",
+    "v21": "12<U+FE0F>34+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "123<U+FE0F>4+1=",
+    "rc": "123<U+FE0F>4+1=1235",
+    "v21": "123<U+FE0F>4+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1234<U+FE0F>+1=",
+    "rc": "1234<U+FE0F>+1=1235",
+    "v21": "1234<U+FE0F>+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1234+<U+FE0F>1=",
+    "rc": "1234+<U+FE0F>1=1235",
+    "v21": "1234+<U+FE0F>1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1234+1<U+FE0F>=",
+    "rc": "1234+1<U+FE0F>=1235",
+    "v21": "1234+1<U+FE0F>=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1͏234+1=",
+    "rc": "1͏234+1=1235",
+    "v21": "1͏234+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "12͏34+1=",
+    "rc": "12͏34+1=1235",
+    "v21": "12͏34+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "123͏4+1=",
+    "rc": "123͏4+1=1235",
+    "v21": "123͏4+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1234͏+1=",
+    "rc": "1234͏+1=1235",
+    "v21": "1234͏+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1234+͏1=",
+    "rc": "1234+͏1=1235",
+    "v21": "1234+͏1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1234+1͏=",
+    "rc": "1234+1͏=1235",
+    "v21": "1234+1͏=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1<U+FE0F>+1= 1000/7=",
+    "rc": "1<U+FE0F>+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1<U+FE0F>+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1+<U+FE0F>1= 1000/7=",
+    "rc": "1+<U+FE0F>1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+<U+FE0F>1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1+1<U+FE0F>= 1000/7=",
+    "rc": "1+1<U+FE0F>=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1<U+FE0F>=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1+1= 1000<U+FE0F>/7=",
+    "rc": "1+1=2 1000<U+FE0F>/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1=2 1000<U+FE0F>/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1+1= 1000/<U+FE0F>7=",
+    "rc": "1+1=2 1000/<U+FE0F>7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1=2 1000/<U+FE0F>7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1+1= 1000/7<U+FE0F>=",
+    "rc": "1+1=2 1000/7<U+FE0F>=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1=2 1000/7<U+FE0F>=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1͏+1= 1000/7=",
+    "rc": "1͏+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1͏+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+͏1= 1000/7=",
+    "rc": "1+͏1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+͏1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+1͏= 1000/7=",
+    "rc": "1+1͏=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1͏=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+1= 1000͏/7=",
+    "rc": "1+1=2 1000͏/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1=2 1000͏/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+1= 1000/͏7=",
+    "rc": "1+1=2 1000/͏7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1=2 1000/͏7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1+1= 1000/7͏=",
+    "rc": "1+1=2 1000/7͏=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "1+1=2 1000/7͏=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "12<U+FE0F>×34=",
+    "rc": "12<U+FE0F>×34=408",
+    "v21": "12<U+FE0F>×34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "12×<U+FE0F>34=",
+    "rc": "12×<U+FE0F>34=408",
+    "v21": "12×<U+FE0F>34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "12×3<U+FE0F>4=",
+    "rc": "12×3<U+FE0F>4=408",
+    "v21": "12×3<U+FE0F>4=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "12×34<U+FE0F>=",
+    "rc": "12×34<U+FE0F>=408",
+    "v21": "12×34<U+FE0F>=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "12͏×34=",
+    "rc": "12͏×34=408",
+    "v21": "12͏×34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "12×͏34=",
+    "rc": "12×͏34=408",
+    "v21": "12×͏34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "12×3͏4=",
+    "rc": "12×3͏4=408",
+    "v21": "12×3͏4=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "12×34͏=",
+    "rc": "12×34͏=408",
+    "v21": "12×34͏=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "100<U+FE0F>/7=",
+    "rc": "100<U+FE0F>/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "100<U+FE0F>/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "100/<U+FE0F>7=",
+    "rc": "100/<U+FE0F>7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "100/<U+FE0F>7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "100/7<U+FE0F>=",
+    "rc": "100/7<U+FE0F>=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "100/7<U+FE0F>=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "100͏/7=",
+    "rc": "100͏/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "100͏/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "100/͏7=",
+    "rc": "100/͏7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "100/͏7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "100/7͏=",
+    "rc": "100/7͏=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "100/7͏=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "1<U+FE0F>1{20}+1=",
+    "rc": "1<U+FE0F>1{20}+1=1{20}2",
+    "v21": "1<U+FE0F>1{20}+1=1{20}2",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "11<U+FE0F>1{19}+1=",
+    "rc": "11<U+FE0F>1{19}+1=1{20}2",
+    "v21": "11<U+FE0F>1{19}+1=1{20}2",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "false_mark": [
+   {
+    "piece": "VS16",
+    "input": "1<U+FE0F>1{160}+1=",
+    "rc": "1<U+FE0F>1{160}+1=",
+    "v21": "1<U+FE0F>1{160}+1=",
+    "v21_outcome": "correct",
+    "marked": "1<U+FE0F>1{160}+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "11<U+FE0F>1{159}+1=",
+    "rc": "11<U+FE0F>1{159}+1=",
+    "v21": "11<U+FE0F>1{159}+1=",
+    "v21_outcome": "correct",
+    "marked": "11<U+FE0F>1{159}+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "1{82}<U+FE0F>1{79}+1=",
+    "rc": "1{82}<U+FE0F>1{79}+1=",
+    "v21": "1{82}<U+FE0F>1{79}+1=",
+    "v21_outcome": "correct",
+    "marked": "1{82}<U+FE0F>1{79}+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "1{160}<U+FE0F>1+1=",
+    "rc": "1{160}<U+FE0F>1+1=",
+    "v21": "1{160}<U+FE0F>1+1=",
+    "v21_outcome": "correct",
+    "marked": "1{160}<U+FE0F>1+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "1{161}<U+FE0F>+1=",
+    "rc": "1{161}<U+FE0F>+1=",
+    "v21": "1{161}<U+FE0F>+1=",
+    "v21_outcome": "correct",
+    "marked": "1{161}<U+FE0F>+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "1{161}+<U+FE0F>1=",
+    "rc": "1{161}+<U+FE0F>1=",
+    "v21": "1{161}+<U+FE0F>1=",
+    "v21_outcome": "correct",
+    "marked": "1{161}+<U+FE0F>1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "1{161}+1<U+FE0F>=",
+    "rc": "1{161}+1<U+FE0F>=",
+    "v21": "1{161}+1<U+FE0F>=",
+    "v21_outcome": "correct",
+    "marked": "1{161}+1<U+FE0F>=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1͏1{160}+1=",
+    "rc": "1͏1{160}+1=",
+    "v21": "1͏1{160}+1=",
+    "v21_outcome": "correct",
+    "marked": "1͏1{160}+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "11͏1{159}+1=",
+    "rc": "11͏1{159}+1=",
+    "v21": "11͏1{159}+1=",
+    "v21_outcome": "correct",
+    "marked": "11͏1{159}+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1{82}͏1{79}+1=",
+    "rc": "1{82}͏1{79}+1=",
+    "v21": "1{82}͏1{79}+1=",
+    "v21_outcome": "correct",
+    "marked": "1{82}͏1{79}+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1{160}͏1+1=",
+    "rc": "1{160}͏1+1=",
+    "v21": "1{160}͏1+1=",
+    "v21_outcome": "correct",
+    "marked": "1{160}͏1+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1{161}͏+1=",
+    "rc": "1{161}͏+1=",
+    "v21": "1{161}͏+1=",
+    "v21_outcome": "correct",
+    "marked": "1{161}͏+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1{161}+͏1=",
+    "rc": "1{161}+͏1=",
+    "v21": "1{161}+͏1=",
+    "v21_outcome": "correct",
+    "marked": "1{161}+͏1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "1{161}+1͏=",
+    "rc": "1{161}+1͏=",
+    "v21": "1{161}+1͏=",
+    "v21_outcome": "correct",
+    "marked": "1{161}+1͏=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5<U+FE0F>×3{21}=",
+    "rc": "5<U+FE0F>×3{21}=",
+    "v21": "5<U+FE0F>×3{21}=",
+    "v21_outcome": "correct",
+    "marked": "5<U+FE0F>×3{21}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×<U+FE0F>3{21}=",
+    "rc": "5×<U+FE0F>3{21}=",
+    "v21": "5×<U+FE0F>3{21}=",
+    "v21_outcome": "correct",
+    "marked": "5×<U+FE0F>3{21}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3<U+FE0F>3{20}=",
+    "rc": "5×3<U+FE0F>3{20}=",
+    "v21": "5×3<U+FE0F>3{20}=",
+    "v21_outcome": "correct",
+    "marked": "5×3<U+FE0F>3{20}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×33<U+FE0F>3{19}=",
+    "rc": "5×33<U+FE0F>3{19}=",
+    "v21": "5×33<U+FE0F>3{19}=",
+    "v21_outcome": "correct",
+    "marked": "5×33<U+FE0F>3{19}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×333<U+FE0F>3{18}=",
+    "rc": "5×333<U+FE0F>3{18}=",
+    "v21": "5×333<U+FE0F>3{18}=",
+    "v21_outcome": "correct",
+    "marked": "5×333<U+FE0F>3{18}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3333<U+FE0F>3{17}=",
+    "rc": "5×3333<U+FE0F>3{17}=",
+    "v21": "5×3333<U+FE0F>3{17}=",
+    "v21_outcome": "correct",
+    "marked": "5×3333<U+FE0F>3{17}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×33333<U+FE0F>3{16}=",
+    "rc": "5×33333<U+FE0F>3{16}=",
+    "v21": "5×33333<U+FE0F>3{16}=",
+    "v21_outcome": "correct",
+    "marked": "5×33333<U+FE0F>3{16}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×333333<U+FE0F>3{15}=",
+    "rc": "5×333333<U+FE0F>3{15}=",
+    "v21": "5×333333<U+FE0F>3{15}=",
+    "v21_outcome": "correct",
+    "marked": "5×333333<U+FE0F>3{15}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{7}<U+FE0F>3{14}=",
+    "rc": "5×3{7}<U+FE0F>3{14}=",
+    "v21": "5×3{7}<U+FE0F>3{14}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{7}<U+FE0F>3{14}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{8}<U+FE0F>3{13}=",
+    "rc": "5×3{8}<U+FE0F>3{13}=",
+    "v21": "5×3{8}<U+FE0F>3{13}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{8}<U+FE0F>3{13}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{9}<U+FE0F>3{12}=",
+    "rc": "5×3{9}<U+FE0F>3{12}=",
+    "v21": "5×3{9}<U+FE0F>3{12}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{9}<U+FE0F>3{12}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{10}<U+FE0F>3{11}=",
+    "rc": "5×3{10}<U+FE0F>3{11}=",
+    "v21": "5×3{10}<U+FE0F>3{11}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{10}<U+FE0F>3{11}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{11}<U+FE0F>3{10}=",
+    "rc": "5×3{11}<U+FE0F>3{10}=",
+    "v21": "5×3{11}<U+FE0F>3{10}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{11}<U+FE0F>3{10}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{12}<U+FE0F>3{9}=",
+    "rc": "5×3{12}<U+FE0F>3{9}=",
+    "v21": "5×3{12}<U+FE0F>3{9}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{12}<U+FE0F>3{9}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{13}<U+FE0F>3{8}=",
+    "rc": "5×3{13}<U+FE0F>3{8}=",
+    "v21": "5×3{13}<U+FE0F>3{8}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{13}<U+FE0F>3{8}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{14}<U+FE0F>3{7}=",
+    "rc": "5×3{14}<U+FE0F>3{7}=",
+    "v21": "5×3{14}<U+FE0F>3{7}=",
+    "v21_outcome": "correct",
+    "marked": "5×3{14}<U+FE0F>3{7}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{15}<U+FE0F>333333=",
+    "rc": "5×3{15}<U+FE0F>333333=",
+    "v21": "5×3{15}<U+FE0F>333333=",
+    "v21_outcome": "correct",
+    "marked": "5×3{15}<U+FE0F>333333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{16}<U+FE0F>33333=",
+    "rc": "5×3{16}<U+FE0F>33333=",
+    "v21": "5×3{16}<U+FE0F>33333=",
+    "v21_outcome": "correct",
+    "marked": "5×3{16}<U+FE0F>33333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{17}<U+FE0F>3333=",
+    "rc": "5×3{17}<U+FE0F>3333=",
+    "v21": "5×3{17}<U+FE0F>3333=",
+    "v21_outcome": "correct",
+    "marked": "5×3{17}<U+FE0F>3333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{18}<U+FE0F>333=",
+    "rc": "5×3{18}<U+FE0F>333=",
+    "v21": "5×3{18}<U+FE0F>333=",
+    "v21_outcome": "correct",
+    "marked": "5×3{18}<U+FE0F>333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{19}<U+FE0F>33=",
+    "rc": "5×3{19}<U+FE0F>33=",
+    "v21": "5×3{19}<U+FE0F>33=",
+    "v21_outcome": "correct",
+    "marked": "5×3{19}<U+FE0F>33=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{20}<U+FE0F>3=",
+    "rc": "5×3{20}<U+FE0F>3=",
+    "v21": "5×3{20}<U+FE0F>3=",
+    "v21_outcome": "correct",
+    "marked": "5×3{20}<U+FE0F>3=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "5×3{21}<U+FE0F>=",
+    "rc": "5×3{21}<U+FE0F>=",
+    "v21": "5×3{21}<U+FE0F>=",
+    "v21_outcome": "correct",
+    "marked": "5×3{21}<U+FE0F>=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "5͏×3{21}=",
+    "rc": "5͏×3{21}=",
+    "v21": "5͏×3{21}=",
+    "v21_outcome": "correct",
+    "marked": "5͏×3{21}=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "5×͏3{21}=",
+    "rc": "5×͏3{21}=",
+    "v21": "5×͏3{21}=",
+    "v21_outcome": "correct",
+    "marked": "5×͏3{21}=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "5×3͏3{20}=",
+    "rc": "5×3͏3{20}=",
+    "v21": "5×3͏3{20}=",
+    "v21_outcome": "correct",
+    "marked": "5×3͏3{20}=⍰"
+   }
+  ],
+  "differs_v21": 577,
+  "wrong_count": 6,
+  "cosmetic_count": 236
+ },
+ "Regular 3.4.0": {
+  "lines": 1530,
+  "outcomes": {
+   "correct": 1530
+  },
+  "states": {
+   "result_plain": 581,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 697,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Regular 8.0.0": {
+  "lines": 1530,
+  "outcomes": {
+   "correct": 1530
+  },
+  "states": {
+   "result_plain": 581,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 697,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Regular 11.0.0": {
+  "lines": 1530,
+  "outcomes": {
+   "correct": 1530
+  },
+  "states": {
+   "result_plain": 581,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 697,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Regular 14.2.1": {
+  "lines": 1530,
+  "outcomes": {
+   "correct": 1530
+  },
+  "states": {
+   "result_plain": 581,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 697,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Regular 15.2.0": {
+  "lines": 1530,
+  "outcomes": {
+   "correct": 1530
+  },
+  "states": {
+   "result_plain": 581,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 697,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 2.6.4": {
+  "lines": 1524,
+  "outcomes": {
+   "correct": 1279,
+   "WRONG": 242,
+   "no_result": 3
+  },
+  "states": {
+   "result_plain": 564,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 3,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 60
+  },
+  "wrong": [
+   {
+    "piece": "VS16",
+    "input": "=1+1= 1<U+FE0F>000/7=",
+    "rc": "=1+1=2 1<U+FE0F>000/7=",
+    "v21": "=1+1=2 1<U+FE0F>000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1+1= 10<U+FE0F>00/7=",
+    "rc": "=1+1=2 10<U+FE0F>00/7=",
+    "v21": "=1+1=2 10<U+FE0F>00/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1+1= 100<U+FE0F>0/7=",
+    "rc": "=1+1=2 100<U+FE0F>0/7=",
+    "v21": "=1+1=2 100<U+FE0F>0/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+1= 1͏000/7=",
+    "rc": "=1+1=2 1͏000/7=",
+    "v21": "=1+1=2 1͏000/7=",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+1= 10͏00/7=",
+    "rc": "=1+1=2 10͏00/7=",
+    "v21": "=1+1=2 10͏00/7=",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+1= 100͏0/7=",
+    "rc": "=1+1=2 100͏0/7=",
+    "v21": "=1+1=2 100͏0/7=",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "cosmetic": [
+   {
+    "piece": "VS16",
+    "input": "=1<U+FE0F>234+1=",
+    "rc": "=1<U+FE0F>234+1=1235",
+    "v21": "=1<U+FE0F>234+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=12<U+FE0F>34+1=",
+    "rc": "=12<U+FE0F>34+1=1235",
+    "v21": "=12<U+FE0F>34+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=123<U+FE0F>4+1=",
+    "rc": "=123<U+FE0F>4+1=1235",
+    "v21": "=123<U+FE0F>4+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1234<U+FE0F>+1=",
+    "rc": "=1234<U+FE0F>+1=1235",
+    "v21": "=1234<U+FE0F>+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1234+<U+FE0F>1=",
+    "rc": "=1234+<U+FE0F>1=1235",
+    "v21": "=1234+<U+FE0F>1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1234+1<U+FE0F>=",
+    "rc": "=1234+1<U+FE0F>=1235",
+    "v21": "=1234+1<U+FE0F>=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1͏234+1=",
+    "rc": "=1͏234+1=1235",
+    "v21": "=1͏234+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=12͏34+1=",
+    "rc": "=12͏34+1=1235",
+    "v21": "=12͏34+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=123͏4+1=",
+    "rc": "=123͏4+1=1235",
+    "v21": "=123͏4+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1234͏+1=",
+    "rc": "=1234͏+1=1235",
+    "v21": "=1234͏+1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1234+͏1=",
+    "rc": "=1234+͏1=1235",
+    "v21": "=1234+͏1=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1234+1͏=",
+    "rc": "=1234+1͏=1235",
+    "v21": "=1234+1͏=1235",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1<U+FE0F>+1= 1000/7=",
+    "rc": "=1<U+FE0F>+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1<U+FE0F>+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1+<U+FE0F>1= 1000/7=",
+    "rc": "=1+<U+FE0F>1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+<U+FE0F>1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1+1<U+FE0F>= 1000/7=",
+    "rc": "=1+1<U+FE0F>=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1<U+FE0F>=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1+1= 1000<U+FE0F>/7=",
+    "rc": "=1+1=2 1000<U+FE0F>/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1=2 1000<U+FE0F>/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1+1= 1000/<U+FE0F>7=",
+    "rc": "=1+1=2 1000/<U+FE0F>7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1=2 1000/<U+FE0F>7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1+1= 1000/7<U+FE0F>=",
+    "rc": "=1+1=2 1000/7<U+FE0F>=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1=2 1000/7<U+FE0F>=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1͏+1= 1000/7=",
+    "rc": "=1͏+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1͏+1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+͏1= 1000/7=",
+    "rc": "=1+͏1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+͏1=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+1͏= 1000/7=",
+    "rc": "=1+1͏=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1͏=2 1000/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+1= 1000͏/7=",
+    "rc": "=1+1=2 1000͏/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1=2 1000͏/7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+1= 1000/͏7=",
+    "rc": "=1+1=2 1000/͏7=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1=2 1000/͏7=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1+1= 1000/7͏=",
+    "rc": "=1+1=2 1000/7͏=142.8̅5̅7̅1̅4̅2̅",
+    "v21": "=1+1=2 1000/7͏=142.8̅5̅7̅1̅4̅2̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=12<U+FE0F>×34=",
+    "rc": "=12<U+FE0F>×34=408",
+    "v21": "=12<U+FE0F>×34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=12×<U+FE0F>34=",
+    "rc": "=12×<U+FE0F>34=408",
+    "v21": "=12×<U+FE0F>34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=12×3<U+FE0F>4=",
+    "rc": "=12×3<U+FE0F>4=408",
+    "v21": "=12×3<U+FE0F>4=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=12×34<U+FE0F>=",
+    "rc": "=12×34<U+FE0F>=408",
+    "v21": "=12×34<U+FE0F>=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=12͏×34=",
+    "rc": "=12͏×34=408",
+    "v21": "=12͏×34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=12×͏34=",
+    "rc": "=12×͏34=408",
+    "v21": "=12×͏34=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=12×3͏4=",
+    "rc": "=12×3͏4=408",
+    "v21": "=12×3͏4=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=12×34͏=",
+    "rc": "=12×34͏=408",
+    "v21": "=12×34͏=408",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=100<U+FE0F>/7=",
+    "rc": "=100<U+FE0F>/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "=100<U+FE0F>/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=100/<U+FE0F>7=",
+    "rc": "=100/<U+FE0F>7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "=100/<U+FE0F>7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=100/7<U+FE0F>=",
+    "rc": "=100/7<U+FE0F>=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "=100/7<U+FE0F>=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=100͏/7=",
+    "rc": "=100͏/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "=100͏/7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=100/͏7=",
+    "rc": "=100/͏7=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "=100/͏7=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=100/7͏=",
+    "rc": "=100/7͏=14.2̅8̅5̅7̅1̅4̅",
+    "v21": "=100/7͏=14.2̅8̅5̅7̅1̅4̅",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1<U+FE0F>1{20}+1=",
+    "rc": "=1<U+FE0F>1{20}+1=1{20}2",
+    "v21": "=1<U+FE0F>1{20}+1=1{20}2",
+    "v21_outcome": "WRONG"
+   },
+   {
+    "piece": "VS16",
+    "input": "=11<U+FE0F>1{19}+1=",
+    "rc": "=11<U+FE0F>1{19}+1=1{20}2",
+    "v21": "=11<U+FE0F>1{19}+1=1{20}2",
+    "v21_outcome": "WRONG"
+   }
+  ],
+  "false_mark": [
+   {
+    "piece": "VS16",
+    "input": "=1<U+FE0F>1{160}+1=",
+    "rc": "=1<U+FE0F>1{160}+1=",
+    "v21": "=1<U+FE0F>1{160}+1=",
+    "v21_outcome": "correct",
+    "marked": "=1<U+FE0F>1{160}+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=11<U+FE0F>1{159}+1=",
+    "rc": "=11<U+FE0F>1{159}+1=",
+    "v21": "=11<U+FE0F>1{159}+1=",
+    "v21_outcome": "correct",
+    "marked": "=11<U+FE0F>1{159}+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1{81}<U+FE0F>1{80}+1=",
+    "rc": "=1{81}<U+FE0F>1{80}+1=",
+    "v21": "=1{81}<U+FE0F>1{80}+1=",
+    "v21_outcome": "correct",
+    "marked": "=1{81}<U+FE0F>1{80}+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1{160}<U+FE0F>1+1=",
+    "rc": "=1{160}<U+FE0F>1+1=",
+    "v21": "=1{160}<U+FE0F>1+1=",
+    "v21_outcome": "correct",
+    "marked": "=1{160}<U+FE0F>1+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1{161}<U+FE0F>+1=",
+    "rc": "=1{161}<U+FE0F>+1=",
+    "v21": "=1{161}<U+FE0F>+1=",
+    "v21_outcome": "correct",
+    "marked": "=1{161}<U+FE0F>+1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1{161}+<U+FE0F>1=",
+    "rc": "=1{161}+<U+FE0F>1=",
+    "v21": "=1{161}+<U+FE0F>1=",
+    "v21_outcome": "correct",
+    "marked": "=1{161}+<U+FE0F>1=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=1{161}+1<U+FE0F>=",
+    "rc": "=1{161}+1<U+FE0F>=",
+    "v21": "=1{161}+1<U+FE0F>=",
+    "v21_outcome": "correct",
+    "marked": "=1{161}+1<U+FE0F>=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1͏1{160}+1=",
+    "rc": "=1͏1{160}+1=",
+    "v21": "=1͏1{160}+1=",
+    "v21_outcome": "correct",
+    "marked": "=1͏1{160}+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=11͏1{159}+1=",
+    "rc": "=11͏1{159}+1=",
+    "v21": "=11͏1{159}+1=",
+    "v21_outcome": "correct",
+    "marked": "=11͏1{159}+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1{81}͏1{80}+1=",
+    "rc": "=1{81}͏1{80}+1=",
+    "v21": "=1{81}͏1{80}+1=",
+    "v21_outcome": "correct",
+    "marked": "=1{81}͏1{80}+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1{160}͏1+1=",
+    "rc": "=1{160}͏1+1=",
+    "v21": "=1{160}͏1+1=",
+    "v21_outcome": "correct",
+    "marked": "=1{160}͏1+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1{161}͏+1=",
+    "rc": "=1{161}͏+1=",
+    "v21": "=1{161}͏+1=",
+    "v21_outcome": "correct",
+    "marked": "=1{161}͏+1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1{161}+͏1=",
+    "rc": "=1{161}+͏1=",
+    "v21": "=1{161}+͏1=",
+    "v21_outcome": "correct",
+    "marked": "=1{161}+͏1=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=1{161}+1͏=",
+    "rc": "=1{161}+1͏=",
+    "v21": "=1{161}+1͏=",
+    "v21_outcome": "correct",
+    "marked": "=1{161}+1͏=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5<U+FE0F>×3{21}=",
+    "rc": "=5<U+FE0F>×3{21}=",
+    "v21": "=5<U+FE0F>×3{21}=",
+    "v21_outcome": "correct",
+    "marked": "=5<U+FE0F>×3{21}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×<U+FE0F>3{21}=",
+    "rc": "=5×<U+FE0F>3{21}=",
+    "v21": "=5×<U+FE0F>3{21}=",
+    "v21_outcome": "correct",
+    "marked": "=5×<U+FE0F>3{21}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3<U+FE0F>3{20}=",
+    "rc": "=5×3<U+FE0F>3{20}=",
+    "v21": "=5×3<U+FE0F>3{20}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3<U+FE0F>3{20}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×33<U+FE0F>3{19}=",
+    "rc": "=5×33<U+FE0F>3{19}=",
+    "v21": "=5×33<U+FE0F>3{19}=",
+    "v21_outcome": "correct",
+    "marked": "=5×33<U+FE0F>3{19}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×333<U+FE0F>3{18}=",
+    "rc": "=5×333<U+FE0F>3{18}=",
+    "v21": "=5×333<U+FE0F>3{18}=",
+    "v21_outcome": "correct",
+    "marked": "=5×333<U+FE0F>3{18}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3333<U+FE0F>3{17}=",
+    "rc": "=5×3333<U+FE0F>3{17}=",
+    "v21": "=5×3333<U+FE0F>3{17}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3333<U+FE0F>3{17}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×33333<U+FE0F>3{16}=",
+    "rc": "=5×33333<U+FE0F>3{16}=",
+    "v21": "=5×33333<U+FE0F>3{16}=",
+    "v21_outcome": "correct",
+    "marked": "=5×33333<U+FE0F>3{16}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×333333<U+FE0F>3{15}=",
+    "rc": "=5×333333<U+FE0F>3{15}=",
+    "v21": "=5×333333<U+FE0F>3{15}=",
+    "v21_outcome": "correct",
+    "marked": "=5×333333<U+FE0F>3{15}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{7}<U+FE0F>3{14}=",
+    "rc": "=5×3{7}<U+FE0F>3{14}=",
+    "v21": "=5×3{7}<U+FE0F>3{14}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{7}<U+FE0F>3{14}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{8}<U+FE0F>3{13}=",
+    "rc": "=5×3{8}<U+FE0F>3{13}=",
+    "v21": "=5×3{8}<U+FE0F>3{13}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{8}<U+FE0F>3{13}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{9}<U+FE0F>3{12}=",
+    "rc": "=5×3{9}<U+FE0F>3{12}=",
+    "v21": "=5×3{9}<U+FE0F>3{12}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{9}<U+FE0F>3{12}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{10}<U+FE0F>3{11}=",
+    "rc": "=5×3{10}<U+FE0F>3{11}=",
+    "v21": "=5×3{10}<U+FE0F>3{11}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{10}<U+FE0F>3{11}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{11}<U+FE0F>3{10}=",
+    "rc": "=5×3{11}<U+FE0F>3{10}=",
+    "v21": "=5×3{11}<U+FE0F>3{10}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{11}<U+FE0F>3{10}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{12}<U+FE0F>3{9}=",
+    "rc": "=5×3{12}<U+FE0F>3{9}=",
+    "v21": "=5×3{12}<U+FE0F>3{9}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{12}<U+FE0F>3{9}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{13}<U+FE0F>3{8}=",
+    "rc": "=5×3{13}<U+FE0F>3{8}=",
+    "v21": "=5×3{13}<U+FE0F>3{8}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{13}<U+FE0F>3{8}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{14}<U+FE0F>3{7}=",
+    "rc": "=5×3{14}<U+FE0F>3{7}=",
+    "v21": "=5×3{14}<U+FE0F>3{7}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{14}<U+FE0F>3{7}=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{15}<U+FE0F>333333=",
+    "rc": "=5×3{15}<U+FE0F>333333=",
+    "v21": "=5×3{15}<U+FE0F>333333=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{15}<U+FE0F>333333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{16}<U+FE0F>33333=",
+    "rc": "=5×3{16}<U+FE0F>33333=",
+    "v21": "=5×3{16}<U+FE0F>33333=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{16}<U+FE0F>33333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{17}<U+FE0F>3333=",
+    "rc": "=5×3{17}<U+FE0F>3333=",
+    "v21": "=5×3{17}<U+FE0F>3333=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{17}<U+FE0F>3333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{18}<U+FE0F>333=",
+    "rc": "=5×3{18}<U+FE0F>333=",
+    "v21": "=5×3{18}<U+FE0F>333=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{18}<U+FE0F>333=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{19}<U+FE0F>33=",
+    "rc": "=5×3{19}<U+FE0F>33=",
+    "v21": "=5×3{19}<U+FE0F>33=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{19}<U+FE0F>33=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{20}<U+FE0F>3=",
+    "rc": "=5×3{20}<U+FE0F>3=",
+    "v21": "=5×3{20}<U+FE0F>3=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{20}<U+FE0F>3=⍰"
+   },
+   {
+    "piece": "VS16",
+    "input": "=5×3{21}<U+FE0F>=",
+    "rc": "=5×3{21}<U+FE0F>=",
+    "v21": "=5×3{21}<U+FE0F>=",
+    "v21_outcome": "correct",
+    "marked": "=5×3{21}<U+FE0F>=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=5͏×3{21}=",
+    "rc": "=5͏×3{21}=",
+    "v21": "=5͏×3{21}=",
+    "v21_outcome": "correct",
+    "marked": "=5͏×3{21}=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=5×͏3{21}=",
+    "rc": "=5×͏3{21}=",
+    "v21": "=5×͏3{21}=",
+    "v21_outcome": "correct",
+    "marked": "=5×͏3{21}=⍰"
+   },
+   {
+    "piece": "CGJ",
+    "input": "=5×3͏3{20}=",
+    "rc": "=5×3͏3{20}=",
+    "v21": "=5×3͏3{20}=",
+    "v21_outcome": "correct",
+    "marked": "=5×3͏3{20}=⍰"
+   }
+  ],
+  "differs_v21": 578,
+  "wrong_count": 6,
+  "cosmetic_count": 236
+ },
+ "Strict 3.4.0": {
+  "lines": 1524,
+  "outcomes": {
+   "correct": 1524
+  },
+  "states": {
+   "result_plain": 579,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 698,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 8.0.0": {
+  "lines": 1524,
+  "outcomes": {
+   "correct": 1524
+  },
+  "states": {
+   "result_plain": 579,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 698,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 11.0.0": {
+  "lines": 1524,
+  "outcomes": {
+   "correct": 1524
+  },
+  "states": {
+   "result_plain": 579,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 698,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 14.2.1": {
+  "lines": 1524,
+  "outcomes": {
+   "correct": 1524
+  },
+  "states": {
+   "result_plain": 579,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 698,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 15.2.0": {
+  "lines": 1524,
+  "outcomes": {
+   "correct": 1524
+  },
+  "states": {
+   "result_plain": 579,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 74,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 698,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ }
+}

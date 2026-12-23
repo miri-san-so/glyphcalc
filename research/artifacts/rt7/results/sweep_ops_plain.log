@@ -1,0 +1,43 @@
+03:31:34 2.6.4 Regular plain chunk 2128 shapes
+03:31:34 2.6.4 Regular plain chunk 1797 shapes
+03:31:44 2.6.4 Regular plain chunk 3416 shapes
+03:31:44 2.6.4 Regular plain chunk 2379 shapes
+03:31:44 2.6.4 Regular plain chunk 1707 shapes
+03:31:44 2.6.4 Regular plain chunk 1965 shapes
+03:31:47 2.6.4 Strict plain chunk 2127 shapes
+03:31:48 2.6.4 Strict plain chunk 1796 shapes
+03:31:58 2.6.4 Strict plain chunk 3418 shapes
+03:31:58 2.6.4 Strict plain chunk 2384 shapes
+03:31:58 2.6.4 Strict plain chunk 1737 shapes
+03:31:58 2.6.4 Strict plain chunk 1974 shapes
+03:32:18 14.2.1 Regular plain chunk 11542 shapes
+03:32:18 14.2.1 Regular plain chunk 9705 shapes
+03:33:27 14.2.1 Regular plain chunk 31497 shapes
+03:33:27 14.2.1 Regular plain chunk 16856 shapes
+03:33:27 14.2.1 Regular plain chunk 11835 shapes
+03:33:27 14.2.1 Regular plain chunk 8591 shapes
+03:33:38 14.2.1 Strict plain chunk 11599 shapes
+03:33:48 14.2.1 Strict plain chunk 9764 shapes
+03:34:49 14.2.1 Strict plain chunk 31579 shapes
+03:34:49 14.2.1 Strict plain chunk 16928 shapes
+03:34:49 14.2.1 Strict plain chunk 12342 shapes
+03:34:49 14.2.1 Strict plain chunk 8802 shapes
+03:35:10 15.2.0 Regular plain chunk 13220 shapes
+03:35:10 15.2.0 Regular plain chunk 10993 shapes
+03:36:18 15.2.0 Regular plain chunk 33648 shapes
+03:36:18 15.2.0 Regular plain chunk 18434 shapes
+03:36:18 15.2.0 Regular plain chunk 13886 shapes
+03:36:18 15.2.0 Regular plain chunk 10397 shapes
+03:36:35 15.2.0 Strict plain chunk 13322 shapes
+03:36:40 15.2.0 Strict plain chunk 11101 shapes
+03:37:44 15.2.0 Strict plain chunk 33779 shapes
+03:37:44 15.2.0 Strict plain chunk 18572 shapes
+03:37:44 15.2.0 Strict plain chunk 14521 shapes
+03:37:44 15.2.0 Strict plain chunk 10681 shapes
+2.6.4 Regular plain: shapes 13392 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 55} gaps 8479 decoder_disagree 0 clean_problems 1
+2.6.4 Strict plain: shapes 13436 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 55} gaps 8624 decoder_disagree 0 clean_problems 1
+14.2.1 Regular plain: shapes 90026 WRONG 24 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 23517 decoder_disagree 0 clean_problems 0
+14.2.1 Strict plain: shapes 91014 WRONG 24 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 24361 decoder_disagree 0 clean_problems 0
+15.2.0 Regular plain: shapes 100578 WRONG 24 pending 7854 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 23806 decoder_disagree 0 clean_problems 0
+15.2.0 Strict plain: shapes 101976 WRONG 24 pending 8002 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 24675 decoder_disagree 0 clean_problems 0
+seconds 447.4

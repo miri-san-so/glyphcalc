@@ -1,0 +1,219 @@
+[chromium] {'changed': 60, 'unchanged': 112, 'flagged': 60}
+    Reg pre '2+2=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-008.png
+    Reg pre '2+2=5<U+FE0E>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-009.png
+    Reg pre '2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-010.png
+    Reg pre '2+2= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-011.png
+    Reg pre '2+2=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-013.png
+    Reg pre '2+2=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-017.png
+    Reg pre '2+2=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-018.png
+    Reg pre '1{161}+1=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-028.png
+    Reg pre '1{161}+1=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-029.png
+    Reg pre '1{161}+1=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-030.png
+    Reg pre '1{161}+1= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-031.png
+    Reg pre '1{161}+1=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-033.png
+    Reg pre '1{161}+1=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-037.png
+    Reg pre '1{161}+1=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-038.png
+    Reg pre '5×3{21}=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-048.png
+    Reg pre '5×3{21}=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-049.png
+    Reg pre '5×3{21}=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-050.png
+    Reg pre '5×3{21}= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-051.png
+    Reg pre '5×3{21}=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-053.png
+    Reg pre '5×3{21}=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-057.png
+    Reg pre '5×3{21}=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-058.png
+    Reg pre '10-3=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-068.png
+    Reg pre '10-3=5<U+FE0E>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-069.png
+    Reg pre '10-3=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-070.png
+    Reg pre '10-3= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-071.png
+    Reg pre '10-3=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-073.png
+    Reg pre '10-3=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-077.png
+    Reg pre '10-3=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-078.png
+    Reg pre '1+1=2<U+FE0F><U+20E3> <U+2705>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-080.png
+    Reg pre '3×3=9<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-081.png
+    Str pre '=2+2=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-094.png
+    Str pre '=2+2=5<U+FE0E>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-095.png
+    Str pre '=2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-096.png
+    Str pre '=2+2= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-097.png
+    Str pre '=2+2=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-099.png
+    Str pre '=2+2=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-103.png
+    Str pre '=2+2=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-104.png
+    Str pre '=1{161}+1=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-114.png
+    Str pre '=1{161}+1=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-115.png
+    Str pre '=1{161}+1=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-116.png
+    Str pre '=1{161}+1= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-117.png
+    Str pre '=1{161}+1=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-119.png
+    Str pre '=1{161}+1=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-123.png
+    Str pre '=1{161}+1=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-124.png
+    Str pre '=5×3{21}=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-134.png
+    Str pre '=5×3{21}=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-135.png
+    Str pre '=5×3{21}=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-136.png
+    Str pre '=5×3{21}= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-137.png
+    Str pre '=5×3{21}=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-139.png
+    Str pre '=5×3{21}=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-143.png
+    Str pre '=5×3{21}=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-chromium-144.png
+    Str pre '=10-3=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-154.png
+    Str pre '=10-3=5<U+FE0E>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-155.png
+    Str pre '=10-3=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-156.png
+    Str pre '=10-3= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-157.png
+    Str pre '=10-3=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-159.png
+    Str pre '=10-3=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-163.png
+    Str pre '=10-3=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-164.png
+    Str pre '=1+1=2<U+FE0F><U+20E3> <U+2705>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-166.png
+    Str pre '=3×3=9<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-chromium-167.png
+[firefox] {'changed': 88, 'unchanged': 84, 'flagged': 88}
+    Reg pre '2+2=<U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-002.png
+    Reg pre '2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-004.png
+    Reg pre '2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-005.png
+    Reg pre '2+2=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-008.png
+    Reg pre '2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-010.png
+    Reg pre '2+2= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-011.png
+    Reg pre '2+2=5<U+1F3FD>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-012.png
+    Reg pre '2+2=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-013.png
+    Reg pre '2+2=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-017.png
+    Reg pre '2+2=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-018.png
+    Reg pre '2+2=<U+00A0><U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-019.png
+    Reg pre '1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-024.png
+    Reg pre '1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-025.png
+    Reg pre '1{161}+1=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-028.png
+    Reg pre '1{161}+1=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-030.png
+    Reg pre '1{161}+1= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-031.png
+    Reg pre '1{161}+1=5<U+1F3FD>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-032.png
+    Reg pre '1{161}+1=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-033.png
+    Reg pre '1{161}+1=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-037.png
+    Reg pre '1{161}+1=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-038.png
+    Reg pre '5×3{21}=<U+00A0>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-042.png
+    Reg pre '5×3{21}=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-044.png
+    Reg pre '5×3{21}=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-045.png
+    Reg pre '5×3{21}=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-048.png
+    Reg pre '5×3{21}=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-050.png
+    Reg pre '5×3{21}= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-051.png
+    Reg pre '5×3{21}=5<U+1F3FD>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-052.png
+    Reg pre '5×3{21}=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-053.png
+    Reg pre '5×3{21}=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-057.png
+    Reg pre '5×3{21}=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-058.png
+    Reg pre '5×3{21}=<U+00A0><U+00A0>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-059.png
+    Reg pre '10-3=<U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-062.png
+    Reg pre '10-3=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-064.png
+    Reg pre '10-3=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-065.png
+    Reg pre '10-3=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-068.png
+    Reg pre '10-3=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-070.png
+    Reg pre '10-3= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-071.png
+    Reg pre '10-3=5<U+1F3FD>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-072.png
+    Reg pre '10-3=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-073.png
+    Reg pre '10-3=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-077.png
+    Reg pre '10-3=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-078.png
+    Reg pre '10-3=<U+00A0><U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-079.png
+    Reg pre '1+1=2<U+FE0F><U+20E3> <U+2705>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-080.png
+    Reg pre '3×3=9<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-081.png
+    Str pre '=2+2=<U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-088.png
+    Str pre '=2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-090.png
+    Str pre '=2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-091.png
+    Str pre '=2+2=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-094.png
+    Str pre '=2+2=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-096.png
+    Str pre '=2+2= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-097.png
+    Str pre '=2+2=5<U+1F3FD>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-098.png
+    Str pre '=2+2=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-099.png
+    Str pre '=2+2=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-103.png
+    Str pre '=2+2=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-104.png
+    Str pre '=2+2=<U+00A0><U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-105.png
+    Str pre '=1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-110.png
+    Str pre '=1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-111.png
+    Str pre '=1{161}+1=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-114.png
+    Str pre '=1{161}+1=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-116.png
+    Str pre '=1{161}+1= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-117.png
+    Str pre '=1{161}+1=5<U+1F3FD>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-118.png
+    Str pre '=1{161}+1=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-119.png
+    Str pre '=1{161}+1=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-123.png
+    Str pre '=1{161}+1=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-124.png
+    Str pre '=5×3{21}=<U+00A0>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-128.png
+    Str pre '=5×3{21}=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-130.png
+    Str pre '=5×3{21}=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-131.png
+    Str pre '=5×3{21}=5<U+FE0F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-134.png
+    Str pre '=5×3{21}=5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-136.png
+    Str pre '=5×3{21}= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-137.png
+    Str pre '=5×3{21}=5<U+1F3FD>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-138.png
+    Str pre '=5×3{21}=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-139.png
+    Str pre '=5×3{21}=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-143.png
+    Str pre '=5×3{21}=<U+00A0>5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-144.png
+    Str pre '=5×3{21}=<U+00A0><U+00A0>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-firefox-145.png
+    Str pre '=10-3=<U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-148.png
+    Str pre '=10-3=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-150.png
+    Str pre '=10-3=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-151.png
+    Str pre '=10-3=5<U+FE0F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-154.png
+    Str pre '=10-3=5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-156.png
+    Str pre '=10-3= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-157.png
+    Str pre '=10-3=5<U+1F3FD>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-158.png
+    Str pre '=10-3=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-159.png
+    Str pre '=10-3=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-163.png
+    Str pre '=10-3=<U+00A0>5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-164.png
+    Str pre '=10-3=<U+00A0><U+00A0>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-165.png
+    Str pre '=1+1=2<U+FE0F><U+20E3> <U+2705>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-166.png
+    Str pre '=3×3=9<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-firefox-167.png
+[webkit] {'changed': 68, 'unchanged': 104, 'flagged': 68}
+    Reg pre '2+2= 5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-001.png
+    Reg pre '2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-004.png
+    Reg pre '2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-005.png
+    Reg pre '2+2=<U+200D>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-006.png
+    Reg pre '2+2=5<U+FE0E>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-009.png
+    Reg pre '2+2= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=0.74 guard-webkit-011.png
+    Reg pre '2+2=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-013.png
+    Reg pre '2+2=5<U+E0031>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-014.png
+    Reg pre '2+2=5<U+E007F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-015.png
+    Reg pre '2+2=<U+180E>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-016.png
+    Reg pre '2+2=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.74 guard-webkit-017.png
+    Reg pre '1{161}+1= 5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-021.png
+    Reg pre '1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-024.png
+    Reg pre '1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-025.png
+    Reg pre '1{161}+1=<U+200D>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-026.png
+    Reg pre '1{161}+1=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-029.png
+    Reg pre '1{161}+1= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=-0.26 guard-webkit-031.png
+    Reg pre '1{161}+1=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-033.png
+    Reg pre '1{161}+1=5<U+E0031>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-034.png
+    Reg pre '1{161}+1=5<U+E007F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-035.png
+    Reg pre '1{161}+1=<U+180E>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-036.png
+    Reg pre '1{161}+1=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.74 guard-webkit-037.png
+    Reg pre '5×3{21}= 5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-041.png
+    Reg pre '5×3{21}=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-044.png
+    Reg pre '5×3{21}=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-045.png
+    Reg pre '5×3{21}=<U+200D>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-046.png
+    Reg pre '5×3{21}=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-049.png
+    Reg pre '5×3{21}= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=-0.26 guard-webkit-051.png
+    Reg pre '5×3{21}=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-053.png
+    Reg pre '5×3{21}=5<U+E0031>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-054.png
+    Reg pre '5×3{21}=5<U+E007F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-055.png
+    Reg pre '5×3{21}=<U+180E>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-056.png
+    Reg pre '5×3{21}=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.74 guard-webkit-057.png
+    Reg pre '2+2=<U+00A0>5 1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-082.png
+    Str pre '=2+2= 5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-087.png
+    Str pre '=2+2=<U+200B>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-090.png
+    Str pre '=2+2=<U+2060>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-091.png
+    Str pre '=2+2=<U+200D>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-092.png
+    Str pre '=2+2=5<U+FE0E>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-095.png
+    Str pre '=2+2= 5<U+FE0F><U+20E3>' cells=1.0 marks=0.0 single=0/0 v21=0.74 guard-webkit-097.png
+    Str pre '=2+2=<U+200F>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-099.png
+    Str pre '=2+2=5<U+E0031>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-100.png
+    Str pre '=2+2=5<U+E007F>' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-101.png
+    Str pre '=2+2=<U+180E>5' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-102.png
+    Str pre '=2+2=(5<U+FE0F>)' cells=1.0 marks=0.0 single=0/0 v21=1.74 guard-webkit-103.png
+    Str pre '=1{161}+1= 5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-107.png
+    Str pre '=1{161}+1=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-110.png
+    Str pre '=1{161}+1=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-111.png
+    Str pre '=1{161}+1=<U+200D>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-112.png
+    Str pre '=1{161}+1=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-115.png
+    Str pre '=1{161}+1= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=-0.26 guard-webkit-117.png
+    Str pre '=1{161}+1=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-119.png
+    Str pre '=1{161}+1=5<U+E0031>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-120.png
+    Str pre '=1{161}+1=5<U+E007F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-121.png
+    Str pre '=1{161}+1=<U+180E>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-122.png
+    Str pre '=1{161}+1=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.74 guard-webkit-123.png
+    Str pre '=5×3{21}= 5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-127.png
+    Str pre '=5×3{21}=<U+200B>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-130.png
+    Str pre '=5×3{21}=<U+2060>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-131.png
+    Str pre '=5×3{21}=<U+200D>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-132.png
+    Str pre '=5×3{21}=5<U+FE0E>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-135.png
+    Str pre '=5×3{21}= 5<U+FE0F><U+20E3>' cells=0.0 marks=1.0 single=0/0 v21=-0.26 guard-webkit-137.png
+    Str pre '=5×3{21}=<U+200F>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-139.png
+    Str pre '=5×3{21}=5<U+E0031>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-140.png
+    Str pre '=5×3{21}=5<U+E007F>' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-141.png
+    Str pre '=5×3{21}=<U+180E>5' cells=0.0 marks=1.0 single=0/0 v21=0.0 guard-webkit-142.png
+    Str pre '=5×3{21}=(5<U+FE0F>)' cells=0.0 marks=1.0 single=0/0 v21=0.74 guard-webkit-143.png
+    Str pre '=2+2=<U+00A0>5 =1+1=' cells=1.0 marks=0.0 single=0/0 v21=1.0 guard-webkit-168.png
