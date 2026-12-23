@@ -36,7 +36,7 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
   div         da{v} q{d}_{r}_{v}                          copied A, quotient digit + running remainder
   back end    h{v} hMinus hRem hErr                       final hidden result (after ZEROS)
               eqDone                                      '=' of a finished expression (SEAL)
-              hs{v} hsMinus hsRem hsErr bqs               sealed hidden result (SEAL)
+              hs{v} hsMinus hsRem hsErr                   sealed hidden result (SEAL)
               res{v} resMinus resRem resErr               visible, underlined result (SEAL writes
                                                           the last one, REVEAL the rest)
 
@@ -60,7 +60,6 @@ SIGNS = (SIGN_POSITIVE, SIGN_NEGATIVE)
 
 GLYPH_PAD_A = "pad"
 GLYPH_BLANK = "bq"
-GLYPH_BLANK_SEALED = "bqs"
 GLYPH_DEAD = "dead"
 GLYPH_SLOT = {
     constants.OPERATOR_ADD: "slotA",
@@ -88,6 +87,12 @@ EXHAUSTED_SUFFIX = "x"
 A_EXHAUSTED_PREFIX = {
     constants.OPERATOR_ADD: "sx",
     constants.OPERATOR_SUB: "dx",
+}
+# FETCH_A: the rod found BOTH operands exhausted (D38). RIPPLE blanks it directly (Type 8, no
+# nested call), so the per-rod forward passes only ever touch the columns that hold digits.
+BOTH_EXHAUSTED = {
+    constants.OPERATOR_ADD: "sxx",
+    constants.OPERATOR_SUB: "dxx",
 }
 GLYPH_EQ_TAG_ADDSUB = "eqAT"
 GLYPH_EQ_TAG_MUL = "eqMT"
@@ -406,6 +411,7 @@ def build_inventory(max_digits):
             add_hidden_state(f"s{total}")
         for value in DIGIT_VALUES:
             add_hidden_state(f"{A_EXHAUSTED_PREFIX[constants.OPERATOR_ADD]}{value}")
+        add_hidden_state(BOTH_EXHAUSTED[constants.OPERATOR_ADD])
         for value in DIGIT_VALUES:
             for carry in range(2):
                 add_hidden_state(f"ra{value}_{carry}")
@@ -415,6 +421,7 @@ def build_inventory(max_digits):
             add_hidden_state(difference_glyph(difference))
         for value in DIGIT_VALUES:
             add_hidden_state(f"{A_EXHAUSTED_PREFIX[constants.OPERATOR_SUB]}{value}")
+        add_hidden_state(BOTH_EXHAUSTED[constants.OPERATOR_SUB])
 
         # Subtraction sign states and results.
         add_hidden_state(GLYPH_SIGN_UNDECIDED)
@@ -446,7 +453,6 @@ def build_inventory(max_digits):
             add_hidden_state(hidden_name)
         for sealed_name in HIDDEN_TO_SEALED.values():
             add_hidden_state(sealed_name)
-        add(GLYPH_BLANK_SEALED, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         add(GLYPH_DEAD, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():

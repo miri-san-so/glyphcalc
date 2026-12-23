@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GlyphCalc Windows test</title>
+<style>
+  @font-face { font-family: "GlyphCalc"; src: url("../../fonts/GlyphCalc-Regular.woff2") format("woff2"); font-display: block; }
+  @font-face { font-family: "GlyphCalc Strict"; src: url("../../fonts/GlyphCalc-Strict.woff2") format("woff2"); font-display: block; }
+  body { margin: 12px; background: #fff; color: #111; font-family: "Segoe UI", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 6px; }
+  #banner { font-size: 24px; font-weight: bold; padding: 8px 12px; margin-bottom: 6px; background: #eee; }
+  #banner.pass { background: #d9f7df; color: #05651c; }
+  #banner.fail { background: #ffd6d6; color: #9c0000; }
+  #info { font-size: 12px; color: #333; margin-bottom: 8px; word-break: break-all; }
+  table { border-collapse: collapse; }
+  td, th { padding: 2px 10px; border-bottom: 1px solid #ddd; vertical-align: middle; white-space: nowrap; text-align: left; }
+  th { font-size: 12px; color: #555; }
+  td.number { color: #888; font-size: 11px; }
+  /* Host rules from glyphcalc/README.md: one line, no wrapping, no splitting, isolated direction. */
+  .calc { font-family: "GlyphCalc", sans-serif; font-size: 24px; white-space: pre; unicode-bidi: isolate;
+          overflow-wrap: normal; word-break: keep-all; letter-spacing: normal; text-transform: none; }
+  .calc.strict { font-family: "GlyphCalc Strict", sans-serif; }
+  td.expected { font-family: Consolas, Menlo, monospace; font-size: 13px; color: #0a5; }
+  td.font-name { font-size: 12px; color: #555; }
+  td.note { font-size: 11px; color: #555; }
+  td.status { font-size: 12px; font-weight: bold; }
+  td.status.pass { color: #0a5; }
+  td.status.fail { color: #c00; }
+  #live { width: 95%; height: 120px; font-family: "GlyphCalc", sans-serif; font-size: 28px; white-space: pre; overflow-wrap: normal;
+          word-break: keep-all; unicode-bidi: isolate; }
+  #live.strict { font-family: "GlyphCalc Strict", sans-serif; }
+  .section { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div id="banner">waiting for fonts...</div>
+<div id="info"></div>
+<h1>Self-check: each row is measured. PASS means the result was drawn (width = expected).</h1>
+<table id="rows">
+  <tr><th>#</th><th>font</th><th>GlyphCalc output</th><th>expected text</th><th>check</th><th>note</th></tr>
+</table>
+<div class="section">
+  <h1>Live typing (try: 129+871= ). Font:
+    <label><input type="radio" name="face" value="regular" checked> Regular</label>
+    <label><input type="radio" name="face" value="strict"> Strict (start with = or a space)</label></h1>
+  <textarea id="live" dir="ltr" wrap="off" spellcheck="false">129+871=</textarea>
+</div>
+<script>
+/** Advance of every visible GlyphCalc glyph, in em (600 of 1000 units). Internal glyphs are zero-width. */
+const CELL_EM = 0.6;
+/** Allowed width error in CSS pixels. */
+const TOLERANCE_PX = 1.5;
+const CLASS_PASS = "pass";
+const CLASS_FAIL = "fail";
+const FACE_REGULAR = "regular";
+const FACE_STRICT = "strict";
+const LABEL_NO_RESULT = "no result drawn";
+/**
+ * Test lines: [typed text, expected in Regular, expected in Strict, note]. Expected texts come from the
+ * project oracle (glyphcalc/tests/testlib.py). Edit here if the font rules change.
+ */
+const LINES = [
+  ["1+1=", "1+1=2", "1+1=", "simplest sum"],
+  ["129+871=", "129+871=1000", "129+871=", "Strict needs = or a space before the first number"],
+  ["3-5=", "3-5=-2", "3-5=", "negative result"],
+  ["12\u00d79=", "12\u00d79=108", "12\u00d79=", "times sign"],
+  ["17\u00f75=", "17\u00f75=3r2", "17\u00f75=", "division with remainder"],
+  ["7\u00f70=", "7\u00f70=E", "7\u00f70=", "division by zero"],
+  ["12345678901234567890+98765432109876543210=", "12345678901234567890+98765432109876543210=111111111011111111100",
+    "12345678901234567890+98765432109876543210=", "20 + 20 digits (stress test)"],
+  ["9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1=", "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1=10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999+1=", "169 + 1 digits (v2 maximum width for + and -)"],
+  ["99999999999999999999+1=", "99999999999999999999+1=100000000000000000000", "99999999999999999999+1=", "20-digit carry"],
+  ["1+1= 2+2=", "1+1=2 2+2=4", "1+1= 2+2=4", "two sums separated by a space"],
+  ["=129+871=", "=129+871=", "=129+871=1000", "leading = : Strict computes it, Regular leaves it alone"],
+  ["total 64+36= ok", "total 64+36=100 ok", "total 64+36=100 ok", "letters around a sum"],
+  ["12+30= 7-9= 6\u00d77=", "12+30=42 7-9=-2 6\u00d77=42", "12+30= 7-9=-2 6\u00d77=42", "three sums in a row"],
+  ["7\u22129=", "7\u22129=-2", "7\u22129=", "U+2212 minus"],
+  ["12*9=", "12*9=108", "12*9=", "asterisk"],
+  ["1+2=3", "1+2=3", "1+2=3", "must stay untouched"],
+  ["12\u00d734=", "12\u00d734=", "12\u00d734=", "must stay untouched (2-digit multiplier)"],
+  ["1 000+1=", "1 000+1=", "1 000+1=", "must stay untouched (thousands space)"]
+];
+
+/**
+ * Create one table row and return its pieces.
+ * @param {number} index 1-based row number.
+ * @param {string} face FACE_REGULAR or FACE_STRICT.
+ * @param {string} typed the text typed into the font.
+ * @param {string} expected the expected visible text.
+ * @param {string} note short description.
+ * @returns {void}
+ */
+function addRow(index, face, typed, expected, note) {
+  try {
+    const row = document.createElement("tr");
+    row.dataset.expected = expected;
+    row.dataset.typed = typed;
+    const cells = [];
+    const makeCell = (className, text) => {
+      const cell = document.createElement("td");
+      cell.className = className;
+      cell.textContent = text;
+      row.appendChild(cell);
+      cells.push(cell);
+      return cell;
+    };
+    makeCell("number", String(index));
+    makeCell("font-name", face === FACE_STRICT ? "Strict" : "Regular");
+    const outputCell = document.createElement("td");
+    const calc = document.createElement("span");
+    calc.className = face === FACE_STRICT ? "calc strict" : "calc";
+    calc.setAttribute("dir", "ltr");
+    calc.appendChild(document.createTextNode(typed));
+    outputCell.appendChild(calc);
+    row.appendChild(outputCell);
+    makeCell("expected", expected);
+    makeCell("status", "");
+    makeCell("note", note);
+    document.getElementById("rows").appendChild(row);
+  } catch (error) {
+    throw new Error(`addRow failed: ${error}`);
+  }
+}
+
+/**
+ * Build all rows: every line in Regular, then every line in Strict.
+ * @returns {void}
+ */
+function buildRows() {
+  try {
+    let index = 0;
+    [FACE_REGULAR, FACE_STRICT].forEach((face) => {
+      LINES.forEach((line) => {
+        index += 1;
+        addRow(index, face, line[0], face === FACE_STRICT ? line[2] : line[1], line[3]);
+      });
+    });
+  } catch (error) {
+    throw new Error(`buildRows failed: ${error}`);
+  }
+}
+
+/**
+ * Measure every row and mark it PASS or FAIL.
+ * @returns {{passed: number, total: number, failures: string[]}} summary.
+ */
+function checkRows() {
+  try {
+    const summary = { passed: 0, total: 0, failures: [] };
+    document.querySelectorAll("#rows tr[data-expected]").forEach((row) => {
+      try {
+        const statusCell = row.querySelector("td.status");
+        const calc = row.querySelector(".calc");
+        const fontSize = parseFloat(getComputedStyle(calc)?.fontSize ?? "0");
+        const expectedWidth = Array.from(row.dataset.expected).length * CELL_EM * fontSize;
+        const typedWidth = Array.from(row.dataset.typed).length * CELL_EM * fontSize;
+        const measured = calc.getBoundingClientRect().width;
+        const isPass = Math.abs(measured - expectedWidth) <= TOLERANCE_PX;
+        const isTyped = Math.abs(measured - typedWidth) <= TOLERANCE_PX;
+        const rowNumber = row.querySelector("td.number")?.textContent;
+        summary.total += 1;
+        if (isPass) {
+          summary.passed += 1;
+          statusCell.textContent = "PASS";
+        } else {
+          const reason = isTyped ? LABEL_NO_RESULT : "wrong width";
+          statusCell.textContent = `FAIL (${reason}) ${measured.toFixed(0)}px, want ${expectedWidth.toFixed(0)}px`;
+          summary.failures.push(`row ${rowNumber}`);
+        }
+        statusCell.classList.add(isPass ? CLASS_PASS : CLASS_FAIL);
+      } catch (rowError) {
+        console.error("row check failed", rowError);
+      }
+    });
+    return summary;
+  } catch (error) {
+    throw new Error(`checkRows failed: ${error}`);
+  }
+}
+
+/**
+ * Show the summary banner and the environment info.
+ * @param {{passed: number, total: number, failures: string[]}} summary check results.
+ * @returns {void}
+ */
+function showSummary(summary) {
+  try {
+    const banner = document.getElementById("banner");
+    const isAllPass = summary.passed === summary.total && summary.total > 0;
+    banner.textContent = `${isAllPass ? "ALL PASS" : "FAIL"}: ${summary.passed} of ${summary.total} rows` +
+      (isAllPass ? "" : ` (failed: ${summary.failures.join(", ")})`);
+    banner.className = isAllPass ? CLASS_PASS : CLASS_FAIL;
+    document.title = banner.textContent;
+    const info = document.getElementById("info");
+    const regularLoaded = document.fonts.check('24px "GlyphCalc"', "0=");
+    const strictLoaded = document.fonts.check('24px "GlyphCalc Strict"', "0=");
+    info.textContent = `${navigator.userAgent} | page: ${location.protocol}//... | font faces loaded: ` +
+      `Regular=${regularLoaded}, Strict=${strictLoaded}`;
+  } catch (error) {
+    throw new Error(`showSummary failed: ${error}`);
+  }
+}
+
+/**
+ * Switch the live textarea between the Regular and Strict font.
+ * @returns {void}
+ */
+function wireLiveFace() {
+  try {
+    document.querySelectorAll('input[name="face"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        try {
+          document.getElementById("live").classList.toggle("strict", radio.value === FACE_STRICT && radio.checked);
+        } catch (changeError) {
+          console.error("face change failed", changeError);
+        }
+      });
+    });
+  } catch (error) {
+    throw new Error(`wireLiveFace failed: ${error}`);
+  }
+}
+
+/**
+ * Build rows, wait for both fonts, run the checks.
+ * @returns {Promise<void>}
+ */
+async function runChecks() {
+  try {
+    buildRows();
+    wireLiveFace();
+    document.getElementById("info").textContent = navigator.userAgent;
+    await document.fonts.load('24px "GlyphCalc"', "0=");
+    await document.fonts.load('24px "GlyphCalc Strict"', "0=");
+    await document.fonts.ready;
+    showSummary(checkRows());
+  } catch (error) {
+    document.getElementById("banner").textContent = `ERROR: ${error}`;
+    document.getElementById("banner").className = CLASS_FAIL;
+  }
+}
+
+runChecks();
+</script>
+</body>
+</html>

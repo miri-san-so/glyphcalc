@@ -1,0 +1,43 @@
+"""Shared constants of the HarfBuzz version matrix test (build scripts and test_hb_versions.py)."""
+
+import os
+
+HB_VERSIONS_DIR = os.path.dirname(os.path.abspath(__file__))
+BUILD_DIR = os.path.join(HB_VERSIONS_DIR, "build")
+BIN_DIR = os.path.join(BUILD_DIR, "bin")
+HB_VERSIONS = ("2.6.4", "3.4.0", "8.0.0", "11.0.0", "14.2.1", "15.2.0")
+BINARY_PREFIX = "hbshape-"
+OLD_BUDGET_LAST_VERSION = (2, 7)          # HarfBuzz <= 2.7.x: 8x byte budget, one op per check
+OLD_BUDGET_FACTOR = 8
+NEW_BUDGET_FACTOR = 64
+MIN_BUDGET = 16384
+MAX_BUDGET = 0x3FFFFFFF
+BUDGET_LIMIT_PERCENT = 25.0
+
+ENV_SAN_REPORT = "HB_SAN_REPORT"
+ENV_SAN_UNLIMITED = "HB_SAN_UNLIMITED"
+SAN_PREFIX = "SAN "
+SAN_GSUB_MARKER = "GSUB"
+SAN_PROBE_TEXT = "1+2="
+VERSION_PREFIX = "VERSION\t"
+ARABIC_SCRIPT = "Arab"
+ARABIC_LANGUAGE = "ar"
+
+HEX_JOIN = " "
+GLYPH_SEPARATOR = "|"
+CLUSTER_SEPARATOR = "="
+STATUS_OK = "1"
+
+RESULT_PASS = "PASS"
+RESULT_FAIL = "FAIL"
+RESULT_SKIPPED = "SKIPPED"
+REPORT_NAME = "hb-versions.json"
+
+PACKED_SUITE = "packed"
+PACKED_REPETITIONS = (1, 2, 3, 5, 10, 47, 100, 400)
+PACKED_MAX_CHARS = 24000                  # cap on one packed line (long operands use fewer repetitions)
+PACKED_LONG_DIGITS = 40
+PACKED_UNITS = ("1+1= ", "7-9= ", "9+9=x", "6\u00d77= ", "85\u00f74= ", "12+30= 7-9= ")
+PACKED_MIXED_UNITS = ("total: 12+30= ok ", "a 7-9= b 6\u00d77= c ", "x1+1=y 85\u00f74= z ")
+PACKED_TRIM_CHARS = 300
+PACKED_RECURSION_LIMIT = 20000

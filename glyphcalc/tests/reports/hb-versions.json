@@ -24,11 +24,11 @@
  "limit_percent": 25.0,
  "worst_budget": {
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
-   "percent": 4.775,
+   "percent": 11.639,
    "version": "2.6.4"
   },
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
-   "percent": 4.776,
+   "percent": 11.635,
    "version": "2.6.4"
   }
  },
@@ -41,10 +41,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59854,
-    "budget": 478832,
-    "used": 22863,
-    "percent": 4.775,
+    "gsub_bytes": 54206,
+    "budget": 433648,
+    "used": 50473,
+    "percent": 11.639,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -88,14 +88,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -122,14 +122,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "2.6.4",
    "correctness": {
-    "cases": 4044,
-    "passed": 4044,
+    "cases": 4203,
+    "passed": 4203,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -139,26 +163,26 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs; informational only",
     "examples": [
      {
-      "input": " 327838135897545647+327838135897545640=",
+      "input": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=",
       "problem": "differs from oracle",
-      "expected": " 327838135897545647+327838135897545640=⟦655676271795091287⟧",
-      "actual": " 327838135897545647+327838135897545640="
+      "expected": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=⟦327838136897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702445⟧",
+      "actual": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999="
      },
      {
-      "input": " 327838135897545647+327838135897545640= ",
+      "input": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999= ",
       "problem": "differs from oracle",
-      "expected": " 327838135897545647+327838135897545640=⟦655676271795091287⟧ ",
-      "actual": " 327838135897545647+327838135897545640= "
+      "expected": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=⟦327838136897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702445⟧ ",
+      "actual": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999= "
      },
      {
-      "input": " 7+0=",
+      "input": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023=",
       "problem": "differs from oracle",
-      "expected": " 7+0=⟦7⟧",
-      "actual": " 7+0="
+      "expected": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023=⟦1085273689392703248117621424298137328046⟧",
+      "actual": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023="
      }
     ]
    },
-   "seconds": 0.49
+   "seconds": 6.53
   },
   {
    "version": "3.4.0",
@@ -168,12 +192,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59854,
-    "budget": 3830656,
-    "used": 111568,
-    "percent": 2.913,
-    "subtables": 407,
-    "subtable_percent": 2.484,
+    "gsub_bytes": 54206,
+    "budget": 3469184,
+    "used": 169046,
+    "percent": 4.873,
+    "subtables": 367,
+    "subtable_percent": 2.24,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -215,14 +239,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -249,14 +273,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "3.4.0",
    "correctness": {
-    "cases": 4044,
-    "passed": 4044,
+    "cases": 4203,
+    "passed": 4203,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -266,7 +314,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.59
+   "seconds": 6.67
   },
   {
    "version": "8.0.0",
@@ -276,12 +324,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59854,
-    "budget": 3830656,
-    "used": 81252,
-    "percent": 2.121,
-    "subtables": 407,
-    "subtable_percent": 2.484,
+    "gsub_bytes": 54206,
+    "budget": 3469184,
+    "used": 105532,
+    "percent": 3.042,
+    "subtables": 367,
+    "subtable_percent": 2.24,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -323,14 +371,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -357,14 +405,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "8.0.0",
    "correctness": {
-    "cases": 4044,
-    "passed": 4044,
+    "cases": 4203,
+    "passed": 4203,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -374,7 +446,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.52
+   "seconds": 6.43
   },
   {
    "version": "11.0.0",
@@ -384,12 +456,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59854,
-    "budget": 3830656,
-    "used": 81252,
-    "percent": 2.121,
-    "subtables": 407,
-    "subtable_percent": 2.484,
+    "gsub_bytes": 54206,
+    "budget": 3469184,
+    "used": 105532,
+    "percent": 3.042,
+    "subtables": 367,
+    "subtable_percent": 2.24,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -431,14 +503,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -465,14 +537,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "11.0.0",
    "correctness": {
-    "cases": 4044,
-    "passed": 4044,
+    "cases": 4203,
+    "passed": 4203,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -482,7 +578,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.51
+   "seconds": 6.14
   },
   {
    "version": "14.2.1",
@@ -492,12 +588,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59854,
-    "budget": 3830656,
-    "used": 81252,
-    "percent": 2.121,
-    "subtables": 407,
-    "subtable_percent": 2.484,
+    "gsub_bytes": 54206,
+    "budget": 3469184,
+    "used": 105532,
+    "percent": 3.042,
+    "subtables": 367,
+    "subtable_percent": 2.24,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -539,14 +635,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -573,14 +669,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "14.2.1",
    "correctness": {
-    "cases": 4044,
-    "passed": 4044,
+    "cases": 4203,
+    "passed": 4203,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -590,7 +710,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.5
+   "seconds": 5.95
   },
   {
    "version": "15.2.0",
@@ -600,12 +720,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59854,
-    "budget": 3830656,
-    "used": 81680,
-    "percent": 2.132,
-    "subtables": 407,
-    "subtable_percent": 2.484,
+    "gsub_bytes": 54206,
+    "budget": 3469184,
+    "used": 106082,
+    "percent": 3.058,
+    "subtables": 367,
+    "subtable_percent": 2.24,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -647,14 +767,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -681,14 +801,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "15.2.0",
    "correctness": {
-    "cases": 4044,
-    "passed": 4044,
+    "cases": 4203,
+    "passed": 4203,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -698,7 +842,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.57
+   "seconds": 6.15
   },
   {
    "version": "2.6.4",
@@ -708,10 +852,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59896,
-    "budget": 479168,
-    "used": 22885,
-    "percent": 4.776,
+    "gsub_bytes": 54248,
+    "budget": 433984,
+    "used": 50495,
+    "percent": 11.635,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -755,14 +899,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -795,14 +939,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "2.6.4",
    "correctness": {
-    "cases": 4084,
-    "passed": 4084,
+    "cases": 4243,
+    "passed": 4243,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -812,26 +980,26 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs; informational only",
     "examples": [
      {
-      "input": " 327838135897545647+327838135897545640=",
+      "input": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=",
       "problem": "differs from oracle",
-      "expected": " 327838135897545647+327838135897545640=⟦655676271795091287⟧",
-      "actual": " 327838135897545647+327838135897545640="
+      "expected": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=⟦327838136897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702445⟧",
+      "actual": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999="
      },
      {
-      "input": " 327838135897545647+327838135897545640= ",
+      "input": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999= ",
       "problem": "differs from oracle",
-      "expected": " 327838135897545647+327838135897545640=⟦655676271795091287⟧ ",
-      "actual": " 327838135897545647+327838135897545640= "
+      "expected": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=⟦327838136897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702445⟧ ",
+      "actual": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999= "
      },
      {
-      "input": " 7+0=",
+      "input": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023=",
       "problem": "differs from oracle",
-      "expected": " 7+0=⟦7⟧",
-      "actual": " 7+0="
+      "expected": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023=⟦1085273689392703248117621424298137328046⟧",
+      "actual": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023="
      }
     ]
    },
-   "seconds": 0.47
+   "seconds": 6.19
   },
   {
    "version": "3.4.0",
@@ -841,12 +1009,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59896,
-    "budget": 3833344,
-    "used": 112024,
-    "percent": 2.922,
-    "subtables": 408,
-    "subtable_percent": 2.49,
+    "gsub_bytes": 54248,
+    "budget": 3471872,
+    "used": 169522,
+    "percent": 4.883,
+    "subtables": 368,
+    "subtable_percent": 2.246,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -888,14 +1056,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -928,14 +1096,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "3.4.0",
    "correctness": {
-    "cases": 4084,
-    "passed": 4084,
+    "cases": 4243,
+    "passed": 4243,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -945,7 +1137,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.52
+   "seconds": 6.34
   },
   {
    "version": "8.0.0",
@@ -955,12 +1147,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59896,
-    "budget": 3833344,
-    "used": 81674,
-    "percent": 2.131,
-    "subtables": 408,
-    "subtable_percent": 2.49,
+    "gsub_bytes": 54248,
+    "budget": 3471872,
+    "used": 105974,
+    "percent": 3.052,
+    "subtables": 368,
+    "subtable_percent": 2.246,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1002,14 +1194,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -1042,14 +1234,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "8.0.0",
    "correctness": {
-    "cases": 4084,
-    "passed": 4084,
+    "cases": 4243,
+    "passed": 4243,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -1059,7 +1275,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.49
+   "seconds": 5.89
   },
   {
    "version": "11.0.0",
@@ -1069,12 +1285,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59896,
-    "budget": 3833344,
-    "used": 81674,
-    "percent": 2.131,
-    "subtables": 408,
-    "subtable_percent": 2.49,
+    "gsub_bytes": 54248,
+    "budget": 3471872,
+    "used": 105974,
+    "percent": 3.052,
+    "subtables": 368,
+    "subtable_percent": 2.246,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1116,14 +1332,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -1156,14 +1372,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "11.0.0",
    "correctness": {
-    "cases": 4084,
-    "passed": 4084,
+    "cases": 4243,
+    "passed": 4243,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -1173,7 +1413,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.5
+   "seconds": 5.78
   },
   {
    "version": "14.2.1",
@@ -1183,12 +1423,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59896,
-    "budget": 3833344,
-    "used": 81674,
-    "percent": 2.131,
-    "subtables": 408,
-    "subtable_percent": 2.49,
+    "gsub_bytes": 54248,
+    "budget": 3471872,
+    "used": 105974,
+    "percent": 3.052,
+    "subtables": 368,
+    "subtable_percent": 2.246,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1230,14 +1470,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -1270,14 +1510,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "14.2.1",
    "correctness": {
-    "cases": 4084,
-    "passed": 4084,
+    "cases": 4243,
+    "passed": 4243,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -1287,7 +1551,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.47
+   "seconds": 5.81
   },
   {
    "version": "15.2.0",
@@ -1297,12 +1561,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 59896,
-    "budget": 3833344,
-    "used": 82102,
-    "percent": 2.142,
-    "subtables": 408,
-    "subtable_percent": 2.49,
+    "gsub_bytes": 54248,
+    "budget": 3471872,
+    "used": 106524,
+    "percent": 3.068,
+    "subtables": 368,
+    "subtable_percent": 2.246,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1344,14 +1608,14 @@
      "failures": []
     },
     "edge": {
-     "cases": 336,
-     "passed": 336,
+     "cases": 492,
+     "passed": 492,
      "aborts": 0,
      "failures": []
     },
     "rt1": {
-     "cases": 67,
-     "passed": 67,
+     "cases": 70,
+     "passed": 70,
      "aborts": 0,
      "failures": []
     },
@@ -1384,14 +1648,38 @@
      "passed": 500,
      "aborts": 0,
      "failures": []
+    },
+    "packed": {
+     "cases": 104,
+     "passed": 104,
+     "aborts": 0,
+     "failures": [],
+     "outcomes": {
+      "correct": 104,
+      "no_result": 0,
+      "partial": 0,
+      "WRONG": 0
+     },
+     "wrong_examples": []
     }
    },
    "reported_harfbuzz_version": "15.2.0",
    "correctness": {
-    "cases": 4084,
-    "passed": 4084,
+    "cases": 4243,
+    "passed": 4243,
     "failures": 0,
     "aborts": 0
+   },
+   "packed": {
+    "cases": 104,
+    "passed": 104,
+    "aborts": 0,
+    "outcomes": {
+     "correct": 104,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    }
    },
    "arabic_ltr": {
     "cases": 173,
@@ -1401,9 +1689,9 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 0.68
+   "seconds": 6.26
   }
  ],
  "verdict": "PASS",
- "seconds": 6.31
+ "seconds": 74.18
 }

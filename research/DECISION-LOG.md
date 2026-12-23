@@ -559,6 +559,57 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - The v1 negative control is still UNSAFE with 779 wrong, so the test still detects wrong digits.
 - **Status:** ADOPTED (test methodology; the README abort table gains the partial column).
 
+## D38. v2 work per expression scales with its digits, not with W (HarfBuzz 2.x packed lines)
+- **Trigger:** the HarfBuzz version matrix (`tests/test_hb_versions.py`, 6 patched builds 2.6.4…15.2.0)
+  passed on v2. A direct probe of PACKED lines on 2.6.4 then failed: `"1+1= " * 3` showed results for
+  the first two sums only. v1.0 computes 60 packed sums on the same build.
+- **Cause:**
+  - HarfBuzz 2.6.4 sets `max_ops = max(64 × length, 1024)` and charges ONLY nested lookup calls from
+    chain/context rules (`hb-ot-layout-gsubgpos.hh` `recurse()`).
+  - When `max_ops` runs out it refuses further nested calls SILENTLY. There is no abort flag, and
+    other lookups keep running.
+  - v2's ZEROS (leading zero → blank), SEAL (walk from `=`) and, for −, LOCAL each made one nested
+    call per rod, for all 170 rods. That is about 350 ops per short + sum and 550 per − sum, against
+    64 per character.
+  - Still fail-closed: ops only decrease, and SEAL is the last forward pass. So an expression is
+    sealed only if every earlier nested call in the whole buffer succeeded. The leftovers are the
+    zero-width hidden finals: the third sum showed no result.
+- **After:**
+  1. FETCH_A writes a distinct glyph for a rod above BOTH operands (`sxx` / `dxx`). RIPPLE (Type 8,
+     no nested call) turns it, and the top rod, straight into the leading blank `bq`, unless a carry
+     arrives.
+  2. LOCAL counts `dxx` as "equal so far" without rewriting it.
+  3. ZEROS gains `sub bq' @RN_NONZERO by hMinus`, so a negative result's minus lands on the blank
+     rod before its first digit. That rod always exists, because the top rod never holds a digit.
+  4. `bq` becomes a GDEF **ligature**, and SEAL runs with `IgnoreLigatures`. It steps over leading
+     blanks and seals only result glyphs. The other ligatures, confirmed B digits, are always left
+     of `=`. `bq` only appears after FETCH_A, so FETCH_A's view is unchanged.
+  5. The sealed blank `bqs` is gone, leaving 1,525 glyphs.
+
+  Nested calls per expression are now O(result digits).
+- **Evidence (2026-12-23):**
+  - 2.6.4 packed probe: `1+1= `, `7-9= `, `9+9=` and `1+1=x` × {1, 10, 40, 47, 100, 200, 400}, a
+    40-digit + 1, and 8 packed 169+169 sums all match the oracle. The 4-copy units compute with no
+    padding, so each costs ≤ 320 ops. 3.4.0, 8.0.0 and 15.2.0 match the oracle on all lines.
+  - HarfBuzz suites: Regular 39,561/39,561 and Strict 39,601/39,601, 0 aborts.
+  - Abort sweep (Regular): correct 8, no result 12,005, partial 7, **wrong 0**.
+  - Speed on HarfBuzz 15 (interleaved A/B with the previous font, loaded machine): unchanged within
+    noise for single sums. `20 × "7-9= "` went from 3.4 ms to 2.4 ms.
+  - Full suite: pending, recorded below when done.
+- **Platform limit (documented, not fixed):**
+  - HarfBuzz 2.x also caps output at `max(32 × length, 8192)` glyphs (`HB_BUFFER_MAX_LEN_FACTOR 32`;
+    64 and 16,384 from 3.x). A packed one-digit sum grows 35× (`1+1= ` → 175 glyphs).
+  - A line of about 48 or more one-digit sums with nothing else therefore overflows the buffer on
+    HarfBuzz 2.x, and the WHOLE line shows no result (fail-closed).
+  - Longer sums grow less. Keeping all packed lines under 32× would need W ≤ 154. Not adopted: the
+    case is artificial and safe.
+- **Remaining cost (noted for later):**
+  - On modern HarfBuzz the time goes to FETCH_B / FETCH_A: each rod's backtrack scans W+1 wildcard
+    positions for each of 10 digit rules, which is O(W²) per expression: ~4.5 ms for 169+169,
+    ~0.1 ms for `12+30=`.
+  - A cheaper fetch is a v2.x optimisation item.
+- **Status:** ADOPTED.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

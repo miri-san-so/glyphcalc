@@ -77,9 +77,15 @@
    "passed": 3000,
    "aborts": 0,
    "failures": []
+  },
+  "exhaustive": {
+   "cases": 124700,
+   "passed": 124700,
+   "aborts": 0,
+   "failures": []
   }
  },
- "seconds_in_process": 22.26,
+ "seconds_in_process": 134.53,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -90,13 +96,13 @@
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 572.7,
-  "sub": 341.6,
-  "mul": 81.5,
-  "div": 77.8,
-  "short_add": 96.8
+  "add": 1816.6,
+  "sub": 830.3,
+  "mul": 117.9,
+  "div": 110.8,
+  "short_add": 111.5
  },
- "total_cases": 39561,
+ "total_cases": 164261,
  "total_failures": 0,
  "total_aborts": 0
 }

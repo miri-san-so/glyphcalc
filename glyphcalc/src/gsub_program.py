@@ -355,7 +355,8 @@ def emit_classes(writer, max_digits, boundary_mode):
             tag = operator_key.upper()
             writer.define_class(f"FB_{tag}", fetched_b_family(operator_key))
             writer.define_class(f"FB_{tag}_EXHAUSTED", [fetched_b_family(operator_key)[-1]])
-            writer.define_class(f"AX_{tag}", [a_exhausted_glyph(operator_key, value) for value in DIGITS])
+            writer.define_class(f"AX_{tag}", [a_exhausted_glyph(operator_key, value) for value in DIGITS]
+                               + [inventory.BOTH_EXHAUSTED[operator_key]])
         writer.define_class("S_READ", [f"s{total}" for total in range(inventory.MAX_ADD_SUM + 1)])
         writer.define_class("SD_READ", [inventory.difference_glyph(value) for value in inventory.signed_range()])
 
@@ -400,17 +401,17 @@ def emit_classes(writer, max_digits, boundary_mode):
         signed_all = [inventory.signed_difference_glyph(value, sign) for sign in inventory.SIGNS
                       for value in inventory.signed_range()]
         writer.define_class("ADDSUB_STATES", ["@RA_ANY", "@RSN_ANY", "@S_ALL", "@SD_ALL",
-                                              inventory.GLYPH_SIGN_UNDECIDED] + signed_all)
+                                              inventory.GLYPH_SIGN_UNDECIDED] + signed_all
+                            + list(inventory.BOTH_EXHAUSTED.values()))
 
         # Back end: hidden final glyphs, sealed '=', sealed and visible result (D36 chain).
-        sealable = list(inventory.HIDDEN_TO_VISIBLE) + [BLANK]
+        sealable = list(inventory.HIDDEN_TO_VISIBLE)
         writer.define_class("EQ_SEALABLE", [inventory.GLYPH_EQ_ADD, inventory.GLYPH_EQ_SUB, "@EQM", "@EQD"])
         writer.define_class("HIDDEN_FINAL", list(inventory.HIDDEN_TO_VISIBLE))
         writer.define_class("VISIBLE_FINAL", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
         writer.define_class("SEALABLE", sealable)
-        writer.define_class("SEALED_OF_SEALABLE", list(inventory.HIDDEN_TO_SEALED.values()) + [inventory.GLYPH_BLANK_SEALED])
-        writer.define_class("END_OF_SEALABLE", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()]
-                            + [inventory.GLYPH_BLANK_SEALED])
+        writer.define_class("SEALED_OF_SEALABLE", list(inventory.HIDDEN_TO_SEALED.values()))
+        writer.define_class("END_OF_SEALABLE", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
         writer.define_class("SEAL_LEFT", [inventory.GLYPH_EQ_DONE, "@SEALED_OF_SEALABLE"])
         writer.define_class("SEALED_DIGIT", list(inventory.HIDDEN_TO_SEALED.values()))
 
@@ -676,7 +677,8 @@ def emit_fetch_a(writer, addsub_digits):
     a_k is always W+3 back. The rod becomes the column sum s{a+b} (+) or difference sd{a-b} (-).
     A-exhaustion propagates leftwards exactly as in FETCH_B (the glyph just left of A, in this
     view, is never a confirmed A digit: TAG runs are maximal and B digits always precede '=').
-    The top rod reads a digit only when A has more than W digits: overflow.
+    The top rod reads a digit only when A has more than W digits: overflow. A rod above both
+    operands becomes sxx / dxx (D38), which RIPPLE blanks without a nested call.
 
     Args:
         writer: FeaWriter.
@@ -689,7 +691,8 @@ def emit_fetch_a(writer, addsub_digits):
             tag = operator_key.upper()
             wildcards = repeat_class(f"WILD_FETCH_A_{tag}", addsub_digits + 2)
             b_values = list(DIGITS) + [0]
-            exhausted_outputs = glyph_list([a_exhausted_glyph(operator_key, value) for value in b_values])
+            exhausted_outputs = glyph_list([a_exhausted_glyph(operator_key, value) for value in DIGITS]
+                                           + [inventory.BOTH_EXHAUSTED[operator_key]])
             writer.rule(f"rsub @FB_{tag}' @AX_{tag} by {exhausted_outputs}")
             for a_value in DIGITS:
                 outputs = glyph_list([column_value(operator_key, a_value, b_value) for b_value in b_values])
@@ -718,7 +721,9 @@ def emit_local(writer):
             else:
                 sign = inventory.SIGN_POSITIVE if value > 0 else inventory.SIGN_NEGATIVE
                 from_undecided.append(inventory.signed_difference_glyph(value, sign))
-        undecided_left = glyph_list([STOP[SUB], inventory.GLYPH_SIGN_UNDECIDED])
+        # A column above both operands (dxx) is equal so far: it stays as it is (no nested call,
+        # D38) and counts as undecided for the column to its right.
+        undecided_left = glyph_list([STOP[SUB], inventory.BOTH_EXHAUSTED[SUB], inventory.GLYPH_SIGN_UNDECIDED])
         writer.begin_lookup(constants.LOOKUP_LOCAL)
         writer.rule(f"sub {undecided_left} @SD_ALL' by {glyph_list(from_undecided)}")
         for sign in inventory.SIGNS:
@@ -753,8 +758,12 @@ def emit_ripple(writer):
         without_carry = [f"ra{total % 10}_{total // 10}" for total in totals]
         writer.rule(f"rsub @S_ALL' @RA_CARRY1 by {glyph_list(with_carry)}")
         writer.rule(f"rsub @S_ALL' by {glyph_list(without_carry)}")
-        writer.rule(f"rsub {STOP[ADD]}' @RA_CARRY1 by ra1_0")
-        writer.rule(f"rsub {STOP[ADD]}' by ra0_0")
+        # Rods above both operands (and the top rod) become the leading blank right here unless a
+        # carry arrives (D38): a Type 8 rewrite is no nested call, so a leading blank costs no
+        # HarfBuzz 2.x ops, and ZEROS / SEAL never touch it.
+        for top_glyph in (STOP[ADD], inventory.BOTH_EXHAUSTED[ADD]):
+            writer.rule(f"rsub {top_glyph}' @RA_CARRY1 by ra1_0")
+            writer.rule(f"rsub {top_glyph}' by {BLANK}")
         # Subtraction: magnitude |A-B| digit by digit with borrow; the sign picks rs (A>B) or rn (A<B).
         for sign, result_prefix in ((inventory.SIGN_POSITIVE, "rs"), (inventory.SIGN_NEGATIVE, "rn")):
             for borrow_in in (1, 0):
@@ -765,7 +774,8 @@ def emit_ripple(writer):
                 lookahead = " @RSN_BORROW1" if borrow_in else ""
                 writer.rule(f"rsub @SG_{sign}'{lookahead} by {glyph_list(outputs)}")
         writer.rule(f"rsub {inventory.GLYPH_SIGN_UNDECIDED}' by rs0_0")
-        writer.rule(f"rsub {STOP[SUB]}' by rs0_0")
+        writer.rule(f"rsub {STOP[SUB]}' by {BLANK}")
+        writer.rule(f"rsub {inventory.BOTH_EXHAUSTED[SUB]}' by {BLANK}")
         # Multiplication: v*d + carry-in -> rm{digit}_{carry out}.
         for carry in range(1, inventory.MAX_MUL_CARRY + 1):
             for multiplier in DIGITS:
@@ -827,6 +837,9 @@ def emit_zeros(writer):
         sub_left = glyph_list([inventory.GLYPH_EQ_SUB, BLANK])
         writer.rule(f"sub {sub_left} @RSN_ZERO' @RN_NONZERO by {inventory.HIDDEN_MINUS}")
         writer.rule(f"sub {sub_left} @RSN_ZERO' @RSN_ANY by {BLANK}")
+        # The most significant digit column is nonzero: the minus goes on the blank rod before it
+        # (there always is one: the top rod, column W+1, never holds a digit).
+        writer.rule(f"sub {BLANK}' @RN_NONZERO by {inventory.HIDDEN_MINUS}")
         writer.rule(f"sub {glyph_list(['@EQM', BLANK])} @RM_ZERO' @RM_ANY by {BLANK}")
         writer.rule(f"sub {glyph_list(['@EQD_NONZERO', BLANK])} @Q_ZERO' @Q_ALL by {BLANK}")
         add_targets = [hidden_digit(value) for value in DIGITS for _carry in range(2)]
@@ -867,13 +880,16 @@ def emit_seal(writer):
     whose left neighbour is already sealed becomes sealed, and the last one (no hidden result
     glyph after it) becomes visible: it is the END from which REVEAL uncovers the rest. A forward
     pass reaches the END only after sealing everything before it, so an abort inside SEAL leaves
-    that expression without an END (decision D36; D33 fail-closed).
+    that expression without an END (decision D36; D33 fail-closed). Leading blanks are GDEF
+    ligatures and IgnoreLigatures steps over them (D38): the walk costs one nested call per result
+    glyph, not per rod. The only other ligatures, confirmed B digits, are always left of '='.
 
     Args:
         writer: FeaWriter.
     """
     try:
         writer.begin_lookup(constants.LOOKUP_SEAL)
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES};")
         writer.rule(f"sub @EQ_SEALABLE' by {inventory.GLYPH_EQ_DONE}")
         writer.rule("sub @SEAL_LEFT @SEALABLE' @SEALABLE by @SEALED_OF_SEALABLE")
         writer.rule("sub @SEAL_LEFT @SEALABLE' by @END_OF_SEALABLE")
@@ -921,7 +937,8 @@ def emit_closure(writer, glyph_order):
 
 def emit_gdef(writer, glyph_order):
     """Emit the GDEF glyph classes (D36): confirmed B digits of + and - are LIGATURES, so FETCH_A
-    (IgnoreLigatures) does not see them; the combining-mark glyph is a MARK (what HarfBuzz
+    (IgnoreLigatures) does not see them; so is the leading blank bq, which SEAL (IgnoreLigatures)
+    steps over (D38; bq only exists after FETCH_A); the combining-mark glyph is a MARK (what HarfBuzz
     synthesised for it from Unicode before the font had a GDEF); every other glyph is a BASE.
     Ligature glyphs keep their advance (marks would be zeroed), and no other lookup sets a flag.
 
@@ -930,7 +947,7 @@ def emit_gdef(writer, glyph_order):
         glyph_order: every glyph name of the font, in order.
     """
     try:
-        ligatures = inventory.family("baV") + inventory.family("bsV")
+        ligatures = inventory.family("baV") + inventory.family("bsV") + [BLANK]
         marks = [constants.GLYPH_COMBINING_MARK]
         bases = [name for name in glyph_order if name not in ligatures + marks + [constants.NOTDEF]]
         writer.define_class("GDEF_BASE", bases)

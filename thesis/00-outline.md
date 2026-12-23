@@ -1,0 +1,150 @@
+# GlyphCalc: thesis outline
+
+Working title: **What can a deployed text-shaping engine compute? Arithmetic with OpenType GSUB substitutions.**
+
+Scope note. The research question is about the computational model and resource envelope of deployed
+shaping engines, and where those engines disagree. The calculator font is the benchmark workload, not a
+product claim [PLAN §8; RT3-14 in research/DECISION-LOG.md].
+
+Convention. Placeholders of the form `[[v2: ...]]` mark numbers that belong to the v2 engine and will be
+filled in when it is final. Claims carry a source in brackets: `[research/05 §4.1]` is a research file and
+section, `[D29]` is a DECISION-LOG entry, `[RT3-6]` is a red-team objection.
+
+Status of the chapters in this folder:
+
+| Chapter | File | Status |
+|---|---|---|
+| 1 Introduction | none yet | outline only |
+| 2 Background and prior art | `02-background.md` | drafted |
+| 3 Model and theorems | `03-model-and-theorems.md` | drafted |
+| 4 Constructions | none yet | outline only (depends on v2) |
+| 5 Implementation and verification | none yet | outline only (depends on v2) |
+| 6 Engine limits | `06-engine-limits.md` | drafted |
+| 7 Ethics and dual use | `07-ethics.md` | drafted |
+| 8 Conclusion and open problems | none yet | outline only |
+
+---
+
+## Chapter 1. Introduction
+
+- The idea: type `129+871=` and the font draws `1000` after the `=`. The answer is drawn, not stored in
+  the text. Copy gives `129+871=` [PLAN §1].
+- The research question: what can deployed shaping engines (HarfBuzz, CoreText) compute, within which
+  resource limits, and where do they disagree? [RT3-14; PLAN §9 item 4]
+- Why arithmetic: it is a benchmark workload that needs carries (a right-to-left dependency) and column
+  alignment (a variable-distance dependency) [D1, D2].
+- Honest scope: width-N, not arbitrary precision; not Turing complete; no speed claim [PLAN §9 "Not claimed"].
+- Contributions, stated in the narrowed form (see the list below), and a reading guide.
+
+## Chapter 2. Background and prior art
+
+- The shaping pipeline: runs, cmap, GSUB stages, lookup order, GPOS, drawing.
+- The GSUB lookup types used (1, 2, 3, 6, 7, 8), lookup flags and GDEF classes as "views".
+- Prior art with honest positioning: Skala 2010, Johnson 1972, Kaplan and Kay 1994, Chandlee et al.,
+  Atrubin 1965, Numderline, Litherum's Addition Font, glyph-machine, Geist Mono Highlight, Fontemon,
+  llama.ttf.
+- What each prior work did, what is new here, and what is not claimed.
+
+## Chapter 3. Model and theorems
+
+- Framing: the de-facto computational model of deployed engines, valid where the specification is silent
+  [RT3-8].
+- Hypotheses: bounded nesting [RT3-6], finite glyph alphabet, one shaping run, no budget exhaustion.
+- Lookup semantics (table of types), views, resource measures.
+- Theorems 1 to 4, Lemma 5, the raster-scan lemma, each with its status label and a proof or sketch.
+- Conjectures and open problems.
+
+## Chapter 4. Constructions (outline only; v2 is being built)
+
+- Position tags and fixed rods: how a variable-length typed operand gets a fixed frame
+  [research/06; research/08; D19, D31].
+- The constant-offset adder: TAG, CONFIRM, FETCHB, ADD, with B hidden by the ligature class [research/05 §4.1].
+- Subtraction, signs, decimals, chained operands [research/05 §5, §8; `[[v2: which of these ship]]`].
+- Multiplication: the 7-pass soroban grid built on the raster-scan lemma, and the two-view fallback
+  [D30, D32; `[[v2: grid width limit]]`].
+- Division by one digit; long division as design only [research/05 §7].
+- The capped-context conveyor and multi-board variants as insurance for engines that cap reach [D33].
+- Abort classes: every font is abort-exact or fail-closed, never unsafe [D33].
+
+## Chapter 5. Implementation and verification (outline only)
+
+- Build toolchain: fontTools, programmatic GSUB generation, Type 7 wrapping, glyph-order control
+  [D8, D12; research/01 §11.2].
+- The two shipped fonts: Regular (loose syntax) and Strict (start marker) and why [RT1-1].
+- Test strategy: exhaustive small N, structured rule coverage, independent outline-based oracle, no-abort
+  assertions, forced-abort tests [RT3-9, RT3-12; D34].
+- Cross-engine matrix: HarfBuzz versions 2.6.4 to 15.2.0, Chrome, Firefox, Safari, CoreText
+  [RT2 follow-up; D35].
+- Canary and CI layers, and what the canary cannot see [RT2 "Canary limits"].
+- Results: `[[v2: case counts, coverage, engine matrix, timings]]`.
+- Formal verification route: decidable equivalence of rational transductions, not yet carried out [RT3-10;
+  research/05 Corollary 2c].
+
+## Chapter 6. Engine limits (drafted: `06-engine-limits.md`)
+
+- Sanitizer budgets and the silent whole-GSUB drop.
+- Shaping budgets per HarfBuzz version, partial aborts, and the abort-safety taxonomy.
+- CoreText's 128x growth cap and its other cutoffs.
+- Run-splitting rules per browser, the Arabic double application, Chrome's reshaping of edited text, and
+  `morx` disabling GSUB.
+- One summary table: limit, engine, how it fails, defence.
+
+## Chapter 7. Ethics and dual use (drafted: `07-ethics.md`)
+
+- Accessibility: the answer is invisible to assistive technology, copy, search and PDF text (WCAG 1.3.1).
+- Deception and dual use: data-dependent display is new compared with ordinary "lying glyph" fonts.
+- Mitigations built in, and mitigations proposed.
+- A proposal: renderers or validators flag fonts whose substitutions insert digit glyphs.
+
+## Chapter 8. Conclusion and open problems (outline only)
+
+- Summary of what was shown, with the status labels of the theorems.
+- Open problem: addition in 2 passes with O(1) glyphs and O(W) bytes [research/05 §12.1].
+- Open problem: multiplication with linear expansion, O(1), O(log N) or O(N) passes [research/05 Conjecture 2].
+- Open problem: the NC1 characterisation of O(1)-pass polynomial-resource fonts [research/05 §2.1, §12.3].
+- Open problem: context caps and Type 8 semantics in DirectWrite [research/05 §12.4; research/02 §6].
+- Open problem: formal verification by transducer equivalence [RT3-10].
+- Future work: long division in a raster grid (conjectured), precedence and brackets (design only)
+  [PLAN §4; research/05 §7, §8].
+
+---
+
+## The contribution list (as PLAN §9 states it, after red-team narrowing)
+
+1. **New theorems in an engine-accurate model.** We model one lookup as a finite-state transducer pass, whose
+   backtrack or lookahead sees output, with mark skipping, insertion and bounded nesting. The informal
+   transducer analogy is old (Skala 2010; rewrite-rule theory, Johnson 1972 and Kaplan & Kay 1994). What is
+   new:
+   - the **passes-versus-reach lower bound** (Theorem 4) and its tightness
+   - the **raster-scan lemma** (one pass evaluates a 2-D local recurrence)
+   - the precise "a fixed font computes a rational function" statement.
+2. **Constant-pass arithmetic for variable-length typed numbers.** Constant-offset reads exist in prior
+   art (glyph-machine, Geist Mono Highlight). New:
+   - deriving the alignment for variable-length operands (position tags with padding, or fixed rods with
+     temporary mark-skipping)
+   - a 4-pass adder correct to 32,000 digits
+   - 7-pass multiplication
+   - multi-board (limbs) for engines that cap reach.
+3. **The first width-N calculator font that works in unmodified browsers** (Chrome, Firefox, Safari). The only
+   earlier adder font (Litherum, 2019) needed a patched HarfBuzz.
+4. **A map of the real engine limits, and where engines disagree.** It covers:
+   - the sanitizer budgets that silently drop GSUB
+   - partial aborts and the three abort-safety classes
+   - Safari's 128x growth cap
+   - run-splitting rules in each browser
+   - the spec's silence on backtrack semantics.
+
+Not claimed: Turing completeness (it is not), arbitrary-size numbers (every font has a maximum N), speed
+(both designs take Θ(N²) time for full-width inputs; constant passes buy robustness inside the limits).
+
+[PLAN §9. Reproduced verbatim except that "128×" is written "128x" and "Θ(N²)" is kept.]
+
+Notes for the author on this list:
+
+- Item 3 depends on the v2 font and on Safari evidence. The wording "the first ... that works in unmodified
+  browsers" is limited by the RT3 check that no earlier source does decimal positional addition of
+  variable-length typed operands in stock HarfBuzz and CoreText; that is a search result, not a proof of
+  absence [RT3 "What survives"; research/04 §2.1 marks absence as unverified].
+- Item 2's "4-pass adder correct to 32,000 digits" is a theory-track construction, tested with hb-shape
+  14.2.1 and uharfbuzz 15.0.0 [research/05 §4.1; D32]. It is not the adder that fits inside Safari's
+  growth cap; D29 limits Safari to about 169 digits for addition `[[v2: shipped W]]`.
