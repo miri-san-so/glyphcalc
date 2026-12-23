@@ -49,6 +49,15 @@ def peak_rss_mb():
         raise RuntimeError(f"peak_rss_mb failed: {error}") from error
 
 
+def cpu_seconds():
+    """Return the user + system CPU time of this process so far (load-independent cost)."""
+    try:
+        usage = resource.getrusage(resource.RUSAGE_SELF)
+        return usage.ru_utime + usage.ru_stime
+    except Exception as error:
+        raise RuntimeError(f"cpu_seconds failed: {error}") from error
+
+
 def load_display(display_path):
     """Return the display map (internal glyph name -> text) of a build.
 
@@ -215,6 +224,7 @@ def prove_shape(model, display_map, shape, keep_paths=False):
             "buffer_glyphs": sorted({len(path.cells) for path in paths}),
             "mdd_nodes_result": manager.reachable_size(roots),
             "mdd_nodes_spec": manager.reachable_size(specification.roots()),
+            "max_cell_nodes": max(manager.reachable_size(cell.values()) for path in paths for cell in path.cells),
             pc.KEY_MDD_NODES: manager.node_count(),
             "paths_cover_all_inputs": coverage == TRUE,
             "seconds_simulation": round(simulated - started, 3),
@@ -249,6 +259,8 @@ def parse_arguments(argv=None):
         parser.add_argument("--width", type=int, required=True, help="largest operand length to prove")
         parser.add_argument("--no-overflow", action="store_true", help="skip the W+1 overflow shapes")
         parser.add_argument("--operators", default="".join(pc.OPERATOR_CHARS), help="operators to prove")
+        parser.add_argument("--diagonal", action="store_true",
+                            help="only the largest shapes |A| = |B| = width (per-shape scaling runs)")
         parser.add_argument("--output", help="report path (default results/prove_<font>_n<width>.json)")
         return parser.parse_args(argv)
     except Exception as error:
@@ -272,10 +284,13 @@ def main(argv=None):
             font_label = f"W{frame}"
         overflow_width = None if (arguments.no_overflow or arguments.shipped) else frame
         started = time.perf_counter()
+        cpu_started = cpu_seconds()
         model = gsub_model.FontModel(ttf_path)
         display_map = load_display(display_path)
         load_seconds = time.perf_counter() - started
         shapes = spec.slice_shapes(arguments.width, overflow_width, tuple(arguments.operators))
+        if arguments.diagonal:
+            shapes = [shape for shape in shapes if shape.left_length == shape.right_length == arguments.width]
         reports = []
         for shape in shapes:
             report = prove_shape(model, display_map, shape)
@@ -290,13 +305,16 @@ def main(argv=None):
             "ttf": os.path.relpath(ttf_path, pc.REPO_DIR),
             "frame_W": frame,
             pc.KEY_WIDTH: arguments.width,
-            "overflow_shapes": overflow_width is not None,
+            "overflow_shapes": overflow_width is not None and not arguments.diagonal,
+            "diagonal_only": arguments.diagonal,
             "operators": arguments.operators,
             "shape_count": len(reports),
             "inputs_covered": sum(report[pc.KEY_INPUTS] for report in reports),
             "seconds_load": round(load_seconds, 2),
             pc.KEY_SECONDS: round(time.perf_counter() - started, 2),
+            "cpu_seconds": round(cpu_seconds() - cpu_started, 2),
             pc.KEY_PEAK_RSS_MB: peak_rss_mb(),
+            "max_cell_nodes": max(report["max_cell_nodes"] for report in reports),
             "max_paths": max(report[pc.KEY_PATHS] for report in reports),
             "max_mdd_nodes_result": max(report["mdd_nodes_result"] for report in reports),
             "max_mdd_nodes_total": max(report[pc.KEY_MDD_NODES] for report in reports),
@@ -304,7 +322,8 @@ def main(argv=None):
             pc.KEY_VERDICT: pc.VERDICT_PROVEN if proven else pc.VERDICT_REFUTED,
             pc.KEY_SHAPES: reports,
         }
-        output = arguments.output or os.path.join(pc.RESULTS_DIR, f"prove_{font_label}_n{arguments.width}.json")
+        suffix = "_diagonal" if arguments.diagonal else ""
+        output = arguments.output or os.path.join(pc.RESULTS_DIR, f"prove_{font_label}_n{arguments.width}{suffix}.json")
         os.makedirs(os.path.dirname(output), exist_ok=True)
         with open(output, "w", encoding="utf-8") as report_file:
             json.dump(summary, report_file, indent=1, ensure_ascii=False)

@@ -370,6 +370,7 @@ def parse_arguments(argv=None):
         parser.add_argument("--shipped", action="store_true")
         parser.add_argument("--width", type=int, required=True)
         parser.add_argument("--no-overflow", action="store_true")
+        parser.add_argument("--diagonal", action="store_true", help="only the shapes |A| = |B| = width")
         parser.add_argument("--max-inputs", type=int, default=DEFAULT_MAX_INPUTS)
         parser.add_argument("--samples", type=int, default=DEFAULT_SAMPLES)
         parser.add_argument("--trace", type=int, default=0)
@@ -392,6 +393,8 @@ def main(argv=None):
         ttf_path, display_path, font_label, frame, widths = font_choice(arguments)
         overflow_width = None if (arguments.no_overflow or arguments.shipped) else frame
         shapes = spec.slice_shapes(arguments.width, overflow_width)
+        if arguments.diagonal:
+            shapes = [shape for shape in shapes if shape.left_length == shape.right_length == arguments.width]
         jobs = [((shape.left_length, shape.right_length, shape.operator_char, overflow_width),
                  arguments.max_inputs, arguments.samples, arguments.seed) for shape in shapes]
         started = time.perf_counter()
@@ -415,6 +418,8 @@ def main(argv=None):
             pc.KEY_FONT: font_label,
             "frame_W": frame,
             pc.KEY_WIDTH: arguments.width,
+            "diagonal_only": arguments.diagonal,
+            "samples_per_large_shape": arguments.samples,
             "harfbuzz": __import__("uharfbuzz").version_string(),
             "final_check_shapes": len(shape_reports),
             "final_check_inputs": sum(report["checked"] for report in shape_reports),
@@ -433,7 +438,9 @@ def main(argv=None):
             pc.KEY_VERDICT: pc.VERDICT_AGREE if final_ok and not disagreeing_traces else pc.VERDICT_DISAGREE,
             pc.KEY_SHAPES: sorted(shape_reports, key=lambda report: report["shape"]),
         }
-        output = arguments.output or os.path.join(pc.RESULTS_DIR, f"validate_{font_label}_n{arguments.width}.json")
+        suffix = "_diagonal" if arguments.diagonal else ""
+        output = arguments.output or os.path.join(pc.RESULTS_DIR,
+                                                  f"validate_{font_label}_n{arguments.width}{suffix}.json")
         os.makedirs(os.path.dirname(output), exist_ok=True)
         with open(output, "w", encoding="utf-8") as report_file:
             json.dump(summary, report_file, indent=1, ensure_ascii=False)

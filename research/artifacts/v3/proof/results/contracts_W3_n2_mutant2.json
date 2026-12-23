@@ -1,0 +1,124 @@
+{
+ "frame_W": 3,
+ "width": 2,
+ "planted_mutant": "font: RIPPLE digit 5 -> 4",
+ "shape_count": 12,
+ "violations_total": {
+  "LAYOUT": 0,
+  "FETCH": 0,
+  "NORMALIZE": 0,
+  "RIPPLE": 3560
+ },
+ "verdict": "REFUTED",
+ "seconds": 1.39,
+ "shapes": [
+  {
+   "shape": "1+1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 10
+   }
+  },
+  {
+   "shape": "1+2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 190
+   }
+  },
+  {
+   "shape": "2+1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 190
+   }
+  },
+  {
+   "shape": "2+2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 1900
+   }
+  },
+  {
+   "shape": "1-1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 5
+   }
+  },
+  {
+   "shape": "1-2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 5
+   }
+  },
+  {
+   "shape": "2-1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 100
+   }
+  },
+  {
+   "shape": "2-2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 525
+   }
+  },
+  {
+   "shape": "1m1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 5
+   }
+  },
+  {
+   "shape": "1m2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 5
+   }
+  },
+  {
+   "shape": "2m1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 100
+   }
+  },
+  {
+   "shape": "2m2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 0,
+    "NORMALIZE": 0,
+    "RIPPLE": 525
+   }
+  }
+ ]
+}

@@ -441,6 +441,20 @@ class FontModel:
         except Exception as error:
             raise RuntimeError(f"read_feature_lookups failed: {error}") from error
 
+    def pipeline_names(self):
+        """Return {lookup index: pipeline name} of the rlig lookups (constants.TOP_LEVEL_LOOKUPS order).
+
+        feaLib numbers the top-level lookups in the order gsub_program defines them, which is the
+        pipeline order, so the k-th rlig lookup index is the k-th non-display pipeline name.
+        """
+        try:
+            names = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+            if len(names) != len(self.feature_lookups):
+                raise ValueError(f"{len(self.feature_lookups)} rlig lookups but {len(names)} pipeline names")
+            return dict(zip(self.feature_lookups, names))
+        except Exception as error:
+            raise RuntimeError(f"pipeline_names failed: {error}") from error
+
     # ------------------------------------------------------------------ semantics helpers
     def is_skipped(self, glyph_id, lookup):
         """Return True if ``lookup``'s flags skip ``glyph_id`` (HarfBuzz check_glyph_property is False).

@@ -1,0 +1,124 @@
+{
+ "frame_W": 3,
+ "width": 2,
+ "planted_mutant": "font: FETCH_2 reads one glyph too close",
+ "shape_count": 12,
+ "violations_total": {
+  "LAYOUT": 0,
+  "FETCH": 35670,
+  "NORMALIZE": 35670,
+  "RIPPLE": 35670
+ },
+ "verdict": "REFUTED",
+ "seconds": 0.86,
+ "shapes": [
+  {
+   "shape": "1+1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 90,
+    "NORMALIZE": 90,
+    "RIPPLE": 90
+   }
+  },
+  {
+   "shape": "1+2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 900,
+    "NORMALIZE": 900,
+    "RIPPLE": 900
+   }
+  },
+  {
+   "shape": "2+1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 1000,
+    "NORMALIZE": 1000,
+    "RIPPLE": 1000
+   }
+  },
+  {
+   "shape": "2+2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 9900,
+    "NORMALIZE": 9900,
+    "RIPPLE": 9900
+   }
+  },
+  {
+   "shape": "1-1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 90,
+    "NORMALIZE": 90,
+    "RIPPLE": 90
+   }
+  },
+  {
+   "shape": "1-2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 900,
+    "NORMALIZE": 900,
+    "RIPPLE": 900
+   }
+  },
+  {
+   "shape": "2-1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 1000,
+    "NORMALIZE": 1000,
+    "RIPPLE": 1000
+   }
+  },
+  {
+   "shape": "2-2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 9900,
+    "NORMALIZE": 9900,
+    "RIPPLE": 9900
+   }
+  },
+  {
+   "shape": "1m1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 90,
+    "NORMALIZE": 90,
+    "RIPPLE": 90
+   }
+  },
+  {
+   "shape": "1m2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 900,
+    "NORMALIZE": 900,
+    "RIPPLE": 900
+   }
+  },
+  {
+   "shape": "2m1",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 1000,
+    "NORMALIZE": 1000,
+    "RIPPLE": 1000
+   }
+  },
+  {
+   "shape": "2m2",
+   "violations": {
+    "LAYOUT": 0,
+    "FETCH": 9900,
+    "NORMALIZE": 9900,
+    "RIPPLE": 9900
+   }
+  }
+ ]
+}
