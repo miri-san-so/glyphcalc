@@ -863,6 +863,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     LAYOUT_DIV and WILD_FILL_A0).
   - Re-ordering glyph IDs was deferred because two fix branches add glyphs. The test catches any further
     fragmentation they cause.
+  - **Update (D52/D53):** the syntax integration's glyph order puts WILD_READ back in 2 ranges, and the bound
+    is restored to 2.
 - **Abort-sweep review** (same sub-agent; truncated-pipeline thresholds, all 28 corpus lines plus two
   169-digit lines). The 600-step sweep does reach every lookup that charges ops, but thinly:
   - 70–90% of the steps abort inside the burners before GLUE.
@@ -1263,7 +1265,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
       detected the bug.
     - v1 control: 790 WRONG.
 - **Cost (Regular):**
-  - 2,812 glyphs; 135 lookups (26 top-level: 23 under `rlig`, plus the 3 display lookups BEADS, CAPS_LOWER and CAPS_UPPER); GSUB 167,644 B; WOFF2 about 30.4 KB (was 25.6 KB).
+  - 2,812 glyphs; 135 lookups (26 top-level: 23 under `rlig`, plus the 3 display lookups BEADS, CAPS_LOWER and CAPS_UPPER); GSUB 167,644 B; WOFF2 30,304 B (Strict 30,432 B; was 25,556 B).
   - + and − shaping on HarfBuzz 15: `1+1=` 51 → 208 µs, `12+30=` 58 → 238 µs, 160-digit 3,985 → 9,015 µs. × and ÷
     are unchanged.
   - Packed `1+1=` uses 25.8% of the HarfBuzz 15 op budget per expression (was 6.7%).
