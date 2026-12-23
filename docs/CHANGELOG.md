@@ -8,7 +8,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v1.0 | released 2026-12-23 | [versions/v1.md](versions/v1.md) | tag `v1.0` |
 | v2.0 | released 2026-12-23 (Version 2.000) | [versions/v2.md](versions/v2.md) | tag `v2.0` |
 | v2.1 | released 2026-12-23 (Version 2.100) | [versions/v2.1.md](versions/v2.1.md) | tag `v2.1` |
-| v3 | planned (research) | [versions/v3.md](versions/v3.md) | — |
+| v3.0 | release candidate (Version 3.000), not tagged | [versions/v3.md](versions/v3.md) | branch `v3-rc` |
 
 ---
 
@@ -191,7 +191,26 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 
 ---
 
-## v2.1 → v3 (planned)
+## v2.1 → v3.0 (release candidate, branch `v3-rc`)
+
+### Tiered rods for + and − (D56 draft, `research/v3-tiers-v2.md`)
+- **Before (v2.1):** every `+` / `−` expression carried the whole 169-rod frame: `1+1=` grew to 193 glyphs (48.25x, 38.8x in Strict), the largest CoreText growth of any operator.
+- **After:** PAD gives each expression a short tier of 29 rods (W1 = 20 integer digits + 8 fraction digits + 1). An integer part longer than 20 digits makes FETCH write `ovf1`; EXPAND (Type 2) adds the other 140 rods, UNHIDE makes the operands readable again and FETCH_1L to FETCH_4L read the long columns. W = 160 is unchanged. `1+1=` is now 53 glyphs (13.25x; Strict 10.8x); the worst growth is now `×` (21.25x).
+- **Cost (Regular):** glyphs 3,166 → 3,405 (3,407 with the keycap fix), lookups 137 → 143, GSUB 170,848 → 189,228 B, WOFF2 36,240 → 38,912 B.
+- **Variant builds:** `build_font.py --tier1-digits 0 --variant-name NAME --output-dir DIR` builds v2's single frame; its GSUB, GDEF, cmap, glyf and hmtx are byte-identical to v2.1's. `run_all.sh --tiers-dir DIR` runs every step on a variant build.
+- **Proof (D59 re-run):** the model loads the tiered pipeline; the v3.0 Regular font is PROVEN at n = 3 and n = 8 and the model validated at n = 3 (0 mismatches). Small tiered frames where both tiers work are proven too. `research/v3-proof.md` §12.
+
+### Keycap and VS16 are inert covered glyphs (RT6-A A2, RT6-B B2)
+- **Before:** U+20E3 was uncovered, so in Regular it was a valid left boundary (`1⃣000/7=` showed `0`, `12⃣22+1=` showed `23`); VS16 was transparent to HarfBuzz's context matching (`1️000/7=` showed `1000/7`).
+- **After:** both are covered like D54's inert glyphs (the keycap as a key frame, VS16 with no outline and no advance): `1⃣000/7=`, `1⃣+1=`, `1️000/7=` and `1️⃣2+3=` show nothing; a space after a keycap bullet computes (`1️⃣ 2+3=5`). New hand-written suite `rt6` (16 cases).
+
+### Smaller fixes
+- `build/*.stats.json`: `longest_backtrack` / `longest_context` are measured on the compiled rules (175 / 176), no longer a formula (174 / 175).
+- `test_hb_versions.py`: the Arabic note says exactly what is tolerated on HarfBuzz ≤ 2.7 (Regular: a WRONG only on the 10 backwards-typed lines; Strict: none).
+- The outline decoder reads a cmap-reached empty glyph (VS16) as its typed character.
+
+### Still planned
+
 
 See [versions/v3.md](versions/v3.md): long division, precedence and brackets, formal verification,
 and the multi-board fallback. D46 measured three prototypes for it (tiered rods, `=?`, multi-digit division).

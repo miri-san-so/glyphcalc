@@ -447,7 +447,8 @@ For the orchestrator to copy into DECISION-LOG.md; not entered there from this b
   (+10.9 %), WOFF2 +2.8 KB (+7.8 %); worst sanitizer budget 8.12 % → 7.95 % (2.6.4; the 2.x budget scales
   with table size), uharfbuzz sanitizer 4.00 % → 4.55 %. One more state family to keep in the abort
   argument (§3).
-- **Status / to do before adopting as default.** Done: main v2.1 merged; full `tests/run_all.sh --tiers-dir` ALL
-  GREEN (§6.8; Safari not run). Left: real Safari; then make W1 = 20 the default, drop the flag, and fold
+- **Status (2026-12-24):** W1 = 20 is the default engine of all three fonts on `v3-rc` (Version 3.000; the flag
+  stays for variant builds, `--tier1-digits 0` is v2's single frame); real Safari is still to be run by the
+  orchestrator. The earlier to-do list follows for the record: make W1 = 20 the default, drop the flag, and fold
   the tier expectations of test_invariants into the default invariants and HANDOFF §2; update docs,
   explainer and release figures.

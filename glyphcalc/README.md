@@ -15,8 +15,12 @@ on every other engine the choice is a correct result or nothing. The promise is 
 for the text it is given. A host that splits the text into several shaping runs changes the input itself;
 the "Host rules" below, and the Strict font, exist for that.
 
-This is the v2 release candidate (not tagged yet). Every figure below comes from `research/DECISION-LOG.md`
-(D36 to D53), `build/*.stats.json` or `tests/reports/*.json`; where two sources differ, the text says which one it uses.
+This is the v3.0 release candidate (branch `v3-rc`, Version 3.000, not tagged). What v3.0 changes against v2.1:
+tiered rods for `+` and `−` (D56 draft, `research/v3-tiers-v2.md`; "How it works" below), the keycap fix (U+20E3 and
+VS16 are inert covered glyphs, RT6-A A2 / RT6-B B2) and measured backtrack figures in the stats. The size and test
+figures below are the v3.0 run's (`tests/reports/*.json`); sections not about those three keep their v2 wording and
+sources. Every figure comes from `research/DECISION-LOG.md` (D36 to D55), `research/v3-tiers-v2.md`,
+`build/*.stats.json` or `tests/reports/*.json`; where two sources differ, the text says which one it uses.
 
 ## The three fonts
 
@@ -90,7 +94,7 @@ for typed text. Leading zeros in operands are allowed (`007+005=12`); results ha
 
 **A worked decimal chain.** `1.5+2.25-0.75=`, shaped with the shipped Regular font in uharfbuzz (HarfBuzz 15); the
 final stream is 204 glyphs. TAG and CONFIRM tag the three operands from the right. PAD_OPERANDS pads each fraction to
-8 digits with invisible zeros so the points line up. PAD adds the rod frame (169 rods) after the `=`. FETCH_1 to FETCH_3 each
+8 digits with invisible zeros so the points line up. PAD adds the rod frame (169 rods) after the `=` (this trace is v2.1's; since v3.0 PAD adds the 29-rod short tier, so the stream is shorter). FETCH_1 to FETCH_3 each
 read one operand's digit into every rod as a signed column sum; an operand that has been read is hidden from the next pass.
 NORMALIZE turns the sums into digits and carries, and RIPPLE, ZEROS, SEAL and REVEAL finish as for any sum. The visible result
 is `3`, the point and `00`: the longest operand (`2.25`) has two fraction digits, so the result keeps two. `docs/versions/v2.md`
@@ -126,7 +130,9 @@ rule is the `Oracle` class in `tests/testlib.py`.
 Glyphs: digits, `+ - − * × / ÷ = r E` and the point, the barred digits and the division point (D55), all printable ASCII (14-segment style, so ordinary text
 around an expression renders in GlyphCalc), 162 look-alike signs, dashes, currency signs and foreign digits (D50), full-width digits,
 the space, no-break space (U+00A0), narrow no-break space (U+202F), the fixed-width spaces U+2000 to U+2006, U+205F, U+3000 and TAB (all drawn with the
-space glyph), 285 inert script, number-form and punctuation glyphs and 11 point/separator look-alikes (D54). The font has 3,166 glyphs. Every internal glyph has zero advance and no outline, except the 30 pending-block glyphs (D51, D53, D55), which are only
+space glyph), 285 inert script, number-form and punctuation glyphs and 11 point/separator look-alikes (D54), and since v3.0 the
+combining keycap U+20E3 (drawn as a key frame) and VS16 U+FE0F (no outline, no advance) as inert glyphs too: `1⃣000/7=`,
+`1⃣+1=` and `1️000/7=` show nothing (RT6-A A2, RT6-B B2). The font has 3,407 glyphs. Every internal glyph has zero advance and no outline, except the 30 pending-block glyphs (D51, D53, D55), which are only
 visible when HarfBuzz 15.2 or newer stops shaping part-way.
 
 ## Host rules
@@ -267,7 +273,16 @@ Examples the v1 control showed: `1-99999999999999999999=0`, `17/5=0000000000003r
 ## How it works (short)
 
 For `+` and `−` the font uses result **rods** (D36, research/05 section 4.1; decimals and chains in D52 and D53). After the `=` it
-inserts a sign slot, a `stop` glyph (the top rod) and a frame of **169 rods**: R = W + F + 1, with W = 160 integer digits and F = 8 fraction digits (R is the same 169 as before; W shrank from 169 to 160 to make room for the fraction). Each operand's fraction is padded to F digits so the points line up. FETCH_1 to FETCH_4 are Type 8 lookups with `IgnoreLigatures`: FETCH_t reads operand t's digit into every rod from a fixed distance (R + t + 2) and adds it to the rod's signed column sum. An operand that has been read becomes a GDEF ligature, so the next pass skips it and the distances stay fixed whatever the lengths. NORMALIZE turns the signed sums into a digit and a carry (truncated division); LOCAL, RIPPLE, ZEROS, SEAL and REVEAL then run as before. `÷` still uses the padded fixed frame of
+inserts a sign slot, a `stop` glyph (the top rod) and a frame of **169 rods** (v2; since v3.0 the frame comes in two tiers, see "Tiered rods" below): R = W + F + 1, with W = 160 integer digits and F = 8 fraction digits (R is the same 169 as before; W shrank from 169 to 160 to make room for the fraction). Each operand's fraction is padded to F digits so the points line up. FETCH_1 to FETCH_4 are Type 8 lookups with `IgnoreLigatures`: FETCH_t reads operand t's digit into every rod from a fixed distance (R + t + 2) and adds it to the rod's signed column sum. An operand that has been read becomes a GDEF ligature, so the next pass skips it and the distances stay fixed whatever the lengths. NORMALIZE turns the signed sums into a digit and a carry (truncated division); LOCAL, RIPPLE, ZEROS, SEAL and REVEAL then run as before.
+
+**Tiered rods (v3.0, D56 draft, `research/v3-tiers-v2.md`).** PAD gives every `+` / `−` expression only a short tier of
+R1 = W1 + F + 1 = 29 rods (W1 = 20 integer digits), so a short sum carries 29 rods instead of 169 (`1+1=` grows 13.25x
+instead of 48.25x). FETCH_1 to FETCH_4 read the short tier; operand t is hidden into its own family (`hd{t}*`, `hpt{t}`,
+`hpad{t}`). When the short top rod reads a digit (an integer part longer than 20 digits), FETCH writes `ovf1`; EXPAND
+(Type 2) turns it into the long top rod and 140 more rods, UNHIDE (Type 1) makes the operands readable again, and
+FETCH_1L to FETCH_4L read the long columns 30..170. W = 160 is unchanged. `src/build_font.py --tier1-digits 0
+--variant-name NAME --output-dir DIR` builds v2's single frame (its GSUB, GDEF, cmap, glyf and hmtx are byte-identical to
+v2.1's). `÷` still uses the padded fixed frame of
 `research/06-arithmetic-designs.md` (D19), with A padded to 20 digits.
 
 `×` builds a soroban grid after the `=` (D43, `research/v2-multiply.md`): one row of 21 cells per digit
@@ -290,6 +305,7 @@ registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning
 | 4 | PAD | 2 | 252 | `×`, `÷`: pad A to 20 digits; `÷`: result slots; `×`: grid cells, `eqX`, `topX`, 40 `rodX`. `+`, `−`: sign slot, `stop` and the 169-rod frame |
 | 5 | COPY_A | 6 | 10 | `÷`: every slot reads its digit of A from a fixed distance back |
 | 6-9 | FETCH_1 to FETCH_4 | 8, IgnoreLigatures | 29 each | `+`, `−`: rod k adds operand t's digit into its signed column sum at distance R + t + 2; the operand read becomes a GDEF ligature |
+| 9a-9f | EXPAND, UNHIDE, FETCH_1L to FETCH_4L | 2, 1, 8 IgnoreLigatures | see `build/*.stats.json` | v3.0 tiers: `ovf1` → long top rod + 140 rods; operands readable again; the long columns read as FETCH_t does (D56 draft) |
 | 10 | NORMALIZE | 8 | 31 | `+`, `−`: column sums to a signed digit and a carry |
 | 11 | MUL_FILL_A0 | 8, IgnoreLigatures IgnoreMarks | 10 | `×`: row 0 reads each digit of A at a fixed view distance |
 | 12 | MUL_FILL_A | 8 | 10 | `×`: every other row copies A from the row to its right |
@@ -317,15 +333,15 @@ Post names (D49): every glyph the cmap does not reach is exported as `uniXXXX.<i
 
 | font | glyphs | lookups (top-level) | subtables | rules | GSUB | TTF | WOFF2 |
 |---|---|---|---|---|---|---|---|
-| Regular | 3,166 | 137 (28) | 641 | 1,810 | 170,848 B | 332,012 B | 36,240 B |
-| Strict | 3,166 | 137 (28) | 644 | 1,813 | 171,288 B | 332,488 B | 36,624 B |
-| LCD | 3,166 (14 COLR) | 137 (28) | 641 | 1,810 | 170,848 B | 332,532 B | 36,352 B |
+| Regular | 3,407 | 143 (34) | 743 | 1,912 | 189,228 B | 358,536 B | 38,912 B |
+| Strict | 3,407 | 143 (34) | 746 | 1,915 | 189,668 B | 359,012 B | 39,268 B |
+| LCD | 3,407 (30 COLR) | 143 (34) | 743 | 1,912 | 189,228 B | 359,056 B | 39,204 B |
 
-(`build/*.stats.json`.) The stats file gives longest backtrack 174 and longest context 175; these two fields come from a formula in `build_font.py`, not from the compiled rules. History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB; D55 (+57 glyphs: barred digits, fraction state, 16 pending blocks; +2 lookups) 36.2 KB. Release fonts for v2.1 are Version 2.100. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
+(`build/*.stats.json`.) The stats file gives longest backtrack 175 and longest context 176, measured on the compiled rules since v3.0 (before, a formula in `build_font.py` gave 174 and 175). v3.0 (tiered rods, keycap fix) against v2.1: +241 glyphs, +6 lookups, GSUB +18,380 B, WOFF2 +2,672 B. History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB; D55 (+57 glyphs: barred digits, fraction state, 16 pending blocks; +2 lookups) 36.2 KB. Release fonts for v2.1 are Version 2.100; the v3.0 release-candidate fonts are Version 3.000. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
 
 ## Speed
 
-Median per line on HarfBuzz 15. The `+` and `−` figures are D53's (measured before and after the chain passes); the working-tree report was written during a loaded run, and its `short_add` is 256 µs against D53's 238 µs for `12+30=`. The `×` and `÷` figures are from `tests/reports/harfbuzz-Regular.json`, and D53 says they are unchanged.
+Median per line on HarfBuzz 15. Not re-measured for v3.0; the tiered rods' timings are in `research/v3-tiers-v2.md`. The `+` and `−` figures are D53's (measured before and after the chain passes); the working-tree report was written during a loaded run, and its `short_add` is 256 µs against D53's 238 µs for `12+30=`. The `×` and `÷` figures are from `tests/reports/harfbuzz-Regular.json`, and D53 says they are unchanged.
 
 | line | before D52/D53 | v2 release candidate |
 |---|---|---|
@@ -341,34 +357,34 @@ Packed `1+1=` uses 25.8% of HarfBuzz 15's op budget per expression (was 6.7%). v
 
 ## Test results
 
-Figures are from `tests/reports/*.json` as they stand in the working tree at the v2 release candidate (`97d7099` plus log edits); they match D53's list. Two caveats. The reports record fonts built in a sub-agent worktree. D53 records that sub-agent's run as ALL GREEN after the final control fix in `97d7099`; the orchestrator's full re-run on merged main was still in progress when this was written, so this section is the sub-agent run, and a new `run_all.sh` overwrites the reports.
+Figures are from `tests/reports/*.json` of the v3.0 release-candidate run (`v3-rc`, `SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --no-safari --parallel --jobs=8`, ALL GREEN in 15 min 14 s on a shared machine; real Safari still to be run). The two caveats below are from the v2 release candidate and are kept for the record. Two caveats. The reports record fonts built in a sub-agent worktree. D53 records that sub-agent's run as ALL GREEN after the final control fix in `97d7099`; the orchestrator's full re-run on merged main was still in progress when this was written, so this section is the sub-agent run, and a new `run_all.sh` overwrites the reports.
 
 | suite | Regular | Strict |
 |---|---|---|
 | Structural invariants (`test_invariants.py`: features, lookup order, tables, zero advances with the 30-glyph pending allow-list, no ligature on visible glyphs (D55a), wildcard ranges, GDEF classes, RTL script records, LCD = Regular; TTF and decoded WOFF2) | 318 / 318 checks over the three fonts | |
-| HarfBuzz 15.0 (uharfbuzz), total; every shaping also asserted abort-free | **471,909 / 471,909, 0 aborts** | **471,954 / 471,954, 0 aborts** (includes the `div-decimal` suite of 20,920 per font and the `ss02` remainder check of 160,542 / 160,558) |
+| HarfBuzz 15.0 (uharfbuzz), total; every shaping also asserted abort-free | **471,931 / 471,931, 0 aborts** | **471,976 / 471,976, 0 aborts** (includes the `div-decimal` suite of 20,920 per font and the `ss02` remainder check of 160,542 / 160,558) |
 | … exhaustive: every operand pair of 1 to 2 digits for all seven operator characters, every 3-digit A with a 1-digit B for `* × / ÷`, every 3-digit A with a 2-digit B for `*` | 224,700 | 224,700 |
 | … exhaustive chains (`exhaustive-chain`) | 10,431 | 10,431 |
-| … random 3,000 each: add, sub, mul, div, chain, chain-short, answer-guard; 10,425 length pairs; 776 edge; 77 chain-edge (Strict 62); 153 RT1, 185 RT4 and 110 RT5 hand-written lines; 20,920 div-decimal lines; 3,000 sign-context lines; 9,000 `=`-space-guard fuzz lines; multi-expression, text and noise lines | all pass | all pass, plus 44 strict run-split lines |
+| … random 3,000 each: add, sub, mul, div, chain, chain-short, answer-guard; 10,425 length pairs; 776 edge; 77 chain-edge (Strict 62); 153 RT1, 185 RT4, 110 RT5 and 16 RT6 hand-written lines; 20,920 div-decimal lines; 3,000 sign-context lines; 9,000 `=`-space-guard fuzz lines; multi-expression, text and noise lines | all pass | all pass, plus 44 strict run-split lines |
 | `rlig` off: untouched; `calt`/`rclt` off: still computes; Arabic context: result printed once; display features disjoint from `rlig` | see `harfbuzz-*.json` `feature_variants` | same |
 | hb-shape CLI (HarfBuzz 14.2.1), random sample | 2,500 / 2,500 | 2,500 / 2,500 |
-| CoreText (Swift `ctbatch`): oracle / glyph streams identical to HarfBuzz | 3,163 / 3,163 and 3,154 / 3,154 | same |
-| CoreText worst growth ratio (limit 64×, cap 128×) | 48.25× (`1+1=`, `1-2=`); `1*2=` 21.25×; `7/3=` 11.25×; `9÷3=` 10.75× | 38.8× (`=1+1=`); `=1*2=` 17.2×; `=7/3=` 9.2× |
-| Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 61,149 / 61,149 | 61,186 / 61,186 |
+| CoreText (Swift `ctbatch`): oracle / glyph streams identical to HarfBuzz | 3,170 / 3,170 and 3,161 / 3,161 | same |
+| CoreText worst growth ratio (limit 64×, cap 128×) | 21.25× (`1*2=`); `1+1=` 13.25× (48.25× in v2.1); `7/3=` 11.25×; `9÷3=` 10.75× | 17.2× (`=1*2=`); `=1+1=` 10.8× (38.8× in v2.1); `=7/3=` 9.2× |
+| Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 61,168 / 61,168 | 61,205 / 61,205 |
 | … pyftsubset and hb-subset copies (defaults, all code points) | 210 / 210 each | 210 / 210 each |
-| Glyph distinctness (`tests/glyph_distinctness.py`, in the outline-decoder step): each letter/digit pair differs by at least one full stroke, 126 px (D50) | 52 / 52 pairs; closest T~7 at 141 px | same |
-| Reachable coverage (`test_coverage.py` with `coverage_chain.py`, `coverage_reach.py`, `coverage_unreachable.py`; D44, D53) | 13,663 / 13,663 = 100% reachable, 3,113 proven unreachable of 16,776 defined mappings; 113,176 lines, 0 wrong | 13,663 / 13,663; 113,205 lines, 0 wrong |
-| Forced-abort sweep, uharfbuzz 15.0 (above) | fail-closed, 0 wrong of 5,191 aborted shapings | 0 wrong of 5,159 |
-| Abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (above) | 24 sweeps in all (6 versions × 2 fonts × plain/`ss02`), 185,723 cut shapings, 0 wrong; blocks only on 15.2.0 | same |
+| Glyph distinctness (`tests/glyph_distinctness.py`, in the outline-decoder step): each letter/digit pair differs by at least one full stroke, 126 px (D50) | 273 / 273 letters (Latin, Greek, Cyrillic, Roman numerals); closest Э~3 at 132 px | same |
+| Reachable coverage (`test_coverage.py` with `coverage_chain.py`, `coverage_reach.py`, `coverage_unreachable.py`; D44, D53) | 17,735 / 17,735 = 100% reachable, 4,745 proven unreachable of 22,480 defined mappings (tier-aware model); 113,716 lines, 0 wrong | 17,735 / 17,735; 113,745 lines, 0 wrong |
+| Forced-abort sweep, uharfbuzz 15.0 (above) | fail-closed, 0 wrong of 4,715 aborted shapings | 0 wrong of 4,644 |
+| Abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (above) | 24 sweeps in all (6 versions × 2 fonts × plain/`ss02`), 199,705 cut shapings, 0 wrong; blocks only on 15.2.0 | same |
 | PDF text layer (`test_pdf_text.py`: Chrome CLI, WKWebView createPDF, Firefox BiDi print) | 27 / 27 on each engine | 18 / 18 on each engine |
 
 Both negative controls must fail, so that the tests can see the bugs: the v1 control (1,096 wrong of 26,444 aborted shapings) and the pre-D50 control on 15.2.0 (6,198 wrong).
 
 | other checks | result |
 |---|---|
-| HarfBuzz version matrix (`tests/test_hb_versions.py`, `hb-versions.json`): six builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0, both fonts, 500 cases per family | verdict PASS: 12 / 12 runs. Correctness 5,000 / 5,000 (Regular) and 5,044 / 5,044 (Strict) per version, 0 aborts. Packed lines: 172 per run, all correct on 3.4.0 and later; on 2.6.4, 170 correct and 2 blank (output cap, never wrong). Sanitizer budget on the worst formula: 8.06% (Regular), 8.07% (Strict) on 2.6.4; 4.76 to 4.77% on 3.4.0; 3.50 to 3.51% on 8.0.0 to 15.2.0 (limit 25%) |
+| HarfBuzz version matrix (`tests/test_hb_versions.py`, `hb-versions.json`): six builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0, both fonts, 500 cases per family | verdict PASS: 12 / 12 runs. Correctness 5,000 / 5,000 (Regular) and 5,044 / 5,044 (Strict) per version, 0 aborts. Packed lines: 172 per run, all correct on every version, 2.6.4 included (v2.1: 2 blank there, at the 2.x output cap; likely the shorter + / − frame, not separately measured). Sanitizer budget on the worst formula: 7.90% (Regular), 7.91% (Strict) on 2.6.4; 4.70 to 4.71% on 3.4.0; 3.46 to 3.47% on 8.0.0 to 15.2.0 (limit 25%) |
 | … Arabic-script lines (183 per run) | Regular correct on 3.4.0 to 15.2.0; on 2.6.4 the 10 backwards-typed lines compute (known limit, D41). Strict shows no result on every version, 0 wrong |
-| Sanitizer headroom (D21, `tests/measure_sanitizer_budget.py`) | one walk is 641 (Regular) or 644 (Strict) subtables, 3.91% / 3.93% of the 16,384 cap; both fonts survive 25 extra complete re-walks before HarfBuzz would drop the GSUB (40 at D43) |
+| Sanitizer headroom (D21, `tests/measure_sanitizer_budget.py`) | one walk is 743 (Regular) or 746 (Strict) subtables, 4.53% / 4.55% of the 16,384 cap; Regular survives 22 and Strict 21 extra complete re-walks (25 in v2.1) before HarfBuzz would drop the GSUB (40 at D43) |
 | Browsers, in-page width check (`tests/browser/test.html`, `browsers.json`) | Chrome 100/100; Firefox 98/98; WebKit (WKWebView) 89/89 (width rows, including two leading-space signed rows added at D54, are listed as known); real Safari 17.6 (macOS 14.6.1) 89/89 |
 | Chrome **live typing** via CDP (character by character, backspace, edit in the middle), both fonts (`live-typing.json`) | 0 genuine failures. The negative control with GLUE removed fails 32 (required) |
 | Live typing, informational demo control (`live-typing.json`, `informational_demo_control`) | 9 of 9 cases fail, so the control detects the bug |
@@ -400,6 +416,8 @@ Without them `run_all.sh` prints a loud SKIPPED line for those steps.
 ```sh
 python3 src/build_font.py                       # all three fonts -> fonts/, build/*.fea/.json
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]
+python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain   # a variant engine (v2 single frame)
+sh tests/run_all.sh --tiers-dir DIR [--parallel] ...  # every step on GlyphCalcTiers-* built into DIR (W1 from GLYPHCALC_TIER1_DIGITS)
 sh tests/run_all.sh                             # build + every test below (a few minutes)
 sh tests/run_all.sh --no-safari                 # skip the one Safari window
 sh tests/run_all.sh --no-safari --parallel      # same checks and reports, steps run concurrently (see below)
