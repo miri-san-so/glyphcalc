@@ -173,6 +173,13 @@ What makes SEAL safe is that it can only seal an expression whose every earlier 
    that still run (FETCH_tL, NORMALIZE, RIPPLE, REVEAL) only move hidden states; REVEAL uncovers
    nothing without a sealed END. A cut inside EXPAND leaves `ovf1` in the unexpanded expressions;
    FETCH_tL does not cover `ovf1`, so it stays until the end.
+   Which engines can stop inside EXPAND or UNHIDE (RT6-A A7, MEASURED): on HarfBuzz 2.6.4 to 14.2.1 the op
+   budget never cuts there. ≤ 11.x charge only nested calls, which they make none of, and 14.2.1 charges the
+   Type 1 / Type 2 tier lookups no ops: 0 of the 144,364 budget cuts on 14.2.1 landed in them. On those
+   engines only the output cap (max_len) can stop the shaping inside EXPAND. RT6-A swept every max_len on
+   expanding lines over the six versions and both styles: 4,374 shapings stopped inside EXPAND (their output
+   still holds `ovf1`), all showing no result, 0 WRONG, 0 pending. The op budget reaches EXPAND and UNHIDE
+   only on ≥ 15.2 (point 2; §6.5).
 2. **≥ 15.2.** Nothing runs after the cut, so no SEAL after it; inside SEAL/REVEAL D51 applies.
 3. **≤ 11.x.** EXPAND, UNHIDE and FETCH_tL make no nested call, so a spent budget cannot skip them:
    they always run in full. The budget only refuses nested calls, and refusal is monotone (once
@@ -285,6 +292,7 @@ fifth of the budget it used.
 | sweep | main (D54 report) | tiers |
 |---|---|---|
 | test_abort_safety (uharfbuzz 15.0.0, a cut after every lookup; tier lines added: 99…9 (W1 nines)+1, 10^W1 − 1, 1 − 10^W1, a 4-operand chain with a long second operand, a long decimal, a signed long first operand, a mixed line) | 4,115 aborts: correct 146, no result 3,949, partial 20, pending 0, **WRONG 0** | 3,695 aborts: correct 150, no result 3,526, partial 19, pending 0, **WRONG 0**; every new lookup hit (FETCH_1L 169, FETCH_2L 77, FETCH_3L 34, FETCH_4L 32; EXPAND and UNHIDE are plain Type 2 / Type 1 lookups that charge no ops, so no abort lands inside them; a cut before them skips them on 12–15.1, and the Type 8 FETCH_tL that still run then find no long rod) |
+| Cuts inside EXPAND / UNHIDE by engine (RT6-A A7, branch `rt6-tiers`, research/RT6-A-tiers.md) | n/a | Op budget: 0 on 2.6.4 to 11.0.0 and 0 of 144,364 cuts on 14.2.1; on 15.2.0 EXPAND 134 / 135, UNHIDE 285 / 290 (Regular / Strict). max_len: 4,374 stops inside EXPAND over 2.6.4 to 15.2.0, Regular and Strict, all no result, **WRONG 0**, pending 0 |
 | test_abort_engines, HarfBuzz 15.2.0 (stops every lookup at the abort; per-op cuts, 24 samples per lookup; main's 43 lines + 7 tier lines) | 27,861 aborts: correct 1,158, no result 16,500, pending 10,203, **WRONG 0** | 29,386 aborts: correct 1,047, no result 17,977, partial 150, pending 10,212, **WRONG 0**; cuts inside EXPAND 155, UNHIDE 367, FETCH_1L..4L 684 / 714 / 468 / 604 |
 | test_abort_engines, HarfBuzz 2.6.4 (refuses nested calls once the budget is spent) and 14.2.1 (skips forward lookups, finishes Type 8) | 2.6.4: 4,310 aborts, WRONG 0; 14.2.1: 22,917 aborts, WRONG 0 | 2.6.4: 5,158 aborts (correct 120, no result 4,728, partial 310), **WRONG 0**; 14.2.1: 24,727 aborts (correct 3,298, no result 19,584, partial 1,845), **WRONG 0**, pending 0 on both; cuts inside FETCH_1L..4L on 14.2.1: 616 / 658 / 329 / 318 |
 
@@ -372,7 +380,11 @@ For the orchestrator to copy into DECISION-LOG.md; not entered there from this b
   2,930 / 2,930; CoreText 3,163 / 3,163 with streams identical to HarfBuzz; test_hb_versions 6 / 6 versions,
   packed 172 / 172 on every version (2.6.4 included); test_invariants `--tiers-dir` 190 / 190, WILD_1..4
   still 2 glyph-ID ranges; forced-abort sweep 3,695 aborts and engine sweeps 2.6.4 / 14.2.1 / 15.2.0
-  (5,158 / 24,727 / 29,386 aborts, 155 of them inside EXPAND on 15.2.0): 0 WRONG. Speed (uharfbuzz,
+  (5,158 / 24,727 / 29,386 aborts, 155 of them inside EXPAND on 15.2.0): 0 WRONG. Independent red team
+  RT6-A (branch `rt6-tiers`, research/RT6-A-tiers.md): 315,863 per-op budget cuts on Regular and Strict over
+  the six engines, 0 WRONG, no misread caused by the tiers, tiers = main on every engine. The op budget can
+  cut inside EXPAND / UNHIDE only on ≥ 15.2 (0 of 144,364 cuts on 14.2.1 landed there). On 2.6.4 to 14.2.1
+  only max_len can stop there: 4,374 such stops, all no result, 0 WRONG (A7). Speed (uharfbuzz,
   interleaved medians): `1+1=` 253 → 58 µs, 4-operand chain 465 → 118 µs, 50 sums per line 16.0 → 3.6 ms,
   160 + 160 9.0 → 7.5 ms; + / − growth 48.25× → 13.25× (HarfBuzz and CoreText); ops on 14.2.1 / 15.2.0
   ~4.7× fewer for short sums, +4 % for 160 + 160, unchanged on ≤ 11.x.
