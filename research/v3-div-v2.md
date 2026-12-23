@@ -707,6 +707,30 @@ re-hides are abort-only).
 The model itself runs in 27 s (MEASURED). Before the model and the tracer fix the same build had 1,763
 reachability failures, among them KDIV_EXPAND's 1,081 slot runs attributed to their first slot.
 
+### 10.5 `run_all.sh --parallel --jobs=3 --no-safari` on the K = 2 test tree (MEASURED)
+
+The fourth run (1,829 s wall) passed 21 of its 22 steps:
+- structural invariants 384/384;
+- the abort sweep on 2.6.4 … 15.2.0 and its negative control;
+- the sanitizer budget, Regular 11.89% and Strict 11.91% of the subtable cap;
+- browsers: Chrome 106/106, Firefox 104/104 and WebKit 95/95 width checks, 112 rows;
+- PDF text: Chrome, WebKit and Firefox, plus PDFKit;
+- canary, CoreText, OTS;
+- the HarfBuzz version matrix;
+- forced-abort safety and its negative control;
+- coverage;
+- HarfBuzz exhaustive;
+- Chrome live typing: 0 genuine failures, and the control detects the bug.
+
+The outline decoder then failed on 132 ss02 lines. The text was right but the marking was wrong: `715/10=` gave `⟦71r⟧⟦5⟧`, because the empty result glyph hNull inside `71r5` (zero advance, no outline) ended the result run. Blank glyphs now neither end nor start a result. After the fix, `test_outline_decoder` gave 0 failures on the K = 2 tree (Regular 61,188/61,188, Strict 61,225/61,225, subsets 226/226). On main's fonts it also gave 0 failures with main's case counts (61,149 and 61,186; report unchanged except paths and time).
+
+The earlier runs found three harness problems, all fixed on `v3-div`:
+- **PDF text.** Quartz PDFKit reads text that follows a result wider than about 8 cells as a second column, on its own line. This is pre-existing: main's fonts do it for `99999999999*99999999999= x`. The grid lines now keep no text after such a result.
+- **Live typing control font (a main bug since 0aaabbe).** `live_typing` names its control font per process, but `typing.html` loads the fixed name `GlyphCalc-Control.woff2`. In a fresh scratch folder the control row failed with a NetworkError, and an old folder served a stale file. The handler now serves this process's file under the fixed name. On main's fonts that gives 0 genuine failures and the control detects the bug.
+- **Live typing expected width.** The expected width counted U+0305 as a cell. `1000/37=` was expected at 17 cells but takes 14, because the overline draws over its digit. Main's cases have no combining marks, so their numbers do not change.
+
+Main's default fonts with all of this: `test_invariants` output is byte-identical to main's, both `coverage-*.json` reports are identical to main's apart from the time, and the browser test page is unchanged (106 rows).
+
 ### 10.6 Merge plan for v3-rc (after tiers and qmark are in)
 
 Facts from `origin/v3-rc` (tiers default ddc0a2b, keycap fix 459bfda), `origin/v3-qmark` (6188b14) and

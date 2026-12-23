@@ -267,6 +267,10 @@ class OutlineDecoder:
             previous_piece_is_base = False
             for glyph_id, cluster in zip(glyph_ids, clusters):
                 glyph_class = self.classify(glyph_id)
+                if glyph_class.kind == KIND_BLANK:
+                    # Draws nothing and takes no room: it neither ends nor starts a result (the grid's empty
+                    # result glyph hNull sits inside `71r5` under ss02).
+                    continue
                 if mark_results and glyph_class.is_result != inside_result:
                     pieces.append(RESULT_OPEN if glyph_class.is_result else RESULT_CLOSE)
                     inside_result = glyph_class.is_result
@@ -283,8 +287,6 @@ class OutlineDecoder:
                 elif glyph_class.kind == KIND_MARK:
                     mark_decoder.decode(pieces, cluster, previous_cluster, previous_piece_is_base)
                     piece_is_base = previous_piece_is_base
-                elif glyph_class.kind == KIND_BLANK:
-                    continue
                 else:
                     pieces.append(testlib.composed_source(glyph_class.text, text, cluster, spans[cluster]))
                     piece_is_base = not glyph_class.is_result
