@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 13944,
-   "passed": 13944,
+   "cases": 14129,
+   "passed": 14129,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 13988,
-   "passed": 13988,
+   "cases": 14173,
+   "passed": 14173,
    "failures": [],
    "failure_count": 0
   }
@@ -19,7 +19,7 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2401,
    "failures": [],
    "failure_count": 0
   },
@@ -28,7 +28,7 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2401,
    "failures": [],
    "failure_count": 0
   },
@@ -37,7 +37,7 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2401,
    "failures": [],
    "failure_count": 0
   },
@@ -46,11 +46,123 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2401,
    "failures": [],
    "failure_count": 0
   }
  },
- "seconds": 31.4,
+ "distinctness": {
+  "Regular": {
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9672ff04d37b8e03/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "threshold_pixels": 126,
+   "closest": [
+    {
+     "letter": "T",
+     "digit": "7",
+     "shift_units": 170,
+     "difference_pixels": 141
+    },
+    {
+     "letter": "E",
+     "digit": "2",
+     "shift_units": 70,
+     "difference_pixels": 188
+    },
+    {
+     "letter": "S",
+     "digit": "5",
+     "shift_units": 70,
+     "difference_pixels": 189
+    },
+    {
+     "letter": "i",
+     "digit": "1",
+     "shift_units": 180,
+     "difference_pixels": 190
+    },
+    {
+     "letter": "G",
+     "digit": "0",
+     "shift_units": 70,
+     "difference_pixels": 199
+    },
+    {
+     "letter": "B",
+     "digit": "0",
+     "shift_units": -70,
+     "difference_pixels": 203
+    },
+    {
+     "letter": "C",
+     "digit": "0",
+     "shift_units": 70,
+     "difference_pixels": 203
+    },
+    {
+     "letter": "D",
+     "digit": "0",
+     "shift_units": -70,
+     "difference_pixels": 203
+    }
+   ],
+   "failures": []
+  },
+  "Strict": {
+   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9672ff04d37b8e03/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "threshold_pixels": 126,
+   "closest": [
+    {
+     "letter": "T",
+     "digit": "7",
+     "shift_units": 170,
+     "difference_pixels": 141
+    },
+    {
+     "letter": "E",
+     "digit": "2",
+     "shift_units": 70,
+     "difference_pixels": 188
+    },
+    {
+     "letter": "S",
+     "digit": "5",
+     "shift_units": 70,
+     "difference_pixels": 189
+    },
+    {
+     "letter": "i",
+     "digit": "1",
+     "shift_units": 180,
+     "difference_pixels": 190
+    },
+    {
+     "letter": "G",
+     "digit": "0",
+     "shift_units": 70,
+     "difference_pixels": 199
+    },
+    {
+     "letter": "B",
+     "digit": "0",
+     "shift_units": -70,
+     "difference_pixels": 203
+    },
+    {
+     "letter": "C",
+     "digit": "0",
+     "shift_units": 70,
+     "difference_pixels": 203
+    },
+    {
+     "letter": "D",
+     "digit": "0",
+     "shift_units": -70,
+     "difference_pixels": 203
+    }
+   ],
+   "failures": []
+  }
+ },
+ "seconds": 52.7,
  "total_failures": 0
 }
