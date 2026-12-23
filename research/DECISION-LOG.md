@@ -595,7 +595,11 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - Abort sweep (Regular): correct 8, no result 12,005, partial 7, **wrong 0**.
   - Speed on HarfBuzz 15 (interleaved A/B with the previous font, loaded machine): unchanged within
     noise for single sums. `20 × "7-9= "` went from 3.4 ms to 2.4 ms.
-  - Full suite: pending, recorded below when done.
+  - Full `run_all.sh --no-safari`: **ALL GREEN** (commit ed980e9). It now includes the version matrix
+    with the packed-line family: 12/12 version × font runs pass, packed lines correct on all six
+    versions, 0 WRONG. Exhaustive HarfBuzz Regular 164,261/164,261. Abort sweeps: Regular and Strict
+    0 wrong; v1 control 779 wrong. Chrome 53/53, Firefox 52/52, WebKit 48/48. Live typing: 0 genuine
+    failures.
 - **Platform limit (documented, not fixed):**
   - HarfBuzz 2.x also caps output at `max(32 × length, 8192)` glyphs (`HB_BUFFER_MAX_LEN_FACTOR 32`;
     64 and 16,384 from 3.x). A packed one-digit sum grows 35× (`1+1= ` → 175 glyphs).
