@@ -31,13 +31,13 @@ largest B without an abort (binary search), then sweep B upward: each step moves
 a few ops earlier through the pipeline, from REVEAL back to the burners themselves. Every output
 is classified as CORRECT (the oracle's rendering), NO RESULT (exactly the typed text), PARTIAL
 (every expression shows either its exact result or no result, at least one of each), PENDING
-(as PARTIAL, but at least one expression shows pending blocks, D49) or WRONG (any other output,
+(as PARTIAL, but at least one expression shows pending blocks, D50) or WRONG (any other output,
 i.e. some expression shows digits that are not its result). Classification is per expression
 (v2, decision D37): an abort inside SEAL, which since D36 walks every result rod, seals the
 expressions left of the abort point and none to its right, so a line of several expressions can
 legitimately end up PARTIAL; fail-closed means no expression is ever WRONG.
 
-Pending blocks (D49): a sealed result glyph that REVEAL has not uncovered draws a solid block. The
+Pending blocks (D50): a sealed result glyph that REVEAL has not uncovered draws a solid block. The
 pending forms of a result R of k glyphs are m blocks followed by the last k-m glyphs of R
 (1 <= m <= k: REVEAL stopped inside R) and m blocks alone (1 <= m < k: SEAL stopped inside R).
 Only HarfBuzz >= 15.2 can leave a block (it stops Type 8 passes at an abort); this test runs on
@@ -354,7 +354,7 @@ def visible_text(decoded, hidden_advances):
 
 
 def pending_forms(result):
-    """Return the pending forms of one result (D49): what an expression shows when SEAL or REVEAL
+    """Return the pending forms of one result (D50): what an expression shows when SEAL or REVEAL
     stopped inside it on HarfBuzz >= 15.2.
 
     m blocks then the last k-m glyphs of the result (REVEAL stopped, 1 <= m <= k), and m blocks
@@ -375,7 +375,7 @@ def pending_forms(result):
 def matches_some_results(decoded, text, expressions):
     """Return True if ``decoded`` is ``text`` with each expression's result either inserted
     exactly after its '=', left out (per-expression fail-closed, decision D37) or shown in one of
-    its pending forms (D49).
+    its pending forms (D50).
 
     Args:
         decoded: visible text.
@@ -704,7 +704,7 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
 
 
 def engine_finishes_type8(version_string):
-    """Return True if this HarfBuzz version finishes every Type 8 pass after an abort (< 15.2, D49).
+    """Return True if this HarfBuzz version finishes every Type 8 pass after an abort (< 15.2, D50).
 
     Args:
         version_string: e.g. "15.0.0".
@@ -801,7 +801,7 @@ def main(argv=None):
               f"no result {totals[OUTCOME_NO_RESULT]}, partial {totals[OUTCOME_PARTIAL]}, "
               f"pending {totals[OUTCOME_PENDING]}, WRONG {totals[OUTCOME_WRONG]} => {verdict.upper()} "
               f"-> {report_path}")
-        # D49: before HarfBuzz 15.2 every Type 8 pass finishes, so REVEAL uncovers or re-hides every block.
+        # D50: before HarfBuzz 15.2 every Type 8 pass finishes, so REVEAL uncovers or re-hides every block.
         blocks_must_vanish = engine_finishes_type8(shaper.uharfbuzz.version_string())
         if blocks_must_vanish and totals[OUTCOME_PENDING]:
             print(f"  PENDING BLOCKS LEFT on HarfBuzz {shaper.uharfbuzz.version_string()} (< 15.2): "

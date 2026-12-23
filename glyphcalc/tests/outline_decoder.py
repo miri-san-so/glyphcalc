@@ -13,7 +13,7 @@ recognises a shaped glyph only by what it draws:
       source character, text[cluster];
     * an outline shared only by combining characters is the combining-mark glyph;
     * the pending block (glyph_outlines.pending_block_contours, with or without the underline bar) is a
-      sealed result glyph that REVEAL has not uncovered (D49) and decodes to constants.DISPLAY_PENDING;
+      sealed result glyph that REVEAL has not uncovered (D50) and decodes to constants.DISPLAY_PENDING;
     * anything else decodes to "<?gid>" so that a test fails loudly.
 
 Glyph IDs are the ones HarfBuzz reports (info.codepoint), so the decoder works on subset fonts

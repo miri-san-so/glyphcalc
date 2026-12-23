@@ -324,7 +324,7 @@ def underbar_contours():
 
 
 def pending_block_contours():
-    """Return the solid block drawn by a sealed result glyph that REVEAL has not reached yet (D49).
+    """Return the solid block drawn by a sealed result glyph that REVEAL has not reached yet (D50).
 
     It fills the digit cell, so it has the size of a result digit but no segment gaps: it cannot be
     read as a digit, a letter or the hollow .notdef box. With the underbar it marks one result

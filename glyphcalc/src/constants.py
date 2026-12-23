@@ -156,7 +156,7 @@ GLYPH_LETTER_R = "r"
 GLYPH_LETTER_E = "E"
 GLYPH_GHOST = "ghost8"
 # Outline helper (component only, never shaped): the solid block that a sealed but not yet revealed
-# result glyph draws (D49), so that a reveal cut short by an abort shows blocks, never a bare number.
+# result glyph draws (D50), so that a reveal cut short by an abort shows blocks, never a bare number.
 GLYPH_PENDING_BLOCK = "pendingBlock"
 
 CHAR_PLUS = "+"
@@ -273,9 +273,9 @@ CMAP_ENTRIES = {
 # ---------------------------------------------------------------------------
 DISPLAY_EMPTY = ""
 DISPLAY_UNFINISHED = "\u2047"   # "??" marker: an internal state glyph leaked to the output
-DISPLAY_PENDING = "\u25ae"   # a sealed result glyph not yet revealed: drawn as a solid block (D49)
+DISPLAY_PENDING = "\u25ae"   # a sealed result glyph not yet revealed: drawn as a solid block (D50)
 # From this HarfBuzz version on, an ops abort stops EVERY later lookup and the running pass, Type 8
-# included (RT4-B F1); before it, Type 8 passes always finish, so pending blocks never stay (D49).
+# included (RT4-B F1); before it, Type 8 passes always finish, so pending blocks never stay (D50).
 HARFBUZZ_ABORT_STOPS_TYPE8 = (15, 2, 0)
 DISPLAY_RESULT_MINUS = CHAR_HYPHEN
 DISPLAY_REMAINDER = CHAR_LETTER_R

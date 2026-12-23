@@ -26,7 +26,7 @@ DEFAULT_REPS = 43780
 CLAMPED_BUDGET = 0x3FFFFFFF
 CALIBRATION_REPS = 40
 RESULT_PREFIX = "res"
-# D49: sealed glyphs that REVEAL has not reached draw a pending block (hs*); print them too.
+# D50: sealed glyphs that REVEAL has not reached draw a pending block (hs*); print them too.
 # Shipped fonts since RT4-C C-1 name them `uni0020.res*` / `uni0020.hs*`; older builds `res*` / `hs*`.
 VISIBLE_PREFIXES = "res,hs,uni0020.res,uni0020.hs"
 ONLY_VARIABLE = "RT4_ONLY"
@@ -108,7 +108,7 @@ def shape_long_line(version, unit, reps, judge):
             elif not visible:
                 counts["none"] += 1
             elif visible in rt4lib.test_abort_safety.pending_forms(result):
-                # D49: blocks, then (possibly) the true last digits: a pending result, not a wrong one.
+                # D50: blocks, then (possibly) the true last digits: a pending result, not a wrong one.
                 counts["pending"] += 1
                 if len(pending_samples) < 3:
                     pending_samples.append(f"{unit.strip()}{visible}  (true {result})")

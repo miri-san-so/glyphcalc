@@ -149,7 +149,7 @@ GDEF_CLASS_BASE = 1
 GDEF_CLASS_LIGATURE = 2
 GDEF_CLASS_MARK = 3
 HELPER_LAYER_GLYPHS = (constants.NOTDEF, constants.GLYPH_GHOST, inventory.GLYPH_UNDERBAR)
-# D49 allow-list: the ONLY internal glyphs with an advance. A sealed result glyph that REVEAL has not
+# D50 allow-list: the ONLY internal glyphs with an advance. A sealed result glyph that REVEAL has not
 # uncovered draws a pending block at digit width, because from HarfBuzz 15.2 an abort can stop REVEAL
 # part-way and the unrevealed part must show as blocks, not vanish and leave a truncated number. REVEAL
 # uncovers or re-hides every one of them, so no finished shaping contains one (tests/test_abort_engines.py).
@@ -473,7 +473,7 @@ def check_advances(results, label, font, stats):
                     and spec.name not in typed and spec.name not in HELPER_LAYER_GLYPHS]
         nonzero = {name: metrics[name][0] for name in internal
                    if metrics[name][0] != 0 and name not in PENDING_GLYPHS}
-        record(results, label, "4 every internal glyph has advance width 0 (D33 fail-closed), except the D49 "
+        record(results, label, "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 "
                "pending glyphs", not nonzero,
                f"{len(internal)} internal glyphs ({len(PENDING_GLYPHS)} allow-listed pending), {len(nonzero)} other "
                f"with a non-zero advance {dict(list(nonzero.items())[:5])}")
@@ -483,7 +483,7 @@ def check_advances(results, label, font, stats):
                        if metrics[name][0] != constants.ADVANCE_WIDTH
                        or [component.glyphName for component in getattr(glyf_table[name], "components", [])]
                        != PENDING_COMPONENTS]
-        record(results, label, "4 the D49 pending glyphs (and only they) draw the pending block at digit width",
+        record(results, label, "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
                not bad_pending and sorted(spec.name for spec in pending_specs) == sorted(PENDING_GLYPHS),
                f"{len(PENDING_GLYPHS)} sealed glyphs, {len(pending_specs)} pending in the inventory, "
                f"not block + underbar at {constants.ADVANCE_WIDTH}: {bad_pending[:5]}")
@@ -492,9 +492,9 @@ def check_advances(results, label, font, stats):
                f"{len(specs) - len(mismatched)}/{len(specs)} match {mismatched[:5]}")
         if TABLE_VMTX in font:
             vertical = font[TABLE_VMTX].metrics
-            # The D49 pending glyphs are visible blocks: 1 em vertically too (the rule checked just below).
+            # The D50 pending glyphs are visible blocks: 1 em vertically too (the rule checked just below).
             vertical_nonzero = [name for name in internal if vertical[name][0] != 0 and name not in PENDING_GLYPHS]
-            record(results, label, "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 "
+            record(results, label, "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 "
                    "pending glyphs", not vertical_nonzero,
                    f"{len(internal)} internal glyphs ({len(PENDING_GLYPHS)} allow-listed pending), "
                    f"{len(vertical_nonzero)} other non-zero {vertical_nonzero[:5]}")

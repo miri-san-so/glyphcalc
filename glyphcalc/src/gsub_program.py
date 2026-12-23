@@ -54,13 +54,13 @@ are registered under the rlig feature only (decision D25).
                                visible (so the end is only marked if the whole result was sealed)
    12 REVEAL     Type 8, R->L  a sealed glyph whose right neighbour is visible becomes visible; one
                                whose right neighbour is still hidden (SEAL was cut inside that
-                               expression) becomes hidden again (D49)
+                               expression) becomes hidden again (D50)
    13 CLOSURE    Type 3        zero -> alternates [zero, every other glyph]; rlig selects alternate
                                0, so it is a no-op when shaping. It exists for subsetters:
                                hb-subset's GSUB closure is bounded in depth and otherwise drops
                                ~400 deep pipeline glyphs, which silently loses long results
 
-Abort safety (decision D33, revised by D49): every computed glyph is empty and zero-width until
+Abort safety (decision D33, revised by D50): every computed glyph is empty and zero-width until
 SEAL. HarfBuzz 12.0-15.1 stop forward lookups after a budget abort but still run Type 8 lookups, so
 REVEAL still runs; it only uncovers glyphs to the left of a visible END glyph, which only SEAL (the
 last forward pass) writes, and only after it has sealed that expression's whole result from its '='.
@@ -69,10 +69,10 @@ middle of an expression that expression has no END: REVEAL hides its sealed glyp
 shows no result. CoreText's growth cap (D29) skips SEAL as well and fails the same way.
 HarfBuzz 15.2 and later stop EVERY lookup at an abort, Type 8 included, and mid-pass: SEAL or REVEAL
 can stop at any glyph and nothing runs after it. So a sealed glyph is not empty: it draws a solid
-block at digit width (D49). Whatever glyph the abort hits, each expression shows its whole result,
+block at digit width (D50). Whatever glyph the abort hits, each expression shows its whole result,
 nothing, or blocks followed by the true last digits of its result (`129+871=▮000`): never a number
 that is not its result. A finished shaping never contains a block (REVEAL has uncovered or re-hidden
-every sealed glyph). No GSUB construction can make the reveal itself atomic (see D49).
+every sealed glyph). No GSUB construction can make the reveal itself atomic (see D50).
 
 Left boundary of A (RT1-1, RT1-2):
     loose   A is invalid after any covered glyph except a space; a space counts as a boundary
@@ -1219,10 +1219,10 @@ def emit_reveal(writer):
     glyph (v1 tried one rule per distance from '=', O(N^2) per glyph). Leading blanks are left
     of every digit, so the ripple never needs to cross them.
 
-    Re-hide (D49): sealed glyphs draw a pending block. When SEAL was cut inside an expression (an
+    Re-hide (D50): sealed glyphs draw a pending block. When SEAL was cut inside an expression (an
     abort on HarfBuzz 12.0-15.1, a refused nested call on <= 11.x), the last sealed glyph has a
     hidden, unsealed right neighbour; it becomes hidden again, and the ripple re-hides the rest, so
-    those engines still show no result there, exactly as before D49. On >= 15.2 REVEAL never runs
+    those engines still show no result there, exactly as before D50. On >= 15.2 REVEAL never runs
     after such a cut, and the blocks stay: a pending result, not a wrong one.
 
     Args:

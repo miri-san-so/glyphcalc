@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Per-op abort sweep on the REAL HarfBuzz versions (decision D49, red team RT4-B F1).
+"""Per-op abort sweep on the REAL HarfBuzz versions (decision D50, red team RT4-B F1).
 
 Usage:
     python3 tests/test_abort_engines.py [--versions 14.2.1,15.2.0] [--styles Regular,Strict]
@@ -19,7 +19,7 @@ engines disagree on what an abort does:
     <= 11.x       an exhausted budget refuses further nested lookup calls; every lookup keeps running
     12.0 - 15.1   a forward pass stops at the abort; Type 8 passes always run to the end
     >= 15.2       EVERY pass stops at the abort glyph and no later lookup runs, Type 8 included
-The last one broke D33's fail-closed argument (REVEAL stopped mid-result showed `129+871=000`); D49 makes
+The last one broke D33's fail-closed argument (REVEAL stopped mid-result showed `129+871=000`); D50 makes
 the sealed, unrevealed glyphs draw a pending block. This test checks that on every version.
 
 Method, per version, style and line of the abort corpus (test_abort_safety.test_lines plus two lines of
@@ -32,12 +32,12 @@ the red team's sweep):
                   budgets in every other lookup that charges ops (--full: every b in [0, C));
     outcome       each shaping is decoded from the display map AND independently from the glyph outlines
                   (outline_decoder; the two must agree), then classified per expression as in D37 plus
-                  D49's pending forms (test_abort_safety.classify): correct / no_result / partial /
+                  D50's pending forms (test_abort_safety.classify): correct / no_result / partial /
                   pending / WRONG.
 Pass: 0 WRONG everywhere; 0 pending on every version before 15.2 (there REVEAL finishes, so it must
 uncover or re-hide every block); every lookup that charges ops for a line is hit; decoders agree.
 
---control sweeps the pre-D49 Regular font (tests/fixtures/d49-control) on the versions >= 15.2 and must
+--control sweeps the pre-D50 Regular font (tests/fixtures/d50-control) on the versions >= 15.2 and must
 find WRONG results there: it shows the sweep detects RT4-B F1.
 
 The JSON report goes to tests/reports/abort-engines.json (abort-engines-control.json for --control).
@@ -87,10 +87,10 @@ GLYPH_ID_PREFIX = "gid"
 FEATURE_RLIG = constants.FEATURE_TAGS[0]
 DENSE_LOOKUPS = (constants.LOOKUP_SEAL, constants.LOOKUP_REVEAL)
 LOOKUP_BEFORE_PIPELINE = "before-rlig"
-CONTROL_DIR = os.path.join(TESTS_DIR, "fixtures", "d49-control")
-CONTROL_FONT = os.path.join(CONTROL_DIR, "GlyphCalc-preD49-Regular.ttf")
-CONTROL_DISPLAY = os.path.join(CONTROL_DIR, "GlyphCalc-preD49-Regular.display.json")
-CONTROL_LABEL = "pre-D49-control"
+CONTROL_DIR = os.path.join(TESTS_DIR, "fixtures", "d50-control")
+CONTROL_FONT = os.path.join(CONTROL_DIR, "GlyphCalc-preD50-Regular.ttf")
+CONTROL_DISPLAY = os.path.join(CONTROL_DIR, "GlyphCalc-preD50-Regular.display.json")
+CONTROL_LABEL = "pre-D50-control"
 REPORT_NAME = "abort-engines.json"
 CONTROL_REPORT_NAME = "abort-engines-control.json"
 OUTCOMES = test_abort_safety.OUTCOMES
@@ -112,7 +112,7 @@ def parse_arguments(argv=None):
         parser.add_argument("--full", action="store_true", help="every budget 0 .. C-1 of every line")
         parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
         parser.add_argument("--control", action="store_true",
-                            help="sweep the pre-D49 Regular font: WRONG expected on >= 15.2, none before")
+                            help="sweep the pre-D50 Regular font: WRONG expected on >= 15.2, none before")
         parser.add_argument("--font", default=None, help="sweep this TTF instead of the shipped styles")
         parser.add_argument("--display", default=None, help="display map of --font")
         parser.add_argument("--boundary", default=constants.BOUNDARY_LOOSE, choices=constants.BOUNDARY_MODES,
@@ -300,7 +300,7 @@ def internal_name(glyph_name):
 
 
 class Judge:
-    """Decode a shaping twice (display map, outlines) and classify it per expression (D37, D49)."""
+    """Decode a shaping twice (display map, outlines) and classify it per expression (D37, D50)."""
 
     def __init__(self, font_path, display_path, boundary_mode):
         """Load the display map, the oracle and the outline decoder of one font.
@@ -477,14 +477,14 @@ def main(argv=None):
                 print(f"      PROBLEM {problem}")
             failed = failed or bool(summary["problems"])
         if arguments.control:
-            # The pre-D49 font is fail-closed where Type 8 passes finish (< 15.2) and unsafe from 15.2 on.
+            # The pre-D50 font is fail-closed where Type 8 passes finish (< 15.2) and unsafe from 15.2 on.
             late = [summary for summary in summaries
                     if version_tuple(summary["version"]) >= constants.HARFBUZZ_ABORT_STOPS_TYPE8]
             early = [summary for summary in summaries if summary not in late]
             wrong = sum(summary["totals"][test_abort_safety.OUTCOME_WRONG] for summary in late)
             early_wrong = sum(summary["totals"][test_abort_safety.OUTCOME_WRONG] for summary in early)
             verdict = "detected" if wrong and not early_wrong else "NOT AS EXPECTED"
-            print(f"ABORT ENGINES CONTROL: pre-D49 font shows {wrong} WRONG shapings on HarfBuzz >= 15.2 "
+            print(f"ABORT ENGINES CONTROL: pre-D50 font shows {wrong} WRONG shapings on HarfBuzz >= 15.2 "
                   f"({len(late)} sweeps) and {early_wrong} before 15.2 ({len(early)} sweeps) => {verdict}")
             failed = not wrong or bool(early_wrong)
         else:

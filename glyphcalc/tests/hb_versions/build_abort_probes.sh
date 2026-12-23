@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the budget-override probes used by tests/test_abort_engines.py (decision D49, RT4-B).
+# Build the budget-override probes used by tests/test_abort_engines.py (decision D50, RT4-B).
 #
 # Usage: tests/hb_versions/build_abort_probes.sh [VERSION ...]     (default: all six versions)
 #
