@@ -270,6 +270,27 @@ must be non-numeric. The rule is in HANDOFF §2.
 
 ---
 
+### 6.3.6 What RT6 and RT7 added (v3.0)
+
+- **Where a budget cut can land.** Inside EXPAND (and UNHIDE) the HarfBuzz op budget can cut only on 15.2 and newer. On
+  2.6.4 to 11.0 they make no nested call and are charged no ops, and on 14.2.1 they are not charged either. Only the
+  output cap (max_len) stops there, and RT6-A and RT6-B found 4,374 and 1,020 such stops per style, all no result,
+  0 WRONG [RT6-A A7, RT6-B B8; MEASURED]. The abort argument of Chapter 4 §4.10 names the cap, not the budget.
+- **Hidden default ignorables.** HarfBuzz marks CGJ, the Mongolian free variation selectors (U+180B to U+180D, U+180F)
+  and the TAG characters (U+E0020 to U+E007F) as hidden: it draws them with no advance and no outline, but does not
+  skip them when it matches GSUB rules. The font covered CGJ but not the others, so such a character ends the
+  expression for GSUB and is invisible to the reader: `123<TAG SPACE>4+1=` draws `1234+1=5`, and `1234<FVS1>5678+1=`
+  draws `12345678+1=5679`. Regular showed 636 of 2,550 such lines wrong on every engine (identical on v2.1), Strict 18
+  (only the written-answer form). No host split is involved, so Strict does not protect. This is the largest RT7 finding
+  [RT7 F1; MEASURED; the fix covers the characters as inert glyphs, D60].
+- **Emoji fallback.** The keycap fix of v3.0 does not reach Chrome and Firefox: both draw `1\uFE0F\u20E3` with an
+  emoji font and split the run at the font change, so the digit after it starts a new expression [RT7 F2; MEASURED].
+- **CoreText line limits.** CoreText applies no substitution on a 25,000-character line [RT6-A A5], and over 10,240 UTF-16
+  units a bare `=` stands where `=?` would be [RT7 F7]. Both are host limits and fail closed.
+- **Op budget on HarfBuzz 14.x.** The division grid is the heaviest line in the budget there (about 22% of
+  `max(4096 · len, 65,536)`) [MEASURED]; on 2.x, short lines of two-digit divisions hit the output cap at 23 to 28
+  copies (D38).
+
 ## 6.4 Run splitting, line wrap, and browser disagreement
 
 A GSUB rule cannot see across a shaping-run boundary, and it cannot distinguish "start of run" from "start

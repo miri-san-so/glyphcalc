@@ -1539,6 +1539,95 @@ because some are insurance for engines that behave differently.
 | Chain coverage: 13,611 / 13,611 reachable mappings observed; 3,085 unreachable by the column model | model CONSTRUCTED; observation VERIFIED-EMPIRICALLY |
 | Guards of the new syntax (hyphen guard, sign and written-answer guards, sign release) | VERIFIED-EMPIRICALLY on the listed cases; RT5-A and RT5-B misreads fixed in D54; residuals documented (uncovered characters, Firefox unsigned NBSP split, 8-letter look-back) |
 
+## 4.14 v3.0: tiered rods, the `=?` mark and the division grid (D56, D57, D58)
+
+v3.0 (branch `v3-rc`, Version 3.000, a release candidate pending the author's review) adds three mechanisms to the v2.1
+engine. Each was built on its own branch, measured on the v2.1 engine, and merged. Figures are MEASURED unless a label
+says otherwise. The design notes are `research/v3-tiers-v2.md`, `research/v3-qmark-v2.md` and `research/v3-div-v2.md`.
+
+### 4.14.1 Tiered rods for + and − (D56)
+
+The v2.1 frame has R = W + F + 1 = 169 rods for every + / − expression, and a FETCH reads at distance R + t + 2, so
+`1+1=` costs 193 glyphs (48.25 times the input). v3.0 gives every expression a short frame of R1 = 29 rods (W1 = 20
+integer digits). The short FETCH_1 to FETCH_4 read at distance 31 to 34 (Lemma 4.7 with R1 for R).
+
+Only an operand with more than 20 integer digits needs the other 140 rods. When a top short rod reads a digit, FETCH
+writes the state `ovf1`. Then three lookups run in this order: EXPAND (Type 2) inserts the 140 slots for that expression
+only; UNHIDE (Type 1) turns the hidden operands back into readable ones; FETCH_1L to FETCH_4L (Type 8, IgnoreLigatures)
+read the long columns at the v2.1 distances. NORMALIZE handles both rod families, so a carry crosses the tier boundary
+unchanged. LOCAL, ZEROS, SEAL and REVEAL are unchanged, and `ovf1` is treated as an overflow state by ZEROS.
+
+Two invariants change. The top-level list gains six lookups between FETCH_4 and NORMALIZE. EXPAND and UNHIDE are forward
+and make no nested call, so SEAL is still the last forward pass and the ordering argument of Section 4.10 holds. The
+GDEF ligature class gains 88 hidden glyphs that remember the operand and the sign (`hd{t}{P|N}_{v}`, `hpt{t}`,
+`hpad{t}`), because the short FETCH must skip the operands already read and UNHIDE must know what to restore. They draw
+like the typed digits, so a cut between FETCH and UNHIDE shows the typed text.
+
+Measured against v2.1: `1+1=` grows 13.25 times (was 48.25) and takes 58 µs (was 253); a line of 50 sums takes 3.6 ms
+(was 16.0); 160 + 160 digits take 7.5 ms (was 9.0). The two packed lines that were blank on HarfBuzz 2.6.4 now show the
+result (172 / 172). The cost is +239 glyphs, +6 top-level lookups and +18.4 KB of GSUB. The worst CoreText growth moves
+from + / − to × (21.25 times). In RT6-A, 315,863 forced budget cuts gave 0 WRONG. The op budget can cut inside EXPAND or
+UNHIDE only on HarfBuzz 15.2 and newer (0 of 144,364 cuts on 14.2.1); on older versions only the output cap stops there
+(4,374 such stops, all no result).
+
+### 4.14.2 The `=?` mark (D57)
+
+In v2.1 a recognised expression with no result shows a bare `=`, the same as text that is not an expression. v3.0 draws
+a recognised `=` as `=?`: a condensed `=` and a full-height `?` side by side, inside the `=`'s own cell (advance
+unchanged). The states are CONFIRM's `eqC`, `eqX`, `eqD0` to `eqD9` and the sealed `eqDone`. One Type 8 lookup,
+REVEAL_EQ, right after REVEAL, turns a sealed `=` that sits next to a visible result glyph into the plain `=`. The mark is
+therefore removed by the same event that shows the result, and no abort can leave a plain `=` next to a partial result.
+The display text stays `=` (post name `uni003D.*`), so copy, paste and PDF text read `=`.
+
+A two-cell drawing (an `=` and an underlined `?`) was rejected because Apple PDFKit lost line breaks around it (26 of 30
+lines); a small `?` above the `=` was a dot at 20 px. The chosen drawing reads as `=?` from 12 px. Cost: +2 glyphs, +1
+lookup, +44 B of GSUB. Measured: 0 plain `=` next to anything but the full, correct result, and 0 `=?` on a non-expression,
+in all 24 engine sweeps and both uharfbuzz sweeps. The limits are stated, not hidden. A bare `=` remains for cuts in
+GLUE, TAG and CONFIRM (the expression is not yet recognised) and for × and ÷ with an operand over 20 digits. On HarfBuzz
+15.2 and newer a `=?` can stand next to the correct result. The mark is not text.
+
+### 4.14.3 Division by a two-digit divisor (D58)
+
+For A of up to 20 digits and B of two typed digits, a grid of Type 8 passes runs the non-restoring long division of the
+v2 multiplier's raster-scan lemma (Section 4.7): the sign of each trial subtraction is the last cell written in a row, so
+the next row, placed to its left, can read it. After the integer phases the grid runs 8 fraction phases with the
+dividend 0. Nineteen top-level lookups (KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_QREAD, KDIV_RREAD,
+KDIV_EQ0 to KDIV_EQ8, KDIV_DECIDE, KDIV_STATUS, KDIV_FREAD, and KDIV_FORM under `ss02`) implement it; the remainder
+comparisons run in a mark-filtered view, so every rule spells out its exact context. A one-digit B keeps the v2.1 path.
+
+The display was the author's choice (option (c) of three): the exact decimal with the repetend barred when the remainder
+repeats or reaches 0 within 8 fraction digits (`1000/37=27.0̅2̅7̅`, `17/50=0.34`), otherwise the first 8 digits, cut and not
+rounded, and the marker `…` (`1/97=0.01030927…`). `ss02` shows the remainder form (`27r1`). The marker is written first,
+so it is the last result glyph and SEAL's end: no abort can show a digit of a cut decimal without it. This adds a rule to
+the D51 family: a sealed glyph may draw a block only if its revealed form draws a character. The first round drew a block
+for an empty glyph, and 520 lines then showed a misleading `▮▮▮▮▮1`.
+
+K = 2 was chosen by measurement: the worst growth (`1/10=`) is 59.6 times at K = 2, 68.8 at K = 3 and 78.0 at K = 4,
+against a target of 64 and a cap of 128. The cost is +595 glyphs, +19 top-level lookups, subtables 744 → 2,042, +113.9 KB
+of GSUB and +18.8 KB of WOFF2 (Regular). Measured: `test_div_v2` 145,943 lines per style, 0 failures (exhaustive over
+|A| up to 3 and |B| up to 2, with an independent property check); CoreText 3,580 of 3,580; RT6-B, on the K = 2, 4 and 8
+prototype, 770,969 forced budget cuts and 36,732 output-cap stops, 0 WRONG. On HarfBuzz 2.x a line of about 23 to 28 or
+more short two-digit divisions shows nothing (the output cap, D38; fail-closed). Dates such as `12/25=` now compute
+as a division, which is a policy question and not an engine error (D60, RT6-B B3).
+
+### 4.14.4 The keycap fix
+
+RT6-A found that the uncovered combining keycap U+20E3 inside an operand starts a new operand. v3.0 covers U+20E3 (as a
+key frame) and VS16 (no outline, no advance) as inert glyphs, in the same way as the glyphs of D54. `1⃣000/7=` and
+`1️⃣2+3=` now show nothing on HarfBuzz and CoreText. The fix does not reach Chrome and Firefox, which pick an emoji
+fallback font for the sequence and split the run (RT7 F2).
+
+### 4.14.5 Status of the v3.0 claims
+
+| Claim | Label |
+|---|---|
+| Short-tier reads are correct for operands up to 20 integer digits; the long tier is correct up to 160 | VERIFIED-EMPIRICALLY (tier-boundary suite 2,930 / 2,930, exhaustive and random suites, CoreText); PROVEN for Regular at n = 3 and n = 8 and on small tiered frames (Chapter 5 §5.6.1) |
+| Growth of + / − is 13.25 times | MEASURED |
+| A plain `=` stands only next to the full, correct result | VERIFIED-EMPIRICALLY (24 engine sweeps, 0 violations); not proven; false on HarfBuzz 15.2 and newer as stated in 4.14.2 |
+| Division by two digits is correct up to 20 digits, with the 8-digit cut rule | VERIFIED-EMPIRICALLY (145,943 lines per style, an independent property check) |
+| K = 3 and K = 4 break the 64-times growth target | MEASURED |
+| Abort safety of the grid and of the tiers | ARGUED (Section 4.10, extended); VERIFIED-EMPIRICALLY (RT6, RT7: 0 WRONG) |
+
 ---
 
 ## Appendix 4.A How the glyph streams were obtained
