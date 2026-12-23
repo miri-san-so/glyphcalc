@@ -1,0 +1,109 @@
+{
+ "font": "research/artifacts/v3/tiers/build/GlyphCalcTiers-W1_10-Regular.ttf",
+ "style": "Regular",
+ "boundary": "loose",
+ "max_digits": 20,
+ "seed": 20261223,
+ "harfbuzz_in_process": "15.0.0",
+ "suites": {
+  "add": {
+   "cases": 3000,
+   "passed": 3000,
+   "aborts": 0,
+   "failures": []
+  },
+  "sub": {
+   "cases": 3000,
+   "passed": 3000,
+   "aborts": 0,
+   "failures": []
+  },
+  "mul": {
+   "cases": 3000,
+   "passed": 3000,
+   "aborts": 0,
+   "failures": []
+  },
+  "div": {
+   "cases": 3000,
+   "passed": 3000,
+   "aborts": 0,
+   "failures": []
+  },
+  "lengths": {
+   "cases": 10425,
+   "passed": 10425,
+   "aborts": 0,
+   "failures": []
+  },
+  "maxlen": {
+   "cases": 60,
+   "passed": 60,
+   "aborts": 0,
+   "failures": []
+  },
+  "edge": {
+   "cases": 776,
+   "passed": 776,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt1": {
+   "cases": 83,
+   "passed": 83,
+   "aborts": 0,
+   "failures": []
+  },
+  "multi": {
+   "cases": 1000,
+   "passed": 1000,
+   "aborts": 0,
+   "failures": []
+  },
+  "guard": {
+   "cases": 9000,
+   "passed": 9000,
+   "aborts": 0,
+   "failures": []
+  },
+  "text": {
+   "cases": 1000,
+   "passed": 1000,
+   "aborts": 0,
+   "failures": []
+  },
+  "noise": {
+   "cases": 3000,
+   "passed": 3000,
+   "aborts": 0,
+   "failures": []
+  }
+ },
+ "seconds_in_process": 29.1,
+ "hb_shape_cli": {
+  "cases": 2500,
+  "passed": 2500,
+  "failures": []
+ },
+ "feature_variants": {
+  "cases": 30,
+  "failures": []
+ },
+ "bead_display": {
+  "cases": 3000,
+  "passed": 3000,
+  "failures": []
+ },
+ "median_shaping_microseconds": {
+  "add": 331.8,
+  "sub": 192.5,
+  "mul": 399.0,
+  "div": 73.0,
+  "mul_grid": 4540.3,
+  "mul_512": 352.9,
+  "short_add": 9.8
+ },
+ "total_cases": 42874,
+ "total_failures": 0,
+ "total_aborts": 0
+}
