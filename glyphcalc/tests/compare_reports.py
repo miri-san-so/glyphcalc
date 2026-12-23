@@ -2,7 +2,8 @@
 """Compare two sets of test reports (tests/reports/*.json), ignoring timing fields and path prefixes.
 
 Usage:
-    python3 tests/compare_reports.py REPORTS_A REPORTS_B [--ignore-key KEY ...] [--max-differences K]
+    python3 tests/compare_reports.py REPORTS_A REPORTS_B [--logs LOG_A LOG_B] [--ignore-key KEY ...]
+        [--max-differences K]
 
 Used to prove that ``run_all.sh --parallel`` (and ``--jobs N`` on a single test) produces the same
 reports as the sequential run: every *.json file present in either directory is loaded and compared
@@ -19,6 +20,11 @@ abort-engines(-control).json holds no timing or path field (its "font" is a labe
 from its own process pool in task order. Test input lines that contain "/" (17/5=) are not paths:
 only strings under PATH_ROOTS are rewritten.
 Prints IDENTICAL or the first differences per file; exit status 1 if any file differs or is missing.
+
+--logs LOG_A LOG_B (the run_all.sh output of each run): refuse to compare (exit status 2) unless both
+runs printed ALL GREEN, since a failed or stopped run leaves stale reports that can compare equal.
+With --logs, a report older than its run's log (not rewritten by that run, e.g. a step that was
+skipped) is listed as STALE; copy the reports with their times kept (cp -Rp).
 """
 
 import argparse
@@ -37,6 +43,9 @@ DEFAULT_MAX_DIFFERENCES = 10
 STATUS_IDENTICAL = "IDENTICAL"
 STATUS_DIFFERENT = "DIFFERENT"
 STATUS_MISSING = "MISSING"
+STATUS_STALE = "STALE"
+GREEN_MARKER = "ALL GREEN"
+NOT_GREEN_STATUS = 2
 
 
 def parse_arguments(argv=None):
@@ -51,6 +60,8 @@ def parse_arguments(argv=None):
         parser.add_argument("second", help="second reports directory")
         parser.add_argument("--ignore-key", action="append", default=[], help="another key to ignore (repeatable)")
         parser.add_argument("--max-differences", type=int, default=DEFAULT_MAX_DIFFERENCES)
+        parser.add_argument("--logs", nargs=2, metavar=("LOG_A", "LOG_B"),
+                            help="run_all.sh output of each run: both must end ALL GREEN")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -178,6 +189,51 @@ def compare_directories(first_dir, second_dir, ignored_keys, limit):
         raise RuntimeError(f"compare_directories failed: {error}") from error
 
 
+def run_was_green(log_path):
+    """Return True if a run_all.sh output file has an ALL GREEN line (the run finished and passed).
+
+    Args:
+        log_path: path of the run's output.
+    """
+    try:
+        with open(log_path, encoding="utf-8", errors="replace") as log_file:
+            return any(line.startswith(GREEN_MARKER) for line in log_file)
+    except Exception as error:
+        raise RuntimeError(f"run_was_green({log_path}) failed: {error}") from error
+
+
+def log_started(log_path):
+    """Return the creation time of a run's output file (its start), or its change time where there is none.
+
+    Args:
+        log_path: path of the run's output.
+    """
+    try:
+        status = os.stat(log_path)
+        return getattr(status, "st_birthtime", status.st_ctime)
+    except Exception as error:
+        raise RuntimeError(f"log_started({log_path}) failed: {error}") from error
+
+
+def list_stale_reports(reports_dir, log_path):
+    """Print STALE for each report in a directory last written before its run started; return their names.
+
+    Args:
+        reports_dir: reports directory of one run.
+        log_path: that run's output file.
+    """
+    try:
+        started = log_started(log_path)
+        stale = sorted(os.path.basename(report_path)
+                       for report_path in glob.glob(os.path.join(reports_dir, REPORT_PATTERN))
+                       if os.path.getmtime(report_path) < started)
+        for name in stale:
+            print(f"{STATUS_STALE:10s} {name} in {reports_dir} (not rewritten by the run of {log_path})")
+        return stale
+    except Exception as error:
+        raise RuntimeError(f"list_stale_reports({reports_dir}) failed: {error}") from error
+
+
 def main(argv=None):
     """Compare the two report directories; return the exit status.
 
@@ -187,6 +243,15 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         ignored_keys = set(TIMING_KEYS) | set(arguments.ignore_key)
+        if arguments.logs:
+            failed_logs = [log_path for log_path in arguments.logs if not run_was_green(log_path)]
+            if failed_logs:
+                for log_path in failed_logs:
+                    print(f"NOT GREEN  {log_path}: no {GREEN_MARKER} line, the run failed or was stopped")
+                print("refusing to compare: the reports of a run that did not finish green may be stale")
+                return NOT_GREEN_STATUS
+            for reports_dir, log_path in zip((arguments.first, arguments.second), arguments.logs):
+                list_stale_reports(reports_dir, log_path)
         return 1 if compare_directories(arguments.first, arguments.second, ignored_keys,
                                         arguments.max_differences) else 0
     except Exception as error:

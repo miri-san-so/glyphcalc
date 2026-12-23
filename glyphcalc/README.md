@@ -420,7 +420,9 @@ each with its own uharfbuzz font: the suites, bead sample and ss02 remainder-for
 `test_abort_safety.py`, and the engines of `test_hb_versions.py`. Each of these scripts takes `--jobs N`, and `GLYPHCALC_JOBS`
 sets the default. The default is 1, which is the old in-process loop. Chunks are contiguous and merged
 in order, so the reports match the sequential run's, timing fields aside.
-`python3 tests/compare_reports.py DIR_A DIR_B` checks that, ignoring timing keys and path prefixes.
+`python3 tests/compare_reports.py DIR_A DIR_B --logs LOG_A LOG_B` checks that, ignoring timing keys and path
+prefixes. With `--logs` it refuses to compare unless both runs printed ALL GREEN, because a failed run
+leaves stale reports that can compare equal.
 `--quick` keeps every 10th exhaustive HarfBuzz line and skips the HarfBuzz version matrix. It writes
 `exhaustive_sample_every` into `harfbuzz-*.json` and prints NOT A RELEASE CHECK. Never commit its reports.
 Rewriting the tests in a compiled language would not pay. A `test_harfbuzz.py` line spends about 710-760 µs in HarfBuzz's shaping (C++) and about 60 µs in the Python decoder and oracle. Python is about 8% of the time, so even free Python would be at most about 1.1x faster.
