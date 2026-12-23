@@ -107,8 +107,10 @@ space glyph). Every internal glyph has zero advance and no outline.
   space in a lookup Firefox shapes word by word.
 - **One line.** A line break inside an expression splits the run (see above). Use
   `white-space: pre` or `nowrap`; the result itself never wraps.
-- **Up to 8 spaces.** The space guards look at most 8 spaces (`MAX_GUARD_SPACES`): `2+2=` followed
-  by 9 spaces and `5` is computed.
+- **Space runs of any length.** The space guards look through any number of spaces (D40, two state
+  glyphs `spG` / `spD` carry the answer along the run): `2+2=` followed by 100 spaces and `5`, or
+  `1` + 100 spaces + `000+2=`, give no result. All space kinds (space, NBSP, thin, figure ...) share
+  one glyph and behave the same.
 - **CoreText vs HarfBuzz on accents.** HarfBuzz decomposes `é` into `e` + a combining mark (both
   covered, so `é12+3=` is left alone); CoreText takes `é` from a fallback font, which ends the
   run, so `é12+3=` computes `15` there. Both behaviours are tested and neither is wrong.

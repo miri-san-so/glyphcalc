@@ -105,6 +105,16 @@ FEATURE_TAGS = ("rlig",)
 # after REVEAL) lives under ss01; it maps visible result digits to bead rods and computes nothing.
 BEAD_FEATURE_TAG = "ss01"
 LANGUAGE_SYSTEMS = (("DFLT", "dflt"), ("latn", "dflt"))
+# Decision D41: HarfBuzz <= 2.7 shapes an LTR run whose script is right-to-left in REVERSED order,
+# so a backwards-typed `=99+21` is seen as `12+99=` and shows a false equation. The Strict font
+# registers these OpenType script tags with NO features: it never computes in such runs, on any
+# engine. The Regular font keeps computing there (correct on every engine from HarfBuzz 2.8).
+RTL_SCRIPT_TAGS = (
+    "adlm", "arab", "armi", "avst", "chrs", "cprt", "elym", "hatr", "hebr", "khar", "lydi", "mand",
+    "mani", "mend", "nbat", "narb", "nko ", "ougr", "palm", "phli", "phlp", "phnx", "prti", "rohg",
+    "samr", "sarb", "sogd", "sogo", "syrc", "thaa", "yezi",
+)
+NO_REQUIRED_FEATURE = 0xFFFF
 EXTENSION_LOOKUP_TYPE = 7
 
 # COLRv0 "ghost 8" behind every result glyph: neutral grey at low alpha so that the
@@ -154,9 +164,15 @@ FULLWIDTH_DIGIT_NAMES = tuple(f"uni{0xFF10 + value:04X}" for value in range(10))
 APOSTROPHE_LIKE = {"quoteleft": "\u2018", "quoteright": "\u2019"}
 GLYPH_COMBINING_MARK = "combiningmark"
 COMBINING_MARK_RANGE = range(0x0300, 0x0370)
-# How many spaces the space rules look through: `1 000+1=` (a digit, 1..K spaces, then A) is
-# not an expression, and `2+2= 5` ('=', 1..K spaces, then a digit) is left untouched.
-MAX_GUARD_SPACES = 8
+# Space runs of ANY length are looked through (no bound): `1 000+1=` (a digit, spaces, then A) is
+# not an expression, and `2+2= 5` ('=', spaces, then a digit) is left untouched. Two state glyphs
+# carry the answer along a run so each decision reads only the adjacent glyph (D40): TAG marks
+# every space that has a digit to its right across spaces (GLYPH_SPACE_BEFORE_DIGIT, right to
+# left); CONFIRM marks every space that has a digit to its left across spaces
+# (GLYPH_SPACE_AFTER_DIGIT, left to right). Both keep the space advance and an empty outline.
+GLYPH_SPACE_BEFORE_DIGIT = "spG"
+GLYPH_SPACE_AFTER_DIGIT = "spD"
+SPACE_STATE_GLYPHS = (GLYPH_SPACE_BEFORE_DIGIT, GLYPH_SPACE_AFTER_DIGIT)
 CHAR_LETTER_R = "r"
 CHAR_LETTER_E = "E"
 DIGIT_CHARS = "0123456789"

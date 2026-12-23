@@ -47,7 +47,8 @@ LOOKUP_TYPE_MULTIPLE = 2
 LOOKUP_TYPE_CHAIN = 6
 LOOKUP_TYPE_REVERSE = 8
 ALWAYS_COMPLETE_SUITES = ("lengths", "maxlen", "edge", "rt1")
-MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '" + FEATURE_TAG + "'$")
+MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '(?:" + FEATURE_TAG + "|"
+                             + constants.BEAD_FEATURE_TAG + ")'$")
 MESSAGE_START = "start"
 MESSAGE_END = "end"
 HB_OT_SHAPER = "ot"
@@ -203,9 +204,11 @@ def extract_program(font_path):
         font = TTFont(font_path)
         table = font["GSUB"].table
         indexes = []
+        # rlig holds every computing lookup; ss01 the display-only ones (D39). Together, in lookup
+        # list order, they are TOP_LEVEL_LOOKUPS.
         for feature_record in table.FeatureList.FeatureRecord:
-            if feature_record.FeatureTag == FEATURE_TAG:
-                indexes = sorted(feature_record.Feature.LookupListIndex)
+            if feature_record.FeatureTag in (FEATURE_TAG, constants.BEAD_FEATURE_TAG):
+                indexes = sorted(set(indexes) | set(feature_record.Feature.LookupListIndex))
         names = list(constants.TOP_LEVEL_LOOKUPS)
         if len(indexes) != len(names):
             raise ValueError(f"{len(indexes)} top-level lookups in the font, {len(names)} in constants")
@@ -358,7 +361,9 @@ class LookupObserver:
             self.pending = {}
             buffer.set_message_func(self.on_message)
             try:
-                uharfbuzz.shape(font, buffer, {}, shapers=[HB_OT_SHAPER])
+                # ss01 on (D39): BEADS runs after every computing lookup and its rods decode as their
+                # digits, so it observes the display lookup without changing anything else.
+                uharfbuzz.shape(font, buffer, {constants.BEAD_FEATURE_TAG: True}, shapers=[HB_OT_SHAPER])
             except (MemoryError, RuntimeError):
                 return None
             snapshot = self.snapshot()

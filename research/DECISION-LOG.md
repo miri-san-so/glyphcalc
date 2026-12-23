@@ -614,6 +614,89 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - A cheaper fetch is a v2.x optimisation item.
 - **Status:** ADOPTED.
 
+## D39. ss01: results drawn as soroban rods (display only)
+- **Before:** results were always drawn as underlined 7-segment digits. The bead outlines existed only in
+  the research prototype (`prototype-abacus/`, research/08).
+- **After:**
+  - With the stylistic set **ss01** on, every visible result digit is drawn as one soroban rod: a
+    heaven bead worth 5 and four earth beads worth 1. Beads that count touch the beam. The frame and
+    beam run edge to edge, so a multi-digit result reads as one abacus.
+  - One Type 1 lookup, BEADS, runs after REVEAL and is registered under ss01 only. It reads only
+    finished, visible result digits, so it cannot change what a result says. With ss01 off it never
+    runs. `−`, `r` and `E` keep their 7-segment form.
+  - Outlines: `src/bead_glyphs.py`, scaled into −200…800 so nothing exceeds usWinAscent and clips
+    on Windows. The prototype reached 860.
+  - Bead glyphs are raw outlines, so the LCD font gives them no ghost COLR layer.
+  - **D25 refined:** every COMPUTING lookup is under `rlig` only. `ss01` exists and holds only the
+    display lookups (`constants.DISPLAY_LOOKUPS`). The structural test checks both parts.
+  - The forced-abort test switches its burner groups with `cv01…cv13` instead of `ss01…ss13`.
+- **Evidence:**
+  - All ten rods were rendered and checked by eye: e.g. 6 = heaven down plus one earth up.
+  - 3,000-line ss01 sample per style decodes to the oracle, with no 7-segment result digit left and no
+    bead without ss01.
+  - Abort sweep with the new burner tags: Regular 0 wrong.
+  - Cost: 10 glyphs and about 70 GSUB bytes.
+  - Full suite: see the D40 evidence.
+- **Status:** ADOPTED.
+
+## D40. Space guards look through space runs of any length (residual closed)
+- **Before:** TAG and CONFIRM spelled out rules for 1…8 spaces (`MAX_GUARD_SPACES = 8`). So `1` + 9 NBSP +
+  `000+2=` computed `2`, and `2+2=` + 9 spaces + `5` computed `4` (HANDOFF residual).
+- **After** (built by a sub-agent in its own worktree, reviewed and merged):
+  - Two state glyphs, `spG` and `spD`. Both have the space's advance and an empty outline, so they
+    look exactly like a space.
+  - **TAG (Type 8, right to left):** marks every space that has a guard digit to its right across
+    spaces, carrying the mark leftwards through the run. `=` then reads only its neighbour.
+  - **CONFIRM (forward):** marks every space that has a digit to its left across spaces, carrying the
+    mark rightwards. It restores `spG` to `space`. The A tag then reads only its neighbour.
+  - All space-like characters already share the one `space` glyph, so every kind behaves the same.
+  - Cost is O(1) per glyph. No new lookups, and the order is unchanged (GLUE is first, rlig only).
+  - `spD` stays in the output; the test decoders render both states as the typed character.
+- **Evidence (agent run on its branch):**
+  - HarfBuzz Regular 39,762/39,762 and Strict 39,802/39,802, 0 aborts.
+  - The new `space_run_lines` cover runs of 1, 8, 9, 20 and 100 of 5 space kinds × 8 patterns, plus
+    mixed runs.
+  - Abort sweep Regular 0 wrong. CoreText Regular 2,299/2,299, with glyph streams identical to
+    HarfBuzz.
+  - The merged build (D38 + D39 + D40) is verified by the full suite recorded below.
+- **Status:** ADOPTED. Residual closed.
+
+## D41. Right-to-left-script runs on HarfBuzz ≤ 2.7: Strict never computes there, Regular documented
+- **Before:**
+  - The HANDOFF residual read "Strict on HarfBuzz ≤ 2.7 with Arabic LTR shows a wrong order", and the
+    version matrix recorded Arabic-script mismatches on 2.6.4 as informational only.
+  - Measured now: on 2.6.4, a forward expression in such a run shows NO result (fail-closed).
+  - A **backwards-typed** one computes in BOTH fonts. `=99+21` (logical order) reaches the font as
+    `12+99=` and shows `111=99+21`, which is false. `=4÷71` shows `1r4=4÷71`.
+- **Scope:**
+  - Every right-to-left script behaves this way on 2.6.4: Arabic, Hebrew, Syriac, N'Ko, Mandaic,
+    Manichaean, Adlam, Hanifi Rohingya and Thaana were measured. Mongolian, Phags-pa, Hangul,
+    Devanagari, Khmer, Myanmar and Latin are unaffected.
+  - From HarfBuzz 3.4 every case is correct.
+  - No browser ships HarfBuzz ≤ 2.7. The exposure is native apps on older Linux, e.g. Ubuntu 22.04
+    (HarfBuzz 2.7.4), with an expression typed backwards after RTL text.
+- **After:**
+  - **Strict** registers every RTL OpenType script tag (`constants.RTL_SCRIPT_TAGS`, 31 tags) with
+    an empty default language system (`build_font.disable_rtl_scripts`). A run in those scripts
+    never falls back to DFLT, so Strict never computes in it, on any engine.
+  - **Regular** keeps computing after Arabic or Hebrew text, which is correct from HarfBuzz 2.8 on.
+  - The ≤ 2.7 backwards-typing case is a documented platform limit of Regular.
+- **Tests:**
+  - `test_hb_versions` adds 10 backwards-typed lines to the Arabic family, and every Arabic line is
+    classified per expression. Strict must show no result on all six versions. Regular must have
+    0 WRONG on ≥ 2.8; its ≤ 2.7 count of backwards lines is reported as `reversed_wrong_known_limit`.
+  - `test_harfbuzz` expects no result for Strict in Arabic-script runs.
+- **Evidence:** probe of the rebuilt Strict on 2.6.4 and 15.2.0 with Arab / Hebr / Syrc / Thaa runs:
+  every backwards and forward line shows no result. Latin and default runs are unchanged.
+  Full suite on the combined D38-D41 build (`run_all.sh --no-safari`): exhaustive HarfBuzz Regular
+  167,463/167,463 and Strict 167,503/167,503 (0 aborts, incl. ss01 sample and the new space runs); abort
+  sweeps 0 wrong (v1 control 779); outline decoder 0 failures; coverage 0 wrong (BEADS 10/10 observed);
+  Chrome 53/53, Firefox 52/52, WebKit 48/48; live typing 0 genuine failures; version matrix 12/12 after
+  replacing one unrealistic probe line (`x =5-3 `: a Latin letter inside a script=Arab LTR run, which
+  HarfBuzz shapes RTL on every version and no browser produces) with ` =5-3 `. Regular on 2.6.4: 10/10
+  backwards lines computed (the documented limit); Strict: 0 on every version.
+- **Status:** ADOPTED (Strict). Regular: documented limit.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

@@ -176,6 +176,41 @@ def add_color_layers(font, glyph_specs):
         raise RuntimeError(f"add_color_layers failed: {error}") from error
 
 
+def disable_rtl_scripts(font):
+    """Register every right-to-left script with an empty default language system (Strict, D41).
+
+    A run whose script has its own ScriptRecord never falls back to DFLT, so with no features
+    nothing in the font runs there: no computation in RTL-script runs on any engine.
+
+    Args:
+        font: TTFont with a compiled GSUB.
+    """
+    try:
+        script_list = font["GSUB"].table.ScriptList
+        existing = {record.ScriptTag for record in script_list.ScriptRecord}
+        for script_tag in constants.RTL_SCRIPT_TAGS:
+            if script_tag in existing:
+                continue
+            language_system = otTables.LangSys()
+            language_system.LookupOrder = None
+            language_system.ReqFeatureIndex = constants.NO_REQUIRED_FEATURE
+            language_system.FeatureIndex = []
+            language_system.FeatureCount = 0
+            script = otTables.Script()
+            script.DefaultLangSys = language_system
+            script.LangSysRecord = []
+            script.LangSysCount = 0
+            record = otTables.ScriptRecord()
+            record.ScriptTag = script_tag
+            record.Script = script
+            script_list.ScriptRecord.append(record)
+        script_list.ScriptRecord.sort(key=lambda script_record: script_record.ScriptTag)
+        script_list.ScriptCount = len(script_list.ScriptRecord)
+        return len(constants.RTL_SCRIPT_TAGS)
+    except Exception as error:
+        raise RuntimeError(f"disable_rtl_scripts failed: {error}") from error
+
+
 def wrap_lookups_in_extension(font):
     """Convert every GSUB lookup into a Type 7 Extension lookup (decision D8).
 
@@ -332,6 +367,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         addOpenTypeFeaturesFromString(builder.font, fea_text, tables=["GSUB", "GDEF"])
         compile_seconds = time.perf_counter() - compile_started
         wrapped_count = wrap_lookups_in_extension(builder.font)
+        if boundary_mode == constants.BOUNDARY_STRICT:
+            disable_rtl_scripts(builder.font)
         colr_layer_count = add_color_layers(builder.font, glyph_specs) if use_colr else 0
         builder.save(paths["ttf"])
 

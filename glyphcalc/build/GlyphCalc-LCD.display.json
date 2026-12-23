@@ -16,7 +16,17 @@
 "res9",
 "resMinus",
 "resRem",
-"resErr"
+"resErr",
+"bead0",
+"bead1",
+"bead2",
+"bead3",
+"bead4",
+"bead5",
+"bead6",
+"bead7",
+"bead8",
+"bead9"
 ],
 "display": {
 ".notdef": "",
@@ -583,6 +593,8 @@
 "eqAT": "=",
 "eqMT": "=",
 "eqDT": "=",
+"spG": " ",
+"spD": " ",
 "baV0": "0",
 "baV1": "1",
 "baV2": "2",
@@ -1543,6 +1555,16 @@
 "res9": "9",
 "resMinus": "-",
 "resRem": "r",
-"resErr": "E"
+"resErr": "E",
+"bead0": "0",
+"bead1": "1",
+"bead2": "2",
+"bead3": "3",
+"bead4": "4",
+"bead5": "5",
+"bead6": "6",
+"bead7": "7",
+"bead8": "8",
+"bead9": "9"
 }
 }

@@ -24,11 +24,11 @@
  "limit_percent": 25.0,
  "worst_budget": {
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
-   "percent": 11.639,
+   "percent": 11.575,
    "version": "2.6.4"
   },
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
-   "percent": 11.635,
+   "percent": 11.587,
    "version": "2.6.4"
   }
  },
@@ -41,10 +41,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54206,
-    "budget": 433648,
-    "used": 50473,
-    "percent": 11.639,
+    "gsub_bytes": 53932,
+    "budget": 431456,
+    "used": 49943,
+    "percent": 11.575,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -88,8 +88,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -139,8 +139,8 @@
    },
    "reported_harfbuzz_version": "2.6.4",
    "correctness": {
-    "cases": 4203,
-    "passed": 4203,
+    "cases": 4404,
+    "passed": 4404,
     "failures": 0,
     "aborts": 0
    },
@@ -156,11 +156,19 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
-    "mismatches": 173,
+    "cases": 183,
+    "mismatches": 183,
     "aborts": 0,
+    "outcomes": {
+     "correct": 0,
+     "no_result": 173,
+     "partial": 0,
+     "WRONG": 10
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 10,
     "expected_difference": true,
-    "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs; informational only",
+    "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so nothing computes there; 0 WRONG is required",
     "examples": [
      {
       "input": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=",
@@ -182,7 +190,7 @@
      }
     ]
    },
-   "seconds": 6.53
+   "seconds": 9.4
   },
   {
    "version": "3.4.0",
@@ -192,12 +200,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54206,
-    "budget": 3469184,
-    "used": 169046,
-    "percent": 4.873,
-    "subtables": 367,
-    "subtable_percent": 2.24,
+    "gsub_bytes": 53932,
+    "budget": 3451648,
+    "used": 164116,
+    "percent": 4.755,
+    "subtables": 359,
+    "subtable_percent": 2.191,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -239,8 +247,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -290,8 +298,8 @@
    },
    "reported_harfbuzz_version": "3.4.0",
    "correctness": {
-    "cases": 4203,
-    "passed": 4203,
+    "cases": 4404,
+    "passed": 4404,
     "failures": 0,
     "aborts": 0
    },
@@ -307,14 +315,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 6.67
+   "seconds": 7.75
   },
   {
    "version": "8.0.0",
@@ -324,12 +340,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54206,
-    "budget": 3469184,
-    "used": 105532,
-    "percent": 3.042,
-    "subtables": 367,
-    "subtable_percent": 2.24,
+    "gsub_bytes": 53932,
+    "budget": 3451648,
+    "used": 101293,
+    "percent": 2.935,
+    "subtables": 359,
+    "subtable_percent": 2.191,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -371,8 +387,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -422,8 +438,8 @@
    },
    "reported_harfbuzz_version": "8.0.0",
    "correctness": {
-    "cases": 4203,
-    "passed": 4203,
+    "cases": 4404,
+    "passed": 4404,
     "failures": 0,
     "aborts": 0
    },
@@ -439,14 +455,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 6.43
+   "seconds": 6.42
   },
   {
    "version": "11.0.0",
@@ -456,12 +480,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54206,
-    "budget": 3469184,
-    "used": 105532,
-    "percent": 3.042,
-    "subtables": 367,
-    "subtable_percent": 2.24,
+    "gsub_bytes": 53932,
+    "budget": 3451648,
+    "used": 101293,
+    "percent": 2.935,
+    "subtables": 359,
+    "subtable_percent": 2.191,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -503,8 +527,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -554,8 +578,8 @@
    },
    "reported_harfbuzz_version": "11.0.0",
    "correctness": {
-    "cases": 4203,
-    "passed": 4203,
+    "cases": 4404,
+    "passed": 4404,
     "failures": 0,
     "aborts": 0
    },
@@ -571,14 +595,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 6.14
+   "seconds": 6.12
   },
   {
    "version": "14.2.1",
@@ -588,12 +620,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54206,
-    "budget": 3469184,
-    "used": 105532,
-    "percent": 3.042,
-    "subtables": 367,
-    "subtable_percent": 2.24,
+    "gsub_bytes": 53932,
+    "budget": 3451648,
+    "used": 101293,
+    "percent": 2.935,
+    "subtables": 359,
+    "subtable_percent": 2.191,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -635,8 +667,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -686,8 +718,8 @@
    },
    "reported_harfbuzz_version": "14.2.1",
    "correctness": {
-    "cases": 4203,
-    "passed": 4203,
+    "cases": 4404,
+    "passed": 4404,
     "failures": 0,
     "aborts": 0
    },
@@ -703,14 +735,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 5.95
+   "seconds": 6.15
   },
   {
    "version": "15.2.0",
@@ -720,12 +760,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54206,
-    "budget": 3469184,
-    "used": 106082,
-    "percent": 3.058,
-    "subtables": 367,
-    "subtable_percent": 2.24,
+    "gsub_bytes": 53932,
+    "budget": 3451648,
+    "used": 101838,
+    "percent": 2.95,
+    "subtables": 359,
+    "subtable_percent": 2.191,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -767,8 +807,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -818,8 +858,8 @@
    },
    "reported_harfbuzz_version": "15.2.0",
    "correctness": {
-    "cases": 4203,
-    "passed": 4203,
+    "cases": 4404,
+    "passed": 4404,
     "failures": 0,
     "aborts": 0
    },
@@ -835,14 +875,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 183,
+     "no_result": 0,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 6.15
+   "seconds": 6.49
   },
   {
    "version": "2.6.4",
@@ -852,10 +900,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54248,
-    "budget": 433984,
-    "used": 50495,
-    "percent": 11.635,
+    "gsub_bytes": 54170,
+    "budget": 433360,
+    "used": 50213,
+    "percent": 11.587,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -899,8 +947,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -956,8 +1004,8 @@
    },
    "reported_harfbuzz_version": "2.6.4",
    "correctness": {
-    "cases": 4243,
-    "passed": 4243,
+    "cases": 4444,
+    "passed": 4444,
     "failures": 0,
     "aborts": 0
    },
@@ -973,33 +1021,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
-    "mismatches": 173,
+    "cases": 183,
+    "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 10,
+     "no_result": 173,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": true,
-    "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs; informational only",
-    "examples": [
-     {
-      "input": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=",
-      "problem": "differs from oracle",
-      "expected": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=⟦327838136897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702445⟧",
-      "actual": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999="
-     },
-     {
-      "input": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999= ",
-      "problem": "differs from oracle",
-      "expected": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999=⟦327838136897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702445⟧ ",
-      "actual": " 327838135897545647655300156461841591830139737840236926472216049056977855946685927339731389039128773507819115231327205843716795554591112628702446+999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999= "
-     },
-     {
-      "input": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023=",
-      "problem": "differs from oracle",
-      "expected": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023=⟦1085273689392703248117621424298137328046⟧",
-      "actual": " 542636844696351624058810712149068664023+542636844696351624058810712149068664023="
-     }
-    ]
+    "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so nothing computes there; 0 WRONG is required",
+    "examples": []
    },
-   "seconds": 6.19
+   "seconds": 6.78
   },
   {
    "version": "3.4.0",
@@ -1009,12 +1046,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54248,
-    "budget": 3471872,
-    "used": 169522,
-    "percent": 4.883,
-    "subtables": 368,
-    "subtable_percent": 2.246,
+    "gsub_bytes": 54170,
+    "budget": 3466880,
+    "used": 165398,
+    "percent": 4.771,
+    "subtables": 360,
+    "subtable_percent": 2.197,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1056,8 +1093,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -1113,8 +1150,8 @@
    },
    "reported_harfbuzz_version": "3.4.0",
    "correctness": {
-    "cases": 4243,
-    "passed": 4243,
+    "cases": 4444,
+    "passed": 4444,
     "failures": 0,
     "aborts": 0
    },
@@ -1130,14 +1167,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 10,
+     "no_result": 173,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 6.34
+   "seconds": 6.46
   },
   {
    "version": "8.0.0",
@@ -1147,12 +1192,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54248,
-    "budget": 3471872,
-    "used": 105974,
-    "percent": 3.052,
-    "subtables": 368,
-    "subtable_percent": 2.246,
+    "gsub_bytes": 54170,
+    "budget": 3466880,
+    "used": 101921,
+    "percent": 2.94,
+    "subtables": 360,
+    "subtable_percent": 2.197,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1194,8 +1239,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -1251,8 +1296,8 @@
    },
    "reported_harfbuzz_version": "8.0.0",
    "correctness": {
-    "cases": 4243,
-    "passed": 4243,
+    "cases": 4444,
+    "passed": 4444,
     "failures": 0,
     "aborts": 0
    },
@@ -1268,14 +1313,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 10,
+     "no_result": 173,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 5.89
+   "seconds": 6.02
   },
   {
    "version": "11.0.0",
@@ -1285,12 +1338,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54248,
-    "budget": 3471872,
-    "used": 105974,
-    "percent": 3.052,
-    "subtables": 368,
-    "subtable_percent": 2.246,
+    "gsub_bytes": 54170,
+    "budget": 3466880,
+    "used": 101921,
+    "percent": 2.94,
+    "subtables": 360,
+    "subtable_percent": 2.197,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1332,8 +1385,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -1389,8 +1442,8 @@
    },
    "reported_harfbuzz_version": "11.0.0",
    "correctness": {
-    "cases": 4243,
-    "passed": 4243,
+    "cases": 4444,
+    "passed": 4444,
     "failures": 0,
     "aborts": 0
    },
@@ -1406,9 +1459,17 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 10,
+     "no_result": 173,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
@@ -1423,12 +1484,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54248,
-    "budget": 3471872,
-    "used": 105974,
-    "percent": 3.052,
-    "subtables": 368,
-    "subtable_percent": 2.246,
+    "gsub_bytes": 54170,
+    "budget": 3466880,
+    "used": 101921,
+    "percent": 2.94,
+    "subtables": 360,
+    "subtable_percent": 2.197,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1470,8 +1531,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -1527,8 +1588,8 @@
    },
    "reported_harfbuzz_version": "14.2.1",
    "correctness": {
-    "cases": 4243,
-    "passed": 4243,
+    "cases": 4444,
+    "passed": 4444,
     "failures": 0,
     "aborts": 0
    },
@@ -1544,14 +1605,22 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 10,
+     "no_result": 173,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 5.81
+   "seconds": 5.63
   },
   {
    "version": "15.2.0",
@@ -1561,12 +1630,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 54248,
-    "budget": 3471872,
-    "used": 106524,
-    "percent": 3.068,
-    "subtables": 368,
-    "subtable_percent": 2.246,
+    "gsub_bytes": 54170,
+    "budget": 3466880,
+    "used": 102466,
+    "percent": 2.956,
+    "subtables": 360,
+    "subtable_percent": 2.197,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1608,8 +1677,8 @@
      "failures": []
     },
     "edge": {
-     "cases": 492,
-     "passed": 492,
+     "cases": 693,
+     "passed": 693,
      "aborts": 0,
      "failures": []
     },
@@ -1665,8 +1734,8 @@
    },
    "reported_harfbuzz_version": "15.2.0",
    "correctness": {
-    "cases": 4243,
-    "passed": 4243,
+    "cases": 4444,
+    "passed": 4444,
     "failures": 0,
     "aborts": 0
    },
@@ -1682,16 +1751,24 @@
     }
    },
    "arabic_ltr": {
-    "cases": 173,
+    "cases": 183,
     "mismatches": 0,
     "aborts": 0,
+    "outcomes": {
+     "correct": 10,
+     "no_result": 173,
+     "partial": 0,
+     "WRONG": 0
+    },
+    "reversed_lines": 10,
+    "reversed_wrong_known_limit": 0,
     "expected_difference": false,
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 6.26
+   "seconds": 5.83
   }
  ],
  "verdict": "PASS",
- "seconds": 74.18
+ "seconds": 78.86
 }

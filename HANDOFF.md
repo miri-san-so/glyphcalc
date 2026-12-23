@@ -88,7 +88,7 @@ features, the Windows checks and the thesis-quality write-up.
 
    Each new syntax needs RT1-style misread cases, in the form "correct or no result, never wrong".
 5. **Fix the residuals.**
-   - The NBSP guard looks back only 8 spaces: `1` + 9 NBSPs + `000+2=` gives `2`.
+   - (Fixed, D40) The space guards used to look back only 8 spaces; they now cover any run length.
    - Strict, on HarfBuzz ≤ 2.7, with Arabic LTR: wrong order. Consider a guard, or document it as a
      platform limit.
 6. **CI.** Run RT2's 6 patched HarfBuzz builds in the test suite (budget % plus correctness). Its scripts

@@ -5,10 +5,10 @@ The oracle states the input policy independently of the GSUB program:
     an expression is  A op B =  where A is the maximal run of ASCII digits before op and
       op in + - \u2212 : A and B have 1..W digits (W = 169 since v2, decision D36)
       op in * \u00d7 / \u00f7 : A has 1..N digits (N = 20) and B is exactly one digit
-    right guard: '=' is not followed by a digit (ASCII or full-width), by '=', or by 1..K
+    right guard: '=' is not followed by a digit (ASCII or full-width), by '=', or by any number of
       space-like characters and then a digit
     left boundary (character just before A):
-      a space-like character preceded (through 1..K spaces) by a digit -> invalid (`1 000+1=`)
+      a space-like character preceded (through any number of spaces, D40) by a digit -> invalid (`1 000+1=`)
       loose:  start of text, a space-like character, or a character the font does not cover
               (a browser shapes it in a fallback font, i.e. a new run) -> valid; any other
               covered character (letters, punctuation, digits, '=', operators) -> invalid
@@ -155,7 +155,7 @@ class Oracle:
                 while start - 1 - space_count >= 0 and text[start - 1 - space_count] in constants.SPACE_LIKE_CHARS:
                     space_count += 1
                 before_spaces = start - 1 - space_count
-                if space_count <= constants.MAX_GUARD_SPACES and before_spaces >= 0 \
+                if before_spaces >= 0 \
                         and text[before_spaces] in DIGIT_ANY_CHARS:
                     return False
                 return True
@@ -185,7 +185,7 @@ class Oracle:
                 while end + space_count < len(text) and text[end + space_count] in constants.SPACE_LIKE_CHARS:
                     space_count += 1
                 after_spaces = end + space_count
-                if space_count <= constants.MAX_GUARD_SPACES and after_spaces < len(text) \
+                if after_spaces < len(text) \
                         and text[after_spaces] in DIGIT_ANY_CHARS \
                         and not self.starts_expression(text, after_spaces):
                     return False
@@ -349,7 +349,7 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
 
 
 RESULT_GLYPHS_KEY = "__result_glyphs__"
-SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE))
+SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE) + constants.SPACE_STATE_GLYPHS)
 
 
 def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False):

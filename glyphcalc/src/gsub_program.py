@@ -15,7 +15,7 @@ are registered under the rlig feature only (decision D25).
     0 GLUE       Type 6, L->R  identity match on every adjacent pair of covered glyphs, so HarfBuzz
                                marks them unsafe-to-break and Chrome reshapes the whole expression
                                while the user types (decision D26)
-    1 TAG        Type 8, R->L  guard '=' followed by a digit, by '=', or by 1..K spaces and a digit;
+    1 TAG        Type 8, R->L  guard '=' followed by a digit, by '=', or by spaces (any number) and a digit;
                                tag '=', the right operand, the operator and the A digits (x and /:
                                with their position from the right; + and -: no position)
     2 CONFIRM    Type 6, L->R  check the left boundary of A (loose or strict, see below); revert
@@ -444,7 +444,7 @@ def emit_tag(writer, max_digits):
     get position-free tags (aP, bT): their width W costs no glyphs (D36). The '=' guard must therefore list
     every tagged digit form too (bug found in research/06: ``8/2=9/3=``).
 
-    '=' directly followed by a digit or '=' is always guarded. '=' followed by 1..K spaces is
+    '=' directly followed by a digit or '=' is always guarded. '=' followed by spaces (any number, via the spG chain, D40) is
     guarded when the next glyph is a digit that is NOT an A tag: an A tag there means a valid
     expression starts after the spaces ("1+1= 2+2=" computes both), and such an A is always
     confirmed later (its left neighbour is a space, a valid boundary in both modes, and the
@@ -458,9 +458,12 @@ def emit_tag(writer, max_digits):
         writer.begin_lookup(constants.LOOKUP_TAG)
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @EQUAL_ANY by {constants.GLYPH_EQUAL}")
-        for space_count in range(1, constants.MAX_GUARD_SPACES + 1):
-            spaces = " ".join([constants.GLYPH_SPACE] * space_count)
-            writer.rule(f"rsub {constants.GLYPH_EQUAL}' {spaces} @GUARD_AFTER_SPACES by {constants.GLYPH_EQUAL}")
+        # Space runs of any length (D40): every space with a guard digit to its right across spaces
+        # becomes spG, so '=' only has to look at the glyph next to it.
+        writer.rule(f"rsub {constants.GLYPH_SPACE}' @GUARD_AFTER_SPACES by {constants.GLYPH_SPACE_BEFORE_DIGIT}")
+        writer.rule(f"rsub {constants.GLYPH_SPACE}' {constants.GLYPH_SPACE_BEFORE_DIGIT} "
+                    f"by {constants.GLYPH_SPACE_BEFORE_DIGIT}")
+        writer.rule(f"rsub {constants.GLYPH_EQUAL}' {constants.GLYPH_SPACE_BEFORE_DIGIT} by {constants.GLYPH_EQUAL}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_MUL @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_MUL}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_DIV @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_DIV}")
         writer.rule(f"rsub @RAW_DIGIT {constants.GLYPH_EQUAL}' by {inventory.GLYPH_EQ_TAG_ADDSUB}")
@@ -500,9 +503,13 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.begin_lookup(constants.LOOKUP_CONFIRM)
         writer.rule(f"sub @AO' by {raw_digits}")
         writer.rule(f"sub @BAD_PREDECESSOR @A_TAGS' by {raw_per_tag}")
-        for space_count in range(1, constants.MAX_GUARD_SPACES + 1):
-            spaces = " ".join([constants.GLYPH_SPACE] * space_count)
-            writer.rule(f"sub @DIGIT_ANY {spaces} @A_TAGS' by {raw_per_tag}")
+        # Space runs of any length (D40): a space after a digit (or after such a space) becomes spD,
+        # so an A tag only has to look at the glyph next to it. TAG's spG goes back to a space.
+        space_raw = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_SPACE_BEFORE_DIGIT])
+        writer.rule(f"sub @DIGIT_ANY {space_raw}' by {constants.GLYPH_SPACE_AFTER_DIGIT}")
+        writer.rule(f"sub {constants.GLYPH_SPACE_AFTER_DIGIT} {space_raw}' by {constants.GLYPH_SPACE_AFTER_DIGIT}")
+        writer.rule(f"sub {constants.GLYPH_SPACE_BEFORE_DIGIT}' by {constants.GLYPH_SPACE}")
+        writer.rule(f"sub {constants.GLYPH_SPACE_AFTER_DIGIT} @A_TAGS' by {raw_per_tag}")
         writer.rule(f"sub @A_VALID @A_TAGS' by {valid_per_tag}")
         if boundary_mode == constants.BOUNDARY_STRICT:
             sentinels = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_EQUAL])

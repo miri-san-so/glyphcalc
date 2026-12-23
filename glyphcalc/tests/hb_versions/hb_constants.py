@@ -41,3 +41,10 @@ PACKED_UNITS = ("1+1= ", "7-9= ", "9+9=x", "6\u00d77= ", "85\u00f74= ", "12+30= 
 PACKED_MIXED_UNITS = ("total: 12+30= ok ", "a 7-9= b 6\u00d77= c ", "x1+1=y 85\u00f74= z ")
 PACKED_TRIM_CHARS = 300
 PACKED_RECURSION_LIMIT = 20000
+
+# Backwards-typed expressions (D41): in a right-to-left-script LTR run HarfBuzz <= 2.7 reverses the
+# glyphs, so these read as `12+99=` etc. to the font. None of them is an expression. (No Latin
+# letters: a browser gives a letter its own Latin run, and HarfBuzz shapes a script=Arab LTR run
+# that contains letters in RTL order on every version, a run no browser produces.)
+ARABIC_REVERSED_LINES = (" =99+21 ", " =1+1 ", "=1+1", " =03+21 ", " =5-3 ", " =7\u00d76 ", " =4\u00f771 ",
+                         " =1+1 =2+2", " =999+1 ", " =9-01 ")

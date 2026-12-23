@@ -127,13 +127,33 @@ def edge_case_lines(max_digits):
             "1+1=\u00a0", "\u00a01+1=", "1+1=,", "1+1=.", "1+1=+", "1+1=-", "1+1==2",
             "(1+1=)", "[2*3=]", "$5+5=", "#9-10=", "@1/1=", "%7\u00d78=",
             # spaces around the guard limit K and other separators
-            "9" + " " * constants.MAX_GUARD_SPACES + "8+1=", "9" + " " * (constants.MAX_GUARD_SPACES + 1) + "8+1=",
-            "2+2=" + " " * constants.MAX_GUARD_SPACES + "5", "2+2=" + " " * (constants.MAX_GUARD_SPACES + 1) + "5",
+            # (space runs of any length, D40: 1, 8, 9, 20, 100 of every space kind; see space_run_lines)
             " 1+1=", "  1+1=", "= 1+1=", "=1+1=", "==1+1=", "x =1+1=", "\u20ac12+3=", "\u00e912+3=",
             "\u4f60\u597d 12+3=", "12+3=\u4f60", "1+1=\u2007", "\u2007" + "5\u00d75=",
-        ] + addsub_width_lines(max_digits) + over_limit_lines(max_digits)
+        ] + space_run_lines() + addsub_width_lines(max_digits) + over_limit_lines(max_digits)
     except Exception as error:
         raise RuntimeError(f"edge_case_lines failed: {error}") from error
+
+
+def space_run_lines():
+    """Return space-guard cases: runs of 1, 8, 9, 20 and 100 spaces of every space kind (space,
+    NBSP, narrow NBSP, thin, figure) between a digit and an A, and between '=' and a digit, plus
+    runs before a valid expression ("1+1= 2+2=" style) and mixed-kind runs (decision D40).
+    """
+    try:
+        lines = []
+        kinds = [" ", "\u00a0", "\u202f", "\u2009", "\u2007"]
+        for kind in kinds:
+            for count in (1, 8, 9, 20, 100):
+                run = kind * count
+                lines += ["9" + run + "8+1=", "2+2=" + run + "5", "1+1=" + run + "2+2=", run + "3+4=",
+                          "x" + run + "3+4=", "7" + run + "3*4=", "2+2=" + run + "5-1=" + run + "9",
+                          "1" + run + "000+2="]
+        lines += ["1" + " " * 9 + "000+2=", "1" + "\u00a0" * 9 + "000+2=", "2+2=" + " \u00a0\u202f" * 5 + "5",
+                  "1" + " \u00a0" * 20 + "000+2=", "1+1=" + " " * 30 + "2+2=" + " " * 30 + "5"]
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"space_run_lines failed: {error}") from error
 
 
 def addsub_width_lines(max_digits):
@@ -586,9 +606,12 @@ def run_feature_variants(shaper, display_map, oracle, prefix):
             clusters = [info.cluster for info in buffer.glyph_infos]
             checked += 1
             actual = testlib.decode_glyphs(names, clusters, text, display_map)
-            if actual != oracle.render(text):
-                failures.append({"variant": f"{label} (result must appear once)", "input": text,
-                                 "actual": actual})
+            # Strict has no features for right-to-left scripts (D41): no result there, on purpose.
+            strict = oracle.boundary_mode == constants.BOUNDARY_STRICT
+            expected = text if strict else oracle.render(text)
+            if actual != expected:
+                failures.append({"variant": f"{label} ({'no result in Strict' if strict else 'result must appear once'})",
+                                 "input": text, "actual": actual})
         # Structural check (D25): the GSUB registers its lookups under rlig and nothing else. With the
         # sealed pipeline a duplicate registration no longer prints twice in HarfBuzz 15, so the
         # runtime checks above alone would not catch a regression to calt+rclt+rlig.

@@ -358,6 +358,10 @@ def build_inventory(max_digits):
             except Exception as inner_error:
                 raise RuntimeError(f"add_operator_confirmed({operator_key}) failed: {inner_error}") from inner_error
 
+        # Space-run state glyphs (D40): visible-width, empty outline (they look exactly like a space).
+        for space_state in constants.SPACE_STATE_GLYPHS:
+            add(space_state, constants.CHAR_SPACE, "")
+
         # Layout block. Glyph IDs are ordered so that every wildcard class of the long
         # fixed-distance reads is one or two contiguous ID ranges. Coverage tables then compile
         # to a few 6-byte ranges instead of long glyph lists, which keeps the HarfBuzz sanitizer

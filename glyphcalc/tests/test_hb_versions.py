@@ -77,6 +77,25 @@ MAX_FAILURES_SHOWN = 4
 BUILD_HINT = "run tests/hb_versions/build_harfbuzz.sh"
 
 
+
+class NoResultOracle:
+    """Oracle stand-in for Strict in right-to-left-script runs (D41): the text is left as typed."""
+
+    def render(self, text, mark_results=False):
+        """Return the text unchanged (no result anywhere).
+
+        Args:
+            text: input line.
+            mark_results: ignored (there is no result to mark).
+        """
+        try:
+            return text
+        except Exception as error:
+            raise RuntimeError(f"NoResultOracle.render failed: {error}") from error
+
+
+NO_RESULT_ORACLE = NoResultOracle()
+
 def parse_arguments(argv=None):
     """Parse command-line arguments.
 
@@ -564,17 +583,49 @@ def test_one(version, font_path, arguments, scratch_dir):
         entry["problems"] += packed_problems
 
         arabic = arabic_lines(arguments.seed, max_digits, boundary_mode)
+        reversed_count = len(hb_constants.ARABIC_REVERSED_LINES)
+        arabic += list(hb_constants.ARABIC_REVERSED_LINES)
         _, shaped, _ = run_driver(version, font_path, arabic, scratch_dir, script=hb_constants.ARABIC_SCRIPT,
                                   language=hb_constants.ARABIC_LANGUAGE)
-        arabic_failures, arabic_aborts = check_lines(shaped, arabic, None, display_map, oracle)
+        strict_font = boundary_mode == testlib.constants.BOUNDARY_STRICT
+        # Strict never computes in right-to-left-script runs (D41): the expectation is the typed text.
+        arabic_expected = list(arabic) if strict_font else None
+        arabic_failures, arabic_aborts = check_lines(shaped, arabic, arabic_expected, display_map,
+                                                     NO_RESULT_ORACLE if strict_font else oracle)
         known_difference = uses_old_budget(version)
+        # Safety holds on EVERY version (residual from RT2 closed, D41): HarfBuzz <= 2.7 hands the font
+        # an Arabic-script LTR run reversed, so expressions do not match and nothing computes, but no
+        # expression may ever show digits that are not its result.
+        arabic_outcomes = {outcome: 0 for outcome in (test_abort_safety.OUTCOME_CORRECT,
+                                                      test_abort_safety.OUTCOME_NO_RESULT,
+                                                      test_abort_safety.OUTCOME_PARTIAL,
+                                                      test_abort_safety.OUTCOME_WRONG)}
+        reversed_wrong = 0
+        for index, text in enumerate(arabic):
+            _, names, clusters = shaped[index]
+            decoded = test_abort_safety.visible_text(
+                testlib.decode_glyphs(names, clusters, text, display_map), False)
+            outcome = test_abort_safety.classify(decoded, text, oracle)
+            arabic_outcomes[outcome] += 1
+            if outcome == test_abort_safety.OUTCOME_WRONG and index >= len(arabic) - reversed_count:
+                reversed_wrong += 1
+        # The one documented exception (D41): Regular on HarfBuzz <= 2.7 computes backwards-typed
+        # expressions in right-to-left-script runs. Everything else must show no WRONG result.
+        tolerated = reversed_wrong if (known_difference and not strict_font) else 0
+        if arabic_outcomes[test_abort_safety.OUTCOME_WRONG] - tolerated:
+            entry["problems"].append(f"{arabic_outcomes[test_abort_safety.OUTCOME_WRONG] - tolerated} "
+                                     "Arabic-script LTR lines show a WRONG result")
+        if strict_font and (arabic_failures or arabic_aborts):
+            entry["problems"].append(f"Strict computed in {len(arabic_failures)} Arabic-script runs (D41: must not)")
         entry["arabic_ltr"] = {"cases": len(arabic), "mismatches": len(arabic_failures), "aborts": arabic_aborts,
+                               "outcomes": arabic_outcomes, "reversed_lines": reversed_count,
+                               "reversed_wrong_known_limit": tolerated,
                                "expected_difference": known_difference,
-                               "note": ("KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs; "
-                                        "informational only" if known_difference else
+                               "note": ("KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so "
+                                        "nothing computes there; 0 WRONG is required" if known_difference else
                                         "must be 0 on >= 2.8 (rlig-only invariant, D25)"),
                                "examples": arabic_failures[:3]}
-        if not known_difference and (arabic_failures or arabic_aborts):
+        if not known_difference and not strict_font and (arabic_failures or arabic_aborts):
             entry["problems"].append(f"{len(arabic_failures)} Arabic-script LTR mismatches on a version "
                                      "that must handle them")
         entry["seconds"] = round(time.perf_counter() - started, 2)
