@@ -53,6 +53,9 @@ SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
 SCRATCH_DIR = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers-{os.getpid()}"
 WINDOW_SIZE = (1300, 2000)
 REPORT_TIMEOUT_SECONDS = 40
+# Grace period for the page's POSTed report after a headless browser has exited. It returns as soon as
+# the report arrives, so a green run is no slower; 5 s was too short under load (Firefox flaked).
+POST_RUN_REPORT_TIMEOUT_SECONDS = 30
 BROWSER_CHROME = "chrome"
 BROWSER_FIREFOX = "firefox"
 BROWSER_SAFARI = "safari"
@@ -306,11 +309,11 @@ def main(argv=None):
         results = {}
         try:
             run_chrome(TEST_PAGE_PATH, "chrome-test.png", BROWSER_CHROME)
-            results[BROWSER_CHROME] = wait_for_report(BROWSER_CHROME, 5)
+            results[BROWSER_CHROME] = wait_for_report(BROWSER_CHROME, POST_RUN_REPORT_TIMEOUT_SECONDS)
             run_firefox(TEST_PAGE_PATH, "firefox-test.png", BROWSER_FIREFOX)
-            results[BROWSER_FIREFOX] = wait_for_report(BROWSER_FIREFOX, 5)
+            results[BROWSER_FIREFOX] = wait_for_report(BROWSER_FIREFOX, POST_RUN_REPORT_TIMEOUT_SECONDS)
             run_webkit_snapshot(TEST_PAGE_PATH, "webkit-test.png", BROWSER_WEBKIT)
-            results[BROWSER_WEBKIT] = wait_for_report(BROWSER_WEBKIT, 5)
+            results[BROWSER_WEBKIT] = wait_for_report(BROWSER_WEBKIT, POST_RUN_REPORT_TIMEOUT_SECONDS)
             if not arguments.no_safari:
                 results[BROWSER_SAFARI] = run_safari(TEST_PAGE_PATH, BROWSER_SAFARI)
             if not arguments.no_demo:
