@@ -58,10 +58,11 @@ TYPED_LINES = {
     ],
 }
 # v3 item 2.1 (multi-digit division builds in fonts/ only): grid results, incl. the cut marker, stay out of the
-# text layer too.
+# text layer too. No text follows a result wider than 8 cells on the same line: Quartz PDFKit then reads the
+# text after the gap as a second column, on its own line (as for main's `99999999999*99999999999= x`).
 DIV_LINES = {
     constants.STYLE_REGULAR: ["1000/37=", "1/97=", "17/50=", "84/12= 5/00= x"],
-    constants.STYLE_STRICT: ["=1000/37=", "=1/97= =17/50="],
+    constants.STYLE_STRICT: ["=1000/37=", "=1/97=", "=17/50= =1000/37="],
 }
 STYLES = (constants.STYLE_REGULAR, constants.STYLE_STRICT)
 FONT_FAMILY = "GlyphCalcPdf"
