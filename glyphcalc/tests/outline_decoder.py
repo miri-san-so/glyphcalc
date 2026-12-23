@@ -7,7 +7,9 @@ recognises a shaped glyph only by what it draws:
       character(s) the cmap assigns to it;
     * a glyph whose outline contains the full-width underline bar is a RESULT glyph: the bar is
       removed and the rest is looked up in the reference table;
-    * an empty outline with zero advance is an internal/blank glyph and decodes to "";
+    * an empty outline with zero advance is an internal/blank glyph and decodes to "", unless the cmap
+      reaches it: then it is a typed invisible character (VS16 since v3.0, RT6) and decodes to its source
+      character, text[cluster];
     * .notdef (glyph 0), an empty outline with a non-zero advance (the shared space glyph) and
       outlines shared by several unrelated code points (the generic text box) decode to the
       source character, text[cluster];
@@ -101,6 +103,7 @@ class OutlineDecoder:
             self.signature_cache = {}
             self.class_cache = {}
             self.reference = {}
+            self.cmap_glyph_ids = set()
             self.build_reference()
         except Exception as error:
             raise RuntimeError(f"OutlineDecoder({font_path}) failed: {error}") from error
@@ -141,6 +144,7 @@ class OutlineDecoder:
         try:
             name_to_id = {glyph_name: glyph_id for glyph_id, glyph_name in enumerate(self.glyph_order)}
             for code_point, glyph_name in self.font.getBestCmap().items():
+                self.cmap_glyph_ids.add(name_to_id[glyph_name])
                 signature = self.glyph_signature(name_to_id[glyph_name])
                 self.reference.setdefault(signature, []).append(chr(code_point))
             for signature, characters in self.reference.items():
@@ -185,7 +189,7 @@ class OutlineDecoder:
             if not body:
                 if is_result:
                     glyph_class = GlyphClass(KIND_TEXT, "", True)
-                elif advance == 0:
+                elif advance == 0 and glyph_id not in self.cmap_glyph_ids:
                     glyph_class = GlyphClass(KIND_BLANK, "", False)
                 else:
                     glyph_class = GlyphClass(KIND_SOURCE, "", False)
