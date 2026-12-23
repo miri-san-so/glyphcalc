@@ -27,7 +27,8 @@ CLAMPED_BUDGET = 0x3FFFFFFF
 CALIBRATION_REPS = 40
 RESULT_PREFIX = "res"
 # D49: sealed glyphs that REVEAL has not reached draw a pending block (hs*); print them too.
-VISIBLE_PREFIXES = "res,hs"
+# Shipped fonts since RT4-C C-1 name them `uni0020.res*` / `uni0020.hs*`; older builds `res*` / `hs*`.
+VISIBLE_PREFIXES = "res,hs,uni0020.res,uni0020.hs"
 ONLY_VARIABLE = "RT4_ONLY"
 
 

@@ -286,6 +286,19 @@ def plan_budgets(costs, lookup_names, samples, full):
         raise RuntimeError(f"plan_budgets failed: {error}") from error
 
 
+def internal_name(glyph_name):
+    """Return the build (internal) name of a glyph name printed by the probe.
+
+    Args:
+        glyph_name: post-table name, e.g. `uni0020.hs3` from a shipped font or `hs3` from an older build.
+    """
+    try:
+        converter = getattr(constants, "internal_glyph_name", None)
+        return converter(glyph_name) if converter else glyph_name
+    except Exception as error:
+        raise RuntimeError(f"internal_name({glyph_name!r}) failed: {error}") from error
+
+
 class Judge:
     """Decode a shaping twice (display map, outlines) and classify it per expression (D37, D49)."""
 
@@ -329,8 +342,11 @@ class Judge:
             text: input line.
         """
         try:
+            # Shipped fonts name their internal glyphs `uniXXXX.<internal>` (RT4-C C-1); the display map
+            # is keyed by the internal names.
+            internal_names = [internal_name(name) for name in names]
             by_name = test_abort_safety.visible_text(
-                testlib.decode_glyphs(names, clusters, text, self.display_map), False)
+                testlib.decode_glyphs(internal_names, clusters, text, self.display_map), False)
             by_outline = self.decoder.decode([self.glyph_id(name) for name in names], clusters, text,
                                              mark_results=False)
             return test_abort_safety.classify(by_name, text, self.oracle), by_name, by_name == by_outline

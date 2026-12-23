@@ -124,7 +124,9 @@ def parse_output_line(line):
         if len(fields) > 4 and fields[4]:
             for item in fields[4].split(GLYPH_SEPARATOR):
                 name, cluster = item.rsplit(CLUSTER_SEPARATOR, 1)
-                names.append(name)
+                # Shipped fonts name internal glyphs `uniXXXX.<internal>` (RT4-C C-1): decode by internal name.
+                converter = getattr(constants, "internal_glyph_name", None)
+                names.append(converter(name) if converter else name)
                 clusters.append(int(cluster))
         return Shaped(fields[0] == "1", int(fields[1]), int(fields[2]), int(fields[3]), names, clusters)
     except Exception as error:
