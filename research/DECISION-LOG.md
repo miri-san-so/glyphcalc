@@ -873,6 +873,46 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Evidence:** `test_invariants.py` 216/216 PASS; `test_harfbuzz.py` Regular 42,874/42,874.
 - **Status:** ADOPTED.
 
+## D46. v3 research: three measured prototypes recommended for v3 (not shipped in v2)
+- **Source:** Opus sub-agent, branch `v3-research`. Write-up: research/v3-research.md and docs/versions/v3.md.
+  Prototypes are in research/artifacts/v3/{div,tiers,qmark}/. Each was measured on its own against main 80d0e45.
+  No combined build has been tested.
+- **Multi-digit division, A ÷ B with B up to K digits:** recommended K = 4.
+  - Design: one Type 8 long-division grid of 5 lookups, independent of N and K. Each digit gets
+    non-restoring rows (8B, ±4B, ±2B, ±B) and a correction row.
+  - Correctness:
+    - HarfBuzz: 482,332 cases, 0 wrong.
+    - CoreText: 1,777/1,777.
+    - Forced aborts: 29,674 shapings, 0 wrong.
+  - Cost at K = 4:
+    - HarfBuzz 14.2.1 ops: 11.2% of budget.
+    - Growth: 32.7×.
+    - WOFF2: about 30.9 KB.
+    - One-digit ÷ gets 6–9× slower.
+  - Infeasible alternative: a finite transducer for K ≥ 2. It needs about 10^(2K)/2 states, which exceeds
+    the glyph cap at K = 3.
+- **Tiered rods for + and −:** recommended W1 = 20.
+  - Design: a short tier of 20 rods, expanded to 169 only when an operand is longer.
+  - Speed on HarfBuzz 15:
+    - `12+30=`: 81 → 14 µs.
+    - 20+20 digits: 484 → 83 µs.
+  - Worst growth for + and −: 43.5× → 8.1×. This removes the D38 packed-line limit on HarfBuzz 2.x.
+  - Correctness:
+    - Exhaustive suites: identical to main.
+    - Forced aborts: 96,160 shapings, 0 wrong.
+- **`=?` for an expression without a result:** recommended.
+  - Design: each `=` shows as `=?` until REVEAL succeeds.
+  - Results: 262,044 lines match; forced aborts 103,790 shapings, 0 wrong. Cost: +42 B GSUB.
+  - Gaps:
+    - × or ÷ with A over 20 digits still shows a bare `=`.
+    - Text after `=?` shifts when the result appears; live typing is untested.
+    - It is visual only.
+  - This reverses the earlier view that a "?" conflicts with abort safety (MORNING): the prototype keeps
+    fail-closed behaviour because `=?` is the default and only a successful REVEAL removes the `?`.
+- **Deferred:** precedence and decimal × (needs the v2 syntax first); DirectWrite (needs Windows results).
+- **Status:** PROPOSED for v3. Not in the v2 fonts: v2's remaining work (RT4 fixes, syntax) changes the
+  same front end, and v2 is being stabilised first.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
