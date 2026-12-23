@@ -1,0 +1,797 @@
+#!/usr/bin/env python3
+"""Fast structural test of the HANDOFF section 2 invariants on every built font (fontTools only).
+
+Usage:
+    python3 tests/test_invariants.py [--skip-sanitizer]
+
+For each font (Regular, Strict, LCD), read from fonts/*.ttf AND from the WOFF2 decoded back to
+sfnt tables, it checks the invariants that were previously guarded only indirectly (the
+sanitizer percentage, the end-to-end tests) or not at all:
+
+  1. Feature registration (D25, D39): exactly `rlig` (every computing lookup) and `ss01` (only
+     constants.DISPLAY_LOOKUPS, none of them in rlig), nothing else.
+  2. Lookup order (D26, D33, D34): the top-level lookups are the lookups the features reference;
+     in index order they equal constants.TOP_LEVEL_LOOKUPS; GLUE is the first lookup of rlig; SEAL is
+     the last forward (Type 1/2/6) pass and only REVEAL (Type 8) and CLOSURE (Type 3) follow it; each
+     top-level lookup has the documented inner type and lookup flag; CLOSURE maps zero to
+     [zero, every other glyph].
+  3. Tables (D16, D27): no morx / mort / kerx; no COLR/CPAL in Regular and Strict; COLR in LCD with
+     exactly the layer count of the build statistics.
+  4. Internal glyphs have advance width 0 (D33). Internal = a glyph that is not a typed character
+     (not in the cmap) and displays as nothing or as the unfinished marker in the glyph inventory
+     (hidden states, grid cells, padding, `bq`, `dead`). The visible-width state glyphs that look
+     like what was typed (aT/aV/baV digits, opV_*, eqA, spG/spD, ...) and the visible results keep
+     their width, and every glyph's advance must equal the inventory's.
+  5. Wildcard glyph-ID ranges (RT2): every class used as a repeated wildcard in a long
+     fixed-distance read (WILD_FETCH_*, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ) and the
+     REVEAL/SEAL classes is resolved from the generated build/<font>.fea, mapped to glyph IDs of the
+     built font, and counted in maximal runs of consecutive IDs. The documented design is "one or
+     two contiguous ID ranges" (research/v2-multiply.md; glyph_inventory layout comments). The same
+     glyph set must also exist as a coverage table in the compiled GSUB (that is what the HarfBuzz
+     sanitizer walks), and its range count is taken from the font itself.
+  6. GDEF (D36, D38, D43): the ligature class is exactly baV*, bsV*, bq and the bx* row heads; the
+     mark class is exactly the combining-mark glyph and the grid's blank upper cells and carry-save
+     body cells; everything else except .notdef is base. Compared with the generator's sets and with
+     an independent name-pattern derivation.
+  7. Strict (D41): an empty ScriptRecord (no features, no required feature, no language systems)
+     for every constants.RTL_SCRIPT_TAGS; Regular and LCD have none of those script tags.
+  8. LCD shapes like Regular: GSUB, GDEF and cmap tables are byte-identical.
+  9. Sanitizer budget: the existing measure_sanitizer_budget.find_drop_point logic (aliased lookup
+     walks until HarfBuzz drops the GSUB); the bound 100 / walks that fit must be under 25%.
+ 10. Per top-level lookup subtable count, lookup flag and type, and the total GSUB size, are
+     reported (the only assertion is the static subtable count against the sanitizer cap).
+ 11. A tiny shaping sanity sample (` 129+871=` shows res1 res0 res0 res0) so that a structurally
+     fine but broken font cannot pass.
+
+Every check prints PASS or FAIL with its numbers; the exit status is 1 if any check FAILed. The
+report is written to tests/reports/invariants.json.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import testlib  # noqa: E402
+from testlib import constants  # noqa: E402
+
+import glyph_inventory as inventory  # noqa: E402
+import gsub_program  # noqa: E402
+import measure_sanitizer_budget as sanitizer_budget  # noqa: E402
+
+from fontTools.ttLib import TTFont  # noqa: E402
+
+REPORT_PATH = os.path.join(constants.REPORTS_DIR, "invariants.json")
+HB_VERSIONS_REPORT_PATH = os.path.join(constants.REPORTS_DIR, "hb-versions.json")
+SOURCE_TTF = "ttf"
+SOURCE_WOFF2 = "woff2"
+SOURCES = (SOURCE_TTF, SOURCE_WOFF2)
+STYLES = (constants.STYLE_REGULAR, constants.STYLE_STRICT, constants.STYLE_LCD)
+STATUS_PASS = "PASS"
+STATUS_FAIL = "FAIL"
+SANITIZER_LIMIT_PERCENT = 25.0
+FORBIDDEN_TABLES = ("morx", "mort", "kerx")
+COLOR_TABLES = ("COLR", "CPAL")
+TABLE_GSUB = "GSUB"
+TABLE_GDEF = "GDEF"
+TABLE_CMAP = "cmap"
+TABLE_HMTX = "hmtx"
+# Tables whose raw bytes must survive the WOFF2 round trip unchanged (glyf/loca/hmtx are
+# transformed by WOFF2 and re-encoded, so they are compared at the glyph-metric level instead).
+WOFF2_BYTE_IDENTICAL_TABLES = (TABLE_GSUB, TABLE_GDEF, TABLE_CMAP, "COLR", "CPAL")
+LCD_IDENTICAL_TABLES = (TABLE_GSUB, TABLE_GDEF, TABLE_CMAP)
+TYPE_EXTENSION = constants.EXTENSION_LOOKUP_TYPE
+TYPE_CHAIN_CONTEXT = 6
+FORWARD_TYPES = (1, 2, 6)
+FLAG_IGNORE_LIGATURES = 0x0004
+FLAG_IGNORE_MARKS = 0x0008
+# Inner (Extension-wrapped) lookup type of every top-level lookup (gsub_program docstring).
+EXPECTED_INNER_TYPES = {
+    constants.LOOKUP_GLUE: 6, constants.LOOKUP_TAG: 8, constants.LOOKUP_CONFIRM: 6, constants.LOOKUP_PAD: 2,
+    constants.LOOKUP_COPY_A: 6, constants.LOOKUP_FETCH_B: 8, constants.LOOKUP_FETCH_A: 8,
+    constants.LOOKUP_MUL_FILL_A0: 8, constants.LOOKUP_MUL_FILL_A: 8, constants.LOOKUP_MUL_CSA: 8,
+    constants.LOOKUP_MUL_CARRY: 8, constants.LOOKUP_MUL_READ: 8, constants.LOOKUP_LOCAL: 6,
+    constants.LOOKUP_RIPPLE: 8, constants.LOOKUP_REMAINDER: 6, constants.LOOKUP_ZEROS: 6,
+    constants.LOOKUP_SEAL: 6, constants.LOOKUP_REVEAL: 8, constants.LOOKUP_BEADS: 1,
+    constants.LOOKUP_CLOSURE: 3,
+}
+# Lookup flags: FETCH_A and SEAL hide the GDEF ligatures (D36, D38); the two grid views also hide
+# marks (D43). Every other top-level lookup has no flag.
+EXPECTED_LOOKUP_FLAGS = {
+    constants.LOOKUP_FETCH_A: FLAG_IGNORE_LIGATURES,
+    constants.LOOKUP_SEAL: FLAG_IGNORE_LIGATURES,
+    constants.LOOKUP_MUL_FILL_A0: FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS,
+    constants.LOOKUP_MUL_READ: FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS,
+}
+# Wildcard classes of the long fixed-distance reads and the maximum number of contiguous
+# glyph-ID ranges each may occupy. "one or two contiguous ID ranges" is the documented design
+# (research/v2-multiply.md, glyph_inventory layout block); the one-range entries are the ones the
+# layout comments promise as a single range, LAYOUT_DIV is documented as two ranges.
+MAX_DOCUMENTED_RANGES = 2
+WILDCARD_MAX_RANGES = {
+    "WILD_FETCH_B_ADD": 1,
+    "WILD_FETCH_B_SUB": 1,
+    "WILD_FETCH_A_ADD": 1,
+    "WILD_FETCH_A_SUB": 1,
+    "LAYOUT_DIV": 2,
+    "WILD_FILL_A0": MAX_DOCUMENTED_RANGES,
+    "WILD_FILL_A": 1,
+    "WILD_CSA": 1,
+    "WILD_READ": MAX_DOCUMENTED_RANGES,
+    "HIDDEN_FINAL": 1,
+    "SEALED_DIGIT": 1,
+    "VISIBLE_FINAL": 1,
+}
+COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAheadCoverage")
+FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
+CLASS_REFERENCE_PREFIX = "@"
+# Independent name-pattern derivation of the GDEF classes (see glyph_inventory naming functions).
+LIGATURE_NAME_PATTERN = re.compile(r"^(baV\d|bsV\d|bq|bx[LMTU]\d)$")
+MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
+GDEF_CLASS_BASE = 1
+GDEF_CLASS_LIGATURE = 2
+GDEF_CLASS_MARK = 3
+HELPER_LAYER_GLYPHS = (constants.NOTDEF, constants.GLYPH_GHOST, inventory.GLYPH_UNDERBAR)
+SANITY_TEXT = " 129+871="
+SANITY_RESULT_GLYPHS = ["res1", "res0", "res0", "res0"]
+SANITY_RESULT_PREFIX = inventory.VISIBLE_PREFIX
+NO_RESULTS_ANYWHERE = "-"
+
+
+def parse_arguments(argv=None):
+    """Parse command-line arguments.
+
+    Args:
+        argv: argument list (defaults to sys.argv[1:]).
+    """
+    try:
+        parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+        parser.add_argument("--skip-sanitizer", action="store_true",
+                            help="skip check 9 (the aliased-walk search is the slowest part, a few seconds per font)")
+        return parser.parse_args(argv)
+    except Exception as error:
+        raise RuntimeError(f"parse_arguments failed: {error}") from error
+
+
+def record(results, label, check_name, passed, detail):
+    """Append one check result and print it as a PASS/FAIL line.
+
+    Args:
+        results: list of result dicts being collected.
+        label: font label, e.g. Regular/ttf.
+        check_name: short name of the check.
+        passed: True for PASS.
+        detail: text with the numbers behind the verdict.
+    """
+    try:
+        status = STATUS_PASS if passed else STATUS_FAIL
+        results.append({"font": label, "check": check_name, "status": status, "detail": detail})
+        print(f"{status} [{label}] {check_name}: {detail}")
+    except Exception as error:
+        raise RuntimeError(f"record({label}, {check_name}) failed: {error}") from error
+
+
+def load_stats(style):
+    """Return the build statistics dictionary of one font style.
+
+    Args:
+        style: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        with open(constants.font_paths(style)["stats"], encoding="utf-8") as stats_file:
+            return json.load(stats_file)
+    except Exception as error:
+        raise RuntimeError(f"load_stats({style}) failed: {error}") from error
+
+
+def load_font(style, source):
+    """Return the TTFont of one font style read from its TTF or its WOFF2 file.
+
+    Args:
+        style: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+        source: SOURCE_TTF or SOURCE_WOFF2.
+    """
+    try:
+        return TTFont(constants.font_paths(style)[source])
+    except Exception as error:
+        raise RuntimeError(f"load_font({style}, {source}) failed: {error}") from error
+
+
+def feature_lookup_lists(font):
+    """Return {feature tag: ordered list of lookup indexes} and the number of feature records.
+
+    Args:
+        font: TTFont with a GSUB table.
+    """
+    try:
+        by_tag = {}
+        records = font[TABLE_GSUB].table.FeatureList.FeatureRecord
+        for feature_record in records:
+            by_tag.setdefault(feature_record.FeatureTag, []).extend(feature_record.Feature.LookupListIndex)
+        return by_tag, len(records)
+    except Exception as error:
+        raise RuntimeError(f"feature_lookup_lists failed: {error}") from error
+
+
+def top_level_names(font):
+    """Return {lookup name: lookup index}: the lookups referenced by features, in index order,
+    named by constants.TOP_LEVEL_LOOKUPS (None when the counts differ).
+
+    Args:
+        font: TTFont with a GSUB table.
+    """
+    try:
+        by_tag, _count = feature_lookup_lists(font)
+        indexes = sorted({index for lookup_list in by_tag.values() for index in lookup_list})
+        if len(indexes) != len(constants.TOP_LEVEL_LOOKUPS):
+            return None
+        return dict(zip(constants.TOP_LEVEL_LOOKUPS, indexes))
+    except Exception as error:
+        raise RuntimeError(f"top_level_names failed: {error}") from error
+
+
+def inner_type(lookup):
+    """Return the real lookup type of a lookup, looking through a Type 7 Extension wrapper.
+
+    Args:
+        lookup: a fontTools Lookup.
+    """
+    try:
+        if lookup.LookupType == TYPE_EXTENSION:
+            return lookup.SubTable[0].ExtensionLookupType
+        return lookup.LookupType
+    except Exception as error:
+        raise RuntimeError(f"inner_type failed: {error}") from error
+
+
+def inner_subtables(lookup):
+    """Return the real subtables of a lookup, looking through Extension wrappers.
+
+    Args:
+        lookup: a fontTools Lookup.
+    """
+    try:
+        if lookup.LookupType == TYPE_EXTENSION:
+            return [subtable.ExtSubTable for subtable in lookup.SubTable]
+        return list(lookup.SubTable)
+    except Exception as error:
+        raise RuntimeError(f"inner_subtables failed: {error}") from error
+
+
+def check_features(results, label, font):
+    """Check 1: features are exactly rlig (computing lookups) and ss01 (display lookups only).
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+    """
+    try:
+        by_tag, record_count = feature_lookup_lists(font)
+        names = top_level_names(font)
+        expected_tags = sorted(list(constants.FEATURE_TAGS) + [constants.BEAD_FEATURE_TAG])
+        record(results, label, "1 feature tags are exactly rlig + ss01",
+               sorted(by_tag) == expected_tags and record_count == len(expected_tags),
+               f"tags={sorted(by_tag)} records={record_count}")
+        if names is None:
+            record(results, label, "1 top-level lookup count", False,
+                   f"lookups referenced by features != {len(constants.TOP_LEVEL_LOOKUPS)}")
+            return
+        computing = {names[name] for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS}
+        display = {names[name] for name in constants.DISPLAY_LOOKUPS}
+        rlig_set = set(by_tag.get(constants.FEATURE_TAGS[0], []))
+        bead_set = set(by_tag.get(constants.BEAD_FEATURE_TAG, []))
+        record(results, label, "1 rlig holds every computing lookup and no display lookup",
+               rlig_set == computing and not rlig_set & display,
+               f"rlig={len(rlig_set)} expected computing={len(computing)} overlap with display={len(rlig_set & display)}")
+        record(results, label, "1 ss01 holds exactly the display lookups",
+               bead_set == display and not bead_set & rlig_set,
+               f"ss01={sorted(bead_set)} expected={sorted(display)} ({', '.join(constants.DISPLAY_LOOKUPS)})")
+    except Exception as error:
+        raise RuntimeError(f"check_features({label}) failed: {error}") from error
+
+
+def check_lookup_order(results, label, font):
+    """Check 2: GLUE first, SEAL the last forward pass, CLOSURE present, index order = TOP_LEVEL_LOOKUPS.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+    """
+    try:
+        names = top_level_names(font)
+        by_tag, _count = feature_lookup_lists(font)
+        lookups = font[TABLE_GSUB].table.LookupList.Lookup
+        record(results, label, "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS", names is not None,
+               f"{len(constants.TOP_LEVEL_LOOKUPS)} expected")
+        if names is None:
+            return
+        rlig_list = by_tag[constants.FEATURE_TAGS[0]]
+        record(results, label, "2 rlig lists its lookups in strictly increasing index order",
+               rlig_list == sorted(set(rlig_list)), f"first 5 = {rlig_list[:5]}")
+        record(results, label, "2 GLUE is the first lookup of rlig and of the whole GSUB program",
+               rlig_list[0] == names[constants.LOOKUP_GLUE] == min(names.values()),
+               f"GLUE index {names[constants.LOOKUP_GLUE]}, rlig[0]={rlig_list[0]}")
+        forward_indexes = [names[name] for name in constants.FORWARD_LOOKUPS]
+        record(results, label, "2 FORWARD_LOOKUPS are in strictly increasing index order",
+               forward_indexes == sorted(set(forward_indexes)), f"indexes {forward_indexes}")
+        seal_index = names[constants.LOOKUP_SEAL]
+        later_forward = [name for name, index in names.items()
+                         if index > seal_index and inner_type(lookups[index]) in FORWARD_TYPES
+                         and name not in constants.DISPLAY_LOOKUPS]
+        after_seal = [name for name, index in names.items() if index > seal_index and name not in constants.DISPLAY_LOOKUPS]
+        record(results, label, "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
+               not later_forward and constants.FORWARD_LOOKUPS[-1] == constants.LOOKUP_SEAL
+               and after_seal == [constants.LOOKUP_REVEAL, constants.LOOKUP_CLOSURE],
+               f"SEAL index {seal_index}, forward passes after it={later_forward}, rlig tail after SEAL={after_seal}")
+        wrong_types = {name: (inner_type(lookups[index]), EXPECTED_INNER_TYPES[name])
+                       for name, index in names.items() if inner_type(lookups[index]) != EXPECTED_INNER_TYPES[name]}
+        record(results, label, "2 every top-level lookup has its documented inner type", not wrong_types,
+               f"mismatches (actual, expected)={wrong_types}" if wrong_types else f"{len(names)} lookups match")
+        wrong_flags = {name: (lookups[index].LookupFlag, EXPECTED_LOOKUP_FLAGS.get(name, 0))
+                       for name, index in names.items()
+                       if lookups[index].LookupFlag != EXPECTED_LOOKUP_FLAGS.get(name, 0)}
+        record(results, label, "2 lookup flags: only FETCH_A, SEAL (ligatures) and the grid views (ligatures+marks)",
+               not wrong_flags, f"mismatches (actual, expected)={wrong_flags}" if wrong_flags else
+               f"flags {sorted(set(EXPECTED_LOOKUP_FLAGS))} as documented, others 0")
+        check_closure(results, label, font, names)
+    except Exception as error:
+        raise RuntimeError(f"check_lookup_order({label}) failed: {error}") from error
+
+
+def check_closure(results, label, font, names):
+    """Check 2 (CLOSURE): the last rlig lookup is Type 3 and maps the anchor to [anchor, every other glyph].
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+        names: {lookup name: index} of the top-level lookups.
+    """
+    try:
+        closure_index = names[constants.LOOKUP_CLOSURE]
+        lookup = font[TABLE_GSUB].table.LookupList.Lookup[closure_index]
+        subtables = inner_subtables(lookup)
+        alternates = subtables[0].alternates if len(subtables) == 1 else {}
+        anchor = constants.CLOSURE_ANCHOR_GLYPH
+        targets = alternates.get(anchor, [])
+        expected = [name for name in font.getGlyphOrder() if name != constants.NOTDEF]
+        record(results, label, "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
+               closure_index == max(names.values()) and list(alternates) == [anchor] and targets[:1] == [anchor]
+               and sorted(targets) == sorted(expected),
+               f"CLOSURE index {closure_index} (last={max(names.values())}), anchors={list(alternates)}, "
+               f"alternates={len(targets)} of {len(expected)} glyphs (without .notdef)")
+    except Exception as error:
+        raise RuntimeError(f"check_closure({label}) failed: {error}") from error
+
+
+def check_tables(results, label, style, font, stats):
+    """Check 3: no morx/mort/kerx; COLR/CPAL only in LCD, with the build's layer count.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        style: font style.
+        font: TTFont.
+        stats: build statistics of this style.
+    """
+    try:
+        present = [tag for tag in FORBIDDEN_TABLES if tag in font]
+        record(results, label, "3 no morx / mort / kerx table", not present,
+               f"tables={sorted(font.keys())}" if present else f"none of {FORBIDDEN_TABLES}; {len(font.keys())} tables")
+        has_color = [tag for tag in COLOR_TABLES if tag in font]
+        if style == constants.STYLE_LCD:
+            layer_count = len(font["COLR"].ColorLayers) if "COLR" in font else -1
+            expected = sum(1 for spec in inventory.build_inventory(stats["max_digits"])
+                           if spec.is_result and spec.component is not None)
+            record(results, label, "3 LCD has COLR + CPAL with the build's layer count",
+                   len(has_color) == len(COLOR_TABLES) and layer_count == stats["colr_result_glyphs"] == expected,
+                   f"COLR layers={layer_count}, stats colr_result_glyphs={stats['colr_result_glyphs']}, "
+                   f"inventory result glyphs with outlines={expected}")
+        else:
+            record(results, label, "3 no COLR / CPAL (forced-colours mode drops COLR fonts, D27)", not has_color,
+                   f"colour tables present={has_color}" if has_color else "none")
+    except Exception as error:
+        raise RuntimeError(f"check_tables({label}) failed: {error}") from error
+
+
+def check_advances(results, label, font, stats):
+    """Check 4: every internal glyph has advance 0, and every advance equals the inventory's.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+        stats: build statistics (for N).
+    """
+    try:
+        specs = inventory.build_inventory(stats["max_digits"])
+        glyph_order = font.getGlyphOrder()
+        record(results, label, "4 glyph order equals the generator's inventory order",
+               glyph_order == [spec.name for spec in specs], f"{len(glyph_order)} glyphs vs {len(specs)} in the inventory")
+        typed = set(font.getBestCmap().values())
+        metrics = font[TABLE_HMTX].metrics
+        internal = [spec.name for spec in specs
+                    if spec.display in (constants.DISPLAY_UNFINISHED, constants.DISPLAY_EMPTY)
+                    and spec.name not in typed and spec.name not in HELPER_LAYER_GLYPHS]
+        nonzero = {name: metrics[name][0] for name in internal if metrics[name][0] != 0}
+        record(results, label, "4 every internal glyph has advance width 0 (D33 fail-closed)", not nonzero,
+               f"{len(internal)} internal glyphs, {len(nonzero)} with a non-zero advance {dict(list(nonzero.items())[:5])}")
+        mismatched = [spec.name for spec in specs if metrics[spec.name][0] != spec.advance]
+        record(results, label, "4 every glyph's hmtx advance equals the inventory's", not mismatched,
+               f"{len(specs) - len(mismatched)}/{len(specs)} match {mismatched[:5]}")
+    except Exception as error:
+        raise RuntimeError(f"check_advances({label}) failed: {error}") from error
+
+
+def parse_fea_classes(fea_path):
+    """Return {class name: list of members (glyph names and @class references)} from a .fea file.
+
+    Args:
+        fea_path: path of the generated feature file.
+    """
+    try:
+        definitions = {}
+        with open(fea_path, encoding="utf-8") as fea_file:
+            for line in fea_file:
+                match = FEA_CLASS_PATTERN.match(line)
+                if match:
+                    definitions[match.group(1)] = match.group(2).split()
+        return definitions
+    except Exception as error:
+        raise RuntimeError(f"parse_fea_classes({fea_path}) failed: {error}") from error
+
+
+def resolve_class(definitions, class_name):
+    """Return the glyph names of a class, resolving nested @class references.
+
+    Args:
+        definitions: result of parse_fea_classes.
+        class_name: class name without the @.
+    """
+    try:
+        glyphs = []
+        for member in definitions[class_name]:
+            if member.startswith(CLASS_REFERENCE_PREFIX):
+                glyphs.extend(resolve_class(definitions, member[len(CLASS_REFERENCE_PREFIX):]))
+            else:
+                glyphs.append(member)
+        return glyphs
+    except Exception as error:
+        raise RuntimeError(f"resolve_class({class_name}) failed: {error}") from error
+
+
+def count_ranges(glyph_ids):
+    """Return the number of maximal runs of consecutive glyph IDs in a set of IDs.
+
+    Args:
+        glyph_ids: iterable of glyph IDs.
+    """
+    try:
+        ordered = sorted(set(glyph_ids))
+        return sum(1 for position, glyph_id in enumerate(ordered) if position == 0 or glyph_id != ordered[position - 1] + 1)
+    except Exception as error:
+        raise RuntimeError(f"count_ranges failed: {error}") from error
+
+
+def coverage_glyph_sets(font):
+    """Return the set of distinct glyph-name sets that appear as a Coverage table of any subtable
+    (chaining-context backtrack / input / lookahead coverages and the Type 8 coverages).
+
+    Args:
+        font: TTFont with a GSUB table.
+    """
+    try:
+        found = set()
+        for lookup in font[TABLE_GSUB].table.LookupList.Lookup:
+            for subtable in inner_subtables(lookup):
+                for attribute in COVERAGE_ATTRIBUTES:
+                    value = getattr(subtable, attribute, None)
+                    if value is None:
+                        continue
+                    for coverage in (value if isinstance(value, list) else [value]):
+                        found.add(frozenset(coverage.glyphs))
+        return found
+    except Exception as error:
+        raise RuntimeError(f"coverage_glyph_sets failed: {error}") from error
+
+
+def check_wildcard_ranges(results, label, style, font):
+    """Check 5: every wildcard class is within its documented number of contiguous glyph-ID ranges.
+
+    The class is resolved from the generated feature file, mapped to the built font's glyph IDs and
+    counted in runs of consecutive IDs; the same glyph set must exist as a coverage table of the
+    compiled GSUB, whose range count (from the font's own glyph IDs) must be the same.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        style: font style.
+        font: TTFont.
+    """
+    try:
+        definitions = parse_fea_classes(constants.font_paths(style)["fea"])
+        coverages = coverage_glyph_sets(font)
+        glyph_ids = {name: glyph_id for glyph_id, name in enumerate(font.getGlyphOrder())}
+        for class_name, maximum in WILDCARD_MAX_RANGES.items():
+            members = set(resolve_class(definitions, class_name))
+            unknown = sorted(members - set(glyph_ids))
+            ranges = count_ranges(glyph_ids[name] for name in members if name in glyph_ids)
+            in_font = frozenset(members) in coverages
+            record(results, label, f"5 @{class_name} is at most {maximum} contiguous glyph-ID range(s)",
+                   not unknown and in_font and ranges <= maximum,
+                   f"{len(members)} glyphs in {ranges} range(s) (limit {maximum}); "
+                   f"coverage table in compiled GSUB={'yes' if in_font else 'NO'}"
+                   + (f"; glyphs missing from the font {unknown[:3]}" if unknown else ""))
+    except Exception as error:
+        raise RuntimeError(f"check_wildcard_ranges({label}) failed: {error}") from error
+
+
+def check_gdef(results, label, font):
+    """Check 6: GDEF classes match the generator's sets and an independent name-pattern derivation.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+    """
+    try:
+        class_defs = font[TABLE_GDEF].table.GlyphClassDef.classDefs
+        glyph_order = font.getGlyphOrder()
+        actual = {value: {name for name in glyph_order if class_defs.get(name, 0) == value}
+                  for value in (0, GDEF_CLASS_BASE, GDEF_CLASS_LIGATURE, GDEF_CLASS_MARK, 4)}
+        ligatures = set(inventory.family("baV") + inventory.family("bsV") + [gsub_program.BLANK]
+                        + gsub_program.mul_b_digits())
+        marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
+        bases = set(glyph_order) - ligatures - marks - {constants.NOTDEF}
+        record(results, label, "6 GDEF ligature class = baV*, bsV*, bq and the bx* row heads (generator sets)",
+               actual[GDEF_CLASS_LIGATURE] == ligatures,
+               f"font {len(actual[GDEF_CLASS_LIGATURE])} glyphs, expected {len(ligatures)}")
+        record(results, label, "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
+               actual[GDEF_CLASS_MARK] == marks, f"font {len(actual[GDEF_CLASS_MARK])} glyphs, expected {len(marks)}")
+        record(results, label, "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
+               actual[GDEF_CLASS_BASE] == bases and actual[0] == {constants.NOTDEF} and not actual[4],
+               f"base {len(actual[GDEF_CLASS_BASE])} (expected {len(bases)}), unassigned={sorted(actual[0])}, "
+               f"component class={len(actual[4])}")
+        pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)}
+        pattern_marks = {name for name in glyph_order if MARK_NAME_PATTERN.match(name)}
+        record(results, label, "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
+               actual[GDEF_CLASS_LIGATURE] == pattern_ligatures and actual[GDEF_CLASS_MARK] == pattern_marks,
+               f"patterns give {len(pattern_ligatures)} ligatures / {len(pattern_marks)} marks")
+    except Exception as error:
+        raise RuntimeError(f"check_gdef({label}) failed: {error}") from error
+
+
+def check_rtl_scripts(results, label, style, font):
+    """Check 7: Strict has an empty ScriptRecord for every RTL script tag; Regular and LCD have none.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        style: font style.
+        font: TTFont.
+    """
+    try:
+        script_records = {script_record.ScriptTag: script_record.Script
+                         for script_record in font[TABLE_GSUB].table.ScriptList.ScriptRecord}
+        rtl_present = [tag for tag in constants.RTL_SCRIPT_TAGS if tag in script_records]
+        if style == constants.STYLE_STRICT:
+            not_empty = []
+            for tag in constants.RTL_SCRIPT_TAGS:
+                script = script_records.get(tag)
+                default = getattr(script, "DefaultLangSys", None)
+                if (script is None or default is None or default.FeatureIndex or script.LangSysRecord
+                        or default.ReqFeatureIndex != constants.NO_REQUIRED_FEATURE):
+                    not_empty.append(tag)
+            record(results, label, "7 Strict: empty ScriptRecord for every RTL script tag (D41)",
+                   not not_empty and len(rtl_present) == len(constants.RTL_SCRIPT_TAGS),
+                   f"{len(rtl_present)}/{len(constants.RTL_SCRIPT_TAGS)} present, not empty or missing: {not_empty}")
+            computing = [tag for tag, script in script_records.items()
+                         if tag not in constants.RTL_SCRIPT_TAGS and script.DefaultLangSys.FeatureIndex]
+            record(results, label, "7 Strict still computes in DFLT and latn", sorted(computing) == ["DFLT", "latn"],
+                   f"scripts with features={sorted(computing)}")
+        else:
+            record(results, label, "7 no RTL script tag registered (Regular and LCD compute there)", not rtl_present,
+                   f"scripts={sorted(script_records)}")
+    except Exception as error:
+        raise RuntimeError(f"check_rtl_scripts({label}) failed: {error}") from error
+
+
+def check_woff2_round_trip(results, style, ttf_font, woff2_font):
+    """Check the WOFF2 decodes to the same tables as the TTF (the checks above run on both).
+
+    Args:
+        results: list collecting results.
+        style: font style.
+        ttf_font: TTFont read from the TTF.
+        woff2_font: TTFont read from the WOFF2.
+    """
+    try:
+        label = f"{style}/{SOURCE_WOFF2} vs {SOURCE_TTF}"
+        differing = [tag for tag in WOFF2_BYTE_IDENTICAL_TABLES
+                     if (tag in ttf_font) != (tag in woff2_font)
+                     or (tag in ttf_font and ttf_font.reader[tag] != woff2_font.reader[tag])]
+        record(results, label, "WOFF2 tables identical to the TTF's", not differing,
+               f"byte-compared {WOFF2_BYTE_IDENTICAL_TABLES}; differing={differing}")
+        same_order = ttf_font.getGlyphOrder() == woff2_font.getGlyphOrder()
+        same_metrics = ttf_font[TABLE_HMTX].metrics == woff2_font[TABLE_HMTX].metrics
+        record(results, label, "WOFF2 glyph order and hmtx metrics equal the TTF's", same_order and same_metrics,
+               f"glyph order equal={same_order}, hmtx equal={same_metrics}")
+    except Exception as error:
+        raise RuntimeError(f"check_woff2_round_trip({style}) failed: {error}") from error
+
+
+def check_lcd_equals_regular(results, fonts):
+    """Check 8: LCD's GSUB, GDEF and cmap are byte-identical to Regular's.
+
+    Args:
+        results: list collecting results.
+        fonts: {(style, source): TTFont}.
+    """
+    try:
+        for source in SOURCES:
+            regular = fonts[(constants.STYLE_REGULAR, source)]
+            lcd = fonts[(constants.STYLE_LCD, source)]
+            label = f"{constants.STYLE_LCD}/{source} vs {constants.STYLE_REGULAR}"
+            sizes = {tag: len(regular.reader[tag]) for tag in LCD_IDENTICAL_TABLES}
+            differing = [tag for tag in LCD_IDENTICAL_TABLES if regular.reader[tag] != lcd.reader[tag]]
+            record(results, label, "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)", not differing,
+                   f"bytes {sizes}; differing={differing}")
+            record(results, label, "8 glyph order is identical", regular.getGlyphOrder() == lcd.getGlyphOrder(),
+                   f"{len(regular.getGlyphOrder())} glyphs")
+    except Exception as error:
+        raise RuntimeError(f"check_lcd_equals_regular failed: {error}") from error
+
+
+def check_sanitizer(results, style):
+    """Check 9: the sanitizer budget (measure_sanitizer_budget.find_drop_point) is under 25%.
+
+    Args:
+        results: list collecting results.
+        style: font style.
+    """
+    try:
+        path = constants.font_paths(style)[SOURCE_TTF]
+        label = f"{style}/{SOURCE_TTF}"
+        drop_copies = sanitizer_budget.find_drop_point(path)
+        if drop_copies is None:
+            record(results, label, f"9 sanitizer budget under {SANITIZER_LIMIT_PERCENT}%", True,
+                   f"GSUB survives {sanitizer_budget.SEARCH_UPPER_BOUND} extra full walks: under "
+                   f"{100.0 / sanitizer_budget.SEARCH_UPPER_BOUND:.2f}% (upper bound)")
+            return
+        percent = 100.0 / drop_copies
+        record(results, label, f"9 sanitizer budget under {SANITIZER_LIMIT_PERCENT}%", percent < SANITIZER_LIMIT_PERCENT,
+               f"{percent:.2f}% of the binding limit (GSUB dropped after {drop_copies} extra full aliased walks; "
+               f"this measure is HarfBuzz via uharfbuzz)")
+    except Exception as error:
+        raise RuntimeError(f"check_sanitizer({style}) failed: {error}") from error
+
+
+def worst_version_matrix_percent():
+    """Return the worst per-version sanitizer percent recorded by test_hb_versions (None if no report).
+
+    The report is context for check 9 only; it is not asserted here.
+    """
+    try:
+        if not os.path.exists(HB_VERSIONS_REPORT_PATH):
+            return None
+        with open(HB_VERSIONS_REPORT_PATH, encoding="utf-8") as report_file:
+            worst = json.load(report_file).get("worst_budget", {})
+        return {os.path.basename(path): entry for path, entry in worst.items()}
+    except Exception as error:
+        raise RuntimeError(f"worst_version_matrix_percent failed: {error}") from error
+
+
+def report_lookups(results, label, font):
+    """Check 10: report subtables, flags and types per top-level lookup and the GSUB size.
+
+    Only the static subtable count against the sanitizer cap is asserted.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+    """
+    try:
+        names = top_level_names(font)
+        lookups = font[TABLE_GSUB].table.LookupList.Lookup
+        total_subtables = sum(lookup.SubTableCount for lookup in lookups)
+        gsub_bytes = len(font.reader[TABLE_GSUB])
+        per_lookup = {}
+        if names is not None:
+            per_lookup = {name: {"index": index, "type": inner_type(lookups[index]),
+                                 "subtables": lookups[index].SubTableCount, "flag": lookups[index].LookupFlag}
+                          for name, index in names.items()}
+        summary = ", ".join(f"{name}={entry['subtables']}" for name, entry in per_lookup.items())
+        record(results, label, "10 subtable count under the sanitizer cap (per-lookup counts reported)",
+               total_subtables <= constants.HB_SANITIZE_MAX_SUBTABLES,
+               f"{total_subtables} subtables in {len(lookups)} lookups (cap {constants.HB_SANITIZE_MAX_SUBTABLES}), "
+               f"GSUB {gsub_bytes} bytes; top-level subtables: {summary}")
+        results[-1]["lookups"] = per_lookup
+        results[-1]["gsub_bytes"] = gsub_bytes
+        results[-1]["total_subtables"] = total_subtables
+    except Exception as error:
+        raise RuntimeError(f"report_lookups({label}) failed: {error}") from error
+
+
+def check_shaping_sanity(results, style):
+    """Check 11: a tiny shaping sample (HarfBuzz via uharfbuzz) shows the expected result glyphs.
+
+    Args:
+        results: list collecting results.
+        style: font style.
+    """
+    try:
+        import uharfbuzz
+
+        label = f"{style}/{SOURCE_TTF}"
+        with open(constants.font_paths(style)[SOURCE_TTF], "rb") as font_file:
+            font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
+        buffer = uharfbuzz.Buffer()
+        buffer.add_str(SANITY_TEXT)
+        buffer.guess_segment_properties()
+        uharfbuzz.shape(font, buffer, {})
+        shown = [font.glyph_to_string(info.codepoint) for info in buffer.glyph_infos]
+        visible = [name for name in shown if name.startswith(SANITY_RESULT_PREFIX)]
+        record(results, label, f"11 sanity: '{SANITY_TEXT.strip()}' shapes to {''.join(SANITY_RESULT_GLYPHS)}",
+               visible == SANITY_RESULT_GLYPHS, f"result glyphs {visible or NO_RESULTS_ANYWHERE} from {len(shown)} glyphs")
+    except Exception as error:
+        raise RuntimeError(f"check_shaping_sanity({style}) failed: {error}") from error
+
+
+def main(argv=None):
+    """Run every check on every font, print PASS/FAIL lines, write the report; return the exit status.
+
+    Args:
+        argv: argument list (defaults to sys.argv[1:]).
+    """
+    try:
+        arguments = parse_arguments(argv)
+        results = []
+        fonts = {}
+        for style in STYLES:
+            stats = load_stats(style)
+            for source in SOURCES:
+                fonts[(style, source)] = load_font(style, source)
+                label = f"{style}/{source}"
+                font = fonts[(style, source)]
+                check_features(results, label, font)
+                check_lookup_order(results, label, font)
+                check_tables(results, label, style, font, stats)
+                check_advances(results, label, font, stats)
+                check_wildcard_ranges(results, label, style, font)
+                check_gdef(results, label, font)
+                check_rtl_scripts(results, label, style, font)
+                if source == SOURCE_TTF:
+                    report_lookups(results, label, font)
+            check_woff2_round_trip(results, style, fonts[(style, SOURCE_TTF)], fonts[(style, SOURCE_WOFF2)])
+        check_lcd_equals_regular(results, fonts)
+        for style in STYLES:
+            check_shaping_sanity(results, style)
+            if not arguments.skip_sanitizer:
+                check_sanitizer(results, style)
+        failures = [entry for entry in results if entry["status"] == STATUS_FAIL]
+        report = {
+            "checks": len(results), "passed": len(results) - len(failures), "failed": len(failures),
+            "sanitizer_limit_percent": SANITIZER_LIMIT_PERCENT,
+            "version_matrix_worst_budget_for_context": worst_version_matrix_percent(),
+            "results": results,
+        }
+        os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
+        with open(REPORT_PATH, "w", encoding="utf-8") as report_file:
+            json.dump(report, report_file, indent=2)
+        verdict = STATUS_PASS if not failures else STATUS_FAIL
+        print(f"[invariants] {verdict}: {report['passed']}/{report['checks']} checks passed, {len(failures)} failed")
+        for entry in failures:
+            print(f"  FAILED [{entry['font']}] {entry['check']}: {entry['detail']}")
+        return 1 if failures else 0
+    except Exception as error:
+        raise RuntimeError(f"test_invariants main failed: {error}") from error
+
+
+if __name__ == "__main__":
+    sys.exit(main())

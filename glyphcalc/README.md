@@ -328,6 +328,7 @@ sh tests/run_all.sh --no-safari                 # skip the one Safari window
 ```
 
 Individual steps (each writes a JSON report to `tests/reports/`):
+`tests/test_invariants.py [--skip-sanitizer]` (structural invariants of every font, TTF and WOFF2: runs right after the OTS step),
 `tests/test_canary.py`, `tests/test_harfbuzz.py --style Regular|Strict --exhaustive`,
 `tests/test_coretext.py --style …`, `tests/test_abort_safety.py --style … [--control]`,
 `tests/test_outline_decoder.py`, `tests/test_coverage.py`, `tests/measure_sanitizer_budget.py`,
