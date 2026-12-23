@@ -1,0 +1,50 @@
+{
+ "font": "<scratch>/build/tiers/GlyphCalcTiers-Regular.ttf",
+ "style": "Regular",
+ "cases": 3163,
+ "passed": 3163,
+ "growth_ratio_per_operator": {
+  "+": {
+   "ratio": 13.25,
+   "input": "1+1=",
+   "output_glyphs": 53
+  },
+  "-": {
+   "ratio": 13.25,
+   "input": "1-2=",
+   "output_glyphs": 53
+  },
+  "−": {
+   "ratio": 13.25,
+   "input": "1−2=",
+   "output_glyphs": 53
+  },
+  "*": {
+   "ratio": 21.25,
+   "input": "1*2=",
+   "output_glyphs": 85
+  },
+  "×": {
+   "ratio": 21.25,
+   "input": "1×2=",
+   "output_glyphs": 85
+  },
+  "/": {
+   "ratio": 11.25,
+   "input": "7/3=",
+   "output_glyphs": 45
+  },
+  "÷": {
+   "ratio": 10.75,
+   "input": "9÷3=",
+   "output_glyphs": 43
+  }
+ },
+ "growth_ratio_worst": 21.25,
+ "growth_ratio_limit": 64,
+ "coretext_growth_cap": 128,
+ "oracle_failures": [],
+ "glyph_streams_compared_with_harfbuzz": 3154,
+ "glyph_streams_identical": 3154,
+ "engine_mismatches": []
+}

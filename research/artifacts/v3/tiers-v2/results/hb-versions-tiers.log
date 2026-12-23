@@ -1,0 +1,10 @@
+[hb   2.6.4 GlyphCalcTiers-Regular.ttf] budget  7.95% (119317/1500624 ops, GSUB 187578 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 183/183 (known difference <= 2.7)  PASS
+[hb   3.4.0 GlyphCalcTiers-Regular.ttf] budget  4.72% (567016/12004992 ops, GSUB 187578 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb   8.0.0 GlyphCalcTiers-Regular.ttf] budget  3.48% (417744/12004992 ops, GSUB 187578 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  11.0.0 GlyphCalcTiers-Regular.ttf] budget  3.48% (417744/12004992 ops, GSUB 187578 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  14.2.1 GlyphCalcTiers-Regular.ttf] budget  3.48% (417744/12004992 ops, GSUB 187578 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  15.2.0 GlyphCalcTiers-Regular.ttf] budget  3.49% (418496/12004992 ops, GSUB 187578 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+worst sanitizer budget for GlyphCalcTiers-Regular.ttf: 7.95% on HarfBuzz 2.6.4 (limit 25.0%)
+hb-versions: 6/6 version-font runs passed, 0 SKIPPED, 495.69 s -> <scratch>/reports/hb-versions-tiers.json
+PASS
+python3 glyphcalc/tests/test_hb_versions.py  --report   229.16s user 27.88s system 51% cpu 8:16.00 total

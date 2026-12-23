@@ -15,7 +15,15 @@ PROJECT_DIR = os.path.dirname(SOURCE_DIR)
 BUILD_DIR = os.path.join(PROJECT_DIR, "build")
 FONTS_DIR = os.path.join(PROJECT_DIR, "fonts")
 TESTS_DIR = os.path.join(PROJECT_DIR, "tests")
-REPORTS_DIR = os.path.join(TESTS_DIR, "reports")
+# Test-run switches (environment, unset by default): GLYPHCALC_REPORTS_DIR sends every report elsewhere;
+# GLYPHCALC_TIERS_DIR makes font_paths() name the v3 tiered-rod prototype builds in that directory
+# (GlyphCalcTiers-<style>.*, research/v3-tiers-v2.md), so `tests/run_all.sh --tiers-dir DIR` runs every step
+# on them. Neither changes anything when unset.
+REPORTS_DIR_ENV = "GLYPHCALC_REPORTS_DIR"
+TIERS_DIR_ENV = "GLYPHCALC_TIERS_DIR"
+REPORTS_DIR = os.environ.get(REPORTS_DIR_ENV) or os.path.join(TESTS_DIR, "reports")
+TIERS_DIR = os.environ.get(TIERS_DIR_ENV) or None
+TIERS_FAMILY_SUFFIX = "Tiers"
 
 # Font variants (decision RT1-1/RT1-6). "loose" accepts an expression at the start of a run
 # (`129+871=`); "strict" needs a space or an '=' sentinel right before A in the same run
@@ -44,12 +52,16 @@ def font_basename(style_name):
 def font_paths(style_name):
     """Return a dict of every build artefact path of one font style.
 
-    Keys: ttf, woff2, fea, display_map, stats.
+    Keys: ttf, woff2, fea, display_map, stats. With GLYPHCALC_TIERS_DIR set: the tiered-rod builds there.
 
     Args:
         style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
     """
     try:
+        if TIERS_DIR is not None:
+            stem = os.path.join(TIERS_DIR, f"{FAMILY_NAME}{TIERS_FAMILY_SUFFIX}-{style_name}")
+            return {"ttf": stem + ".ttf", "woff2": stem + ".woff2", "fea": stem + ".fea",
+                    "display_map": stem + ".display.json", "stats": stem + ".stats.json"}
         basename = font_basename(style_name)
         return {
             "ttf": os.path.join(FONTS_DIR, basename + ".ttf"),
@@ -523,6 +535,42 @@ LOOKUP_FLAG_IGNORE_LIGATURES = "IgnoreLigatures"
 # The fill and read views of the multiplication grid (D43) also hide GDEF marks: the B row heads
 # are ligatures, the blank cells of rows above row 0 and the carry-save body cells are marks.
 LOOKUP_FLAG_GRID_VIEW = "IgnoreLigatures IgnoreMarks"
+# v3 item 2.7 prototype (research/v3-tiers-v2.md): tiered + / - rods, behind the build flag
+# --tier1-digits. None (the default) builds main's single 169-rod frame, byte for byte. With W1 set,
+# PAD gives every chain only the short tier (R1 = W1 + F + 1 rods), FETCH_1..FETCH_M read it, an
+# expression whose integer part is longer than W1 gets the rest of the frame from EXPAND, UNHIDE
+# makes the operands readable again, and FETCH_1L..FETCH_ML read the columns R1+1..R+1.
+DEFAULT_TIER1_DIGITS = None
+PROTOTYPE_TIER1_DIGITS = 20
+LOOKUP_EXPAND = "EXPAND"
+LOOKUP_UNHIDE = "UNHIDE"
+LOOKUP_FETCH_LONG_SUFFIX = "L"
+LOOKUP_FETCH_LONG_PASSES = tuple(f"{name}{LOOKUP_FETCH_LONG_SUFFIX}" for name in LOOKUP_FETCH_PASSES)
+# Derived from main's lists, so every later change to them (e.g. D55's ss02 pair before SEAL) carries over:
+# EXPAND, UNHIDE and FETCH_1L..FETCH_ML follow the last short FETCH; EXPAND and UNHIDE are forward passes.
+_LAST_SHORT_FETCH = TOP_LEVEL_LOOKUPS.index(LOOKUP_FETCH_PASSES[-1]) + 1
+TIERED_TOP_LEVEL_LOOKUPS = (TOP_LEVEL_LOOKUPS[:_LAST_SHORT_FETCH] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                            + LOOKUP_FETCH_LONG_PASSES + TOP_LEVEL_LOOKUPS[_LAST_SHORT_FETCH:])
+_AFTER_COPY_A = FORWARD_LOOKUPS.index(LOOKUP_COPY_A) + 1
+TIERED_FORWARD_LOOKUPS = (FORWARD_LOOKUPS[:_AFTER_COPY_A] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                          + FORWARD_LOOKUPS[_AFTER_COPY_A:])
+# Key of the display map that lists the top-level lookups of a build (tests name truncated fonts by it).
+DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
+DISPLAY_KEY_TIER1_DIGITS = "tier1_digits"
+
+
+def top_level_lookups(tier1_digits=None):
+    """Return the top-level lookup names, in LookupList order, of a build with or without tiers.
+
+    Args:
+        tier1_digits: W1 of the tiered-rod prototype, or None for main's pipeline.
+    """
+    try:
+        return TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({tier1_digits}) failed: {error}") from error
+
+
 GDEF_CLASS_BASE = "base"
 GDEF_CLASS_LIGATURE = "ligature"
 GDEF_CLASS_MARK = "mark"

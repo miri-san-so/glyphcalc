@@ -1,0 +1,151 @@
+{
+ "font": "<scratch>/build/tiers/GlyphCalcTiers-Regular.ttf",
+ "style": "Regular",
+ "boundary": "loose",
+ "max_digits": 20,
+ "seed": 20261223,
+ "harfbuzz_in_process": "15.0.0",
+ "suites": {
+  "add": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "sub": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "mul": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "div": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "lengths": {
+   "cases": 10425,
+   "passed": 10425,
+   "aborts": 0,
+   "failures": []
+  },
+  "maxlen": {
+   "cases": 60,
+   "passed": 60,
+   "aborts": 0,
+   "failures": []
+  },
+  "edge": {
+   "cases": 776,
+   "passed": 776,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt1": {
+   "cases": 153,
+   "passed": 153,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt4": {
+   "cases": 185,
+   "passed": 185,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt5": {
+   "cases": 110,
+   "passed": 110,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain-short": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain-edge": {
+   "cases": 77,
+   "passed": 77,
+   "aborts": 0,
+   "failures": []
+  },
+  "answer-guard": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "multi": {
+   "cases": 100,
+   "passed": 100,
+   "aborts": 0,
+   "failures": []
+  },
+  "guard": {
+   "cases": 900,
+   "passed": 900,
+   "aborts": 0,
+   "failures": []
+  },
+  "text": {
+   "cases": 100,
+   "passed": 100,
+   "aborts": 0,
+   "failures": []
+  },
+  "sign-context": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "noise": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  }
+ },
+ "seconds_in_process": 22.13,
+ "hb_shape_cli": {
+  "cases": 2500,
+  "passed": 2500,
+  "failures": []
+ },
+ "feature_variants": {
+  "cases": 30,
+  "failures": []
+ },
+ "bead_display": {
+  "cases": 3000,
+  "passed": 3000,
+  "failures": []
+ },
+ "median_shaping_microseconds": {
+  "add": 487.0,
+  "sub": 91.8,
+  "mul": 718.4,
+  "div": 96.2,
+  "mul_grid": 6354.5,
+  "mul_512": 453.5,
+  "short_add": 78.4
+ },
+ "total_cases": 21116,
+ "total_failures": 0,
+ "total_aborts": 0
+}

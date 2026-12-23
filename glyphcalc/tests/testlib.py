@@ -900,6 +900,65 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
 
 
+def tiers_font_paths(build_dir, style_name):
+    """Return the artefact paths (ttf, woff2, fea, display_map, stats) of a tiered-rod prototype build.
+
+    The v3 prototype (research/v3-tiers-v2.md) is built with `build_font.py --tier1-digits W1
+    --output-dir DIR` as DIR/GlyphCalcTiers-<style>.*; same keys as constants.font_paths.
+
+    Args:
+        build_dir: the build's --output-dir.
+        style_name: STYLE_REGULAR or STYLE_STRICT.
+    """
+    try:
+        stem = os.path.join(os.path.abspath(build_dir),
+                            f"{constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-{style_name}")
+        return {"ttf": stem + ".ttf", "woff2": stem + ".woff2", "fea": stem + ".fea",
+                "display_map": stem + ".display.json", "stats": stem + ".stats.json"}
+    except Exception as error:
+        raise RuntimeError(f"tiers_font_paths({build_dir}, {style_name}) failed: {error}") from error
+
+
+SERVED_FONT_PATTERN = re.compile(r"^/fonts/GlyphCalc-(Regular|Strict|LCD)\.(woff2|ttf)$")
+
+
+def served_font_path(url_path):
+    """Return the file a local test server should send for a /fonts/GlyphCalc-<style>.<ext> URL, or None.
+
+    None (serve the project file) unless GLYPHCALC_TIERS_DIR is set: then the test pages, the demo and the
+    typing page, which name the shipped fonts by URL, get the tiered-rod builds of the same style.
+
+    Args:
+        url_path: request path (query string allowed).
+    """
+    try:
+        if constants.TIERS_DIR is None:
+            return None
+        match = SERVED_FONT_PATTERN.match(url_path.split("?")[0])
+        if match is None:
+            return None
+        return constants.font_paths(match.group(1))[match.group(2)]
+    except Exception as error:
+        raise RuntimeError(f"served_font_path({url_path}) failed: {error}") from error
+
+
+def build_options(display_path):
+    """Return (top-level lookup names, W1) of a build from its display map (v3 tiered-rod prototype).
+
+    Main's display maps have neither key: their lookups are constants.TOP_LEVEL_LOOKUPS and W1 is None.
+
+    Args:
+        display_path: path of the .display.json file.
+    """
+    try:
+        with open(display_path, encoding="utf-8") as display_file:
+            payload = json.load(display_file)
+        names = tuple(payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS) or constants.TOP_LEVEL_LOOKUPS)
+        return names, payload.get(constants.DISPLAY_KEY_TIER1_DIGITS)
+    except Exception as error:
+        raise RuntimeError(f"build_options({display_path}) failed: {error}") from error
+
+
 RESULT_GLYPHS_KEY = "__result_glyphs__"
 SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE) + constants.SPACE_STATE_GLYPHS)
 

@@ -2,7 +2,7 @@
 """Fast structural test of the HANDOFF section 2 invariants on every built font (fontTools only).
 
 Usage:
-    python3 tests/test_invariants.py [--skip-sanitizer]
+    python3 tests/test_invariants.py [--skip-sanitizer] [--tiers-dir DIR] [--report PATH]
 
 For each font (Regular, Strict, LCD), read from fonts/*.ttf AND from the WOFF2 decoded back to
 sfnt tables, it checks the invariants that were previously guarded only indirectly (the
@@ -57,7 +57,15 @@ sanitizer percentage, the end-to-end tests) or not at all:
      fine but broken font cannot pass.
 
 Every check prints PASS or FAIL with its numbers; the exit status is 1 if any check FAILed. The
-report is written to tests/reports/invariants.json.
+report is written to tests/reports/invariants.json (--report overrides).
+
+--tiers-dir DIR checks the v3 tiered-rod prototype instead (research/v3-tiers-v2.md, D56 draft): the
+GlyphCalcTiers-<style> builds in DIR (`build_font.py --tier1-digits W1 --output-dir DIR`; the styles present,
+check 8 only when LCD is built too). GLYPHCALC_TIERS_DIR has the same effect. Two invariants differ
+there, by design: the top-level lookup list is constants.TIERED_TOP_LEVEL_LOOKUPS (EXPAND Type 2,
+UNHIDE Type 1, FETCH_1L..FETCH_ML Type 8 with IgnoreLigatures, between FETCH_M and NORMALIZE), and the
+GDEF ligature class also holds the short tier's hidden operands hd{t}*, hpt{t}, hpad{t}. Everything
+else (WILD_t in 2 ID ranges included) is held to the same bound as the default fonts.
 """
 
 import argparse
@@ -113,6 +121,9 @@ EXPECTED_INNER_TYPES = {
     constants.LOOKUP_REMAINDER_FORM_JOIN: 4, constants.LOOKUP_REMAINDER_FORM_SPLIT: 2,
 }
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_PASSES})
+# Tiered-rod prototype only (--tiers-dir): EXPAND inserts the long frame, UNHIDE restores the operands.
+EXPECTED_INNER_TYPES.update({constants.LOOKUP_EXPAND: 2, constants.LOOKUP_UNHIDE: 1})
+EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_LONG_PASSES})
 TABLE_VHEA = "vhea"
 TABLE_VMTX = "vmtx"
 VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
@@ -125,6 +136,7 @@ EXPECTED_LOOKUP_FLAGS = {
     constants.LOOKUP_MUL_READ: FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS,
 }
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_PASSES})
+EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_LONG_PASSES})
 # Wildcard classes of the long fixed-distance reads and the maximum number of contiguous
 # glyph-ID ranges each may occupy. "one or two contiguous ID ranges" is the documented design
 # (research/v2-multiply.md, glyph_inventory layout block); the one-range entries are the ones the
@@ -155,6 +167,8 @@ FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
 # Independent name-pattern derivation of the GDEF classes (see glyph_inventory naming functions).
 LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d)$")
+# Tiered-rod prototype only: the short tier's per-operand hidden operands (glyph_inventory tier_hidden_*).
+TIER_LIGATURE_NAME_PATTERN = re.compile(r"^(hd\d[PN]_\d|hpt\d|hpad\d)$")
 MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
 GDEF_CLASS_BASE = 1
 GDEF_CLASS_LIGATURE = 2
@@ -170,6 +184,11 @@ SANITY_TEXT = " 129+871="
 SANITY_RESULT_GLYPHS = ["res1", "res0", "res0", "res0"]
 SANITY_RESULT_PREFIX = inventory.VISIBLE_PREFIX
 NO_RESULTS_ANYWHERE = "-"
+KEY_TIERS_DIR = "dir"
+KEY_TIER1_DIGITS = "tier1_digits"
+# Set once by main() from --tiers-dir; None / None checks the default fonts.
+TIERS_BUILD = {KEY_TIERS_DIR: None, KEY_TIER1_DIGITS: None}
+REPORT_PATH_TIERS = os.path.join(constants.REPORTS_DIR, "invariants-tiers.json")
 
 
 def parse_arguments(argv=None):
@@ -182,6 +201,10 @@ def parse_arguments(argv=None):
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
         parser.add_argument("--skip-sanitizer", action="store_true",
                             help="skip check 9 (the aliased-walk search is the slowest part, a few seconds per font)")
+        parser.add_argument("--tiers-dir", default=None,
+                            help="check the tiered-rod prototype builds in this directory instead (see the docstring)")
+        parser.add_argument("--report", default=None, help="report path (default tests/reports/invariants.json, "
+                                                           "or invariants-tiers.json with --tiers-dir)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
@@ -205,6 +228,75 @@ def record(results, label, check_name, passed, detail):
         raise RuntimeError(f"record({label}, {check_name}) failed: {error}") from error
 
 
+def artefact_paths(style):
+    """Return the artefact paths (ttf, woff2, fea, display_map, stats) of one style under test.
+
+    The default fonts' paths, or the tiered-rod prototype's in --tiers-dir.
+
+    Args:
+        style: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+    """
+    try:
+        build_dir = TIERS_BUILD[KEY_TIERS_DIR]
+        if build_dir is None:
+            return constants.font_paths(style)
+        return testlib.tiers_font_paths(build_dir, style)
+    except Exception as error:
+        raise RuntimeError(f"artefact_paths({style}) failed: {error}") from error
+
+
+def expected_top_level_lookups():
+    """Return the top-level lookup names in LookupList order for the build under test."""
+    try:
+        return constants.top_level_lookups(TIERS_BUILD[KEY_TIER1_DIGITS])
+    except Exception as error:
+        raise RuntimeError(f"expected_top_level_lookups failed: {error}") from error
+
+
+def expected_forward_lookups():
+    """Return the forward (Type 1/2/6) top-level lookup names in order for the build under test."""
+    try:
+        if TIERS_BUILD[KEY_TIER1_DIGITS] is None:
+            return constants.FORWARD_LOOKUPS
+        return constants.TIERED_FORWARD_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"expected_forward_lookups failed: {error}") from error
+
+
+def glyph_specs(stats):
+    """Return the glyph inventory of the build under test (with the tier glyphs when the build has tiers).
+
+    Args:
+        stats: build statistics (max_digits, and tier1_digits for a tiered build).
+    """
+    try:
+        return inventory.build_inventory(stats["max_digits"],
+                                         tier1_digits=stats.get(constants.DISPLAY_KEY_TIER1_DIGITS))
+    except Exception as error:
+        raise RuntimeError(f"glyph_specs failed: {error}") from error
+
+
+def configure_tiers(build_dir):
+    """Point the checks at the tiered-rod prototype in build_dir; return the styles built there.
+
+    Args:
+        build_dir: --output-dir of `build_font.py --tier1-digits W1`.
+    """
+    try:
+        TIERS_BUILD[KEY_TIERS_DIR] = os.path.abspath(build_dir)
+        styles = [style for style in STYLES if os.path.exists(artefact_paths(style)["ttf"])]
+        if not styles:
+            raise RuntimeError(f"no {constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-<style>.ttf in {build_dir}")
+        with open(artefact_paths(styles[0])["stats"], encoding="utf-8") as stats_file:
+            tier1_digits = json.load(stats_file).get(constants.DISPLAY_KEY_TIER1_DIGITS)
+        if tier1_digits is None:
+            raise RuntimeError(f"{build_dir} holds no tiered build (no {constants.DISPLAY_KEY_TIER1_DIGITS} in stats)")
+        TIERS_BUILD[KEY_TIER1_DIGITS] = tier1_digits
+        return styles
+    except Exception as error:
+        raise RuntimeError(f"configure_tiers({build_dir}) failed: {error}") from error
+
+
 def load_stats(style):
     """Return the build statistics dictionary of one font style.
 
@@ -212,7 +304,7 @@ def load_stats(style):
         style: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
     """
     try:
-        with open(constants.font_paths(style)["stats"], encoding="utf-8") as stats_file:
+        with open(artefact_paths(style)["stats"], encoding="utf-8") as stats_file:
             return json.load(stats_file)
     except Exception as error:
         raise RuntimeError(f"load_stats({style}) failed: {error}") from error
@@ -226,7 +318,7 @@ def load_font(style, source):
         source: SOURCE_TTF or SOURCE_WOFF2.
     """
     try:
-        return testlib.open_font(constants.font_paths(style)[source])
+        return testlib.open_font(artefact_paths(style)[source])
     except Exception as error:
         raise RuntimeError(f"load_font({style}, {source}) failed: {error}") from error
 
@@ -257,9 +349,10 @@ def top_level_names(font):
     try:
         by_tag, _count = feature_lookup_lists(font)
         indexes = sorted({index for lookup_list in by_tag.values() for index in lookup_list})
-        if len(indexes) != len(constants.TOP_LEVEL_LOOKUPS):
+        expected = expected_top_level_lookups()
+        if len(indexes) != len(expected):
             return None
-        return dict(zip(constants.TOP_LEVEL_LOOKUPS, indexes))
+        return dict(zip(expected, indexes))
     except Exception as error:
         raise RuntimeError(f"top_level_names failed: {error}") from error
 
@@ -309,9 +402,9 @@ def check_features(results, label, font):
                f"tags={sorted(by_tag)} records={record_count}")
         if names is None:
             record(results, label, "1 top-level lookup count", False,
-                   f"lookups referenced by features != {len(constants.TOP_LEVEL_LOOKUPS)}")
+                   f"lookups referenced by features != {len(expected_top_level_lookups())}")
             return
-        computing = {names[name] for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS}
+        computing = {names[name] for name in expected_top_level_lookups() if name not in constants.DISPLAY_LOOKUPS}
         display = {names[name] for name in constants.DISPLAY_LOOKUPS}
         rlig_set = set(by_tag.get(constants.FEATURE_TAGS[0], []))
         record(results, label, "1 rlig holds every computing lookup and no display lookup",
@@ -430,7 +523,7 @@ def check_lookup_order(results, label, font):
         by_tag, _count = feature_lookup_lists(font)
         lookups = font[TABLE_GSUB].table.LookupList.Lookup
         record(results, label, "2 top-level lookup count equals constants.TOP_LEVEL_LOOKUPS", names is not None,
-               f"{len(constants.TOP_LEVEL_LOOKUPS)} expected")
+               f"{len(expected_top_level_lookups())} expected")
         if names is None:
             return
         rlig_list = by_tag[constants.FEATURE_TAGS[0]]
@@ -439,7 +532,7 @@ def check_lookup_order(results, label, font):
         record(results, label, "2 GLUE is the first lookup of rlig and of the whole GSUB program",
                rlig_list[0] == names[constants.LOOKUP_GLUE] == min(names.values()),
                f"GLUE index {names[constants.LOOKUP_GLUE]}, rlig[0]={rlig_list[0]}")
-        forward_indexes = [names[name] for name in constants.FORWARD_LOOKUPS]
+        forward_indexes = [names[name] for name in expected_forward_lookups()]
         record(results, label, "2 FORWARD_LOOKUPS are in strictly increasing index order",
                forward_indexes == sorted(set(forward_indexes)), f"indexes {forward_indexes}")
         seal_index = names[constants.LOOKUP_SEAL]
@@ -448,7 +541,7 @@ def check_lookup_order(results, label, font):
                          and name not in constants.DISPLAY_LOOKUPS]
         after_seal = [name for name, index in names.items() if index > seal_index and name not in constants.DISPLAY_LOOKUPS]
         record(results, label, "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
-               not later_forward and constants.FORWARD_LOOKUPS[-1] == constants.LOOKUP_SEAL
+               not later_forward and expected_forward_lookups()[-1] == constants.LOOKUP_SEAL
                and after_seal == [constants.LOOKUP_REVEAL, constants.LOOKUP_CLOSURE],
                f"SEAL index {seal_index}, forward passes after it={later_forward}, rlig tail after SEAL={after_seal}")
         wrong_types = {name: (inner_type(lookups[index]), EXPECTED_INNER_TYPES[name])
@@ -460,7 +553,7 @@ def check_lookup_order(results, label, font):
                        if lookups[index].LookupFlag != EXPECTED_LOOKUP_FLAGS.get(name, 0)}
         record(results, label, "2 lookup flags: only FETCH_t, SEAL (ligatures) and the grid views (ligatures+marks)",
                not wrong_flags, f"mismatches (actual, expected)={wrong_flags}" if wrong_flags else
-               f"flags {sorted(set(EXPECTED_LOOKUP_FLAGS))} as documented, others 0")
+               f"flags {sorted(name for name in EXPECTED_LOOKUP_FLAGS if name in names)} as documented, others 0")
         check_closure(results, label, font, names)
     except Exception as error:
         raise RuntimeError(f"check_lookup_order({label}) failed: {error}") from error
@@ -509,7 +602,7 @@ def check_tables(results, label, style, font, stats):
         has_color = [tag for tag in COLOR_TABLES if tag in font]
         if style == constants.STYLE_LCD:
             layer_count = len(font["COLR"].ColorLayers) if "COLR" in font else -1
-            expected = sum(1 for spec in inventory.build_inventory(stats["max_digits"])
+            expected = sum(1 for spec in glyph_specs(stats)
                            if inventory.has_color_layers(spec))
             record(results, label, "3 LCD has COLR + CPAL with the build's layer count",
                    len(has_color) == len(COLOR_TABLES) and layer_count == stats["colr_result_glyphs"] == expected,
@@ -535,7 +628,7 @@ def check_advances(results, label, font, stats):
         stats: build statistics (for N).
     """
     try:
-        specs = inventory.build_inventory(stats["max_digits"])
+        specs = glyph_specs(stats)
         glyph_order = font.getGlyphOrder()
         record(results, label, "4 glyph order equals the generator's inventory order",
                glyph_order == [spec.name for spec in specs], f"{len(glyph_order)} glyphs vs {len(specs)} in the inventory")
@@ -590,8 +683,8 @@ def check_export_names(results, label, style, source, stats):
         stats: build statistics (for N).
     """
     try:
-        raw_order = TTFont(constants.font_paths(style)[source]).getGlyphOrder()
-        specs = inventory.build_inventory(stats["max_digits"])
+        raw_order = TTFont(artefact_paths(style)[source]).getGlyphOrder()
+        specs = glyph_specs(stats)
         typed = set(constants.CMAP_ENTRIES.values())
         wrong = []
         result_digit_names = []
@@ -702,7 +795,7 @@ def check_wildcard_ranges(results, label, style, font):
         font: TTFont.
     """
     try:
-        definitions = parse_fea_classes(constants.font_paths(style)["fea"])
+        definitions = parse_fea_classes(artefact_paths(style)["fea"])
         coverages = coverage_glyph_sets(font)
         glyph_ids = {name: glyph_id for glyph_id, name in enumerate(font.getGlyphOrder())}
         for class_name, maximum in WILDCARD_MAX_RANGES.items():
@@ -735,9 +828,14 @@ def check_gdef(results, label, font):
         ligatures = set([inventory.hidden_operand_digit(value) for value in range(constants.RADIX)]
                         + [inventory.GLYPH_HIDDEN_POINT, inventory.GLYPH_HIDDEN_PAD, gsub_program.BLANK]
                         + gsub_program.mul_b_digits())
+        tiered = TIERS_BUILD[KEY_TIER1_DIGITS] is not None
+        if tiered:
+            for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
+                ligatures |= set(gsub_program.tier_hidden_glyphs(operand_index)[0])
         marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
         bases = set(glyph_order) - ligatures - marks - {constants.NOTDEF}
-        record(results, label, "6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets)",
+        record(results, label, "6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets)"
+               + (" + the short tier's hd{t}*, hpt{t}, hpad{t}" if tiered else ""),
                actual[GDEF_CLASS_LIGATURE] == ligatures,
                f"font {len(actual[GDEF_CLASS_LIGATURE])} glyphs, expected {len(ligatures)}")
         record(results, label, "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
@@ -746,7 +844,8 @@ def check_gdef(results, label, font):
                actual[GDEF_CLASS_BASE] == bases and actual[0] == {constants.NOTDEF} and not actual[4],
                f"base {len(actual[GDEF_CLASS_BASE])} (expected {len(bases)}), unassigned={sorted(actual[0])}, "
                f"component class={len(actual[4])}")
-        pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)}
+        pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)
+                             or (tiered and TIER_LIGATURE_NAME_PATTERN.match(name))}
         pattern_marks = {name for name in glyph_order if MARK_NAME_PATTERN.match(name)}
         record(results, label, "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
                actual[GDEF_CLASS_LIGATURE] == pattern_ligatures and actual[GDEF_CLASS_MARK] == pattern_marks,
@@ -844,7 +943,7 @@ def check_sanitizer(results, style):
         style: font style.
     """
     try:
-        path = constants.font_paths(style)[SOURCE_TTF]
+        path = artefact_paths(style)[SOURCE_TTF]
         label = f"{style}/{SOURCE_TTF}"
         drop_copies = sanitizer_budget.find_drop_point(path)
         if drop_copies is None:
@@ -918,7 +1017,7 @@ def check_shaping_sanity(results, style):
         import uharfbuzz
 
         label = f"{style}/{SOURCE_TTF}"
-        with open(constants.font_paths(style)[SOURCE_TTF], "rb") as font_file:
+        with open(artefact_paths(style)[SOURCE_TTF], "rb") as font_file:
             font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
         buffer = uharfbuzz.Buffer()
         buffer.add_str(SANITY_TEXT)
@@ -940,9 +1039,12 @@ def main(argv=None):
     """
     try:
         arguments = parse_arguments(argv)
+        tiers_dir = arguments.tiers_dir or constants.TIERS_DIR
+        styles = STYLES if tiers_dir is None else tuple(configure_tiers(tiers_dir))
+        report_path = arguments.report or (REPORT_PATH if tiers_dir is None else REPORT_PATH_TIERS)
         results = []
         fonts = {}
-        for style in STYLES:
+        for style in styles:
             stats = load_stats(style)
             for source in SOURCES:
                 fonts[(style, source)] = load_font(style, source)
@@ -959,8 +1061,9 @@ def main(argv=None):
                 if source == SOURCE_TTF:
                     report_lookups(results, label, font)
             check_woff2_round_trip(results, style, fonts[(style, SOURCE_TTF)], fonts[(style, SOURCE_WOFF2)])
-        check_lcd_equals_regular(results, fonts)
-        for style in STYLES:
+        if constants.STYLE_LCD in styles:
+            check_lcd_equals_regular(results, fonts)
+        for style in styles:
             check_shaping_sanity(results, style)
             if not arguments.skip_sanitizer:
                 check_sanitizer(results, style)
@@ -971,8 +1074,11 @@ def main(argv=None):
             "version_matrix_worst_budget_for_context": worst_version_matrix_percent(),
             "results": results,
         }
-        os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
-        with open(REPORT_PATH, "w", encoding="utf-8") as report_file:
+        if TIERS_BUILD[KEY_TIER1_DIGITS] is not None:
+            report["tiers_dir"] = TIERS_BUILD[KEY_TIERS_DIR]
+            report["tier1_digits"] = TIERS_BUILD[KEY_TIER1_DIGITS]
+        os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
+        with open(report_path, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=2)
         verdict = STATUS_PASS if not failures else STATUS_FAIL
         print(f"[invariants] {verdict}: {report['passed']}/{report['checks']} checks passed, {len(failures)} failed")

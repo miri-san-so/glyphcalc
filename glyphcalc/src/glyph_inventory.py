@@ -39,6 +39,11 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
               ne{e}_{c} ptc{c}                            NORMALIZE: signed digit e and carry c
               sgU sg{n9..p9}{P|M} pU pP pM                LOCAL: sign of the result (first non-zero digit)
               rs{v}_{b} rn{v}_{b} rnz pR{U|P|M}{b}        RIPPLE: magnitude digit + borrow out
+  tiers       ovf1 topL topLX vL nrXL rvL{a}_{L|X}        v3 prototype (--tier1-digits, research/v3-tiers-v2.md):
+                                                          short top rod saw a digit, long top rod, long
+                                                          slot, long rod family
+              hd{t}{P|N}_{v} hpt{t} hpad{t}               operand t hidden by the short tier (GDEF
+                                                          LIGATURE; UNHIDE restores it)
   overflow    dead                                        every rod of a too-long + / - expression
   mul (grid)  bx{K}{v}                                    confirmed B digit of x = row head of row kind
                                                           K in L M T U (GDEF LIGATURE: the grid views
@@ -122,6 +127,21 @@ GLYPH_POINT_EXHAUSTED = "ptrX"
 GLYPH_HIDDEN_POINT = "ptH"
 GLYPH_HIDDEN_PAD = "padH"
 GLYPH_NEGATIVE_ZERO = "rnz"
+# Tiered rods (v3 item 2.7 prototype, research/v3-tiers-v2.md; only with --tier1-digits):
+#   ovf1        the short top rod (column R1+1) read a digit: the expression needs the long tier
+#   topL topLX  the long top rod (column R+1) and its exhausted state
+#   vL nrXL     a long value slot and a long slot that no operand reached (exhausted)
+#   rvL{a}_{L|X} long rod family (FETCH_1L..FETCH_ML), as rv{a}_{L|X}
+#   hd{t}{s}_{v} hpt{t} hpad{t}  operand t hidden by the SHORT tier (GDEF ligature, signed, per
+#               operand, so UNHIDE can restore cd{t}{s}_{v} / cp{t}P / pad{t}); same look as dH / ptH / padH
+GLYPH_TIER1_OVERFLOW = "ovf1"
+GLYPH_LONG_TOP = "topL"
+GLYPH_LONG_TOP_EXHAUSTED = "topLX"
+GLYPH_LONG_SLOT = "vL"
+GLYPH_LONG_NEVER_EXHAUSTED = "nrXL"
+# Term signs a hidden short-tier digit keeps: P, or N for both N and H (the hyphen guard is done).
+TIER_HIDDEN_SIGNS = (TERM_PLUS, TERM_MINUS)
+TIER_HIDDEN_SIGN_OF = {TERM_PLUS: TERM_PLUS, TERM_MINUS: TERM_MINUS, TERM_HYPHEN: TERM_MINUS}
 HIDDEN_POINT = "hPoint"
 VISIBLE_POINT = "resPoint"
 GLYPH_EQ_DONE = "eqDone"
@@ -274,6 +294,10 @@ CHAIN_NAMES = {
     "virtual_point": "vpt{}",
     "hidden_digit": "dH{}",
     "real_rod": "rv{}_{}",
+    "long_rod": "rvL{}_{}",
+    "tier_hidden_digit": "hd{}{}_{}",
+    "tier_hidden_point": "hpt{}",
+    "tier_hidden_pad": "hpad{}",
     "normalized": "ne{}_{}",
     "point_carry": "ptc{}",
     "point_signed": "p{}",
@@ -718,6 +742,57 @@ def real_rod(accumulated, flag):
         raise RuntimeError(f"real_rod failed: {error}") from error
 
 
+def long_rod(accumulated, flag):
+    """Return the FETCH_tL state of a long-tier rod that has read at least one real digit (tiers only).
+
+    Args:
+        accumulated: the column value so far.
+        flag: FLAG_LIVE or FLAG_EXHAUSTED (in the current pass).
+    """
+    try:
+        return chain_name("long_rod", signed_name(accumulated), flag)
+    except Exception as error:
+        raise RuntimeError(f"long_rod failed: {error}") from error
+
+
+def tier_hidden_digit(operand_index, term_sign, value):
+    """Return the short-tier hidden form of a digit of operand t (tiers only; GDEF ligature).
+
+    Args:
+        operand_index: t.
+        term_sign: TERM_PLUS or TERM_MINUS (TIER_HIDDEN_SIGN_OF maps TERM_HYPHEN to TERM_MINUS).
+        value: digit 0..9.
+    """
+    try:
+        return chain_name("tier_hidden_digit", operand_index, term_sign, value)
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_digit failed: {error}") from error
+
+
+def tier_hidden_point(operand_index):
+    """Return the short-tier hidden form of operand t's real point (tiers only; GDEF ligature).
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        return chain_name("tier_hidden_point", operand_index)
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_point failed: {error}") from error
+
+
+def tier_hidden_pad(operand_index):
+    """Return the short-tier hidden form of operand t's padding and virtual point (tiers only).
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        return chain_name("tier_hidden_pad", operand_index)
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_pad failed: {error}") from error
+
+
 def normalized_rod(digit, carry):
     """Return the NORMALIZE state: signed digit and the carry it passes to its left neighbour.
 
@@ -806,13 +881,15 @@ def carry_limit(chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
 
 
 def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
+                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS, tier1_digits=constants.DEFAULT_TIER1_DIGITS):
     """Return the ordered list of GlyphSpec for a font with N = max_digits.
 
     Args:
         max_digits: maximum digits per operand of x and / (N).
         fraction_digits: F, fraction digits per + / - operand (D-SYNTAX).
         chain_operands: M, operands per + / - chain (D-SYNTAX).
+        tier1_digits: W1 of the tiered-rod prototype (research/v3-tiers-v2.md), or None (main: no
+            tier glyphs, the glyph order is main's exactly).
     """
     try:
         inventory = []
@@ -935,6 +1012,15 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         for accumulated in range(-accumulator_limit(chain_operands), accumulator_limit(chain_operands) + 1):
             for flag in ROD_FLAGS:
                 add_hidden_state(real_rod(accumulated, flag))
+        if tier1_digits is not None:
+            # Tiered rods: the long-tier frame glyphs stay inside the frame block, so every WILD_t
+            # (frame + operators 1..t-1, then operand t) is still two ID ranges (research/v3-tiers-v2.md §2.6).
+            for name in (GLYPH_TIER1_OVERFLOW, GLYPH_LONG_TOP, GLYPH_LONG_TOP_EXHAUSTED, GLYPH_LONG_SLOT,
+                         GLYPH_LONG_NEVER_EXHAUSTED):
+                add_hidden_state(name)
+            for accumulated in range(-accumulator_limit(chain_operands), accumulator_limit(chain_operands) + 1):
+                for flag in ROD_FLAGS:
+                    add_hidden_state(long_rod(accumulated, flag))
         for operand_index in operator_indices:
             for raw_glyph in constants.ADDITIVE_OPERATOR_GLYPHS:
                 add_raw_like(confirmed_operator(operand_index, raw_glyph), raw_glyph)
@@ -993,6 +1079,14 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             add_digit_state(hidden_operand_digit(value), value)
         add_raw_like(GLYPH_HIDDEN_POINT, constants.GLYPH_PERIOD)
         add_blank(GLYPH_HIDDEN_PAD)
+        if tier1_digits is not None:
+            # Operand t hidden by the short tier (per operand and sign, so UNHIDE can restore it).
+            for operand_index in operand_indices:
+                for term_sign in TIER_HIDDEN_SIGNS:
+                    for value in DIGIT_VALUES:
+                        add_digit_state(tier_hidden_digit(operand_index, term_sign, value), value)
+                add_raw_like(tier_hidden_point(operand_index), constants.GLYPH_PERIOD)
+                add_blank(tier_hidden_pad(operand_index))
         for digit in signed_range():
             for carry in range(-carry_limit(chain_operands), carry_limit(chain_operands) + 1):
                 add_hidden_state(normalized_rod(digit, carry))

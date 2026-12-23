@@ -331,18 +331,19 @@ def overflow_lines(random_source, max_digits, prefix):
         raise RuntimeError(f"overflow_lines failed: {error}") from error
 
 
-def reach_lines(max_digits, prefix, seed):
+def reach_lines(max_digits, prefix, seed, tier1_digits=None):
     """Return every line of the "reach" suite.
 
     Args:
         max_digits: N (an OperandWidths carrying W).
         prefix: text put before every line.
         seed: base random seed.
+        tier1_digits: W1 of a tiered-rod build (its long-tier witnesses), or None (main).
     """
     try:
         random_source = testlib.make_random_source(seed + REACH_SEED_OFFSET)
         return (mul_witness_lines(prefix) + division_lines(prefix) + borrow_chain_lines(prefix)
                 + overflow_lines(random_source, max_digits, prefix)
-                + coverage_chain.witness_lines(testlib.addsub_width(max_digits), prefix))
+                + coverage_chain.witness_lines(testlib.addsub_width(max_digits), prefix, tier1_digits))
     except Exception as error:
         raise RuntimeError(f"reach_lines failed: {error}") from error

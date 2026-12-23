@@ -221,11 +221,12 @@ def top_level_mappings(font, lookup_index, nested_cache):
         raise RuntimeError(f"top_level_mappings({lookup_index}) failed: {error}") from error
 
 
-def extract_program(font_path):
+def extract_program(font_path, top_level=constants.TOP_LEVEL_LOOKUPS):
     """Return (lookup names, {lookup name: defined mappings}) from the compiled GSUB.
 
     Args:
         font_path: path of the TTF.
+        top_level: the build's top-level lookup names in LookupList order (testlib.build_options).
     """
     try:
         font = testlib.open_font(font_path)
@@ -236,7 +237,7 @@ def extract_program(font_path):
         for feature_record in table.FeatureList.FeatureRecord:
             if feature_record.FeatureTag in (FEATURE_TAG,) + constants.DISPLAY_FEATURE_TAGS:
                 indexes = sorted(set(indexes) | set(feature_record.Feature.LookupListIndex))
-        names = list(constants.TOP_LEVEL_LOOKUPS)
+        names = list(top_level)
         if len(indexes) != len(names):
             raise ValueError(f"{len(indexes)} top-level lookups in the font, {len(names)} in constants")
         nested_cache = {}
@@ -415,13 +416,14 @@ def operator_families():
         raise RuntimeError(f"operator_families failed: {error}") from error
 
 
-def collect_lines(style, arguments, max_digits):
+def collect_lines(style, arguments, max_digits, tier1_digits=None):
     """Return the (suite name, line) list for one style, sampling the big suites.
 
     Args:
         style: STYLE_REGULAR or STYLE_STRICT.
         arguments: parsed arguments.
         max_digits: N.
+        tier1_digits: W1 of a tiered-rod build (adds its long-tier witnesses), or None (main).
     """
     try:
         harfbuzz_arguments = test_harfbuzz.parse_arguments(
@@ -435,7 +437,7 @@ def collect_lines(style, arguments, max_digits):
                 lines = random_source.sample(lines, arguments.sample_limit)
             collected.extend((suite_name, text) for text in lines)
         collected.extend((SUITE_REACH, text) for text in coverage_reach.reach_lines(
-            max_digits, test_harfbuzz.sentinel_prefix(boundary), arguments.seed))
+            max_digits, test_harfbuzz.sentinel_prefix(boundary), arguments.seed, tier1_digits))
         return collected
     except Exception as error:
         raise RuntimeError(f"collect_lines failed: {error}") from error
@@ -516,10 +518,11 @@ def run_style(style, arguments):
         max_digits, display_map = testlib.load_display_map(paths["display_map"])
         boundary = test_harfbuzz.STYLE_BOUNDARY[style]
         oracle = testlib.Oracle(max_digits, boundary)
-        lookup_names, defined, glyph_order = extract_program(paths["ttf"])
+        top_level, tier1_digits = testlib.build_options(paths["display_map"])
+        lookup_names, defined, glyph_order = extract_program(paths["ttf"], top_level)
         with open(paths["ttf"], "rb") as font_file:
             font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
-        lines = collect_lines(style, arguments, max_digits)
+        lines = collect_lines(style, arguments, max_digits, tier1_digits)
         observer = LookupObserver(lookup_names)
         jobs = testpool.resolve_jobs(arguments.jobs)
         division_lines = [(suite_name, text) for suite_name, text in lines if test_harfbuzz.is_division_line(text)]
@@ -541,8 +544,8 @@ def run_style(style, arguments):
         lookup_reports = {}
         total_defined = total_observed = 0
         total_unreachable = total_reachable_observed = total_reachable_unobserved = reach_failures = 0
-        unreachable = coverage_unreachable.unreachable_mappings(max_digits)
-        for name in constants.TOP_LEVEL_LOOKUPS:
+        unreachable = coverage_unreachable.unreachable_mappings(max_digits, tier1_digits)
+        for name in top_level:
             identity = {mapping for mapping in defined[name] if mapping[1] == (mapping[0],)}
             real = defined[name] - identity
             seen = {(glyph, outputs) for lookup, glyph, outputs in observed_named if lookup == name}

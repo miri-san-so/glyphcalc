@@ -79,6 +79,17 @@ class ReportHandler(http.server.SimpleHTTPRequestHandler):
         except Exception as error:
             raise RuntimeError(f"ReportHandler init failed: {error}") from error
 
+    def translate_path(self, path):
+        """Serve the project folder; with GLYPHCALC_TIERS_DIR set, /fonts/GlyphCalc-* are the tiered builds.
+
+        Args:
+            path: request path.
+        """
+        try:
+            return testlib.served_font_path(path) or super().translate_path(path)
+        except Exception as error:
+            raise RuntimeError(f"translate_path failed: {error}") from error
+
     def do_POST(self):
         """Store a JSON report posted by the test page, keyed by its browser name."""
         try:
