@@ -633,8 +633,9 @@ KDIV_GLYPH_REMAINDER_ROD = "kdrrod"
 KDIV_PREFIX_REMAINDER_DIGIT = "kdrr"  # kdrr{v}{flag}: flag n = a nonzero digit at or right of this rod
 KDIV_FLAG_NONZERO = "n"
 KDIV_FLAG_ZERO = "z"
-# An empty result glyph: a leading zero of the remainder after 'r'. It is sealed (a pending block) and
-# revealed (empty, zero advance) like a digit, so a result is one unbroken run for SEAL and REVEAL.
+# An empty result glyph: a leading zero of the remainder after 'r'. It is sealed and revealed like a
+# digit, so a result is one unbroken run for SEAL and REVEAL; all three forms draw nothing (zero
+# advance), so a cut result shows exactly one D51 block per character still to be revealed.
 KDIV_HIDDEN_NULL = "hNull"
 KDIV_SEALED_NULL = "hsNull"
 KDIV_VISIBLE_NULL = "resNull"

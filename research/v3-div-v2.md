@@ -89,9 +89,13 @@ leading zeros became blanks (`bq`, a GDEF ligature) SEAL (IgnoreLigatures) would
 REVEAL (no lookup flag) would stop at them: `rsub @SEALED_DIGIT' @VISIBLE_FINAL` needs the glyph right
 after it to be visible-final. The first port gave REVEAL `IgnoreLigatures` in the flagged build; that
 changed a shipped pass's view for every expression, so it was replaced by `hNull`: a result glyph that
-is hidden (zero advance), sealed (`hsNull`, a pending block like every D51 sealed glyph) and revealed
-(`resNull`, empty, zero advance). The result is one unbroken run `1 0 r ∅ ∅ 1`, SEAL and REVEAL work
-on it exactly as on a v2.1 result, and REVEAL keeps its v2.1 rules and flags.
+is hidden (zero advance), sealed (`hsNull`) and revealed (`resNull`) like a digit. **All three forms
+draw nothing.** The first version drew `hsNull` as a D51 pending block; the 15.2.0 engine sweep then
+showed 520 WRONG (MEASURED, §6.6): a cut REVEAL of `1/10=` (`0r1`, rods `0 r ∅ ∅ ∅ 1`) showed
+`▮▮▮▮▮1`, five blocks before the true last digit of a three-character result, which reads as a
+longer number. With an empty `hsNull` a cut shows exactly one block per character still to be
+revealed (`▮▮1`), as for every v2.1 result. The result is one unbroken run `1 0 r ∅ ∅ 1`, SEAL and
+REVEAL work on it exactly as on a v2.1 result, and REVEAL keeps its v2.1 rules and flags.
 
 ## 2. How TAG and CONFIRM recognise `A/B=` and `A÷B=` without breaking the D54 guards
 
@@ -203,8 +207,8 @@ KDIV_EXPAND) are direct and never charged there.
 | KDIV_COPY / FILL_B / CASCADE / QREAD / RREAD (8) | not charged | run to the end; a forward cut anywhere before them stops SEAL → typed text | hidden cells only; nothing later runs → typed text |
 | KDIV_EXPAND (2) | not charged | if charged: cut or reset; no later forward pass → typed text | hidden glyphs only → typed text |
 | ZEROS (6) | refusal → SEAL refused too → typed text | stops; no SEAL → typed text | hidden glyphs only → typed text |
-| SEAL (6; rules unchanged, `hNull` added) | refused after any earlier cut; cut inside: sealed glyphs without END, then REVEAL (runs) re-hides them (`rsub @SEALED_DIGIT' @HIDDEN_FINAL`, `hsNull` → `hNull` included) → typed text | same as ≤ 11: no END, REVEAL re-hides → typed text | sealed glyphs draw as pending blocks (`hsNull` too), never as digits; no END → blocks only |
-| REVEAL (8; rules unchanged, `hNull` added) | runs to the end | runs to the end | right to left from END: blocks, then the true tail of the result (`10r001` shows `10r1`; cut: `▮▮▮▮▮1`, `▮▮r1`; a revealed `hNull` draws nothing, so what follows the blocks is still the true tail) |
+| SEAL (6; rules unchanged, `hNull` added) | refused after any earlier cut; cut inside: sealed glyphs without END, then REVEAL (runs) re-hides them (`rsub @SEALED_DIGIT' @HIDDEN_FINAL`, `hsNull` → `hNull` included) → typed text | same as ≤ 11: no END, REVEAL re-hides → typed text | sealed glyphs draw as pending blocks, never as digits (`hsNull` draws nothing); no END → blocks only, one per sealed character |
+| REVEAL (8; rules unchanged, `hNull` added) | runs to the end | runs to the end | right to left from END: blocks, then the true tail of the result (`10001/1000=` shows `10r1`; cut: `▮▮▮1`, `▮▮r1`; sealed and revealed `hNull` both draw nothing, so there is one block per character not yet revealed and what follows the blocks is the true tail) |
 
 So after any cut a grid division shows its correct result, nothing, or pending blocks possibly
 followed by the true last glyphs of its result: the D51 policy, unchanged. `ss02` does not touch grid

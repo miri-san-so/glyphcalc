@@ -1061,7 +1061,9 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                 elif kind == GRID_ENTRY_EQUAL:
                     add(name, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
                 elif kind == GRID_ENTRY_SEALED:
-                    add(name, constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, GLYPH_UNDERBAR))
+                    # The sealed empty result glyph draws nothing (not a D51 block): it stands for no
+                    # character of the shown result, so a block would add one block too many.
+                    add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
                 elif kind == GRID_ENTRY_RESULT_EMPTY:
                     add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH, is_result=True)
                 else:

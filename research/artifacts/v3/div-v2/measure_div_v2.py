@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""Measure the tiered + / - rods (research/v3-tiers-v2.md) against main on the same machine.
+"""Measure the multi-digit division grid (research/v3-div-v2.md) against main on the same machine.
 
 Usage:
-    python3 research/artifacts/v3/tiers-v2/measure_tiers_v2.py --main M.ttf --tiers T.ttf
-                                                               [--repeat 41] [--sections time,growth,ops]
-                                                               [--report PATH]
+    python3 research/artifacts/v3/div-v2/measure_div_v2.py --font main=M.ttf --font K4=D.ttf [...]
+                                                           [--repeat 41] [--sections time,growth,ops]
+                                                           [--random 200] [--report PATH]
 
 Sections (every number lands in the JSON report):
     time     uharfbuzz (in process) microseconds per shaping of each line: median and minimum over
              --repeat runs, the two fonts interleaved run by run so machine load hits both alike
     growth   output glyphs / input characters for each line (uharfbuzz)
+    packed   1, 10, 100, 400 copies of a grid division in one line (<= 10,000 characters) on 2.6.4,
+             14.2.1 and 15.2.0 (the hbshape drivers): correct / no result / WRONG per line (D38's 2.x
+             output cap of 32 x length makes long packed lines blank, never wrong)
     ops      ops each HarfBuzz version charges for the line with an unlimited budget (the rt4probe
              binaries of test_abort_engines; GLYPHCALC_ABORT_PROBES_DIR), and the share of that
-             version's default budget max(FACTOR x length, MIN)
+             version's default budget max(FACTOR x length, MIN); plus the worst share over --random
+             random divisions (|A| 1..20, |B| 1..4)
 """
 
 import argparse
@@ -28,16 +32,25 @@ TESTS_DIR = os.path.join(REPO_DIR, "glyphcalc", "tests")
 sys.path.insert(0, TESTS_DIR)
 
 import test_abort_engines  # noqa: E402
+import test_abort_safety  # noqa: E402
+import test_hb_versions  # noqa: E402
 import testlib  # noqa: E402
 
 DEFAULT_REPEAT = 41
-DEFAULT_REPORT = os.path.join(ARTIFACT_DIR, "results", "measure_tiers_v2.json")
-ALL_SECTIONS = ("time", "growth", "ops")
-FONT_MAIN = "main"
-FONT_TIERS = "tiers"
+DEFAULT_REPORT = os.path.join(ARTIFACT_DIR, "results", "measure_div_v2.json")
+ALL_SECTIONS = ("time", "growth", "ops", "packed")
+PACKED_UNITS = ("1000/37= ", "12345678901234567890/77= ", "12345678901234567890/7777= ",
+                "12345678901234567890/77777777= ")
+PACKED_REPETITIONS = (1, 10, 100, 400)
+PACKED_MAX_CHARS = 10000
+PACKED_VERSIONS = ("2.6.4", "14.2.1", "15.2.0")
+DISPLAY_SUFFIX = ".display.json"
+TTF_SUFFIX = ".ttf"
+FONT_SEPARATOR = "="
 SPACE = " "
 RANDOM_SEED = 2027
-LONG_DIGITS = 160
+DEFAULT_RANDOM = 200
+RANDOM_MAX_DIVISOR = 4
 VERSIONS = ("2.6.4", "3.4.0", "8.0.0", "11.0.0", "14.2.1", "15.2.0")
 # (HB_BUFFER_MAX_OPS_FACTOR, HB_BUFFER_MAX_OPS_MIN) of each version's src/hb-buffer.hh.
 BUDGETS = {"2.6.4": (64, 1024), "3.4.0": (1024, 16384), "8.0.0": (1024, 16384), "11.0.0": (1024, 16384),
@@ -52,8 +65,9 @@ def parse_arguments(argv=None):
     """
     try:
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-        parser.add_argument("--main", required=True, help="main's Regular TTF (built from this branch without tiers)")
-        parser.add_argument("--tiers", required=True, help="the tiered-rod prototype TTF")
+        parser.add_argument("--font", action="append", required=True,
+                            help="LABEL=TTF; repeat (main first, then the --div-digits builds)")
+        parser.add_argument("--random", type=int, default=DEFAULT_RANDOM)
         parser.add_argument("--repeat", type=int, default=DEFAULT_REPEAT)
         parser.add_argument("--sections", default=",".join(ALL_SECTIONS))
         parser.add_argument("--report", default=DEFAULT_REPORT)
@@ -63,24 +77,44 @@ def parse_arguments(argv=None):
 
 
 def measured_lines():
-    """Return [(label, text)]: the lines of the brief plus the tier boundary (21 + 21 digits)."""
+    """Return [(label, text)]: the lines of the brief (1000/37=, the widest case) and controls."""
     try:
-        random_source = testlib.make_random_source(RANDOM_SEED)
-        long_left = "".join(random_source.choice("123456789") for _index in range(LONG_DIGITS))
-        long_right = "".join(random_source.choice("123456789") for _index in range(LONG_DIGITS))
         return [
             ("1+1=", "1+1="),
-            ("12+30=", "12+30="),
-            ("20+20 digits", "12345678901234567890+98765432109876543210="),
-            ("21+21 digits", "123456789012345678901+987654321098765432109="),
-            ("4-operand chain", "123+456-789\u22121011="),
-            ("4-operand decimal chain, signed", " -12.5+3.25-0.75\u22121.125="),
-            ("160+160 digits", f"{long_left}+{long_right}="),
-            ("50 sums in one line", SPACE.join(["12+30="] * 50)),
-            ("50 x 1+1= in one line", SPACE.join(["1+1="] * 50)),
+            ("1/1=", "1/1="),
+            ("17/5=", "17/5="),
+            ("22/7=", "22/7="),
+            ("1/10=", "1/10="),
+            ("1000/37=", "1000/37="),
+            ("84/12=", "84/12="),
+            ("20 digits / 1 digit", "12345678901234567890/7="),
+            ("20 digits / 2 digits", "12345678901234567890/77="),
+            ("20 digits / 4 digits", "12345678901234567890/7777="),
+            ("20 digits / 8 digits", "12345678901234567890/77777777="),
+            ("20 nines / 4 nines", "99999999999999999999/9999="),
+            ("10 x 1000/37= in one line", SPACE.join(["1000/37="] * 10)),
+            ("16x16 multiply (control)", "1234567890123456\u00d79876543210987654="),
         ]
     except Exception as error:
         raise RuntimeError(f"measured_lines failed: {error}") from error
+
+
+def random_lines(count):
+    """Return [(label, text)] of ``count`` random divisions (|A| 1..20, |B| 1..RANDOM_MAX_DIVISOR).
+
+    Args:
+        count: number of lines.
+    """
+    try:
+        random_source = testlib.make_random_source(RANDOM_SEED)
+        lines = []
+        for index in range(count):
+            left = testlib.random_number_text(random_source, random_source.randint(1, 20))
+            right = testlib.random_number_text(random_source, random_source.randint(1, RANDOM_MAX_DIVISOR))
+            lines.append((f"random {index}", f"{left}/{right}="))
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"random_lines failed: {error}") from error
 
 
 def load_font(path):
@@ -150,12 +184,14 @@ def measure_time_and_growth(font_paths, lines, repeat):
         raise RuntimeError(f"measure_time_and_growth failed: {error}") from error
 
 
-def measure_ops(font_paths, lines):
-    """Return {version: {label: {font: {ops, share_percent}}}} from the rt4probe binaries.
+def measure_ops(font_paths, lines, random_count=0):
+    """Return {version: {label: {font: {ops, share_percent}}}} from the rt4probe binaries, with a
+    "worst random" entry per font (the largest share over ``random_count`` random divisions).
 
     Args:
         font_paths: {font label: TTF path}.
         lines: [(label, text)].
+        random_count: random divisions for the worst share.
     """
     try:
         os.makedirs(test_abort_engines.WORK_DIR, exist_ok=True)
@@ -166,21 +202,66 @@ def measure_ops(font_paths, lines):
                 results[version] = "SKIPPED: probe not built"
                 continue
             factor, minimum = BUDGETS[version]
+            all_lines = lines + random_lines(random_count)
             per_font = {name: test_abort_engines.run_probe(probe, path, [(text, test_abort_engines.UNLIMITED)
-                                                                        for _label, text in lines])
+                                                                        for _label, text in all_lines])
                         for name, path in font_paths.items()}
             results[version] = {}
+            worst = {name: {"share_percent": -1.0} for name in font_paths}
+            for line_index, (label, text) in enumerate(all_lines):
+                budget = max(factor * len(text), minimum)
+                for name, rows in per_font.items():
+                    share = round(100.0 * rows[line_index][1] / budget, 3)
+                    if share > worst[name]["share_percent"]:
+                        worst[name] = {"share_percent": share, "line": text, "ops": rows[line_index][1]}
+            results[version]["worst (all lines)"] = worst
             for line_index, (label, text) in enumerate(lines):
                 budget = max(factor * len(text), minimum)
                 results[version][label] = {name: {"ok": rows[line_index][0], "ops": rows[line_index][1],
                                                   "share_percent": round(100.0 * rows[line_index][1] / budget, 3)}
                                            for name, rows in per_font.items()}
-            print(f"[ops] {version}: " + "; ".join(
-                f"{label} " + "/".join(str(results[version][label][name]["ops"]) for name in font_paths)
-                for label, _text in lines[:3]))
+            print(f"[ops] {version}: worst " + "; ".join(
+                f"{name} {worst[name]['share_percent']}% ({worst[name].get('line', '')[:30]})" for name in font_paths))
         return results
     except Exception as error:
         raise RuntimeError(f"measure_ops failed: {error}") from error
+
+
+def measure_packed(font_paths, scratch_dir):
+    """Return {font: {version: {line label: outcome}}} for packed grid-division lines.
+
+    Args:
+        font_paths: {font label: TTF path}; each needs its display map next to it.
+        scratch_dir: directory for the driver case files.
+    """
+    try:
+        os.makedirs(scratch_dir, exist_ok=True)
+        lines = []
+        for unit in PACKED_UNITS:
+            for repetitions in PACKED_REPETITIONS:
+                if repetitions * len(unit) <= PACKED_MAX_CHARS:
+                    lines.append((f"{repetitions} x {unit.strip()}", SPACE + unit * repetitions))
+        results = {}
+        for name, path in font_paths.items():
+            display_path = path[:-len(TTF_SUFFIX)] + DISPLAY_SUFFIX
+            widths, display_map = testlib.load_display_map(display_path)
+            oracle = testlib.build_oracle_pattern(widths)
+            results[name] = {}
+            for version in PACKED_VERSIONS:
+                _reported, shaped, _stderr = test_hb_versions.run_driver(version, path, [text for _label, text in lines],
+                                                                         scratch_dir)
+                outcomes = {}
+                for (label, text), (_ok, names, clusters) in zip(lines, shaped):
+                    decoded = test_abort_safety.visible_text(testlib.decode_glyphs(names, clusters, text, display_map),
+                                                             False)
+                    outcomes[label] = test_abort_safety.classify(decoded, text, oracle)
+                results[name][version] = outcomes
+                print(f"[packed] {name} {version}: " + ", ".join(f"{label} {outcome}"
+                                                                for label, outcome in outcomes.items()
+                                                                if outcome != test_abort_safety.OUTCOME_CORRECT))
+        return results
+    except Exception as error:
+        raise RuntimeError(f"measure_packed failed: {error}") from error
 
 
 def main(argv=None):
@@ -192,15 +273,18 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         sections = arguments.sections.split(",")
-        font_paths = {FONT_MAIN: arguments.main, FONT_TIERS: arguments.tiers}
+        font_paths = dict(entry.split(FONT_SEPARATOR, 1) for entry in arguments.font)
         lines = measured_lines()
+        first_font = next(iter(font_paths.values()))
         report = {"fonts": font_paths, "lines": {label: text[:120] for label, text in lines},
-                  "harfbuzz": testlib.HarfBuzzShaper(arguments.main).uharfbuzz.version_string(),
+                  "harfbuzz": testlib.HarfBuzzShaper(first_font).uharfbuzz.version_string(),
                   "repeat": arguments.repeat, "load_average": os.getloadavg()}
         if "time" in sections or "growth" in sections:
             report["time_and_growth"] = measure_time_and_growth(font_paths, lines, arguments.repeat)
         if "ops" in sections:
-            report["ops"] = measure_ops(font_paths, lines)
+            report["ops"] = measure_ops(font_paths, lines, arguments.random)
+        if "packed" in sections:
+            report["packed"] = measure_packed(font_paths, os.path.join(test_abort_engines.WORK_DIR, "packed"))
         report["load_average_after"] = os.getloadavg()
         os.makedirs(os.path.dirname(os.path.abspath(arguments.report)), exist_ok=True)
         with open(arguments.report, "w", encoding="utf-8") as report_file:

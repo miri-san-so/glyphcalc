@@ -138,6 +138,8 @@ def parse_arguments(argv=None):
                             help="--control only: burner counts tested above the first abort (the shipped fonts are swept "
                                  "from the first abort to the burner-only threshold, D46)")
         parser.add_argument("--control", action="store_true", help="run on the pre-rework v1 font instead")
+        parser.add_argument("--font", default=None, help="sweep this TTF instead of the style's (with --display)")
+        parser.add_argument("--display", default=None, help="display map of --font")
         parser.add_argument("--report", default=None)
         return parser.parse_args(argv)
     except Exception as error:
@@ -313,6 +315,31 @@ def burner_features(burner_count, fine_count=0):
         raise RuntimeError(f"burner_features failed: {error}") from error
 
 
+def grid_division_lines(max_digits, prefix):
+    """Return the v3 multi-digit division lines (research/v3-div-v2.md) for a font whose display map
+    names K >= 2: B of 2..K digits, B = 0, the widest A, leading remainder zeros, several per line.
+
+    Args:
+        max_digits: OperandWidths (K is ``.divisor``).
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        div_digits = getattr(max_digits, "divisor", 1)
+        if div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
+            return []
+        longest = "9" * int(max_digits)
+        widest_b = "9" * div_digits
+        power_b = "1" + "0" * (div_digits - 1)
+        bodies = ["1000/37=", "1/10=", "84/12=", f"{longest}/{widest_b}=", f"{longest}÷{power_b}=",
+                  f"12345678901234567890/{'7' * div_digits}=", f"5/{'0' * div_digits}=", f"{power_b}1/{power_b}=",
+                  "007/03="]
+        lines = [prefix + body for body in bodies]
+        lines.append(f"{prefix}1000/37= {prefix}22/7= {prefix}129+871= {prefix}84/12= {prefix}1/10=")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"grid_division_lines failed: {error}") from error
+
+
 def test_lines(max_digits, prefix, addsub_digits=None):
     """Return representative lines: every operator, maximum lengths, negatives, several per line.
 
@@ -360,6 +387,7 @@ def test_lines(max_digits, prefix, addsub_digits=None):
                       f"{prefix}{wide}+1= {prefix}{wide_low}-{wide_low}= {prefix}{wide}+{wide}=",
                       # A W-digit four-operand chain with a sign and full fractions (D-SYNTAX / D-CHAIN).
                       f"{prefix}-{wide}.99999999+{wide_low}.5\u2212{wide}+{wide_low}.00000001="]
+        lines += grid_division_lines(max_digits, prefix)
         return [line.ljust(MINIMUM_LINE_LENGTH) for line in lines]
     except Exception as error:
         raise RuntimeError(f"test_lines failed: {error}") from error
@@ -467,7 +495,7 @@ def remainder_form_oracle(oracle):
     """
     try:
         widths = testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
-                                       oracle.chain_operands)
+                                       oracle.chain_operands, div_digits=oracle.div_digits)
         return testlib.Oracle(widths, oracle.boundary_mode, oracle.decomposes, oracle.skips_ignorables,
                               division_form=constants.DIVISION_FORM_REMAINDER)
     except Exception as error:
@@ -791,15 +819,16 @@ def engine_finishes_type8(version_string):
         raise RuntimeError(f"engine_finishes_type8({version_string!r}) failed: {error}") from error
 
 
-def build_truncated_fonts(shaper, font_path):
+def build_truncated_fonts(shaper, font_path, top_level=constants.TOP_LEVEL_LOOKUPS):
     """Return ([uharfbuzz.Font for k = 0..n lookups of rlig], [lookup names]) for attributing aborts.
 
     Args:
         shaper: HarfBuzzShaper.
         font_path: path of the TTF.
+        top_level: the build's top-level lookup names (testlib.top_level_lookups; main's by default).
     """
     try:
-        names = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+        names = [name for name in top_level if name not in constants.DISPLAY_LOOKUPS]
         fonts = [shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path, lookup_limit)))
                  for lookup_limit in range(len(names) + 1)]
         return fonts, names
@@ -818,6 +847,10 @@ def main(argv=None):
         if arguments.control:
             font_path, display_path, boundary_mode, label = (CONTROL_FONT, CONTROL_DISPLAY,
                                                              constants.BOUNDARY_LOOSE, "v1-control")
+        elif arguments.font:
+            font_path, display_path = arguments.font, arguments.display
+            boundary_mode = test_harfbuzz.STYLE_BOUNDARY[arguments.style]
+            label = os.path.splitext(os.path.basename(arguments.font))[0]
         else:
             paths = constants.font_paths(arguments.style)
             font_path, display_path = paths["ttf"], paths["display_map"]
@@ -828,7 +861,8 @@ def main(argv=None):
         shaper = testlib.HarfBuzzShaper(font_path)
         burner_font = shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
         prefix = "" if arguments.control else test_harfbuzz.sentinel_prefix(boundary_mode)
-        truncated_fonts, lookup_names = (None, None) if arguments.control else build_truncated_fonts(shaper, font_path)
+        truncated_fonts, lookup_names = (None, None) if arguments.control else build_truncated_fonts(
+            shaper, font_path, testlib.top_level_lookups(display_path))
         addsub_digits = None if arguments.control else constants.DEFAULT_ADDSUB_DIGITS
         hits_total = {}
         missing_hits = []

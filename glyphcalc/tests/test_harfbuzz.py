@@ -822,7 +822,7 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
     try:
         remainder_oracle = testlib.build_oracle_pattern(
             testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
-                                  oracle.chain_operands), oracle.boundary_mode,
+                                  oracle.chain_operands, div_digits=oracle.div_digits), oracle.boundary_mode,
             division_form=constants.DIVISION_FORM_REMAINDER)
         leftover_glyphs = ({inventory.division_point_glyph(inventory.VISIBLE_PREFIX, remainder)
                             for remainder in inventory.DIVISION_REMAINDERS}
