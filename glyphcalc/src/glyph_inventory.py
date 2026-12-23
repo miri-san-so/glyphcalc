@@ -927,6 +927,8 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             add(raw_name, character, None)
         for text_name, character in constants.TEXT_GLYPH_CHARS.items():
             text_advance = FULLWIDTH_ADVANCE if character in constants.FULLWIDTH_ADVANCE_CHARS else constants.ADVANCE_WIDTH
+            if character in constants.ZERO_ADVANCE_INERT_CHARS:
+                text_advance = constants.ZERO_WIDTH
             add(text_name, character, None, advance=text_advance)
         add(constants.GLYPH_COMBINING_MARK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
         add(constants.GLYPH_GHOST, constants.DISPLAY_EMPTY, None)

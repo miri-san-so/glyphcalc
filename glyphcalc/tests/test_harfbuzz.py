@@ -18,6 +18,7 @@ Suites:
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     rt4               red-team RT4-A misread regressions with hand-written expectations (rt4_cases.py)
     rt5               red-team RT5 v2-syntax misread regressions with hand-written expectations (rt5_cases.py)
+    rt6               red-team RT6 A2 / B2: keycap U+20E3 and VS16 in or before an operand (rt6_cases.py)
     sign-context      RT5 (D54): random left / right contexts around short (often signed) chains, vs the oracle
     strict-splits     (Strict only) runs that start inside A must show no result
     chain chain-short random + - chains (D-SYNTAX): decimals of 1..F digits, a leading sign, 2..M operands,
@@ -50,6 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
 import rt5_cases  # noqa: E402
+import rt6_cases  # noqa: E402
 import testlib  # noqa: E402
 import testpool  # noqa: E402
 from testlib import constants  # noqa: E402
@@ -711,6 +713,7 @@ def build_suites(arguments, max_digits, boundary_mode):
         rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
         rt4_lines, rt4_expected = rt4_cases.rt4_lines_and_expected(mode)
         rt5_lines, rt5_expected = rt5_cases.rt5_lines_and_expected(mode)
+        rt6_lines, rt6_expected = rt6_cases.rt6_lines_and_expected(mode)
         suites = [
             ("add", random_suite("+"), None),
             ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
@@ -722,6 +725,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("rt1", rt1_lines, rt1_expected),
             ("rt4", rt4_lines, rt4_expected),
             ("rt5", rt5_lines, rt5_expected),
+            ("rt6", rt6_lines, rt6_expected),
         ]
         if boundary_mode == constants.BOUNDARY_STRICT:
             split_lines = rt1_cases.strict_split_lines()

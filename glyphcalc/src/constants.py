@@ -300,8 +300,17 @@ FULLWIDTH_PUNCTUATION_CHARS = code_point_chars(range(0xFF01, 0xFF0A), 0xFF1A, 0x
 HALFWIDTH_PUNCTUATION_CHARS = code_point_chars(range(0xFF61, 0xFF66))
 # Curly and low quotes, guillemets, the Greek ano teleia and the ellipsis (U+2018/2019 are covered).
 QUOTE_PUNCTUATION_CHARS = "\u201b\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026\u0387"
+# RT6-A A2 / RT6-B B2 (v3.0): the combining enclosing keycap and VS16 (emoji presentation selector) of a keycap
+# sequence `1️⃣` are inert glyphs too. Uncovered, U+20E3 was a valid left boundary in Regular (`1⃣000/7=` showed
+# 000/7=0) and VS16 was transparent to HarfBuzz's context matching (`1️000/7=` showed 1000/7). Covered, both are
+# bad predecessors like every covered glyph: `1⃣000/7=`, `1⃣+1=`, `1️000/7=` show nothing. VS16 has no
+# outline and no advance (it only selects a presentation); the keycap is drawn as a key frame.
+CHAR_COMBINING_KEYCAP = "\u20e3"
+CHAR_EMOJI_PRESENTATION_SELECTOR = "\ufe0f"
+KEYCAP_CHARS = CHAR_COMBINING_KEYCAP + CHAR_EMOJI_PRESENTATION_SELECTOR
+ZERO_ADVANCE_INERT_CHARS = CHAR_EMOJI_PRESENTATION_SELECTOR
 INERT_TEXT_CHARS = (NUMBER_FORM_CHARS + SCRIPT_LETTER_CHARS + FULLWIDTH_PUNCTUATION_CHARS
-                    + HALFWIDTH_PUNCTUATION_CHARS + QUOTE_PUNCTUATION_CHARS)
+                    + HALFWIDTH_PUNCTUATION_CHARS + QUOTE_PUNCTUATION_CHARS + KEYCAP_CHARS)
 INERT_TEXT_GLYPH_NAMES = {codepoint_glyph_name(ord(character)): character for character in INERT_TEXT_CHARS}
 # Glyphs drawn on a full-width (1000 unit) advance.
 FULLWIDTH_ADVANCE_CHARS = (FULLWIDTH_DIGIT_CHARS + "\uff0b\uff0d\uff0a\uff0f" + CHAR_FULLWIDTH_EQUAL

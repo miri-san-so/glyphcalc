@@ -187,8 +187,10 @@ RT4_CASES = (
     ("\u06f13+4=", NO_RESULT, NO_RESULT),
     (" 12+3= \u06f5", NO_RESULT, NO_RESULT),
     ("\u0661a 3+4=", "\u0661a 3+4=7", NO_RESULT),
-    # Not a bug (report): a keycap list bullet, then a sum.
-    ("1\ufe0f\u20e32+3=", "1\ufe0f\u20e32+3=5", NO_RESULT),
+    # A keycap list bullet, then a sum: RT4 called it "not a bug" (2+3=5 in Regular). Since v3.0 (RT6-A A2,
+    # RT6-B B2) U+20E3 and VS16 are inert covered glyphs, bad predecessors of A, so it shows nothing; a space
+    # after the bullet computes (rt6_cases.py).
+    ("1\ufe0f\u20e32+3=", NO_RESULT, NO_RESULT),
     # RT4-A10: a combining mark after '=' guards it.
     (" 2+2=\u034f5", NO_RESULT, NO_RESULT),
     (" 1+1=\u03365", NO_RESULT, NO_RESULT),

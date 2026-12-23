@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
 import rt5_cases  # noqa: E402
+import rt6_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import test_harfbuzz  # noqa: E402
@@ -148,7 +149,8 @@ def build_lines(max_digits, count, seed, prefix):
         lines += test_harfbuzz.max_length_lines(max_digits, prefix)
         lines += test_harfbuzz.edge_case_lines(max_digits)
         lines += [case[0] for case in rt1_cases.RT1_CASES]
-        lines += [case[0] for case in rt4_cases.RT4_CASES + rt5_cases.RT5_CASES if coretext_comparable(case[0])]
+        lines += [case[0] for case in rt4_cases.RT4_CASES + rt5_cases.RT5_CASES + rt6_cases.RT6_CASES
+                  if coretext_comparable(case[0])]
         # v2 syntax (D-SYNTAX): + - chains with decimals and signs, and what may follow their '='.
         lines += [prefix + line for line in test_harfbuzz.chain_edge_lines(max_digits)]
         lines += test_harfbuzz.chain_lines(random_source, max_digits, count, prefix)
