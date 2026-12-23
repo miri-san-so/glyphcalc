@@ -189,7 +189,7 @@
             "<NUL><NUL>1<NUL>",
             "<NUL><NUL>9.99999999<NUL><NUL>"
           ],
-          "nul_only_lines": 2431
+          "nul_only_lines": 891
         }
       },
       "Strict": {
@@ -290,9 +290,9 @@
         "pdfminer_plain_extract_text_informational": {
           "lines_with_text": [
             "<NUL><NUL>9<NUL>",
-            "<NUL>\tok",
             "<NUL>\t7<NUL>",
             "<NUL><NUL>36<NUL>",
+            "<NUL>\tok",
             "<NUL><NUL>871<NUL>",
             "=129<NUL>",
             "<NUL><NUL>5<NUL>",
@@ -324,7 +324,7 @@
             "<NUL><NUL>5<NUL>",
             "<NUL><NUL>2<NUL>"
           ],
-          "nul_only_lines": 1712
+          "nul_only_lines": 592
         }
       }
     },

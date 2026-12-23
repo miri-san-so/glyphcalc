@@ -1,0 +1,218 @@
+start 02:09:30
+== build (Regular loose, Strict, LCD)
+{"style": "Regular", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 743, "gsub_bytes": 189228, "ttf_bytes": 358536, "woff2_bytes": 38912, "colr_result_glyphs": 0, "seconds_total": 2.49}
+{"style": "Strict", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 746, "gsub_bytes": 189668, "ttf_bytes": 359012, "woff2_bytes": 39268, "colr_result_glyphs": 0, "seconds_total": 2.51}
+{"style": "LCD", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 743, "gsub_bytes": 189228, "ttf_bytes": 359056, "woff2_bytes": 39204, "colr_result_glyphs": 30, "seconds_total": 2.57}
+-- step seconds: 7
+[     0s] start structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular) (1 slot)
+[     0s] start abort sweep on real HarfBuzz versions (2.6.4 ... 15.2.0; every op of SEAL and REVEAL; D50) (6 slots)
+[     0s] start sanitizer budget Regular (1 slot)
+[     4s] passed structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular) (4.2 s)
+[     4s] start HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic) (2 slots)
+[     4s] start browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots (1 slot)
+[    17s] passed browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots (12.6 s)
+[    17s] start PDF text layer (Chrome, WebKit, Firefox print to PDF) (1 slot)
+[    25s] passed PDF text layer (Chrome, WebKit, Firefox print to PDF) (7.9 s)
+[    25s] start canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText) (1 slot)
+[    56s] passed canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText) (31.4 s)
+[    56s] start Chrome live typing (CDP) with GLUE-less negative control (1 slot)
+[   122s] passed Chrome live typing (CDP) with GLUE-less negative control (65.5 s)
+[   122s] start CoreText Regular (1 slot)
+[   158s] passed CoreText Regular (35.9 s)
+[   158s] start CoreText Strict (1 slot)
+[   182s] passed CoreText Strict (24.8 s)
+[   182s] start OTS sanitizer fonts/GlyphCalc-Regular.woff2 (1 slot)
+[   183s] passed OTS sanitizer fonts/GlyphCalc-Regular.woff2 (0.2 s)
+[   183s] start OTS sanitizer fonts/GlyphCalc-Strict.woff2 (1 slot)
+[   183s] passed OTS sanitizer fonts/GlyphCalc-Strict.woff2 (0.2 s)
+[   183s] start OTS sanitizer fonts/GlyphCalc-LCD.woff2 (1 slot)
+[   183s] passed OTS sanitizer fonts/GlyphCalc-LCD.woff2 (0.2 s)
+[   185s] passed HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic) (180.9 s)
+[   285s] passed abort sweep on real HarfBuzz versions (2.6.4 ... 15.2.0; every op of SEAL and REVEAL; D50) (285.1 s)
+[   285s] start abort sweep negative control (pre-D50 font must show WRONG on HarfBuzz >= 15.2) (6 slots)
+[   285s] start forced-abort safety Regular (2 slots)
+[   365s] passed abort sweep negative control (pre-D50 font must show WRONG on HarfBuzz >= 15.2) (80.2 s)
+[   365s] start forced-abort safety Strict (4 slots)
+[   365s] start forced-abort negative control (pre-rework v1 font must be UNSAFE) (2 slots)
+[   374s] passed sanitizer budget Regular (373.6 s)
+[   374s] start sanitizer budget Strict (1 slot)
+[   428s] passed forced-abort safety Regular (142.5 s)
+[   428s] start lookup / rule coverage and (|A|,|B|) length pairs (2 slots)
+[   430s] passed forced-abort negative control (pre-rework v1 font must be UNSAFE) (64.4 s)
+[   430s] start HarfBuzz Regular (exhaustive) (2 slots)
+[   469s] passed forced-abort safety Strict (103.2 s)
+[   469s] start HarfBuzz Strict (exhaustive) (4 slots)
+[   553s] passed HarfBuzz Strict (exhaustive) (84.9 s)
+[   553s] start independent outline decoder (full fonts, subsets, letter shapes) (4 slots)
+[   585s] passed HarfBuzz Regular (exhaustive) (155.3 s)
+[   715s] passed independent outline decoder (full fonts, subsets, letter shapes) (161.3 s)
+[   783s] passed lookup / rule coverage and (|A|,|B|) length pairs (355.8 s)
+[   906s] passed sanitizer budget Strict (532.8 s)
+== OTS sanitizer fonts/GlyphCalc-Regular.woff2
+File sanitized successfully!
+-- step seconds: 0
+== OTS sanitizer fonts/GlyphCalc-Strict.woff2
+File sanitized successfully!
+-- step seconds: 0
+== OTS sanitizer fonts/GlyphCalc-LCD.woff2
+File sanitized successfully!
+-- step seconds: 0
+== structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular)
+[invariants] PASS: 318/318 checks passed, 0 failed
+-- step seconds: 4
+== canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText)
+CANARY OK: every path computes every canary expression (Regular, Strict, LCD).
+-- step seconds: 31
+== HarfBuzz Regular (exhaustive)
+TOTAL Regular: 471931/471931 passed, 0 aborts -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/harfbuzz-Regular.json
+-- step seconds: 155
+== CoreText Regular
+    growth '−': '1−2=' -> 53 glyphs = 13.25x
+-- step seconds: 36
+== forced-abort safety Regular
+per-lookup abort hits (all lines, all pads): {'GLUE': 199, 'TAG': 153, 'CONFIRM': 145, 'FETCH_1': 462, 'FETCH_2': 728, 'FETCH_3': 192, 'FETCH_4': 155, 'FETCH_2L': 77, 'NORMALIZE': 82, 'LOCAL': 113, 'SEAL': 199, 'REVEAL': 38, 'burners': 210, 'FETCH_1L': 170, 'MUL_FILL_A0': 165, 'MUL_CSA': 197, 'MUL_CARRY': 15, 'MUL_READ': 348, 'ZEROS': 203, 'COPY_A': 530, 'REMAINDER': 62, 'RIPPLE': 9, 'PAD_OPERANDS': 5, 'FETCH_3L': 34, 'FETCH_4L': 32, 'MUL_FILL_A': 192}
+-- step seconds: 142
+== HarfBuzz Strict (exhaustive)
+TOTAL Strict: 471976/471976 passed, 0 aborts -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/harfbuzz-Strict.json
+-- step seconds: 85
+== CoreText Strict
+    growth '−': '=1−2=' -> 54 glyphs = 10.8x
+-- step seconds: 25
+== forced-abort safety Strict
+per-lookup abort hits (all lines, all pads): {'GLUE': 199, 'TAG': 156, 'CONFIRM': 148, 'FETCH_1': 446, 'FETCH_2': 698, 'FETCH_3': 182, 'FETCH_4': 152, 'FETCH_1L': 191, 'FETCH_2L': 72, 'NORMALIZE': 84, 'LOCAL': 120, 'ZEROS': 210, 'SEAL': 190, 'REVEAL': 36, 'burners': 210, 'MUL_FILL_A0': 163, 'MUL_CSA': 193, 'MUL_CARRY': 14, 'MUL_READ': 343, 'COPY_A': 510, 'REMAINDER': 60, 'RIPPLE': 6, 'PAD_OPERANDS': 4, 'FETCH_3L': 35, 'MUL_FILL_A': 192, 'FETCH_4L': 30}
+-- step seconds: 103
+== forced-abort negative control (pre-rework v1 font must be UNSAFE)
+ABORT SAFETY v1-control: 26444 aborted shapings -> correct 6016, no result 19332, partial 0, pending 0, WRONG 1096 => UNSAFE -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/abort-safety-v1-control.json
+-- step seconds: 64
+== independent outline decoder (full fonts, subsets, letter shapes)
+[Regular full font] outline == oracle == display map: 61168/61168
+[Regular pyftsubset subset, 3407 glyphs] outline == oracle: 210/210
+[Regular hb-subset subset, 3407 glyphs] outline == oracle: 210/210
+[Regular glyph shapes] letters vs digits: 273/273 distinct (need >= 126px; nearest Э~3 132px); barred vs plain result digits: 8/8 distinct (nearest 1̅~0 360px)
+[Strict full font] outline == oracle == display map: 61205/61205
+[Strict pyftsubset subset, 3407 glyphs] outline == oracle: 210/210
+[Strict hb-subset subset, 3407 glyphs] outline == oracle: 210/210
+[Strict glyph shapes] letters vs digits: 273/273 distinct (need >= 126px; nearest Э~3 132px); barred vs plain result digits: 8/8 distinct (nearest 1̅~0 360px)
+TOTAL failures: 0 in 160.8s -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/outline-decoder.json
+-- step seconds: 161
+== lookup / rule coverage and (|A|,|B|) length pairs
+  REVEAL           60        27     0.450         0        33      1.000
+  BEADS            10        10     1.000         0         0      1.000
+  CAPS_LOWER       26        26     1.000         0         0      1.000
+  CAPS_UPPER        0         0         -        26         0          -
+  CLOSURE           0         0         -         0         0          -
+  overall 17735/22480 = 0.7889
+  reachable coverage 17735/17735 = 1.0 (4745 mappings proven unreachable, 0 reachability failures)
+  length pairs add: 2506 observed, 0 required pairs missing
+  length pairs sub: 2764 observed, 0 required pairs missing
+  length pairs mul: 400 observed, 0 required pairs missing
+  length pairs div: 20 observed, 0 required pairs missing
+  -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/coverage-Strict.json
+-- step seconds: 356
+== sanitizer budget Regular
+{
+  "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+  "gsub_bytes": 189228,
+  "lookup_list_entries": 143,
+  "subtables_per_full_walk": 743,
+  "subtable_cap": 16384,
+  "subtable_cap_used_percent": 4.53,
+  "extra_full_aliases_until_gsub_dropped": 22,
+  "full_walks_that_fit": 22,
+  "headroom_factor": 22,
+  "budget_used_percent_upper_bound": 4.55,
+  "subtables_visited_at_drop": 17089,
+  "binding_limit_at_drop": "subtable cap (16384)",
+  "gsub_bytes_at_drop": 195520,
+  "hb_shape_cli_agrees": true
+}
+-- step seconds: 374
+== sanitizer budget Strict
+{
+  "font": "fonts/GlyphCalc-Strict.ttf",
+  "gsub_bytes": 189668,
+  "lookup_list_entries": 143,
+  "subtables_per_full_walk": 746,
+  "subtable_cap": 16384,
+  "subtable_cap_used_percent": 4.55,
+  "extra_full_aliases_until_gsub_dropped": 21,
+  "full_walks_that_fit": 21,
+  "headroom_factor": 21,
+  "budget_used_percent_upper_bound": 4.76,
+  "subtables_visited_at_drop": 16412,
+  "binding_limit_at_drop": "subtable cap (16384)",
+  "gsub_bytes_at_drop": 195674,
+  "hb_shape_cli_agrees": true
+}
+-- step seconds: 533
+== browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots
+wrote /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/browser/test.html (106 rows)
+chrome: 100/100 width checks pass []; known engine limitations: []
+firefox: 98/98 width checks pass []; known engine limitations: ['row 63: other width', 'row 88: other width']
+webkit: 89/89 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
+screenshots in /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/screens
+-- step seconds: 13
+== PDF text layer (Chrome, WebKit, Firefox print to PDF)
+[pdf-text] WebKit Strict 18/18 lines equal the typed text
+[pdf-text] WebKit Strict PDFKit 18/18 lines equal the typed text
+[pdf-text] Firefox Regular 27/27 lines equal the typed text
+[pdf-text] Firefox Regular PDFKit 27/27 lines equal the typed text
+[pdf-text] Firefox Strict 18/18 lines equal the typed text
+[pdf-text] Firefox Strict PDFKit 18/18 lines equal the typed text
+[pdf-text] report: tests/reports/pdf-text.json (7.8s)
+[pdf-text] PASS
+-- step seconds: 8
+== Chrome live typing (CDP) with GLUE-less negative control
+genuine failures: 0; bare-editor control detects the bug: True; demo control (informational) failed 9/9; runtime 64.5s
+-- step seconds: 66
+== HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic)
+worst sanitizer budget for GlyphCalc-Regular.ttf: 7.90% on HarfBuzz 2.6.4 (limit 25.0%)
+worst sanitizer budget for GlyphCalc-Strict.ttf: 7.91% on HarfBuzz 2.6.4 (limit 25.0%)
+hb-versions: 12/12 version-font runs passed, 0 SKIPPED, 180.6 s -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/hb-versions.json
+PASS
+-- step seconds: 181
+== abort sweep on real HarfBuzz versions (2.6.4 ... 15.2.0; every op of SEAL and REVEAL; D50)
+[11.0.0         Regular]   5961 budget-cut shapings: correct 120 no_result 5510 partial 331 pending 0 WRONG 0
+[11.0.0    Regular ss02]   1530 budget-cut shapings: correct 0 no_result 1500 partial 30 pending 0 WRONG 0
+[11.0.0          Strict]   6215 budget-cut shapings: correct 73 no_result 5811 partial 331 pending 0 WRONG 0
+[11.0.0     Strict ss02]   1542 budget-cut shapings: correct 0 no_result 1512 partial 30 pending 0 WRONG 0
+[14.2.1         Regular]  26727 budget-cut shapings: correct 3496 no_result 21238 partial 1993 pending 0 WRONG 0
+[14.2.1    Regular ss02]   4232 budget-cut shapings: correct 340 no_result 3626 partial 266 pending 0 WRONG 0
+[14.2.1          Strict]  28156 budget-cut shapings: correct 3764 no_result 22399 partial 1993 pending 0 WRONG 0
+[14.2.1     Strict ss02]   4274 budget-cut shapings: correct 340 no_result 3668 partial 266 pending 0 WRONG 0
+[15.2.0         Regular]  31877 budget-cut shapings: correct 1265 no_result 19551 partial 150 pending 10911 WRONG 0
+[15.2.0    Regular ss02]   5011 budget-cut shapings: correct 97 no_result 3614 partial 0 pending 1300 WRONG 0
+[15.2.0          Strict]  33371 budget-cut shapings: correct 964 no_result 20269 partial 150 pending 11988 WRONG 0
+[15.2.0     Strict ss02]   5065 budget-cut shapings: correct 97 no_result 3668 partial 0 pending 1300 WRONG 0
+ABORT ENGINES: 24 version x font sweeps, WRONG 0, pending per version {'2.6.4': 0, '3.4.0': 0, '8.0.0': 0, '11.0.0': 0, '14.2.1': 0, '15.2.0': 1300} => PASS
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/abort-engines.json
+-- step seconds: 285
+== abort sweep negative control (pre-D50 font must show WRONG on HarfBuzz >= 15.2)
+report -> /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a9018f95c07238b77/glyphcalc/tests/reports/abort-engines-control.json
+-- step seconds: 80
+-- parallel: 22 steps in 906 s wall with 8 worker slots (logs in <tmp>/glyphcalc-run_all)
+        0s +   4.2s  1 slot(s)  passed  structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular)
+        0s + 285.1s  6 slot(s)  passed  abort sweep on real HarfBuzz versions (2.6.4 ... 15.2.0; every op of SEAL and REVEAL; D50)
+        0s + 373.6s  1 slot(s)  passed  sanitizer budget Regular
+        4s + 180.9s  2 slot(s)  passed  HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic)
+        4s +  12.6s  1 slot(s)  passed  browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots
+       17s +   7.9s  1 slot(s)  passed  PDF text layer (Chrome, WebKit, Firefox print to PDF)
+       25s +  31.4s  1 slot(s)  passed  canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText)
+       56s +  65.5s  1 slot(s)  passed  Chrome live typing (CDP) with GLUE-less negative control
+      122s +  35.9s  1 slot(s)  passed  CoreText Regular
+      158s +  24.8s  1 slot(s)  passed  CoreText Strict
+      182s +   0.2s  1 slot(s)  passed  OTS sanitizer fonts/GlyphCalc-Regular.woff2
+      183s +   0.2s  1 slot(s)  passed  OTS sanitizer fonts/GlyphCalc-Strict.woff2
+      183s +   0.2s  1 slot(s)  passed  OTS sanitizer fonts/GlyphCalc-LCD.woff2
+      285s +  80.2s  6 slot(s)  passed  abort sweep negative control (pre-D50 font must show WRONG on HarfBuzz >= 15.2)
+      285s + 142.5s  2 slot(s)  passed  forced-abort safety Regular
+      365s + 103.2s  4 slot(s)  passed  forced-abort safety Strict
+      365s +  64.4s  2 slot(s)  passed  forced-abort negative control (pre-rework v1 font must be UNSAFE)
+      374s + 532.8s  1 slot(s)  passed  sanitizer budget Strict
+      428s + 355.8s  2 slot(s)  passed  lookup / rule coverage and (|A|,|B|) length pairs
+      430s + 155.3s  2 slot(s)  passed  HarfBuzz Regular (exhaustive)
+      469s +  84.9s  4 slot(s)  passed  HarfBuzz Strict (exhaustive)
+      553s + 161.3s  4 slot(s)  passed  independent outline decoder (full fonts, subsets, letter shapes)
+ALL GREEN
+exit 0
+end 02:24:44

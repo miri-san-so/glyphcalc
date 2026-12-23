@@ -1,10 +1,3 @@
-title: PASS: 89/89 width checks, 9 known engine limitations
-wrote /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/screens/webkit-test.png
-title: GlyphCalc: a font that does arithmetic
-wrote /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/screens/webkit-demo.png
-wrote /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/browser/test.html (106 rows)
-chrome: 100/100 width checks pass []; known engine limitations: []
-firefox: no report received (check the screenshot)
-webkit: 89/89 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
-safari: 89/89 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
-screenshots in /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/screens
+{"style": "Regular", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 743, "gsub_bytes": 189228, "ttf_bytes": 358536, "woff2_bytes": 38912, "colr_result_glyphs": 0, "seconds_total": 2.49}
+{"style": "Strict", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 746, "gsub_bytes": 189668, "ttf_bytes": 359012, "woff2_bytes": 39268, "colr_result_glyphs": 0, "seconds_total": 2.51}
+{"style": "LCD", "glyph_count": 3407, "lookup_count_total": 143, "subtable_count": 743, "gsub_bytes": 189228, "ttf_bytes": 359056, "woff2_bytes": 39204, "colr_result_glyphs": 30, "seconds_total": 2.57}
