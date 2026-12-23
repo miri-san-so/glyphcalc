@@ -323,7 +323,7 @@ def test_lines(max_digits, prefix, addsub_digits=None):
             f"{longest}*9=", f"{longest}\u00d77=", f"{longest}/7=", f"{power}\u00f79=",
             "12345678901234567890-98765432109876543210=", "98765432109876543210/3=",
             # v2 syntax (D-SYNTAX): decimals, a negative first operand, chains of up to M = 4 operands.
-            "1.5+2.25=", "-3+5=", "0.5-0.5=", "-1.25-0.75=", "10\u22122\u22123=", "1-2+3-4=",
+            "1.5+2.25=", "-3+5=", "0.5-0.5=", "-1.25-0.75=", "10\u22122\u22123=", "1-2+3-4=", "1+2+3+4=",
             f"-{longest}.99999999-{longest}.99999999+{longest}.5\u2212{power}.00000001=",
             f"{longest}.99999999+0.00000001=",
         ]
@@ -340,7 +340,9 @@ def test_lines(max_digits, prefix, addsub_digits=None):
             wide = "9" * addsub_digits
             wide_low = "1" * addsub_digits
             lines += [f"{prefix}{wide}+{wide}=", f"{prefix}{wide}-{wide_low}=", f"{prefix}{wide_low}-{wide}=",
-                      f"{prefix}{wide}+1= {prefix}{wide_low}-{wide_low}= {prefix}{wide}+{wide}="]
+                      f"{prefix}{wide}+1= {prefix}{wide_low}-{wide_low}= {prefix}{wide}+{wide}=",
+                      # A W-digit four-operand chain with a sign and full fractions (D-SYNTAX / D-CHAIN).
+                      f"{prefix}-{wide}.99999999+{wide_low}.5\u2212{wide}+{wide_low}.00000001="]
         return [line.ljust(MINIMUM_LINE_LENGTH) for line in lines]
     except Exception as error:
         raise RuntimeError(f"test_lines failed: {error}") from error
