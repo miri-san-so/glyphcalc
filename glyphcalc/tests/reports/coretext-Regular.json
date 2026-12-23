@@ -1,8 +1,8 @@
 {
  "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
  "style": "Regular",
- "cases": 2299,
- "passed": 2299,
+ "cases": 2308,
+ "passed": 2308,
  "growth_ratio_per_operator": {
   "+": {
    "ratio": 43.5,
@@ -44,7 +44,7 @@
  "growth_ratio_limit": 64,
  "coretext_growth_cap": 128,
  "oracle_failures": [],
- "glyph_streams_compared_with_harfbuzz": 2221,
- "glyph_streams_identical": 2221,
+ "glyph_streams_compared_with_harfbuzz": 2230,
+ "glyph_streams_identical": 2230,
  "engine_mismatches": []
 }

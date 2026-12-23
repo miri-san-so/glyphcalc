@@ -56,6 +56,7 @@ languagesystem latn dflt;
 @FW_DIGIT = [uniFF10 uniFF11 uniFF12 uniFF13 uniFF14 uniFF15 uniFF16 uniFF17 uniFF18 uniFF19];
 @DIGIT_LIKE = [@RAW_DIGIT @FW_DIGIT @ALL_AT @AP @AO @BT @DT];
 @GUARD_AFTER_SPACES = [@RAW_DIGIT @FW_DIGIT @AO @BT @DT];
+@SIGN_POINT = [plus hyphen minus period];
 @DIGIT_ANY = [@DIGIT_LIKE @AV @AF_ALL @BAV @BSV @DV];
 @EQUAL_ANY = [equal eqAT eqMT eqDT];
 @BAD_PREDECESSOR = [zero one two three four five six seven eight nine period comma plus hyphen minus asterisk multiply slash divide r E exclam quotedbl numbersign dollar percent ampersand quotesingle parenleft parenright colon semicolon less greater question at bracketleft backslash bracketright asciicircum underscore grave braceleft bar braceright asciitilde A B C D F G H I J K L M N O P Q R S T U V W X Y Z a b c d e f g h i j k l m n o p q s t u v w x y z uniFF10 uniFF11 uniFF12 uniFF13 uniFF14 uniFF15 uniFF16 uniFF17 uniFF18 uniFF19 quoteleft quoteright combiningmark @OPV_ALL eqA eqS @EQM @EQD];
@@ -1203,6 +1204,8 @@ lookup GLUE {
 lookup TAG {
     rsub equal' @DIGIT_LIKE by equal;
     rsub equal' @EQUAL_ANY by equal;
+    rsub equal' @SIGN_POINT @DIGIT_LIKE by equal;
+    rsub space' @SIGN_POINT @DIGIT_LIKE by spG;
     rsub space' @GUARD_AFTER_SPACES by spG;
     rsub space' spG by spG;
     rsub equal' spG by equal;

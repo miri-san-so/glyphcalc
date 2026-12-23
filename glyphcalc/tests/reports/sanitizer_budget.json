@@ -1,16 +1,16 @@
 {
   "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf",
-  "gsub_bytes": 53932,
+  "gsub_bytes": 53996,
   "lookup_list_entries": 102,
-  "subtables_per_full_walk": 359,
+  "subtables_per_full_walk": 361,
   "subtable_cap": 16384,
-  "subtable_cap_used_percent": 2.19,
+  "subtable_cap_used_percent": 2.2,
   "extra_full_aliases_until_gsub_dropped": 38,
   "full_walks_that_fit": 38,
   "headroom_factor": 38,
   "budget_used_percent_upper_bound": 2.63,
-  "subtables_visited_at_drop": 14001,
+  "subtables_visited_at_drop": 14079,
   "binding_limit_at_drop": "byte budget (64 x GSUB size)",
-  "gsub_bytes_at_drop": 61684,
+  "gsub_bytes_at_drop": 61748,
   "hb_shape_cli_agrees": true
 }

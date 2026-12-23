@@ -79,6 +79,17 @@ RT1_CASES = (
     ("2+2= 1 000+1=", NO_RESULT, NO_RESULT),
     ("2+2= 3*12=", NO_RESULT, NO_RESULT),
     ("2+2= \uff12+2=", NO_RESULT, NO_RESULT),
+    # Decision D42 (found by the v2 syntax study): a signed or decimal number after '=' is an answer
+    # already written down, so the '=' is guarded like `2+2=4` (v2.0 showed `3-5=-2-2`).
+    (" 3-5=-2", NO_RESULT, NO_RESULT),
+    (" 3-5=\u22122", NO_RESULT, NO_RESULT),
+    (" 7-9= -2", NO_RESULT, NO_RESULT),
+    (" 7-9=\u00a0\u00a0-2", NO_RESULT, NO_RESULT),
+    (" 2+2=.5", NO_RESULT, NO_RESULT),
+    (" 1+1=+2", NO_RESULT, NO_RESULT),
+    (" 2+2= -3+5=", NO_RESULT, NO_RESULT),
+    (" 1+1=-x", " 1+1=2-x", " 1+1=2-x"),
+    (" 2+2=-", " 2+2=4-", " 2+2=4-"),
     # v2 (decision D36): + and - take up to 169 digits, so a 21-digit operand computes; and a
     # well-formed + / - expression after '= ' releases the guard even when it is too long itself.
     ("2+2= 123456789012345678901+1=", "2+2=4 123456789012345678901+1=123456789012345678902",

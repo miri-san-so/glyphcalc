@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 13833,
-   "passed": 13833,
+   "cases": 13842,
+   "passed": 13842,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 13873,
-   "passed": 13873,
+   "cases": 13882,
+   "passed": 13882,
    "failures": [],
    "failure_count": 0
   }
@@ -51,6 +51,6 @@
    "failure_count": 0
   }
  },
- "seconds": 14.5,
+ "seconds": 40.1,
  "total_failures": 0
 }

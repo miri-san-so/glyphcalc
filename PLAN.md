@@ -139,14 +139,15 @@ N = maximum digits per number. "Passes" = top-level lookups.
 
 | Operation | Example | Best design | Passes | Tested | Practical max N |
 |---|---|---|---|---|---|
-| Add / subtract | `129+871=` | 4-pass adder (05) / mark trick (08) | 4–5 | 100% to N = 32,000 (+); 2.46 M exhaustive at N=3 (+ and −) | ~169 (Safari), ~230 within one 16 ms frame |
+| Add / subtract | `129+871=` | **v2 built (D36):** rod adder, FETCH_B + FETCH_A read at fixed distance, B hidden by GDEF ligatures | 2 fetch lookups, 14 `rlig` lookups in all | HarfBuzz 167,463 / 167,463 (Regular, `tests/reports/harfbuzz-Regular.json`); research adder 100% to N = 32,000 | **169 built** (CoreText growth 43.5x for `1+1=`); ~230 within one 16 ms frame (est.) |
 | × one digit | `1234*7=` | fixed frame (06) | ~9 (shared) | 100% | ~253 (Safari) |
 | ÷ one digit, remainder | `17/5=3r2` | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
-| Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit) | ~16–32 |
+| Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit); **N = 20 grid in progress, not on `main`** | ~16–32 |
 | Long ÷ | `1000/37=` | SRT grid (conjectured) or 4N+7 | ~8 (conjectured) | design only | ~39 (Safari) |
 | Precedence, brackets | `2+3*4=` | chained stages | many | design only | small |
 
-Speed: each pass costs about 0.17 µs per glyph in HarfBuzz. A 20-digit sum takes well under 1 ms.
+Speed (HarfBuzz 15, my run on `90c18a4`): `12+30=` 56 µs, 20+20 digits 330 µs, 169+169 digits 2.6 ms. The cost
+of one expression is O(W²) in the rods' backtrack scans (D38); a cheaper fetch is a v2.x item.
 
 ---
 
@@ -156,8 +157,10 @@ Speed: each pass costs about 0.17 µs per glyph in HarfBuzz. A 20-digit sum take
   v1  (built tonight)   + - , x and / by one digit, negatives, E for /0, N = 20
         |               GlyphCalc-Regular (natural syntax) + GlyphCalc-Strict (start marker)
         |
-  v2                    4-pass adder, W ~ 100-169 (Safari cap); soroban-grid multiply (N <= 16);
-        |               decimals 1.5+2.25=; negative first number; 1+2+3=; bead display (ss01)
+  v2                    DONE: rod adder W = 169 (D36), cost per expression (D38), ss01 beads (D39),
+        |                     space runs of any length (D40), Strict off in RTL scripts (D41)
+        |               IN PROGRESS: N x N multiply (N = 20 grid being integrated);
+        |               syntax: decimals 1.5+2.25=, negative first number, 1+2+3= (being designed)
         |
   v3  (research)        long division (SRT grid), precedence, brackets, formal verification,
                         DirectWrite study, multi-board fallback for engines that cap reach
@@ -177,12 +180,14 @@ v1 pipeline (lookup order):
 
 | Place | Engine | Status |
 |---|---|---|
-| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30 browser checks; screenshots checked |
-| Firefox | HarfBuzz | **works**: v1 30/30; screenshots checked |
-| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; CoreText 8,934/8,934 cases identical to HarfBuzz |
+| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 53/53 (`browsers.json`) |
+| Firefox | HarfBuzz | **works**: v1 30/30; v2 52/52 + 1 known width row |
+| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2: WebKit 48/48 + 3 known, CoreText 2,299/2,299 with 2,221/2,221 glyph streams identical to HarfBuzz. Safari itself was not re-run on v2 (D41: `--no-safari`) |
 | TextEdit, Pages, Keynote | CoreText | engine-level tests pass; not yet tried inside the apps |
 | Figma, InDesign, LibreOffice, Android | HarfBuzz | expected to work (same engine); untested |
 | Word, native Windows apps | DirectWrite | **unknown**: no Windows machine; probably ignores `rlig` by default |
+| Native apps on HarfBuzz 2.7 or older (e.g. Ubuntu 22.04 ships 2.7.4) | HarfBuzz | **limit (D41)**: a right-to-left-script run reaches the font reversed. Strict never computes there; Regular shows a false line for an expression typed backwards after RTL text (10 of 10 test lines on 2.6.4). Fine from HarfBuzz 2.8 (3.4.0 to 15.2.0 tested) |
+| Any app on HarfBuzz 2.x (output cap 32 x length, 3.x: 64 x) | HarfBuzz | **limit (D38)**: a line of many one-digit sums (`1+1= ` x 48 to 51, x 71 to 77 on 2.6.4) shows no result at all, never a wrong one |
 | Gmail, Google Docs, Tor / Lockdown Mode | none | **cannot work**: no custom web fonts |
 
 **Rules any page using the font must follow** (each was found by testing):
@@ -194,7 +199,7 @@ v1 pipeline (lookup order):
 3. A sum must be one plain text node, with no `<span>`, bold, italic, size change, link, padding or border
    inside it. Safari even splits at colour-only spans. A split inside the first number can show a WRONG
    answer (section 7); use GlyphCalc-Strict where that matters.
-4. In right-to-left text, isolate the sum: `unicode-bidi: isolate; direction: ltr`.
+4. In right-to-left text, isolate the sum: `unicode-bidi: isolate; direction: ltr`. Use Strict if the page may run on HarfBuzz 2.7 or older.
 5. Load the font with `font-display: block` and use the regular weight (synthetic bold leaves gaps in Safari).
 6. Do not subset the font with a feature whitelist (it strips the rules).
 
@@ -212,7 +217,7 @@ Font-side rules (built in):
 | Risk | What happens | What we do |
 |---|---|---|
 | **Formatting splits a number** (RT1-1) | The font sees only part of the first number, e.g. `29+871=`, and shows a believable **wrong** answer (900). It happens in all 3 browsers. | No font can see across a style change. We ship **two fonts**: Regular (natural syntax, the default the user chose) and Strict (needs `=129+871=` or a leading space, so it gives no answer instead of a wrong one) |
-| **Silent GSUB drop** (D21, D23) | ≥ 16,384 rule tables, or too many repeated passes for the table size, and HarfBuzz throws away ALL rules, so the text shows unanswered | Few passes; budget checks in the build; v1 uses 2.2% of the budget; a canary test fails the build if `1+1=` does not compute (also after OTS, WOFF2 and subsetting) |
+| **Silent GSUB drop** (D21, D23) | ≥ 16,384 rule tables, or too many repeated passes for the table size, and HarfBuzz throws away ALL rules, so the text shows unanswered | Few passes; budget checks in the build; v2 uses 2.19% of the subtable cap (`sanitizer_budget.json`) and 11.6% on HarfBuzz 2.6.4, the tightest of six versions (`hb-versions.json`); a canary test fails the build if `1+1=` does not compute (also after OTS, WOFF2 and subsetting) |
 | **Engine gives up mid-way** (D23, D33) | Work budget runs out: forward passes stop, backward passes still run | Every font must be **abort-exact** (still correct) or **fail-closed** (no answer), **never unsafe** (wrong). This is checked by tests |
 | **Safari growth cap** (D29) | If the glyph count passes 128 × the input length, Safari skips all remaining rules | Per-operation N limits (169 for +); short inputs such as `1+1=` are tested |
 | **Number formats** (RT1-2) | `1 000+1=`, `0x10+1=`, `4:30+1=` were misread | A digit then space blocks the match; all keyboard characters are drawn by the font so they block the match too |

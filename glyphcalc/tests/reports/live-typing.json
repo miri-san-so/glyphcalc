@@ -1,5 +1,5 @@
 {
-  "runtime_seconds": 45.6,
+  "runtime_seconds": 50.4,
   "genuine_failures": 0,
   "control_failures": 24,
   "control_detects_bug": true,

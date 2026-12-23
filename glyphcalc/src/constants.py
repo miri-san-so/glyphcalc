@@ -137,6 +137,10 @@ GLYPH_SLASH = "slash"
 GLYPH_DIVIDE = "divide"
 GLYPH_EQUAL = "equal"
 GLYPH_PERIOD = "period"
+# Decision D42: '=' followed (directly or across spaces) by one of these and then a digit is an
+# answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`): no result, like `2+2=4`.
+SIGN_POINT_GLYPHS = ("plus", "hyphen", "minus", "period")
+SIGN_POINT_CHARS = "+-\u2212."
 GLYPH_COMMA = "comma"
 GLYPH_SPACE = "space"
 GLYPH_LETTER_R = "r"

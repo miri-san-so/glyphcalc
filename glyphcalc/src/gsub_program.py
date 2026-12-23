@@ -344,6 +344,7 @@ def emit_classes(writer, max_digits, boundary_mode):
         # '=' + spaces + one of these stays untouched; an A tag there (the start of another valid
         # expression, e.g. "1+1= 2+2=") lets the '=' compute.
         writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@AO", "@BT", "@DT"])
+        writer.define_class("SIGN_POINT", list(constants.SIGN_POINT_GLYPHS))
         writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@BAV", "@BSV", "@DV"])
         writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
                                           inventory.GLYPH_EQ_TAG_MUL, inventory.GLYPH_EQ_TAG_DIV])
@@ -458,6 +459,11 @@ def emit_tag(writer, max_digits):
         writer.begin_lookup(constants.LOOKUP_TAG)
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
         writer.rule(f"rsub {constants.GLYPH_EQUAL}' @EQUAL_ANY by {constants.GLYPH_EQUAL}")
+        # A signed or decimal number after '=' is a written answer (D42): '=' stays untouched,
+        # directly or across spaces. A signed number never starts a valid expression (a sign is a
+        # bad predecessor of A), so even an A tag after the sign guards.
+        writer.rule(f"rsub {constants.GLYPH_EQUAL}' @SIGN_POINT @DIGIT_LIKE by {constants.GLYPH_EQUAL}")
+        writer.rule(f"rsub {constants.GLYPH_SPACE}' @SIGN_POINT @DIGIT_LIKE by {constants.GLYPH_SPACE_BEFORE_DIGIT}")
         # Space runs of any length (D40): every space with a guard digit to its right across spaces
         # becomes spG, so '=' only has to look at the glyph next to it.
         writer.rule(f"rsub {constants.GLYPH_SPACE}' @GUARD_AFTER_SPACES by {constants.GLYPH_SPACE_BEFORE_DIGIT}")

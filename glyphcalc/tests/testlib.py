@@ -6,7 +6,8 @@ The oracle states the input policy independently of the GSUB program:
       op in + - \u2212 : A and B have 1..W digits (W = 169 since v2, decision D36)
       op in * \u00d7 / \u00f7 : A has 1..N digits (N = 20) and B is exactly one digit
     right guard: '=' is not followed by a digit (ASCII or full-width), by '=', or by any number of
-      space-like characters and then a digit
+      space-like characters and then a digit; nor (D42), directly or across spaces, by a sign or
+      point (+ - \u2212 .) and then a digit (`3-5=-2`, `7-9= -2`, `2+2=.5` are written answers)
     left boundary (character just before A):
       a space-like character preceded (through any number of spaces, D40) by a digit -> invalid (`1 000+1=`)
       loose:  start of text, a space-like character, or a character the font does not cover
@@ -167,6 +168,19 @@ class Oracle:
         except Exception as error:
             raise RuntimeError(f"left_boundary_ok failed: {error}") from error
 
+    def signed_number_at(self, text, index):
+        """Return True if a sign or point followed by a digit starts at ``index`` (D42).
+
+        Args:
+            text: the whole line.
+            index: position to look at.
+        """
+        try:
+            return (index + 1 < len(text) and text[index] in constants.SIGN_POINT_CHARS
+                    and text[index + 1] in DIGIT_ANY_CHARS)
+        except Exception as error:
+            raise RuntimeError(f"signed_number_at failed: {error}") from error
+
     def right_guard_ok(self, text, end):
         """Return True if what follows '=' (index ``end`` is just after it) allows a result.
 
@@ -180,11 +194,15 @@ class Oracle:
             following = text[end]
             if following in DIGIT_ANY_CHARS or following == constants.CHAR_EQUAL:
                 return False
+            if self.signed_number_at(text, end):
+                return False
             if following in constants.SPACE_LIKE_CHARS:
                 space_count = 0
                 while end + space_count < len(text) and text[end + space_count] in constants.SPACE_LIKE_CHARS:
                     space_count += 1
                 after_spaces = end + space_count
+                if self.signed_number_at(text, after_spaces):
+                    return False
                 if after_spaces < len(text) \
                         and text[after_spaces] in DIGIT_ANY_CHARS \
                         and not self.starts_expression(text, after_spaces):

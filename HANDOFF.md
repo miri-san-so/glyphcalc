@@ -2,13 +2,12 @@
 
 You are picking up a PhD-level research project: an OpenType font that does arithmetic during text
 shaping. When you type `129+871=`, the font draws `1000`, using only GSUB substitutions: no JavaScript,
-no apps. v1 is built, verified and pushed. Your job is to take it to the **final version**: the v2
-features, the Windows checks and the thesis-quality write-up.
+no apps. v1 is tagged and verified. v2 is partly built on `main` (see §1 and §3). Your job is to take it to the **final version**: the rest of v2, the Windows checks and the thesis-quality write-up.
 
 **Read in this order (about 30 minutes):**
 1. `MORNING.md`: what works today, how to test it in 2 minutes, and the known limits.
 2. `PLAN.md`: the design in simple English with ASCII diagrams (§3 abacus trick, §5 roadmap, §6 host rules).
-3. `research/DECISION-LOG.md`: **every** decision (D1–D35) and every red-team objection, with its defense
+3. `research/DECISION-LOG.md`: **every** decision (D1–D42) and every red-team objection, with its defense
    and verdict. Before you change anything, check that it doesn't contradict an entry here.
 4. `glyphcalc/README.md`: build, test, file layout, results table, limitations.
 
@@ -16,51 +15,62 @@ features, the Windows checks and the thesis-quality write-up.
 
 ## 1. Where things stand (2026-12-23)
 
-- **Repo:** https://github.com/miri-san-so/glyphcalc (private, branch `main`, last commit `a082c34`).
+- **Repo:** https://github.com/miri-san-so/glyphcalc (private, branch `main`, last commit `90c18a4`).
   - Use the `miri-san-so` gh account.
   - Commit at every checkpoint; push after each.
-- **Fonts:** `glyphcalc/fonts/GlyphCalc-{Regular,Strict,LCD}.{ttf,woff2}`.
+  - Per-version documents: `docs/versions/v1.md` (tag `v1.0`), `docs/versions/v2.md`, `docs/versions/v3.md`
+    (research plan, nothing built); `docs/CHANGELOG.md` has what changed between them.
+- **Fonts:** `glyphcalc/fonts/GlyphCalc-{Regular,Strict,LCD}.{ttf,woff2}`. At `90c18a4`: 1,537 glyphs, 15
+  top-level lookups (14 under `rlig`, BEADS under `ss01`), Regular WOFF2 15,492 B (`glyphcalc/build/*.stats.json`).
   - **Regular:** loose syntax, the default the user chose.
-  - **Strict:** needs `=` or a space before the first number.
+  - **Strict:** needs `=` or a space before the first number; never computes in a right-to-left-script run (D41).
   - **LCD:** COLRv0 digits drawn over a faint ghost 8.
-  - All three are installed on this Mac in `~/Library/Fonts`. The user confirmed they work in TextEdit.
-- **What v1 does:**
-  - `+` and `−` up to 20 digits each.
-  - `×` and `÷` by one digit; division gives `3r2`, and `÷0` gives `E`.
-  - Negative results.
-  - Several sums on a line, separated by spaces.
-  - Full printable ASCII drawn as 14/16-segment glyphs.
-- **Verification (`sh glyphcalc/tests/run_all.sh`, about 4 minutes, ALL GREEN):**
-  - HarfBuzz: about 162,000 cases per font. CoreText: 1,919, with glyph streams identical to HarfBuzz.
-  - Forced-abort sweep: 0 wrong answers; the run fails closed, showing a blank instead.
-  - Independent outline decoder, rule coverage (91.5%; the rest is proven unreachable), canary,
-    pyftsubset and hb-subset.
-  - Browsers: Chrome, Firefox, WebKit and Safari.
-  - Chrome live typing (CDP), with a negative control.
-- **Red team (RT1, RT2, RT3):** all objections are answered in the DECISION-LOG. RT2 also re-attacked v1
-  on 6 HarfBuzz versions (2.6.4 → 15.2): sanitizer use was 2–5% (≤ 7% with hostile glyph order), and
-  correctness was 100%.
-- **The user is testing on Windows next.** No DirectWrite results exist yet. Ask the user for their
-  screenshots, and log the results as a new D-entry.
+  - The copies installed in `~/Library/Fonts` are the v1 builds from before; reinstall to test v2.
+  - D42 (a signed or decimal number after `=` guards the `=`) is committed on top of `90c18a4`; sizes in
+    this file are the `90c18a4` ones (D42 adds a few dozen GSUB bytes).
+- **What v2 does today:**
+  - `+` and `−` up to **169 digits** each (rod adder, D36); several sums per line.
+  - `×` and `÷` by one digit, A up to 20 digits, as in v1.
+  - `ss01` draws results as soroban rods (D39).
+  - Space guards look through runs of any length (D40).
+  - Work per expression grows with its digits, not with the width (D38).
+- **Verification (`sh glyphcalc/tests/run_all.sh`, ALL GREEN per D41; figures from D41 and `glyphcalc/tests/reports/`):**
+  - HarfBuzz: 167,463 (Regular) and 167,503 (Strict) cases, 0 aborts. CoreText: 2,299 cases, 2,221 glyph
+    streams identical to HarfBuzz.
+  - Forced-abort sweep: 0 wrong of 12,020 per font; the v1 control is still UNSAFE (779 wrong).
+  - HarfBuzz version matrix (6 builds, 2.6.4 to 15.2.0): PASS, packed lines correct on all.
+  - Outline decoder, coverage (86.7% of mappings observed, 0 wrong), pyftsubset and hb-subset copies.
+  - Browsers: Chrome 53/53, Firefox 52/52 + 1 known, WebKit 48/48 + 3 known. Chrome live typing: 0 failures.
+    Safari itself is not in the current report.
+- **Red team (RT1, RT2, RT3):** all objections are answered in the DECISION-LOG. RT2's six-version idea is now
+  a CI step (`tests/test_hb_versions.py`).
+- **The user is testing on Windows next.** No DirectWrite results exist yet. `glyphcalc/tests/windows/` holds
+  notes and a test page. Ask the user for their screenshots, and log the results as a new D-entry.
+
+---
 
 ## 2. Invariants: do NOT break these (each one cost a red-team round)
 
 | Rule | Why | Log |
 |---|---|---|
-| Register lookups under `rlig` ONLY | calt/rclt + Arabic shaper = result printed twice (`10001000`) | D25, RT2-1 |
+| Register every COMPUTING lookup under `rlig` ONLY. `ss01` may hold display lookups only (BEADS, `constants.DISPLAY_LOOKUPS`) | calt/rclt + Arabic shaper = result printed twice (`10001000`). A display feature must not change a result | D25 (refined by D39), RT2-1 |
 | GLUE is the first lookup | Chrome only re-shapes the tail of edited text; without GLUE, live typing breaks | D26 |
 | No `morx` table, ever | It disables GSUB in CoreText and HarfBuzz | D16 |
 | No COLR in Regular/Strict | Forced-colours mode in Chrome drops COLR fonts; results are underlined instead | D27 |
 | Every font is abort-exact or fail-closed, never unsafe | HarfBuzz aborts silently mid-pipeline; SEAL (last forward pass) + REVEAL (Type 8) guarantee a blank, not a wrong number | D32, D33 |
 | Internal glyphs have zero advance | Needed for fail-closed | D33 |
-| Few passes; sanitizer use < 25% on the worst formula (including HarfBuzz ≤ 2.7's 8× budget) | Otherwise the WHOLE GSUB is silently dropped | D21, D23, RT2 |
+| GDEF ligature class holds the confirmed B digits (`baV`, `bsV`) and the blank `bq`, and nothing else | FETCH_A's fixed distance W+3 needs the first; SEAL's walk over only the result digits needs the second | D36, D38 |
+| Nested lookup calls per expression grow with its digits, not with W | HarfBuzz 2.6.4 allows `64 × length` calls and then refuses further ones silently | D38 |
+| Strict registers every RTL script tag with an empty language system | HarfBuzz 2.7 and older reverse RTL-script runs, so a backwards-typed expression would compute a false line | D41 |
+| Few passes; sanitizer use < 25% on the worst formula (including HarfBuzz ≤ 2.7's 8× budget; v2 uses 11.6% on 2.6.4, `hb-versions.json`) | Otherwise the WHOLE GSUB is silently dropped | D21, D23, RT2 |
 | Glyph order keeps wildcard classes in contiguous ID ranges | Glyph order alone can push a font over the sanitizer budget | RT2 |
 | CoreText growth stays under 128× the input length (target ≤ 64×) | Past that, CoreText skips all later lookups | D29 |
 | Keep the CLOSURE lookup | Without it, hb-subset drops deep glyphs | D34 |
-| Tests assert no aborts | An earlier "50×50 multiply works" claim was a masked abort | D32 |
+| Tests assert no aborts; the abort test classifies per expression (PARTIAL is allowed, WRONG is not) | An earlier "50×50 multiply works" claim was a masked abort | D32, D37 |
 
 **Host rules for any page using the font (README §host rules):**
 - no spaces inside an expression
+- `ss01` is display only; the abort test's burner groups use `cv01`–`cv13`
 - `white-space: nowrap` and `word-break: keep-all`
 - one text node
 - `unicode-bidi: isolate`
@@ -71,37 +81,38 @@ features, the Windows checks and the thesis-quality write-up.
 ## 3. Remaining work toward the final version (suggested order)
 
 1. **Windows/DirectWrite.** Collect the user's results (Chrome/Edge, Notepad, Word). If DirectWrite fails,
-   study why. `research/02-coretext-directwrite.md` has the theory. Add the outcome as a D-entry, and add
-   a row to the PLAN.md §6 table.
-2. **v2 adder.** Implement the 4-pass adder (D28, research/05: 106 glyphs, 62 rules, correct to W=32,000). Set
-   the width to the CoreText cap: + and − allow N ≤ 169 (research/06, per-operator table). Keep both fonts
-   fail-closed.
-3. **v2 multiply.** Implement the soroban-grid N×N multiply (D30; raster-scan lemma, research/08; prototype in
-   `research/artifacts/` and `research/08` prototype-abacus).
-   - Keep N ≤ 16. RT2 measured N=20/30 at 25–33% sanitizer use and multi-second freezes in Chrome.
-   - Measure the cost per expression.
-4. **v2 syntax.** Add:
+   study why. `research/02-coretext-directwrite.md` has the theory and `glyphcalc/tests/windows/` has the
+   test page. Add the outcome as a D-entry, and add a row to the PLAN.md §6 table. **Open.**
+2. **v2 adder.** **DONE** (D36): rod adder, W = 169, both fonts fail-closed. Cost per expression fixed in
+   D38. Remaining idea: a cheaper FETCH_B / FETCH_A (O(W²) per expression on modern HarfBuzz, D38).
+3. **v2 multiply.** **IN PROGRESS**: N×N multiplication at N = 20, being integrated from a prototype in
+   `.claude/worktrees/agent-ab14a85869d1b6179/` (design summary `research/v2-multiply.md` there; it claims
+   N = 2 to 24 verified, 22.5 ops per character on HarfBuzz 2.6.4 at N = 20, 21.9x growth; based on
+   `4ebbed3`, not yet merged or re-measured on `main`).
+   - Measure the cost per expression on the merged build, on all six HarfBuzz versions.
+4. **v2 syntax.** **IN PROGRESS (being designed):**
    - decimals (`1.5+2.25=`)
    - a negative first number
    - chains (`1+2+3=`, left to right)
-   - the `ss01` soroban bead display.
 
    Each new syntax needs RT1-style misread cases, in the form "correct or no result, never wrong".
-5. **Fix the residuals.**
-   - (Fixed, D40) The space guards used to look back only 8 spaces; they now cover any run length.
-   - Strict, on HarfBuzz ≤ 2.7, with Arabic LTR: wrong order. Consider a guard, or document it as a
-     platform limit.
-6. **CI.** Run RT2's 6 patched HarfBuzz builds in the test suite (budget % plus correctness). Its scripts
-   are in `research/artifacts/redteam-robustness/`. The compiled binaries and the HarfBuzz sources were
-   removed from the repo to save space; rebuild them with `hb/patch.py`.
-7. **v3, research.** Long division (SRT grid), precedence and brackets, formal verification, and the
-   multi-board fallback (D33; built, but only a 1.1–1.4× gain).
+   The `ss01` soroban bead display is **DONE** (D39). The demo page has no `ss01` switch yet.
+5. **Fix the residuals.** **DONE:**
+   - the NBSP guard (D40: any length)
+   - Strict with Arabic LTR on HarfBuzz ≤ 2.7 (D41: Strict off in RTL scripts; Regular documented)
+6. **CI.** **DONE:** the six HarfBuzz builds run inside `run_all.sh` (budget %, correctness, packed lines,
+   Arabic). Scripts are in `glyphcalc/tests/hb_versions/`; the builds are created by `build_harfbuzz.sh`
+   and the step prints SKIPPED if they are missing.
+7. **v3, research.** Not built. See `docs/versions/v3.md`: long division (SRT grid), precedence and
+   brackets, formal verification, and the multi-board fallback (D33; built, but only a 1.1–1.4x gain).
 8. **Write-up.**
-   - The thesis chapters: model and theorems (research/05), constructions (06, 08), engine limits
+   - The thesis chapters (`thesis/`): model and theorems (research/05), constructions (06, 08), engine limits
      (01–03), ethics (PLAN §8).
    - The contribution is narrowed after RT3 (PLAN §9). Do not overclaim novelty: prior art is in research/04.
 9. **Red-team the final build again.** Spawn 3 attackers (platforms, robustness, research), as for v1.
    Log every objection → defense → verdict → plan change in the DECISION-LOG.
+
+---
 
 ## 4. How to work here
 
@@ -134,3 +145,19 @@ features, the Windows checks and the thesis-quality write-up.
 
   Safari automation needs "Allow remote automation" turned on.
 - **Demo server:** `cd glyphcalc && python3 -m http.server 8000` → http://localhost:8000/demo/
+
+---
+
+## 5. Residuals and platform limits (documented, not fixed)
+
+| residual | status | log |
+|---|---|---|
+| NBSP guard looked back 8 spaces | **closed**: any run length | D40 |
+| Strict on HarfBuzz ≤ 2.7 with Arabic LTR: wrong order | **closed for Strict** (never computes in RTL scripts). Regular on ≤ 2.7: a backwards-typed expression in an RTL-script run computes a false line (10 of 10 test lines on 2.6.4); documented platform limit, browsers unaffected | D41 |
+| `3-5=-2` shows `3-5=-2-2` (a written answer with a sign or a point after `=`) | **fixed** (found by the syntax study) | D42 |
+| HarfBuzz 2.x output cap (32 × input length, floor 8,192) | a line of many one-digit sums can show no result at all. Measured on 2.6.4 with `1+1= ` repeated: 48 to 51 and 71 to 77 copies fail, 44 to 47 and 52 to 70 work. D38 says "about 48 or more"; the pattern is not monotonic. Never wrong | D38 |
+| Run splits (Firefox NBSP, WebKit per-element shaping) | unchanged since v1; Strict shows no result instead of a wrong one | RT1-1 |
+| DirectWrite, Android | untested | — |
+| Short sums about 2x slower than v1 | accepted price of W = 169 | D36 |
+| Coverage 86.7% (v1: 91.5%) | the unobserved mappings have not been shown unreachable | — |
+

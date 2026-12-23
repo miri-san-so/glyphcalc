@@ -607,6 +607,10 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     HarfBuzz 2.x, and the WHOLE line shows no result (fail-closed).
   - Longer sums grow less. Keeping all packed lines under 32× would need W ≤ 154. Not adopted: the
     case is artificial and safe.
+- **Correction (docs pass, measured on 2.6.4):** the buffer-cap limit depends on how the buffer
+  happens to grow, so the threshold is not clean. `"1+1= " × n` shows no result on the whole line for
+  n = 48–51 and 71–77, and computes every sum for n = 44–47, 52–70, 78 and 79. A line is always either
+  fully correct or blank, never wrong.
 - **Remaining cost (noted for later):**
   - On modern HarfBuzz the time goes to FETCH_B / FETCH_A: each rod's backtrack scans W+1 wildcard
     positions for each of 10 digit rules, which is O(W²) per expression: ~4.5 ms for 169+169,
@@ -696,6 +700,36 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   HarfBuzz shapes RTL on every version and no browser produces) with ` =5-3 `. Regular on 2.6.4: 10/10
   backwards lines computed (the documented limit); Strict: 0 on every version.
 - **Status:** ADOPTED (Strict). Regular: documented limit.
+
+## D42. A signed or decimal number after `=` guards the `=` (misread fixed)
+- **Found by:** the v2 syntax study's misread suite (sub-agent, research/v2-syntax.md). Re-verified on
+  main before acting.
+- **Before:** the RT1 right guard covered `=` followed by a digit, `=`, or spaces and then a digit. It did
+  not cover a written answer with a sign or a point. The oracle encoded the same gap, so no test
+  could fail. Both fonts showed:
+  - `3-5=-2` as `3-5=-2-2`
+  - `7-9= -2` as `7-9=-2 -2`
+  - `2+2=.5` as `2+2=4.5`
+  - `1+1=+2` as `1+1=2+2`
+- **After:**
+  - TAG leaves `=` untouched when it is followed, directly or across any run of spaces, by
+    `+ - − .` and then a digit. The across-spaces case uses the spG chain of D40.
+  - A signed number never starts a valid expression, because a sign is a bad predecessor of A. So
+    the guard holds even when an A tag follows the sign: `2+2= -3+5=` shows nothing.
+  - `testlib.Oracle.signed_number_at` states the same rule.
+  - Unchanged: `2+2=-` (no digit after the sign) and `1+1=-x` still compute, and `2+2= 3+5=` still
+    computes both.
+- **Evidence:**
+  - 9 new hand-written RT1 cases; RT1 79/79 in both fonts.
+  - HarfBuzz Regular 42,772/42,772 and Strict 42,812/42,812, 0 aborts.
+  - Full `run_all.sh --no-safari`: **ALL GREEN**.
+    - Exhaustive HarfBuzz: Regular 167,472/167,472, Strict 167,512/167,512.
+    - Abort sweeps: 0 wrong; v1 control 779 wrong.
+    - Browsers: Chrome 53/53, Firefox 52/52, WebKit 48/48.
+    - Live typing: 0 genuine failures.
+    - Version matrix: 12/12.
+- **Status:** ADOPTED. When the v2 syntax lands (negative first operand), "unless it starts another
+  expression" will release the guard for signed operands, as research/v2-syntax.md specifies.
 
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,

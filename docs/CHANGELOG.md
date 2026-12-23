@@ -6,7 +6,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | Version | Status | Page | Git |
 |---|---|---|---|
 | v1.0 | released 2026-12-23 | [versions/v1.md](versions/v1.md) | tag `v1.0` |
-| v2.0 | in progress | [versions/v2.md](versions/v2.md) | `main` |
+| v2.0 | in progress (`main` at `90c18a4`) | [versions/v2.md](versions/v2.md) | `main` |
 | v3 | planned (research) | [versions/v3.md](versions/v3.md) | — |
 
 ---
@@ -23,7 +23,8 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
   A 169+169-digit sum takes about 4 ms, inside one screen frame.
 
 ### Smaller font
-- 1,524 glyphs instead of 2,074. The WOFF2 is 15 KB instead of 19 KB (D36).
+- 1,537 glyphs instead of 2,074. The Regular WOFF2 is 15.5 KB instead of 19.2 KB
+  (`build/GlyphCalc-Regular.stats.json`; D36 gave 1,524 and 15.3 KB before `ss01` was added).
 
 ### Faster, still fail-closed reveal
 - **Before:** REVEAL tried one rule per distance from `=`, so its cost grew with the square of the
@@ -38,9 +39,46 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 - **After:** any well-formed + or − sum after `= ` releases the guard, even one too long to compute
   itself. So `2+2=` shows `4` there. `2+2= 5` is unchanged: no result (D36).
 
+### Cost per sum no longer grows with the width (D38)
+- **Before:** on HarfBuzz 2.6.4, `1+1= 1+1= 1+1=` showed results for the first two sums only. Each
+  sum made about 350 internal calls (550 for −), and that old version allows 64 per character.
+  v1 computed 60 packed sums on the same build.
+- **After:** a rod above both numbers is blanked as soon as the carry is known, and the sealing pass
+  skips blank rods. The calls now grow with the number of result digits, not with the width.
+  Packed lines are correct on all six HarfBuzz versions tested (2.6.4 to 15.2.0), both fonts.
+- **Still true:** HarfBuzz 2.x also limits the output size. On 2.6.4, a line of many one-digit sums
+  can show no result at all (measured: 48 to 51 and 71 to 77 sums of `1+1= `). Never a wrong
+  digit.
+- **Minus sign:** it now sits on the blank rod just before the first digit.
+
+### `ss01`: results drawn as soroban rods (D39)
+- **Before:** results were always underlined 7-segment digits.
+- **After:** with `font-feature-settings: "ss01"` each result digit is a soroban rod (one heaven
+  bead worth 5, four earth beads worth 1). `−`, `r` and `E` stay as they were. It is display
+  only: the lookup that draws the beads only reads finished digits. The calculating lookups are
+  still `rlig` only.
+- **Cost:** 10 glyphs, about 70 bytes of GSUB.
+
+### Spaces of any number (D40)
+- **Before:** the checks that stop `1 000+1=` and `2+2= 5` from computing looked back at most 8
+  spaces. `1` + 9 no-break spaces + `000+2=` gave `2`.
+- **After:** two glyphs that look like a space pass the answer along any run of spaces. 100 spaces
+  work. No new lookup, same cost per glyph.
+
+### Right-to-left scripts (D41)
+- **Before:** on HarfBuzz 2.7 and older (old Linux apps, not browsers), text in Arabic, Hebrew and
+  other right-to-left scripts reaches the font reversed. An expression typed backwards after such
+  text computed a false line (`=99+21` showed `111=99+21`).
+- **After:** Strict does not calculate in any right-to-left script, on any engine. Regular still
+  does, which is correct from HarfBuzz 2.8 and documented as a limit before that.
+
 ### Unchanged
 - × and ÷ still take one digit after the operator and up to 20 digits before it.
 - Syntax, the three fonts, the host rules, and every invariant in HANDOFF.md §2.
+
+### Still in progress
+- N×N multiplication (20 digits by 20 digits) and syntax extensions (decimals, a negative first
+  number, chains). Not on `main` yet. See [versions/v2.md](versions/v2.md) section 12.
 
 ---
 

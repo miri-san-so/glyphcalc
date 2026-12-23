@@ -1,7 +1,7 @@
 {
  "style": "Strict",
  "max_digits": 20,
- "lines": 67273,
+ "lines": 67282,
  "aborted_lines": 0,
  "wrong_lines": 0,
  "wrong_examples": [],
@@ -21700,5 +21700,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 40.0
+ "seconds": 62.2
 }
