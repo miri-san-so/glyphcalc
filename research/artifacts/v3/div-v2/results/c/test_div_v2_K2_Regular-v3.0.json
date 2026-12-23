@@ -10,7 +10,7 @@
    "failures": 0,
    "aborts": 0,
    "property_checks": 2440,
-   "seconds": 2.9,
+   "seconds": 2.84,
    "examples": []
   },
   "lengths": {
@@ -42,7 +42,7 @@
    "failures": 0,
    "aborts": 0,
    "property_checks": 0,
-   "seconds": 0.59,
+   "seconds": 0.57,
    "examples": []
   },
   "every-b": {
@@ -58,7 +58,7 @@
    "failures": 0,
    "aborts": 0,
    "property_checks": 122000,
-   "seconds": 87.39,
+   "seconds": 85.03,
    "examples": []
   },
   "context": {
@@ -66,7 +66,7 @@
    "failures": 0,
    "aborts": 0,
    "property_checks": 12,
-   "seconds": 0.17,
+   "seconds": 0.16,
    "examples": []
   },
   "ss02": {
@@ -74,7 +74,7 @@
    "failures": 0,
    "aborts": 0,
    "property_checks": 0,
-   "seconds": 4.15,
+   "seconds": 4.02,
    "examples": []
   }
  }

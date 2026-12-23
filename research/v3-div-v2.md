@@ -1,7 +1,8 @@
 # v3 item 2.1 on the v2.1 engine: division by a multi-digit divisor
 
-Branch `v3-div` (from main = v2.1, D55, b2920fe + explainer 06c42cb). Status: **design + prototype of
-display option (c) behind a build flag (§1, §3, §4; measured in §6)**. The user chose display option (c)
+Branch `v3-div` (from main = v2.1, D55, b2920fe + explainer 06c42cb). Status: **in the v3.0 fonts with K = 2
+(merged onto `v3-rc`, §11; D58 draft)**; before the merge: design + prototype of display option (c) behind a
+build flag (§1, §3, §4; measured in §6). The user chose display option (c)
 after the first round (option (a), `q r rem`, built and measured; kept in §9). Nothing here changes
 the default fonts: with the flag off, `SOURCE_DATE_EPOCH=1798000000` builds of Regular, Strict and LCD
 are md5-identical to the committed v2.1 fonts (MEASURED, §6.1).
@@ -602,7 +603,8 @@ K = 4 78.0×, MEASURED by CoreText and HarfBuzz).
   `q r rem` (two forms for look-alike divisions). K = 3 and 4 under (c) break the 64× target.
 - **Open:** `12/25=` and similar dates compute (policy, with the user); run splits inside A (v3 fix
   list).
-- **Status:** PROPOSED (prototype); not merged.
+- **Status:** PROPOSED; merged onto `v3-rc` as the default of all three v3.0 fonts with K = 2 (§11:
+  `run_all.sh --no-safari --parallel` ALL GREEN on the merged fonts). Not tagged; real Safari and DirectWrite not run.
 
 
 ## 9. History: the option (a) build (first round, superseded by (c))
@@ -778,3 +780,75 @@ REVEAL_EQ stays right after REVEAL. They are not interleaved.
 - The 14.2.1 ops share and the 2.6.4 packed-line limit. Six more passes (tiers) and REVEAL_EQ each walk the long grid buffers.
 - The abort sweeps.
 - Browsers, PDF and live typing on the final fonts.
+
+
+## 11. Merged onto v3-rc: the grid is the default of v3.0 (2026-12-24)
+
+`v3-div` was merged into `v3-rc` (3eff286: tiers W1 = 20 and `=?` stacked:D) as a merge commit (8225b63), following
+§10.6. Labels as before: MEASURED = run on this machine.
+
+### 11.1 What changed in the merge
+- `constants.DEFAULT_DIV_DIGITS = 2`. `build_font.py --div-digits K` follows the rule of `--tier1-digits` and
+  `--qmark`: anything but the default needs `--variant-name` and `--output-dir`; `--div-digits 0` builds one-digit
+  division only. The GlyphCalc Div naming (`div_basename`, `is_prototype`) is gone, and so is the test tree of §10.1
+  (`make_test_tree.sh` is kept for the record).
+- One `constants.top_level_lookups(tier1_digits, qmark, div_digits)`: the tiered or chain base, KDIV_FORM after
+  CONFIRM, the grid passes before LOCAL, REVEAL_EQ after REVEAL. 54 top-level lookups, 48 under `rlig`.
+- Glyph order: the v2.1 glyphs (the grid's result extras inside their families, §10.2), then `eqShown` and
+  `qmarkTail`, then the grid glyphs. `qmark_inventory` no longer returns early.
+- `=?` and the grid: the grid's confirmed `=` forms kdEq, kdEq0 and kdEqR draw `=?` like eqD. The candidate kdEqT
+  stays plain, like eqDT. They are listed in the display map's `qmark_glyphs`. The sealed grid `=` is `eqDone`,
+  so REVEAL_EQ needed no change.
+- Sanitizer: the merged font had 2,051 / 2,054 subtables, so 8 full walks no longer fit the 16,384 cap and
+  `measure_sanitizer_budget` failed its gate (7 walks, 14.29%). KDIV_FREAD's ten context-free rod fallbacks now
+  share one subtable at the end of the lookup. No later rule covers a rod whose fallback moved, so the behaviour
+  is the same; every suite below ran on the result. That gives 2,042 / 2,045 subtables and 8 walks again
+  (12.46% / 12.48%). The margin is small: 2,048 subtables is the limit for 8 walks.
+- Harness: `testlib.build_options` is the one display-map reader. `test_invariants` reads W1, the qmark drawing and
+  K of the build under test. `unreachable_mappings(max_digits, tier1_digits, defined)`. Browsers, PDF and live
+  typing keep both row sets; the demo page in live typing types the grid cases but not the `=?` cases (its pixel
+  check has no `=?` state, as on `v3-rc`). The proof model skips KDIV_FORM as a display lookup.
+- New interaction lines (`testlib.grid_interaction_lines`), in `test_harfbuzz` (suite `grid-merge`), the abort
+  corpus (uharfbuzz forced aborts and the 24 engine sweeps) and CoreText:
+  - grid divisions next to `+` / `−` sums on the long tier;
+  - A of 20 digits (computes) and 21 digits (not recognised: a bare `=`);
+  - an over-limit `×` (`=?`) beside grid results;
+  - a typed `…` next to a result and next to the cut marker.
+- `test_coretext` measures the grid's growth (`GRID_MINIMAL_INPUTS`: `1/10=`, `1000/37=`, `1/97=`, the widest).
+
+### 11.2 Results on the merged fonts (MEASURED)
+
+`--div-digits 0 --variant-name OneDigitDiv`: GSUB, GDEF, glyf, hmtx, cmap, post and COLR are byte-identical to the
+v3-rc fonts before the merge (all three styles).
+
+| | Regular | Strict |
+|---|---|---|
+| glyphs / lookups (top-level) / subtables | 4,004 / 163 (54) / 2,042 | 4,004 / 163 (54) / 2,045 |
+| GSUB / TTF / WOFF2 | 303,166 / 490,356 / 58,100 B | 303,624 / 490,848 / 58,248 B |
+| against `--div-digits 0` (v3-rc before the merge) | +595 glyphs, +19 lookups, GSUB +113,894 B, WOFF2 +18,764 B | |
+
+`SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --no-safari --parallel --jobs=3`: 22 steps, 1,655 s wall,
+**ALL GREEN, 0 SKIPPED**. The build reproduced the committed fonts. Log:
+`research/artifacts/v3/rc/run_all-parallel-no-safari-div.log`.
+
+| step | result |
+|---|---|
+| invariants | 390 / 390 (sanitizer checks run as their own steps) |
+| HarfBuzz 15.0 suites | 471,949 / 471,994 lines, 0 failures, 0 aborts; `=?` check 468,919 / 468,964 lines, 2,024 / 1,834 marks = expected, 0 next to a result; `ss02` 160,560 / 160,576 |
+| coverage | 115,023 / 115,052 lines, 0 wrong; reachable 20,237 / 20,237; 6,412 proven unreachable; 0 reachability failures; all length pairs (div 40) |
+| forced aborts (uharfbuzz 15.0) | 16,714 / 16,660 aborted shapings, 0 WRONG; `=?` 0 MISLEADING, 0 FALSE_MARK; the bare `=` cases are cuts in GLUE, TAG and CONFIRM (and the burners); **every cut in the 17 KDIV_* lookups that run leaves `=?` or the correct result** (Regular 16,699 marked, 0 unmarked) |
+| 24 engine sweeps (2.6.4 … 15.2.0, both fonts, plain and `ss02`) | 378,122 cut shapings, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; 0 unmarked in any KDIV_* lookup; the gaps are GLUE 43,012, CONFIRM 34,038 and TAG 16,002; pending blocks only on 15.2.0 |
+| sanitizer budget | 8 full walks fit (12.46% / 12.48% of the cap); `test_hb_versions` worst 10.84% on 2.6.4 (limit 25%) |
+| HarfBuzz versions | 12 / 12 runs pass; 5,024 / 5,068 cases per version; packed lines 172 / 172 correct on every version, 2.6.4 included |
+| CoreText (re-run after adding the grid inputs) | 3,580 / 3,580 each; streams identical to HarfBuzz 3,571 / 3,571; worst growth **59.6×** (`1/10=`, Regular), 49.83× (`=1/97=`, Strict); target 64× |
+| outline decoder | 61,219 / 61,256; subsets 226 / 226 each |
+| browsers | Chrome 114 / 114, Firefox 112 / 112, WebKit 103 / 103 (known limitations only) |
+| PDF text | 31 / 31 (Regular) and 21 / 21 (Strict) on Chrome, WebKit and Firefox |
+| live typing | 0 genuine failures; the control detects the bug |
+
+`test_div_v2` at K = 2 on the merged fonts: 145,943 lines per style (exhaustive 134,200: A of 1 to 3 digits × B of 1 to 2 digits as typed, §6), 0 failures, 0 aborts, on the final committed fonts (Regular md5 57ac5ee1…).
+
+**Not measured on the merged fonts:** the HarfBuzz 14.2.1 op share and the 2.6.4 packed-line limit for grid
+divisions (§6.4 measured them on the v2.1 engine: 21.9%, and a blank line from 23 to 28 short divisions;
+ESTIMATE: unchanged, since tiers and REVEAL_EQ do not touch a division's buffer except as one more pass each);
+median shaping time of a grid division; real Safari; DirectWrite.
