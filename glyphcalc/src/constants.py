@@ -151,9 +151,15 @@ FULLWIDTH_DIGIT_NAMES = tuple(f"uni{0xFF10 + value:04X}" for value in range(10))
 APOSTROPHE_LIKE = {"quoteleft": "\u2018", "quoteright": "\u2019"}
 GLYPH_COMBINING_MARK = "combiningmark"
 COMBINING_MARK_RANGE = range(0x0300, 0x0370)
-# How many spaces the space rules look through: `1 000+1=` (a digit, 1..K spaces, then A) is
-# not an expression, and `2+2= 5` ('=', 1..K spaces, then a digit) is left untouched.
-MAX_GUARD_SPACES = 8
+# Space runs of ANY length are looked through (no bound): `1 000+1=` (a digit, spaces, then A) is
+# not an expression, and `2+2= 5` ('=', spaces, then a digit) is left untouched. Two state glyphs
+# carry the answer along a run so each decision reads only the adjacent glyph (D37): TAG marks
+# every space that has a digit to its right across spaces (GLYPH_SPACE_BEFORE_DIGIT, right to
+# left); CONFIRM marks every space that has a digit to its left across spaces
+# (GLYPH_SPACE_AFTER_DIGIT, left to right). Both keep the space advance and an empty outline.
+GLYPH_SPACE_BEFORE_DIGIT = "spG"
+GLYPH_SPACE_AFTER_DIGIT = "spD"
+SPACE_STATE_GLYPHS = (GLYPH_SPACE_BEFORE_DIGIT, GLYPH_SPACE_AFTER_DIGIT)
 CHAR_LETTER_R = "r"
 CHAR_LETTER_E = "E"
 DIGIT_CHARS = "0123456789"
