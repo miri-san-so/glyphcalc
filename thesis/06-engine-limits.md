@@ -34,7 +34,7 @@ research/03; RT2]. DirectWrite was **not tested**.
 | 10 | LookupList Offset16: about 6,550 distinct lookups ideal; fontTools fails near 3,346 distinct Extension lookups | Format and packer | Build error. Not a format cap: Geist Mono Highlight ships 3,603 lookups | No | Constant-pass designs use few lookups | research/01 §7.5; D13 |
 | 11 | **CoreText growth cap**: if the glyph count at any stage exceeds 128 × the input length, every later lookup is skipped | CoreText and Safari 17.6 (HarfBuzz has no such limit in these tests) | Raw intermediate glyphs shown; worst case is the shortest valid input (`1+1=` allows 512 glyphs) | Yes | Per-operation width limits: ÷1 digit 254, ×1 digit 253, +/− 169, N×N × 127, long division 39 (D29, for the theory-track designs). At D43 v2 shipped + and − at W = 169, the D29 width; with rods, `1+1=` peaked at 174 glyphs, 43.5× (Strict 35.0×). In the release candidate the 169 rods carry 160 integer and 8 fraction digits, and `1+1=` grows to 193 glyphs, 48.25× (Strict `=1+1=` 38.8×), inside the 64× target and the 128× cap. The worst product is `1*2=` at 21.25× (Strict 17.2×; the D43 prototype's worst was 21.9×). CoreText oracle: 2,402 / 2,402 per font at D43; 3,055 / 3,055 in the release candidate, streams 3,046 / 3,046 | D29; research/02 §4.3; D31; D36; D43; D53; v2 §5, §10; report: coretext-*.json |
 | 12 | CoreText typesetter cutoff at 10,240 UTF-16 units | Raw `CTTypesetter`, `CTLine`, `CTFramesetter`. Not Safari, not TextKit 1 | No GSUB at all, type 1 included, unless `kCTTypesetterOptionAllowUnboundedLayout` | Yes | Documented host constraint | research/02 §0.6, §4.2 |
-| 13 | Run splitting at inline markup, line wrap, fallback, bidi, and others (Section 6.4) | Chrome, Firefox, Safari | Missing result, or a **wrong** answer when a valid-looking suffix remains. The v2 syntax adds split points: after a decimal point (`1.5+1=` read as `5+1=`), before a sign (Firefox NBSP: `5␣-1.5+2=` draws `0.5`, RT5-B B1), and Firefox's 32,760-character cut inside a decimal (RT5-B B2) | Yes | Strict font; host rules; blockers. The RT5 cases are open (D54 pending) | RT1-1; D18, D27; research/03; research/v2-syntax §6; RT5-B |
+| 13 | Run splitting at inline markup, line wrap, fallback, bidi, and others (Section 6.4) | Chrome, Firefox, Safari | Missing result, or a **wrong** answer when a valid-looking suffix remains. The v2 syntax adds split points: after a decimal point (`1.5+1=` read as `5+1=`), before a sign (Firefox NBSP: `5␣-1.5+2=` draws `0.5`, RT5-B B1), and Firefox's 32,760-character cut inside a decimal (RT5-B B2) | Yes | Strict font; host rules; blockers. D54 fixed the signed-chain cases (a sign needs an in-run space); the Firefox unsigned NBSP split remains | RT1-1; D18, D27; research/03; research/v2-syntax §6; RT5-B |
 | 14 | `rlig` and `calt` run in different stages under the Arabic shaper | HarfBuzz when script resolves to Arabic (Chrome with Arabic text nearby; Firefox with `lang=ar`) | Pipeline runs twice; `129+871=10001000` | Yes | `rlig` only; regression test | D25; RT2-1; research/03 §0 item 2 |
 | 15 | Chrome reuses old shaping for edited text | Chrome (LayoutNG `ReusingTextShaper`) | Typing `…+1=` shows no result | Yes | First lookup (GLUE) makes adjacent pairs of expression glyphs a no-op match, flagging them unsafe-to-break | D26; research/03 §0 item 1, §3.2, §4.3 |
 | 16 | AAT `morx` disables GSUB | CoreText and HarfBuzz 14.2.1 (horizontal text) | GSUB ignored entirely | Yes | No `morx` table, ever | D16; research/02 §0.2 |
@@ -190,11 +190,11 @@ Every GlyphCalc font belongs to one class [D33; research/05 §1.2]:
    which writes only hidden glyphs before SEAL. With several expressions on a line, an abort inside SEAL
    leaves some expressions with exactly their result and the rest with none; D37 names this PARTIAL and
    counts it as fail-closed. The v2 forced-abort sweep: 15,626 aborted shapings per font, 0 WRONG [D37;
-   v2 §10]. Release candidate: 4,150 (Regular) and 4,102 (Strict) uharfbuzz aborts with per-lookup thresholds,
-   and 141,092 aborts on six real HarfBuzz versions, 0 WRONG [D53; Chapter 4 §4.10.3].
+   v2 §10]. Release candidate: 4,115 (Regular) and 4,102 (Strict) uharfbuzz aborts with per-lookup thresholds,
+   and 139,561 budget-cut shapings on six real HarfBuzz versions, 0 WRONG (141,092 at the pre-D54 RC) [D54; Chapter 4 §4.10.3].
 2b. **Fail-closed with pending blocks (HarfBuzz 15.2+, D51).** The same fonts on an engine that stops every
    lookup at an abort: an expression shows its result, nothing, or pending blocks (▮) possibly followed by
-   the true last glyphs of its result, never a number that is not its result. Pending outcomes were 11,273
+   the true last glyphs of its result, never a number that is not its result. Pending outcomes were 10,203
    (Regular) and 11,277 (Strict) of the 15.2.0 sweeps, 0 WRONG; a control with the pre-D50 font gave 5,948
    WRONG [report: abort-engines.json, abort-engines-control.json].
 3. **Unsafe.** A type 8 pass turns a half-finished forward pass into visible digits: a plausible wrong
@@ -305,7 +305,7 @@ Firefox splitting at NBSP when a line has no ordinary space, giving a wrong `1 0
 [RT1-3; RT2 follow-up]. The v2 syntax widened the Regular-only part of this residual: a split after a
 decimal point (`1.5+1=` read as `5+1=`), and, in Firefox, an NBSP split before a sign, so that `5␣-1.5+2=`
 draws `0.5` and `10␣-3+5=` draws `2` in Regular; Chrome, WebKit and Strict show nothing [research/v2-syntax
-§6; RT5-B B1]. Both are open; D54 (pending) tests a rule that a leading sign needs an in-run space. A third residual, Strict showing `=12+3=` as `42=12+3=` in Arabic-script runs on
+§6; RT5-B B1]. D54 closed the signed case with a rule that a leading sign needs an in-run space; an unsigned decimal after the split (`1\u00a0000.5+1=` shows `1.5` in Regular, nothing in Strict) remains open. A third residual, Strict showing `=12+3=` as `42=12+3=` in Arabic-script runs on
 HarfBuzz 2.7 and earlier, is closed: Strict never computes in a right-to-left-script run (D41). On those
 versions Regular still computes backwards-typed expressions in such runs as a false line (row 24); this is
 a documented limit of Regular, and Strict is the font to use there [D41; v2 §8].
@@ -334,9 +334,9 @@ Where CoreText differs:
   product in the CoreText report is `1*2=`, 85 glyphs (21.25×; Strict 17.2×) [v2 §5; D36; D43]. In the
   release candidate the same 169 rods hold 160 integer and 8 fraction digits, and the operands are padded to
   F = 8 fraction glyphs first, so `1+1=` peaks at 193 glyphs (48.25×; Strict `=1+1=` 194 glyphs, 38.8×), still
-  inside 64× [D52; D53; report: coretext-*.json]. The CoreText checks (3,055 / 3,055 lines per font, glyph
-  streams equal to HarfBuzz on 3,046 / 3,046) ran on macOS CoreText; real Safari was last run on a D43-era
-  build and not on the release candidate (Chapter 5).
+  inside 64× [D52; D53; report: coretext-*.json]. The CoreText checks (3,163 / 3,163 lines per font, glyph
+  streams equal to HarfBuzz on 3,154 / 3,154) ran on macOS CoreText; real Safari 17.6 passed the in-page check on
+  the release build, 86 / 86 (Chapter 5).
 - **10,240 UTF-16 unit cutoff** for raw CoreText typesetting; Safari and TextKit 1 are unaffected
   [research/02 §0.6].
 - **Space.** Safari breaks context at U+0020 even with `optimizeLegibility`; NBSP keeps it [research/02 §0.3].
@@ -482,7 +482,7 @@ The thesis treats the following as findings about the standard and not only abou
   15.1, false for 15.2 and later (D51). Corrected in this revision, with Chapter 3 §3.5.
 - D51 was written with 13 sealed glyphs drawn as blocks; there are 14 since D53 (`hsPoint`; RT5-B B6). The
   entry now notes this, but still speaks of a "13-glyph allow-list".
-- D53 gives 11,277 pending outcomes on 15.2.0: that is Strict; Regular is 11,273 [report: abort-engines.json].
+- D53 gives 11,277 pending outcomes on 15.2.0: that is Strict; Regular was 11,273 then and is 10,203 after D54 [report: abort-engines.json].
 - RT5-B's summary says about 478,000 per-op cuts; its table sums to 481,283.
 - D18 and PLAN §6 rule 1 versus research/03 on spaces.
 - research/03 row 9 versus RT1-1 on `<wbr>`; research/03 row 12 and D27 versus RT1-1 on colour spans in Safari.
