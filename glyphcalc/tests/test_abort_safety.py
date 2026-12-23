@@ -15,7 +15,7 @@ place stay. A font is
 Method: a test copy of the font gets BURNER passes in front of the whole pipeline. Each burner
 pass is a chain lookup that matches every glyph and calls an identity lookup, so it costs a fixed
 number of ops per glyph and changes nothing. The burners are split into 13 groups of 1, 2, 4, ...,
-4096 aliased passes, each group under its own feature ss01..ss13, so ONE compiled font can burn any
+4096 aliased passes, each group under its own feature cv01..cv13 (not ss01: that is the bead display, D39), so ONE compiled font can burn any
 number B = 0..8191 of passes just by switching features on. For every test line we find the
 largest B without an abort (binary search), then sweep B upward: each step moves the abort point
 a few ops earlier through the pipeline, from REVEAL back to the burners themselves. Every output
@@ -47,7 +47,7 @@ import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
 BURNER_GROUP_COUNT = 13
-BURNER_FEATURE_PREFIX = "ss"
+BURNER_FEATURE_PREFIX = "cv"
 EXTENSION_TYPE = constants.EXTENSION_LOOKUP_TYPE
 CHAIN_CONTEXT_TYPE = 6
 CONTEXT_TYPE = 5

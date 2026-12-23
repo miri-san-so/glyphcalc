@@ -48,6 +48,7 @@ last glyph become visible, and REVEAL (Type 8) uncovers the sealed glyphs from r
 
 from dataclasses import dataclass
 
+import bead_glyphs
 import constants
 
 DIGIT_VALUES = range(constants.RADIX)
@@ -457,6 +458,9 @@ def build_inventory(max_digits):
         add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
             add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR), is_result=True)
+        # ss01 soroban rods (D39): raw outlines from bead_glyphs, shown in place of result digits.
+        for value in DIGIT_VALUES:
+            add(bead_glyphs.bead_glyph_name(value), str(value), None, is_result=True)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error

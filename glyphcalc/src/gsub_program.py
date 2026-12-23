@@ -68,6 +68,7 @@ is what makes the top-rod overflow test sound: when an operand is shorter than W
 glyph lies inside the read window and is not in the FETCH_B wildcard class.
 """
 
+import bead_glyphs
 import constants
 import glyph_inventory as inventory
 
@@ -960,8 +961,28 @@ def emit_gdef(writer, glyph_order):
         raise RuntimeError(f"emit_gdef failed: {error}") from error
 
 
+def emit_beads(writer):
+    """Emit BEADS (Type 1, after REVEAL, under ss01 only): visible result digits become soroban rods.
+
+    Display only (D39): it reads nothing but the finished, visible result digits, so it cannot
+    change what a result says, and with ss01 off it never runs.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        visible_digits = [inventory.HIDDEN_TO_VISIBLE[hidden_digit(value)][0] for value in DIGITS]
+        beads = [bead_glyphs.bead_glyph_name(value) for value in DIGITS]
+        writer.begin_lookup(constants.LOOKUP_BEADS)
+        writer.rule(f"sub {glyph_list(visible_digits)} by {glyph_list(beads)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_beads failed: {error}") from error
+
+
 def emit_features(writer):
-    """Register every top-level lookup under rlig only (decision D25).
+    """Register every computing lookup under rlig only (decision D25), and the display-only
+    BEADS lookup under ss01 only (D39).
 
     Args:
         writer: FeaWriter.
@@ -970,8 +991,13 @@ def emit_features(writer):
         for feature_tag in constants.FEATURE_TAGS:
             writer.line(f"feature {feature_tag} {{")
             for lookup_name in constants.TOP_LEVEL_LOOKUPS:
-                writer.line(f"{INDENT}lookup {lookup_name};")
+                if lookup_name not in constants.DISPLAY_LOOKUPS:
+                    writer.line(f"{INDENT}lookup {lookup_name};")
             writer.line(f"}} {feature_tag};")
+        writer.line(f"feature {constants.BEAD_FEATURE_TAG} {{")
+        for lookup_name in constants.DISPLAY_LOOKUPS:
+            writer.line(f"{INDENT}lookup {lookup_name};")
+        writer.line(f"}} {constants.BEAD_FEATURE_TAG};")
     except Exception as error:
         raise RuntimeError(f"emit_features failed: {error}") from error
 
@@ -1007,6 +1033,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_zeros(writer)
         emit_seal(writer)
         emit_reveal(writer)
+        emit_beads(writer)
         glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
         emit_closure(writer, glyph_order)
         emit_gdef(writer, glyph_order)

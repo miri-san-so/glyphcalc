@@ -35,6 +35,7 @@ from fontTools.ttLib.tables import otTables
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import bead_glyphs  # noqa: E402
 import constants  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines as outlines  # noqa: E402
@@ -81,6 +82,8 @@ def build_raw_outline(glyph_name):
     try:
         if glyph_name in constants.DIGIT_NAMES:
             return outlines.draw_contours(outlines.digit_contours(constants.DIGIT_NAMES.index(glyph_name)))
+        if bead_glyphs.bead_digit_value(glyph_name) is not None:
+            return outlines.draw_contours(bead_glyphs.bead_contours(bead_glyphs.bead_digit_value(glyph_name)))
         if glyph_name == constants.GLYPH_GHOST:
             return outlines.draw_contours(outlines.ghost_eight_contours())
         if glyph_name == inventory.GLYPH_UNDERBAR:
@@ -160,7 +163,8 @@ def add_color_layers(font, glyph_specs):
     try:
         layers = {}
         for spec in glyph_specs:
-            if spec.is_result:
+            # Bead rods (raw outlines, D39) keep their own look in every font: no LCD ghost layer.
+            if spec.is_result and spec.component is not None:
                 layers[spec.name] = [
                     (constants.GLYPH_GHOST, constants.GHOST_PALETTE_INDEX),
                     (inventory.result_layer_glyph(spec), constants.FOREGROUND_PALETTE_INDEX),

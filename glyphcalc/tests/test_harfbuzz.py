@@ -40,6 +40,10 @@ SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
 MAX_FAILURES_SHOWN = 8
 CASES_PER_LENGTH_PAIR = 3
 OVERFLOW_SEED = 36
+BEAD_SAMPLE_SIZE = 3000
+BEAD_FEATURE = "ss01"
+BEAD_PREFIX = "bead"
+VISIBLE_RESULT_PREFIX = "res"
 OVERFLOW_RANDOM_LINES = 120
 STYLE_BOUNDARY = {
     constants.STYLE_REGULAR: constants.BOUNDARY_LOOSE,
@@ -456,6 +460,43 @@ def strip_marks(text):
         raise RuntimeError(f"strip_marks failed: {error}") from error
 
 
+def run_bead_checks(shaper, display_map, oracle, lines):
+    """Check the ss01 soroban display (D39) on a sample of lines; return (cases, failures).
+
+    With ss01 on, every line must still decode to the oracle's rendering (bead rods display as
+    their digit) and no 7-segment result digit may remain; with ss01 off no bead rod may appear.
+
+    Args:
+        shaper: HarfBuzzShaper.
+        display_map: from testlib.load_display_map.
+        oracle: testlib.Oracle.
+        lines: input lines to check.
+    """
+    try:
+        failures = []
+        visible_digits = {f"{VISIBLE_RESULT_PREFIX}{value}" for value in range(testlib.constants.RADIX)}
+        for text in lines:
+            expected = oracle.render(text, mark_results=True)
+            names, clusters, succeeded = shaper.shape_full(text, {BEAD_FEATURE: True})
+            actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+            problem = None
+            if not succeeded:
+                problem = "aborted with ss01"
+            elif actual != expected:
+                problem = "ss01 differs from oracle"
+            elif visible_digits.intersection(names):
+                problem = "ss01 left a 7-segment result digit"
+            else:
+                plain_names, _plain_clusters, _plain_ok = shaper.shape_full(text)
+                if any(name.startswith(BEAD_PREFIX) for name in plain_names):
+                    problem = "bead rod without ss01"
+            if problem:
+                failures.append({"input": text, "problem": problem, "expected": expected, "actual": actual})
+        return len(lines), failures
+    except Exception as error:
+        raise RuntimeError(f"run_bead_checks failed: {error}") from error
+
+
 def run_suite(shaper, display_map, oracle, lines, expected_lines):
     """Shape and check one suite; return (failures, abort count, oracle disagreements).
 
@@ -553,11 +594,24 @@ def run_feature_variants(shaper, display_map, oracle, prefix):
         # runtime checks above alone would not catch a regression to calt+rclt+rlig.
         from fontTools.ttLib import TTFont
 
-        feature_tags = sorted({record.FeatureTag for record in
-                               TTFont(shaper.font_path)["GSUB"].table.FeatureList.FeatureRecord})
+        # D39 refines it: ss01 may exist, but only with the display-only lookups (BEADS), and rlig
+        # must not contain them.
+        gsub_table = TTFont(shaper.font_path)["GSUB"].table
+        lookups_by_tag = {}
+        for record in gsub_table.FeatureList.FeatureRecord:
+            lookups_by_tag.setdefault(record.FeatureTag, set()).update(record.Feature.LookupListIndex)
+        expected_tags = sorted(list(constants.FEATURE_TAGS) + [constants.BEAD_FEATURE_TAG])
         checked += 1
-        if feature_tags != list(constants.FEATURE_TAGS):
-            failures.append({"variant": "GSUB features must be exactly rlig", "input": "", "actual": feature_tags})
+        if sorted(lookups_by_tag) != expected_tags:
+            failures.append({"variant": "GSUB features must be exactly rlig + ss01", "input": "",
+                             "actual": sorted(lookups_by_tag)})
+        else:
+            display_indexes = lookups_by_tag[constants.BEAD_FEATURE_TAG]
+            display_count = len(constants.DISPLAY_LOOKUPS)
+            checked += 1
+            if len(display_indexes) != display_count or display_indexes & lookups_by_tag[constants.FEATURE_TAGS[0]]:
+                failures.append({"variant": "ss01 must hold only the display lookups, none of them in rlig",
+                                 "input": "", "actual": sorted(display_indexes)})
         return {"cases": checked, "failures": failures}
     except Exception as error:
         raise RuntimeError(f"run_feature_variants failed: {error}") from error
@@ -663,9 +717,17 @@ def main(argv=None):
         print(f"[features] rlig-only checks {variants['cases'] - len(variants['failures'])}/{variants['cases']}")
         for failure in variants["failures"]:
             print(f"    FAIL {failure}")
+        bead_source = testlib.make_random_source(arguments.seed + 2)
+        bead_lines = bead_source.sample(all_lines, min(BEAD_SAMPLE_SIZE, len(all_lines)))
+        bead_cases, bead_failures = run_bead_checks(shaper, display_map, oracle, bead_lines)
+        report["bead_display"] = {"cases": bead_cases, "passed": bead_cases - len(bead_failures),
+                                  "failures": bead_failures[:50]}
+        total_failures += len(bead_failures)
+        print(f"[ss01 beads] sample        {bead_cases - len(bead_failures):7d}/{bead_cases:<7d}")
+        print_failures(bead_failures)
         report["median_shaping_microseconds"] = measure_timing(shaper, max_digits, prefix)
         print(f"[timing] median microseconds per line: {report['median_shaping_microseconds']}")
-        report["total_cases"] = total_cases + len(cli_lines) + variants["cases"]
+        report["total_cases"] = total_cases + len(cli_lines) + variants["cases"] + bead_cases
         report["total_failures"] = total_failures
         report["total_aborts"] = total_aborts
         os.makedirs(os.path.dirname(arguments.report), exist_ok=True)

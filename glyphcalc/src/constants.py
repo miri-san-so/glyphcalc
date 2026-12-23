@@ -101,6 +101,9 @@ RADIX = 10
 # Decision D25: every lookup lives in rlig ONLY. Registering the pipeline under calt as well
 # runs it twice when the script resolves to Arabic (result printed twice).
 FEATURE_TAGS = ("rlig",)
+# Decision D39: the optional soroban display of results. ONE display-only lookup (BEADS, Type 1,
+# after REVEAL) lives under ss01; it maps visible result digits to bead rods and computes nothing.
+BEAD_FEATURE_TAG = "ss01"
 LANGUAGE_SYSTEMS = (("DFLT", "dflt"), ("latn", "dflt"))
 EXTENSION_LOOKUP_TYPE = 7
 
@@ -263,12 +266,15 @@ LOOKUP_REVEAL = "REVEAL"
 # (zero -> zero, a no-op); subsetters (hb-subset's bounded GSUB closure) reach every glyph in one
 # step, so a subset font keeps the whole engine.
 LOOKUP_CLOSURE = "CLOSURE"
+LOOKUP_BEADS = "BEADS"
 CLOSURE_ANCHOR_GLYPH = "zero"
 TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_FETCH_B,
     LOOKUP_FETCH_A, LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
-    LOOKUP_REVEAL, LOOKUP_CLOSURE,
+    LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CLOSURE,
 )
+# Lookups registered under the optional display feature instead of rlig (D39).
+DISPLAY_LOOKUPS = (LOOKUP_BEADS,)
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
 FORWARD_LOOKUPS = (
