@@ -68,13 +68,13 @@
   "ttf_bytes": 332488,
   "woff2_bytes": 36624,
   "fea_bytes": 771221,
-  "seconds_feaLib_compile": 0.59,
-  "seconds_total": 1.82,
+  "seconds_feaLib_compile": 0.61,
+  "seconds_total": 1.97,
   "paths": {
-    "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/fonts/GlyphCalc-Strict.ttf",
-    "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/fonts/GlyphCalc-Strict.woff2",
-    "fea": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/build/GlyphCalc-Strict.fea",
-    "display": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/build/GlyphCalc-Strict.display.json",
-    "stats": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a7b423df68a3e5138/glyphcalc/build/GlyphCalc-Strict.stats.json"
+    "ttf": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+    "woff2": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.woff2",
+    "fea": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/build/GlyphCalc-Strict.fea",
+    "display": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/build/GlyphCalc-Strict.display.json",
+    "stats": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/build/GlyphCalc-Strict.stats.json"
   }
 }

@@ -34,19 +34,19 @@
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)"
  },
  "safari": {
-  "passed": 86,
-  "total": 86,
+  "passed": 89,
+  "total": 89,
   "failures": [],
   "known": [
-   "row 22: no result",
-   "row 23: no result",
-   "row 59: other width",
-   "row 67: other width",
-   "row 71: other width",
-   "row 78: other width",
-   "row 84: other width",
-   "row 85: other width",
-   "row 93: no result"
+   "row 25: no result",
+   "row 26: no result",
+   "row 62: other width",
+   "row 70: other width",
+   "row 74: other width",
+   "row 81: other width",
+   "row 87: other width",
+   "row 88: other width",
+   "row 96: no result"
   ],
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15"
  }
