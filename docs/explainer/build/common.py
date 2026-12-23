@@ -22,6 +22,8 @@ LOOKUPS = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants
 def truncated_paths(font_path, label):
     """Write truncated copies (first k rlig lookups) into WORK; return paths for k = 0..n.
 
+    A cached copy is rebuilt when it is older than the source font, so a font change is never served stale.
+
     Args:
         font_path: source TTF.
         label: subdirectory name.
@@ -32,7 +34,7 @@ def truncated_paths(font_path, label):
         paths = []
         for count in range(len(LOOKUPS) + 1):
             path = os.path.join(directory, f"first-{count:02d}.ttf")
-            if not os.path.exists(path):
+            if not os.path.exists(path) or os.path.getmtime(path) < os.path.getmtime(font_path):
                 font = TTFont(font_path)
                 for record in font["GSUB"].table.FeatureList.FeatureRecord:
                     if record.FeatureTag == "rlig":

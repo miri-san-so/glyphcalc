@@ -1,10 +1,11 @@
 """Interaction checks: presets in the live field, Strict and ss01, run split, steppers; element screenshots."""
 import json
+import os
 
 from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:8765/index.html"
-SHOTS = "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-shots"
+SHOTS = os.environ.get("EXPLAINER_SHOTS", "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-shots")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
@@ -72,6 +73,20 @@ def main():
             page.locator("#abort .panel").screenshot(path=f"{SHOTS}/abort-1421-multi.png")
             summary["abort_readout"] = page.inner_text("#abort-readout")
             summary["abort_seen"] = page.inner_text("#abort-seen")
+            # D54: crossed pending block in the abort readout (HarfBuzz 15.2.0, 129+871=, default stop is pending)
+            page.click("label[for=abort-v-0]")
+            page.click("#abort-line-0")
+            page.locator("#abort .panel").screenshot(path=f"{SHOTS}/abort-1520-pending.png")
+            summary["abort_pending_svgs"] = page.locator("#abort-seen svg.pend").count()
+            page.click("label[for=rods-stage-5]")
+            page.locator("#rods .panel").screenshot(path=f"{SHOTS}/rods-sealed.png")
+            # D54 live no-result cases appear from the undergrad level
+            page.evaluate("const s=document.getElementById('level'); s.value=3; s.dispatchEvent(new Event('input',{bubbles:true}))")
+            page.locator("#guard-live").screenshot(path=f"{SHOTS}/guard-live-undergrad.png")
+            summary["guard_live_count_undergrad"] = page.locator("#guard-live figure").count()
+            page.evaluate("const s=document.getElementById('level'); s.value=2; s.dispatchEvent(new Event('input',{bubbles:true}))")
+            summary["guard_live_count_highschool"] = page.locator("#guard-live figure").count()
+            summary["font_label"] = page.inner_text("#font-label")
             # level hash
             page.goto(URL + "#phd", wait_until="networkidle")
             summary["hash_level"] = page.evaluate("document.getElementById('level').value")

@@ -1,11 +1,12 @@
 """Open the explainer in headless Chrome at two widths and two themes; report errors, overflow, text changes."""
 import json
+import os
 import sys
 
 from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:8765/index.html"
-SHOTS = "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-shots"
+SHOTS = os.environ.get("EXPLAINER_SHOTS", "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-shots")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 

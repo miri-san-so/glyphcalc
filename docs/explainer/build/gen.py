@@ -8,7 +8,7 @@ import part_pipeline
 import part_rest
 from common import LOOKUPS, WORK, constants
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
+OUT = os.path.join(WORK, "data.json")
 
 
 def main():
