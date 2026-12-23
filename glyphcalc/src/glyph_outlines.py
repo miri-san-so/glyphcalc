@@ -323,6 +323,19 @@ def underbar_contours():
         raise RuntimeError(f"underbar_contours failed: {error}") from error
 
 
+def pending_block_contours():
+    """Return the solid block drawn by a sealed result glyph that REVEAL has not reached yet (D50).
+
+    It fills the digit cell, so it has the size of a result digit but no segment gaps: it cannot be
+    read as a digit, a letter or the hollow .notdef box. With the underbar it marks one result
+    position whose digit is not shown.
+    """
+    try:
+        return [rectangle(DIGIT_LEFT, DIGIT_BOTTOM, DIGIT_RIGHT, DIGIT_TOP)]
+    except Exception as error:
+        raise RuntimeError(f"pending_block_contours failed: {error}") from error
+
+
 def ghost_eight_contours():
     """Return the contours of an all-segments-on '8' used as the LCD 'ghost' layer."""
     try:

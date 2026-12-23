@@ -1048,6 +1048,71 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   GSUB +176 B; 22 top-level lookups.
 - **Status:** ADOPTED.
 
+## D50. RT4-A misread fixes
+- **Source:** Opus sub-agent, branch `rt4a-fix`. Findings are in D48 and research/RT4-A-misreads.md.
+- **Fixes:**
+  - **A1:** these are no longer a left boundary of A when any run of spaces follows them, in both modes:
+    - an operator, look-alike operator or dash;
+    - √ ∛ ∜ ± ∓ ′ ″ ‴ ° ‰;
+    - `x` or `X` after a digit, an operator or spD.
+
+    This extends D40's spD chain and stays O(1) per glyph. `=` does not block, so `1+1= 2+2=` still computes both.
+    `10 - 3+2=`, `1 + 2*3=` and `- 5+3=` show nothing.
+  - **A2/A10:**
+    - ≠ ≮ ≯ have their own glyphs, and `=`+U+0338 composes to ≠.
+    - `=` followed directly by a combining mark stays untouched.
+    - testlib's decoder and the outline decoder keep marks honest and no longer invent `≠`. The old font now fails
+      ` 2+2≠5`.
+  - **A3 (generalises D42):**
+    - `=` followed directly by any visible glyph and then a digit stays untouched (`@GUARD_VISIBLE`).
+    - Across spaces, the sign/point set adds dashes U+2010–2015, U+FE63, fullwidth ± and currency.
+    - Still computing: `1+1=-x`, `2+2=-`, `1+1=)`, `2+2=?`, `7+5= ____`.
+  - **A4/A9 and C-3:** 162 new glyphs in 14-segment style, placed in the raw-text block so wildcard ranges stay
+    contiguous:
+    - look-alike operators, dashes, currency, ≠ ≮ ≯, ʼ, roots, ±, primes, ° and ‰;
+    - foreign digits drawn like digits: mathematical, super- and subscript, Arabic-Indic, extended Arabic-Indic,
+      Devanagari, circled.
+
+    None of them computes. Each is a bad predecessor of A, and the foreign digits guard `=` like any digit.
+  - **A5:**
+    - O Q l I i S G are redrawn; the digits are unchanged.
+    - New `tests/glyph_distinctness.py` (outlines only, in the outline-decoder step): every letter/digit pair must
+      differ by at least one full stroke, 126 px.
+    - Old font: 46/52 letters pass. New font: 52/52; the closest pair is T~7 at 141 px.
+  - **A6/A7:** U+2000–2006, U+205F, U+3000 and TAB are space-like, in both the font and the Oracle.
+  - **A8:** in Strict, `=` directly after a digit is not a start marker. ` 2+2=5+1=`, ` 1+1=2+2=` and ` 8/2=9/3=`
+    show nothing, while `=12+30=`, ` =12+30=` and `x=12+3=` still compute.
+  - **A11:** the Oracle treats uncovered default-ignorables as transparent, matching HarfBuzz.
+- **Tests:**
+  - `tests/rt4_cases.py` holds 185 hand-written lines, run in test_harfbuzz, test_hb_versions (2.6.4–15.2) and
+    test_coretext. The old fonts fail 107 of them in Regular and 73 in Strict; the new fonts pass all.
+  - 22 browser rows.
+  - PDF lines with ≠, €, a dash, superscript and Devanagari. The PDFKit cross-check compares in NFKD.
+- **New documented limit:** WebKit (SHY, ZWSP) and Firefox (ZWSP) split the run, so Regular can show 900 for
+  `1\u00ad29+871=`. Chrome shows 1000; Strict shows nothing. This is the same class as the Firefox NBSP split.
+- **Residual limits:**
+  - Browsers put Arabic-Indic digits in separate bidi runs.
+  - `2+2=/=5` shows 4, which reads as 4 ≠ 5.
+  - Keycap sequences are not a bug.
+  - `=e\u03015` is guarded only when precomposed.
+  - TAB handling in browsers depends on `white-space`.
+- **Orchestrator spot check on merged main:** every A finding line shows no result in both fonts and matches the
+  Oracle; normal lines (`129+871=`, `1+1= 2+2=`, `512*512=`, the 4-operator line) still compute.
+- **Evidence:**
+  - Sub-agent's run on c46b4e0 + rt4a: ALL GREEN. One Firefox "no report received" flake was rerun alone and passed.
+  - Invariants 282/282.
+  - Exhaustive HarfBuzz: Regular 267,759/267,759, Strict 267,803/267,803.
+  - CoreText: 2,556/2,556 per font; 2,548/2,548 glyph streams identical to HarfBuzz.
+  - Abort sweep: 0 wrong.
+  - Coverage: 9,307/9,307.
+  - Browsers: Chrome 78/78, Firefox 76/76, WebKit 69/69.
+  - PDF text: Regular 22/22, Strict 14/14.
+  - Version matrix: 12/12.
+  - Orchestrator re-run on merged main: **ALL GREEN**, with identical totals, no flakes, browsers 78/76/69.
+- **Size (Regular):** 2,401 glyphs (+162); GSUB +792 B; WOFF2 21,968 → 25,408 B; no measurable slowdown
+  (535/397/73 µs per add/mul/div line).
+- **Status:** ADOPTED.
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

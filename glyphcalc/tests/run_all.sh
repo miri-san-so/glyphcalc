@@ -51,4 +51,17 @@ else
   echo "== HarfBuzz version matrix"
   echo "!!!!!! SKIPPED: tests/hb_versions/build/bin/hbshape-* not built (run tests/hb_versions/build_harfbuzz.sh) !!!!!!"
 fi
+# D50 (RT4-B F1): the abort sweep at every op of SEAL and REVEAL on the real engines, whose abort semantics
+# differ (<= 11.x refuses nested calls, 12-15.1 finish Type 8 passes, >= 15.2 stop every pass). The probes are
+# built by tests/hb_versions/build_abort_probes.sh (after build_harfbuzz.sh has downloaded the tarballs).
+if ls tests/hb_versions/build/abort/bin/rt4probe-* ../research/artifacts/rt4/build/bin/rt4probe-* \
+    ${GLYPHCALC_ABORT_PROBES_DIR:+"$GLYPHCALC_ABORT_PROBES_DIR"/rt4probe-*} > /dev/null 2>&1; then
+  step "abort sweep on real HarfBuzz versions (2.6.4 ... 15.2.0; every op of SEAL and REVEAL; D50)" 14 \
+    python3 tests/test_abort_engines.py
+  step "abort sweep negative control (pre-D50 font must show WRONG on HarfBuzz >= 15.2)" 1 \
+    python3 tests/test_abort_engines.py --control
+else
+  echo "== abort sweep on real HarfBuzz versions"
+  echo "!!!!!! SKIPPED: no rt4probe-* built (run tests/hb_versions/build_abort_probes.sh) !!!!!!"
+fi
 echo "ALL GREEN"

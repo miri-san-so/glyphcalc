@@ -66,19 +66,27 @@ are registered under the rlig feature only (decision D25).
    11 SEAL       Type 6        last forward pass: '=' of a finished expression becomes eqDone, every
                                hidden result glyph after it is sealed, and the LAST one becomes
                                visible (so the end is only marked if the whole result was sealed)
-   12 REVEAL     Type 8, R->L  a sealed glyph whose right neighbour is visible becomes visible
+   12 REVEAL     Type 8, R->L  a sealed glyph whose right neighbour is visible becomes visible; one
+                               whose right neighbour is still hidden (SEAL was cut inside that
+                               expression) becomes hidden again (D50)
    13 CLOSURE    Type 3        zero -> alternates [zero, every other glyph]; rlig selects alternate
                                0, so it is a no-op when shaping. It exists for subsetters:
                                hb-subset's GSUB closure is bounded in depth and otherwise drops
                                ~400 deep pipeline glyphs, which silently loses long results
 
-Abort safety (decision D33): every computed glyph is empty and zero-width until SEAL. HarfBuzz
-stops forward lookups after a budget abort but still runs Type 8 lookups, so REVEAL still runs;
-it only uncovers glyphs to the left of a visible END glyph, which only SEAL (the last forward
-pass) writes, and only after it has sealed that expression's whole result from its '='. SEAL can
-only have started if every earlier forward pass finished, and if it is cut off in the middle of
-an expression that expression has no END. An aborted expression therefore shows no result, never
-a wrong one ("fail-closed"); CoreText's growth cap (D29) skips SEAL as well and fails the same way.
+Abort safety (decision D33, revised by D50): every computed glyph is empty and zero-width until
+SEAL. HarfBuzz 12.0-15.1 stop forward lookups after a budget abort but still run Type 8 lookups, so
+REVEAL still runs; it only uncovers glyphs to the left of a visible END glyph, which only SEAL (the
+last forward pass) writes, and only after it has sealed that expression's whole result from its '='.
+SEAL can only have started if every earlier forward pass finished, and if it is cut off in the
+middle of an expression that expression has no END: REVEAL hides its sealed glyphs again, so it
+shows no result. CoreText's growth cap (D29) skips SEAL as well and fails the same way.
+HarfBuzz 15.2 and later stop EVERY lookup at an abort, Type 8 included, and mid-pass: SEAL or REVEAL
+can stop at any glyph and nothing runs after it. So a sealed glyph is not empty: it draws a solid
+block at digit width (D50). Whatever glyph the abort hits, each expression shows its whole result,
+nothing, or blocks followed by the true last digits of its result (`129+871=▮000`): never a number
+that is not its result. A finished shaping never contains a block (REVEAL has uncovered or re-hidden
+every sealed glyph). No GSUB construction can make the reveal itself atomic (see D50).
 
 Left boundary of A, or of a chain's sign (RT1-1, RT1-2):
     loose   A is invalid after any covered glyph except a space; a space counts as a boundary
@@ -1554,6 +1562,12 @@ def emit_reveal(writer):
     glyph (v1 tried one rule per distance from '=', O(N^2) per glyph). Leading blanks are left
     of every digit, so the ripple never needs to cross them.
 
+    Re-hide (D50): sealed glyphs draw a pending block. When SEAL was cut inside an expression (an
+    abort on HarfBuzz 12.0-15.1, a refused nested call on <= 11.x), the last sealed glyph has a
+    hidden, unsealed right neighbour; it becomes hidden again, and the ripple re-hides the rest, so
+    those engines still show no result there, exactly as before D50. On >= 15.2 REVEAL never runs
+    after such a cut, and the blocks stay: a pending result, not a wrong one.
+
     Args:
         writer: FeaWriter.
     """
@@ -1561,6 +1575,7 @@ def emit_reveal(writer):
         visible = [visible_name for visible_name, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()]
         writer.begin_lookup(constants.LOOKUP_REVEAL)
         writer.rule(f"rsub @SEALED_DIGIT' @VISIBLE_FINAL by {glyph_list(visible)}")
+        writer.rule(f"rsub @SEALED_DIGIT' @HIDDEN_FINAL by {glyph_list(list(inventory.HIDDEN_TO_SEALED))}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_reveal failed: {error}") from error

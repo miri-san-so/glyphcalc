@@ -30,11 +30,20 @@ number B = 0..8191 of passes just by switching features on. For every test line 
 largest B without an abort (binary search), then sweep B upward: each step moves the abort point
 a few ops earlier through the pipeline, from REVEAL back to the burners themselves. Every output
 is classified as CORRECT (the oracle's rendering), NO RESULT (exactly the typed text), PARTIAL
-(every expression shows either its exact result or no result, at least one of each) or WRONG
-(any other output, i.e. some expression shows digits that are not its result). Classification is
-per expression (v2, decision D37): an abort inside SEAL, which since D36 walks every result rod,
-seals the expressions left of the abort point and none to its right, so a line of several
-expressions can legitimately end up PARTIAL; fail-closed means no expression is ever WRONG.
+(every expression shows either its exact result or no result, at least one of each), PENDING
+(as PARTIAL, but at least one expression shows pending blocks, D50) or WRONG (any other output,
+i.e. some expression shows digits that are not its result). Classification is per expression
+(v2, decision D37): an abort inside SEAL, which since D36 walks every result rod, seals the
+expressions left of the abort point and none to its right, so a line of several expressions can
+legitimately end up PARTIAL; fail-closed means no expression is ever WRONG.
+
+Pending blocks (D50): a sealed result glyph that REVEAL has not uncovered draws a solid block. The
+pending forms of a result R of k glyphs are m blocks followed by the last k-m glyphs of R
+(1 <= m <= k: REVEAL stopped inside R) and m blocks alone (1 <= m < k: SEAL stopped inside R).
+Only HarfBuzz >= 15.2 can leave a block (it stops Type 8 passes at an abort); this test runs on
+uharfbuzz, and on a version before 15.2 any PENDING outcome is a failure: REVEAL must uncover or
+re-hide every sealed glyph there. tests/test_abort_engines.py runs the per-op sweep on the real
+engine versions, 15.2.0 included.
 
 --control runs the same sweep on the v1 build from before this rework (results revealed by the
 Type 8 RIPPLE pass and finished by forward passes), which is expected to be UNSAFE: it shows the
@@ -97,7 +106,9 @@ OPERATOR_HIT_LOOKUPS = (
 OUTCOME_CORRECT = "correct"
 OUTCOME_NO_RESULT = "no_result"
 OUTCOME_PARTIAL = "partial"
+OUTCOME_PENDING = "pending"
 OUTCOME_WRONG = "WRONG"
+OUTCOMES = (OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL, OUTCOME_PENDING, OUTCOME_WRONG)
 # Negative control: the pre-rework v1 font (no SEAL/REVEAL), kept as a test fixture.
 CONTROL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "v1-control")
 CONTROL_FONT = os.path.join(CONTROL_DIR, "GlyphCalc-v1-Regular.ttf")
@@ -348,9 +359,29 @@ def visible_text(decoded, hidden_advances):
         raise RuntimeError(f"visible_text failed: {error}") from error
 
 
+def pending_forms(result):
+    """Return the pending forms of one result (D50): what an expression shows when SEAL or REVEAL
+    stopped inside it on HarfBuzz >= 15.2.
+
+    m blocks then the last k-m glyphs of the result (REVEAL stopped, 1 <= m <= k), and m blocks
+    alone (SEAL stopped after sealing m glyphs, 1 <= m < k). Longest first.
+
+    Args:
+        result: the oracle's result text (one character per result glyph).
+    """
+    try:
+        block = constants.DISPLAY_PENDING
+        revealing = [block * count + result[count:] for count in range(1, len(result) + 1)]
+        sealing = [block * count for count in range(1, len(result))]
+        return sorted(set(revealing + sealing), key=len, reverse=True)
+    except Exception as error:
+        raise RuntimeError(f"pending_forms({result!r}) failed: {error}") from error
+
+
 def matches_some_results(decoded, text, expressions):
     """Return True if ``decoded`` is ``text`` with each expression's result either inserted
-    exactly after its '=' or left out (per-expression fail-closed, decision D37).
+    exactly after its '=', left out (per-expression fail-closed, decision D37) or shown in one of
+    its pending forms (D50).
 
     Args:
         decoded: visible text.
@@ -371,6 +402,11 @@ def matches_some_results(decoded, text, expressions):
                 if decoded[after_segment:after_segment + len(result)] == result \
                         and match_from(expression_index + 1, end, after_segment + len(result)):
                     return True
+                if decoded.startswith(constants.DISPLAY_PENDING, after_segment):
+                    for form in pending_forms(result):
+                        if decoded.startswith(form, after_segment) \
+                                and match_from(expression_index + 1, end, after_segment + len(form)):
+                            return True
                 return match_from(expression_index + 1, end, after_segment)
             except Exception as inner_error:
                 raise RuntimeError(f"match_from failed: {inner_error}") from inner_error
@@ -381,8 +417,8 @@ def matches_some_results(decoded, text, expressions):
 
 
 def classify(decoded, text, oracle):
-    """Return OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL or OUTCOME_WRONG for one line
-    as a reader sees it (see the module docstring).
+    """Return OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL, OUTCOME_PENDING or OUTCOME_WRONG
+    for one line as a reader sees it (see the module docstring).
 
     Args:
         decoded: visible text (results unmarked, hidden glyphs already removed).
@@ -395,7 +431,8 @@ def classify(decoded, text, oracle):
         if decoded == text:
             return OUTCOME_NO_RESULT
         if matches_some_results(decoded, text, oracle.expressions(text)):
-            return OUTCOME_PARTIAL
+            # Every match of a line that shows a block uses a pending form, and no other match does.
+            return OUTCOME_PENDING if constants.DISPLAY_PENDING in decoded else OUTCOME_PARTIAL
         return OUTCOME_WRONG
     except Exception as error:
         raise RuntimeError(f"classify failed: {error}") from error
@@ -621,7 +658,7 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
         lookup_names: names of the n lookups of rlig in order.
     """
     try:
-        counts = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_PARTIAL: 0, OUTCOME_WRONG: 0}
+        counts = {outcome: 0 for outcome in OUTCOMES}
         wrong_examples = []
         hits, fine_hits = {}, {}
         swept = text if truncated_fonts is None else text + FINE_CHAR
@@ -657,8 +694,9 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
             if label is not None:
                 hits[label] = hits.get(label, 0) + 1
                 fine_hits[label] = fine_hits.get(label, 0) + (1 if fine_count else 0)
-            if outcome == OUTCOME_WRONG and len(wrong_examples) < 5:
-                wrong_examples.append({"burners": burner_count, "fine": fine_count, "shown": decoded})
+            if outcome in (OUTCOME_WRONG, OUTCOME_PENDING) and len(wrong_examples) < 5:
+                wrong_examples.append({"burners": burner_count, "fine": fine_count, "shown": decoded,
+                                       "outcome": outcome})
         summary = {"input": text, "clean_outcome": clean_outcome, "aborted_runs": aborted_runs,
                    "outcomes_after_abort": counts, "wrong_examples": wrong_examples,
                    "largest_abort_free_burners": first - 1}
@@ -669,6 +707,19 @@ def sweep_line(shaper, burner_font, display_map, oracle, text, sweep_count, hidd
         return summary
     except Exception as error:
         raise RuntimeError(f"sweep_line({text!r}) failed: {error}") from error
+
+
+def engine_finishes_type8(version_string):
+    """Return True if this HarfBuzz version finishes every Type 8 pass after an abort (< 15.2, D50).
+
+    Args:
+        version_string: e.g. "15.0.0".
+    """
+    try:
+        version = tuple(int(part) for part in version_string.split(".")[:3])
+        return version < constants.HARFBUZZ_ABORT_STOPS_TYPE8
+    except Exception as error:
+        raise RuntimeError(f"engine_finishes_type8({version_string!r}) failed: {error}") from error
 
 
 def build_truncated_fonts(shaper, font_path):
@@ -713,7 +764,7 @@ def main(argv=None):
         hits_total = {}
         missing_hits = []
         results = []
-        totals = {OUTCOME_CORRECT: 0, OUTCOME_NO_RESULT: 0, OUTCOME_PARTIAL: 0, OUTCOME_WRONG: 0}
+        totals = {outcome: 0 for outcome in OUTCOMES}
         clean_failures = 0
         for text in test_lines(max_digits, prefix, addsub_digits):
             summary = sweep_line(shaper, burner_font, display_map, oracle, text, arguments.sweep,
@@ -732,12 +783,14 @@ def main(argv=None):
                   f"correct {summary['outcomes_after_abort'][OUTCOME_CORRECT]:4d} "
                   f"no-result {summary['outcomes_after_abort'][OUTCOME_NO_RESULT]:4d} "
                   f"partial {summary['outcomes_after_abort'][OUTCOME_PARTIAL]:4d} "
+                  f"pending {summary['outcomes_after_abort'][OUTCOME_PENDING]:4d} "
                   f"WRONG {summary['outcomes_after_abort'][OUTCOME_WRONG]:4d}")
             for example in summary["wrong_examples"][:2]:
-                print(f"      wrong with {example['burners']} burners: {example['shown']!r}")
+                print(f"      {example.get('outcome', OUTCOME_WRONG)} with {example['burners']} burners: "
+                      f"{example['shown']!r}")
         if totals[OUTCOME_WRONG]:
             verdict = "unsafe"
-        elif totals[OUTCOME_NO_RESULT] or totals[OUTCOME_PARTIAL]:
+        elif totals[OUTCOME_NO_RESULT] or totals[OUTCOME_PARTIAL] or totals[OUTCOME_PENDING]:
             verdict = "fail-closed"
         else:
             verdict = "abort-exact"
@@ -752,15 +805,21 @@ def main(argv=None):
             json.dump(report, report_file, indent=1, ensure_ascii=False)
         print(f"ABORT SAFETY {label}: {sum(totals.values())} aborted shapings -> correct {totals[OUTCOME_CORRECT]}, "
               f"no result {totals[OUTCOME_NO_RESULT]}, partial {totals[OUTCOME_PARTIAL]}, "
-              f"WRONG {totals[OUTCOME_WRONG]} => {verdict.upper()} "
+              f"pending {totals[OUTCOME_PENDING]}, WRONG {totals[OUTCOME_WRONG]} => {verdict.upper()} "
               f"-> {report_path}")
+        # D50: before HarfBuzz 15.2 every Type 8 pass finishes, so REVEAL uncovers or re-hides every block.
+        blocks_must_vanish = engine_finishes_type8(shaper.uharfbuzz.version_string())
+        if blocks_must_vanish and totals[OUTCOME_PENDING]:
+            print(f"  PENDING BLOCKS LEFT on HarfBuzz {shaper.uharfbuzz.version_string()} (< 15.2): "
+                  "REVEAL must uncover or re-hide every sealed glyph there")
         if not arguments.control:
             print(f"per-lookup abort hits (all lines, all pads): {hits_total}")
             for entry in missing_hits:
                 print(f"  MISSING HITS {entry['input']!r}: {entry['missing']}")
         if arguments.control:
             return 0 if verdict == "unsafe" else 1
-        return 0 if verdict != "unsafe" and clean_failures == 0 and not missing_hits else 1
+        pending_left = blocks_must_vanish and totals[OUTCOME_PENDING]
+        return 0 if verdict != "unsafe" and clean_failures == 0 and not missing_hits and not pending_left else 1
     except Exception as error:
         raise RuntimeError(f"test_abort_safety main failed: {error}") from error
 

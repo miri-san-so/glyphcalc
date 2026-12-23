@@ -1,7 +1,7 @@
 {
   "max_digits": 20,
   "addsub_digits": 160,
-  "glyph_count": 2811,
+  "glyph_count": 2812,
   "lookup_count_total": 135,
   "lookup_count_top_level": 26,
   "lookup_types_inside_extension": {
@@ -12,8 +12,8 @@
     "3": 1
   },
   "all_lookups_extension": true,
-  "subtable_count": 620,
-  "rule_count_total": 1747,
+  "subtable_count": 621,
+  "rule_count_total": 1748,
   "rule_counts_top_level": {
     "GLUE": 1,
     "TAG": 80,
@@ -36,7 +36,7 @@
     "REMAINDER": 2,
     "ZEROS": 14,
     "SEAL": 3,
-    "REVEAL": 1,
+    "REVEAL": 2,
     "BEADS": 1,
     "CAPS_LOWER": 1,
     "CAPS_UPPER": 1,
@@ -50,7 +50,7 @@
     "smcp": 1,
     "ss01": 1
   },
-  "gsub_bytes": 167592,
+  "gsub_bytes": 167644,
   "fraction_digits": 8,
   "chain_operands": 4,
   "longest_backtrack": 174,
@@ -59,13 +59,13 @@
   "style": "Regular",
   "boundary": "loose",
   "colr_result_glyphs": 0,
-  "export_named_glyphs": 2537,
+  "export_named_glyphs": 2538,
   "lookups_wrapped_in_extension": 135,
-  "ttf_bytes": 288616,
-  "woff2_bytes": 30156,
-  "fea_bytes": 700854,
+  "ttf_bytes": 289132,
+  "woff2_bytes": 30376,
+  "fea_bytes": 700978,
   "seconds_feaLib_compile": 0.57,
-  "seconds_total": 1.8,
+  "seconds_total": 1.81,
   "paths": {
     "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Regular.ttf",
     "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Regular.woff2",

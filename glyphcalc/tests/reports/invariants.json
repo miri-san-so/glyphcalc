@@ -1,6 +1,6 @@
 {
-  "checks": 282,
-  "passed": 282,
+  "checks": 288,
+  "passed": 288,
   "failed": 0,
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
@@ -114,7 +114,7 @@
       "font": "Regular/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2810 of 2810 glyphs (without .notdef)"
+      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2811 of 2811 glyphs (without .notdef)"
     },
     {
       "font": "Regular/ttf",
@@ -138,37 +138,43 @@
       "font": "Regular/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2811 glyphs vs 2811 in the inventory"
+      "detail": "2812 glyphs vs 2812 in the inventory"
     },
     {
       "font": "Regular/ttf",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 with a non-zero advance {}"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other with a non-zero advance {}"
+    },
+    {
+      "font": "Regular/ttf",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
+      "status": "PASS",
+      "detail": "14 sealed glyphs, 14 pending in the inventory, not block + underbar at 600: []"
     },
     {
       "font": "Regular/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Regular/ttf",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 non-zero []"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Regular/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Regular/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2811/2811 as expected []"
+      "detail": "2812/2812 as expected []"
     },
     {
       "font": "Regular/ttf",
@@ -264,7 +270,7 @@
       "font": "Regular/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2626 (expected 2626), unassigned=['.notdef'], component class=0"
+      "detail": "base 2627 (expected 2627), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/ttf",
@@ -282,7 +288,7 @@
       "font": "Regular/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "620 subtables in 135 lookups (cap 16384), GSUB 167592 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=77, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, SEAL=3, REVEAL=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "621 subtables in 135 lookups (cap 16384), GSUB 167644 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=77, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -413,7 +419,7 @@
         "REVEAL": {
           "index": 130,
           "type": 8,
-          "subtables": 1,
+          "subtables": 2,
           "flag": 0
         },
         "BEADS": {
@@ -441,8 +447,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 167592,
-      "total_subtables": 620
+      "gsub_bytes": 167644,
+      "total_subtables": 621
     },
     {
       "font": "Regular/woff2",
@@ -544,7 +550,7 @@
       "font": "Regular/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2810 of 2810 glyphs (without .notdef)"
+      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2811 of 2811 glyphs (without .notdef)"
     },
     {
       "font": "Regular/woff2",
@@ -568,37 +574,43 @@
       "font": "Regular/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2811 glyphs vs 2811 in the inventory"
+      "detail": "2812 glyphs vs 2812 in the inventory"
     },
     {
       "font": "Regular/woff2",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 with a non-zero advance {}"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other with a non-zero advance {}"
+    },
+    {
+      "font": "Regular/woff2",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
+      "status": "PASS",
+      "detail": "14 sealed glyphs, 14 pending in the inventory, not block + underbar at 600: []"
     },
     {
       "font": "Regular/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Regular/woff2",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 non-zero []"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Regular/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Regular/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2811/2811 as expected []"
+      "detail": "2812/2812 as expected []"
     },
     {
       "font": "Regular/woff2",
@@ -694,7 +706,7 @@
       "font": "Regular/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2626 (expected 2626), unassigned=['.notdef'], component class=0"
+      "detail": "base 2627 (expected 2627), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/woff2",
@@ -820,7 +832,7 @@
       "font": "Strict/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2810 of 2810 glyphs (without .notdef)"
+      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2811 of 2811 glyphs (without .notdef)"
     },
     {
       "font": "Strict/ttf",
@@ -844,37 +856,43 @@
       "font": "Strict/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2811 glyphs vs 2811 in the inventory"
+      "detail": "2812 glyphs vs 2812 in the inventory"
     },
     {
       "font": "Strict/ttf",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 with a non-zero advance {}"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other with a non-zero advance {}"
+    },
+    {
+      "font": "Strict/ttf",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
+      "status": "PASS",
+      "detail": "14 sealed glyphs, 14 pending in the inventory, not block + underbar at 600: []"
     },
     {
       "font": "Strict/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Strict/ttf",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 non-zero []"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Strict/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Strict/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2811/2811 as expected []"
+      "detail": "2812/2812 as expected []"
     },
     {
       "font": "Strict/ttf",
@@ -970,7 +988,7 @@
       "font": "Strict/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2626 (expected 2626), unassigned=['.notdef'], component class=0"
+      "detail": "base 2627 (expected 2627), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/ttf",
@@ -994,7 +1012,7 @@
       "font": "Strict/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "623 subtables in 135 lookups (cap 16384), GSUB 168034 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=80, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, SEAL=3, REVEAL=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "624 subtables in 135 lookups (cap 16384), GSUB 168086 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=80, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -1125,7 +1143,7 @@
         "REVEAL": {
           "index": 130,
           "type": 8,
-          "subtables": 1,
+          "subtables": 2,
           "flag": 0
         },
         "BEADS": {
@@ -1153,8 +1171,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 168034,
-      "total_subtables": 623
+      "gsub_bytes": 168086,
+      "total_subtables": 624
     },
     {
       "font": "Strict/woff2",
@@ -1256,7 +1274,7 @@
       "font": "Strict/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2810 of 2810 glyphs (without .notdef)"
+      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2811 of 2811 glyphs (without .notdef)"
     },
     {
       "font": "Strict/woff2",
@@ -1280,37 +1298,43 @@
       "font": "Strict/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2811 glyphs vs 2811 in the inventory"
+      "detail": "2812 glyphs vs 2812 in the inventory"
     },
     {
       "font": "Strict/woff2",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 with a non-zero advance {}"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other with a non-zero advance {}"
+    },
+    {
+      "font": "Strict/woff2",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
+      "status": "PASS",
+      "detail": "14 sealed glyphs, 14 pending in the inventory, not block + underbar at 600: []"
     },
     {
       "font": "Strict/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Strict/woff2",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 non-zero []"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Strict/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "Strict/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2811/2811 as expected []"
+      "detail": "2812/2812 as expected []"
     },
     {
       "font": "Strict/woff2",
@@ -1406,7 +1430,7 @@
       "font": "Strict/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2626 (expected 2626), unassigned=['.notdef'], component class=0"
+      "detail": "base 2627 (expected 2627), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/woff2",
@@ -1538,7 +1562,7 @@
       "font": "LCD/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2810 of 2810 glyphs (without .notdef)"
+      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2811 of 2811 glyphs (without .notdef)"
     },
     {
       "font": "LCD/ttf",
@@ -1562,37 +1586,43 @@
       "font": "LCD/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2811 glyphs vs 2811 in the inventory"
+      "detail": "2812 glyphs vs 2812 in the inventory"
     },
     {
       "font": "LCD/ttf",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 with a non-zero advance {}"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other with a non-zero advance {}"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
+      "status": "PASS",
+      "detail": "14 sealed glyphs, 14 pending in the inventory, not block + underbar at 600: []"
     },
     {
       "font": "LCD/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "LCD/ttf",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 non-zero []"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "LCD/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "LCD/ttf",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2811/2811 as expected []"
+      "detail": "2812/2812 as expected []"
     },
     {
       "font": "LCD/ttf",
@@ -1688,7 +1718,7 @@
       "font": "LCD/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2626 (expected 2626), unassigned=['.notdef'], component class=0"
+      "detail": "base 2627 (expected 2627), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/ttf",
@@ -1706,7 +1736,7 @@
       "font": "LCD/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "620 subtables in 135 lookups (cap 16384), GSUB 167592 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=77, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, SEAL=3, REVEAL=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "621 subtables in 135 lookups (cap 16384), GSUB 167644 bytes; top-level subtables: GLUE=1, TAG=80, CONFIRM=77, PAD_OPERANDS=1, PAD=1, COPY_A=10, FETCH_1=29, FETCH_2=29, FETCH_3=29, FETCH_4=29, NORMALIZE=31, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=101, MUL_CARRY=21, MUL_READ=13, LOCAL=1, RIPPLE=14, REMAINDER=2, ZEROS=14, SEAL=3, REVEAL=2, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 79,
@@ -1837,7 +1867,7 @@
         "REVEAL": {
           "index": 130,
           "type": 8,
-          "subtables": 1,
+          "subtables": 2,
           "flag": 0
         },
         "BEADS": {
@@ -1865,8 +1895,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 167592,
-      "total_subtables": 620
+      "gsub_bytes": 167644,
+      "total_subtables": 621
     },
     {
       "font": "LCD/woff2",
@@ -1968,7 +1998,7 @@
       "font": "LCD/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2810 of 2810 glyphs (without .notdef)"
+      "detail": "CLOSURE index 134 (last=134), anchors=['zero'], alternates=2811 of 2811 glyphs (without .notdef)"
     },
     {
       "font": "LCD/woff2",
@@ -1992,37 +2022,43 @@
       "font": "LCD/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "2811 glyphs vs 2811 in the inventory"
+      "detail": "2812 glyphs vs 2812 in the inventory"
     },
     {
       "font": "LCD/woff2",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed)",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 with a non-zero advance {}"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other with a non-zero advance {}"
+    },
+    {
+      "font": "LCD/woff2",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
+      "status": "PASS",
+      "detail": "14 sealed glyphs, 14 pending in the inventory, not block + underbar at 600: []"
     },
     {
       "font": "LCD/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "LCD/woff2",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7)",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "1757 internal glyphs, 0 non-zero []"
+      "detail": "1758 internal glyphs (14 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "LCD/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "2811/2811 match []"
+      "detail": "2812/2812 match []"
     },
     {
       "font": "LCD/woff2",
       "check": "4b post names: typed-character state glyphs name their character, all others U+0020",
       "status": "PASS",
-      "detail": "2811/2811 as expected []"
+      "detail": "2812/2812 as expected []"
     },
     {
       "font": "LCD/woff2",
@@ -2118,7 +2154,7 @@
       "font": "LCD/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 2626 (expected 2626), unassigned=['.notdef'], component class=0"
+      "detail": "base 2627 (expected 2627), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/woff2",
@@ -2148,25 +2184,25 @@
       "font": "LCD/ttf vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 167592, 'GDEF': 76, 'cmap': 3188}; differing=[]"
+      "detail": "bytes {'GSUB': 167644, 'GDEF': 76, 'cmap': 3188}; differing=[]"
     },
     {
       "font": "LCD/ttf vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "2811 glyphs"
+      "detail": "2812 glyphs"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 167592, 'GDEF': 76, 'cmap': 3188}; differing=[]"
+      "detail": "bytes {'GSUB': 167644, 'GDEF': 76, 'cmap': 3188}; differing=[]"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "2811 glyphs"
+      "detail": "2812 glyphs"
     },
     {
       "font": "Regular/ttf",
