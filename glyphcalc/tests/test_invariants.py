@@ -116,9 +116,9 @@ EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.
 MAX_DOCUMENTED_RANGES = 2
 # WILD_READ (MUL_READ's wildcard, D43) is 3 ranges in the shipped build ([591-601], [629-630],
 # [1131-1533]); D45 amends its bound to 3 after measuring sanitizer use at 2.5% (HarfBuzz 15) and
-# 6.38% worst (HarfBuzz 2.6.4). Any further fragmentation still fails. (The v2 syntax layout puts
-# it back to 2 ranges; the bound stays.)
-WILD_READ_MAX_RANGES = 3
+# 6.38% worst (HarfBuzz 2.6.4). The v2 syntax layout puts it back to 2 ranges, so the bound is
+# tightened back to the documented 2: any fragmentation beyond that fails again.
+WILD_READ_MAX_RANGES = MAX_DOCUMENTED_RANGES
 WILDCARD_MAX_RANGES = {
     # FETCH_t of a + - chain: [frame, operators 1..t-1] + [operand t] (glyph_inventory layout block).
     "WILD_1": MAX_DOCUMENTED_RANGES,

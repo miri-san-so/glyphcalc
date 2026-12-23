@@ -160,9 +160,9 @@
     },
     {
       "font": "Regular/ttf",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "416 glyphs in 2 range(s) (limit 3); coverage table in compiled GSUB=yes"
+      "detail": "416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
@@ -512,9 +512,9 @@
     },
     {
       "font": "Regular/woff2",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "416 glyphs in 2 range(s) (limit 3); coverage table in compiled GSUB=yes"
+      "detail": "416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
@@ -722,9 +722,9 @@
     },
     {
       "font": "Strict/ttf",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "416 glyphs in 2 range(s) (limit 3); coverage table in compiled GSUB=yes"
+      "detail": "416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
@@ -1080,9 +1080,9 @@
     },
     {
       "font": "Strict/woff2",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "416 glyphs in 2 range(s) (limit 3); coverage table in compiled GSUB=yes"
+      "detail": "416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
@@ -1296,9 +1296,9 @@
     },
     {
       "font": "LCD/ttf",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "416 glyphs in 2 range(s) (limit 3); coverage table in compiled GSUB=yes"
+      "detail": "416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
@@ -1648,9 +1648,9 @@
     },
     {
       "font": "LCD/woff2",
-      "check": "5 @WILD_READ is at most 3 contiguous glyph-ID range(s)",
+      "check": "5 @WILD_READ is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "416 glyphs in 2 range(s) (limit 3); coverage table in compiled GSUB=yes"
+      "detail": "416 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
