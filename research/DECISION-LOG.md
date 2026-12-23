@@ -863,6 +863,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     LAYOUT_DIV and WILD_FILL_A0).
   - Re-ordering glyph IDs was deferred because two fix branches add glyphs. The test catches any further
     fragmentation they cause.
+  - **Update (D52/D53):** the syntax integration's glyph order puts WILD_READ back in 2 ranges, and the bound
+    is restored to 2.
 - **Abort-sweep review** (same sub-agent; truncated-pipeline thresholds, all 28 corpus lines plus two
   169-digit lines). The 600-step sweep does reach every lookup that charges ops, but thinly:
   - 70–90% of the steps abort inside the burners before GLUE.
@@ -1139,7 +1141,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     - The only atomic multi-glyph operations (Type 4 ligature, Type 2 expansion) would need one glyph to encode the
       whole result.
     - So every intermediate state must look non-numeric.
-  - The zero-advance invariant gains an explicit 13-glyph allow-list, asserted in test_invariants. Blocks export as
+  - The zero-advance invariant gains an explicit 13-glyph allow-list (14 since D53, with `hsPoint`), asserted in test_invariants. Blocks export as
     U+0020 names, so they never enter PDF text, and get 1 em vertically (D49).
 - **Tests:**
   - `tests/test_abort_engines.py`, in run_all:
@@ -1148,7 +1150,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     - Decodes twice, from the display map and from the outlines, and requires the two to agree.
     - New outcome `pending`, counted as no result.
     - Fails on any WRONG, on any block before 15.2, and on any unhit lookup.
-    - Negative control: the pre-fix font in `tests/fixtures/d50-control/` must show WRONG on 15.2.
+    - Negative control: the pre-fix font in `tests/fixtures/d50-control/` must show WRONG on 15.2. The fixture
+      folder is named d50 because this entry was drafted as D50; the font predates D51.
   - `test_abort_safety` also classifies `pending`.
 - **Evidence** (Regular, per-op sweep; Strict the same):
 
@@ -1259,16 +1262,184 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - Orchestrator's uninterrupted full re-run on merged main (97d7099), `run_all --no-safari`: **ALL GREEN** in about 38 minutes.
     - Identical totals: invariants 288/288; HarfBuzz 287,320 and 287,364; coverage 13,608/13,608.
     - Browsers 91/89/82; PDF text and live typing pass; version matrix 12/12.
-    - The abort-engines step **ran**: 12 sweeps, 0 WRONG; pending blocks only on 15.2.0 (11,277). The control
+    - The abort-engines step **ran**: 12 sweeps, 0 WRONG; pending blocks only on 15.2.0 (Regular 11,273, Strict 11,277). The control
       detected the bug.
     - v1 control: 790 WRONG.
 - **Cost (Regular):**
-  - 2,812 glyphs; 135 lookups (26 top-level: 23 under `rlig`, plus the 3 display lookups BEADS, CAPS_LOWER and CAPS_UPPER); GSUB 167,644 B; WOFF2 about 30.4 KB (was 25.6 KB).
+  - 2,812 glyphs; 135 lookups (26 top-level: 23 under `rlig`, plus the 3 display lookups BEADS, CAPS_LOWER and CAPS_UPPER); GSUB 167,644 B; WOFF2 30,304 B (Strict 30,432 B; was 25,556 B).
   - + and − shaping on HarfBuzz 15: `1+1=` 51 → 208 µs, `12+30=` 58 → 238 µs, 160-digit 3,985 → 9,015 µs. × and ÷
     are unchanged.
   - Packed `1+1=` uses 25.8% of the HarfBuzz 15 op budget per expression (was 6.7%).
   - CoreText growth: 48.25× Regular, 38.8× Strict (cap 64×).
 - **Status:** ADOPTED.
+
+## D54. RT5 round-2 red team: misread fixes (RT5-A, RT5-B1, RT5-B4)
+- **Source:** RT5-A (syntax misreads, branch rt5-syntax) and RT5-B (engines and apps, branch rt5-engines). Fixed on
+  `rt5a-fix` (ff9d695), merged to main as 5d98de4.
+- **Before:**
+  - A signed chain started after any space run: after `(2+3)`, `a`, `5`, `x!`, and at the very start of a run. With
+    Firefox's NBSP run split (B1), `5\u00a0-1.5+2=` computed `-1.5+2=`.
+  - Greek, Cyrillic, `∞`, vulgar fractions, Roman numerals, full-width punctuation and curly quotes were uncovered.
+    They ended the run, so an expression touching them computed (A2).
+  - Full-width, ideographic and Arabic points and separators (`．`, `，`, `、`, `٫`, `٬`, ...) were not guarded (A3).
+  - Written-answer variants `7-9=(-2)`, `5-8=[-3]`, `2+2=$-3+5=` and `7-9=–.5` computed (A4).
+  - Prose equality `1 = 2+3=` computed. In Strict, `2 = 3+4=` used the `=` as a start marker (A5).
+  - The pending block was solid, so `▮.5` could pass for a digit beside a point (B4).
+- **After (both fonts unless noted; the Oracle in `tests/testlib.py` matches all of it):**
+  - **A signed first operand needs a licensing glyph inside the run.** That means a space or `=` right before the
+    sign. A space run licenses only after a hard boundary:
+    - text start
+    - `=`
+    - a word of 2 or more letters with no digits (8-letter look-back; Greek and Cyrillic count as letters)
+    - `, ; : ?`
+
+    New TAG state glyph `spS` (a space run right before a tagged sign), which CONFIRM resolves to a space or to `spD`.
+    In Regular, `-3+5=` at the very start of a run shows nothing; ` -3+5=`, `Balance -3+5=` and `1+1= -3+5=` compute.
+  - **285 inert covered glyphs** (Greek, Cyrillic 0400–045F and 0490/0491, `∞`, vulgar fractions, Roman numerals,
+    full-width and half-width punctuation, curly quotes, guillemets, `…`, `·`) and **11 look-alike points and
+    separators** (U+FF0E, FF0C, 3001, 3002, 066B, 066C, 060C, 2024, FE52, FE50, 201A).
+    - They never compute, are never a point or separator, and join the written-answer guard.
+    - Each has its own outline. `glyph_distinctness.py` now checks Greek, Cyrillic and Roman numerals against the
+      digits.
+  - **Written-answer guard:** `=` + a visible glyph + an optional sign or point + a digit gives no result.
+  - **Prose equality (D35 refined):** "digit, spaces, `=`" is not a start marker. New CONFIRM rule
+    `spD equal space' → spD`.
+  - **Pending block:** `pendingBlock` is redrawn as a block crossed by a white X (four triangles), with the same
+    advance. It is distinct from the 7-segment 0, `.notdef` and the digits. The decoder takes its signature from
+    `pending_block_contours()`.
+- **Test-side changes:**
+  - Signed chains in Regular get a leading space in the canary, the random, exhaustive and edge generators
+    (`signed_chain_prefix`), the coverage witnesses (`coverage_chain.signed_line_start`), the abort corpus, live
+    typing, browser rows and PDF lines.
+  - New suites: `rt5` (110 hand-written cases, `tests/rt5_cases.py`) and `sign-context` (random contexts around
+    signed chains vs the Oracle).
+  - The outline decoder reads a decomposed base out of a shared homoglyph outline: Latin `e` shares its outline with
+    Cyrillic `е`, so `é` had decoded as `é́`.
+  - **PDF fixture:** the line with compatibility and fallback characters (`π-3+5= ½ Ⅻ ж 1，000+1=`) is not in the PDF
+    test. PDFKit applies NFKC on extraction (½ → 1⁄2, Ⅻ → XII) and merged the line into the one above; neither is a
+    font effect. test_harfbuzz covers those glyphs. The checks on GlyphCalc's own glyphs are unchanged.
+  - WebKit rows ` -1.25-0.75=` and ` -3+5=` are `KNOWN_WEBKIT_WORD_WIDTHS`. WebKit draws the result correctly but
+    measures the leading space as a separate word (B3).
+- **Evidence (sub-agent, on ff9d695):**
+  - attack_a: 163/163 lines with font == Oracle; Decimal fuzz 20,000 with 0 wrong.
+  - Context fuzz: 100,000 lines × 2 fonts, 0 mismatches.
+  - attack_b: nbsp lines give no result as the Oracle says; per-op sweep on 14.2.1 and 15.2.0, 0 WRONG in all 4 runs.
+  - Every run_all step green, split over run_all4 and a step-by-step tail after two WebKit rows were marked known:
+    - invariants 288/288
+    - HarfBuzz Regular 290,447/290,447, Strict 290,476/290,476
+    - coverage 13,611/13,611
+    - browsers 97/95/86
+    - version matrix 12/12, worst sanitizer 8.12% on 2.6.4
+    - abort engines ran: 12 sweeps, 0 WRONG; pending on 15.2.0 only (Regular 10,203, Strict 11,277); control 5,948 WRONG
+  - **Orchestrator verification on merged main (5d98de4), `sh tests/run_all.sh` including real Safari: ALL GREEN in
+    2,415 s.**
+    - invariants 288/288; HarfBuzz Regular 290,447/290,447, Strict 290,476/290,476, 0 aborts.
+    - CoreText 3,163/3,163 per style, 3,154 streams identical to HarfBuzz; growth 48.25× / 38.8×.
+    - Forced-abort safety fail-closed (Regular 4,115 and Strict 4,102 aborted runs); v1 control 790 WRONG.
+    - Outline decoder 0 failures; coverage 13,611/13,611 (3,085 unreachable); sanitizer upper bound 4.0%.
+    - Browsers Chrome 97/97, Firefox 95/95, WebKit 86/86, Safari 86/86. PDF text and live typing pass.
+    - Version matrix 12/12, worst sanitizer 8.12% on 2.6.4.
+    - The abort-engines step **ran**: 12 sweeps, 139,561 budget-cut shapings, 0 WRONG. Pending blocks only on
+      15.2.0 (Regular 10,203, Strict 11,277). The pre-D50 control shows 5,948 WRONG.
+    - Extra sampled per-op sweep (attack_b) on 2.6.4, 3.4.0, 8.0.0 and 11.0.0: 0 WRONG in both fonts.
+  - **Release build (v2.0):** `FONT_VERSION` 2.000, built with `SOURCE_DATE_EPOCH=1798000000`. Two builds are
+    byte-identical. Against the tested fonts only `head` and `name` differ; every other table is byte-identical.
+    On the release fonts: OTS clean for all three WOFF2, canary OK, invariants 291/291. That is 288 plus three
+    sanitizer-budget checks, which only run when `sanitizer_budget*.json` already exists; inside run_all they are
+    written after the invariants step.
+- **Cost:**
+  - Glyphs 2,812 → 3,109.
+  - GSUB Regular 167,644 → 169,202 B, Strict 168,086 → 169,642 B.
+  - TAG 80 → 84 rules; CONFIRM 77 → 91 (Regular), 80 → 94 (Strict).
+  - WOFF2 (release build) Regular 35,416 B, Strict 35,448 B, LCD 35,540 B; was 30,236 B (Regular, at 97d7099). Most of
+    the growth is outlines. A build without `SOURCE_DATE_EPOCH` varies by about 150 B in WOFF2 because `head.modified` changes.
+  - Speed within noise (≤ 6%). CoreText growth unchanged (48.25×).
+- **Residuals (documented, not fixed):**
+  - An uncovered character (CJK, emoji, `➖`, accented letters in CoreText) is still a hard boundary: `字 -3+5=`
+    computes.
+  - Firefox's unsigned NBSP split: `1\u00a0000.5+1=` shows `1.5` in Regular (nothing in Strict).
+  - The word look-back is 8 letters.
+  - `(2+3) = 5+1=` and `2*3*4= 5+1=` still compute: only "digit, spaces, `=`" is prose equality.
+  - WebKit box widths on leading-space signed rows (B3; host rule: `word-break: keep-all`).
+  - B5: a word joiner inside a decimal fails closed (no result). B6: docs only.
+- **Status:** ADOPTED.
+
+## D55. v2.1: exact decimal division with a repetend bar; the remainder form under `ss02`
+- **Before (v2.0):** division by one digit gives quotient and remainder: `17/5=3r2`, `10/3=3r1`.
+- **After (v2.1, user decision 2026-12-23: "use the bar and keep 3r2"):**
+  - Division gives the exact decimal in standard form (minimal repetend, shortest pre-period), with the repeating
+    digits drawn with a bar over them: `17/5=3.4`, `15/5=3`, `7/8=0.875`, `10/3=3.3̅`, `1/6=0.16̅`,
+    `22/7=3.1̅4̅2̅8̅5̅7̅`. Division by zero, overflow and the 20-digit limit behave as before.
+  - The fraction depends only on the divisor d and the final remainder r (36 pairs with r ≠ 0). REM_INSERT (Type 2,
+    called from REMAINDER) writes `q{d}_{r}_{v} → q{d}_{r}_{v} hDivPt{r} <fraction>` in one substitution, so the
+    fraction is written whole or not at all. The Q-state machine is unchanged.
+  - Fraction digits are plain `h{v}` or barred `hBar{v}`. Barred glyphs exist only for the digits 1 to 8 that
+    actually repeat. `hDivPt{r}` draws "." and carries r for `ss02`. `hsBar1-8` and `hsDivPt1-8` join the D51
+    pending family (now 30 glyphs) and draw the D54 crossed block. The visible `resBar{v}` is the digit, the
+    underline and a new zero-advance `overbar` helper glyph.
+  - `ss02` (remainder form) adds two lookups that run on the still-hidden result, between ZEROS and SEAL:
+    REMFORM_JOIN (Type 4) turns the hidden point and fraction into `hRemForm{r}`, and REMFORM_SPLIT (Type 2) turns
+    that into `hRem h{r}`, the v2.0 glyphs. SEAL and REVEAL then show `3r2`. `ss02` is on the D49 display-feature
+    allow-list. `ss01` still beads only; barred digits stay 7-segment barred under `ss01`.
+  - Oracle: a barred digit is written as the digit plus U+0305 (`constants.CHAR_COMBINING_OVERLINE`); the
+    remainder form is `r{r}`. The Oracle computes the decimal independently (gcd, the exponents of 2 and 5, the
+    multiplicative order of 10).
+- **Fail-closed argument:** REM_INSERT grows the buffer, so a reset loses its output and SEAL never runs; barred
+  glyphs are separate glyphs at every stage. SEAL and REVEAL are unchanged, so a cut shows only pending blocks or
+  blocks followed by the true last digits (`▮▮▮▮5̅7̅`), never a prefix such as `3.1` or a bar-less `3.3`. Under
+  `ss02` only the remainder form, nothing, or its pending forms are accepted; the decimal or a mix counts as WRONG.
+- **Evidence (sub-agent, on 298a2c1 = D55 on the D54 base; `run_all --no-safari` ALL GREEN in 43 min 50 s):**
+  - invariants 318/318; exhaustive HarfBuzz Regular 471,909/471,909, Strict 471,954/471,954, 0 aborts. They include
+    the new div-decimal suite (20,920 per font) and the `ss02` remainder check (160,542 / 160,558).
+  - CoreText 3,163/3,163; worst growth unchanged (48.25× / 38.8×, on + and −; `/` is 11.25×).
+  - uharfbuzz forced-abort: Regular 5,191 and Strict 5,159 cuts, 0 WRONG; v1 control 1,096 WRONG.
+  - Outline decoder 0 failures; barred vs plain digits 8/8 distinct (nearest 360 px, threshold 126 px).
+  - Coverage 13,663/13,663 reachable, 3,113 proven unreachable. New claims: `hDivPt{r}` is never the last result
+    glyph; `hBar3` and `hBar6` only end a repetend, so they are never sealed.
+  - Browsers Chrome 100/100, Firefox 98/98, WebKit 89/89; PDF text, live typing and version matrix 12/12 pass;
+    worst sanitizer 8.07% on 2.6.4.
+  - test_abort_engines: 24 sweeps (6 versions × 2 fonts × plain/`ss02`), 0 WRONG; pending blocks only on 15.2.0.
+    The control shows 6,198 WRONG.
+  - After merging v2.0 (da28fda): invariants, canary and a 72-line spot check, 0 mismatches.
+  - **Orchestrator verification on main (da28fda, SOURCE_DATE_EPOCH=1798000000), `sh tests/run_all.sh` including
+    real Safari: ALL GREEN.**
+    - Every step through the sanitizer budget passed in one run (4,107 s under load average 15–22). In that run the
+      browser step failed only with Firefox "no report received" (the 5 s report wait). The fast-tests fix
+      (25a1c49, a 30 s wait) was cherry-picked, then browsers, PDF text, live typing, the version matrix and both
+      abort-engine steps were re-run in order: all green. Fonts were byte-identical to the committed release build
+      throughout (md5).
+    - invariants 318/318; HarfBuzz Regular 471,909/471,909, Strict 471,954/471,954, 0 aborts.
+    - CoreText 3,163/3,163 per style, 3,154 streams identical; growth 48.25× / 38.8×.
+    - Forced-abort fail-closed (Regular 5,191 and Strict 5,159 aborted runs); v1 control 1,096 WRONG of 26,444.
+    - Outline decoder 0 failures; coverage 13,663/13,663 (3,113 unreachable); sanitizer upper bound 4.0%.
+    - Browsers Chrome 100/100, Firefox 98/98, WebKit 89/89, Safari 89/89.
+    - PDF text: Chrome, WebKit and Firefox, 27/27 Regular and 18/18 Strict, PDFKit the same. Live typing: 0 genuine
+      failures.
+    - Version matrix 12/12, worst sanitizer 8.07% on 2.6.4.
+    - The abort-engines step **ran**: 24 sweeps (6 versions × 2 fonts × plain/`ss02`), 185,723 budget-cut shapings,
+      0 WRONG. Pending blocks only on 15.2.0 (plain: Regular 10,902, Strict 11,978; `ss02`: 1,462 per font). The
+      pre-D50 control shows 6,198 WRONG.
+- **Cost (Regular, v2.0 → v2.1):** glyphs 3,109 → 3,166; lookups 135 → 137; GSUB 169,202 → 170,848 B; TTF
+  328,012 → 332,012 B; WOFF2 35,416 → 36,240 B (Strict 36,624 B, LCD 36,352 B; release build with
+  `SOURCE_DATE_EPOCH=1798000000`). Speed within noise: `22/7=` 20.4 → 21.3 µs.
+- **Status:** ADOPTED.
+
+## D55a. A Type 4 ligature is not abort-atomic on HarfBuzz ≥ 12
+- **Before:** the first `ss02` design joined the VISIBLE point and fraction after REVEAL, assuming one ligature
+  substitution is atomic.
+- **Finding:** the engine sweep showed 72 WRONG on 15.2.0. uharfbuzz showed
+  `99999999999999999999÷7=14285714285714285714r11̅4̅2̅8̅5̅7̅`.
+  - Cause in the HarfBuzz source: from 12.0, `ligate_input` charges `max_ops` through `merge_clusters` and the
+    glyph-flag code. An abort there sets `successful = false`, and `sync()` resets the pass while keeping the input
+    array.
+  - The ligature glyph has already been written in place over the first component, so it stays. The removal of the
+    other components is lost. A cut ligature therefore shows its ligature glyph followed by the leftover components.
+  - HarfBuzz ≤ 11 charges `max_ops` only on nested calls, so a direct ligature is never cut there; 2.6.4 showed
+    0 WRONG.
+- **After:** `ss02` runs on hidden glyphs before SEAL (D55). A cut there leaves only invisible glyphs, and the abort
+  also stops SEAL, so the expression shows nothing. After the change: 0 WRONG on all six versions.
+- **Rule (added to HANDOFF §2):** no ligature, and no multi-glyph Type 4, may touch visible glyphs.
+- **Status:** ADOPTED. It is a general engine result for the thesis (ch6).
 
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,

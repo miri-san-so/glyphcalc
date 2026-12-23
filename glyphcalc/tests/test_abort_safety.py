@@ -45,6 +45,14 @@ uharfbuzz, and on a version before 15.2 any PENDING outcome is a failure: REVEAL
 re-hide every sealed glyph there. tests/test_abort_engines.py runs the per-op sweep on the real
 engine versions, 15.2.0 included.
 
+Division (D55, v2.1): the corpus holds exact decimal divisions with a repetend (`22/7=`, `1/7=`, `10/3=`,
+a 20-digit dividend by 7). A barred digit is ONE glyph (decoded as the digit + U+0305), so pending forms
+are cut by glyph, not by character: `22/7=` can show blocks followed by `5\u03057\u0305`, never `3.1`
+without its bars (a sealed barred digit draws a block, a revealed one always shows its bar). Every
+division line is also swept with ss02 on (the remainder form, chosen on the still hidden result before
+SEAL): an expression then shows the remainder form, nothing, or the remainder form's pending forms; the
+decimal, or any mixture of the two forms, is WRONG.
+
 --control runs the same sweep on the v1 build from before this rework (results revealed by the
 Type 8 RIPPLE pass and finished by forward passes), which is expected to be UNSAFE: it shows the
 test can detect the failure it looks for.
@@ -110,6 +118,8 @@ OUTCOME_PARTIAL = "partial"
 OUTCOME_PENDING = "pending"
 OUTCOME_WRONG = "WRONG"
 OUTCOMES = (OUTCOME_CORRECT, OUTCOME_NO_RESULT, OUTCOME_PARTIAL, OUTCOME_PENDING, OUTCOME_WRONG)
+REMAINDER_FORM_FEATURES = {constants.REMAINDER_FORM_FEATURE_TAG: True}
+REMAINDER_FORM_LABEL = " [ss02]"
 # Negative control: the pre-rework v1 font (no SEAL/REVEAL), kept as a test fixture.
 CONTROL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "v1-control")
 CONTROL_FONT = os.path.join(CONTROL_DIR, "GlyphCalc-v1-Regular.ttf")
@@ -326,11 +336,18 @@ def test_lines(max_digits, prefix, addsub_digits=None):
             "12345678901234567890-98765432109876543210=", "98765432109876543210/3=",
             # v2 syntax (D-SYNTAX): decimals, a negative first operand, chains of up to M = 4 operands.
             "1.5+2.25=", "-3+5=", "0.5-0.5=", "-1.25-0.75=", "10\u22122\u22123=", "1-2+3-4=", "1+2+3+4=",
+            # v2.1 exact decimal division (D55): repetends of 6, 1 and 1 barred digits, a pre-period, a
+            # terminating fraction, and a 20-digit dividend whose result ends in a 6-digit repetend.
+            "22/7=", "1/7=", "10/3=", "1/6=", "7/8=", f"{longest}\u00f77=", f"{power}/7=",
             f"-{longest}.99999999-{longest}.99999999+{longest}.5\u2212{power}.00000001=",
             f"{longest}.99999999+0.00000001=",
         ]
-        lines = [prefix + body for body in bodies]
+        # RT5-B1 (D54): in Regular a signed chain needs a space before it inside the run.
+        signed_prefix = prefix or constants.CHAR_SPACE
+        lines = [(signed_prefix if body.startswith(tuple(constants.LEADING_SIGN_CHARS)) else prefix) + body
+                 for body in bodies]
         lines.append(f"{prefix}129+871= {prefix}3-5= {prefix}12\u00d79= {prefix}17/5=")
+        lines.append(f"{prefix}22/7= {prefix}1/7= {prefix}10/3= {prefix}7/8= {prefix}15/5=")
         lines.append(f"{prefix}{longest}+{longest}= {prefix}{longest}*9= {prefix}1-{longest}=")
         lines.append(f"{prefix}1.5+2= {prefix}-3+5= {prefix}1-2+3-4= {prefix}0.1+0.2=")
         # The multiplication grid (D43): full N x N, the 2N-digit product, B too long, several grids.
@@ -371,12 +388,14 @@ def pending_forms(result):
     alone (SEAL stopped after sealing m glyphs, 1 <= m < k). Longest first.
 
     Args:
-        result: the oracle's result text (one character per result glyph).
+        result: the oracle's result text (testlib.result_units: one unit per result glyph, a barred
+            digit being its digit + U+0305, D55).
     """
     try:
         block = constants.DISPLAY_PENDING
-        revealing = [block * count + result[count:] for count in range(1, len(result) + 1)]
-        sealing = [block * count for count in range(1, len(result))]
+        units = testlib.result_units(result)
+        revealing = [block * count + "".join(units[count:]) for count in range(1, len(units) + 1)]
+        sealing = [block * count for count in range(1, len(units))]
         return sorted(set(revealing + sealing), key=len, reverse=True)
     except Exception as error:
         raise RuntimeError(f"pending_forms({result!r}) failed: {error}") from error
@@ -440,6 +459,72 @@ def classify(decoded, text, oracle):
         return OUTCOME_WRONG
     except Exception as error:
         raise RuntimeError(f"classify failed: {error}") from error
+
+
+def remainder_form_oracle(oracle):
+    """Return the ss02 (remainder form, D55) Oracle of a font's Oracle: the same widths and boundary.
+
+    Args:
+        oracle: testlib.Oracle of the font (decimal division form).
+    """
+    try:
+        widths = testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
+                                       oracle.chain_operands)
+        return testlib.Oracle(widths, oracle.boundary_mode, oracle.decomposes, oracle.skips_ignorables,
+                              division_form=constants.DIVISION_FORM_REMAINDER)
+    except Exception as error:
+        raise RuntimeError(f"remainder_form_oracle failed: {error}") from error
+
+
+class FeatureShaper:
+    """A HarfBuzzShaper that also switches on fixed features in every shaping (the ss02 sweep, D55)."""
+
+    def __init__(self, shaper, extra_features):
+        """Wrap a shaper.
+
+        Args:
+            shaper: testlib.HarfBuzzShaper.
+            extra_features: dict of feature tag -> bool added to every shaping.
+        """
+        try:
+            self.shaper = shaper
+            self.extra_features = dict(extra_features)
+            self.uharfbuzz = shaper.uharfbuzz
+        except Exception as error:
+            raise RuntimeError(f"FeatureShaper init failed: {error}") from error
+
+    def shape_full(self, text, features=None, font=None):
+        """Shape like HarfBuzzShaper.shape_full, with the extra features on.
+
+        Args:
+            text: input line.
+            features: feature settings of the caller (burner groups).
+            font: optional uharfbuzz.Font.
+        """
+        try:
+            merged = dict(features or {})
+            merged.update(self.extra_features)
+            return self.shaper.shape_full(text, merged, font)
+        except Exception as error:
+            raise RuntimeError(f"FeatureShaper.shape_full failed: {error}") from error
+
+
+def remainder_form_checkers(shaper, oracle, control):
+    """Return {variant label: (shaper, oracle)}: "" is the font as is, REMAINDER_FORM_LABEL has ss02 on (D55).
+
+    Args:
+        shaper: testlib.HarfBuzzShaper of the font.
+        oracle: testlib.Oracle of the font.
+        control: True for the v1 control (no ss02 variant).
+    """
+    try:
+        checkers = {"": (shaper, oracle)}
+        if not control:
+            checkers[REMAINDER_FORM_LABEL] = (FeatureShaper(shaper, REMAINDER_FORM_FEATURES),
+                                              remainder_form_oracle(oracle))
+        return checkers
+    except Exception as error:
+        raise RuntimeError(f"remainder_form_checkers failed: {error}") from error
 
 
 def run_burners(shaper, burner_font, display_map, oracle, text, burner_count, hidden_advances=False, fine_count=0):
@@ -777,9 +862,9 @@ def _init_sweep_worker(font_path, display_path, boundary_mode, sweep_count, cont
         max_digits, display_map = testlib.load_display_map(display_path)
         shaper = testlib.HarfBuzzShaper(font_path)
         uharfbuzz = shaper.uharfbuzz
+        oracle = testlib.build_oracle_pattern(max_digits, boundary_mode)
         _SWEEP_WORKER.update({
-            "shaper": shaper, "display_map": display_map,
-            "oracle": testlib.build_oracle_pattern(max_digits, boundary_mode),
+            "variant_checkers": remainder_form_checkers(shaper, oracle, control), "display_map": display_map,
             "burner_font": uharfbuzz.Font(uharfbuzz.Face(burner_bytes)),
             "truncated_fonts": None if truncated_bytes is None else [
                 uharfbuzz.Font(uharfbuzz.Face(font_bytes)) for font_bytes in truncated_bytes],
@@ -788,15 +873,17 @@ def _init_sweep_worker(font_path, display_path, boundary_mode, sweep_count, cont
         raise RuntimeError(f"_init_sweep_worker failed: {error}") from error
 
 
-def _sweep_one_line(text):
-    """Run sweep_line on one line in a worker; return its summary dict.
+def _sweep_one_line(task):
+    """Run sweep_line on one (line, variant) in a worker; return its summary dict.
 
     Args:
-        text: input line.
+        task: (input line, variant label: "" or REMAINDER_FORM_LABEL).
     """
     try:
-        return sweep_line(_SWEEP_WORKER["shaper"], _SWEEP_WORKER["burner_font"], _SWEEP_WORKER["display_map"],
-                          _SWEEP_WORKER["oracle"], text, _SWEEP_WORKER["sweep_count"],
+        text, variant = task
+        line_shaper, line_oracle = _SWEEP_WORKER["variant_checkers"][variant]
+        return sweep_line(line_shaper, _SWEEP_WORKER["burner_font"], _SWEEP_WORKER["display_map"],
+                          line_oracle, text, _SWEEP_WORKER["sweep_count"],
                           hidden_advances=_SWEEP_WORKER["control"], truncated_fonts=_SWEEP_WORKER["truncated_fonts"],
                           lookup_names=_SWEEP_WORKER["lookup_names"])
     except Exception as error:
@@ -804,7 +891,7 @@ def _sweep_one_line(text):
 
 
 def sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, lines, jobs):
-    """Return [sweep_line summary] for every line, in line order, computed by ``jobs`` workers.
+    """Return [sweep_line summary] for every (line, variant), in order, computed by ``jobs`` workers.
 
     The burner fonts (the full one and, unless --control, the copies truncated to k = 0..n lookups, the
     slow part of the setup) are compiled in parallel once and handed to every worker as bytes; then one
@@ -816,7 +903,7 @@ def sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, lines
         display_path: display-map path.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
         arguments: parsed arguments (sweep, control).
-        lines: lines from test_lines.
+        lines: (input line, variant label) pairs, as main sweeps them.
         jobs: worker count.
     """
     try:
@@ -829,7 +916,7 @@ def sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, lines
         return testpool.map_ordered(_sweep_one_line, list(lines), jobs, _init_sweep_worker,
                                     (font_path, display_path, boundary_mode, arguments.sweep, arguments.control,
                                      font_bytes[0], truncated_bytes, lookup_names),
-                                    cost=lambda text: len(text.strip()))
+                                    cost=lambda task: len(task[0].strip()))
     except Exception as error:
         raise RuntimeError(f"sweep_lines_sharded failed: {error}") from error
 
@@ -856,9 +943,14 @@ def main(argv=None):
         prefix = "" if arguments.control else test_harfbuzz.sentinel_prefix(boundary_mode)
         addsub_digits = None if arguments.control else constants.DEFAULT_ADDSUB_DIGITS
         jobs = testpool.resolve_jobs(arguments.jobs)
-        swept_lines = test_lines(max_digits, prefix, addsub_digits)
-        summaries = sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, swept_lines, jobs) \
+        sweeps = [(text, "") for text in test_lines(max_digits, prefix, addsub_digits)]
+        if not arguments.control:
+            # D55: every division line again with ss02 on (the remainder form, display only).
+            sweeps += [(text, REMAINDER_FORM_LABEL) for text, _label in list(sweeps)
+                       if test_harfbuzz.is_division_line(text)]
+        summaries = sweep_lines_sharded(font_path, display_path, boundary_mode, arguments, sweeps, jobs) \
             if jobs > 1 else None
+        variant_checkers = None if summaries else remainder_form_checkers(shaper, oracle, arguments.control)
         burner_font = None if summaries else shaper.uharfbuzz.Font(shaper.uharfbuzz.Face(build_burner_font(font_path)))
         truncated_fonts, lookup_names = (None, None) if arguments.control or summaries \
             else build_truncated_fonts(shaper, font_path)
@@ -867,10 +959,15 @@ def main(argv=None):
         results = []
         totals = {outcome: 0 for outcome in OUTCOMES}
         clean_failures = 0
-        for line_index, text in enumerate(swept_lines):
-            summary = summaries[line_index] if summaries else sweep_line(
-                shaper, burner_font, display_map, oracle, text, arguments.sweep, hidden_advances=arguments.control,
-                truncated_fonts=truncated_fonts, lookup_names=lookup_names)
+        for line_index, (text, variant) in enumerate(sweeps):
+            if summaries:
+                summary = summaries[line_index]
+            else:
+                line_shaper, line_oracle = variant_checkers[variant]
+                summary = sweep_line(line_shaper, burner_font, display_map, line_oracle, text, arguments.sweep,
+                                     hidden_advances=arguments.control, truncated_fonts=truncated_fonts,
+                                     lookup_names=lookup_names)
+            summary["variant"] = variant.strip()
             results.append(summary)
             for name, count in summary.get("lookup_hits", {}).items():
                 hits_total[name] = hits_total.get(name, 0) + count
@@ -880,7 +977,7 @@ def main(argv=None):
                 totals[outcome] += count
             if summary["clean_outcome"] != OUTCOME_CORRECT:
                 clean_failures += 1
-            print(f"[abort {label}] {text.strip()[:44]:44s} aborted {summary['aborted_runs']:4d}: "
+            print(f"[abort {label}{variant}] {text.strip()[:44]:44s} aborted {summary['aborted_runs']:4d}: "
                   f"correct {summary['outcomes_after_abort'][OUTCOME_CORRECT]:4d} "
                   f"no-result {summary['outcomes_after_abort'][OUTCOME_NO_RESULT]:4d} "
                   f"partial {summary['outcomes_after_abort'][OUTCOME_PARTIAL]:4d} "

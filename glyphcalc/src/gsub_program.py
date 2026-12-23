@@ -15,7 +15,10 @@ research/06 (decision D19). Syntax (no spaces inside an expression):
                                    two consecutive ASCII '-' operators: no result (dates, phone numbers)
                                    result: exact, scale = the longest fraction, may be negative
     A*B=  A\u00d7B=              A: 1..N digits, B: 1..N digits (soroban grid, all Type 8)
-    A/d=  A\u00f7d=              quotient, then 'r' + remainder when it is not 0; 'E' when d = 0
+    A/d=  A\u00f7d=              exact decimal quotient (D55): the integer quotient, then, when the
+                                   remainder is not 0, '.' and the fraction digits, the repetend
+                                   drawn with a bar (`10/3=3.3` with the last 3 barred); 'E' when d = 0.
+                                   ss02 (display) shows the v2 remainder form instead (`17/5=3r2`)
 
 Pipeline (top-level lookups, executed in this order, each one pass over the line). All of them
 are registered under the rlig feature only (decision D25).
@@ -59,22 +62,30 @@ are registered under the rlig feature only (decision D25).
     7 LOCAL      Type 6, L->R  + - : sign of the result (first non-zero column decides)
                                / : remainder transducer, one quotient digit per slot
     8 RIPPLE     Type 8, R->L  + - : magnitude with borrow (the point passes it on)
-    9 REMAINDER  Type 6 + 2    / : append 'r' and the remainder digit when it is not 0
+    9 REMAINDER  Type 6 + 2    / : append the division point (it carries the remainder r) and the
+                               exact fraction of r/d, repetend barred, when r is not 0 (D55; one
+                               multiple substitution per expression)
    10 ZEROS      Type 6, L->R  blank leading result zeros; put '-' in front of a negative result;
                                normalise every result state to a hidden final glyph h{v}; an
                                overflowed + / - expression becomes all 'dead' (never sealed)
+  10a REMFORM_JOIN  Type 4    ss02 only (D55): hidden division point + fraction -> one hidden
+                               ligature (still invisible: a ligature cut by a HarfBuzz >= 12 abort
+                               leaves its first glyph replaced and the rest in place, so it must
+                               not run on visible glyphs; the abort also stops SEAL)
+  10b REMFORM_SPLIT Type 2    ss02 only: that ligature -> hRem + the remainder digit (v2 glyphs)
    11 SEAL       Type 6        last forward pass: '=' of a finished expression becomes eqDone, every
                                hidden result glyph after it is sealed, and the LAST one becomes
                                visible (so the end is only marked if the whole result was sealed)
    12 REVEAL     Type 8, R->L  a sealed glyph whose right neighbour is visible becomes visible; one
                                whose right neighbour is still hidden (SEAL was cut inside that
-                               expression) becomes hidden again (D50)
+                               expression) becomes hidden again (D51)
+  12a BEADS      Type 1        ss01 only (display, D39): visible result digits -> soroban rods
    13 CLOSURE    Type 3        zero -> alternates [zero, every other glyph]; rlig selects alternate
                                0, so it is a no-op when shaping. It exists for subsetters:
                                hb-subset's GSUB closure is bounded in depth and otherwise drops
                                ~400 deep pipeline glyphs, which silently loses long results
 
-Abort safety (decision D33, revised by D50): every computed glyph is empty and zero-width until
+Abort safety (decision D33, revised by D51): every computed glyph is empty and zero-width until
 SEAL. HarfBuzz 12.0-15.1 stop forward lookups after a budget abort but still run Type 8 lookups, so
 REVEAL still runs; it only uncovers glyphs to the left of a visible END glyph, which only SEAL (the
 last forward pass) writes, and only after it has sealed that expression's whole result from its '='.
@@ -82,11 +93,11 @@ SEAL can only have started if every earlier forward pass finished, and if it is 
 middle of an expression that expression has no END: REVEAL hides its sealed glyphs again, so it
 shows no result. CoreText's growth cap (D29) skips SEAL as well and fails the same way.
 HarfBuzz 15.2 and later stop EVERY lookup at an abort, Type 8 included, and mid-pass: SEAL or REVEAL
-can stop at any glyph and nothing runs after it. So a sealed glyph is not empty: it draws a solid
-block at digit width (D50). Whatever glyph the abort hits, each expression shows its whole result,
+can stop at any glyph and nothing runs after it. So a sealed glyph is not empty: it draws a block
+at digit width (D51), crossed by a white X since D54. Whatever glyph the abort hits, each expression shows its whole result,
 nothing, or blocks followed by the true last digits of its result (`129+871=▮000`): never a number
 that is not its result. A finished shaping never contains a block (REVEAL has uncovered or re-hidden
-every sealed glyph). No GSUB construction can make the reveal itself atomic (see D50).
+every sealed glyph). No GSUB construction can make the reveal itself atomic (see D51).
 
 Left boundary of A, or of a chain's sign (RT1-1, RT1-2):
     loose   A is invalid after any covered glyph except a space; a space counts as a boundary
@@ -255,13 +266,14 @@ def bad_predecessors(boundary_mode):
         raise RuntimeError(f"bad_predecessors({boundary_mode}) failed: {error}") from error
 
 
-def emit_classes(writer, max_digits, boundary_mode):
+def emit_classes(writer, max_digits, boundary_mode, glyph_order):
     """Emit every named glyph class used by the lookups.
 
     Args:
         writer: FeaWriter.
         max_digits: N (x and / operand width; + and - have no per-width classes).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        glyph_order: every glyph name of the font, in order (RT5-A1's catch-all classes).
     """
     try:
         mul_ops = operator_raw_glyphs(constants.OPERATOR_MUL)
@@ -323,7 +335,8 @@ def emit_classes(writer, max_digits, boundary_mode):
         writer.define_class("GLUE_ALL", covered_glyphs())
         writer.define_class("FW_DIGIT", constants.FULLWIDTH_DIGIT_NAMES)
         # Digits of other notations (RT4-A9): never computed, but digit-like for every guard.
-        writer.define_class("FOREIGN_DIGIT", constants.FOREIGN_DIGIT_NAMES)
+        # RT5-A2: the number forms (vulgar fractions, Roman numerals, infinity) are digit-like too.
+        writer.define_class("FOREIGN_DIGIT", constants.FOREIGN_DIGIT_NAMES + constants.NUMBER_FORM_NAMES)
         writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@ALL_AT", "@AO", "@DT",
                                            "@XANY_ALL"])
         # '=' + spaces + one of these stays untouched. The leftmost element of another expression
@@ -340,11 +353,29 @@ def emit_classes(writer, max_digits, boundary_mode):
         # predecessor; strict: RT4-A8, '=' after a digit is no sentinel).
         writer.define_class("GUARD_VISIBLE", [glyph for glyph in covered_glyphs() if glyph != constants.GLYPH_SPACE]
                             + ["@SGT"])
+        # RT5-A4: '=', one visible glyph, then a sign or point and a digit is a written answer too
+        # (`7-9=(-2)`, `2+2=$-3+5=`, `7-9=–.5`). A tagged sign there starts no expression either.
+        writer.define_class("GUARD_SECOND", ["@SIGN_POINT", "@SGT"])
+        writer.define_class("GUARD_SIGN_ANY", ["@GUARD_SIGN_RAW", "@SGT"])
+        writer.define_class("POINT_LIKE", list(constants.POINT_LIKE_GLYPHS))
         writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@DV", "@BX_ALL", "@CD_ALL"])
         # RT4-A1: a space run after one of these is never the left boundary of an expression (spD chain);
         # this also covers a chain's leading sign (`- 5+3=`, `10 - 3+2=`, `1 - -3+5=` do not compute).
         writer.define_class("SPACE_RUN_BLOCKER", ["@DIGIT_ANY"] + list(constants.SPACE_RUN_BLOCKER_GLYPHS))
         writer.define_class("TIMES_LETTER", list(constants.TIMES_LETTER_GLYPHS))
+        # RT5-A1: what may stand before the space run in front of a chain's leading sign.
+        space_states = [constants.GLYPH_SPACE] + list(constants.SPACE_STATE_GLYPHS)
+        equal_forms = [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL, "@EQD"]
+        writer.define_class("WORD_LETTER", list(constants.WORD_LETTER_GLYPHS))
+        # .notdef is in none of these classes: an uncovered default-ignorable (ZWSP, a .notdef glyph) must
+        # stay transparent to the context match, and any other uncovered glyph matches no rule, so the
+        # catch-all treats it as a hard boundary (a browser starts a new run there).
+        writer.define_class("SIGN_HARD", space_states + equal_forms + list(constants.HARD_PUNCTUATION_GLYPHS))
+        word_start = set([constants.NOTDEF] + space_states + list(constants.HARD_PUNCTUATION_GLYPHS)
+                         + list(constants.WORD_LETTER_GLYPHS) + [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_CHAIN,
+                                                               constants.GLYPH_EQ_MUL] + inventory.family("eqD"))
+        writer.define_class("NOT_WORD_START", [name for name in glyph_order if name not in word_start])
+        writer.define_class("ANY_GLYPH", [name for name in glyph_order if name != constants.NOTDEF])
         writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
                                           inventory.GLYPH_EQ_TAG_DIV])
         writer.define_class("BAD_PREDECESSOR", bad_predecessors(boundary_mode) + [
@@ -395,6 +426,7 @@ def emit_tag(writer, max_digits):
         equal = constants.GLYPH_EQUAL
         space = constants.GLYPH_SPACE
         space_guard = constants.GLYPH_SPACE_BEFORE_DIGIT
+        space_sign = constants.GLYPH_SPACE_BEFORE_SIGN
         period = constants.GLYPH_PERIOD
         writer.begin_lookup(constants.LOOKUP_TAG)
         writer.rule(f"rsub {equal}' @DIGIT_LIKE by {equal}")
@@ -406,13 +438,20 @@ def emit_tag(writer, max_digits):
         # directly or across spaces. RT4-A3 widens the direct case to ANY visible glyph then a
         # digit (`5+3=$9`, `2+2=,5`, `1+1=>2`, `3-5=–2`); D-SYNTAX adds [sign]point digit (`2+2=-.5`).
         writer.rule(f"rsub {equal}' @GUARD_VISIBLE @DIGIT_LIKE by {equal}")
-        writer.rule(f"rsub {equal}' @GUARD_SIGN_RAW {period} @DIGIT_LIKE by {equal}")
+        writer.rule(f"rsub {equal}' @GUARD_SIGN_RAW @POINT_LIKE @DIGIT_LIKE by {equal}")
+        # RT5-A4: one visible glyph, then [sign] or [sign]point, then a digit (`7-9=(-2)`, `=(−.5)`).
+        writer.rule(f"rsub {equal}' @GUARD_VISIBLE @GUARD_SECOND @DIGIT_LIKE by {equal}")
+        writer.rule(f"rsub {equal}' @GUARD_VISIBLE @GUARD_SIGN_ANY @POINT_LIKE @DIGIT_LIKE by {equal}")
         writer.rule(f"rsub {space}' @SIGN_POINT @DIGIT_LIKE by {space_guard}")
-        writer.rule(f"rsub {space}' @GUARD_SIGN_RAW {period} @DIGIT_LIKE by {space_guard}")
+        writer.rule(f"rsub {space}' @GUARD_SIGN_RAW @POINT_LIKE @DIGIT_LIKE by {space_guard}")
         # Space runs of any length (D40): every space with a guard digit to its right across spaces
         # becomes spG, so '=' only has to look at the glyph next to it.
         writer.rule(f"rsub {space}' @GUARD_AFTER_SPACES by {space_guard}")
         writer.rule(f"rsub {space}' {space_guard} by {space_guard}")
+        # RT5-A1: every space of a run right before a tagged sign becomes spS; CONFIRM decides from
+        # the glyph before the run whether the signed chain may start there.
+        writer.rule(f"rsub {space}' @SGT by {space_sign}")
+        writer.rule(f"rsub {space}' {space_sign} by {space_sign}")
         writer.rule(f"rsub {equal}' {space_guard} by {equal}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_DIV @RAW_DIGIT {equal}' by {inventory.GLYPH_EQ_TAG_DIV}")
         writer.rule(f"rsub @RAW_DIGIT {equal}' by {inventory.GLYPH_EQ_TAG_ADDSUB}")
@@ -461,7 +500,8 @@ def emit_confirm(writer, max_digits, boundary_mode):
         valid_per_tag = glyph_list(inventory.repeated_family("aV", max_digits))
         first_per_tag = "@AF_ALL"
         raw_digits = glyph_list(constants.DIGIT_NAMES)
-        space_raw = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_SPACE_BEFORE_DIGIT])
+        space_sign = constants.GLYPH_SPACE_BEFORE_SIGN
+        space_raw = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_SPACE_BEFORE_DIGIT, space_sign])
         space_after = constants.GLYPH_SPACE_AFTER_DIGIT
         strict = boundary_mode == constants.BOUNDARY_STRICT
         sentinels = glyph_list([constants.GLYPH_SPACE, constants.GLYPH_EQUAL])
@@ -474,7 +514,20 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule(f"sub @SPACE_RUN_BLOCKER {space_raw}' by {space_after}")
         writer.rule(f"sub {glyph_list(['@SPACE_RUN_BLOCKER', space_after])} @TIMES_LETTER {space_raw}' by {space_after}")
         writer.rule(f"sub {space_after} {space_raw}' by {space_after}")
+        # RT5-A5: '=' after a space run that follows a digit is a prose equality (`2+2 = 5+1=`): the
+        # spaces after it block like spD, so the expression after it does not compute.
+        writer.rule(f"sub {space_after} {constants.GLYPH_EQUAL} {space_raw}' by {space_after}")
         writer.rule(f"sub {constants.GLYPH_SPACE_BEFORE_DIGIT}' by {constants.GLYPH_SPACE}")
+        # RT5-A1: a space run before a chain's leading sign is a boundary only after a hard boundary:
+        # the run start, '=', clause punctuation, an uncovered glyph (.notdef), or a word of 2+ letters
+        # whose own left neighbour (within WORD_LOOKBACK_LETTERS letters) starts a word.
+        writer.rule(f"sub @SIGN_HARD {space_sign}' by {constants.GLYPH_SPACE}")
+        for letter_count in range(2, constants.WORD_LOOKBACK_LETTERS + 1):
+            writer.rule(f"sub @NOT_WORD_START {repeat_class('WORD_LETTER', letter_count)} {space_sign}' "
+                        f"by {space_after}")
+        writer.rule(f"sub @WORD_LETTER @WORD_LETTER {space_sign}' by {constants.GLYPH_SPACE}")
+        writer.rule(f"sub @ANY_GLYPH {space_sign}' by {space_after}")
+        writer.rule(f"sub {space_sign}' by {constants.GLYPH_SPACE}")
         # + - chains: continuations first (their left neighbour proves they are not leftmost).
         for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
             tag_count = len(operand_tag_glyphs(operand_index))
@@ -516,10 +569,16 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer.rule("sub @BAD_PREDECESSOR @FIRSTABLE' by @FIRSTABLE_RAW")
         writer.rule(f"sub {space_after} @FIRSTABLE' by @FIRSTABLE_RAW")
         if strict:
-            # RT4-A8 for chains: '=' after a digit is no sentinel (` 2+2=-3+5=`, ` 1+1=2+2-1=`).
+            # RT4-A8 for chains: '=' after a digit is no sentinel (` 2+2=-3+5=`, ` 1+1=2+2-1=`); RT5-A5:
+            # nor is '=' after a space run that follows a digit (` 1+1 =2+3=`).
             writer.rule(f"sub @DIGIT_ANY {constants.GLYPH_EQUAL} @FIRSTABLE' by @FIRSTABLE_RAW")
+            writer.rule(f"sub {space_after} {constants.GLYPH_EQUAL} @FIRSTABLE' by @FIRSTABLE_RAW")
             writer.rule(f"sub {sentinels} @FIRSTABLE' by @FIRSTABLE_OK")
         else:
+            # RT5-B1: a leading sign needs a space inside the run before it. At the run start it may
+            # follow a run split (Firefox at NBSP: `5 -1.5+2=`), so it does not start a chain.
+            writer.rule(f"sub {constants.GLYPH_SPACE} @SGT' by @SGV")
+            writer.rule("sub @SGT' by @SIGN_RAW")
             writer.rule("sub @FIRSTABLE' by @FIRSTABLE_OK")
         writer.rule("sub @CHAIN_TAGS' by @CHAIN_TAGS_RAW")
         writer.rule(f"sub {inventory.GLYPH_EQ_TAG_ADDSUB}' by {constants.GLYPH_EQUAL}")
@@ -531,6 +590,7 @@ def emit_confirm(writer, max_digits, boundary_mode):
             # RT4-A8: an '=' right after a digit ends an earlier equation (` 2+2=5+1=`,
             # ` 1+1=2+2=`, ` 8/2=9/3=`); it is not the start marker.
             writer.rule(f"sub @DIGIT_ANY {constants.GLYPH_EQUAL} @A_TAGS' by {raw_per_tag}")
+            writer.rule(f"sub {space_after} {constants.GLYPH_EQUAL} @A_TAGS' by {raw_per_tag}")
             writer.rule(f"sub {sentinels} @A_TAGS' by {first_per_tag}")
             writer.rule(f"sub @A_TAGS' by {raw_per_tag}")
         else:
@@ -619,13 +679,15 @@ def emit_nested_lookups(writer):
                     writer.rule(f"sub da{value} by "
                                 f"{inventory.quotient_glyph(divisor, partial % divisor, partial // divisor)}")
                 writer.end_lookup()
+        # D55: the last quotient glyph gets the division point (carrying r) and the exact fraction of r/d,
+        # repetend barred, in ONE multiple substitution: no shaping can hold part of a fraction.
         writer.begin_lookup(constants.LOOKUP_REMAINDER_INSERT)
         for divisor in NONZERO:
             for remainder in range(1, divisor):
+                fraction = " ".join(inventory.fraction_glyphs(inventory.HIDDEN_PREFIX, divisor, remainder))
                 for digit in DIGITS:
                     state = inventory.quotient_glyph(divisor, remainder, digit)
-                    writer.rule(f"sub {state} by {state} {inventory.HIDDEN_REMAINDER} "
-                                f"{inventory.HIDDEN_PREFIX}{remainder}")
+                    writer.rule(f"sub {state} by {state} {fraction}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_nested_lookups failed: {error}") from error
@@ -734,7 +796,8 @@ def emit_ripple(writer):
 
 
 def emit_remainder(writer):
-    """Emit REMAINDER: the last quotient glyph gets 'r' + remainder appended when it is not 0.
+    """Emit REMAINDER: the last quotient glyph gets the division point and the exact decimal fraction
+    of remainder / divisor appended when the remainder is not 0 (D55; v2 appended 'r' + remainder).
 
     Args:
         writer: FeaWriter.
@@ -1562,10 +1625,10 @@ def emit_reveal(writer):
     glyph (v1 tried one rule per distance from '=', O(N^2) per glyph). Leading blanks are left
     of every digit, so the ripple never needs to cross them.
 
-    Re-hide (D50): sealed glyphs draw a pending block. When SEAL was cut inside an expression (an
+    Re-hide (D51): sealed glyphs draw a pending block. When SEAL was cut inside an expression (an
     abort on HarfBuzz 12.0-15.1, a refused nested call on <= 11.x), the last sealed glyph has a
     hidden, unsealed right neighbour; it becomes hidden again, and the ripple re-hides the rest, so
-    those engines still show no result there, exactly as before D50. On >= 15.2 REVEAL never runs
+    those engines still show no result there, exactly as before D51. On >= 15.2 REVEAL never runs
     after such a cut, and the blocks stay: a pending result, not a wrong one.
 
     Args:
@@ -1623,6 +1686,37 @@ def emit_gdef(writer, glyph_order):
         writer.line("} GDEF;")
     except Exception as error:
         raise RuntimeError(f"emit_gdef failed: {error}") from error
+
+
+def emit_remainder_form(writer):
+    """Emit REMFORM_JOIN (Type 4) and REMFORM_SPLIT (Type 2), after ZEROS and before SEAL, under ss02 only
+    (D55).
+
+    JOIN replaces the hidden division point (it carries the remainder r) and the hidden fraction digits of
+    one division result by one hidden ligature; SPLIT expands it into the v2 glyphs hRem and h{r}, which
+    SEAL and REVEAL then show as 'r' and r (and BEADS, under ss01, draws r as a rod). Both run while the
+    result is still hidden (zero advance, nothing drawn), because a ligature is not atomic under a
+    HarfBuzz >= 12 budget abort: the pass is reset, but the ligature glyph written in place of the first
+    component stays while the other components are not removed. Before SEAL that leftover is invisible,
+    and an abort there also stops SEAL (every later forward pass), so the expression shows nothing. With
+    ss02 off they never run.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_REMAINDER_FORM_JOIN)
+        for (divisor, remainder) in inventory.DIVISION_FRACTIONS:
+            fraction = " ".join(inventory.fraction_glyphs(inventory.HIDDEN_PREFIX, divisor, remainder))
+            writer.rule(f"sub {fraction} by {inventory.remainder_form_glyph(remainder)}")
+        writer.end_lookup()
+        writer.begin_lookup(constants.LOOKUP_REMAINDER_FORM_SPLIT)
+        for remainder in inventory.DIVISION_REMAINDERS:
+            writer.rule(f"sub {inventory.remainder_form_glyph(remainder)} by {inventory.HIDDEN_REMAINDER} "
+                        f"{hidden_digit(remainder)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_remainder_form failed: {error}") from error
 
 
 def emit_beads(writer):
@@ -1710,7 +1804,8 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         writer = FeaWriter()
         for script_tag, language_tag in constants.LANGUAGE_SYSTEMS:
             writer.line(f"languagesystem {script_tag} {language_tag};")
-        emit_classes(writer, max_digits, boundary_mode)
+        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
+        emit_classes(writer, max_digits, boundary_mode, glyph_order)
         emit_nested_lookups(writer)
         emit_padding_nested(writer)
         emit_glue(writer)
@@ -1731,11 +1826,11 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_ripple(writer)
         emit_remainder(writer)
         emit_zeros(writer)
+        emit_remainder_form(writer)
         emit_seal(writer)
         emit_reveal(writer)
         emit_beads(writer)
         emit_caps(writer)
-        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
         emit_closure(writer, glyph_order)
         emit_gdef(writer, glyph_order)
         emit_features(writer)

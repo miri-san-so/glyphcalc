@@ -1,3 +1,10 @@
-[15.2.0 pre-D50-control]  21164 budget-cut shapings: correct 1103 no_result 14113 partial 0 pending 0 WRONG 5948
-ABORT ENGINES CONTROL: pre-D50 font shows 5948 WRONG shapings on HarfBuzz >= 15.2 (1 sweeps) and 0 before 15.2 (0 sweeps) => detected
-report -> /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/abort-engines-control.json
+title: PASS: 89/89 width checks, 9 known engine limitations
+wrote /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/screens/webkit-test.png
+title: GlyphCalc: a font that does arithmetic
+wrote /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/screens/webkit-demo.png
+wrote /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/browser/test.html (106 rows)
+chrome: 100/100 width checks pass []; known engine limitations: []
+firefox: no report received (check the screenshot)
+webkit: 89/89 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
+safari: 89/89 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
+screenshots in /Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/reports/screens

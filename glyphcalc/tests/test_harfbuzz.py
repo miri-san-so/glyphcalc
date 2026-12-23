@@ -17,6 +17,8 @@ Suites:
     edge              hand-written boundary and malformed inputs (research/06, research/07)
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     rt4               red-team RT4-A misread regressions with hand-written expectations (rt4_cases.py)
+    rt5               red-team RT5 v2-syntax misread regressions with hand-written expectations (rt5_cases.py)
+    sign-context      RT5 (D54): random left / right contexts around short (often signed) chains, vs the oracle
     strict-splits     (Strict only) runs that start inside A must show no result
     chain chain-short random + - chains (D-SYNTAX): decimals of 1..F digits, a leading sign, 2..M operands,
                       over-long chains and fractions, consecutive ASCII hyphens (hyphen guard)
@@ -27,6 +29,13 @@ Suites:
                       characters, every 3-digit A with a 1-digit B for x * / and the divide sign,
                       and every 3-digit A with a 2-digit B for * (the multiplication grid, D43)
     exhaustive-chain  (--exhaustive) every small [sign] a op b and a op b op c over decimal operands
+    div-decimal       exact decimal division (D55): every A in 0..999 (as typed, no padding) by every
+                      digit with / and the divide sign, every (divisor, remainder) ending of a 20-digit
+                      dividend, the 20-digit dividends A = d...d, and several divisions per line
+    ss02 remainder    (D55) every division line of the suites above with ss02 on must decode as the v2
+                      remainder form (`17/5=3r2`) and keep no division point, barred digit or hidden
+                      remainder ligature; with ss01 + ss02 as well (the remainder digit as a bead rod); and
+                      a sample of every other line must be unchanged by ss02
 Exits with status 1 if anything fails or any shaping call aborts.
 """
 
@@ -40,9 +49,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
+import rt5_cases  # noqa: E402
 import testlib  # noqa: E402
 import testpool  # noqa: E402
 from testlib import constants  # noqa: E402
+
+import glyph_inventory as inventory  # noqa: E402
 
 CLI_SAMPLE_SIZE = 2500
 SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
@@ -52,6 +64,10 @@ OVERFLOW_SEED = 36
 BEAD_SAMPLE_SIZE = 3000
 BEAD_FEATURE = "ss01"
 BEAD_PREFIX = "bead"
+REMAINDER_FEATURE = constants.REMAINDER_FORM_FEATURE_TAG
+REMAINDER_SAMPLE_SIZE = 3000
+# (features, beads) of the ss02 remainder-form checks (D55): ss02 alone, then ss02 with ss01.
+REMAINDER_VARIANTS = (({REMAINDER_FEATURE: True}, False), ({REMAINDER_FEATURE: True, BEAD_FEATURE: True}, True))
 VISIBLE_RESULT_PREFIX = "res"
 OVERFLOW_RANDOM_LINES = 120
 STYLE_BOUNDARY = {
@@ -317,6 +333,59 @@ def text_context_lines(random_source, max_digits, count):
         raise RuntimeError(f"text_context_lines failed: {error}") from error
 
 
+# RT5 (D54): what may stand before a signed chain's space run, and what may follow '=' (sign-context suite).
+SIGN_CONTEXT_LEFT = ("a", "x", "X", "ab", "Balance", "Total", "abcdefgh", "abcdefghi", "2ab", "2abcdefghi", "a+bc",
+                     "(x)", ")", "]", "}", "!", "|", "%", "'", '"', "\u201d", "5", "12", "3.", "e.g.", ",", ";", ":", "?",
+                     "=", "x=", "2+2 =", "2+2=", "1+1=", "\u00bd", "\u03c0", "\u0445", "\u0416\u0416", "\u03b1\u03b2",
+                     "\u216b", "\u221e", "\uff09", "\uff0c", "\uff0e", "\u3002", "\u5b57", "caf\u00e9", "a\u200b", "$",
+                     "\u20ac", "(", "[", "-", "\u2212", "\u2013", "*", "/", "x\u00b2", "5\u00b0", "", "\u00a0")
+SIGN_CONTEXT_SPACES = ("", " ", "  ", "\u00a0", " \u00a0 ", "\t")
+SIGN_CONTEXT_RIGHT = ("", " ", "5", "(-2)", "(\u22122)", "[-3]", "$-3+5=", "\u20ac-3", "\u2013.5", "\uff0d.5", "-\uff0e5",
+                      "\uff0e5", " \uff0e5", " -2", " 2+2=", " -3+5=", "(2)", ".5", "x-1", " = 5+1=", "\u00bd", " \u00bd",
+                      "\u216b")
+SIGN_CONTEXT_SIGNS = ("", "", "-", "\u2212", "+")
+SIGN_CONTEXT_OPERATORS = ("+", "-", "\u2212", "*", "\u00d7", "/")
+
+
+def sign_context_lines(random_source, count):
+    """Return RT5 context lines (D54): a random left context, spaces, a short chain (often signed),
+    and a random right context, so that the signed-chain boundary (RT5-A1), the covered inert glyphs
+    (RT5-A2), the look-alike separators (RT5-A3), the written-answer guard (RT5-A4) and the prose
+    equality (RT5-A5) are checked against the oracle in every combination.
+
+    Args:
+        random_source: random.Random.
+        count: number of lines.
+    """
+    try:
+        def short_number():
+            """Return 1..4 digits, sometimes with 1..3 fraction digits."""
+            try:
+                integer = "".join(random_source.choice(constants.DIGIT_CHARS) for _ in range(random_source.randint(1, 4)))
+                if random_source.random() < 0.3:
+                    integer += constants.CHAR_PERIOD + "".join(random_source.choice(constants.DIGIT_CHARS)
+                                                               for _ in range(random_source.randint(1, 3)))
+                return integer
+            except Exception as inner_error:
+                raise RuntimeError(f"short_number failed: {inner_error}") from inner_error
+
+        lines = []
+        for _ in range(count):
+            operators = [random_source.choice(SIGN_CONTEXT_OPERATORS) for _ in range(random_source.randint(1, 4))]
+            chain = random_source.choice(SIGN_CONTEXT_SIGNS) + short_number() + "".join(
+                operator + short_number() for operator in operators) + constants.CHAR_EQUAL
+            line = (random_source.choice(SIGN_CONTEXT_LEFT) + random_source.choice(SIGN_CONTEXT_SPACES)
+                    + random_source.choice(("", constants.CHAR_SPACE)) + chain + random_source.choice(SIGN_CONTEXT_RIGHT))
+            if random_source.random() < 0.3:
+                line = random_source.choice(SIGN_CONTEXT_LEFT) + random_source.choice(SIGN_CONTEXT_SPACES) + line
+            if random_source.random() < 0.5:
+                line = constants.CHAR_SPACE + line
+            lines.append(line)
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"sign_context_lines failed: {error}") from error
+
+
 def noise_lines(random_source, count):
     """Return random strings over the calculator alphabet plus letters and spaces.
 
@@ -448,6 +517,26 @@ def exhaustive_lines(prefix):
         raise RuntimeError(f"exhaustive_lines failed: {error}") from error
 
 
+def signed_chain_prefix(prefix, expression, random_source=None):
+    """Return the text to put before a chain: the Strict sentinel, or in Regular a space before a
+    signed chain (RT5-B1, D54: a leading sign at the run start starts no chain), for every signed
+    chain, or for a random half of them when a random source is given (the rest test the run start).
+
+    Args:
+        prefix: strict sentinel or nothing.
+        expression: the chain text.
+        random_source: random.Random or None.
+    """
+    try:
+        if prefix or not expression.startswith(tuple(constants.LEADING_SIGN_CHARS)):
+            return prefix
+        if random_source is not None and random_source.random() < 0.5:
+            return prefix
+        return constants.CHAR_SPACE
+    except Exception as error:
+        raise RuntimeError(f"signed_chain_prefix failed: {error}") from error
+
+
 def chain_lines(random_source, widths, count, prefix, integer_cap=None):
     """Return random + - chains (D-SYNTAX): decimals, a leading sign, 2..M operands, invalid ones.
 
@@ -459,7 +548,8 @@ def chain_lines(random_source, widths, count, prefix, integer_cap=None):
         integer_cap: optional cap on integer digits per operand.
     """
     try:
-        return [prefix + testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
+        expressions = [testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
+        return [signed_chain_prefix(prefix, expression) + expression for expression in expressions]
     except Exception as error:
         raise RuntimeError(f"chain_lines failed: {error}") from error
 
@@ -490,7 +580,7 @@ def answer_guard_lines(random_source, widths, count, prefix):
             else:
                 follower = " " + testlib.random_expression(random_source, 4, testlib.MUL_OPERATORS
                                                            + testlib.DIV_OPERATORS)
-            lines.append(prefix + first + follower)
+            lines.append(signed_chain_prefix(prefix, first) + first + follower)
         return lines
     except Exception as error:
         raise RuntimeError(f"answer_guard_lines failed: {error}") from error
@@ -544,24 +634,55 @@ def exhaustive_chain_lines(prefix):
             for left in pair_numbers:
                 for operator_char in testlib.ADD_SUB_OPERATORS:
                     for right in pair_numbers:
-                        lines.append(f"{prefix}{sign}{left}{operator_char}{right}=")
+                        lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{left}{operator_char}{right}=")
         for sign in signs:
             for first in triple_numbers:
                 for first_operator in testlib.ADD_SUB_OPERATORS:
                     for second in triple_numbers:
                         for second_operator in testlib.ADD_SUB_OPERATORS:
                             for third in triple_numbers:
-                                lines.append(f"{prefix}{sign}{first}{first_operator}{second}{second_operator}{third}=")
+                                lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{first}{first_operator}{second}"
+                                             f"{second_operator}{third}=")
         operands = ("7", "0.25", "30", "1.5")
         for sign in signs:
             for first_operator in testlib.ADD_SUB_OPERATORS:
                 for second_operator in testlib.ADD_SUB_OPERATORS:
                     for third_operator in testlib.ADD_SUB_OPERATORS:
-                        lines.append(f"{prefix}{sign}{operands[0]}{first_operator}{operands[1]}{second_operator}"
+                        lines.append(f"{signed_chain_prefix(prefix, sign)}{sign}{operands[0]}{first_operator}"
+                                     f"{operands[1]}{second_operator}"
                                      f"{operands[2]}{third_operator}{operands[3]}=")
         return lines
     except Exception as error:
         raise RuntimeError(f"exhaustive_chain_lines failed: {error}") from error
+
+
+def division_decimal_lines(max_digits, prefix):
+    """Return the exact-decimal division suite (D55): every A in 0..999 as typed by every digit for both
+    division signs, every (divisor, remainder, last quotient digit) ending behind an N-digit dividend, the
+    N-digit dividends d...d, and lines with several divisions.
+
+    Args:
+        max_digits: N.
+        prefix: text put before each expression.
+    """
+    try:
+        lines = []
+        for operator_char in testlib.DIV_OPERATORS:
+            for left_value in range(1000):
+                for digit in testlib.DIGITS:
+                    lines.append(f"{prefix}{left_value}{operator_char}{digit}=")
+        head = "9" * (max_digits - 2)
+        for divisor in range(1, constants.RADIX):
+            for tail in range(100):
+                lines.append(f"{prefix}{head}{tail:02d}/{divisor}=")
+            lines.append(f"{prefix}{str(divisor) * max_digits}\u00f7{divisor}=")
+            lines.append(f"{prefix}{'1' + '0' * (max_digits - 1)}/{divisor}=")
+        lines.append(" ".join(f"{prefix}{numerator}/{denominator}=" for numerator, denominator in
+                              ((22, 7), (1, 7), (10, 3), (1, 6), (7, 8), (17, 5), (15, 5), (7, 0))))
+        lines.append(f"{prefix}1/7= {prefix}129+871= {prefix}1/3= {prefix}12\u00d79= {prefix}5/6=")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"division_decimal_lines failed: {error}") from error
 
 
 def build_suites(arguments, max_digits, boundary_mode):
@@ -589,6 +710,7 @@ def build_suites(arguments, max_digits, boundary_mode):
         rt1_lines = [case[0] for case in rt1_cases.RT1_CASES]
         rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
         rt4_lines, rt4_expected = rt4_cases.rt4_lines_and_expected(mode)
+        rt5_lines, rt5_expected = rt5_cases.rt5_lines_and_expected(mode)
         suites = [
             ("add", random_suite("+"), None),
             ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
@@ -599,6 +721,7 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("edge", edge_case_lines(max_digits), None),
             ("rt1", rt1_lines, rt1_expected),
             ("rt4", rt4_lines, rt4_expected),
+            ("rt5", rt5_lines, rt5_expected),
         ]
         if boundary_mode == constants.BOUNDARY_STRICT:
             split_lines = rt1_cases.strict_split_lines()
@@ -607,12 +730,16 @@ def build_suites(arguments, max_digits, boundary_mode):
             # + - chains (D-SYNTAX): decimals, signs, 2..M operands, the hyphen guard, the answer guard.
             ("chain", chain_lines(random_source, max_digits, count, prefix), None),
             ("chain-short", chain_lines(random_source, max_digits, count, prefix, integer_cap=6), None),
-            ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)], None),
+            ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)]
+             + [signed_chain_prefix(prefix, line) + line for line in chain_edge_lines(max_digits)
+                if signed_chain_prefix(prefix, line) != prefix], None),
             ("answer-guard", answer_guard_lines(random_source, max_digits, count, prefix), None),
             ("multi", multi_expression_lines(random_source, max_digits, count // 3, prefix), None),
             ("guard", space_guard_lines(random_source, max_digits, count * 3, prefix), None),
             ("text", text_context_lines(random_source, max_digits, count // 3), None),
+            ("sign-context", sign_context_lines(random_source, count), None),
             ("noise", noise_lines(random_source, count), None),
+            ("div-decimal", division_decimal_lines(max_digits, prefix), None),
         ]
         if arguments.exhaustive:
             sample_every = max(1, getattr(arguments, "sample_every", 1))
@@ -670,6 +797,77 @@ def run_bead_checks(shaper, display_map, oracle, lines):
         return len(lines), failures
     except Exception as error:
         raise RuntimeError(f"run_bead_checks failed: {error}") from error
+
+
+def is_division_line(text):
+    """Return True if a line holds a division operator (a candidate for the ss02 remainder form).
+
+    Args:
+        text: input line.
+    """
+    try:
+        return any(operator_char in text for operator_char in testlib.DIV_OPERATORS)
+    except Exception as error:
+        raise RuntimeError(f"is_division_line failed: {error}") from error
+
+
+def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines, variants=None):
+    """Check the ss02 remainder form (D55); return (cases, failures).
+
+    With ss02 on (alone and with ss01), every division line must decode to the remainder-form oracle
+    (`17/5=3r2`) and keep no division point, barred digit or hidden remainder ligature (REMFORM_JOIN and
+    REMFORM_SPLIT ran to the end); with ss01 too, no 7-segment result digit may remain. Every other line
+    must be unchanged by ss02 (it touches division results only).
+
+    Args:
+        shaper: HarfBuzzShaper.
+        display_map: from testlib.load_display_map.
+        oracle: testlib.Oracle of the font (decimal division form).
+        division_lines: lines holding a division.
+        other_lines: a sample of the other lines.
+        variants: (features, beads) pairs to check the division lines with (default REMAINDER_VARIANTS).
+    """
+    try:
+        variants = REMAINDER_VARIANTS if variants is None else variants
+        remainder_oracle = testlib.build_oracle_pattern(
+            testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
+                                  oracle.chain_operands), oracle.boundary_mode,
+            division_form=constants.DIVISION_FORM_REMAINDER)
+        leftover_glyphs = ({inventory.division_point_glyph(inventory.VISIBLE_PREFIX, remainder)
+                            for remainder in inventory.DIVISION_REMAINDERS}
+                           | {inventory.barred_glyph(inventory.VISIBLE_PREFIX, value) for value in inventory.REPETEND_DIGITS}
+                           | {inventory.remainder_form_glyph(remainder) for remainder in inventory.DIVISION_REMAINDERS})
+        visible_digits = {f"{VISIBLE_RESULT_PREFIX}{value}" for value in range(constants.RADIX)}
+        failures = []
+        cases = 0
+        for features, beads in variants:
+            for text in division_lines:
+                cases += 1
+                expected = remainder_oracle.render(text, mark_results=True)
+                names, clusters, succeeded = shaper.shape_full(text, features)
+                actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+                problem = None
+                if not succeeded:
+                    problem = f"aborted with {sorted(features)}"
+                elif actual != expected:
+                    problem = f"{sorted(features)} differs from the remainder-form oracle"
+                elif leftover_glyphs.intersection(names):
+                    problem = f"{sorted(features)} left a division point, fraction or two-cell glyph"
+                elif beads and visible_digits.intersection(names):
+                    problem = "ss01 + ss02 left a 7-segment result digit"
+                if problem:
+                    failures.append({"input": text, "problem": problem, "expected": expected, "actual": actual})
+        for text in other_lines:
+            cases += 1
+            expected = oracle.render(text, mark_results=True)
+            names, clusters, succeeded = shaper.shape_full(text, {REMAINDER_FEATURE: True})
+            actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True)
+            if not succeeded or actual != expected:
+                failures.append({"input": text, "problem": "ss02 changed a line without a division",
+                                 "expected": expected, "actual": actual})
+        return cases, failures
+    except Exception as error:
+        raise RuntimeError(f"run_remainder_form_checks failed: {error}") from error
 
 
 def run_suite(shaper, display_map, oracle, lines, expected_lines):
@@ -807,6 +1005,7 @@ def measure_timing(shaper, max_digits, prefix):
         longest = "9" * max_digits
         samples = {
             "add": f"{longest}+{longest}=", "sub": f"1-{longest}=", "mul": f"{longest}*9=", "div": f"{longest}/7=",
+            "div_17_5": "17/5=", "div_22_7": "22/7=",
             "mul_grid": f"{longest}*{longest}=", "mul_512": "512*512=",
             "short_add": "12+30=",
         }
@@ -933,6 +1132,49 @@ def run_bead_checks_sharded(arguments, lines, jobs, shaper, display_map, oracle)
         raise RuntimeError(f"run_bead_checks_sharded failed: {error}") from error
 
 
+def _run_remainder_chunk(task):
+    """Run run_remainder_form_checks on one chunk in a worker; return (cases, failures).
+
+    Args:
+        task: (variants, division lines, other lines).
+    """
+    try:
+        variants, division_lines, other_lines = task
+        return run_remainder_form_checks(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"],
+                                         _SUITE_WORKER["oracle"], division_lines, other_lines, variants)
+    except Exception as error:
+        raise RuntimeError(f"_run_remainder_chunk failed: {error}") from error
+
+
+def run_remainder_form_checks_sharded(arguments, division_lines, other_lines, jobs, shaper, display_map, oracle):
+    """Return run_remainder_form_checks(division_lines, other_lines) computed by ``jobs`` workers, merged in order.
+
+    One run of chunks per variant over the division lines, then chunks of the other lines, so the failures
+    come back in the sequential order (variant by variant, then the other lines).
+
+    Args:
+        arguments: parsed arguments (font, display, style).
+        division_lines: lines holding a division.
+        other_lines: a sample of the other lines.
+        jobs: worker count.
+        shaper: this process's HarfBuzzShaper (one job only).
+        display_map: this process's display map (one job only).
+        oracle: this process's oracle (one job only).
+    """
+    try:
+        if jobs <= 1:
+            return run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines)
+        tasks = [((variant,), chunk, []) for variant in REMAINDER_VARIANTS
+                 for chunk in testpool.split_chunks(division_lines, jobs)]
+        tasks += [((), [], chunk) for chunk in testpool.split_chunks(other_lines, jobs)]
+        chunk_results = testpool.map_ordered(_run_remainder_chunk, tasks, jobs, _init_suite_worker,
+                                             (arguments.font, arguments.display, STYLE_BOUNDARY[arguments.style]))
+        failures = [failure for _cases, chunk_failures in chunk_results for failure in chunk_failures]
+        return sum(cases for cases, _failures in chunk_results), failures
+    except Exception as error:
+        raise RuntimeError(f"run_remainder_form_checks_sharded failed: {error}") from error
+
+
 def print_failures(failures):
     """Print the first few failures of a suite.
 
@@ -1021,9 +1263,20 @@ def main(argv=None):
         total_failures += len(bead_failures)
         print(f"[ss01 beads] sample        {bead_cases - len(bead_failures):7d}/{bead_cases:<7d}")
         print_failures(bead_failures)
+        division_lines = [text for text in all_lines if is_division_line(text)]
+        other_lines = [text for text in all_lines if not is_division_line(text)]
+        remainder_source = testlib.make_random_source(arguments.seed + 3)
+        other_sample = remainder_source.sample(other_lines, min(REMAINDER_SAMPLE_SIZE, len(other_lines)))
+        remainder_cases, remainder_failures = run_remainder_form_checks_sharded(
+            arguments, division_lines, other_sample, testpool.resolve_jobs(arguments.jobs), shaper, display_map, oracle)
+        report["remainder_form"] = {"cases": remainder_cases, "passed": remainder_cases - len(remainder_failures),
+                                    "failures": remainder_failures[:50]}
+        total_failures += len(remainder_failures)
+        print(f"[ss02 remainder] all /      {remainder_cases - len(remainder_failures):7d}/{remainder_cases:<7d}")
+        print_failures(remainder_failures)
         report["median_shaping_microseconds"] = measure_timing(shaper, max_digits, prefix)
         print(f"[timing] median microseconds per line: {report['median_shaping_microseconds']}")
-        report["total_cases"] = total_cases + len(cli_lines) + variants["cases"] + bead_cases
+        report["total_cases"] = total_cases + len(cli_lines) + variants["cases"] + bead_cases + remainder_cases
         report["total_failures"] = total_failures
         report["total_aborts"] = total_aborts
         os.makedirs(os.path.dirname(arguments.report), exist_ok=True)

@@ -49,14 +49,20 @@
    "failures": []
   },
   "rt1": {
-   "cases": 151,
-   "passed": 151,
+   "cases": 153,
+   "passed": 153,
    "aborts": 0,
    "failures": []
   },
   "rt4": {
    "cases": 185,
    "passed": 185,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt5": {
+   "cases": 110,
+   "passed": 110,
    "aborts": 0,
    "failures": []
   },
@@ -73,8 +79,8 @@
    "failures": []
   },
   "chain-edge": {
-   "cases": 62,
-   "passed": 62,
+   "cases": 77,
+   "passed": 77,
    "aborts": 0,
    "failures": []
   },
@@ -102,9 +108,21 @@
    "aborts": 0,
    "failures": []
   },
+  "sign-context": {
+   "cases": 3000,
+   "passed": 3000,
+   "aborts": 0,
+   "failures": []
+  },
   "noise": {
    "cases": 3000,
    "passed": 3000,
+   "aborts": 0,
+   "failures": []
+  },
+  "div-decimal": {
+   "cases": 20920,
+   "passed": 20920,
    "aborts": 0,
    "failures": []
   },
@@ -121,7 +139,7 @@
    "failures": []
   }
  },
- "seconds_in_process": 141.67,
+ "seconds_in_process": 143.28,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -136,16 +154,23 @@
   "passed": 3000,
   "failures": []
  },
- "median_shaping_microseconds": {
-  "add": 1209.6,
-  "sub": 302.1,
-  "mul": 402.5,
-  "div": 78.1,
-  "mul_grid": 4609.0,
-  "mul_512": 363.3,
-  "short_add": 263.6
+ "remainder_form": {
+  "cases": 160542,
+  "passed": 160542,
+  "failures": []
  },
- "total_cases": 287320,
+ "median_shaping_microseconds": {
+  "add": 1184.0,
+  "sub": 295.2,
+  "mul": 393.4,
+  "div": 76.2,
+  "div_17_5": 24.7,
+  "div_22_7": 27.5,
+  "mul_grid": 4488.5,
+  "mul_512": 358.2,
+  "short_add": 257.1
+ },
+ "total_cases": 471909,
  "total_failures": 0,
  "total_aborts": 0
 }

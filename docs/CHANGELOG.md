@@ -6,12 +6,13 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | Version | Status | Page | Git |
 |---|---|---|---|
 | v1.0 | released 2026-12-23 | [versions/v1.md](versions/v1.md) | tag `v1.0` |
-| v2.0 | release candidate (`main` at `97d7099` plus log edits; not tagged) | [versions/v2.md](versions/v2.md) | `main` |
+| v2.0 | released 2026-12-23 (Version 2.000) | [versions/v2.md](versions/v2.md) | tag `v2.0` |
+| v2.1 | released 2026-12-23 (Version 2.100) | [versions/v2.1.md](versions/v2.1.md) | tag `v2.1` |
 | v3 | planned (research) | [versions/v3.md](versions/v3.md) | — |
 
 ---
 
-## v1.0 → v2.0 (release candidate)
+## v1.0 → v2.0
 
 ### Bigger numbers for + and −
 - **Before:** + and − took up to 20 digits per number.
@@ -135,7 +136,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 
 ### Pending blocks on HarfBuzz 15.2 and newer (D51)
 - **Before:** the design assumed Type 8 lookups still run after a budget abort. HarfBuzz 15.2.0 stops every lookup, so an abort inside REVEAL left truncated numbers (`129+871=000`, `3-5=2`, `512*512=62144`); a 656,700-character line showed 29,595 false products. The uharfbuzz 15.0 sweep could not see it.
-- **After:** sealed digits that were not revealed draw as a solid underlined block (▮) instead of a digit (14 glyphs, one more since D53); a REVEAL rule re-hides sealed glyphs after a cut SEAL. A finished shaping never contains a block.
+- **After:** sealed digits that were not revealed draw as an underlined block (▮; crossed by a white X since D54) instead of a digit (14 glyphs, one more since D53); a REVEAL rule re-hides sealed glyphs after a cut SEAL. A finished shaping never contains a block.
   The promise is now: an expression shows its correct result, nothing, or pending blocks possibly followed by the true last digits of its result; never a number that isn't its result.
 - **Tests:** `tests/test_abort_engines.py` aborts at every op inside SEAL and REVEAL, and at 24 samples inside every other lookup, on real HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0. At D51: 0 wrong against 5,094 for the pre-fix control on 15.2.0; at D53 (bigger corpus): 0 wrong, 5,948 for the control.
 - **Cost:** +1 glyph, +50 B GSUB, no measurable time change. The suite grows by about 2 minutes.
@@ -152,16 +153,45 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 - **Evidence (D53):** invariants 288/288; HarfBuzz 287,320 (Regular) and 287,364 (Strict) cases, 0 aborts; real-engine abort sweep 2.6.4 to 15.2.0: 0 wrong; coverage 13,608/13,608; browsers 91/89/82; PDF text 26/26 and 17/17; version matrix 12/12. The orchestrator's full re-run on merged main was in progress when this entry was written.
 - **Bug found during integration:** an overflow of 161 digits left normalised rods undecoded (LOCAL needed the overflow flag). Fixed.
 
+### Round-2 red team: misread fixes (D54)
+- **Before:** a signed chain started after any space run (after `(2+3)`, `a`, `5`, `x!`, at the start of a run, and after Firefox's no-break-space split: `5\u00a0-1.5+2=` computed `-1.5+2=`). Greek, Cyrillic, `∞`, fractions, Roman numerals, full-width punctuation and curly quotes were uncovered and ended the run. Full-width, ideographic and Arabic points and separators were not guarded. `7-9=(-2)`, `5-8=[-3]`, `2+2=$-3+5=` and `7-9=–.5` computed. `1 = 2+3=` computed, and in Strict `2 = 3+4=` used the `=` as a start marker. The pending block was solid, so `▮.5` could pass for a digit beside a point.
+- **After:** a signed first operand needs a space or `=` right before it in the same run; a space licenses it only after the text start, `=`, a word of 2 or more letters with no digits (8-letter look-back) or `, ; : ?`. ` -3+5=` and `Balance -3+5=` compute; `-3+5=` at the very start of a run (Regular) and `(2+3) -3+5=` do not. New TAG state glyph `spS`.
+  285 inert covered glyphs and 11 look-alike points and separators never compute and join the written-answer guard (`=` + any visible glyph + an optional sign or point + a digit gives no result). Prose equality ("digit, spaces, `=`") is not a start marker, in both fonts. The pending block is an underlined block crossed by a white X.
+- **Tests:** new suites `rt5` (110 hand-written cases) and `sign-context`; signed chains in Regular get a leading space in every generator, witness, browser row and PDF line. Evidence on `ff9d695`: attack_a 163/163 and a 20,000-line Decimal fuzz with 0 wrong; 100,000 context-fuzz lines × 2 fonts with 0 mismatches; HarfBuzz 290,447 (Regular) and 290,476 (Strict) cases; coverage 13,611/13,611; browsers 97/95/86; version matrix 12/12; abort sweeps 0 WRONG (pending blocks on 15.2.0 only). Orchestrator verification on merged main `5d98de4`: `sh tests/run_all.sh` ALL GREEN in 2,415 s, real Safari 86/86 included, the abort-engines step ran (4,115 and 4,102 uharfbuzz aborted runs, 0 wrong; real engines 139,561 budget-cut shapings in 12 sweeps, 0 wrong; the pre-D50 control shows 5,948 wrong).
+- **Cost:** glyphs 2,812 to 3,109; GSUB Regular 167,644 to 169,202 B, Strict 168,086 to 169,642 B; TAG 80 to 84 rules, CONFIRM 77 to 91 (Regular) and 80 to 94 (Strict); WOFF2 Regular 30,236 to 35,416 B, Strict 35,448 B, LCD 35,540 B. Speed within noise (6% or less); CoreText growth unchanged (48.25×).
+- **Documented, not fixed:** an uncovered character (CJK, emoji, `➖`) still ends the run (`字 -3+5=` computes); Firefox's unsigned no-break-space split (`1\u00a0000.5+1=` shows `1.5` in Regular, nothing in Strict); the word look-back is 8 letters; `(2+3) = 5+1=` and `2*3*4= 5+1=` still compute; WebKit box widths on leading-space signed rows (host rule `word-break: keep-all`); a word joiner inside a decimal fails closed.
+
 ### Unchanged
 - `×` and `÷` (A and B up to 20 digits for ×, one digit for ÷) and the three fonts.
 - Every invariant in HANDOFF.md §2, plus the additions listed there for D45 to D51.
 
 ### Still open
-- RT5 (the second red-team round on the fixed build) and the orchestrator's re-run are in progress; Windows (DirectWrite) results are not in. Release is pending. See [versions/v2.md](versions/v2.md) section 14.
+- RT5 is done and fixed in D54; the orchestrator's full re-run on merged main after D54 is ALL GREEN. Windows (DirectWrite) results are not in. Release v2.0 is dated 2026-12-23. See [versions/v2.md](versions/v2.md) sections 14 and 15.
 
 ---
 
-## v2.0 → v3 (planned)
+## v2.0 → v2.1: exact decimal division (D55, D55a)
+
+### Exact decimal division with a repetend bar (D55)
+- **Before (v2.0):** `÷` by one digit gave quotient and remainder: `17/5=3r2`, `10/3=3r1`, `22/7=3r1`.
+- **After (v2.1, user decision 2026-12-23: "use the bar and keep 3r2"):** the exact decimal in standard form (shortest pre-period, minimal repetend), with a bar over the repeating digits: `17/5=3.4`, `15/5=3`, `7/8=0.875`, `10/3=3.3̅`, `1/6=0.16̅`, `22/7=3.1̅4̅2̅8̅5̅7̅`. `÷0` gives `E`, a longer operand shows no result, as before. The remainder form `3r2` comes back with the stylistic set `ss02`.
+- **How:** the fraction depends only on the divisor and the final remainder (36 pairs with a remainder). REM_INSERT (Type 2, called from REMAINDER) writes the point and the whole fraction in one substitution, so it is written whole or not at all. Plain digits are `h{v}`, barred digits `hBar{v}` (only 1 to 8 exist), the point `hDivPt{r}` carries the remainder. Visible barred digits are the digit, the underline and a zero-advance `overbar` helper glyph. The Q-state machine, SEAL and REVEAL are unchanged. `ss02` adds REMFORM_JOIN (Type 4) and REMFORM_SPLIT (Type 2) between ZEROS and SEAL, on hidden glyphs, which turn the fraction back into `r` and the remainder.
+- **Fail-closed:** a cut REM_INSERT loses its output, so SEAL never runs; a cut after SEAL shows pending blocks or blocks followed by the true last digits (`▮▮▮▮5̅7̅`), never `3.1` or a bar-less `3.3`. The pending family grows from 14 to 30 glyphs (`hsBar1` to `hsBar8`, `hsDivPt1` to `hsDivPt8`).
+- **Tests:** a `div-decimal` suite (20,920 lines per font) and an `ss02` remainder check; 24 abort sweeps (6 versions × 2 fonts × plain and `ss02`) with 0 WRONG; invariants 318/318; HarfBuzz 471,909 (Regular) and 471,954 (Strict) cases, 0 aborts; CoreText 3,163/3,163; coverage 13,663/13,663 (3,113 unreachable); browsers 100/98/89 and real Safari 89/89; version matrix 12/12; 24 abort sweeps with 185,723 cut shapings. Controls fail as required (v1 1,096 wrong of 26,444, pre-D50 6,198 wrong on 15.2.0). Verified by the orchestrator's full `sh tests/run_all.sh` on main, real Safari included: ALL GREEN (an earlier sub-agent run on `298a2c1` was ALL GREEN too).
+- **Cost (Regular):** glyphs 3,109 to 3,166; lookups 135 to 137; GSUB 169,202 to 170,848 B; TTF 328,012 to 332,012 B; WOFF2 35,416 to 36,240 B (Strict 36,624 B, LCD 36,352 B). Speed within noise (`22/7=` 20.4 to 21.3 µs).
+
+### A Type 4 ligature is not abort-atomic on HarfBuzz 12 and newer (D55a)
+- **Before:** the first `ss02` design joined the visible point and fraction after REVEAL, assuming one ligature substitution is atomic.
+- **Finding:** on 15.2.0 that gave 72 WRONG (uharfbuzz: `99999999999999999999÷7=14285714285714285714r11̅4̅2̅8̅5̅7̅`). From HarfBuzz 12.0, `ligate_input` charges the work budget through `merge_clusters` and the glyph-flag code; an abort there resets the pass but keeps the input array, and the ligature glyph already written in place stays while the removal of the other components is lost. HarfBuzz 11 and older charge only nested calls, so 2.6.4 showed 0 WRONG.
+- **After:** `ss02` runs on hidden glyphs before SEAL, so a cut leaves only invisible glyphs and SEAL never runs. 0 WRONG on all six versions.
+- **Rule:** no ligature, and no multi-glyph Type 4, may touch visible glyphs (HANDOFF §2). Measured (engine sweep and source reading), not proven.
+
+### Unchanged
+- `+`, `−`, chains, `×`, the guards, Strict and LCD, and every invariant in HANDOFF.md §2 except the pending allow-list (now 30 glyphs) and the new ligature rule.
+
+---
+
+## v2.1 → v3 (planned)
 
 See [versions/v3.md](versions/v3.md): long division, precedence and brackets, formal verification,
 and the multi-board fallback. D46 measured three prototypes for it (tiered rods, `=?`, multi-digit division).

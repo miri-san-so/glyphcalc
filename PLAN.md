@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
 **Status:** v1 is released (tag `v1.0`). v2 is the release candidate on `main` (`97d7099` plus log edits, not tagged): research is complete (8 tracks),
-red-team rounds RT1 to RT4 are answered and fixed (RT5, a second round on the fixed build, is in progress), and the full suite was green in the sub-agent's run recorded in D53.
+red-team rounds RT1 to RT4 are answered and fixed (RT5, a second round on the fixed build, is done: D54, verified ALL GREEN on merged main), and the full suite was green in the sub-agent's run recorded in D53.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**
@@ -22,7 +22,7 @@ You type ordinary text. The font works out the answer while the text is being dr
         129+871=                 -->      129+871=1000
         3-5=                     -->      3-5=-2
         1234*7=                  -->      1234*7=8638
-        17/5=                    -->      17/5=3r2
+        17/5=                    -->      17/5=3.4   (v2.1; ss02: 3r2)
         1.5+2.25-0.75=           -->      1.5+2.25-0.75=3.00   (decimals and chains, v2)
         1+1=2                    -->      1+1=2        (= already followed by a digit: left alone)
 ```
@@ -161,7 +161,7 @@ N = maximum digits per number. "Passes" = top-level lookups.
 |---|---|---|---|---|---|
 | Add / subtract | `129+871=`, `1.5+2.25-0.75=` | **v2 built (D36, D52, D53):** rod adder on a 169-rod frame; FETCH_1..FETCH_4 read one operand each at a fixed distance, earlier operands hidden by GDEF ligatures; NORMALIZE | 4 fetch lookups + NORMALIZE, 23 `rlig` lookups in all | HarfBuzz 287,320 / 287,320 (Regular, `tests/reports/harfbuzz-Regular.json`); research adder 100% to N = 32,000 | **160 digits before the point, 8 after, 4 operands built** (CoreText growth 48.25x for `1+1=`); 160 + 160 digits about 9 ms (D53) |
 | × one digit | `1234*7=` | fixed frame (06); **v1 path, removed by D43** (a one-digit B now goes through the grid below) | ~9 (shared) | 100% (v1) | superseded by the grid |
-| ÷ one digit, remainder | `17/5=3r2` | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
+| ÷ one digit, exact decimal with repetend bar (v2.1, D55); `ss02` gives the remainder form | `17/5=3.4` (`3r2` under `ss02`) | fixed frame (06) | ~9 (shared) | 100% to N = 120 | ~254 (Safari) |
 | Full × | `123*456=` | soroban grid (08) or 2/digit (05) | 7, or 2N+2 | 100% to 16 (grid), 32 (2/digit); **N = 20 grid built (D43): 5 Type 8 lookups, HarfBuzz 287,320 / 287,320 Regular (D53)** | ~16–32 (N = 20 built, N = 24 verified in the prototype) |
 | Long ÷ | `1000/37=` | SRT grid (conjectured) or 4N+7 | ~8 (conjectured) | design only | ~39 (Safari) |
 | Precedence, brackets | `2+3*4=` | chained stages | many | design only | small |
@@ -184,7 +184,7 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
         |                     RT4 round 1 (D48): PDF text layer, small caps, vertical metrics (D49),
         |                     misread fixes (D50), pending blocks on HarfBuzz 15.2 (D51),
         |                     syntax: decimals 1.5+2.25=, signed first operand, chains 1+2+3= (D52, D53)
-        |               IN PROGRESS: RT5 (second red-team round); the orchestrator's full re-run
+        |               DONE: RT5 (second red-team round, D54), and the orchestrator's full re-run (ALL GREEN)
         |               PENDING: release (tag v2.0); Windows (DirectWrite) results
         |
   v3  (research)        measured prototypes (D46): multi-digit division, tiered rods, =? for no result;
@@ -205,9 +205,9 @@ Pipeline (lookup order; the v1 shape with the v2 fetch passes):
 
 | Place | Engine | Status |
 |---|---|---|
-| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 release candidate 91/91 (`browsers.json`; Chrome canvas needs `ctx.textRendering = "optimizeLegibility"`, D49) |
+| Chrome, Edge, Brave, Opera | HarfBuzz | **works**: v1 30/30; v2 release candidate 97/97 (`browsers.json`; Chrome canvas needs `ctx.textRendering = "optimizeLegibility"`, D49) |
 | Firefox | HarfBuzz | **works**: v1 30/30; v2 release candidate 89/89 + 2 known width rows. Shapes runs in 32,760-character pieces, and splits at NBSP (no ordinary space on the line) and ZWSP: use Strict there (D50, D51) |
-| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2 release candidate: WebKit 82/82 + 7 known (6 width, 1 no result), CoreText 3,055/3,055 with 3,046/3,046 glyph streams identical to HarfBuzz. Real Safari 17.6 (macOS 14.6.1) was last run on the D43 build: 51/51 + 3 known; not re-run for the release candidate. WebKit splits at SHY and ZWSP too (Regular can show 900 for `1`, SHY, `29+871=`; Strict shows nothing), and draws this font sideways in upright vertical text (cosmetic) |
+| Safari | WebKit + CoreText | **works** with rule 2 below: v1 28/28; v2 release candidate: WebKit 86/86, CoreText 3,163/3,163 with 3,154/3,154 glyph streams identical to HarfBuzz. Real Safari 17.6 (macOS 14.6.1): 86/86. WebKit splits at SHY and ZWSP too (Regular can show 900 for `1`, SHY, `29+871=`; Strict shows nothing), and draws this font sideways in upright vertical text (cosmetic) |
 | TextEdit, Pages, Keynote | CoreText | engine-level tests pass; not yet tried inside the apps |
 | Figma, InDesign, LibreOffice, Android | HarfBuzz | expected to work (same engine); untested |
 | Printing to PDF | Skia (Chrome), Quartz (WebKit, Safari, Firefox on macOS) | **works (D49)**: the PDF text layer holds the typed text, never the result. Chrome's tagged PDFs carry `/ActualText`; Quartz PDFs read the glyph post names (WebKit 16/16, Firefox 16/16, PDFKit exact). pdfminer and pypdf ignore ActualText and show NULs (no font can fix that) |
@@ -353,8 +353,8 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 
 ## 12. Next steps
 
-1. **Done:** the v1 fixes, red teams 1 to 3, and v2: the rod adder with decimals, a signed first number and chains, the soroban-grid multiplier, the bead display, RT4 round 1 and its fixes (D36 to D53).
-2. **In progress:** RT5, the second red-team round on the fixed build (engines and syntax); the orchestrator's full `run_all.sh` re-run on merged main.
-3. **Pending:** tag `v2.0`; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
+1. **Done:** the v1 fixes, red teams 1 to 3, and v2: the rod adder with decimals, a signed first number and chains, the soroban-grid multiplier, the bead display, RT4 round 1 and its fixes (D36 to D54).
+2. **Done:** RT5, the second red-team round on the fixed build (engines and syntax), fixed in D54, and the orchestrator's full `run_all.sh` re-run on merged main (ALL GREEN, 2,415 s).
+3. **Done:** v2.1, exact decimal division (D55, D55a; the orchestrator's full run, real Safari included, ALL GREEN). **Pending:** the `v2.1` tag; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
 4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
 5. v3 research (D46): multi-digit division, tiered rods, `=?`; precedence and brackets.

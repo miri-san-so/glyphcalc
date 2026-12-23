@@ -24,11 +24,11 @@
  "limit_percent": 25.0,
  "worst_budget": {
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
-   "percent": 8.152,
+   "percent": 8.063,
    "version": "2.6.4"
   },
   "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
-   "percent": 8.155,
+   "percent": 8.068,
    "version": "2.6.4"
   }
  },
@@ -41,10 +41,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 167644,
-    "budget": 1341152,
-    "used": 109333,
-    "percent": 8.152,
+    "gsub_bytes": 170848,
+    "budget": 1366784,
+    "used": 110207,
+    "percent": 8.063,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -94,14 +94,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -165,8 +171,8 @@
    },
    "reported_harfbuzz_version": "2.6.4",
    "correctness": {
-    "cases": 4888,
-    "passed": 4888,
+    "cases": 5000,
+    "passed": 5000,
     "failures": 0,
     "aborts": 0
    },
@@ -219,7 +225,7 @@
      }
     ]
    },
-   "seconds": 27.02
+   "seconds": 27.4
   },
   {
    "version": "3.4.0",
@@ -229,12 +235,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 167644,
-    "budget": 10729216,
-    "used": 512372,
-    "percent": 4.775,
-    "subtables": 621,
-    "subtable_percent": 3.79,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 519906,
+    "percent": 4.755,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -282,14 +288,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -336,8 +348,8 @@
    },
    "reported_harfbuzz_version": "3.4.0",
    "correctness": {
-    "cases": 4888,
-    "passed": 4888,
+    "cases": 5000,
+    "passed": 5000,
     "failures": 0,
     "aborts": 0
    },
@@ -371,7 +383,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 27.38
+   "seconds": 27.9
   },
   {
    "version": "8.0.0",
@@ -381,12 +393,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 167644,
-    "budget": 10729216,
-    "used": 375924,
-    "percent": 3.504,
-    "subtables": 621,
-    "subtable_percent": 3.79,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 382408,
+    "percent": 3.497,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -434,14 +446,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -488,8 +506,8 @@
    },
    "reported_harfbuzz_version": "8.0.0",
    "correctness": {
-    "cases": 4888,
-    "passed": 4888,
+    "cases": 5000,
+    "passed": 5000,
     "failures": 0,
     "aborts": 0
    },
@@ -523,7 +541,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 26.6
+   "seconds": 27.26
   },
   {
    "version": "11.0.0",
@@ -533,12 +551,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 167644,
-    "budget": 10729216,
-    "used": 375924,
-    "percent": 3.504,
-    "subtables": 621,
-    "subtable_percent": 3.79,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 382408,
+    "percent": 3.497,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -586,14 +604,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -640,8 +664,8 @@
    },
    "reported_harfbuzz_version": "11.0.0",
    "correctness": {
-    "cases": 4888,
-    "passed": 4888,
+    "cases": 5000,
+    "passed": 5000,
     "failures": 0,
     "aborts": 0
    },
@@ -675,7 +699,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.97
+   "seconds": 27.34
   },
   {
    "version": "14.2.1",
@@ -685,12 +709,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 167644,
-    "budget": 10729216,
-    "used": 375924,
-    "percent": 3.504,
-    "subtables": 621,
-    "subtable_percent": 3.79,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 382408,
+    "percent": 3.497,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -738,14 +762,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -792,8 +822,8 @@
    },
    "reported_harfbuzz_version": "14.2.1",
    "correctness": {
-    "cases": 4888,
-    "passed": 4888,
+    "cases": 5000,
+    "passed": 5000,
     "failures": 0,
     "aborts": 0
    },
@@ -827,7 +857,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.75
+   "seconds": 26.28
   },
   {
    "version": "15.2.0",
@@ -837,12 +867,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 167644,
-    "budget": 10729216,
-    "used": 376824,
-    "percent": 3.512,
-    "subtables": 621,
-    "subtable_percent": 3.79,
+    "gsub_bytes": 170848,
+    "budget": 10934272,
+    "used": 383152,
+    "percent": 3.504,
+    "subtables": 641,
+    "subtable_percent": 3.912,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -890,14 +920,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -944,8 +980,8 @@
    },
    "reported_harfbuzz_version": "15.2.0",
    "correctness": {
-    "cases": 4888,
-    "passed": 4888,
+    "cases": 5000,
+    "passed": 5000,
     "failures": 0,
     "aborts": 0
    },
@@ -979,7 +1015,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 26.63
+   "seconds": 27.32
   },
   {
    "version": "2.6.4",
@@ -989,10 +1025,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 168086,
-    "budget": 1344688,
-    "used": 109663,
-    "percent": 8.155,
+    "gsub_bytes": 171288,
+    "budget": 1370304,
+    "used": 110553,
+    "percent": 8.068,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -1042,14 +1078,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -1119,8 +1161,8 @@
    },
    "reported_harfbuzz_version": "2.6.4",
    "correctness": {
-    "cases": 4932,
-    "passed": 4932,
+    "cases": 5044,
+    "passed": 5044,
     "failures": 0,
     "aborts": 0
    },
@@ -1154,7 +1196,7 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs, so nothing computes there; 0 WRONG is required",
     "examples": []
    },
-   "seconds": 25.95
+   "seconds": 26.72
   },
   {
    "version": "3.4.0",
@@ -1164,12 +1206,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 168086,
-    "budget": 10757504,
-    "used": 514470,
-    "percent": 4.782,
-    "subtables": 624,
-    "subtable_percent": 3.809,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 522448,
+    "percent": 4.766,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1217,14 +1259,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -1277,8 +1325,8 @@
    },
    "reported_harfbuzz_version": "3.4.0",
    "correctness": {
-    "cases": 4932,
-    "passed": 4932,
+    "cases": 5044,
+    "passed": 5044,
     "failures": 0,
     "aborts": 0
    },
@@ -1312,7 +1360,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 26.27
+   "seconds": 26.77
   },
   {
    "version": "8.0.0",
@@ -1322,12 +1370,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 168086,
-    "budget": 10757504,
-    "used": 377282,
-    "percent": 3.507,
-    "subtables": 624,
-    "subtable_percent": 3.809,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384192,
+    "percent": 3.505,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1375,14 +1423,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -1435,8 +1489,8 @@
    },
    "reported_harfbuzz_version": "8.0.0",
    "correctness": {
-    "cases": 4932,
-    "passed": 4932,
+    "cases": 5044,
+    "passed": 5044,
     "failures": 0,
     "aborts": 0
    },
@@ -1470,7 +1524,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.62
+   "seconds": 25.59
   },
   {
    "version": "11.0.0",
@@ -1480,12 +1534,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 168086,
-    "budget": 10757504,
-    "used": 377282,
-    "percent": 3.507,
-    "subtables": 624,
-    "subtable_percent": 3.809,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384192,
+    "percent": 3.505,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1533,14 +1587,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -1593,8 +1653,8 @@
    },
    "reported_harfbuzz_version": "11.0.0",
    "correctness": {
-    "cases": 4932,
-    "passed": 4932,
+    "cases": 5044,
+    "passed": 5044,
     "failures": 0,
     "aborts": 0
    },
@@ -1628,7 +1688,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.0
+   "seconds": 25.56
   },
   {
    "version": "14.2.1",
@@ -1638,12 +1698,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 168086,
-    "budget": 10757504,
-    "used": 377282,
-    "percent": 3.507,
-    "subtables": 624,
-    "subtable_percent": 3.809,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384192,
+    "percent": 3.505,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1691,14 +1751,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -1751,8 +1817,8 @@
    },
    "reported_harfbuzz_version": "14.2.1",
    "correctness": {
-    "cases": 4932,
-    "passed": 4932,
+    "cases": 5044,
+    "passed": 5044,
     "failures": 0,
     "aborts": 0
    },
@@ -1786,7 +1852,7 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.06
+   "seconds": 24.98
   },
   {
    "version": "15.2.0",
@@ -1796,12 +1862,12 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 168086,
-    "budget": 10757504,
-    "used": 378182,
-    "percent": 3.516,
-    "subtables": 624,
-    "subtable_percent": 3.809,
+    "gsub_bytes": 171288,
+    "budget": 10962432,
+    "used": 384936,
+    "percent": 3.511,
+    "subtables": 644,
+    "subtable_percent": 3.931,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1849,14 +1915,20 @@
      "failures": []
     },
     "rt1": {
-     "cases": 151,
-     "passed": 151,
+     "cases": 153,
+     "passed": 153,
      "aborts": 0,
      "failures": []
     },
     "rt4": {
      "cases": 185,
      "passed": 185,
+     "aborts": 0,
+     "failures": []
+    },
+    "rt5": {
+     "cases": 110,
+     "passed": 110,
      "aborts": 0,
      "failures": []
     },
@@ -1909,8 +1981,8 @@
    },
    "reported_harfbuzz_version": "15.2.0",
    "correctness": {
-    "cases": 4932,
-    "passed": 4932,
+    "cases": 5044,
+    "passed": 5044,
     "failures": 0,
     "aborts": 0
    },
@@ -1944,9 +2016,9 @@
     "note": "must be 0 on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.99
+   "seconds": 25.8
   }
  ],
  "verdict": "PASS",
- "seconds": 313.26
+ "seconds": 318.95
 }

@@ -674,13 +674,23 @@ def local_witness(kind, config):
 
 @safe("witness_lines")
 def witness_lines(width, prefix):
-    """Return every chain witness, WITNESSES_PER_LINE per line, each after ``prefix``."""
+    """Return every chain witness, WITNESSES_PER_LINE per line, each after ``prefix``. A line that
+    starts with a signed chain gets a leading space in Regular (RT5-B1, D54: a sign at the run start
+    starts no chain)."""
     chains = fetch_witnesses() + normalize_witnesses(width) + local_witnesses()
     lines = []
     for start in range(0, len(chains), WITNESSES_PER_LINE):
-        lines.append(" ".join(prefix + chain for chain in chains[start:start + WITNESSES_PER_LINE]))
-    lines += [prefix + chain for chain in overflow_witnesses(width)]
+        lines.append(signed_line_start(" ".join(prefix + chain for chain in chains[start:start + WITNESSES_PER_LINE])))
+    lines += [signed_line_start(prefix + chain) for chain in overflow_witnesses(width)]
     return lines
+
+
+@safe("signed_line_start")
+def signed_line_start(line):
+    """Return the line with a leading space when it starts with a sign (RT5-B1, D54)."""
+    if line.startswith(tuple(constants.LEADING_SIGN_CHARS)):
+        return constants.CHAR_SPACE + line
+    return line
 
 
 @safe("chain_claims")

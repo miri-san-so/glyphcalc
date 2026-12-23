@@ -19,7 +19,11 @@ Families (lookup: input -> output, why it cannot happen):
   ZEROS    rs0_{b} -> hMinus               a decided-positive column is never followed by a negative one
   ZEROS    pRU1 -> *                       RIPPLE never writes pRU1
   SEAL     hErr / hMinus / hRem / hPoint -> sealed  these glyphs are never the last result glyph
+  SEAL     hDivPt{r} -> resDivPt{r}        a division point is always followed by its fraction (D55)
+  SEAL     hBar{v} -> hsBar{v}             a barred digit that only ever ends a repetend (3, 6: 1/3, 2/3,
+                                           1/6, 5/6 ...) is never followed by another result glyph (D55)
   REVEAL   hsErr -> resErr                 hErr is never sealed (see SEAL)
+  REVEAL   hsBar{v} -> resBar{v}           the same barred digits are never sealed (D55)
   REVEAL   hs{x} -> h{x}  (re-hide, D50)   needs SEAL stopped inside an expression: only an ops abort (12.0-15.1)
                                            or a refused nested call (<= 11.x) does that, and this corpus never
                                            aborts. ABORT-ONLY, not impossible: tests/test_abort_engines.py
@@ -31,7 +35,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import testlib  # noqa: E402,F401  (puts src/ on the path)
+import testlib  # noqa: E402  (puts src/ on the path; decimal_quotient for the D55 claims)
 import constants  # noqa: E402
 import coverage_chain  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
@@ -69,6 +73,12 @@ WHY_ERR_LAST = ("division by zero ends in hErr (eqD0 -> eqD0 hErr), and no seala
 WHY_REVEAL = "hsErr only exists if hErr is sealed, which never happens (see SEAL)"
 WHY_POINT_LAST = ("a result point is followed by its fraction digits (a point with no fraction digit after it "
                   "is the blank bq), so hPoint is never the last result glyph")
+WHY_DIVISION_POINT_LAST = ("REM_INSERT writes the division point (D55) only for a nonzero remainder r, and always "
+                           "together with the 1..6 fraction digits of r/d after it, so it is never the last result glyph")
+WHY_BARRED_ONLY_LAST = ("in every repetend of r/d (d = 2..9) this barred digit occurs only as the last digit (the test "
+                        "oracle's number theory, enumerated over all 36 pairs), so no result glyph follows it and SEAL "
+                        "always writes it as the visible END, never in its sealed form")
+WHY_BARRED_NEVER_SEALED = "this barred digit is never sealed (see SEAL), so REVEAL has nothing to uncover"
 WHY_REHIDE = ("abort-only (D50): a sealed glyph has a hidden right neighbour only when SEAL stopped inside its "
               "expression, i.e. after an ops abort (HarfBuzz 12.0-15.1) or a refused nested call (<= 11.x); "
               "an unaborted shaping seals every result to its END. Exercised by tests/test_abort_engines.py")
@@ -151,15 +161,42 @@ def seal_family():
             (inventory.HIDDEN_MINUS, (inventory.VISIBLE_MINUS,)): WHY_SEAL_LAST.format(
                 glyph=inventory.HIDDEN_MINUS, reason="the first nonzero digit of the magnitude"),
             (inventory.HIDDEN_REMAINDER, (inventory.VISIBLE_REMAINDER,)): WHY_SEAL_LAST.format(
-                glyph=inventory.HIDDEN_REMAINDER, reason="the nonzero remainder digit"),
+                glyph=inventory.HIDDEN_REMAINDER, reason="the nonzero remainder digit (ss02, D55)"),
             (inventory.HIDDEN_POINT, (inventory.VISIBLE_POINT,)): WHY_POINT_LAST,
         }
         reveal = {(inventory.HIDDEN_TO_SEALED[inventory.HIDDEN_ERROR], (inventory.VISIBLE_ERROR,)): WHY_REVEAL}
+        for remainder in inventory.DIVISION_REMAINDERS:
+            seal[(inventory.division_point_glyph(inventory.HIDDEN_PREFIX, remainder),
+                  (inventory.division_point_glyph(inventory.VISIBLE_PREFIX, remainder),))] = WHY_DIVISION_POINT_LAST
+        for digit in repetend_digits_only_last():
+            seal[(inventory.barred_glyph(inventory.HIDDEN_PREFIX, digit),
+                  (inventory.barred_glyph(inventory.SEALED_PREFIX, digit),))] = WHY_BARRED_ONLY_LAST
+            reveal[(inventory.barred_glyph(inventory.SEALED_PREFIX, digit),
+                    (inventory.barred_glyph(inventory.VISIBLE_PREFIX, digit),))] = WHY_BARRED_NEVER_SEALED
         for hidden_name, sealed_name in inventory.HIDDEN_TO_SEALED.items():
             reveal[(sealed_name, (hidden_name,))] = WHY_REHIDE
         return seal, reveal
     except Exception as error:
         raise RuntimeError(f"seal_family failed: {error}") from error
+
+
+def repetend_digits_only_last():
+    """Return the digits that occur in some repetend of a single-digit division but only as its last digit.
+
+    Computed with testlib.decimal_quotient (number theory), not with the font generator's long division.
+    """
+    try:
+        last_only, elsewhere = set(), set()
+        for divisor in range(2, RADIX):
+            for remainder in range(1, divisor):
+                fraction = testlib.decimal_quotient(remainder, divisor).split(constants.CHAR_PERIOD, 1)[1]
+                units = testlib.result_units(fraction)
+                for index, unit in enumerate(units):
+                    if unit.endswith(constants.CHAR_COMBINING_OVERLINE):
+                        (last_only if index == len(units) - 1 else elsewhere).add(int(unit[0]))
+        return sorted(last_only - elsewhere)
+    except Exception as error:
+        raise RuntimeError(f"repetend_digits_only_last failed: {error}") from error
 
 
 def unreachable_mappings(max_digits):

@@ -33,7 +33,10 @@ CHECK_CORRECT_OR_BLANK = "correct-or-blank"
 LONGEST = "9" * constants.DEFAULT_MAX_DIGITS
 REGULAR = constants.STYLE_REGULAR
 STRICT = constants.STYLE_STRICT
-STYLE_CSS_CLASS = {REGULAR: "", STRICT: "strict"}
+# Pseudo style: the Regular font read with the remainder-form feature (ss02); its oracle is the remainder form.
+REGULAR_REMAINDER = "regular-remainder"
+REMAINDER_FORM_CSS_CLASS = "ss02"
+STYLE_CSS_CLASS = {REGULAR: "", STRICT: "strict", REGULAR_REMAINDER: ""}
 # Documented engine behaviour, verified on the screenshots. In these engines the row is measured
 # and classified (correct / no result / other) but reported as a known limitation, not a pass.
 WEBKIT_ENGINES = ("webkit", "safari")
@@ -66,6 +69,10 @@ ROWS = [
     (f"{LONGEST}\u00d79=", "", None, CHECK_WIDTH, "20 digits x 9"),
     ("0\u00d77=", "", None, CHECK_WIDTH, "zero product"),
     ("17/5=", "", None, CHECK_WIDTH, "remainder"),
+    ("22/7=", "", None, CHECK_WIDTH, "repeating decimal, barred digits (D55)"),
+    ("22/7=", REMAINDER_FORM_CSS_CLASS, None, CHECK_WIDTH, "ss02: remainder form 3r1 (D55)", REGULAR_REMAINDER),
+    ("17/5= 1/7=", REMAINDER_FORM_CSS_CLASS, None, CHECK_WIDTH, "ss02: two remainder forms (D55)",
+     REGULAR_REMAINDER, KNOWN_WEBKIT_WORD_WIDTHS),
     ("84\u00f74=", "", None, CHECK_WIDTH, "exact division"),
     ("3/7=", "", None, CHECK_WIDTH, "quotient 0"),
     ("7\u00f70=", "", None, CHECK_WIDTH, "division by zero"),
@@ -74,8 +81,17 @@ ROWS = [
     ("1.5+2=", "", None, CHECK_WIDTH, "decimal (D-SYNTAX)"),
     ("1.50+2.5=", "", None, CHECK_WIDTH, "decimal: scale of the longest fraction (D-SYNTAX)"),
     ("0.1+0.2=", "", None, CHECK_WIDTH, "exact decimal (D-SYNTAX)"),
-    ("-1.25-0.75=", "", None, CHECK_WIDTH, "negative first operand, negative decimal result (D-SYNTAX)"),
-    ("-3+5=", "", None, CHECK_WIDTH, "negative first operand (D-SYNTAX)"),
+    # WebKit paints these right (checked on the screenshot) but measures the leading space as its own word.
+    (" -1.25-0.75=", "", None, CHECK_WIDTH, "negative first operand, negative decimal result (D-SYNTAX)", REGULAR,
+     KNOWN_WEBKIT_WORD_WIDTHS),
+    (" -3+5=", "", None, CHECK_WIDTH, "negative first operand after a space (D-SYNTAX)", REGULAR,
+     KNOWN_WEBKIT_WORD_WIDTHS),
+    ("-3+5=", "", None, CHECK_WIDTH, "untouched: a sign at the run start (RT5-B1, D54)"),
+    ("5\u00a0-1.5+2=", "", None, CHECK_WIDTH, "untouched: NBSP then a signed chain (RT5-B1, Firefox split)"),
+    (" (2+3) -3+5=", "", None, CHECK_WIDTH, "untouched: operand end, space, signed chain (RT5-A1)"),
+    ("\u03c0-3+5=", "", None, CHECK_WIDTH, "untouched: covered Greek letter before the sign (RT5-A2)"),
+    ("1\uff0c000+1=", "", None, CHECK_WIDTH, "untouched: full-width comma separator (RT5-A3)"),
+    (" 7-9=(-2)", "", None, CHECK_WIDTH, "untouched: written answer in brackets (RT5-A4)"),
     ("10\u22122\u22123=", "", None, CHECK_WIDTH, "U+2212 chain (D-SYNTAX)"),
     ("10-2-3=", "", None, CHECK_WIDTH, "untouched: two ASCII hyphens (D-SYNTAX hyphen guard)"),
     ("2024-12-23=", "", None, CHECK_WIDTH, "untouched: ISO date (D-SYNTAX hyphen guard)"),
@@ -207,6 +223,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .no-calt {{ font-feature-settings: "calt" 0; }}
   .no-ligatures {{ font-variant-ligatures: none; }}
   .speed {{ text-rendering: optimizeSpeed; }}
+  .ss02 {{ font-feature-settings: "ss02"; }}
   .colored {{ color: #c0392b; }}
   .small {{ font-size: 12px; }}
 </style>
@@ -386,6 +403,9 @@ def main():
         oracles = {
             REGULAR: testlib.build_oracle_pattern(testlib.default_widths(), constants.BOUNDARY_LOOSE),
             STRICT: testlib.build_oracle_pattern(testlib.default_widths(), constants.BOUNDARY_STRICT),
+            REGULAR_REMAINDER: testlib.build_oracle_pattern(
+                testlib.default_widths(), constants.BOUNDARY_LOOSE,
+                division_form=constants.DIVISION_FORM_REMAINDER),
         }
         advances = advance_table()
         rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(ROWS))

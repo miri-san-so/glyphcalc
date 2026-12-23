@@ -85,8 +85,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 1.000"
-FONT_VERSION_NUMBER = 1.0
+FONT_VERSION = "Version 2.100"
+FONT_VERSION_NUMBER = 2.1
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -111,6 +111,10 @@ FEATURE_TAGS = ("rlig",)
 # Decision D39: the optional soroban display of results. ONE display-only lookup (BEADS, Type 1,
 # after REVEAL) lives under ss01; it maps visible result digits to bead rods and computes nothing.
 BEAD_FEATURE_TAG = "ss01"
+# D55 (v2.1): a division shows its exact decimal by default (`17/5=3.4`, `10/3=3.3\u0305`); ss02 shows the
+# v2 remainder form instead (`17/5=3r2`): two lookups on the still hidden result, before SEAL
+# (LOOKUP_REMAINDER_FORM_*).
+REMAINDER_FORM_FEATURE_TAG = "ss02"
 # RT4-C (C-2): display-only caps features (see LOOKUP_CAPS_LOWER). Small caps and petite caps
 # draw lowercase letters as the capital glyphs; c2sc / c2pc keep capitals as they are.
 FEATURE_SMALL_CAPS = "smcp"
@@ -217,7 +221,13 @@ CURRENCY_CHARS = CHAR_DOLLAR + "\u20ac\u00a3\u00a5\u00a2\u20b9\u20a9\u20bd"
 # Negated relations (A2): HarfBuzz decomposed an uncovered U+2260 into '=' + U+0338 and computed.
 NEGATED_RELATION_CHARS = "\u2260\u226e\u226f"
 # A modifier apostrophe used as a thousands separator (`1ʼ000+1=`).
-SEPARATOR_LOOKALIKE_CHARS = "\u02bc"
+# RT5-A3: full-width, ideographic, Arabic and leader points and separators. A Chinese IME types
+# `1，000+1=` and a Japanese one `1．5+2=`; with v2's decimals a reader takes them as numbers. They
+# are covered and never a point or a digit-group separator: `1．5+2=`, `12，345+1=` and `1+1=．5` show
+# nothing. The point look-alikes also act as a point in the written-answer guards (`1+1= -．5`).
+POINT_LOOKALIKE_CHARS = "\uff0e\u066b\u2024\ufe52"
+DIGIT_SEPARATOR_LOOKALIKE_CHARS = "\uff0c\u066c\u3001\u3002\u060c\ufe50\u201a"
+SEPARATOR_LOOKALIKE_CHARS = "\u02bc" + POINT_LOOKALIKE_CHARS + DIGIT_SEPARATOR_LOOKALIKE_CHARS
 # Math signs, primes and number suffixes (RT4-C): `√4+1=5`, `4′30+1=31`, `±2+1=` showed a result.
 MATH_SIGN_CHARS = "\u221a\u221b\u221c\u00b1\u2213\u2032\u2033\u2034\u00b0\u2030"
 # Digits of other notations (A9): drawn like the matching digit, never computed. They are
@@ -239,8 +249,51 @@ FOREIGN_DIGIT_NAMES = tuple(codepoint_glyph_name(ord(character)) for character i
 LOOKALIKE_CHARS = (LOOKALIKE_OPERATOR_CHARS + DASH_CHARS + CHAR_FULLWIDTH_EQUAL + CURRENCY_CHARS[1:]
                    + NEGATED_RELATION_CHARS + SEPARATOR_LOOKALIKE_CHARS + MATH_SIGN_CHARS)
 LOOKALIKE_GLYPH_NAMES = {codepoint_glyph_name(ord(character)): character for character in LOOKALIKE_CHARS}
+
+
+def code_point_chars(*code_points_or_ranges):
+    """Return the characters of the given code points and ranges, in order, as one string.
+
+    Args:
+        code_points_or_ranges: integers and range objects.
+    """
+    try:
+        characters = []
+        for item in code_points_or_ranges:
+            characters.extend(chr(code) for code in (item if isinstance(item, range) else (item,)))
+        return "".join(characters)
+    except Exception as error:
+        raise RuntimeError(f"code_point_chars failed: {error}") from error
+
+
+# RT5-A2: characters that end a math operand or a word are covered by inert glyphs. Uncovered, a
+# browser shapes them in a fallback font, so the sign or digit after them starts a new run:
+# `π-0.14+1=` showed 0.86, `½-1+1=` showed 0. Covered, they draw plainly, never compute, and are
+# bad predecessors of A like every other covered glyph.
+# Number forms are also digit-like for every guard (like the foreign digits): `1+1=½` reads 2½,
+# `½ 3+5=` reads ½ 3 + 5.
+VULGAR_FRACTION_CHARS = code_point_chars(range(0x00BC, 0x00BF), range(0x2150, 0x2160), 0x2189)
+ROMAN_NUMERAL_CHARS = code_point_chars(range(0x2160, 0x2189))
+CHAR_INFINITY = "\u221e"
+NUMBER_FORM_CHARS = VULGAR_FRACTION_CHARS + ROMAN_NUMERAL_CHARS + CHAR_INFINITY
+NUMBER_FORM_NAMES = tuple(codepoint_glyph_name(ord(character)) for character in NUMBER_FORM_CHARS)
+# Greek (with tonos, and the letter-like symbols ϐ ϑ ϕ ϖ ϰ ϱ ϵ ...) and Cyrillic letters (U+0400-045F, Ґ ґ).
+GREEK_LETTER_CHARS = code_point_chars(0x0386, range(0x0388, 0x038B), 0x038C, range(0x038E, 0x03A2),
+                                      range(0x03A3, 0x03CF), range(0x03D0, 0x03D7), range(0x03F0, 0x03F6))
+CYRILLIC_LETTER_CHARS = code_point_chars(range(0x0400, 0x0460), 0x0490, 0x0491)
+SCRIPT_LETTER_CHARS = GREEK_LETTER_CHARS + CYRILLIC_LETTER_CHARS
+# Full-width and half-width punctuation and brackets (U+FF0A-FF0F, FF1D are look-alikes above).
+FULLWIDTH_PUNCTUATION_CHARS = code_point_chars(range(0xFF01, 0xFF0A), 0xFF1A, 0xFF1B, 0xFF1C, 0xFF1E, 0xFF1F,
+                                               0xFF20, range(0xFF3B, 0xFF41), range(0xFF5B, 0xFF61))
+HALFWIDTH_PUNCTUATION_CHARS = code_point_chars(range(0xFF61, 0xFF66))
+# Curly and low quotes, guillemets, the Greek ano teleia and the ellipsis (U+2018/2019 are covered).
+QUOTE_PUNCTUATION_CHARS = "\u201b\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026\u0387"
+INERT_TEXT_CHARS = (NUMBER_FORM_CHARS + SCRIPT_LETTER_CHARS + FULLWIDTH_PUNCTUATION_CHARS
+                    + HALFWIDTH_PUNCTUATION_CHARS + QUOTE_PUNCTUATION_CHARS)
+INERT_TEXT_GLYPH_NAMES = {codepoint_glyph_name(ord(character)): character for character in INERT_TEXT_CHARS}
 # Glyphs drawn on a full-width (1000 unit) advance.
-FULLWIDTH_ADVANCE_CHARS = FULLWIDTH_DIGIT_CHARS + "\uff0b\uff0d\uff0a\uff0f" + CHAR_FULLWIDTH_EQUAL
+FULLWIDTH_ADVANCE_CHARS = (FULLWIDTH_DIGIT_CHARS + "\uff0b\uff0d\uff0a\uff0f" + CHAR_FULLWIDTH_EQUAL
+                           + FULLWIDTH_PUNCTUATION_CHARS + "\uff0c\uff0e\u3001\u3002")
 GLYPH_COMBINING_MARK = "combiningmark"
 COMBINING_MARK_RANGE = range(0x0300, 0x0370)
 # Space runs of ANY length are looked through (no bound): `1 000+1=` (a digit, spaces, then A) is
@@ -251,7 +304,11 @@ COMBINING_MARK_RANGE = range(0x0300, 0x0370)
 # (GLYPH_SPACE_AFTER_DIGIT, left to right). Both keep the space advance and an empty outline.
 GLYPH_SPACE_BEFORE_DIGIT = "spG"
 GLYPH_SPACE_AFTER_DIGIT = "spD"
-SPACE_STATE_GLYPHS = (GLYPH_SPACE_BEFORE_DIGIT, GLYPH_SPACE_AFTER_DIGIT)
+# RT5-A1: TAG marks every space of a run that ends right before a tagged sign (`(2+3) -3+5=`), right to
+# left; CONFIRM turns each one into a space (the glyph before the run is a hard boundary, so the
+# signed chain may start) or into spD (it may not). It never survives a finished CONFIRM.
+GLYPH_SPACE_BEFORE_SIGN = "spS"
+SPACE_STATE_GLYPHS = (GLYPH_SPACE_BEFORE_DIGIT, GLYPH_SPACE_AFTER_DIGIT, GLYPH_SPACE_BEFORE_SIGN)
 CHAR_LETTER_R = "r"
 CHAR_LETTER_E = "E"
 DIGIT_CHARS = "0123456789"
@@ -314,13 +371,19 @@ TEXT_GLYPH_CHARS = {
     # RT4-A: look-alikes, then the foreign digits (one contiguous glyph-ID range, class FOREIGN_DIGIT).
     **LOOKALIKE_GLYPH_NAMES,
     **dict(zip(FOREIGN_DIGIT_NAMES, FOREIGN_DIGIT_CHARS)),
+    # RT5-A2: number forms, Greek and Cyrillic letters, full-width punctuation, quotes (inert).
+    **INERT_TEXT_GLYPH_NAMES,
 }
 
 # Decision D42, widened by RT4-A3: '=' followed across spaces by one of these and then a
 # digit is an answer already written down (`3-5=-2`, `7-9= -2`, `2+2=.5`, `7-9= –2`, `5+3= $9`): no
 # result, like `2+2=4`. Directly after '=' EVERY visible glyph followed by a digit guards it
 # (`5+3=$9`, `2+2=,5`, `1+1=>2`), see GUARD_VISIBLE in gsub_program.
-SIGN_POINT_CHARS = CHAR_PLUS + CHAR_HYPHEN + CHAR_MINUS + CHAR_PERIOD + DASH_CHARS + "\uff0b\uff0d" + CURRENCY_CHARS
+# RT5-A3 adds the point and separator look-alikes (`1+1= ．5`).
+SIGN_POINT_CHARS = (CHAR_PLUS + CHAR_HYPHEN + CHAR_MINUS + CHAR_PERIOD + DASH_CHARS + "\uff0b\uff0d" + CURRENCY_CHARS
+                    + POINT_LOOKALIKE_CHARS + DIGIT_SEPARATOR_LOOKALIKE_CHARS)
+# A point in `[sign] point digit` (D42, D-SYNTAX): the period and its RT5-A3 look-alikes (`1+1=-．5`).
+POINT_LIKE_CHARS = CHAR_PERIOD + POINT_LOOKALIKE_CHARS
 SIGN_POINT_GLYPHS = tuple(
     {**{character: name for name, character in RAW_GLYPH_CHARS.items()},
      **{character: name for name, character in TEXT_GLYPH_CHARS.items()}}[character]
@@ -332,6 +395,17 @@ SPACE_RUN_BLOCKER_CHARS = "".join(OPERATOR_CHARS.values()) + LOOKALIKE_OPERATOR_
 # A letter x / X used as "times" blocks the run after it when a blocker or a blocked space run
 # stands right before it (`2 x 3+4=`, `2x 3+4=`): the same chain, one more context glyph.
 TIMES_LETTER_CHARS = "xX"
+# RT5-A1 (signed first operand after a space run): the glyph before the run must be a hard boundary.
+# Hard: the start of the run, '=' (not one that itself follows a digit across spaces, RT5-A5), the
+# punctuation that ends a clause (`Total: -3+5=`, `a, -3+5=`; not '.', which ends numbers and
+# abbreviations, and not '!', a factorial), a character the font does not cover (a browser starts a
+# new run there anyway), or a word of at least two letters (`Balance -3+5=`). A single letter is a
+# variable (`x -1.5+0.5=`); so is a letter run that follows a digit or another non-word glyph within
+# WORD_LOOKBACK_LETTERS letters (`2ab -3+5=`, `a+bc -3+5=`). Anything else (`) ] } ! | % ' "`, a
+# digit, an operator, any symbol) is no boundary for a signed chain.
+HARD_PUNCTUATION_CHARS = ",;:?"
+WORD_LETTER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" + SCRIPT_LETTER_CHARS
+WORD_LOOKBACK_LETTERS = 8
 
 # Characters that, directly before the first digit of A, make the expression invalid in the
 # loose font: every character the font covers except the spaces (a space is a valid boundary
@@ -352,6 +426,9 @@ CMAP_ENTRIES = {
 }
 SPACE_RUN_BLOCKER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in SPACE_RUN_BLOCKER_CHARS)
 TIMES_LETTER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in TIMES_LETTER_CHARS)
+HARD_PUNCTUATION_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in HARD_PUNCTUATION_CHARS)
+WORD_LETTER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in WORD_LETTER_CHARS)
+POINT_LIKE_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in POINT_LIKE_CHARS)
 
 # ---------------------------------------------------------------------------
 # Display strings used by the test harness
@@ -364,6 +441,15 @@ DISPLAY_PENDING = "\u25ae"   # a sealed result glyph not yet revealed: drawn as 
 HARFBUZZ_ABORT_STOPS_TYPE8 = (15, 2, 0)
 DISPLAY_RESULT_MINUS = CHAR_HYPHEN
 DISPLAY_REMAINDER = CHAR_LETTER_R
+# D55 (v2.1): a repeating (repetend) result digit of a division is drawn with a bar over it; decoded text
+# (testlib, outline decoder) writes it as the digit followed by U+0305 COMBINING OVERLINE.
+CHAR_COMBINING_OVERLINE = "\u0305"
+# The division forms a font (display map key DIVISION_FORM_KEY) or a test oracle uses. Display maps
+# written before D55 have no key: their fonts show the remainder form.
+DIVISION_FORM_KEY = "division_form"
+DIVISION_FORM_DECIMAL = "decimal"
+DIVISION_FORM_REMAINDER = "remainder"
+DIVISION_FORMS = (DIVISION_FORM_DECIMAL, DIVISION_FORM_REMAINDER)
 DISPLAY_ERROR = CHAR_LETTER_E
 
 # ---------------------------------------------------------------------------
@@ -398,6 +484,13 @@ LOOKUP_BEADS = "BEADS"
 # glyphs (smcp, pcap); CAPS_UPPER maps A-Z to themselves (c2sc, c2pc). Letters only, after REVEAL.
 LOOKUP_CAPS_LOWER = "CAPS_LOWER"
 LOOKUP_CAPS_UPPER = "CAPS_UPPER"
+# D55 (v2.1): the remainder form of a division under ss02, after ZEROS and before SEAL. JOIN (Type 4) turns
+# the hidden division point and its fraction digits into one hidden ligature; SPLIT (Type 2) expands it
+# into the v2 glyphs hRem and the remainder digit, which SEAL and REVEAL show as usual. They work on hidden
+# glyphs because a ligature is not atomic under a HarfBuzz >= 12 budget abort (the first component is
+# replaced in place, the others stay): there the leftover is invisible and SEAL never runs.
+LOOKUP_REMAINDER_FORM_JOIN = "REMFORM_JOIN"
+LOOKUP_REMAINDER_FORM_SPLIT = "REMFORM_SPLIT"
 CLOSURE_ANCHOR_GLYPH = "zero"
 # The multiplication grid (decision D43, research/v2-multiply.md): five Type 8 lookups.
 LOOKUP_MUL_FILL_A0 = "MUL_FILL_A0"
@@ -409,11 +502,14 @@ MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKU
 TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
 ) + LOOKUP_FETCH_PASSES + (LOOKUP_NORMALIZE,) + MUL_GRID_LOOKUPS + (
-    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS,
-    LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
+    LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_REMAINDER_FORM_JOIN,
+    LOOKUP_REMAINDER_FORM_SPLIT, LOOKUP_SEAL, LOOKUP_REVEAL, LOOKUP_BEADS,
+    LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER, LOOKUP_CLOSURE,
 )
-# Lookups registered under the optional display features instead of rlig (D39, RT4-C C-2).
-DISPLAY_LOOKUPS = (LOOKUP_BEADS, LOOKUP_CAPS_LOWER, LOOKUP_CAPS_UPPER)
+# Lookups registered under the optional display features instead of rlig (D39, RT4-C C-2, D55). The ss02
+# pair runs before SEAL (it picks the form of a still hidden result); the others run after REVEAL.
+DISPLAY_LOOKUPS = (LOOKUP_REMAINDER_FORM_JOIN, LOOKUP_REMAINDER_FORM_SPLIT, LOOKUP_BEADS, LOOKUP_CAPS_LOWER,
+                   LOOKUP_CAPS_UPPER)
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
 FORWARD_LOOKUPS = (
@@ -492,10 +588,13 @@ CANARY_CASES = (
     ("3-5=", "3-5=-2"),
     ("12\u00d79=", "12\u00d79=108"),
     ("512*512=", "512*512=262144"),
-    ("17/5=", "17/5=3r2"),
+    ("17/5=", "17/5=3.4"),
+    # D55: the repetend digits of a division carry a bar (decoded as the digit + U+0305).
+    ("22/7=", "22/7=3.1\u03054\u03052\u03058\u03055\u03057\u0305"),
     ("7\u00f70=", "7\u00f70=E"),
     # v2 syntax (D-SYNTAX): decimal, negative first operand and chain glyph families.
-    ("-1.25+0.5\u22123+9.99999999=", "-1.25+0.5\u22123+9.99999999=6.24999999"),
+    # RT5-B1 (D54): a leading sign needs a space (or Strict's '=') inside the run before it.
+    (" -1.25+0.5\u22123+9.99999999=", " -1.25+0.5\u22123+9.99999999=6.24999999"),
     # Long cases: the deepest pipeline glyphs (hb-subset's bounded closure used to drop them).
     ("9999999999999-99999999=", "9999999999999-99999999=9999900000000"),
     ("99999999999999999999+1=", "99999999999999999999+1=100000000000000000000"),
@@ -507,6 +606,7 @@ CANARY_CASES = (
 # ---------------------------------------------------------------------------
 DISPLAY_FEATURES = (
     (BEAD_FEATURE_TAG, (LOOKUP_BEADS,)),
+    (REMAINDER_FORM_FEATURE_TAG, (LOOKUP_REMAINDER_FORM_JOIN, LOOKUP_REMAINDER_FORM_SPLIT)),
     (FEATURE_SMALL_CAPS, (LOOKUP_CAPS_LOWER,)),
     (FEATURE_PETITE_CAPS, (LOOKUP_CAPS_LOWER,)),
     (FEATURE_CAPS_TO_SMALL_CAPS, (LOOKUP_CAPS_UPPER,)),

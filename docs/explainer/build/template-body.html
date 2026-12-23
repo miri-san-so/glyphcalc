@@ -1,0 +1,255 @@
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">GlyphCalc <span aria-hidden="true">=</span></div>
+    <div class="level">
+      <label for="level">Explain it for</label>
+      <div class="level-control">
+        <input type="range" id="level" min="0" max="4" step="1" value="2" aria-describedby="level-ticks">
+        <div class="level-ticks" id="level-ticks" aria-hidden="true">
+          <span><b class="long">Age 5</b><b class="short">5</b></span><span><b class="long">Age 10</b><b class="short">10</b></span><span><b class="long">High school</b><b class="short">School</b></span><span><b class="long">Undergrad (CS)</b><b class="short">CS</b></span><span><b class="long">PhD</b><b class="short">PhD</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" id="top" aria-labelledby="hero-title">
+    <h1 id="hero-title">How GlyphCalc computes</h1>
+
+    <div class="specimen">
+      <div class="specimen-meta">
+        <span id="font-label">GlyphCalc Regular 2.000 · woff2 · 35,416 bytes</span>
+        <span>set at the size you see, shaped by your browser</span>
+      </div>
+      <div class="field-wrap">
+        <input id="demo-input" class="gc-field" type="text" value="129+871=" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Expression, typed in the GlyphCalc font">
+      </div>
+      <div class="hero-controls">
+        <div class="seg" role="radiogroup" aria-label="Font">
+          <input type="radio" name="font-choice" id="font-regular" value="regular" checked><label for="font-regular">Regular</label>
+          <input type="radio" name="font-choice" id="font-strict" value="strict"><label for="font-strict">Strict</label>
+        </div>
+        <label class="check"><input type="checkbox" id="font-beads"> Draw results as abacus beads (<code>ss01</code>)</label>
+      </div>
+      <p class="strict-hint lv-hide" id="strict-hint">Strict computes only when a space or <code>=</code> comes right before the first number, in the same run. Try a leading space: <code> 129+871=</code></p>
+    </div>
+
+    <p class="chips-label">Try one, or type your own</p>
+    <div class="chips" id="preset-chips"></div>
+    <p class="lead level-text" data-text="hero"></p>
+    <p class="hero-note"><b>No JavaScript does the maths.</b> The script on this page only puts a preset into the box and switches the font file. The digits after <code>=</code> are drawn by the font's own substitution rules while your browser lays out the text.</p>
+  </section>
+
+  <section class="sec" id="shaping" aria-labelledby="shaping-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="shaping-title">Letters, glyphs and swap rules</h2>
+        <div class="level-text" data-text="shaping"></div>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <div class="seg" role="radiogroup" aria-label="Shaping stage">
+            <input type="radio" name="shape-stage" id="shape-0" value="0" checked><label for="shape-0">Characters</label>
+            <input type="radio" name="shape-stage" id="shape-1" value="1"><label for="shape-1">Glyphs</label>
+            <input type="radio" name="shape-stage" id="shape-2" value="2"><label for="shape-2">First rule</label>
+            <input type="radio" name="shape-stage" id="shape-3" value="3"><label for="shape-3">Second rule</label>
+          </div>
+        </div>
+        <div class="lanes" style="margin-top:16px">
+          <div>
+            <div class="lane-title" id="shape-lane-title">what the keyboard sent</div>
+            <div class="lane" id="shape-lane"></div>
+          </div>
+          <div>
+            <div class="lane-title">what you see, drawn by the font</div>
+            <div class="drawn" dir="ltr">12+30=</div>
+          </div>
+        </div>
+        <p class="caption level-text" data-text="shapingCaption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="pipeline" aria-labelledby="pipeline-title">
+    <div class="wrap sec-grid wide">
+      <div class="text">
+        <h2 id="pipeline-title">Step through the 23 lookups</h2>
+        <div class="text-cols"><div class="level-text" data-text="pipeline"></div><div class="level-text" data-text="pipelineMore"></div></div>
+      </div>
+      <div class="panel">
+        <div class="chips" id="pipe-chips" role="group" aria-label="Example"></div>
+        <div class="stepper">
+          <button class="btn" type="button" id="pipe-prev" aria-label="Previous lookup">Back</button>
+          <input type="range" id="pipe-step" min="0" max="23" step="1" value="0" aria-label="Number of lookups applied">
+          <button class="btn" type="button" id="pipe-next" aria-label="Next lookup">Next</button>
+          <button class="btn primary play" type="button" id="pipe-play">Play</button>
+        </div>
+        <div class="lookup-strip" id="pipe-strip" aria-hidden="true"></div>
+        <p class="stepline" id="pipe-line" aria-live="polite"></p>
+        <div class="readout" id="pipe-readout"></div>
+        <div class="seen"><span class="label">On screen now</span><span class="line" id="pipe-seen"></span></div>
+        <div class="tiles" id="pipe-tiles"></div>
+        <div class="legend">
+          <span><i></i>drawn glyph</span><span><i class="h"></i>invisible, zero width</span><span><i class="r"></i>result</span><span><i class="c"></i>changed in this step</span>
+        </div>
+        <p class="caption level-text" data-text="pipelineCaption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="rods" aria-labelledby="rods-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="rods-title">Rods, like an abacus</h2>
+        <div class="level-text" data-text="rods"></div>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <div class="seg" role="radiogroup" aria-label="Rod stage" id="rods-stages"></div>
+        </div>
+        <div class="controls" style="margin-top:10px">
+          <button class="btn primary" type="button" id="rods-play">Play the carries</button>
+          <span class="readout" id="rods-readout"></span>
+        </div>
+        <svg class="rods-svg" id="rods-svg" viewBox="0 0 560 330" role="img" aria-labelledby="rods-desc"><desc id="rods-desc">Five result rods of 129+871=, drawn as soroban rods.</desc></svg>
+        <div class="rods-note"><span>155 more rods to the left: always blank</span><span>point and 8 fraction rods: blank</span></div>
+        <p class="caption level-text" data-text="rodsCaption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="grid" aria-labelledby="grid-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="grid-title">Multiplying on a grid</h2>
+        <div class="level-text" data-text="grid"></div>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <div class="chips" id="grid-chips" role="group" aria-label="Product"></div>
+        </div>
+        <div class="stepper" style="grid-template-columns:auto minmax(0,1fr) auto">
+          <button class="btn" type="button" id="grid-prev" aria-label="Previous grid step">Back</button>
+          <input type="range" id="grid-step" min="0" max="6" step="1" value="3" aria-label="Grid step">
+          <button class="btn" type="button" id="grid-next" aria-label="Next grid step">Next</button>
+        </div>
+        <p class="stepline" id="grid-line" aria-live="polite"></p>
+        <div class="scroll-x"><div class="mgrid" id="grid-view"></div></div>
+        <p class="caption level-text" data-text="gridCaption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="abort" aria-labelledby="abort-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="abort-title">Never a wrong answer</h2>
+        <div class="level-text" data-text="abort"></div>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <div class="seg" role="radiogroup" aria-label="HarfBuzz version" id="abort-versions"></div>
+        </div>
+        <div class="chips" id="abort-lines" role="group" aria-label="Line" style="margin-top:10px"></div>
+        <div class="stepper" style="grid-template-columns:auto minmax(0,1fr) auto">
+          <button class="btn" type="button" id="abort-prev" aria-label="Stop earlier">Earlier</button>
+          <input type="range" id="abort-run" min="0" max="1" step="1" value="0" aria-label="Where the budget runs out">
+          <button class="btn" type="button" id="abort-next" aria-label="Stop later">Later</button>
+        </div>
+        <div class="ribbon" id="abort-ribbon" aria-hidden="true"></div>
+        <div class="ribbon-labels"><span>first lookup</span><span id="abort-cost"></span></div>
+        <div class="abort-line" id="abort-seen" dir="ltr" aria-live="polite"></div>
+        <div class="readout" id="abort-readout"></div>
+        <h3 style="margin-top:18px">All measured stops for this line</h3>
+        <div class="stack" id="abort-stack" aria-hidden="true"></div>
+        <div class="keys" id="abort-keys"></div>
+        <p class="caption level-text" data-text="abortCaption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="guards" aria-labelledby="guards-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="guards-title">Not fooling the reader</h2>
+        <div class="level-text" data-text="guards"></div>
+      </div>
+      <div class="panel">
+        <div class="chips" id="guard-filters" role="group" aria-label="Kind of misread"></div>
+        <div class="scroll-x" style="margin-top:12px">
+          <table class="gal">
+            <thead><tr><th scope="col">typed</th><th scope="col">older font drew</th><th scope="col">this font, live</th></tr></thead>
+            <tbody id="guard-rows"></tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:22px">Live in this font</h3>
+        <div class="live-row" id="guard-live"></div>
+        <p class="caption level-text" data-text="guardsCaption"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="proof" aria-labelledby="proof-title">
+    <div class="wrap sec-grid wide">
+      <div class="text">
+        <h2 id="proof-title">How we know it works</h2>
+        <div class="text-cols"><div class="level-text" data-text="proof"></div><div class="level-text" data-text="proofMore"></div></div>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <div class="seg" role="radiogroup" aria-label="Font for the figures">
+            <input type="radio" name="proof-font" id="proof-regular" value="0" checked><label for="proof-regular">Regular</label>
+            <input type="radio" name="proof-font" id="proof-strict" value="1"><label for="proof-strict">Strict</label>
+          </div>
+        </div>
+        <div class="figs" id="proof-figs" style="margin-top:16px"></div>
+        <h3 style="margin-top:26px">Forced aborts: what each engine showed</h3>
+        <div class="chart-rows" id="proof-chart"></div>
+        <div class="keys" id="proof-keys"></div>
+        <h3 style="margin-top:26px">Rule coverage</h3>
+        <div class="stack" id="proof-coverage" aria-hidden="true"></div>
+        <div class="keys" id="proof-coverage-keys"></div>
+        <p class="caption">Sources: <code>glyphcalc/README.md</code> ("Test results"), <code>docs/versions/v2.md</code> §10 and <code>glyphcalc/tests/reports/*.json</code> for the v2.0 release (D54; the abort-engine bars are summed from <code>abort-engines.json</code>). The two negative controls are older fonts that must fail, to show the tests can see the bugs they look for.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="limits" aria-labelledby="limits-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="limits-title">Limits and what's next</h2>
+        <div class="level-text" data-text="limits"></div>
+      </div>
+      <div class="panel">
+        <h3>A host that splits the run</h3>
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="split-toggle"> Split the run after the first digit</label>
+          <div class="seg" role="radiogroup" aria-label="Font for the split demo">
+            <input type="radio" name="split-font" id="split-regular" value="regular" checked><label for="split-regular">Regular</label>
+            <input type="radio" name="split-font" id="split-strict" value="strict"><label for="split-strict">Strict</label>
+          </div>
+        </div>
+        <div class="scroll-x"><div class="split-line" id="split-line" dir="ltr"></div></div>
+        <p class="caption level-text" data-text="splitCaption"></p>
+        <h3 style="margin-top:24px">Planned and measured next steps</h3>
+        <div class="road">
+          <div><span class="st p">planned</span><span><b>v2.1:</b> exact decimal division by default, with a bar over the repeating digits: <code>10/3=3.3̅</code>, <code>22/7=3.1̅4̅2̅8̅5̅7̅</code>; the remainder form <code>17÷5=3r2</code> moves to <code>ss02</code>. Not in a shipped font yet.</span></div>
+          <div><span class="st m">measured</span><span><b>v3:</b> division by divisors of up to 4 digits (one Type 8 grid, 5 lookups; 482,332 HarfBuzz cases, 0 wrong).</span></div>
+          <div><span class="st m">measured</span><span><b>v3:</b> tiered rods for <code>+</code> and <code>−</code>: 20 rods unless an operand is longer (<code>12+30=</code> 81 → 14 µs on the pre-chain build).</span></div>
+          <div><span class="st m">measured</span><span><b>v3:</b> a visible <code>=?</code> until a result is revealed (+42 bytes of GSUB).</span></div>
+          <div><span class="st">research</span><span><b>v3:</b> operator precedence and brackets, a formal proof route, a DirectWrite study.</span></div>
+        </div>
+        <p class="caption">Sources: <code>docs/versions/v2.1.md</code>, <code>docs/versions/v3.md</code>, D46 in <code>research/DECISION-LOG.md</code>. Prototype figures were measured separately against an earlier main; no combined build has been tested.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Every number on this page comes from the GlyphCalc repository: <code>glyphcalc/README.md</code>, <code>docs/versions/v1.md</code>, <code>v2.md</code>, <code>v2.1.md</code>, <code>v3.md</code>, <code>docs/CHANGELOG.md</code>, <code>research/DECISION-LOG.md</code> (D25, D33, D36 to D54), <code>research/v2-syntax.md</code>, <code>research/v2-multiply.md</code> and the thesis chapters 3, 4 and 6. The glyph streams, the grid, the abort runs and the "older font" column were generated for this page by shaping the shipped <code>GlyphCalc-Regular.ttf</code> (Version 2.000) with uharfbuzz (HarfBuzz 15), with copies of the font cut after k lookups, and with the repository's budget-override builds of HarfBuzz 15.2.0, 14.2.1 and 11.0.0.</p>
+    <p>The live text on this page is set in the real fonts, <code>fonts/GlyphCalc-Regular.woff2</code> and <code>fonts/GlyphCalc-Strict.woff2</code>. They are the v2.0 release fonts (Version 2.000, after D54).</p>
+  </div>
+</footer>

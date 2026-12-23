@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
+import rt5_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import test_harfbuzz  # noqa: E402
@@ -147,7 +148,7 @@ def build_lines(max_digits, count, seed, prefix):
         lines += test_harfbuzz.max_length_lines(max_digits, prefix)
         lines += test_harfbuzz.edge_case_lines(max_digits)
         lines += [case[0] for case in rt1_cases.RT1_CASES]
-        lines += [case[0] for case in rt4_cases.RT4_CASES if coretext_comparable(case[0])]
+        lines += [case[0] for case in rt4_cases.RT4_CASES + rt5_cases.RT5_CASES if coretext_comparable(case[0])]
         # v2 syntax (D-SYNTAX): + - chains with decimals and signs, and what may follow their '='.
         lines += [prefix + line for line in test_harfbuzz.chain_edge_lines(max_digits)]
         lines += test_harfbuzz.chain_lines(random_source, max_digits, count, prefix)
@@ -199,7 +200,7 @@ def main(argv=None):
         pattern = testlib.build_oracle_pattern(max_digits, boundary_mode, decomposes=False)
         mode = rt1_cases.STRICT if boundary_mode == constants.BOUNDARY_STRICT else rt1_cases.LOOSE
         hand_written = {case[0]: rt1_cases.expected_line(case, mode)
-                        for case in rt1_cases.RT1_CASES + rt4_cases.RT4_CASES}
+                        for case in rt1_cases.RT1_CASES + rt4_cases.RT4_CASES + rt5_cases.RT5_CASES}
         lines = build_lines(max_digits, arguments.cases_per_operator, arguments.seed, prefix)
         coretext_results = shape_with_coretext(arguments.font, lines)
         harfbuzz_shaper = testlib.HarfBuzzShaper(arguments.font)

@@ -11,7 +11,13 @@ Then each font is subset with pyftsubset (default options, --unicodes='*') and, 
 hb-subset; glyph names and glyph IDs may change, which is why the decoder is outline based. The
 canary cases plus 200 random lines are shaped on every subset font, decoded with an OutlineDecoder
 built from the SUBSET font and compared with the oracle. Finally glyph_distinctness.py checks from
-the outlines that no letter is drawn like a digit (RT4-A5).
+the outlines that no letter is drawn like a digit (RT4-A5) and that every barred (repeating) result
+digit differs from every plain result digit by its bar (D55).
+
+D55 (v2.1): every division line of the suites is also shaped with ss02 on (the remainder form) and
+must give outline decode == remainder-form oracle == display-map decode; and every result and pending
+glyph of the font, each decoded alone from its outline (the barred digits and the division points
+included), must equal its display-map text.
 
 Writes tests/reports/outline-decoder.json and exits 1 on any failure.
 """
@@ -44,6 +50,7 @@ RANDOM_SUBSET_LINES = 200
 MAX_FAILURES_KEPT = 30
 PYFTSUBSET_BINARY = "pyftsubset"
 HB_SUBSET_BINARY = "/opt/homebrew/bin/hb-subset"
+BEAD_GLYPH_PREFIX = "bead"
 SUBSET_UNICODES = "--unicodes=*"
 SUBSET_TOOL_PYFTSUBSET = "pyftsubset"
 SUBSET_TOOL_HB_SUBSET = "hb-subset"
@@ -51,6 +58,8 @@ SHAPER_OT = "ot"
 TASK_FULL = "full"
 TASK_SUBSET = "subset"
 TASK_DISTINCT = "distinct"
+TASK_GLYPHS = "glyphs"
+REMAINDER_FORM_SUFFIX = " ss02"
 
 
 def parse_arguments(argv=None):
@@ -91,17 +100,18 @@ class IdShaper:
         except Exception as error:
             raise RuntimeError(f"IdShaper({font_path}) failed: {error}") from error
 
-    def shape(self, text):
+    def shape(self, text, features=None):
         """Return (glyph IDs, clusters) for one line.
 
         Args:
             text: input line.
+            features: optional dict of feature tag -> bool.
         """
         try:
             buffer = self.uharfbuzz.Buffer()
             buffer.add_codepoints([ord(character) for character in text])
             buffer.guess_segment_properties()
-            self.uharfbuzz.shape(self.font, buffer, {}, shapers=[SHAPER_OT])
+            self.uharfbuzz.shape(self.font, buffer, features or {}, shapers=[SHAPER_OT])
             return ([info.codepoint for info in buffer.glyph_infos], [info.cluster for info in buffer.glyph_infos])
         except Exception as error:
             raise RuntimeError(f"shape({text[:60]!r}) failed: {error}") from error
@@ -140,12 +150,13 @@ def check_full_font(style, arguments):
             ["--style", style, "--cases-per-operator", str(arguments.cases_per_operator), "--seed", str(arguments.seed)])
         boundary = test_harfbuzz.STYLE_BOUNDARY[style]
         max_digits, display_map = testlib.load_display_map(harfbuzz_arguments.display)
-        oracle = testlib.Oracle(max_digits, boundary)
         shaper = IdShaper(harfbuzz_arguments.font)
         decoder = OutlineDecoder(harfbuzz_arguments.font)
         lines = full_font_lines(style, arguments)
-        failures = check_full_lines(shaper, decoder, display_map, oracle, lines)
-        cases = len(lines)
+        failures = check_full_lines(shaper, decoder, display_map, full_font_oracles(max_digits, boundary), lines)
+        glyph_count, glyph_failures = check_result_glyphs(shaper, decoder, display_map)
+        failures += glyph_failures
+        cases = len(lines) + glyph_count
         return {"cases": cases, "passed": cases - len(failures), "failures": failures[:MAX_FAILURES_KEPT],
                 "failure_count": len(failures)}
     except Exception as error:
@@ -153,7 +164,9 @@ def check_full_font(style, arguments):
 
 
 def full_font_lines(style, arguments):
-    """Return the (suite name, line) pairs that check_full_font checks for one style, in order.
+    """Return the (label, line, remainder form) triples that check_full_font checks for one style, in order.
+
+    Every suite line once as is, and every division line again with ss02 on (D55), right after it.
 
     Args:
         style: STYLE_REGULAR or STYLE_STRICT.
@@ -164,37 +177,95 @@ def full_font_lines(style, arguments):
             ["--style", style, "--cases-per-operator", str(arguments.cases_per_operator), "--seed", str(arguments.seed)])
         boundary = test_harfbuzz.STYLE_BOUNDARY[style]
         max_digits, _display_map = testlib.load_display_map(harfbuzz_arguments.display)
-        return [(suite_name, text)
-                for suite_name, lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary)
-                for text in lines]
+        lines = []
+        for suite_name, suite_lines, _ in test_harfbuzz.build_suites(harfbuzz_arguments, max_digits, boundary):
+            for text in suite_lines:
+                lines.append((suite_name, text, False))
+                if test_harfbuzz.is_division_line(text):
+                    lines.append((f"{suite_name}{REMAINDER_FORM_SUFFIX}", text, True))
+        return lines
     except Exception as error:
         raise RuntimeError(f"full_font_lines({style}) failed: {error}") from error
 
 
-def check_full_lines(shaper, decoder, display_map, oracle, lines):
-    """Return the failures of outline decode == oracle == display-map decode over (suite name, line) pairs, in order.
+def full_font_oracles(max_digits, boundary):
+    """Return {remainder form: testlib.Oracle}: False is the decimal division form, True the ss02 form (D55).
+
+    Args:
+        max_digits: operand width of the font.
+        boundary: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+    """
+    try:
+        return {False: testlib.Oracle(max_digits, boundary),
+                True: testlib.Oracle(max_digits, boundary, division_form=constants.DIVISION_FORM_REMAINDER)}
+    except Exception as error:
+        raise RuntimeError(f"full_font_oracles failed: {error}") from error
+
+
+def check_full_lines(shaper, decoder, display_map, oracles, lines):
+    """Return the failures of outline decode == oracle == display-map decode over full_font_lines items, in order.
 
     Args:
         shaper: IdShaper.
         decoder: OutlineDecoder.
         display_map: display map of the font.
-        oracle: testlib.Oracle.
-        lines: list of (suite name, line).
+        oracles: from full_font_oracles.
+        lines: list of (label, line, remainder form).
     """
     try:
+        remainder_features = {constants.REMAINDER_FORM_FEATURE_TAG: True}
         failures = []
-        for suite_name, text in lines:
-            glyph_ids, clusters = shaper.shape(text)
+        for label, text, remainder_form in lines:
+            glyph_ids, clusters = shaper.shape(text, remainder_features if remainder_form else None)
             outline_text = decoder.decode(glyph_ids, clusters, text, mark_results=True)
             map_text = testlib.decode_glyphs([shaper.glyph_names[glyph_id] for glyph_id in glyph_ids],
                                              clusters, text, display_map, mark_results=True)
-            expected = oracle.render(text, mark_results=True)
+            expected = oracles[remainder_form].render(text, mark_results=True)
             if not outline_text == expected == map_text:
-                failures.append({"suite": suite_name, "input": text, "oracle": expected,
+                failures.append({"suite": label, "input": text, "oracle": expected,
                                  "outline": outline_text, "display_map": map_text})
         return failures
     except Exception as error:
         raise RuntimeError(f"check_full_lines failed: {error}") from error
+
+
+def check_result_glyphs(shaper, decoder, display_map):
+    """Return (cases, failures): every result_glyph_texts glyph must decode to its text from its outline alone.
+
+    Args:
+        shaper: IdShaper.
+        decoder: OutlineDecoder.
+        display_map: display map of the font.
+    """
+    try:
+        failures = []
+        glyph_texts = result_glyph_texts(display_map)
+        for glyph_name, shown in glyph_texts:
+            glyph_class = decoder.classify(shaper.glyph_names.index(glyph_name))
+            if glyph_class.text != shown:
+                failures.append({"suite": "result glyphs", "input": glyph_name, "oracle": shown,
+                                 "outline": glyph_class.text, "display_map": shown})
+        return len(glyph_texts), failures
+    except Exception as error:
+        raise RuntimeError(f"check_result_glyphs failed: {error}") from error
+
+
+def result_glyph_texts(display_map):
+    """Return [(glyph name, display text)] of every result glyph drawn from components and every pending
+    (sealed) glyph: what each must decode to from its outline alone (D55: barred digits, division points).
+    Bead rods (ss01) are not text glyphs and are left out.
+
+    Args:
+        display_map: from testlib.load_display_map.
+    """
+    try:
+        result_glyphs = display_map[testlib.RESULT_GLYPHS_KEY]
+        return [(glyph_name, shown) for glyph_name, shown in display_map.items()
+                if glyph_name != testlib.RESULT_GLYPHS_KEY
+                and ((glyph_name in result_glyphs and not glyph_name.startswith(BEAD_GLYPH_PREFIX))
+                     or shown == constants.DISPLAY_PENDING)]
+    except Exception as error:
+        raise RuntimeError(f"result_glyph_texts failed: {error}") from error
 
 
 def subset_lines(style, arguments, max_digits):
@@ -268,7 +339,7 @@ _FULL_FONT_WORKER = {}
 
 
 def _full_font_checkers(style):
-    """Return this worker's (shaper, decoder, display map, oracle) for one style, opened on first use.
+    """Return this worker's (shaper, decoder, display map, oracles) for one style, opened on first use.
 
     Args:
         style: STYLE_REGULAR or STYLE_STRICT.
@@ -278,7 +349,7 @@ def _full_font_checkers(style):
             paths = constants.font_paths(style)
             max_digits, display_map = testlib.load_display_map(paths["display_map"])
             _FULL_FONT_WORKER[style] = (IdShaper(paths["ttf"]), OutlineDecoder(paths["ttf"]), display_map,
-                                        testlib.Oracle(max_digits, test_harfbuzz.STYLE_BOUNDARY[style]))
+                                        full_font_oracles(max_digits, test_harfbuzz.STYLE_BOUNDARY[style]))
         return _FULL_FONT_WORKER[style]
     except Exception as error:
         raise RuntimeError(f"_full_font_checkers({style}) failed: {error}") from error
@@ -288,14 +359,18 @@ def _run_check_task(task):
     """Run one task of the sharded run in a worker and return its result.
 
     Args:
-        task: (TASK_FULL, style, lines) -> failures of check_full_lines; (TASK_SUBSET, style, tool, arguments)
-            -> check_subset_font; (TASK_DISTINCT, style) -> glyph_distinctness.check_font.
+        task: (TASK_FULL, style, lines) -> failures of check_full_lines; (TASK_GLYPHS, style) ->
+            check_result_glyphs; (TASK_SUBSET, style, tool, arguments) -> check_subset_font; (TASK_DISTINCT, style)
+            -> glyph_distinctness.check_font.
     """
     try:
         kind, style = task[0], task[1]
         if kind == TASK_FULL:
-            shaper, decoder, display_map, oracle = _full_font_checkers(style)
-            return check_full_lines(shaper, decoder, display_map, oracle, task[2])
+            shaper, decoder, display_map, oracles = _full_font_checkers(style)
+            return check_full_lines(shaper, decoder, display_map, oracles, task[2])
+        if kind == TASK_GLYPHS:
+            shaper, decoder, display_map, _oracles = _full_font_checkers(style)
+            return check_result_glyphs(shaper, decoder, display_map)
         if kind == TASK_SUBSET:
             return check_subset_font(style, task[2], task[3])
         return glyph_distinctness.check_font(constants.font_paths(style)["ttf"])
@@ -308,7 +383,8 @@ def run_checks_sharded(arguments, jobs):
 
     Keys: (TASK_FULL, style) -> check_full_font dict, (TASK_SUBSET, style, tool) -> check_subset_font dict,
     (TASK_DISTINCT, style) -> glyph_distinctness.check_font dict. The full-font lines are cut into
-    contiguous chunks whose failures are concatenated in order, so the dict equals the sequential one.
+    contiguous chunks whose failures are concatenated in order (then the result-glyph failures), so the dict
+    equals the sequential one.
 
     Args:
         arguments: parsed arguments of this script.
@@ -330,16 +406,21 @@ def run_checks_sharded(arguments, jobs):
             for chunk in testpool.split_chunks(lines, jobs):
                 tasks.append((TASK_FULL, style, chunk))
                 keys.append((TASK_FULL, style))
+            tasks.append((TASK_GLYPHS, style))
+            keys.append((TASK_GLYPHS, style))
         results = {}
         failures_by_style = {style: [] for style in STYLES}
         for key, result in zip(keys, testpool.map_ordered(_run_check_task, tasks, jobs)):
             if key[0] == TASK_FULL:
                 failures_by_style[key[1]].extend(result)
+            elif key[0] == TASK_GLYPHS:
+                results[key] = result
             else:
                 results[key] = result
         for style in STYLES:
-            failures = failures_by_style[style]
-            cases = line_counts[style]
+            glyph_count, glyph_failures = results.pop((TASK_GLYPHS, style))
+            failures = failures_by_style[style] + glyph_failures
+            cases = line_counts[style] + glyph_count
             results[(TASK_FULL, style)] = {"cases": cases, "passed": cases - len(failures),
                                            "failures": failures[:MAX_FAILURES_KEPT], "failure_count": len(failures)}
         return results

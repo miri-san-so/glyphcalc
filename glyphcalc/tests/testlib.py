@@ -15,12 +15,20 @@ The oracle states the input policy independently of the GSUB program:
     multiplicative (v1 grammar):  A op B =  where A is the maximal run of ASCII digits before op
       op in * \u00d7 : A and B have 1..N digits (N = 20, the multiplication grid, decision D43)
       op in / \u00f7 : A has 1..N digits and B is exactly one digit
+      division result (D55, v2.1): the exact decimal A/B. The integer quotient, then, when the remainder
+      is not 0, '.' and the fraction in standard form: the shortest pre-period, then the shortest
+      repetend, each repetend digit followed by U+0305 COMBINING OVERLINE (the font draws it as one
+      barred digit glyph): `17/5=3.4`, `7/8=0.875`, `15/5=3`, `10/3=3.3\u0305`, `1/6=0.16\u0305`,
+      `22/7=3.1\u03054\u03052\u03058\u03055\u03057\u0305`; 'E' when B = 0. An Oracle with the
+      remainder division form (ss02, and every font built before D55) gives `17/5=3r2` (no `r0`).
     "digit" in the guards below means any digit-like character: ASCII, full-width, and the digits of
       other notations the font covers (mathematical, super/subscript, Arabic-Indic, Devanagari,
       circled; RT4-A9); only ASCII digits form operands
     right guard: '=' is not followed by a digit, by '=', by a combining mark (RT4-A2: `2+2=\u03385`),
-      by [sign]point digit (`2+2=-.5`, D-SYNTAX), or (RT4-A3) directly by ANY covered visible character
-      and then a digit (`5+3=$9`, `2+2=,5`, `3-5=-2`); nor, across any number of space-like characters,
+      by [sign]point digit (`2+2=-.5`, D-SYNTAX; the point or a point look-alike, RT5-A3), or (RT4-A3)
+      directly by ANY covered visible character and then a digit (`5+3=$9`, `2+2=,5`, `3-5=-2`), or
+      (RT5-A4) by such a character, then a sign, point, dash, currency sign or [sign]point, and then a
+      digit (`7-9=(-2)`, `2+2=$-3+5=`, `7-9=\u2013.5`); nor, across any number of space-like characters,
       by a digit, by a sign, point, dash or currency sign and then a digit (D42 widened by RT4-A3:
       `7-9= -2`, `5+3= $9`), or by [sign]point digit -- unless that is the leftmost element of an
       expression the font tags (a chain of at most M operands with fractions of at most F digits
@@ -30,13 +38,23 @@ The oracle states the input policy independently of the GSUB program:
       a space-like character preceded (through any number of spaces, D40) by a digit, an operator or a
       look-alike operator (RT4-A1: `1 + 2*3=`, `- 5+3=`, `10 - 3+2=`, `1 - -3+5=`), or by a letter
       x / X that itself follows one of those (directly or across spaces: `2 x 3+4=`) -> invalid;
+      a space run after an '=' that itself follows a blocked space run (RT5-A5: ` 2+2 = 5+1=`, a prose
+      equality) -> invalid;
       a chain's sign is written directly before its first digit (`-3+5=`)
       loose:  start of text, a space-like character, or a character the font does not cover
               (a browser shapes it in a fallback font, i.e. a new run) -> valid; any other
               covered character (letters, punctuation, digits, '=', operators) -> invalid
-      strict: only a space-like character, or an '=' that does not follow a digit (RT4-A8: ` 2+2=5+1=`
-              is a run-on chain) -> valid; start of text -> invalid; nothing at all in a line whose
-              script HarfBuzz guesses as right-to-left (D41)
+      strict: only a space-like character, or an '=' that does not follow a digit, directly or
+              across a blocked space run (RT4-A8: ` 2+2=5+1=` is a run-on chain; RT5-A5: ` 1+1 =2+3=`)
+              -> valid; start of text -> invalid; nothing at all in a line whose script HarfBuzz
+              guesses as right-to-left (D41)
+      a chain's sign (both modes) needs a space-like character before it (RT5-B1: at a run start it
+              may follow a run split, `5\u00a0-1.5+2=` in Firefox; strict also takes a valid '=');
+              and the character before that space run must be a hard boundary (RT5-A1): the start
+              of text, '=', , ; : ?, a character the font does not cover, or a word of 2+ letters
+              (ASCII, Greek, Cyrillic) whose own left neighbour is the start of text, a space, '=',
+              , ; : ? or an uncovered character (or that is longer than WORD_LOOKBACK_LETTERS);
+              so `(2+3) -3+5=`, `x -1.5+0.5=`, `2ab -3+5=` show nothing, `Balance -3+5=` computes
     default-ignorable characters the font does not cover (ZWSP, ZWJ, SHY, LRM, VS16, ...) are
     transparent on HarfBuzz engines (its context matching skips them, RT4-A11): the policy is
     applied to the line without them, e.g. `1\u200b29+871=` is 129+871
@@ -45,6 +63,7 @@ Anything that is not such an expression must render exactly as typed.
 """
 
 import json
+import math
 import os
 import random
 import re
@@ -63,7 +82,7 @@ MUL_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_MUL]
 DIV_OPERATORS = constants.OPERATOR_CHARS[constants.OPERATOR_DIV]
 SUBTRACTION_CHARS = constants.OPERATOR_CHARS[constants.OPERATOR_SUB]
 ALL_OPERATOR_CHARS = ADD_SUB_OPERATORS + MUL_OPERATORS + DIV_OPERATORS
-DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS + constants.FOREIGN_DIGIT_CHARS
+DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS + constants.FOREIGN_DIGIT_CHARS + constants.NUMBER_FORM_CHARS
 SPACE_RUN_BLOCKER_CHARS = DIGIT_ANY_CHARS + constants.SPACE_RUN_BLOCKER_CHARS
 # HarfBuzz's hb_unicode_funcs_t::is_default_ignorable (hb-unicode.hh), as code-point ranges.
 DEFAULT_IGNORABLE_RANGES = (
@@ -80,6 +99,8 @@ RESULT_OPEN = "\u27e6"    # marks the start of a run of visible result glyphs in
 RESULT_CLOSE = "\u27e7"
 CANDIDATE_PATTERN = re.compile(rf"(?<![0-9])([0-9]+)([{re.escape(ALL_OPERATOR_CHARS)}])([0-9]+)=")
 COVERED_CODEPOINTS = frozenset(constants.CMAP_ENTRIES)
+# The primes of the radix: a reduced fraction terminates after as many digits as their largest exponent.
+PRE_PERIOD_PRIMES = (2, 5)
 
 
 class OperandWidths(int):
@@ -88,7 +109,7 @@ class OperandWidths(int):
     below can size + / - operands by W and x / / operands by N."""
 
     def __new__(cls, max_digits, addsub_digits=None, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
+                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL):
         """Create the value.
 
         Args:
@@ -96,12 +117,14 @@ class OperandWidths(int):
             addsub_digits: W (None: same as N, the v1 meaning).
             fraction_digits: F, fraction digits of a + / - operand (D-SYNTAX; 0: no decimals).
             chain_operands: M, operands of a + / - chain (D-SYNTAX; 2: pairs only).
+            division_form: DIVISION_FORM_DECIMAL (D55) or DIVISION_FORM_REMAINDER (fonts before D55).
         """
         try:
             value = int.__new__(cls, max_digits)
             value.addsub = int(max_digits) if addsub_digits is None else int(addsub_digits)
             value.fraction = int(fraction_digits)
             value.chain = int(chain_operands)
+            value.division = division_form
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -254,7 +277,8 @@ def is_mark_glyph_character(character):
 class Oracle:
     """Reference implementation of the input policy for one set of widths and one boundary mode."""
 
-    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True, skips_ignorables=None):
+    def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True, skips_ignorables=None,
+                 division_form=None):
         """Store the policy parameters.
 
         Args:
@@ -265,9 +289,14 @@ class Oracle:
                 does, CoreText does not); see is_covered.
             skips_ignorables: whether uncovered default-ignorables are transparent (HarfBuzz: yes);
                 None means the same as ``decomposes`` (HarfBuzz-like engines).
+            division_form: DIVISION_FORM_DECIMAL or DIVISION_FORM_REMAINDER (ss02, D55); None takes the
+                form of the widths (an OperandWidths read from a display map), else decimal.
         """
         try:
             self.max_digits = int(max_digits)
+            self.division_form = division_form or getattr(max_digits, "division", constants.DIVISION_FORM_DECIMAL)
+            if self.division_form not in constants.DIVISION_FORMS:
+                raise ValueError(f"unknown division form {self.division_form!r}")
             self.addsub_digits = addsub_width(max_digits)
             self.fraction_digits = getattr(max_digits, "fraction", constants.DEFAULT_FRACTION_DIGITS)
             self.chain_operands = getattr(max_digits, "chain", constants.DEFAULT_CHAIN_OPERANDS)
@@ -277,28 +306,82 @@ class Oracle:
         except Exception as error:
             raise RuntimeError(f"Oracle init failed: {error}") from error
 
-    def left_boundary_ok(self, text, start):
+    def left_boundary_ok(self, text, start, signed=False):
         """Return True if the character before the leftmost element (at ``start``) allows an expression.
 
         Args:
             text: the whole line.
             start: index of the first digit of A, or of a chain's sign.
+            signed: True when the leftmost element is a chain's leading sign (RT5-A1, RT5-B1).
         """
         try:
             strict = self.boundary_mode == constants.BOUNDARY_STRICT
             if start == 0:
-                return not strict
+                # RT5-B1: a sign at the run start may follow a run split; it starts no chain.
+                return not strict and not signed
             previous = text[start - 1]
             if previous in constants.SPACE_LIKE_CHARS:
-                return not self.space_run_blocked(text, start - 1)
+                if self.space_run_blocked(text, start - 1):
+                    return False
+                return not signed or self.sign_space_boundary_ok(text, start - 1)
             if previous == constants.CHAR_EQUAL:
-                # RT4-A8: an '=' right after a digit closes an earlier equation, it is no start marker.
-                return strict and not (start >= 2 and text[start - 2] in DIGIT_ANY_CHARS)
-            if strict:
+                # RT4-A8: an '=' right after a digit closes an earlier equation, it is no start marker;
+                # RT5-A5: nor is an '=' after a space run that follows a digit (` 1+1 =2+3=`).
+                if not strict or (start >= 2 and text[start - 2] in DIGIT_ANY_CHARS):
+                    return False
+                return not (start >= 2 and text[start - 2] in constants.SPACE_LIKE_CHARS
+                            and self.space_run_blocked(text, start - 2))
+            if strict or signed:
                 return False
             return not is_covered(previous, self.decomposes)
         except Exception as error:
             raise RuntimeError(f"left_boundary_ok failed: {error}") from error
+
+    def is_word_start(self, character):
+        """Return True if a word may begin right after this character (RT5-A1): a space, '=', clause
+        punctuation, or a character the font does not cover.
+
+        Args:
+            character: one character.
+        """
+        try:
+            return (character in constants.SPACE_LIKE_CHARS or character == constants.CHAR_EQUAL
+                    or character in constants.HARD_PUNCTUATION_CHARS or not is_covered(character, self.decomposes))
+        except Exception as error:
+            raise RuntimeError(f"is_word_start({character!r}) failed: {error}") from error
+
+    def sign_space_boundary_ok(self, text, last_space):
+        """Return True if the space run ending at ``last_space`` may stand before a chain's sign (RT5-A1).
+
+        The character before the run must be a hard boundary: the start of text, '=', clause
+        punctuation, an uncovered character, or a word of at least two letters that starts a word
+        (or is longer than the font's look-back). Operand-ending glyphs, a single letter (a
+        variable), digits, operators and symbols are not (`(2+3) -3+5=`, `x -1.5+0.5=`).
+
+        Args:
+            text: the whole line.
+            last_space: index of the last space of the run (the run is not blocked).
+        """
+        try:
+            before_spaces = last_space
+            while before_spaces >= 0 and text[before_spaces] in constants.SPACE_LIKE_CHARS:
+                before_spaces -= 1
+            if before_spaces < 0:
+                return True
+            character = text[before_spaces]
+            if character not in constants.WORD_LETTER_CHARS:
+                return self.is_word_start(character)
+            cursor = before_spaces
+            while cursor >= 0 and text[cursor] in constants.WORD_LETTER_CHARS:
+                cursor -= 1
+            letter_count = before_spaces - cursor
+            if letter_count < 2:
+                return False
+            if letter_count > constants.WORD_LOOKBACK_LETTERS or cursor < 0:
+                return True
+            return self.is_word_start(text[cursor])
+        except Exception as error:
+            raise RuntimeError(f"sign_space_boundary_ok failed: {error}") from error
 
     def space_run_blocked(self, text, last_space):
         """Return True if the space run ending at ``last_space`` cannot be a left boundary of A.
@@ -320,6 +403,10 @@ class Oracle:
             character = text[before_spaces]
             if character in SPACE_RUN_BLOCKER_CHARS:
                 return True
+            if character == constants.CHAR_EQUAL and before_spaces >= 1 \
+                    and text[before_spaces - 1] in constants.SPACE_LIKE_CHARS:
+                # RT5-A5: `2+2 = 5+1=` is a prose equality; the expression after it does not compute.
+                return self.space_run_blocked(text, before_spaces - 1)
             if character in constants.TIMES_LETTER_CHARS and before_spaces >= 1:
                 previous = text[before_spaces - 1]
                 if previous in SPACE_RUN_BLOCKER_CHARS:
@@ -345,10 +432,27 @@ class Oracle:
             cursor = index
             if cursor < len(text) and text[cursor] in constants.GUARD_SIGN_CHARS:
                 cursor += 1
-            return cursor + 1 < len(text) and text[cursor] == constants.CHAR_PERIOD \
+            return cursor + 1 < len(text) and text[cursor] in constants.POINT_LIKE_CHARS \
                 and text[cursor + 1] in DIGIT_ANY_CHARS
         except Exception as error:
             raise RuntimeError(f"signed_number_at failed: {error}") from error
+
+    def visible_signed_answer_at(self, text, index):
+        """Return True if a sign, point, dash or currency sign and a digit, or [+ - \u2212] point digit,
+        starts at ``index`` (the second glyph of an RT5-A4 written answer such as `=(-2)`).
+
+        Args:
+            text: the whole line.
+            index: position right after the visible glyph that follows '='.
+        """
+        try:
+            if index + 1 < len(text) and text[index] in constants.SIGN_POINT_CHARS \
+                    and text[index + 1] in DIGIT_ANY_CHARS:
+                return True
+            return index + 2 < len(text) and text[index] in constants.GUARD_SIGN_CHARS \
+                and text[index + 1] in constants.POINT_LIKE_CHARS and text[index + 2] in DIGIT_ANY_CHARS
+        except Exception as error:
+            raise RuntimeError(f"visible_signed_answer_at failed: {error}") from error
 
     def right_guard_ok(self, text, end):
         """Return True if what follows '=' (index ``end`` is just after it) allows a result.
@@ -372,6 +476,10 @@ class Oracle:
             if ord(following) in COVERED_CODEPOINTS and following not in constants.SPACE_LIKE_CHARS \
                     and end + 1 < len(text) and text[end + 1] in DIGIT_ANY_CHARS:
                 # RT4-A3: any visible glyph and then a digit is a written answer (`5+3=$9`).
+                return False
+            if ord(following) in COVERED_CODEPOINTS and following not in constants.SPACE_LIKE_CHARS \
+                    and self.visible_signed_answer_at(text, end + 1):
+                # RT5-A4: a visible glyph, then a sign or point and a digit (`7-9=(-2)`, `2+2=$-3+5=`).
                 return False
             if following in constants.SPACE_LIKE_CHARS:
                 space_count = 0
@@ -587,12 +695,13 @@ class Oracle:
                     if self.operands_ok(left_text, operator_char, right_text) \
                             and self.left_boundary_ok(text, start) \
                             and self.right_guard_ok(text, equal_index + 1):
-                        found.append((equal_index + 1, compute_result(left_text, operator_char, right_text)))
+                        found.append((equal_index + 1, compute_result(left_text, operator_char, right_text,
+                                                                      self.division_form)))
                     continue
                 chain = self.parse_additive(text, equal_index)
                 if chain is None or not self.chain_is_valid(chain):
                     continue
-                if not self.left_boundary_ok(text, chain.start_index):
+                if not self.left_boundary_ok(text, chain.start_index, signed=chain.sign_char is not None):
                     continue
                 if not self.right_guard_ok(text, chain.end_index):
                     continue
@@ -641,27 +750,96 @@ def chain_result(chain):
         raise RuntimeError(f"chain_result failed: {error}") from error
 
 
-def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True):
+def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True, division_form=None):
     """Return the Oracle for N = max_digits (kept under its v1 name for the test scripts).
 
     Args:
         max_digits: maximum digits per operand.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
         decomposes: False for CoreText (see is_covered).
+        division_form: None (the form of max_digits, see Oracle), DIVISION_FORM_DECIMAL or DIVISION_FORM_REMAINDER.
     """
     try:
-        return Oracle(max_digits, boundary_mode, decomposes)
+        return Oracle(max_digits, boundary_mode, decomposes, division_form=division_form)
     except Exception as error:
         raise RuntimeError(f"build_oracle_pattern failed: {error}") from error
 
 
-def compute_result(left_text, operator_char, right_text):
+def multiplicative_order(base, modulus):
+    """Return the smallest k >= 1 with base**k = 1 (mod modulus), for a modulus coprime to base.
+
+    Args:
+        base: the base (10).
+        modulus: modulus > 1, coprime to base.
+    """
+    try:
+        order, power = 1, base % modulus
+        while power != 1:
+            power = power * base % modulus
+            order += 1
+        return order
+    except Exception as error:
+        raise RuntimeError(f"multiplicative_order({base}, {modulus}) failed: {error}") from error
+
+
+def decimal_quotient(left_value, right_value):
+    """Return the exact decimal of left_value / right_value in standard form (D55), repetend digits
+    each followed by U+0305.
+
+    Number theory, independent of the font generator's long division: with q = d / gcd(r, d), the
+    pre-period is the larger exponent of 2 and 5 in q, and the period is the multiplicative order of 10
+    modulo q without its factors 2 and 5 (none when that part is 1).
+
+    Args:
+        left_value: A >= 0.
+        right_value: B >= 1.
+    """
+    try:
+        quotient, remainder = divmod(left_value, right_value)
+        if not remainder:
+            return str(quotient)
+        reduced = right_value // math.gcd(remainder, right_value)
+        exponents, core = {}, reduced
+        for prime in PRE_PERIOD_PRIMES:
+            exponents[prime] = 0
+            while core % prime == 0:
+                core //= prime
+                exponents[prime] += 1
+        pre_period = max(exponents.values())
+        period = 0 if core == 1 else multiplicative_order(constants.RADIX, core)
+        digits = str(remainder * constants.RADIX ** (pre_period + period) // right_value).rjust(pre_period + period, "0")
+        repetend = "".join(digit + constants.CHAR_COMBINING_OVERLINE for digit in digits[pre_period:])
+        return f"{quotient}{constants.CHAR_PERIOD}{digits[:pre_period]}{repetend}"
+    except Exception as error:
+        raise RuntimeError(f"decimal_quotient({left_value}, {right_value}) failed: {error}") from error
+
+
+def result_units(result):
+    """Split a result text into the texts of its glyphs: a barred digit (digit + U+0305) is one glyph.
+
+    Args:
+        result: result text as the Oracle writes it.
+    """
+    try:
+        units = []
+        for character in result:
+            if character == constants.CHAR_COMBINING_OVERLINE and units:
+                units[-1] += character
+            else:
+                units.append(character)
+        return units
+    except Exception as error:
+        raise RuntimeError(f"result_units({result!r}) failed: {error}") from error
+
+
+def compute_result(left_text, operator_char, right_text, division_form=constants.DIVISION_FORM_DECIMAL):
     """Return the result text the calculator should insert after '='.
 
     Args:
         left_text: digits of A.
         operator_char: the operator character as typed.
         right_text: digits of B.
+        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
     """
     try:
         left_value, right_value = int(left_text), int(right_text)
@@ -674,6 +852,8 @@ def compute_result(left_text, operator_char, right_text):
         if operator_char in DIV_OPERATORS:
             if right_value == 0:
                 return constants.DISPLAY_ERROR
+            if division_form == constants.DIVISION_FORM_DECIMAL:
+                return decimal_quotient(left_value, right_value)
             quotient, remainder = divmod(left_value, right_value)
             return str(quotient) + (f"{constants.DISPLAY_REMAINDER}{remainder}" if remainder else "")
         raise ValueError(f"unknown operator {operator_char!r}")
@@ -710,9 +890,11 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             payload = json.load(display_file)
         display_map = dict(payload["display"])
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
-        # Display maps written before the v2 syntax (D-SYNTAX) have no F / M: pairs of integers only.
+        # Display maps written before the v2 syntax (D-SYNTAX) have no F / M: pairs of integers only; maps
+        # written before D55 have no division form: those fonts show the remainder form (`17/5=3r2`).
         widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
-                               payload.get("fraction_digits", 0), payload.get("chain_operands", 2))
+                               payload.get("fraction_digits", 0), payload.get("chain_operands", 2),
+                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER))
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error

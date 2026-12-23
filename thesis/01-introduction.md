@@ -2,8 +2,9 @@
 
 Source convention: `[research/NN §x]` is a research file, `[Dn]` a DECISION-LOG entry, `[RTn-m]` a red-team
 objection, `[PLAN §x]` the project plan, `[v1 §x]` and `[v2 §x]` the version documents in `docs/versions/`.
-Placeholders of the form `[[v2: ...]]` mark numbers that are not final; `[[v2-syntax: being integrated]]`
-marks syntax that is built on a branch but is not on `main` (80d0e45) and is therefore not claimed.
+Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. Numbers are those of the v2.0
+release (`main` 5d98de4: the D43 build plus D49 to D54) unless marked D43, 80d0e45 or RC. The fixes for
+the second red-team round (D54) are in these numbers.
 
 ---
 
@@ -27,8 +28,8 @@ and rules whose conditions read glyphs that earlier rules have already rewritten
 glyph's identity can serve as memory (for example "digit 7, column 3, carry 1"), and a fixed list of passes over
 the line can add, subtract, multiply and divide [PLAN §2; research/05 §1, §4].
 
-The font is a fixed cascade of passes. It has no loop. The current engine has 20 top-level lookups, 97 lookups
-in all, 2,239 glyphs and 1,442 rules, and the Regular font is 20,776 bytes as WOFF2 [v2 §3.3, §5]. How such a
+The font is a fixed cascade of passes. It has no loop. The release candidate has 26 top-level lookups, 135 lookups
+in all, 3,109 glyphs and 1,766 rules, and the Regular font is 35,416 bytes as WOFF2 [D54; v2 §5; build stats]. How such a
 cascade can line up the columns of numbers whose lengths are not known when the font is built is the technical
 core of Chapters 3 and 4.
 
@@ -103,9 +104,10 @@ that no later chapter has to be read with a larger claim in mind.
   different (Maxfield's font adds operands of any length in a patched HarfBuzz), which is why the bounded-nesting
   hypothesis H1 is stated explicitly.
 - **No speed claim.** Both families of designs cost Θ(N²) shaping time for full-width inputs. Constant passes are
-  argued as robustness against engines' hard limits, not as speed [RT3-4]. The measured costs are in Chapter 5
-  `[[v2: timings]]`; for orientation, `12+30=` shapes in 56 to 81 µs and a 20 × 20 digit product in 4.6 ms on
-  HarfBuzz 15, depending on the run [v2 §5].
+  argued as robustness against engines' hard limits, not as speed [RT3-4]. The measured costs are in Chapter 5;
+  for orientation, on HarfBuzz 15, `1+1=` shapes in 208 µs and `12+30=` in 238 µs, about 7 times slower than v1,
+  a sum of two 160-digit numbers takes about 9 ms, and a 20 × 20 digit product about 4.6 ms (median 4,609 µs in
+  the latest report), depending on the run [D53; v2 §5; report: harfbuzz-Regular.json].
 - **The transducer view and the constant-offset read are not new.** Skala (2010) said that GSUB is a finite-state
   transducer, rewrite-rule theory established the cascade (Johnson 1972; Kaplan and Kay 1994), and glyph-machine
   and Geist Mono Highlight read at constant offsets [RT3-2; RT3-3; Chapter 2 Section 2.4]. The multiplier matches
@@ -113,9 +115,10 @@ that no later chapter has to be read with a larger claim in mind.
 - **The model is of engines, not of OpenType** [RT3-8].
 - **Not tested on DirectWrite.** No Windows machine has run these fonts. Word and native Windows applications
   are therefore unsupported until tested [research/02 §6; D15; v2 §11].
-- **Safari is one version.** For v2 the evidence is CoreText through a Swift harness (2,402 of 2,402 oracle
-  checks; 2,311 of 2,311 glyph streams identical to HarfBuzz), WebKit (51 of 51 plus 3 known rows) and
-  real Safari 17.6 (macOS 14.6.1) 51/51 + 3 known, the same rows as WebKit (2026-12-23, `run_browsers.py --no-demo` on main `c3d29e9`) [v2 §10; PLAN §6; report: browsers.json]. Other Safari and macOS versions are untested.
+- **Safari is one version.** The release evidence is CoreText through a Swift harness (3,163 of 3,163 oracle checks
+  per font; 3,154 of 3,154 glyph streams identical to HarfBuzz), WebKit in Playwright (86 of 86) and real Safari 17.6
+  (macOS 14.6.1) on the release build (86 of 86) [D54; report: coretext-*.json, browsers.json]. Other Safari and macOS
+  versions are untested.
 - **A wrong answer is possible in one way that cannot be removed.** If a host splits the shaping run inside the
   first number, the font sees a valid-looking suffix and shows a plausible wrong sum. No font can see across a
   style change. The project ships a second font (Strict) that turns such splits into "no result", and states the
@@ -147,14 +150,18 @@ temporarily hides the other operand (Lemma 5, PROVEN). What was built:
 - a theory-track 4-pass adder, correct on every test to 32,000 digits (VERIFIED-EMPIRICALLY; the large widths use
   very few cases) [research/05 §4.1; D32]. It is not the adder that ships, because Safari's growth cap limits
   addition to about 169 digits [D29];
-- the shipped adder and subtractor for up to 169 digits, 2 fetch lookups among 19 `rlig` lookups [D36; v2 §3];
+- the shipped adder and subtractor: at D43 two operands of up to 169 digits with 2 fetch lookups (D36); in the
+  release candidate chains of 2 to 4 operands with up to 160 integer and 8 fraction digits and a signed first
+  operand, with 4 fetch lookups and a normalising pass among 23 `rlig` lookups (D52, D53; Chapter 4 §4.11);
 - an N × N multiplier for up to 20 × 20 digits, built from five reverse-chaining lookups on a worksheet grid
   (D43). An earlier prototype of the grid reached 7 passes and aborted from about 24 digits on HarfBuzz 12.0 to
   15.1, always without showing a wrong digit [D30; D32; research/05 §6.3];
 - division by one digit, and, as insurance for engines that might cap context, a multi-board variant built and
   verified (D33; research/08 §6A).
 
-Evidence for the shipped fonts is in Chapter 5 `[[v2: case counts, coverage, engine matrix, timings]]`. The
+Evidence for the release candidate is in Chapter 5: 290,447 of 290,447 HarfBuzz 15 cases in Regular and 290,476
+of 290,476 in Strict, 0 aborts; reachable rule coverage 13,611 of 13,611, with 3,085 mappings proven
+unreachable; the six-version HarfBuzz matrix 12 of 12; timings as above [D54]. The
 claim is about the *number of passes*, which is constant in the width; the cost in glyphs, bytes and time is
 reported in the same chapters and is not constant [RT3-4].
 
@@ -174,29 +181,39 @@ is silent, the defence and the source. Chapter 7 treats the consequences for acc
 
 **Methodological contribution (not in PLAN §9).** The verification method is itself a result worth reporting
 (Chapter 5): every font is classified as abort-exact or fail-closed and never unsafe, with forced aborts and a
-negative control that must still report the old font as unsafe (790 wrong of 15,626 aborted shapings in the latest run) [D33; D37;
-v2 §10].
+negative control that must still report the old font as unsafe (790 wrong of 21,636 aborted shapings in the latest run) [D33; D37;
+D53; v2 §10]. Since D51 the sweep also runs on six real HarfBuzz versions, with a second control (the pre-D50
+font shows 5,948 wrong on 15.2.0).
 
 ## 1.6 What the artifact does today
 
-On `main` at 80d0e45, three fonts are built: Regular (loose syntax), Strict (a start marker is required) and a
-colour LCD variant. The capability, from [v2 §2, §10]:
+On `main` at 26f049f (the v2.0 release candidate), three fonts are built: Regular (loose syntax), Strict (a start
+marker is required) and a colour LCD variant. The capability, from [v2 §2, §10; D52]:
 
 | Operation | Example | Limit | Where the limit comes from |
 |---|---|---|---|
-| Add, subtract | `129+871=` gives `1000`; `3-5=` gives `-2` | A and B up to 169 digits | CoreText growth: `1+1=` becomes 174 glyphs, 43.5 times its length, against a cap of 128 [D29; D36] |
+| Add, subtract | `129+871=` gives `1000`; `3-5=` gives `-2`; `1.5+2.25=` gives `3.75`; `-3+5=` gives `2`; `12-4+7=` gives `15` | 2 to 4 operands, each up to 160 integer and 8 fraction digits; a sign on the first operand only; two ASCII `-` operators give no result (`2024-12-23=`), `10−2−3=` with U+2212 computes | CoreText growth: `1+1=` becomes 193 glyphs, 48.25 times its length, against a design target of 64 and a cap of 128 [D29; D36; D52; D53] |
 | Multiply | `12*34=` gives `408` | A and B 1 to 20 digits each | grid size chosen to share the cap with division [D43] |
-| Divide | `17/5=` gives `3r2` | A up to 20 digits, B one digit | v1 design, unchanged |
+| Divide | `17/5=` gives `3.4`; `22/7=` gives `3.1̅4̅2̅8̅5̅7̅` (repetend barred); the stylistic set `ss02` gives `3r2` | A up to 20 digits, B one digit | v2.1: exact decimal by default [D55]; v1 and v2.0 gave `3r2` |
 | Several sums on a line | `12+30= 7-9=` | separated by spaces | guard refinement [D35] |
-| Invalid or too long | `2+2= 5`, 170-digit operand | no result, text left as typed | fail-closed by design [D33] |
+| Invalid or too long | `2+2= 5`, 161-digit integer part, `1+2+3+4+5=` | no result, text left as typed | fail-closed by design [D33] |
+| Engine stops partway (HarfBuzz 15.2 and newer) | | pending blocks (▮), never a wrong number | D51 |
 
-Decimals, a negative first number and chains such as `1+2+3=` are `[[v2-syntax: being integrated]]`. Precedence,
-brackets and division by a multi-digit divisor are not built (Chapter 8, Section 8.5).
+Decimals, a signed first number and chains work for + and − only; × and ÷ take two unsigned integers. Precedence,
+brackets, decimal quotients (planned for v2.1) and division by a multi-digit divisor are not built (Chapter 8,
+Section 8.5).
 
-Verification on the same build, from `glyphcalc/tests/reports/` as quoted in [v2 §10]: 267,574 of 267,574
-HarfBuzz 15 cases correct and abort-free in Regular (including every 3-digit by 2-digit product); CoreText
-2,402 of 2,402; six HarfBuzz versions from 2.6.4 to 15.2.0 all pass; forced-abort sweeps show 0 wrong
-results. Chapter 5 gives the definitions and the limits of these numbers. `[[RT4: final red team results]]`
+Verification on the same build, from `glyphcalc/tests/reports/` (the orchestrator's full run on merged main `5d98de4`, D54,
+ALL GREEN in 2,415 s): 290,447
+of 290,447 HarfBuzz 15 cases correct and abort-free in Regular (including every 3-digit by 2-digit product and
+10,431 small chains; Strict 290,476 of 290,476) [D54]; CoreText 3,163 of 3,163; six HarfBuzz versions from
+2.6.4 to 15.2.0 all pass; forced-abort sweeps in uharfbuzz and in the six real versions show 0 wrong results.
+Chapter 5 gives the definitions and the limits of these numbers. Two red-team rounds attacked the finished
+fonts (Chapter 8, Section 8.7). The first (D48) led to the fixes D49 to D51, all in these numbers. The second
+(RT5) found no arithmetic error but seven misread policy gaps and six engine and application findings, some
+of which show a wrong-looking number in Regular; their misread fixes (D54: signed chains need an in-run space, 285 inert
+covered glyphs and 11 look-alike points, the written-answer guard, prose equality, a pending block crossed by a white X)
+are in these numbers.
 
 ## 1.7 Reading guide
 
@@ -204,7 +221,7 @@ results. Chapter 5 gives the definitions and the limits of these numbers. `[[RT4
 |---|---|---|
 | 2 Background and prior art | the shaping pipeline, the lookup types used, GDEF views, each prior work with what is new and what is not | you know fonts but not transducers, or the reverse |
 | 3 Model and theorems | the de-facto model, hypotheses H1 to H7, Theorems 1 to 4, Lemma 5, raster-scan lemma, conjectures, with status labels | you want the claims that are proven |
-| 4 Constructions | position tags and rods, the adder, signs, multiplication grid, division by one digit, abort classes | you want to know how the font works |
+| 4 Constructions | position tags and rods, the adder, signs, multiplication grid, division by one digit, abort classes, decimals and chains | you want to know how the font works |
 | 5 Implementation and verification | build toolchain, the two shipped fonts, test strategy, engine matrix, canaries, results | you want to know how much to trust the font |
 | 6 Engine limits | the 26-row table of limits and disagreements, sanitizer, budgets, CoreText, run splitting | you ship fonts or maintain a shaping engine |
 | 7 Ethics and dual use | accessibility, deception, the proposal that validators flag fonts that insert digits | you evaluate risk |
