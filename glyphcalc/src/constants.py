@@ -703,11 +703,25 @@ GLYPH_QMARK_TAIL = "qmarkTail"
 GLYPH_QUESTION = "question"
 QMARK_ADVANCE = 2 * ADVANCE_WIDTH
 QMARK_TAIL_OFFSET = ADVANCE_WIDTH
+# Two drawings of the mark (`build_font.py --qmark [STYLE]`, research/v3-qmark-v2.md section 9.6):
+#   wide (the default of --qmark): '=' and an underlined '?' in the next cell, advance two cells;
+#   stacked: a small '?' above the '=' in the same cell (like U+225F QUESTIONED EQUAL TO), advance unchanged.
+QMARK_STYLE_WIDE = "wide"
+QMARK_STYLE_STACKED = "stacked"
+QMARK_STYLES = (QMARK_STYLE_WIDE, QMARK_STYLE_STACKED)
+# Cells the mark adds to the line (the Oracle's sentinel counts as this many cells in width checks).
+QMARK_EXTRA_CELLS = {QMARK_STYLE_WIDE: 1, QMARK_STYLE_STACKED: 0}
+# The stacked '?': solid bars (left, bottom, right, top) above the '=' bars (which end at y 480), under the
+# ascent (800): top bar, right bar, middle bar, stem, dot.
+QMARK_STACKED_RECTANGLES = ((210, 745, 390, 795), (340, 665, 390, 795), (275, 665, 390, 715),
+                            (275, 610, 325, 715), (275, 530, 325, 580))
 QMARK_FAMILY_SUFFIX = "Qmark"
 # Display-map keys of a qmark build: the flag and the glyphs that draw `=?` (their display text stays
 # '=', so the exported post name, the PDF text layer and copy and paste read '=').
 DISPLAY_KEY_QMARK = "qmark"
 DISPLAY_KEY_QMARK_GLYPHS = "qmark_glyphs"
+DISPLAY_KEY_QMARK_STYLE = "qmark_style"
+DISPLAY_KEY_QMARK_CELLS = "qmark_cells"
 # Test decoders write this after a '=' drawn as `=?` (mark_qmark=True); the Oracle puts it after every
 # recognised '=' that has no result.
 QMARK_SENTINEL = "\ue000"

@@ -217,6 +217,14 @@ def font_has_qmark():
         raise RuntimeError(f"font_has_qmark failed: {error}") from error
 
 
+def font_qmark_cells():
+    """Return the cells the `=?` mark of the built qmark prototype adds (wide 1, stacked 0; 0 for main)."""
+    try:
+        return testlib.qmark_cells(testlib.load_display_map(constants.font_paths(REGULAR)["display_map"])[1])
+    except Exception as error:
+        raise RuntimeError(f"font_qmark_cells failed: {error}") from error
+
+
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -403,7 +411,7 @@ def text_width_em(text, advances):
         raise RuntimeError(f"text_width_em failed: {error}") from error
 
 
-def build_row(index, row, oracles, advances, qmark=False):
+def build_row(index, row, oracles, advances, qmark=False, qmark_cells=1):
     """Return the HTML of one table row.
 
     Args:
@@ -411,15 +419,16 @@ def build_row(index, row, oracles, advances, qmark=False):
         row: tuple (source, css class, inner html override, check mode, note[, style]).
         oracles: dict style -> testlib.Oracle.
         advances: from advance_table.
-        qmark: the fonts are a v3 qmark prototype: a recognised '=' without a result shows `=?` (the '?'
-            takes one 0.6 em cell, like the '?' character).
+        qmark: the fonts are a v3 qmark prototype: a recognised '=' without a result shows `=?`.
+        qmark_cells: cells the mark adds (wide: the '?' takes one 0.6 em cell, like the '?' character;
+            stacked: 0, the '?' sits above the '=').
     """
     try:
         source, css_class, inner_html, check_mode, note = row[:5]
         style_name = row[5] if len(row) > 5 else REGULAR
         known_engines = row[6] if len(row) > 6 else ()
         if qmark:
-            expected = oracles[style_name].render(source, mark_qmark=True).replace(constants.QMARK_SENTINEL, "?")
+            expected = testlib.qmark_width_text(oracles[style_name].render(source, mark_qmark=True), qmark_cells)
         else:
             expected = testlib.expected_rendering(source, oracles[style_name])
         content = inner_html if inner_html is not None else html.escape(source)
@@ -448,8 +457,10 @@ def main():
         }
         advances = advance_table()
         qmark = font_has_qmark()
+        qmark_cells = font_qmark_cells()
         rows = ROWS + QMARK_ROWS if qmark else ROWS
-        rows_html = "\n".join(build_row(index + 1, row, oracles, advances, qmark) for index, row in enumerate(rows))
+        rows_html = "\n".join(build_row(index + 1, row, oracles, advances, qmark, qmark_cells)
+                              for index, row in enumerate(rows))
         with open(PAGE_PATH, "w", encoding="utf-8") as page_file:
             page_file.write(PAGE_TEMPLATE.format(rows=rows_html, max_digits=constants.DEFAULT_MAX_DIGITS))
         print(f"wrote {PAGE_PATH} ({len(rows)} rows{', qmark prototype' if qmark else ''})")

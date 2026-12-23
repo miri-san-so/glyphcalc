@@ -12,6 +12,9 @@ process, decodes the glyphs to text and checks:
     each operator (`1+1=`, `1-2=`, `1*2=`, `9/3=`, ...); its output/input glyph ratio is
     computed from CoreText's own output and must stay below GROWTH_RATIO_LIMIT (64, half the cap).
     Glyphs are only ever inserted, never deleted, so the final glyph count is the peak.
+For a v3 qmark prototype (--font/--display of a `build_font.py --qmark` build, item 2.8) the over-limit lines
+of test_harfbuzz are added, and every line is also decoded with the `=?` glyphs marked and compared with the
+Oracle's marked rendering (test_harfbuzz.qmark_problem).
 Exits with status 1 on any failure.
 """
 
@@ -37,7 +40,9 @@ MINIMAL_INPUTS = ("1+1=", "1-2=", "1\u22122=", "1*2=", "1\u00d72=", "9/3=", "7/3
 
 SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
-SCRATCH_TEXT_FILE = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/ct_cases.txt"
+# GLYPHCALC_CORETEXT_SCRATCH: a second run (e.g. a prototype) writes its case file elsewhere.
+SCRATCH_TEXT_FILE = os.environ.get("GLYPHCALC_CORETEXT_SCRATCH",
+                                   "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/ct_cases.txt")
 MAX_FAILURES_SHOWN = 8
 BMP_LIMIT = 0xFFFF
 BIDI_RIGHT_TO_LEFT = ("R", "AL", "AN")
@@ -201,6 +206,10 @@ def main(argv=None):
         hand_written = {case[0]: rt1_cases.expected_line(case, mode)
                         for case in rt1_cases.RT1_CASES + rt4_cases.RT4_CASES + rt5_cases.RT5_CASES}
         lines = build_lines(max_digits, arguments.cases_per_operator, arguments.seed, prefix)
+        has_qmark = testlib.has_qmark(display_map)
+        qmark_counts = test_harfbuzz.new_qmark_counts()
+        if has_qmark:
+            lines += [line for line in test_harfbuzz.over_limit_lines(max_digits) if "\t" not in line]
         coretext_results = shape_with_coretext(arguments.font, lines)
         harfbuzz_shaper = testlib.HarfBuzzShaper(arguments.font)
         font_characters = set(chr(codepoint) for codepoint in constants.CMAP_ENTRIES)
@@ -214,6 +223,9 @@ def main(argv=None):
             plain_actual = actual.replace(testlib.RESULT_OPEN, "").replace(testlib.RESULT_CLOSE, "")
             if actual != expected or (text in hand_written and plain_actual != hand_written[text]):
                 oracle_failures.append({"input": text, "expected": expected, "actual": actual})
+            elif test_harfbuzz.qmark_problem(names, clusters, text, display_map, pattern, qmark_counts):
+                oracle_failures.append({"input": text, "expected": pattern.render(text, True, True),
+                                        "actual": testlib.decode_glyphs(names, clusters, text, display_map, True, True)})
             # CoreText draws a lone combining mark with another glyph than HarfBuzz (the expression
             # stays untouched in both); such lines are checked against the oracle only.
             has_combining_mark = any(unicodedata.combining(character) for character in text)
@@ -235,6 +247,9 @@ def main(argv=None):
             "glyph_streams_compared_with_harfbuzz": comparable_count,
             "glyph_streams_identical": identical_count, "engine_mismatches": engine_mismatches[:50],
         }
+        if has_qmark:
+            report["qmark"] = qmark_counts
+            print(f"[CoreText qmark] `=?` checks: {qmark_counts}")
         print(f"[CoreText {arguments.style}] oracle {report['passed']}/{len(lines)}; glyph streams identical to "
               f"HarfBuzz {identical_count}/{comparable_count}; worst growth ratio {worst_ratio}x "
               f"(limit {GROWTH_RATIO_LIMIT}x, cap {CORETEXT_GROWTH_CAP}x)")

@@ -1,0 +1,12 @@
+{
+ "passed": 106,
+ "total": 106,
+ "failures": [],
+ "known": [
+  "row 63: other width",
+  "row 88: other width"
+ ],
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:144.0) Gecko/20100101 Firefox/144.0",
+ "title": "PASS: 106/106 width checks, 2 known engine limitations",
+ "gecko_version": "144.0.2"
+}

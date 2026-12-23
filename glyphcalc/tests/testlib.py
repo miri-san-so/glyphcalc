@@ -971,6 +971,9 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
         # v3 item 2.8 prototype: the '=' glyphs a qmark build draws as `=?` (empty for every other font).
         display_map[QMARK_GLYPHS_KEY] = frozenset(payload.get(constants.DISPLAY_KEY_QMARK_GLYPHS, ()))
+        # Cells the `=?` mark adds (wide 1, stacked 0); maps of the first, wide-only prototype lack the key.
+        display_map[QMARK_CELLS_KEY] = payload.get(constants.DISPLAY_KEY_QMARK_CELLS,
+                                                   1 if display_map[QMARK_GLYPHS_KEY] else 0)
         # Display maps written before the v2 syntax (D-SYNTAX) have no F / M: pairs of integers only; maps
         # written before D55 have no division form: those fonts show the remainder form (`17/5=3r2`).
         widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
@@ -983,6 +986,7 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
 
 RESULT_GLYPHS_KEY = "__result_glyphs__"
 QMARK_GLYPHS_KEY = "__qmark_glyphs__"
+QMARK_CELLS_KEY = "__qmark_cells__"
 SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE) + constants.SPACE_STATE_GLYPHS)
 
 
@@ -1105,6 +1109,33 @@ class MarkDecoder:
             pieces.append(self.text[mark_index] if mark_index < len(self.text) else "")
         except Exception as error:
             raise RuntimeError(f"MarkDecoder.decode failed: {error}") from error
+
+
+def qmark_cells(display_map):
+    """Return how many cells the `=?` mark of a v3 qmark prototype adds to a line (wide 1, stacked 0; 0 for
+    main's fonts).
+
+    Args:
+        display_map: from load_display_map.
+    """
+    try:
+        return display_map.get(QMARK_CELLS_KEY, 0) if has_qmark(display_map) else 0
+    except Exception as error:
+        raise RuntimeError(f"qmark_cells failed: {error}") from error
+
+
+def qmark_width_text(marked_text, cells):
+    """Return a marked rendering (Oracle.render(..., mark_qmark=True)) with each sentinel replaced by as many
+    '?' as the mark has cells, so that its length is the line's width in cells.
+
+    Args:
+        marked_text: rendering with QMARK_SENTINEL after each unfinished '='.
+        cells: qmark_cells of the font.
+    """
+    try:
+        return marked_text.replace(constants.QMARK_SENTINEL, "?" * cells)
+    except Exception as error:
+        raise RuntimeError(f"qmark_width_text failed: {error}") from error
 
 
 def has_qmark(display_map):

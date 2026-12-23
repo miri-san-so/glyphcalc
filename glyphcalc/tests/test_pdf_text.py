@@ -62,7 +62,8 @@ TYPED_LINES = {
 QMARK_LINES = {
     constants.STYLE_REGULAR: [
         "3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "= end",
-        "9" * (constants.DEFAULT_ADDSUB_DIGITS + 1) + "+1= end",
+        # No 161-digit + line: wider than the PDF page, it is clipped (Chrome) or merged with its neighbours
+        # (PDFKit) with main's fonts as well; over-limit + ends in the same sealed `=?` glyph as 5*(21 digits).
         "12+30= 5*" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "= 17/5=",
         "x=? 2+2=5",
     ],

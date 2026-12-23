@@ -1,0 +1,14 @@
+[ 2.6.4 GlyphCalc-Regular-qmark]   5367 budget-cut shapings: correct 120 no_result 4954 partial 293 pending 0 WRONG 0
+      `=?` states {'result_plain': 552, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 5535, 'no_result_unmarked': 2464, 'unfinished_marked': 231, 'unfinished_unmarked': 138, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1421, 'CONFIRM': 1181}
+[ 2.6.4 GlyphCalc-Regular-qmark ss02]   1657 budget-cut shapings: correct 0 no_result 1622 partial 35 pending 0 WRONG 0
+      `=?` states {'result_plain': 65, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 2080, 'no_result_unmarked': 777, 'unfinished_marked': 201, 'unfinished_unmarked': 91, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 494, 'CONFIRM': 374}
+[14.2.1 GlyphCalc-Regular-qmark]  32090 budget-cut shapings: correct 8943 no_result 20604 partial 2543 pending 0 WRONG 0
+      `=?` states {'result_plain': 20826, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 30248, 'no_result_unmarked': 4480, 'unfinished_marked': 1518, 'unfinished_unmarked': 212, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1641, 'TAG': 1642, 'CONFIRM': 1409}
+[14.2.1 GlyphCalc-Regular-qmark ss02]   5816 budget-cut shapings: correct 1184 no_result 4192 partial 440 pending 0 WRONG 0
+      `=?` states {'result_plain': 3886, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 7435, 'no_result_unmarked': 1419, 'unfinished_marked': 1366, 'unfinished_unmarked': 140, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 552, 'TAG': 570, 'CONFIRM': 437}
+[15.2.0 GlyphCalc-Regular-qmark]  38900 budget-cut shapings: correct 8122 no_result 19693 partial 0 pending 11085 WRONG 0
+      `=?` states {'result_plain': 9752, 'result_marked': 7088, 'pending_marked': 14283, 'no_result_marked': 30993, 'no_result_unmarked': 4487, 'unfinished_marked': 2255, 'unfinished_unmarked': 212, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1641, 'TAG': 1642, 'CONFIRM': 1416}
+[15.2.0 GlyphCalc-Regular-qmark ss02]   6784 budget-cut shapings: correct 1104 no_result 4123 partial 0 pending 1557 WRONG 0
+      `=?` states {'result_plain': 2228, 'result_marked': 1202, 'pending_marked': 2173, 'no_result_marked': 8171, 'no_result_unmarked': 1423, 'unfinished_marked': 1813, 'unfinished_unmarked': 140, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 552, 'TAG': 570, 'CONFIRM': 441}
+ABORT ENGINES: 6 version x font sweeps, WRONG 0, pending per version {'2.6.4': 0, '14.2.1': 0, '15.2.0': 1557} => PASS
+report -> /private/tmp/claude-501/s/017868631822/scratchpad/qmark/reports/abort-engines-Regular-qmark.json

@@ -1046,7 +1046,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         for remainder in DIVISION_REMAINDERS:
             add_hidden_state(remainder_form_glyph(remainder))
         if qmark:
-            return qmark_inventory(inventory)
+            return qmark_inventory(inventory, qmark)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
@@ -1064,7 +1064,7 @@ def qmark_glyph_names():
         raise RuntimeError(f"qmark_glyph_names failed: {error}") from error
 
 
-def qmark_inventory(inventory):
+def qmark_inventory(inventory, style=constants.QMARK_STYLE_WIDE):
     """Return a qmark build's inventory: every qmark glyph draws '=' plus the underlined '?' one cell to the
     right (advance two cells; its display text stays '=', so its post name and PDF text stay '='), and two
     glyphs are appended last, so no other glyph ID moves: eqShown (a plain '=' that REVEAL_EQ writes next to
@@ -1072,14 +1072,17 @@ def qmark_inventory(inventory):
 
     Args:
         inventory: main's list of GlyphSpec.
+        style: constants.QMARK_STYLE_WIDE (two cells) or QMARK_STYLE_STACKED (the '?' above the '=', one
+            cell); True (the plain --qmark of the first prototype) means wide.
     """
     try:
         marked = set(qmark_glyph_names())
+        advance = constants.ADVANCE_WIDTH if style == constants.QMARK_STYLE_STACKED else constants.QMARK_ADVANCE
         patched = []
         for spec in inventory:
             if spec.name in marked:
                 spec = dataclasses.replace(spec, component=(constants.GLYPH_EQUAL, constants.GLYPH_QMARK_TAIL),
-                                           advance=constants.QMARK_ADVANCE)
+                                           advance=advance)
                 marked.discard(spec.name)
             patched.append(spec)
         if marked:

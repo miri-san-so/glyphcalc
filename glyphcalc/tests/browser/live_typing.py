@@ -174,16 +174,30 @@ def fonts_have_qmark():
 QMARK = fonts_have_qmark()
 
 
+def fonts_qmark_cells():
+    """Return the cells the `=?` mark of the fonts/ prototype adds (wide 1, stacked 0; 0 for main's fonts)."""
+    try:
+        return testlib.qmark_cells(testlib.load_display_map(constants.font_paths(constants.STYLE_REGULAR)["display_map"])[1])
+    except Exception as error:
+        raise RuntimeError(f"fonts_qmark_cells failed: {error}") from error
+
+
+QMARK_CELLS = fonts_qmark_cells()
+
+
 def expected_rendering(oracle, text):
-    """Return the expected rendering of a state: a recognised '=' without a result shows `=?` (one cell, the
-    sentinel) when fonts/ holds a qmark prototype; otherwise the plain oracle rendering.
+    """Return the expected rendering of a state: a recognised '=' without a result shows `=?` (as many cells
+    as the mark adds: wide 1, stacked 0) when fonts/ holds a qmark prototype; otherwise the plain oracle
+    rendering.
 
     Args:
         oracle: testlib.Oracle.
         text: the editor's text.
     """
     try:
-        return oracle.render(text, mark_qmark=QMARK)
+        if not QMARK:
+            return oracle.render(text)
+        return testlib.qmark_width_text(oracle.render(text, mark_qmark=True), QMARK_CELLS)
     except Exception as error:
         raise RuntimeError(f"expected_rendering failed: {error}") from error
 
@@ -655,6 +669,30 @@ async def run_edit_middle(session, font_name, family, oracle, prefix):
         raise RuntimeError(f"run_edit_middle failed: {error}") from error
 
 
+async def move_caret(session, row_id, target_offset):
+    """Focus a contenteditable editor at its end and press ArrowLeft until the caret is at target_offset;
+    return the number of presses.
+
+    Args:
+        session: CdpSession.
+        row_id: row id.
+        target_offset: caret offset (UTF-16 units from the start of the text).
+    """
+    try:
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        presses = 0
+        while presses < MAX_ARROW_PRESSES:
+            offset = await session.evaluate(f"window.typing.caretOffset({js_quote(row_id)})")
+            if offset == target_offset:
+                break
+            await session.press_key(KEY_ARROW_LEFT, KEYCODE_ARROW_LEFT, COMMAND_LEFT)
+            presses += 1
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        return presses
+    except Exception as error:
+        raise RuntimeError(f"move_caret failed: {error}") from error
+
+
 async def run_edit_limit(session, font_name, family, oracle, prefix):
     """Edit case (v3 item 2.8, qmark prototype only): `3x` + N sevens + `= end` shows the product; a seventh is
     inserted before '=' (B over N digits: `=?`, the text after it moves); Backspace brings the product back.
@@ -673,18 +711,13 @@ async def run_edit_limit(session, font_name, family, oracle, prefix):
         await type_text(session, row_id, KIND_CONTENTEDITABLE, typed_text)
         first = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, expected_rendering(oracle, typed_text))
         target_offset = typed_text.index(constants.CHAR_EQUAL, len(prefix))
-        presses = 0
-        while presses < MAX_ARROW_PRESSES:
-            offset = await session.evaluate(f"window.typing.caretOffset({js_quote(row_id)})")
-            if offset == target_offset:
-                break
-            await session.press_key(KEY_ARROW_LEFT, KEYCODE_ARROW_LEFT, COMMAND_LEFT)
-            presses += 1
-        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        # check_state blurs the editor: focus it again before every edit.
+        presses = await move_caret(session, row_id, target_offset)
         await session.insert_text("7")
         await session.evaluate(JS_AWAIT_FRAMES, wait=True)
         longer = typed_text[:target_offset] + "7" + typed_text[target_offset:]
         over = await check_state(session, row_id, KIND_CONTENTEDITABLE, longer, expected_rendering(oracle, longer))
+        presses += await move_caret(session, row_id, target_offset + 1)
         await session.press_key(KEY_BACKSPACE, KEYCODE_BACKSPACE, COMMAND_BACKSPACE)
         await session.evaluate(JS_AWAIT_FRAMES, wait=True)
         back = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, expected_rendering(oracle, typed_text))
@@ -727,6 +760,10 @@ async def run_font(session, base_url, font_name, family, boundary_mode, prefix, 
         cases = TYPING_CASES + (QMARK_TYPING_CASES if QMARK else ())
         for case_text in cases:
             for kind in EDITOR_KINDS:
+                # A line wider than the page scrolls inside a textarea, so its pixel check against the
+                # reference cannot apply; such a (qmark-only, 161-digit) line is measured in the other editors.
+                if kind == KIND_TEXTAREA and len(prefix + case_text) * CELL_PIXELS > PAGE_WIDTH:
+                    continue
                 results.append(await run_typing_case(session, font_name, family, oracle, prefix, kind, case_text))
         if with_edits:
             results.append(await run_edit_backspace(session, font_name, family, oracle, prefix))

@@ -71,15 +71,18 @@ def parse_arguments(argv=None):
                             help="build one font with this left-boundary rule (default: build all fonts)")
         parser.add_argument("--colr", action="store_true",
                             help="with --boundary: add the COLRv0 ghost-8 result layers (the LCD style)")
-        parser.add_argument("--qmark", action="store_true",
-                            help="v3 prototype: a recognised '=' draws `=?` until its result is revealed "
-                                 "(research/v3-qmark-v2.md; needs --output-dir; default: off, main's font)")
+        parser.add_argument("--qmark", nargs="?", const=constants.QMARK_STYLE_WIDE, default=None,
+                            choices=constants.QMARK_STYLES,
+                            help="v3 prototype: a recognised '=' draws `=?` until its result is revealed; "
+                                 "wide (default): '=' + underlined '?' over two cells; stacked: a small '?' "
+                                 "above the '=' in one cell (research/v3-qmark-v2.md; needs --output-dir; "
+                                 "default: off, main's font)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
 
 
-def build_raw_outline(glyph_name):
+def build_raw_outline(glyph_name, qmark_style=constants.QMARK_STYLE_WIDE):
     """Return the TrueType glyph for a raw (non-composite) glyph.
 
     Args:
@@ -97,7 +100,7 @@ def build_raw_outline(glyph_name):
         if glyph_name == constants.GLYPH_PENDING_BLOCK:
             return outlines.draw_contours(outlines.pending_block_contours())
         if glyph_name == constants.GLYPH_QMARK_TAIL:
-            return outlines.draw_contours(segment_glyphs.qmark_tail_contours())
+            return outlines.draw_contours(segment_glyphs.qmark_tail_contours(qmark_style))
         if glyph_name == inventory.GLYPH_OVERBAR:
             return outlines.draw_contours(outlines.overbar_contours())
         if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
@@ -124,14 +127,16 @@ def build_composite(component_names, raw_glyphs):
         raise RuntimeError(f"build_composite({component_names}) failed: {error}") from error
 
 
-def build_glyphs(glyph_specs):
+def build_glyphs(glyph_specs, qmark_style=constants.QMARK_STYLE_WIDE):
     """Return the dict of TrueType glyph objects for the whole inventory.
 
     Args:
         glyph_specs: list of GlyphSpec.
+        qmark_style: drawing of the `=?` mark in a qmark build (unused otherwise).
     """
     try:
-        raw_glyphs = {spec.name: build_raw_outline(spec.name) for spec in glyph_specs if spec.component is None}
+        raw_glyphs = {spec.name: build_raw_outline(spec.name, qmark_style)
+                      for spec in glyph_specs if spec.component is None}
         glyph_objects = {}
         for spec in glyph_specs:
             if spec.component is None:
@@ -423,7 +428,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
         qmark: v3 item 2.8 prototype (research/v3-qmark-v2.md): `=?` until the result is revealed. The
             files keep main's names (so the test tools take the folder), but the family is GlyphCalc Qmark,
-            and it needs output_dir, so it never replaces a shipped font.
+            and it needs output_dir, so it never replaces a shipped font. A style name
+            (constants.QMARK_STYLES) picks the drawing; True means wide.
     """
     try:
         started = time.perf_counter()
@@ -445,7 +451,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder = FontBuilder(constants.UNITS_PER_EM, isTTF=True)
         builder.setupGlyphOrder(glyph_order)
         builder.setupCharacterMap(dict(constants.CMAP_ENTRIES))
-        builder.setupGlyf(build_glyphs(glyph_specs))
+        builder.setupGlyf(build_glyphs(glyph_specs, qmark or constants.QMARK_STYLE_WIDE))
         builder.setupHorizontalMetrics(compute_metrics(builder.font, glyph_specs))
         builder.setupHorizontalHeader(ascent=constants.ASCENT, descent=constants.DESCENT)
         builder.setupVerticalMetrics(compute_vertical_metrics(builder.font, glyph_specs))
@@ -492,6 +498,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if qmark:
             display_payload[constants.DISPLAY_KEY_QMARK] = True
             display_payload[constants.DISPLAY_KEY_QMARK_GLYPHS] = inventory.qmark_glyph_names()
+            qmark_style = qmark if qmark in constants.QMARK_STYLES else constants.QMARK_STYLE_WIDE
+            display_payload[constants.DISPLAY_KEY_QMARK_STYLE] = qmark_style
+            display_payload[constants.DISPLAY_KEY_QMARK_CELLS] = constants.QMARK_EXTRA_CELLS[qmark_style]
         display_payload["display"] = display_map
         with open(paths["display"], "w", encoding="utf-8") as display_file:
             json.dump(display_payload, display_file, indent=0, ensure_ascii=False)

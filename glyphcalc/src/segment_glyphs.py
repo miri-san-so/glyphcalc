@@ -502,16 +502,24 @@ def text_glyph_contours(glyph_name):
 
 
 
-def qmark_tail_contours():
-    """Return the outline of the `=?` mark's tail (v3 item 2.8 prototype): the '?' text glyph with the result
-    underbar, both one cell to the right, so that '=' + this tail draws `=?` over two cells. The underbar
-    marks the '?' as the font's result slot, unlike a '?' the user typed."""
+def qmark_tail_contours(style=constants.QMARK_STYLE_WIDE):
+    """Return the outline of the `=?` mark's tail (v3 item 2.8 prototype).
+
+    wide: the '?' text glyph with the result underbar, both one cell to the right, so that '=' + this tail
+    draws `=?` over two cells; the underbar marks the '?' as the font's result slot, unlike a typed '?'.
+    stacked: a small '?' of solid bars centred above the '=' bars, in the same cell (like U+225F).
+
+    Args:
+        style: constants.QMARK_STYLE_WIDE or QMARK_STYLE_STACKED.
+    """
     try:
+        if style == constants.QMARK_STYLE_STACKED:
+            return [outlines.rectangle(*bounds) for bounds in constants.QMARK_STACKED_RECTANGLES]
         offset = constants.QMARK_TAIL_OFFSET
         contours = text_glyph_contours(constants.GLYPH_QUESTION) + outlines.underbar_contours()
         return [[(point_x + offset, point_y) for point_x, point_y in contour] for contour in contours]
     except Exception as error:
-        raise RuntimeError(f"qmark_tail_contours failed: {error}") from error
+        raise RuntimeError(f"qmark_tail_contours({style}) failed: {error}") from error
 
 def boxed_digit_contours(digit_value, box, half_thickness, gap=GAP):
     """Return a 7-segment digit drawn in any box, with any bar thickness (foreign digits, RT4-A9).
