@@ -1,0 +1,248 @@
+{
+ "Regular": {
+  "sizes": {
+   "baseline": {
+    "glyph_count": 2239,
+    "lookup_count_total": 97,
+    "subtable_count": 400,
+    "gsub_bytes": 127548,
+    "ttf_bytes": 182724,
+    "woff2_bytes": 20760
+   },
+   "qmark": {
+    "glyph_count": 2240,
+    "lookup_count_total": 98,
+    "subtable_count": 401,
+    "gsub_bytes": 127590,
+    "ttf_bytes": 182928,
+    "woff2_bytes": 20828
+   }
+  },
+  "budget": {
+   "baseline": {
+    "2.6.4": {
+     "percent": 6.362,
+     "subtable_percent": null,
+     "gsub_accepted": true
+    },
+    "3.4.0": {
+     "percent": 3.446,
+     "subtable_percent": 2.441,
+     "gsub_accepted": true
+    },
+    "8.0.0": {
+     "percent": 2.454,
+     "subtable_percent": 2.441,
+     "gsub_accepted": true
+    },
+    "11.0.0": {
+     "percent": 2.454,
+     "subtable_percent": 2.441,
+     "gsub_accepted": true
+    },
+    "14.2.1": {
+     "percent": 2.454,
+     "subtable_percent": 2.441,
+     "gsub_accepted": true
+    },
+    "15.2.0": {
+     "percent": 2.458,
+     "subtable_percent": 2.441,
+     "gsub_accepted": true
+    }
+   },
+   "qmark": {
+    "2.6.4": {
+     "percent": 6.363,
+     "subtable_percent": null,
+     "gsub_accepted": true
+    },
+    "3.4.0": {
+     "percent": 3.446,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "8.0.0": {
+     "percent": 2.453,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "11.0.0": {
+     "percent": 2.453,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "14.2.1": {
+     "percent": 2.453,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "15.2.0": {
+     "percent": 2.458,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    }
+   }
+  },
+  "timing_microseconds": {
+   "short_add": {
+    "baseline": 83.8,
+    "qmark": 84.2,
+    "ratio": 1.005
+   },
+   "add_169": {
+    "baseline": 4458.4,
+    "qmark": 4423.6,
+    "ratio": 0.992
+   },
+   "sub_169": {
+    "baseline": 2187.8,
+    "qmark": 2187.1,
+    "ratio": 1.0
+   },
+   "mul_20x20": {
+    "baseline": 4839.9,
+    "qmark": 4802.1,
+    "ratio": 0.992
+   },
+   "div": {
+    "baseline": 78.5,
+    "qmark": 76.0,
+    "ratio": 0.968
+   },
+   "packed_47": {
+    "baseline": 4129.7,
+    "qmark": 4278.7,
+    "ratio": 1.036
+   },
+   "overflow_170": {
+    "baseline": 566.5,
+    "qmark": 566.5,
+    "ratio": 1.0
+   }
+  }
+ },
+ "Strict": {
+  "sizes": {
+   "baseline": {
+    "glyph_count": 2239,
+    "lookup_count_total": 97,
+    "subtable_count": 401,
+    "gsub_bytes": 127786,
+    "ttf_bytes": 183000,
+    "woff2_bytes": 20824
+   },
+   "qmark": {
+    "glyph_count": 2240,
+    "lookup_count_total": 98,
+    "subtable_count": 402,
+    "gsub_bytes": 127828,
+    "ttf_bytes": 183200,
+    "woff2_bytes": 21232
+   }
+  },
+  "budget": {
+   "baseline": {
+    "2.6.4": {
+     "percent": 6.377,
+     "subtable_percent": null,
+     "gsub_accepted": true
+    },
+    "3.4.0": {
+     "percent": 3.456,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "8.0.0": {
+     "percent": 2.457,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "11.0.0": {
+     "percent": 2.457,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "14.2.1": {
+     "percent": 2.457,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    },
+    "15.2.0": {
+     "percent": 2.461,
+     "subtable_percent": 2.448,
+     "gsub_accepted": true
+    }
+   },
+   "qmark": {
+    "2.6.4": {
+     "percent": 6.377,
+     "subtable_percent": null,
+     "gsub_accepted": true
+    },
+    "3.4.0": {
+     "percent": 3.455,
+     "subtable_percent": 2.454,
+     "gsub_accepted": true
+    },
+    "8.0.0": {
+     "percent": 2.456,
+     "subtable_percent": 2.454,
+     "gsub_accepted": true
+    },
+    "11.0.0": {
+     "percent": 2.456,
+     "subtable_percent": 2.454,
+     "gsub_accepted": true
+    },
+    "14.2.1": {
+     "percent": 2.456,
+     "subtable_percent": 2.454,
+     "gsub_accepted": true
+    },
+    "15.2.0": {
+     "percent": 2.461,
+     "subtable_percent": 2.454,
+     "gsub_accepted": true
+    }
+   }
+  },
+  "timing_microseconds": {
+   "short_add": {
+    "baseline": 84.6,
+    "qmark": 84.7,
+    "ratio": 1.001
+   },
+   "add_169": {
+    "baseline": 4352.9,
+    "qmark": 4373.5,
+    "ratio": 1.005
+   },
+   "sub_169": {
+    "baseline": 2124.9,
+    "qmark": 2150.5,
+    "ratio": 1.012
+   },
+   "mul_20x20": {
+    "baseline": 4691.0,
+    "qmark": 4722.3,
+    "ratio": 1.007
+   },
+   "div": {
+    "baseline": 78.5,
+    "qmark": 78.6,
+    "ratio": 1.002
+   },
+   "packed_47": {
+    "baseline": 4063.4,
+    "qmark": 4094.8,
+    "ratio": 1.008
+   },
+   "overflow_170": {
+    "baseline": 550.6,
+    "qmark": 542.8,
+    "ratio": 0.986
+   }
+  }
+ }
+}
