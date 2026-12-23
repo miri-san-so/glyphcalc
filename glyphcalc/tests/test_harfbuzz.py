@@ -532,7 +532,7 @@ def chain_lines(random_source, widths, count, prefix, integer_cap=None):
     """
     try:
         expressions = [testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
-        return [signed_chain_prefix(prefix, expression, random_source) + expression for expression in expressions]
+        return [signed_chain_prefix(prefix, expression) + expression for expression in expressions]
     except Exception as error:
         raise RuntimeError(f"chain_lines failed: {error}") from error
 
@@ -563,7 +563,7 @@ def answer_guard_lines(random_source, widths, count, prefix):
             else:
                 follower = " " + testlib.random_expression(random_source, 4, testlib.MUL_OPERATORS
                                                            + testlib.DIV_OPERATORS)
-            lines.append(signed_chain_prefix(prefix, first, random_source) + first + follower)
+            lines.append(signed_chain_prefix(prefix, first) + first + follower)
         return lines
     except Exception as error:
         raise RuntimeError(f"answer_guard_lines failed: {error}") from error
