@@ -1,14 +1,14 @@
 {
  "style": "Regular",
  "max_digits": 20,
- "lines": 89129,
+ "lines": 92256,
  "aborted_lines": 0,
  "wrong_lines": 0,
  "wrong_examples": [],
  "lookups": {
   "GLUE": {
    "defined_non_identity": 0,
-   "identity_mappings": 273,
+   "identity_mappings": 569,
    "observed": 0,
    "fraction": null,
    "fired": true,
@@ -23,25 +23,25 @@
    "reachable_but_unobserved": []
   },
   "TAG": {
-   "defined_non_identity": 322,
+   "defined_non_identity": 323,
    "identity_mappings": 1,
-   "observed": 322,
+   "observed": 323,
    "fraction": 1.0,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [],
    "unobserved_all": [],
    "unreachable": 0,
-   "reachable_defined": 322,
+   "reachable_defined": 323,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
    "reachable_but_unobserved": []
   },
   "CONFIRM": {
-   "defined_non_identity": 1053,
+   "defined_non_identity": 1055,
    "identity_mappings": 0,
-   "observed": 1022,
+   "observed": 1024,
    "fraction": 0.9706,
    "fired": true,
    "observed_not_in_program_extraction": 0,
@@ -112,7 +112,7 @@
     "xT4_9 -> cd4H_9"
    ],
    "unreachable": 31,
-   "reachable_defined": 1022,
+   "reachable_defined": 1024,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -3869,12 +3869,12 @@
   }
  },
  "never_fired": [],
- "overall_defined": 16693,
- "overall_observed": 13608,
+ "overall_defined": 16696,
+ "overall_observed": 13611,
  "overall_fraction": 0.8152,
  "overall_unreachable": 3085,
- "overall_reachable_defined": 13608,
- "overall_reachable_observed": 13608,
+ "overall_reachable_defined": 13611,
+ "overall_reachable_observed": 13611,
  "overall_reachable_fraction": 1.0,
  "reachability_failures": 0,
  "length_pairs_observed": {
@@ -26369,5 +26369,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 142.0
+ "seconds": 325.5
 }
