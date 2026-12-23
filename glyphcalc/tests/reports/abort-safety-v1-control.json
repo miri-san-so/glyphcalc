@@ -1,5 +1,5 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/fixtures/v1-control/GlyphCalc-v1-Regular.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/tests/fixtures/v1-control/GlyphCalc-v1-Regular.ttf",
  "label": "v1-control",
  "harfbuzz": "15.0.0",
  "burner_groups": 13,
@@ -811,7 +811,7 @@
    "largest_abort_free_burners": 3640
   },
   {
-   "input": "-3+5=   ",
+   "input": " -3+5=  ",
    "clean_outcome": "no_result",
    "aborted_runs": 601,
    "outcomes_after_abort": {
@@ -839,7 +839,7 @@
    "largest_abort_free_burners": 4095
   },
   {
-   "input": "-1.25-0.75=",
+   "input": " -1.25-0.75=",
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {
@@ -850,7 +850,7 @@
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 2978
+   "largest_abort_free_burners": 2730
   },
   {
    "input": "10−2−3= ",
@@ -895,7 +895,7 @@
    "largest_abort_free_burners": 4094
   },
   {
-   "input": "-99999999999999999999.99999999-99999999999999999999.99999999+99999999999999999999.5−10000000000000000000.00000001=",
+   "input": " -99999999999999999999.99999999-99999999999999999999.99999999+99999999999999999999.5−10000000000000000000.00000001=",
    "clean_outcome": "correct",
    "aborted_runs": 601,
    "outcomes_after_abort": {

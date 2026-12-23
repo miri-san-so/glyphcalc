@@ -1,5 +1,5 @@
 {
-  "runtime_seconds": 60.6,
+  "runtime_seconds": 66.2,
   "genuine_failures": 0,
   "control_failures": 32,
   "control_detects_bug": true,
@@ -264,9 +264,9 @@
       "expected_text": "512×512=262144"
     },
     {
-      "text": "-1.5+2.25-0.75=",
-      "expected_cells": 19,
-      "reference_cells": 19,
+      "text": " -1.5+2.25-0.75=",
+      "expected_cells": 20,
+      "reference_cells": 20,
       "reference_ok": true,
       "text_ok": true,
       "measured_cells": null,
@@ -274,36 +274,36 @@
       "passed": true,
       "font": "Regular",
       "editor": "textarea",
-      "input": "-1.5+2.25-0.75=",
-      "expected_text": "-1.5+2.25-0.75=0.00"
+      "input": " -1.5+2.25-0.75=",
+      "expected_text": " -1.5+2.25-0.75=0.00"
     },
     {
-      "text": "-1.5+2.25-0.75=",
-      "expected_cells": 19,
-      "reference_cells": 19,
+      "text": " -1.5+2.25-0.75=",
+      "expected_cells": 20,
+      "reference_cells": 20,
       "reference_ok": true,
       "text_ok": true,
-      "measured_cells": 19,
-      "raw_width": 456,
+      "measured_cells": 20,
+      "raw_width": 480,
       "passed": true,
       "font": "Regular",
       "editor": "contenteditable",
-      "input": "-1.5+2.25-0.75=",
-      "expected_text": "-1.5+2.25-0.75=0.00"
+      "input": " -1.5+2.25-0.75=",
+      "expected_text": " -1.5+2.25-0.75=0.00"
     },
     {
-      "text": "-1.5+2.25-0.75=",
-      "expected_cells": 19,
-      "reference_cells": 19,
+      "text": " -1.5+2.25-0.75=",
+      "expected_cells": 20,
+      "reference_cells": 20,
       "reference_ok": true,
       "text_ok": true,
-      "measured_cells": 19,
-      "raw_width": 456,
+      "measured_cells": 20,
+      "raw_width": 480,
       "passed": true,
       "font": "Regular",
       "editor": "appenddiv",
-      "input": "-1.5+2.25-0.75=",
-      "expected_text": "-1.5+2.25-0.75=0.00"
+      "input": " -1.5+2.25-0.75=",
+      "expected_text": " -1.5+2.25-0.75=0.00"
     },
     {
       "font": "Regular",
@@ -612,9 +612,9 @@
       "expected_text": "=512×512=262144"
     },
     {
-      "text": "=-1.5+2.25-0.75=",
-      "expected_cells": 20,
-      "reference_cells": 20,
+      "text": "= -1.5+2.25-0.75=",
+      "expected_cells": 21,
+      "reference_cells": 21,
       "reference_ok": true,
       "text_ok": true,
       "measured_cells": null,
@@ -622,36 +622,36 @@
       "passed": true,
       "font": "Strict",
       "editor": "textarea",
-      "input": "=-1.5+2.25-0.75=",
-      "expected_text": "=-1.5+2.25-0.75=0.00"
+      "input": "= -1.5+2.25-0.75=",
+      "expected_text": "= -1.5+2.25-0.75=0.00"
     },
     {
-      "text": "=-1.5+2.25-0.75=",
-      "expected_cells": 20,
-      "reference_cells": 20,
+      "text": "= -1.5+2.25-0.75=",
+      "expected_cells": 21,
+      "reference_cells": 21,
       "reference_ok": true,
       "text_ok": true,
-      "measured_cells": 20,
-      "raw_width": 480,
+      "measured_cells": 21,
+      "raw_width": 504,
       "passed": true,
       "font": "Strict",
       "editor": "contenteditable",
-      "input": "=-1.5+2.25-0.75=",
-      "expected_text": "=-1.5+2.25-0.75=0.00"
+      "input": "= -1.5+2.25-0.75=",
+      "expected_text": "= -1.5+2.25-0.75=0.00"
     },
     {
-      "text": "=-1.5+2.25-0.75=",
-      "expected_cells": 20,
-      "reference_cells": 20,
+      "text": "= -1.5+2.25-0.75=",
+      "expected_cells": 21,
+      "reference_cells": 21,
       "reference_ok": true,
       "text_ok": true,
-      "measured_cells": 20,
-      "raw_width": 480,
+      "measured_cells": 21,
+      "raw_width": 504,
       "passed": true,
       "font": "Strict",
       "editor": "appenddiv",
-      "input": "=-1.5+2.25-0.75=",
-      "expected_text": "=-1.5+2.25-0.75=0.00"
+      "input": "= -1.5+2.25-0.75=",
+      "expected_text": "= -1.5+2.25-0.75=0.00"
     },
     {
       "font": "Strict",
@@ -960,9 +960,9 @@
       "expected_text": "512×512=262144"
     },
     {
-      "text": "-1.5+2.25-0.75=",
-      "expected_cells": 19,
-      "reference_cells": 19,
+      "text": " -1.5+2.25-0.75=",
+      "expected_cells": 20,
+      "reference_cells": 20,
       "reference_ok": true,
       "text_ok": true,
       "measured_cells": null,
@@ -970,36 +970,36 @@
       "passed": false,
       "font": "Control",
       "editor": "textarea",
-      "input": "-1.5+2.25-0.75=",
-      "expected_text": "-1.5+2.25-0.75=0.00"
+      "input": " -1.5+2.25-0.75=",
+      "expected_text": " -1.5+2.25-0.75=0.00"
     },
     {
-      "text": "-1.5+2.25-0.75=",
-      "expected_cells": 19,
-      "reference_cells": 19,
+      "text": " -1.5+2.25-0.75=",
+      "expected_cells": 20,
+      "reference_cells": 20,
       "reference_ok": true,
       "text_ok": true,
-      "measured_cells": 15,
-      "raw_width": 360,
+      "measured_cells": 16,
+      "raw_width": 384,
       "passed": false,
       "font": "Control",
       "editor": "contenteditable",
-      "input": "-1.5+2.25-0.75=",
-      "expected_text": "-1.5+2.25-0.75=0.00"
+      "input": " -1.5+2.25-0.75=",
+      "expected_text": " -1.5+2.25-0.75=0.00"
     },
     {
-      "text": "-1.5+2.25-0.75=",
-      "expected_cells": 19,
-      "reference_cells": 19,
+      "text": " -1.5+2.25-0.75=",
+      "expected_cells": 20,
+      "reference_cells": 20,
       "reference_ok": true,
       "text_ok": true,
-      "measured_cells": 15,
-      "raw_width": 360,
+      "measured_cells": 16,
+      "raw_width": 384,
       "passed": false,
       "font": "Control",
       "editor": "appenddiv",
-      "input": "-1.5+2.25-0.75=",
-      "expected_text": "-1.5+2.25-0.75=0.00"
+      "input": " -1.5+2.25-0.75=",
+      "expected_text": " -1.5+2.25-0.75=0.00"
     },
     {
       "font": "Control",
@@ -1134,17 +1134,17 @@
       "input": "512×512="
     },
     {
-      "text": "-1.5+2.25-0.75=",
+      "text": " -1.5+2.25-0.75=",
       "text_ok": true,
-      "expected_text": "-1.5+2.25-0.75=0.00",
-      "expected_cells": 19,
+      "expected_text": " -1.5+2.25-0.75=0.00",
+      "expected_cells": 20,
       "measured_cells": null,
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
       "font": "Demo-Regular",
       "editor": "demo-textarea",
-      "input": "-1.5+2.25-0.75="
+      "input": " -1.5+2.25-0.75="
     },
     {
       "font": "Demo-Regular",
@@ -1279,17 +1279,17 @@
       "input": "=512×512="
     },
     {
-      "text": "=-1.5+2.25-0.75=",
+      "text": "= -1.5+2.25-0.75=",
       "text_ok": true,
-      "expected_text": "=-1.5+2.25-0.75=0.00",
-      "expected_cells": 20,
+      "expected_text": "= -1.5+2.25-0.75=0.00",
+      "expected_cells": 21,
       "measured_cells": null,
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
       "font": "Demo-Strict",
       "editor": "demo-textarea",
-      "input": "=-1.5+2.25-0.75="
+      "input": "= -1.5+2.25-0.75="
     },
     {
       "font": "Demo-Strict",
@@ -1424,17 +1424,17 @@
       "input": "512×512="
     },
     {
-      "text": "-1.5+2.25-0.75=",
+      "text": " -1.5+2.25-0.75=",
       "text_ok": true,
-      "expected_text": "-1.5+2.25-0.75=0.00",
-      "expected_cells": 19,
+      "expected_text": " -1.5+2.25-0.75=0.00",
+      "expected_cells": 20,
       "measured_cells": null,
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
       "font": "Demo-no-media-rule-Regular",
       "editor": "demo-textarea",
-      "input": "-1.5+2.25-0.75="
+      "input": " -1.5+2.25-0.75="
     },
     {
       "font": "Demo-no-media-rule-Regular",
@@ -1569,17 +1569,17 @@
       "input": "=512×512="
     },
     {
-      "text": "=-1.5+2.25-0.75=",
+      "text": "= -1.5+2.25-0.75=",
       "text_ok": true,
-      "expected_text": "=-1.5+2.25-0.75=0.00",
-      "expected_cells": 20,
+      "expected_text": "= -1.5+2.25-0.75=0.00",
+      "expected_cells": 21,
       "measured_cells": null,
       "typed_matches_full_reshape": true,
       "result_drawn": true,
       "passed": true,
       "font": "Demo-no-media-rule-Strict",
       "editor": "demo-textarea",
-      "input": "=-1.5+2.25-0.75="
+      "input": "= -1.5+2.25-0.75="
     },
     {
       "font": "Demo-no-media-rule-Strict",
@@ -1714,17 +1714,17 @@
       "input": "512×512="
     },
     {
-      "text": "-1.5+2.25-0.75=",
+      "text": " -1.5+2.25-0.75=",
       "text_ok": true,
-      "expected_text": "-1.5+2.25-0.75=0.00",
-      "expected_cells": 19,
+      "expected_text": " -1.5+2.25-0.75=0.00",
+      "expected_cells": 20,
       "measured_cells": null,
       "typed_matches_full_reshape": false,
       "result_drawn": true,
       "passed": false,
       "font": "Demo-no-media-rule-Control",
       "editor": "demo-textarea",
-      "input": "-1.5+2.25-0.75="
+      "input": " -1.5+2.25-0.75="
     },
     {
       "font": "Demo-no-media-rule-Control",

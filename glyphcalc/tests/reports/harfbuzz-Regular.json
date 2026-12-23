@@ -119,9 +119,21 @@
    "passed": 3000,
    "aborts": 0,
    "failures": []
+  },
+  "exhaustive": {
+   "cases": 224700,
+   "passed": 224700,
+   "aborts": 0,
+   "failures": []
+  },
+  "exhaustive-chain": {
+   "cases": 10431,
+   "passed": 10431,
+   "aborts": 0,
+   "failures": []
   }
  },
- "seconds_in_process": 66.63,
+ "seconds_in_process": 224.87,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -137,15 +149,15 @@
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 1191.8,
-  "sub": 297.6,
-  "mul": 394.5,
-  "div": 76.6,
-  "mul_grid": 4502.5,
-  "mul_512": 357.1,
-  "short_add": 261.4
+  "add": 1280.4,
+  "sub": 319.8,
+  "mul": 423.5,
+  "div": 78.4,
+  "mul_grid": 4927.1,
+  "mul_512": 403.9,
+  "short_add": 295.8
  },
- "total_cases": 55316,
+ "total_cases": 290447,
  "total_failures": 0,
  "total_aborts": 0
 }

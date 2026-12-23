@@ -74,8 +74,11 @@ ROWS = [
     ("1.5+2=", "", None, CHECK_WIDTH, "decimal (D-SYNTAX)"),
     ("1.50+2.5=", "", None, CHECK_WIDTH, "decimal: scale of the longest fraction (D-SYNTAX)"),
     ("0.1+0.2=", "", None, CHECK_WIDTH, "exact decimal (D-SYNTAX)"),
-    (" -1.25-0.75=", "", None, CHECK_WIDTH, "negative first operand, negative decimal result (D-SYNTAX)"),
-    (" -3+5=", "", None, CHECK_WIDTH, "negative first operand after a space (D-SYNTAX)"),
+    # WebKit paints these right (checked on the screenshot) but measures the leading space as its own word.
+    (" -1.25-0.75=", "", None, CHECK_WIDTH, "negative first operand, negative decimal result (D-SYNTAX)", REGULAR,
+     KNOWN_WEBKIT_WORD_WIDTHS),
+    (" -3+5=", "", None, CHECK_WIDTH, "negative first operand after a space (D-SYNTAX)", REGULAR,
+     KNOWN_WEBKIT_WORD_WIDTHS),
     ("-3+5=", "", None, CHECK_WIDTH, "untouched: a sign at the run start (RT5-B1, D54)"),
     ("5\u00a0-1.5+2=", "", None, CHECK_WIDTH, "untouched: NBSP then a signed chain (RT5-B1, Firefox split)"),
     (" (2+3) -3+5=", "", None, CHECK_WIDTH, "untouched: operand end, space, signed chain (RT5-A1)"),

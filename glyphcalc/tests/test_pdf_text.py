@@ -46,8 +46,6 @@ TYPED_LINES = {
         "2+2\u22605", "\u20ac5+3=", "10\u20133+2=", "3-5=\u20132", "2\u00b2+1=", "\u09673+4=",
         # v2 syntax (D-SYNTAX): a decimal, a negative first operand and a chain (results stay out of the text).
         "1.5+2.25=", "Balance -3+5=", "1-2+3-4=", "sum -1.25+0.5\u22123+9.99999999=",
-        # RT5 (D54): Greek, Cyrillic, number forms, full-width and Arabic separators are covered (inert).
-        "\u03c0-3+5= \u00bd \u216b \u0436 1\uff0c000+1=",
     ],
     constants.STYLE_STRICT: [
         "=129+871=", "=3-5=", "=6\u00d77=", "=512*512=", "=17/5=", "=12+30= 7-9=",

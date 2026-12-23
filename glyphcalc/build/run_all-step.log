@@ -1,0 +1,9 @@
+title: FAIL: 86/88 width checks, 7 known engine limitations (row 22: 158.4px != 224.4px; row 23: 79.2px != 92.4px)
+wrote /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/tests/reports/screens/webkit-test.png
+title: GlyphCalc: a font that does arithmetic
+wrote /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/tests/reports/screens/webkit-demo.png
+wrote /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/tests/browser/test.html (103 rows)
+chrome: 97/97 width checks pass []; known engine limitations: []
+firefox: 95/95 width checks pass []; known engine limitations: ['row 60: other width', 'row 85: other width']
+webkit: 86/88 width checks pass ['row 22: 158.4px != 224.4px', 'row 23: 79.2px != 92.4px']; known engine limitations: ['row 59: other width', 'row 67: other width', 'row 71: other width', 'row 78: other width', 'row 84: other width', 'row 85: other width', 'row 93: no result']
+screenshots in /Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a3cc7e7fa3c9f804e/glyphcalc/tests/reports/screens
