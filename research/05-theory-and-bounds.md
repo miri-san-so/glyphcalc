@@ -194,8 +194,9 @@ decidable (Schützenberger 1975; Gurari–Ibarra 1983 for functionality). So "do
 reference transducer?" is decidable in principle. This is a route to *formally verifying* a calculator
 font for all inputs up to N_max.
 
-*Realised (v3, research/v3-proof.md).* The + / − engine is proven at W = 3..8, and on the shipped font for
-operands of up to 8 digits. The proof does not build one transducer: any automaton that reads `A+B=C` left
+*Realised (v3, research/v3-proof.md).* The + / − engine is proven at W = 3..8, and on the shipped v2.0 and
+v2.1 fonts for operands of up to 8 digits, relative to a validated HarfBuzz 15.0 model and for shapings that
+complete. The proof does not build one transducer: any automaton that reads `A+B=C` left
 to right needs ≥ 10^W states (Myhill–Nerode). It runs the cascade symbolically instead, per layout, over
 decision diagrams ordered by digit column.
 

@@ -33,7 +33,10 @@ full width. It is insurance, not a result about the engines tested [D33; researc
 
 The statement in the title of the project, "a font that does arithmetic", is true in a bounded sense: for
 operands within the widths of Section 1.6, in the engines and versions tested, the fonts produced the answer or
-no answer on every input in the suites. It is not a statement about all inputs or all hosts.
+no answer on every input in the suites. It is not a statement about all inputs or all hosts. One slice is
+stronger: for + and − on a bare line with operands of up to 8 digits, the shipped v2.0 and v2.1 fonts are PROVEN
+correct for every input, relative to a model of HarfBuzz 15.0 that was validated by testing and for shapings that
+complete [Ch. 5 §5.6.1; research/v3-proof.md; draft D59].
 
 ## 8.2 What was not shown
 
@@ -45,9 +48,11 @@ Collected so that the summary cannot be read more strongly than the evidence:
   costs O(W²) per expression from the backtrack scans of the fetch lookups. Since the chain passes, a short sum
   is about 7 times slower than in v1 (`12+30=` 35 µs in v1, 238 µs now; `1+1=` 51 µs before D53, 208 µs now)
   and a 160 + 160-digit sum takes about 9 ms on HarfBuzz 15 [v2 §5; D53].
-- **No formal verification of any font.** Corollary 2c says that equivalence of rational transductions is
-  decidable, so verification for all inputs up to N_max is possible in principle. It was not attempted
-  [RT3-10; research/05 §2; v3 §2.4]. Verification here is bounded and statistical: exhaustive for small N (all
+- **No formal verification beyond + and − on a bare line.** Corollary 2c says that equivalence of rational
+  transductions is decidable, so verification for all inputs up to N_max is possible in principle. It was done
+  only for that slice, up to 8-digit operands, relative to a HarfBuzz 15.0 model and for completed shapings
+  (Ch. 5 §5.6.1); x, ÷, text around the expression, aborts and other engines were not verified [RT3-10;
+  research/05 §2; v3 §2.4]. Elsewhere, verification is bounded and statistical: exhaustive for small N (all
   2,464,200 add and subtract cases at W = 3; every 3-digit by 2-digit product), random and structured above that,
   with a rule-coverage report [D31; D43].
 - **No claim about every input at large width.** The 32,000-digit adder was checked on 3 cases per width from
@@ -145,7 +150,9 @@ would settle it.
    over a cascade with more than 2,000 glyphs and 20 top-level lookups (v3 quotes the earlier 1,524 and 14), and the need to validate the model of HarfBuzz semantics against the real
    shaper; otherwise the proof would be about the wrong machine. A staged route is in v3 §2.4: begin with the
    adder at W = 3, cross-check with `uharfbuzz` on all shapings, and if that is out of reach state the result as
-   bounded exhaustive testing [RT3-10; research/05 Corollary 2c; v3 §2.4].
+   bounded exhaustive testing [RT3-10; research/05 Corollary 2c; v3 §2.4]. Partly solved for + and −: the product
+   construction provably needs ≥ 10^W states, but symbolic simulation per layout proves the adder up to 8-digit
+   operands relative to a validated HarfBuzz 15.0 model (Ch. 5 §5.6.1). Open: x, ÷, context, other engines.
 6. **Subregular classification.** RT3 lists an exact classification of each lookup type in the subregular
    hierarchy (Chandlee et al.) as a candidate result. A type 6 lookup with backtrack and no lookahead is an
    output strictly local rule. Not attempted [RT3-3; Ch. 2 §2.4].
@@ -167,7 +174,7 @@ and a result that would decide it. The first step is a measurement, not a build 
 | Long division by a multi-digit divisor | an SRT grid with carry-save remainder, one row per quotient digit, estimated 7 to 8 passes; or binary-greedy restoring division at about 4N + 7 passes | SRT: CONJECTURED. Restoring: CONSTRUCTED, not built | the grid has the multiplier's shape and so its ops cost; CoreText growth on short inputs; the selection table and normalisation of B add rules | does a radix-10 SRT selection table with digit set {-9..9} fit a few hundred rules (paper-and-Python check), then a prototype at N = 4 and 8, exhaustive, with the abort-free assertion |
 | Operator precedence (`2+3*4=`) | a register per product term, terms in parallel, then an additive chain over fixed registers | CONSTRUCTED, not built | glyph growth per term in CoreText, already 48.25 times for one term in the release candidate | a two-term prototype and the CoreText ratio of `1+1*1=` against 64 times |
 | Brackets, depth up to 2 | depth tags, innermost first, fixed-width level results | design only | passes repeat per depth; rods of every level live in the line | depth 1 measured first; unbalanced input must show no result |
-| Formal verification | Section 8.4, problem 5 | not attempted | the cascade may blow up in a product construction | W = 3 first |
+| Formal verification | Section 8.4, problem 5 | + / − proven up to 8 digits, relative to a HarfBuzz 15.0 model (Ch. 5 §5.6.1) | x and ÷ (product digits have no small decision diagram) | extend to context and chains |
 | Multi-board fallback | already built (Section 8.1) | VERIFIED as insurance | more lookups; slower short sums | only the DirectWrite study; if long backtrack works there, boards stay archived |
 | DirectWrite study | run the Windows kit (including the multiplier, which needs `IgnoreLigatures IgnoreMarks` on type 8 and a backtrack of 42 glyphs) | not run | none; it gates the multi-board decision | the results and a D-entry |
 

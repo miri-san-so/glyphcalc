@@ -925,7 +925,7 @@ RC or 80d0e45 are from earlier builds.
 
 ---
 
-## 5.6 Formal verification: the route not yet taken
+## 5.6 Formal verification
 
 Testing establishes the absence of known failures over sampled inputs. The structure of the program offers a stronger
 route. Each fixed font computes a rational function (a finite composition of finite-state transducer passes, Chapter 3),
@@ -939,8 +939,52 @@ Two obstacles are known and are why this has not been done:
 - the passes have view semantics (`IgnoreLigatures`, `IgnoreMarks`) and output-visible context, which must be
   modelled exactly as in Chapter 3
 
-This is future work and is listed as an open problem in Chapter 8. No claim in this chapter depends on it. The tests
-should be read as strong, structured, differential testing with a positive control, and not as a proof.
+The explicit product construction is still future work, and it cannot scale: Section 5.6.1 shows that one automaton
+for the cascade needs at least 10^W states. For + and − on a bare line, a different route has since produced a
+proof relative to a model of HarfBuzz (Section 5.6.1). No other claim in this chapter depends on it. Outside that
+slice, the tests should be read as strong, structured, differential testing with a positive control, and not as a
+proof.
+
+### 5.6.1 Formal verification of the + / − engine (v3 §2.4)
+
+Labels: **PROVEN** means established for every input of the stated set by a decision procedure or a short argument,
+and for a font always *relative to the model below*. **MEASURED** means observed on the stated runs. **ARGUED** means
+reasoned, not machine-checked. Source: [research/v3-proof.md; independent review research/v3-proof-review.md;
+draft D59].
+
+We also asked whether "tested" can be strengthened to "proven" for the adder. GSUB application under HarfBuzz was
+modelled as an interpreter for the compiled tables. Its semantics are the ones the construction relies on (Chapter 3):
+Type 8 lookahead reads glyphs already rewritten in the same pass, Type 6 backtrack reads the output buffer, glyphs are
+skipped by GDEF class under the lookup flags, and lookups nest. Only the lookups that rlig can reach are read; any
+other lookup raises if it is ever applied.
+
+- **MEASURED.** The interpreter agreed glyph for glyph with uharfbuzz (HarfBuzz 15.0) on about 16 million final
+  buffers and on all 161,000 per-lookup intermediate buffers compared, with 0 disagreements and 0 aborts. On the
+  W = 3 test build, 39 of the 45 shapes were checked exhaustively; the 6 overflow shapes with 10⁷ inputs each were
+  sampled. The v2.1 font was validated separately, by the author and by the review.
+- **Method.** The font's 23 rlig lookups were then run *symbolically*: every digit is a variable, and every buffer
+  cell is a set of glyphs guarded by multi-valued decision diagrams ordered by digit column. Comparing the result
+  with exact integer arithmetic is then a canonical-form identity, and the prover asserts that every assignment
+  reaches the comparison (each cell's guards partition its path).
+- **PROVEN, relative to the model, for shapings that complete, through the display map.** For every bare line
+  `A op B =`, with op one of `+`, `-` and U+2212 and A and B each of 1 to 8 ASCII digits (leading zeros allowed),
+  the shipped v2.0 and v2.1 fonts display the line followed by exactly `str(int(A) op int(B))`: 3.7 × 10¹⁶ lines per
+  font. On test builds of the same generator with integer frame W = 8, the same holds for every operand of up to
+  8 digits (7 × 10¹⁷ lines, about 80 to 100 CPU-seconds), and a line with exactly one operand of 9 digits and the other
+  of at most 8 displays unchanged. Short signed decimal chains are proven at small widths only, and there the set of shapes that compute
+  is taken from the oracle.
+- **MEASURED.** Planted defects in the font, in the engine model, in the specification and in the checker were all
+  refuted with concrete counterexamples (8 in the author's check, 7 more in the review). On every shape small enough
+  to enumerate, the review found the prover's counterexample counts equal to brute force.
+- **PROVEN.** A single automaton for the whole cascade would need at least 10^W states, by a Myhill–Nerode argument.
+- **MEASURED.** Column-ordered symbolic simulation avoids this blow-up: every shape stayed on one path, and the
+  cost grew polynomially in W in our runs (W = 3 to 16). That is a trend, not a bound.
+
+The proof is relative to the model, which is validated by testing, not proven, and to shapings that complete, since
+operation budgets are not modelled. It covers neither multiplication and division, nor text around an expression,
+nor budget aborts, nor other HarfBuzz versions, CoreText or DirectWrite. Those remain tested properties
+(Sections 5.2 to 5.5). An independent review found the proof SOUND WITH CAVEATS and no soundness hole. Its two code
+findings, a loader that could not read v2.1 and a partition invariant that was relied on but not checked, are fixed.
 
 ---
 
@@ -958,6 +1002,8 @@ should be read as strong, structured, differential testing with a positive contr
   six-version matrix with two documented limits: the Regular backwards lines on HarfBuzz 2.6.4 and the two packed lines
   over the HarfBuzz 2.x output cap. All 13,611 reachable mappings are observed (3,085 argued unreachable). Two red-team
   rounds ran on the build; the second round's misread findings are fixed in D54 and verified by the orchestrator's full run.
+- For + and − on a bare line with operands of up to 8 digits, correctness is also PROVEN on the shipped v2.0 and
+  v2.1 fonts, relative to a HarfBuzz 15.0 model validated by testing and for shapings that complete (Section 5.6.1).
 - The evidence does not cover DirectWrite (no data), the 3,085
   mappings argued unreachable (18.5% of the defined mappings), shared policy between oracle and font, or large-width
   enumeration. Those are Section 5.5.

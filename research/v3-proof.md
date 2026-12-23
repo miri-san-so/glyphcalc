@@ -1,6 +1,7 @@
 # v3 item 2.4: formal verification of the + / − engine
 
-Track: `docs/versions/v3.md` §2.4. Branch `v3-proof`, based on main at v2.0 (c237314). Code in
+Track: `docs/versions/v3.md` §2.4. Branch `v3-proof`, started from main at v2.0 (c237314) and merged with main
+at v2.1 (06c42cb). Independent review: research/v3-proof-review.md (branch `proof-review`, merged). Code in
 `research/artifacts/v3/proof/`; it imports `glyphcalc/src` and `glyphcalc/tests/testlib.py` and changes
 nothing there. Toolchain: python3, fontTools 4.53.1, uharfbuzz 0.57.0 (HarfBuzz 15.0.0). No other package.
 
@@ -15,33 +16,47 @@ Claim labels used here:
 
 ## 0. Verdict
 
-**PROVEN at W = 3, and beyond it: W = 4, 5, 8 (full slice), W = 16 (largest shapes only), and the shipped
-v2.0 font itself for every operand length up to 8 digits.**
+**Proven, relative to a model of HarfBuzz 15.0 GSUB.** The model is an interpreter for the compiled
+tables. It was validated glyph for glyph against uharfbuzz 15.0, on about 16 million final buffers and
+on 161,000 per-lookup buffers (§3). An independent review (research/v3-proof-review.md, verdict SOUND
+WITH CAVEATS) adds new seeds, an independent checker and the v2.1 font. The statement covers every bare
+line `A op B =`, with op one of `+`, `-` and U+2212, and A and B each of 1 to n ASCII digits, leading zeros
+allowed. On every such line, the font's rlig lookups produce glyphs whose outlines read `A op B =` followed
+by exactly `str(int(A) op int(B))`. The shaping is assumed to complete (HarfBuzz's operation budgets are not
+modelled). This is proven for the shipped v2.0 font (md5 0348a9b7…) and for the shipped **v2.1** font
+(md5 a068b1c4…), each with n = 8: 3.7 × 10¹⁶ lines. It is also proven for test builds of the same generator
+with an integer frame of W = 3, 4, 5 and 8 (n = W), and with W = 16 for |A| = |B| = 16. For those test
+builds, a line where exactly one operand has W + 1 digits and the other has at most W is proven to display
+unchanged. Two- to four-operand chains with decimals and a leading sign are proven only for 1-digit integer
+parts with up to 1 fraction digit, and two-operand lines for up to 3 integer and 2 fraction digits. For the
+chains, which shapes compute is taken from the test oracle. Multiplication, division, text around the
+expression, other HarfBuzz versions, CoreText and DirectWrite remain tested, not proven.
 
-For every line that is exactly `A op B =`, with `op` one of `+`, `-`, `−` (U+2212) and A, B of 1..W digits
-(leading zeros allowed), the compiled GSUB program displays `A op B =` followed by the exact result
-(`str(A op B)`): no leading zeros, `-` when negative. When one operand has W + 1 digits, it displays the line
-unchanged. Under the model of §3, this holds for all 7.0 × 10¹⁷ such lines at W = 8, and the proof takes 77
-CPU-seconds on a laptop.
+The conditions travel with the word: wherever this document says **PROVEN** about a font, it means under
+the HarfBuzz 15.0 model of §3, for shapings that complete, and as read through the build's display map
+(§4; the review checked the display map against the glyph outlines for every glyph the slice ends on).
+
+At W = 8 the test-build result covers 7.0 × 10¹⁷ lines, and the proof takes 77 CPU-seconds on a laptop (96 to 102 with the cell-partition assertion, §8).
 
 The model is not taken on trust. It was validated glyph for glyph against uharfbuzz:
-- the final buffer, on 15.9 million shapings. This includes every input of the W = 3 slice up to 3 digits
-  (10.4 million with the overflow shapes) and every input of the shipped font with operands of up to 3 digits
-  (3.7 million), plus samples at W = 8, on the shipped font up to 8 digits, and on the extended slice;
+- the final buffer, on 15.9 million shapings. They include every input of the W = 3 slice with operands of up
+  to 3 digits (39 of the 45 W = 3 shapes exhaustively; the 6 overflow shapes with 10⁷ inputs each were sampled,
+  20,002 lines each) and every input of the shipped v2.0 font with operands of up to 3 digits (3.7 million),
+  plus samples at W = 8, on the shipped font up to 8 digits, and on the extended slice;
 - the buffer after each of the 23 rlig lookups, on 7,000 lines: 161,000 snapshots, 3,500 of the lines outside
-  the proven slice.
+  the proven slice;
+- on the shipped v2.1 font (after the loader fix): every input with operands of up to 3 digits (3,696,300 lines,
+  27/27 shapes exhaustive) plus 61,566 sampled lines up to 8 digits, and 57,500 per-lookup snapshots. With the
+  v2.0 runs that makes 19.7 million final buffers and 218,500 per-lookup snapshots, all agreeing.
 
 All of these agree. Planted defects are refuted with confirmed counterexamples (§5): 3 in the font, 3 in the
-engine model, 1 in the specification.
-
-The proof is about the + / − engine on a bare line. It does **not** cover x, ÷, aborts, CoreText, DirectWrite
-or text around the expression (§7). The extended slice (§6) adds decimals, a leading sign and chains of up to
-4 operands at small widths.
+engine model and 1 in the specification here, 7 more in the review, and a planted hole in the checker itself
+(a cell that loses an assignment) is refuted by the cell-partition assertion.
 
 So the answer to §2.4's question is **yes, at W = 3 and well past it**. That is not "bounded exhaustive
 testing": the W = 8 result covers 7 × 10¹⁷ inputs, far more than a test can run (at HarfBuzz's ~60 µs per
-shaping, exhaustive testing at W = 8 would take ~1.3 million CPU-years). One caveat sets the
-limit of the claim: the proof is only as good as the model, and the model is itself validated by testing (§4).
+shaping, exhaustive testing at W = 8 would take ~1.3 million CPU-years). One caveat sets the limit of the
+claim: the proof is only as good as the model, and the model is itself validated by testing (§4).
 
 ---
 
@@ -56,34 +71,49 @@ For every line L = `A op B =`:
 the text displayed after running F's rlig lookups on L under M is `L + str(int(A) op int(B))`.
 
 For the small-frame fonts, the theorem also covers every shape with max(|A|, |B|) = W + 1 and min(|A|, |B|) ≤ n:
-there the displayed text is L.
+there the displayed text is L. It does **not** cover both operands at W + 1 digits, any operand of W + 2 or more
+digits, or any overflow shape on the shipped fonts (W = 160 there; no overflow shape was run).
 
 | Font | Frame W | n | Shapes | Inputs covered | Verdict |
 |---|---|---|---|---|---|
-| `build/W3` | 3 | 3 (+ overflow 4) | 45 | 7.03 × 10⁷ | **PROVEN** |
-| `build/W4` | 4 | 4 (+ overflow 5) | 72 | 7.04 × 10⁹ | **PROVEN** |
-| `build/W5` | 5 | 5 (+ overflow 6) | 105 | 7.04 × 10¹¹ | **PROVEN** |
-| `build/W8` | 8 | 8 (+ overflow 9) | 240 | 7.04 × 10¹⁷ | **PROVEN** |
-| `build/W16` | 16 | 16, largest shapes only (\|A\| = \|B\| = 16) | 3 | 3.0 × 10³² | **PROVEN** |
-| shipped `glyphcalc/fonts/GlyphCalc-Regular.ttf` (v2.0, md5 0348a9b7…) | 160 | 3 (all shapes) | 27 | 3.70 × 10⁶ | **PROVEN** |
-| shipped, same file | 160 | 8, largest shapes only | 3 | 3.0 × 10¹⁶ | **PROVEN** |
-| shipped, same file | 160 | 8 (all shapes) | 192 | 3.70 × 10¹⁶ | **PROVEN** |
+| `build/v2.0/W3` | 3 | 3 (+ one operand at 4) | 45 | 7.03 × 10⁷ | **PROVEN** |
+| `build/v2.0/W4` | 4 | 4 (+ one operand at 5) | 72 | 7.04 × 10⁹ | **PROVEN** |
+| `build/v2.0/W5` | 5 | 5 (+ one operand at 6) | 105 | 7.04 × 10¹¹ | **PROVEN** |
+| `build/v2.0/W8` | 8 | 8 (+ one operand at 9) | 240 | 7.04 × 10¹⁷ | **PROVEN** |
+| `build/v2.0/W16` | 16 | 16, largest shapes only (\|A\| = \|B\| = 16) | 3 | 3.0 × 10³² | **PROVEN** |
+| shipped **v2.0** `GlyphCalc-Regular.ttf` (md5 0348a9b7…) | 160 | 3 (all shapes) | 27 | 3.70 × 10⁶ | **PROVEN** |
+| shipped v2.0, same file | 160 | 8 (all shapes) | 192 | 3.70 × 10¹⁶ | **PROVEN** |
+| `build/v2.1/W3` | 3 | 3 (+ one operand at 4) | 45 | 7.03 × 10⁷ | **PROVEN** |
+| `build/v2.1/W8` | 8 | 8 (+ one operand at 9) | 240 | 7.04 × 10¹⁷ | **PROVEN** |
+| shipped **v2.1** `GlyphCalc-Regular.ttf` (md5 a068b1c4…, main) | 160 | 3 (all shapes) | 27 | 3.70 × 10⁶ | **PROVEN** |
+| shipped v2.1, same file | 160 | 8 (all shapes) | 192 | 3.70 × 10¹⁶ | **PROVEN** |
 
-- **Small-frame fonts.** A font `build/W<W>` is the unchanged generator with W integer digits:
+Every row has one path per shape. The rows W3, W8 (both generators) and the four shipped rows were re-run with the
+cell-partition assertion of §4.5 (`results/prove_W3-v2.0_n3.json`, `prove_W8-v2.0_n8.json`, `prove_W3-v2.1_n3.json`,
+`prove_W8-v2.1_n8.json`, `prove_shipped-v2.0_n3.json`, `prove_shipped-v2.0_n8.json`, `prove_shipped-v2.1_n3.json`,
+`prove_shipped-v2.1_n8.json`): **0 broken cells** in every one. The W4, W5 and W16 rows and the older files without a
+version in the name (`prove_W3_n3.json` …, `prove_shipped_n*.json`) are the v2.0 runs from before the assertion;
+W16 was not re-run (memory budget). The review independently re-ran W8 and W16 on the v2.0 builds and v2.1 at
+n = 3 and n = 8 with its own partition check: 0 broken cells, all PROVEN.
+
+- **Small-frame fonts.** A font `build/<generator>/W<W>` is the unchanged generator with W integer digits:
   `build_font.build_font(max_digits=20, addsub_digits=W)`. Everything else is as shipped:
   - F = 8 fraction digits;
   - M = 4 chain operands;
   - x and ÷ with N = 20;
-  - 3,109 glyphs, 135 lookups.
+  - 3,109 glyphs, 135 lookups (v2.0).
 
-  `addsub_digits` is an existing parameter, so `glyphcalc/src` is untouched and the shipped build is unchanged
-  (nothing to md5-check).
-- **Shipped font.** This is the shipped binary, restricted to short operands. A `SOURCE_DATE_EPOCH=1798000000`
-  rebuild from this branch's `glyphcalc/src` is byte-identical to it (md5 0348a9b73c7cc7d500a75b542b0852b2),
-  so the proof is also about the generator's output. The small-frame builds are reproducible the same way
-  (W3 md5 393d744f612400065651ea0880a27f2f, W8 8ee1224e7445488cfa1dbb8e1eac5be5). Its 169 rods are all present.
-  Operands of up to n digits leave the high rods unread, and the proof covers what the font does with them
-  too: they must stay blank.
+  `addsub_digits` is an existing parameter, so `glyphcalc/src` is untouched. Builds are kept per generator
+  version (`build/v2.0/`, `build/v2.1/`), so a font from an older `glyphcalc/src` is never mistaken for a current one.
+  The v2.0 builds are W3 md5 393d744f612400065651ea0880a27f2f and W8 8ee1224e7445488cfa1dbb8e1eac5be5; the v2.1
+  builds are W3 852c9b8342c79c4b71f9356579fcbe52 and W8 efefb7c57ca47ec61c5673660b91604c. All are reproducible with
+  `SOURCE_DATE_EPOCH=1798000000`.
+- **Shipped fonts.** These are the shipped binaries of v2.0 (extracted from c237314 with its display map) and v2.1
+  (main), restricted to short operands. With `SOURCE_DATE_EPOCH=1798000000`, a default build from each version's
+  `glyphcalc/src` is byte-identical to that version's shipped font (v2.0 md5 0348a9b73c7cc7d500a75b542b0852b2,
+  v2.1 md5 a068b1c4d4d4ee239f6e3006747b3297), so the proof is also about the generator's output. All 169 rods are
+  present. Operands of up to n digits leave the high rods unread, and the proof covers what the font does with
+  them too: they must stay blank.
 
 **Per-pass contracts (PROVEN, under M; form (a) of §2.4).** For every integer shape of the W = 3 slice (27 shapes,
 3.7 × 10⁶ inputs), the layout and the docstring contracts of three passes hold, column by column. `contracts.py`
@@ -110,8 +140,10 @@ costs ~60 µs per shaping, so 10^(2W) inputs per shape × 3W² shapes: about 4 m
 Myhill–Nerode argument:
 - Any finite automaton that reads the displayed line left to right and accepts exactly the correct lines
   `A+B=C`, with |A|, |B| ≤ W, needs at least 10^W states.
-- Take two different prefixes `A+` and `A'+`. The suffix `0=A` is accepted after the first and rejected after the
-  second, so no two of the 10^W prefixes may share a state.
+- Take two different W-digit strings A and A' (leading zeros allowed). The suffix `0=` + str(int(A)) is accepted
+  after `A+` and rejected after `A'+`, because distinct W-digit strings have distinct values. So no two of the
+  10^W prefixes may share a state. (The pairs (`A+`, `0=` + str(int(A))) form a fooling set, so the bound holds
+  for nondeterministic automata too.)
 - The same bound holds for any one-way transducer that computes the result in a single left-to-right sweep.
 
 So a monolithic automaton has about 10³ states at W = 3 (feasible), 10⁸ at W = 8 (beyond a Python tool) and
@@ -187,29 +219,53 @@ The semantics follow HarfBuzz 15.0's `apply_forward` / `apply_backward` and `hb-
   - It has no mark filtering set. The model supports one, but no run exercised it.
 - **Format 2 class 0** is every glyph absent from the ClassDef, as in `get_class`.
 - **Type 3** under feature value 1 selects alternate 0 (CLOSURE, a no-op).
+- **Only what rlig can reach is read.** The model loads the lookups reachable from the rlig feature, directly
+  or through SubstLookupRecords (in any script). Every other lookup is loaded as an *unreachable* stub, and
+  applying or nesting a stub raises. v2.1 added Type 4 ligature lookups under the off-by-default ss02 (D55),
+  which the first version of the loader refused to read, so it could not load v2.1 at all (review ISSUE 1,
+  fixed). With the stub, an unmodelled lookup can never be skipped silently. `test_path_split.py` checks that
+  applying a stub raises.
 - **Not modelled:** max_ops / max_len budgets and aborts, unsafe-to-break flags (no glyph effect), Unicode
-  normalisation, and default-ignorables. Type 4 and Type 5 lookups raise an error; the font has none.
-  Input sequences longer than one glyph also raise; the font has none.
+  normalisation, and default-ignorables. Type 4 and Type 5 lookups raise an error if reachable from rlig;
+  neither font has one there. Input sequences longer than one glyph also raise; the fonts have none.
+- **Path splits.** A decision whose output length differs between assignments splits the path
+  (`forward_pass`, `restrict_cells`). No proven shape ever splits (one path per shape in every run), so the
+  proofs never execute that branch (review ISSUE 7). `test_path_split.py` exercises it on a purpose-built font:
+  a value-dependent Type 2 insertion followed by a Type 6 rule whose backtrack reads the inserted glyphs. All
+  1,100 two- and three-digit lines split into 4 and 8 paths and agree with uharfbuzz glyph for glyph; the
+  paths partition the inputs and every cell partitions its path guard (MEASURED,
+  `results/test_path_split.json`). A `restrict_cells` that does not conjoin the path guard makes the test fail.
 
 **Validation against uharfbuzz (MEASURED).** `validate_model.py`, HarfBuzz 15.0.0, the same TTF file, glyph ids
 compared.
 
 | Check | Font | Lines | Disagreements |
 |---|---|---|---|
-| Final buffer, model vs uharfbuzz (every input of the slice; 39/45 shapes exhaustive, 20,000 random inputs + 2 corners for each of the 6 overflow shapes with 10⁷ inputs) | W3 | 10,416,312 | **0** |
-| Same lines, uharfbuzz decoded vs testlib `Oracle.render` | W3 | 10,416,312 | **0** |
-| Per pass: buffer after **each of the 23 rlig lookups** (HarfBuzz `end lookup N` messages) | W3 | 4,000 lines × 23 = 92,000 snapshots | **0** |
-| of which beyond the proven slice (testlib generators: 790 with decimals, 797 x or ÷, 1,834 with text before/after) | W3 | 2,000 lines | **0** |
-| Final buffer, model vs uharfbuzz and vs Oracle (30/240 shapes exhaustive, i.e. \|A\| + \|B\| ≤ 5; 2,000 random inputs + 2 corners for every other shape) | W8 | 1,716,720 | **0** |
-| Per pass, after each of the 23 rlig lookups (500 of the lines beyond the slice) | W8 | 1,000 lines × 23 = 23,000 snapshots | **0** |
-| Final buffer, model vs uharfbuzz and vs Oracle, every input with ≤ 3-digit operands (27/27 shapes exhaustive) | shipped | 3,696,300 | **0** |
-| Final buffer, operands of up to 8 digits (shapes with ≤ 10³ inputs exhaustive, 300 random + 2 corners for the rest) | shipped | 61,566 | **0** |
-| Final buffer, extended slice (§6), 20 random lines per shape, model vs uharfbuzz and vs Oracle | W3 | 45,540 | **0** |
-| Per pass, after each of the 23 rlig lookups (1,000 of the lines beyond the slice) | shipped | 2,000 lines × 23 = 46,000 snapshots | **0** |
-| **Total** | | **15,936,438 final buffers; 7,000 lines × 23 = 161,000 per-pass snapshots** | **0** |
+| Final buffer, model vs uharfbuzz (every input of the slice; 39/45 shapes exhaustive, 20,000 random inputs + 2 corners for each of the 6 overflow shapes with 10⁷ inputs) | W3 (v2.0 build) | 10,416,312 | **0** |
+| Same lines, uharfbuzz decoded vs testlib `Oracle.render` | W3 (v2.0 build) | 10,416,312 | **0** |
+| Per pass: buffer after **each of the 23 rlig lookups** (HarfBuzz `end lookup N` messages) | W3 (v2.0 build) | 4,000 lines × 23 = 92,000 snapshots | **0** |
+| of which beyond the proven slice (testlib generators: 790 with decimals, 797 x or ÷, 1,834 with text before/after) | W3 (v2.0 build) | 2,000 lines | **0** |
+| Final buffer, model vs uharfbuzz and vs Oracle (30/240 shapes exhaustive, i.e. \|A\| + \|B\| ≤ 5; 2,000 random inputs + 2 corners for every other shape) | W8 (v2.0 build) | 1,716,720 | **0** |
+| Per pass, after each of the 23 rlig lookups (500 of the lines beyond the slice) | W8 (v2.0 build) | 1,000 lines × 23 = 23,000 snapshots | **0** |
+| Final buffer, model vs uharfbuzz and vs Oracle, every input with ≤ 3-digit operands (27/27 shapes exhaustive) | shipped v2.0 | 3,696,300 | **0** |
+| Final buffer, operands of up to 8 digits (shapes with ≤ 10³ inputs exhaustive, 300 random + 2 corners for the rest) | shipped v2.0 | 61,566 | **0** |
+| Final buffer, extended slice (§6), 20 random lines per shape, model vs uharfbuzz and vs Oracle | W3 (v2.0 build) | 45,540 | **0** |
+| Per pass, after each of the 23 rlig lookups (1,000 of the lines beyond the slice) | shipped v2.0 | 2,000 lines × 23 = 46,000 snapshots | **0** |
+| **Total, v2.0 fonts** | | **15,936,438 final buffers; 7,000 lines × 23 = 161,000 per-pass snapshots** | **0** |
+| Final buffer, model vs uharfbuzz and vs Oracle, every input with ≤ 3-digit operands (27/27 shapes exhaustive) | **shipped v2.1** | 3,696,300 | **0** |
+| Per pass, after each of the 23 rlig lookups (1,000 of the lines beyond the slice) | **shipped v2.1** | 2,000 lines × 23 = 46,000 snapshots | **0** |
+| Final buffer, operands of up to 8 digits (shapes with ≤ 10³ inputs exhaustive, 300 random + 2 corners for the rest) | **shipped v2.1** | 61,566 | **0** |
+| Per pass (250 of the lines beyond the slice) | **shipped v2.1** | 500 lines × 23 = 11,500 snapshots | **0** |
 
 uharfbuzz reported no abort on any shaping of the `validate_model.py` runs (they count aborts), so the unmodelled
 budgets never bound there.
+
+**Independent re-validation (review §3, MEASURED).** The review re-ran `validate_model.py` on the v2.0 W3 build
+with a new seed (10,416,312 lines and 23,000 per-pass snapshots, 0 disagreements); validated the v2.1 font with
+its own uharfbuzz loop and a Python-integer oracle (114,318 lines at n = 3 and 24,966 at n = 8, 0 mismatches;
+9,200 per-pass snapshots, 0 disagreements); and ran a checker written from scratch with no repository imports
+(16,312 adversarial and random lines on each of v2.0 and v2.1, and 5,816 on W3, 0 mismatches; with a
+deliberately wrong oracle it fails every line, so it can fail).
 
 Three things follow from the table:
 - The per-pass trace checks each **lookup** separately. A model error in one pass cannot hide behind a later pass
@@ -224,8 +280,9 @@ Three things follow from the table:
 ## 4. What the proof rests on (trust base)
 
 1. **The model M is HarfBuzz.** MEASURED, not proven: §3's validation.
-   - At W = 3, and on the shipped font up to 3 digits, it covers every input exhaustively, glyph for glyph.
-   - At W = 8 it is exhaustive for |A| + |B| ≤ 5 and sampled above that. On the shipped font up to 8 digits it is
+   - On the v2.0 W3 build it covers 39 of the 45 shapes exhaustively (the 6 overflow shapes with 10⁷ inputs were
+     sampled), and on the shipped v2.0 and v2.1 fonts every input with operands of up to 3 digits, glyph for glyph.
+   - At W = 8 it is exhaustive for |A| + |B| ≤ 5 and sampled above that. On the shipped fonts up to 8 digits it is
      sampled. The per-pass trace adds 161,000 snapshots.
    - The semantic rules in §3 are uniform: no special case depends on W or on the digits.
 
@@ -236,14 +293,20 @@ Three things follow from the table:
    indirectly: every one of the 15.9 million validation inputs evaluates the symbolic result through these MDDs and
    agrees with HarfBuzz.
 3. **The display map** of the build (`*.display.json`, written by `build_font`) says what each glyph shows. The
-   space glyph shows U+0020, the only space-like character a proven line contains.
+   space glyph shows U+0020, the only space-like character a proven line contains. The review checked it against
+   the TTF's own outlines for every glyph that can appear in a final buffer of the slice (W3 n = 3, v2.1 n = 8):
+   0 problems. So for the slice this item is checked, not trusted (glyf outlines only; not COLR or a browser).
+5. **Every assignment is compared.** The final comparison reads each assignment of a path through every cell's
+   guards; an assignment missing from a cell would be compared nowhere, and the proof would be vacuous for it.
+   `prove_shape` now asserts that the guards of every final cell are pairwise disjoint and cover the path guard,
+   and a violation makes the shape REFUTED (review ISSUE 2). PROVEN: 0 broken cells in every run of §1.
 4. **The specification** is ordinary arithmetic, cross-checked against the oracle on every validated input.
 
 ---
 
 ## 5. The checker can fail (mutation check)
 
-`mutation_check.py` (W = 3 font, operands of up to 2 digits plus the overflow shapes, 24 shapes) plants one
+`mutation_check.py` (v2.0 W3 build, operands of up to 2 digits plus the overflow shapes, 24 shapes) plants one
 defect at a time. Each must be REFUTED. A font or engine mutant's counterexample is confirmed by running the
 mutated model on that line; a spec mutant's is confirmed by the oracle siding with the real model. All 8 behave
 as required (MEASURED, `results/mutation_check_W3_n2.json`):
@@ -258,6 +321,26 @@ as required (MEASURED, `results/mutation_check_W3_n2.json`):
 | engine: lookup flags ignored (no IgnoreLigatures) | REFUTED | 18/24 | `0+0=⁇` / `0+0=0` |
 | engine: Type 6 backtrack reads the input, not the output | REFUTED | 12/24 | `0+0=` / `0+0=0` |
 | spec: + specified as A + B + 1 | REFUTED | 4/24 | model `0+0=0`, oracle `0+0=0`, spec `0+0=1` |
+
+**Re-run on the v2.1 W3 build, with a ninth mutant** (`results/mutation_check_W3-v2.1_n2.json`, MEASURED): the
+control is PROVEN and all 8 defects are REFUTED with the same confirmed counterexamples and the same counts
+(2,940; 3,560; 3,335,640; 36,300; 3,336,300; 36,300; 12,100 counterexamples). The ninth mutant attacks the
+checker, not the font:
+
+| Mutant | Verdict | Shapes refuted | Counterexamples | Broken cells |
+|---|---|---|---|---|
+| checker: one final cell of every path loses one glyph's guard | REFUTED | 24/24 | **0** | 24 |
+
+With 0 counterexamples, this mutant would have been PROVEN without the cell-partition assertion of §4.5: the
+dropped assignments are compared nowhere. The assertion turns that vacuous pass into a refutation.
+
+**The review's seven further mutants** (research/v3-proof-review.md §5, MEASURED; W3, n = 3 with overflow,
+45 shapes) are narrower: one table entry of RIPPLE or FETCH_2, a NORMALIZE carry dropped only into the tens
+column, a ZEROS lookahead one element short, and SEAL rules that fire only when the result is exactly 0 or
+exactly −7 (fewer than 0.004% of the inputs). All seven are refuted with counterexamples confirmed by a
+concrete run. On the 18 shapes small enough to enumerate, the prover's counterexample **count** equals the
+brute-force count exactly, and for three of them it equals a closed form over all 45 shapes. So the mismatch
+guard is neither over- nor under-approximated.
 
 The three engine mutants matter most. They show that the proof depends on exactly the HarfBuzz details §2.4
 named as risks: Type 8 lookahead on rewritten glyphs, IgnoreLigatures, and output-sensitive backtrack. They
@@ -284,16 +367,19 @@ In each case the first contract that breaks is the pass that holds the defect.
 
 - A leading sign needs a space before it (RT5-B1), so a signed line starts with one space.
 - Some shapes must show nothing: the hyphen guard (two consecutive ASCII `-` operators) and the other syntax
-  rules. Whether a shape computes depends on its layout only. It is read from the Oracle on one probe line
-  per shape, and such a shape is then proven to display unchanged.
+  rules. Whether a shape computes is **not** independently specified: it is read from testlib's Oracle on one
+  probe line per shape (all digits 1), on the ASSUMPTION that the decision depends on the layout only. A shape
+  the Oracle rejects is then proven to display unchanged. That part of §6 is therefore circular with respect to
+  the Oracle (review ISSUE 8): what is proven is "the font computes exactly the shapes the Oracle computes, and
+  computes them correctly", not that the Oracle's choice of shapes is the right one.
 - The result is specified by exact arithmetic: scale = the longest fraction; P − N, where P and N are the sums
   of the positive and negative terms (multi-operand ripple, carries up to M − 1); then sign, integer part
   without leading zeros, and `.` + scale digits. The result is never `-0`.
 
-| Font | Operands | Integer digits | Fraction digits | Shapes (computing) | Inputs | Verdict | Sampled vs uharfbuzz / Oracle |
+| Font | Operands | Integer digits | Fraction digits | Shapes (computing, per the Oracle) | Inputs | Verdict | Sampled vs uharfbuzz / Oracle |
 |---|---|---|---|---|---|---|---|
-| W3 | 2..4 | 1 | 0..1 | 1,548 (1,284) | 1.19 × 10¹⁰ | **PROVEN** | 30,960 lines (20 per shape): 0 / 0 |
-| W3 | 2 | 1..3 | 0..2 | 729 (729) | 1.37 × 10¹¹ | **PROVEN** | 14,580 lines (20 per shape): 0 / 0 |
+| W3 (v2.0 build) | 2..4 | 1 | 0..1 | 1,548 (1,284) | 1.19 × 10¹⁰ | **PROVEN**, computing set from the Oracle | 30,960 lines (20 per shape): 0 / 0 |
+| W3 (v2.0 build) | 2 | 1..3 | 0..2 | 729 (729) | 1.37 × 10¹¹ | **PROVEN**, computing set from the Oracle | 14,580 lines (20 per shape): 0 / 0 |
 
 ---
 
@@ -307,6 +393,10 @@ In each case the first contract that breaks is the pass that holds the defect.
   - A product's middle digit has no small MDD under any variable order: Bryant 1991 proves the exponential lower
     bound for binary multiplication.
   - The approach would still work at small N (N ≤ 4 or so), but it does not scale the way + / − does.
+- **Overflow beyond one operand at W + 1.** Only shapes with exactly one operand of W + 1 digits and the other of
+  at most n digits are proven to display unchanged, and only on the test builds. Both operands at W + 1, any
+  operand of W + 2 or more digits, and the shipped fonts' 161-digit overflow are tested, not proven.
+- **Which chain shapes compute.** Taken from testlib's Oracle (§6), not independently specified.
 - **Decimals, signs, chains beyond §6's widths.** Proven only at the small widths of §6. Longer chains and
   fractions are expected to behave like §2 (column order, linear MDDs) but were not run. ARGUED.
 - **Context around the expression.** Not proven: text before or after, several expressions on a line, the RT1–RT5
@@ -321,8 +411,11 @@ In each case the first contract that breaks is the pass that holds the defect.
   here (research/01), but that is ARGUED, not checked. The proof says nothing about CoreText.
 - **The Strict and LCD builds.** Not run. The tool takes any TTF; they differ in the boundary rules (not exercised by
   a bare line) and COLR layers (no GSUB effect).
-- **Rendering.** The proof ends at the glyph sequence and the display map. Outlines, advances and what a browser
+- **Rendering.** The proof ends at the glyph sequence and the display map. The review checked the display map
+  against the glyf outlines for the slice's final glyphs; COLR layers, advances in context and what a browser
   paints are tested elsewhere (D25–D27, the outline decoder).
+- **Layouts that depend on digit values.** None occurs in the slice. The path-split code that would handle one is
+  checked only by the unit test of §3, not by any proof run.
 
 ---
 
@@ -347,12 +440,28 @@ seconds are the better measure.
 | W3 font, chains: M ≤ 4, i = 1, f ≤ 1 (§6), under load | 1,548 | 1.2 × 10¹⁰ | 845 | 409 | 176 MB | | 1,129 | 1 |
 | baseline: exhaustive uharfbuzz + model + Oracle, W3, under load | 45 | 1.04 × 10⁷ checked | 612 | (2 workers) | | | | |
 
+**With the cell-partition assertion** (§4.5; these runs were made at 00:00–00:05 IST, load average about 8–11):
+
+| Run | Shapes | Inputs | Wall s | CPU s | Peak RSS | Largest cell MDD | Paths / shape | Broken cells |
+|---|---|---|---|---|---|---|---|---|
+| W3, v2.0 build | 45 | 7.0 × 10⁷ | 2.0 | 2.0 | 85 MB | 441 | 1 | 0 |
+| W3, v2.1 build | 45 | 7.0 × 10⁷ | 2.2 | 2.2 | 82 MB | 441 | 1 | 0 |
+| W8, v2.0 build | 240 | 7.0 × 10¹⁷ | 106.8 | 101.7 | 333 MB | 1,711 | 1 | 0 |
+| W8, v2.1 build | 240 | 7.0 × 10¹⁷ | 100.0 | 96.3 | 346 MB | 1,711 | 1 | 0 |
+| shipped v2.0, n = 3 | 27 | 3.7 × 10⁶ | 2.6 | 2.6 | 112 MB | 441 | 1 | 0 |
+| shipped v2.0, n = 8 | 192 | 3.7 × 10¹⁶ | 97.8 | 92.2 | 377 MB | 1,711 | 1 | 0 |
+| shipped v2.1, n = 3 | 27 | 3.7 × 10⁶ | 1.9 | 1.9 | 108 MB | 441 | 1 | 0 |
+| shipped v2.1, n = 8 | 192 | 3.7 × 10¹⁶ | 95.8 | 91.9 | 379 MB | 1,711 | 1 | 0 |
+
+The assertion costs about 25 to 40% at n = 8 (77 → 96–102 CPU-seconds at W = 8), part of it from the higher
+load. v2.1 changes nothing the + / − slice reaches: the same shapes give the same diagram sizes.
+
 Fitted on W = 4..8, total CPU grows like W^3.9: about W² shapes, each costing about W². The largest single shape
 grows like W^2.6 (W = 8 → 16). Extrapolated, n = W = 16 on the full slice would take about 20 CPU-minutes.
 This was not run.
 
 **Where the cost comes from.**
-- **No exponential term.** Every shape stays one path, so the layout never forks. The per-cell MDDs grow roughly
+- **No exponential term in our runs.** Every shape stayed one path (W = 3 to 16), so the layout never forked. The per-cell MDDs grow roughly
   linearly (441 → 3,735 nodes from W = 3 to 16).
 - **Count of runs.**
   - The number of shapes is 3·W² (plus the overflow shapes).
@@ -371,7 +480,8 @@ This was not run.
 
   FETCH is cheap (0.03 s): its windows are long, but every cell in them has a single glyph.
 - **The comparison step** (length classes × characters) adds 25 to 40% on top of the simulation.
-- **Total time** grows like W³ to W⁴ for the full slice (shapes × per-shape cost), not like 10^W.
+- **Total time** grew like W³ to W⁴ for the full slice in our runs (shapes × per-shape cost), not like 10^W. This is
+  a measured trend for W = 3 to 16, not a proven bound.
 - **Memory** is the first limit. The package never garbage-collects nodes or clears its operation caches within a
   shape, so the largest W = 16 shape peaks at 1.1 GB. A W = 32 shape would exceed the 3 GB this run was
   allowed (~4× the nodes), so it was not attempted. Clearing caches between passes is the obvious next step.
@@ -383,17 +493,24 @@ This was not run.
 
 ## 9. Verdict
 
-**PROVEN at W = 3, and up to W = 8 for the full slice, under a HarfBuzz model that agrees with uharfbuzz on every
-input of the W = 3 slice (15.9 million shapings in all) and on every one of 161,000 per-lookup snapshots.** The method is symbolic simulation over
-column-ordered MDDs, not enumeration. It scales polynomially: the W = 8 proof takes 77 CPU-seconds for 7 × 10¹⁷
-inputs, and a monolithic transducer (form (b)) is shown to need ≥ 10^W states. On the shipped v2.0 font it proves
-every + / − line with operands of up to 8 digits (3.7 × 10¹⁶ inputs).
+**PROVEN at W = 3, and up to W = 8 for the full slice, relative to the HarfBuzz 15.0 model of §3, for shapings
+that complete, and as read through the display map.** The model agrees with uharfbuzz on 15.9 million final
+buffers on the v2.0 fonts (39 of the 45 W = 3 shapes exhaustively; the 6 overflow shapes sampled), on
+3,757,866 on v2.1, and on every one of 218,500 per-lookup snapshots (161,000 on v2.0, 57,500 on v2.1). The method is symbolic
+simulation over column-ordered MDDs, not enumeration. Its cost grew polynomially in W in our runs (W = 3 to 16):
+the W = 8 proof takes 77 to 102 CPU-seconds for 7 × 10¹⁷ inputs. A monolithic transducer (form (b)) provably needs
+≥ 10^W states. On the shipped **v2.0** (md5 0348a9b7…) and **v2.1** (md5 a068b1c4…) fonts it proves every + / −
+line with operands of up to 8 digits (3.7 × 10¹⁶ inputs each). An independent review found the proof SOUND WITH
+CAVEATS; its two code findings (the v2.1 loader, the unchecked cell partition) are fixed and its wording
+findings are applied here.
 
 Recommendations for v3:
-- Keep `prove_addsub.py --frame 3/8` and `mutation_check.py` as a fast regression proof next to the exhaustive
-  test. The W = 3 and W = 8 runs take about 2 s and 80 s. They read only the compiled TTF.
-- Re-run the tool on the v3 tiered-rod build (item 2.2), which changes FETCH, before adoption. The tool needs
-  no change for that: it reads whatever GSUB the font has.
+- Keep `prove_addsub.py --frame 3/8`, `mutation_check.py` and `test_path_split.py` as a fast regression proof
+  next to the exhaustive test. The W = 3 and W = 8 runs take about 2 s and 100 s. They read only the compiled TTF.
+- Re-run the tool on the v3 tiered-rod build (item 2.2), which changes FETCH, before adoption. The loader reads
+  only what rlig can reach, so new display features do not block it (they did for v2.1 before the fix). A new
+  lookup type reachable from rlig, or a layout that depends on digit values, would need model work: the first
+  raises, the second runs code that only the unit test of §3 has exercised.
 - x and ÷ remain tested, not proven (§7).
 
 ---
@@ -404,37 +521,76 @@ Recommendations for v3:
 > HarfBuzz was modelled as an interpreter for the compiled tables. Its semantics are the ones the
 > construction relies on: Type 8 lookahead reads glyphs already rewritten in the same pass, Type 6 backtrack
 > reads the output buffer, glyphs are skipped by GDEF class under the lookup flags, and lookups nest. The
-> interpreter agreed glyph for glyph with uharfbuzz (HarfBuzz 15.0) on 15.9 million shapings and on all
+> interpreter agreed glyph for glyph with uharfbuzz (HarfBuzz 15.0) on about 16 million shapings and on all
 > 161,000 per-lookup intermediate buffers we compared. We then ran the font's 23 lookups *symbolically*: every
 > digit is a variable, and every buffer cell is a set of glyphs guarded by multi-valued decision diagrams
 > ordered by digit column. Comparing the result with exact integer arithmetic is then a canonical-form
 > identity. In this model the + / − engine is **proven** correct for every two-operand expression on a bare
-> line with operands of up to 8 digits (7 × 10¹⁷ inputs, about 80 CPU-seconds), and so is the shipped font for
-> operands of up to 8 digits. Planted defects in the font, in the engine model and in the specification were
-> all refuted with concrete counterexamples. A single automaton for the whole cascade would need at least
-> 10^W states, by a Myhill–Nerode argument. Column-ordered symbolic simulation avoids this, and its cost grows
-> polynomially in W. The proof is relative to the model, which is validated by testing, not proven. It covers
-> neither multiplication and division, nor text around an expression, nor budget aborts, nor CoreText. Those
-> remain tested properties.
+> line with operands of up to 8 digits (7 × 10¹⁷ inputs, about 80 to 100 CPU-seconds), and so are the shipped v2.0
+> and v2.1 fonts for operands of up to 8 digits. Planted defects in the font, in the engine model and in the
+> specification were all refuted with concrete counterexamples. A single automaton for the whole cascade
+> would need at least 10^W states, by a Myhill–Nerode argument. Column-ordered symbolic simulation avoids
+> this, and its cost grew polynomially in W in our runs (W = 3 to 16). The proof is relative to the model,
+> which is validated by testing, not proven, and to shapings that complete, since operation budgets are not
+> modelled. It covers neither multiplication and division, nor text around an expression, nor budget aborts,
+> nor CoreText. Those remain tested properties.
 
 Claims in that paragraph and where they come from:
-- "proven … up to 8 digits": PROVEN under the model, §1.
-- "agreed … 15.9 million … 161,000": MEASURED, §3.
+- "agreed … about 16 million … 161,000": MEASURED, §3 (v2.0 fonts; v2.1 adds 3,757,866 lines and 57,500 snapshots).
+- "proven … up to 8 digits", "the shipped v2.0 and v2.1 fonts": PROVEN under the model, for completed
+  shapings, through the display map, §1.
+- "planted defects … all refuted": MEASURED, §5 (8 here, 7 in the review, 1 against the checker).
 - "≥ 10^W states": PROVEN, §2.
-- "polynomially": MEASURED trend over W = 3..16, §8, plus ARGUED from one path per shape.
+- "grew polynomially … in our runs": MEASURED, §8; one path per shape was observed, not proven.
+
+---
+
+## 10a. Draft decision-log entry (not yet in DECISION-LOG.md)
+
+**D59. Formal verification of + / − (proof relative to a validated HarfBuzz 15.0 model).**
+
+- **Before.** The + / − engine was *tested*: exhaustively for short operands (D33: 2.46 million cases at N = 3),
+  randomly for long ones, plus abort sweeps. "For all inputs up to the width" was a research item (v3 §2.4),
+  and research/05 Corollary 2c argued it decidable in principle through one transducer.
+- **After.** It is *proven* relative to a model of HarfBuzz 15.0 GSUB, for shapings that complete, through the
+  display map. For every bare `A op B =` (op `+`, `-`, U+2212; 1 ≤ |A|, |B| ≤ n, leading zeros allowed) the
+  font displays the line followed by exactly `str(int(A) op int(B))`. Proven for the shipped v2.0 and v2.1 fonts
+  with n = 8 (3.7 × 10¹⁶ lines each), for test builds with W = 3, 4, 5, 8 (n = W, plus one operand at W + 1
+  displaying unchanged) and W = 16 (|A| = |B| = 16 only), and for short signed decimal chains (§6; which chain
+  shapes compute is taken from the Oracle). The method is symbolic simulation over column-ordered MDDs; one
+  transducer (form (b)) is rejected because it provably needs ≥ 10^W states. x, ÷, text around the expression,
+  aborts, other HarfBuzz versions, CoreText and DirectWrite stay tested, not proven.
+- **Evidence.**
+  - Proofs: research/artifacts/v3/proof/results/prove_*.json, all PROVEN, one path per shape, 0 broken cell
+    partitions (asserted since the review). W = 8: 7.0 × 10¹⁷ inputs in 77 to 102 CPU-seconds.
+  - Model validation (MEASURED): 15.9 million final buffers and 161,000 per-lookup snapshots on the v2.0 fonts,
+    3,757,866 lines and 57,500 snapshots on v2.1, 0 disagreements with uharfbuzz 15.0 and 0 with the Oracle, 0 aborts.
+  - Mutants: 7 planted defects (3 font, 3 engine, 1 spec) all REFUTED with confirmed counterexamples; a checker
+    mutant that drops an assignment from a cell is REFUTED only by the partition assertion (0 counterexamples);
+    the review's 7 narrower mutants all REFUTED, with prover counterexample counts equal to brute force.
+  - Independent review: research/v3-proof-review.md, verdict SOUND WITH CAVEATS, no soundness hole. Its issues 1
+    (v2.1 loader) and 2 (partition invariant) are fixed in code, 7 (path split) has a unit test, and 3–6, 8, 9
+    (wording) are applied in this document.
+- **Status.** Research result on branch `v3-proof`. No font change. The proof is a regression check to re-run on
+  any GSUB change to + / − (first: v3 tiered rods, §2.2).
 
 ---
 
 ## 11. Reproduction
 
     cd research/artifacts/v3/proof
-    python3 build_fonts.py --frames 3,4,5,8,16          # small-frame fonts into build/ (git-ignored)
-    python3 prove_addsub.py --frame 3 --width 3         # results/prove_W3_n3.json        (~2 s)
-    python3 prove_addsub.py --frame 8 --width 8         # results/prove_W8_n8.json        (~80 s)
+    python3 build_fonts.py --frames 3,4,5,8,16          # small-frame fonts into build/<generator>/ (git-ignored)
+    python3 test_path_split.py                          # path splits and unreachable lookups vs uharfbuzz (~5 s)
+    python3 prove_addsub.py --frame 3 --width 3         # results/prove_W3-v2.1_n3.json   (~2 s)
+    python3 prove_addsub.py --frame 8 --width 8         # results/prove_W8-v2.1_n8.json   (~100 s)
     python3 prove_addsub.py --frame 16 --width 16 --diagonal
     python3 prove_addsub.py --shipped --width 3         # the shipped TTF
     python3 prove_addsub.py --shipped --width 8 --diagonal
-    python3 prove_addsub.py --shipped --width 8         # 192 shapes, ~70 s
+    python3 prove_addsub.py --shipped --width 8         # v2.1, 192 shapes, ~70 s
+    # v2.0: git show c237314:glyphcalc/fonts/GlyphCalc-Regular.ttf > build/shipped-v2.0/GlyphCalc-Regular.ttf
+    #       git show c237314:glyphcalc/build/GlyphCalc-Regular.display.json > build/shipped-v2.0/GlyphCalc-Regular.display.json
+    python3 prove_addsub.py --ttf build/shipped-v2.0/GlyphCalc-Regular.ttf \
+        --display build/shipped-v2.0/GlyphCalc-Regular.display.json --label shipped-v2.0 --frame 160 --no-overflow --width 8
     python3 validate_model.py --frame 3 --width 3 --trace 4000          # ~11 min, 2 workers
     python3 validate_model.py --frame 8 --width 8 --max-inputs 100000 --samples 2000 --trace 1000   # ~5 min
     python3 validate_model.py --shipped --width 3 --trace 2000          # ~14 min, exhaustive
@@ -455,6 +611,8 @@ Files:
 | `validate_model.py` | model vs uharfbuzz |
 | `mutation_check.py` | planted defects |
 | `contracts.py` | per-pass contracts |
+| `test_path_split.py` | unit test of path splits and unreachable-lookup stubs |
+| `../proof-review/` | the independent review's code and results (research/v3-proof-review.md §8) |
 | `build_fonts.py` | small-frame fonts |
 | `proof_constants.py` | shared strings |
 | `results/*.json` | every run quoted here |
