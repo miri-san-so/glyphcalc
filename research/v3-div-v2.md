@@ -51,7 +51,7 @@ K is the largest that keeps the worst growth ≤ 64× (HANDOFF §2 target).
   New result glyphs (hidden / sealed / visible, joining SEAL's and REVEAL's families): the empty glyph
   `hNull` (§1.4, `ss02` only), the barred 0 and 9 (`hBar0`, `hBar9`; v2.1 has barred 1–8 only) and
   the cut marker `hCut` / `hsCut` / `resCut` (§1.6).
-- **Lookups**: 16 new top-level lookups between MUL_READ and LOCAL (KDIV_COPY, EXPAND, FILL_B, CASCADE,
+- **Lookups**: 18 new top-level lookups between MUL_READ and LOCAL (KDIV_COPY, EXPAND, FILL_B, CASCADE,
   QREAD, RREAD, EQ0..EQ8, DECIDE, STATUS, FREAD), all Type 8 except EXPAND (Type 2, context-free), and
   one display lookup KDIV_FORM (`ss02` only, after CONFIRM). TAG, CONFIRM, PAD and ZEROS get extra rules;
   SEAL and REVEAL get the new result glyphs in their classes. No other shipped lookup changes.
@@ -207,7 +207,8 @@ passes. The test tools treat KDIV_FORM as a display lookup (`constants.KDIV_DISP
   a confirmed operator reverts to its raw glyph (`sub @KDT_ALL' by @RAW_PER_KDT`, `sub kdEqT' by
   equal`). A reverted line is byte-for-byte what v2.1 shows for it (no result).
 - **Evidence (MEASURED, §6.2):** the whole `test_harfbuzz.py` regression incl. the guard, text,
-  sign-context, answer-guard, noise, RT1/RT4/RT5 suites passes on the K = 4 fonts, and
+  sign-context, answer-guard, noise, RT1/RT4/RT5 suites passes on the K = 2 fonts of option (c)
+  (and passed on the K = 4 fonts of option (a)), and
   `test_div_v2.py` puts multi-digit divisions into 22 left × 18 right guard contexts
   (`a`, `1 `, `= `, `2+2= `, `Balance `, `−`, `.`, `(`, `$`, `r1`, `(-2)`, ` 22/7=` …): 1,980/1,980 per K.
 
@@ -270,16 +271,19 @@ hidden glyphs; KDIV_FORM replaces '=' by a glyph that draws '='.
 
 Which rules can be cut where: on ≤ 11.x only substitutions made through a nested lookup call, i.e.
 the contextual (Type 6) rules of CONFIRM, ZEROS and SEAL (and the shipped contextual passes); the
-Type 8 passes (TAG, the fifteen grid Type 8 passes, REVEAL), KDIV_FORM (Type 1) and the context-free
-Type 2 rules (PAD, KDIV_EXPAND) are direct and never charged there.
+Type 8 passes (TAG, the seventeen grid Type 8 passes, REVEAL), KDIV_FORM (Type 1) and the context-free
+Type 2 rules (PAD, KDIV_EXPAND) are direct and never charged there. MEASURED (§6.6, and RT6-B B8 on
+the option (a) build): on 2.6.4 only CONFIRM, ZEROS and SEAL are ever hit among the division lookups;
+on 14.2.1 every grid Type 8 pass is hit but KDIV_EXPAND never is. Rows marked "unreachable by op
+budget" can only be stopped by the output cap (max_len), handled in §4.1 item 4.
 
 | cut inside | ≤ 11.x | 12.0 – 15.1 | ≥ 15.2 |
 |---|---|---|---|
 | TAG (8) | not charged | runs to the end | tags draw as the typed characters; nothing later runs → typed text only |
 | CONFIRM (6) | a refused call can leave a tag unconfirmed or unreverted; every later nested call is refused too (ZEROS, SEAL), so nothing is sealed; the grid passes (direct) run on what exists and write hidden glyphs only → typed text | the pass stops, no later forward pass runs (PAD, EXPAND, ZEROS, SEAL); the Type 8 passes run on what exists, hidden; no SEAL, so no END and nothing sealed → typed text | typed text only |
-| KDIV_FORM (1, `ss02`), PAD (2) | not charged | if charged: the pass is cut or reset, no later forward pass → typed text | typed text plus hidden glyphs → typed text |
-| KDIV_COPY / FILL_B / CASCADE / QREAD / RREAD / EQ0–8 / DECIDE / STATUS / FREAD (8) | not charged | run to the end; a forward cut anywhere before them stops SEAL → typed text | hidden glyphs only; nothing later runs → typed text |
-| KDIV_EXPAND (2) | not charged | if charged: cut or reset; no later forward pass → typed text | hidden glyphs only → typed text |
+| KDIV_FORM (1, `ss02`), PAD (2) | **unreachable by op budget** (direct); max_len only (§4.1 item 4) | **unreachable by op budget** (0 hits on 14.2.1, §6.6); max_len only | typed text plus hidden glyphs → typed text (PAD 72–209 hits per sweep on 15.2.0) |
+| KDIV_COPY / FILL_B / CASCADE / QREAD / RREAD / EQ0–8 / DECIDE / STATUS / FREAD (8) | **unreachable by op budget** (0 hits in the 2.6.4 sweeps, §6.6); max_len only | the budget can run out inside them (360 hits each on 14.2.1, §6.6): the pass still runs to the end, every later forward pass (ZEROS, SEAL) is skipped → typed text | hidden glyphs only; nothing later runs → typed text |
+| KDIV_EXPAND (2) | **unreachable by op budget**; max_len only | **unreachable by op budget** (0 hits on 14.2.1, §6.6; RT6-B B8); max_len only | hidden glyphs only → typed text (88–183 hits per sweep on 15.2.0) |
 | ZEROS (6) | refusal → SEAL refused too → typed text | stops; no SEAL → typed text | hidden glyphs only → typed text |
 | SEAL (6; rules unchanged, new result glyphs added) | refused after any earlier cut; cut inside: sealed glyphs without END, then REVEAL (runs) re-hides them → typed text | same as ≤ 11: no END, REVEAL re-hides → typed text | sealed glyphs draw as pending blocks, never as digits; no END → blocks only, one per sealed character (`1/97=▮▮▮▮▮▮▮▮▮▮`) |
 | REVEAL (8; rules unchanged, new result glyphs added) | runs to the end | runs to the end | right to left from END: blocks, then the true tail of the result, which for a cut decimal always ends in `…` (`1/97=▮▮▮▮▮▮▮▮▮▮…`, `▮▮▮1030927…`, `▮.01030927…`) |
@@ -320,16 +324,16 @@ followed by the true last glyphs of its result, which for a cut decimal include 
 policy, unchanged, plus requirement 1.
 
 **Measured (§6.6):** the uharfbuzz forced-abort sweep (burner passes, abort moved through every
-lookup incl. the sixteen grid lookups) and the engine sweeps on 2.6.4, 14.2.1 and 15.2.0 with the
+lookup incl. the eighteen grid lookups) and the engine sweeps on 2.6.4, 14.2.1 and 15.2.0 with the
 rt4probe binaries (every op of SEAL and REVEAL, sampled ops in every other lookup), plain and `ss02`;
 the judge expects the marker's pending form `⋯` (never a block) at the marker's position.
 
 ## 5. Cost estimate (before measuring)
 
-ESTIMATE from the layout and the option (a) build (§9): +17 lookups (+11 over (a)); ~+600 glyphs at
+ESTIMATE from the layout and the option (a) build (§9): +19 top-level lookups (+13 over (a)); ~+600 glyphs at
 K = 2 (cell states, summaries, decisions, holders, rods, new result glyphs: +~110 over (a));
 the EQ passes are the bulk of the new rules (8 × 10K + small, ~200 at K = 2); FREAD 8 × 22 + 4
-(~180); per shaping, every grid division carries (|A| + 8) phases through 15 Type 8 passes, so
+(~180); per shaping, every grid division carries (|A| + 8) phases through 17 Type 8 passes, so
 `1/10=` should cost about what the first round's fraction-phase experiment cost (362 µs at K = 2)
 plus ~30% for the ten comparison and display passes. Growth (the build's formula, exact):
 `1/10=` (3N + 46K + 146) / 5; widest (20 digits / |B| = 2) (3N + 46K + 146 + 19 × (5K+15) − 19) / 24.
@@ -337,224 +341,289 @@ plus ~30% for the ten comparison and display passes. Growth (the build's formula
 ## 6. Results
 
 Prototype: `glyphcalc/src/div_grid.py` (all grid glyphs and rules) plus hooks in `gsub_program.py`,
-`glyph_inventory.py`, `build_font.py` and `constants.py`, all behind `--div-digits K`. Test tools:
-`research/artifacts/v3/div-v2/test_div_v2.py` (correctness against the Oracle), `measure_div_v2.py`
-(time, growth, ops, packed lines); the shipped test scripts now take the prototype's K and lookup list
-from its display map (`testlib.Oracle` knows B of 1..K digits; `test_abort_safety --font/--display`;
-grid lines in the abort, CoreText and version corpora). Reports: `research/artifacts/v3/div-v2/results/`.
+`glyph_inventory.py`, `glyph_outlines.py`, `build_font.py` and `constants.py`, all behind `--div-digits K`.
+Test tools: `research/artifacts/v3/div-v2/test_div_v2.py` (correctness against the Oracle **and** an
+independent check of every single grid division: exact fraction value by `fractions.Fraction`, the
+digits by schoolbook long division, the bar exactly over the first repeat, the marker exactly when
+pre-period + period > 8), `measure_div_v2.py` (time, growth, ops, packed lines, packed-line limit). The
+shipped test scripts take the prototype's K and lookup list from its display map; `testlib.Oracle`
+knows the (c) display (`cut_decimal_quotient`: exact when μ + λ ≤ 8, else 8 truncated digits + `…`).
+Reports: `research/artifacts/v3/div-v2/results/c/` (option (a): `results/`).
 
-Build (every font below): `SOURCE_DATE_EPOCH=1798000000 python3 src/build_font.py --boundary loose|strict
---div-digits K --output-dir DIR`. Machine shared with other agents (load average 10–20); at most 3 of
-this branch's processes at a time.
+Build: `SOURCE_DATE_EPOCH=1798000000 python3 src/build_font.py --boundary loose|strict [--colr]
+--div-digits K --output-dir DIR`. Machine shared with other agents (load average 23–34 during the
+timing runs: absolute times are noisy, ratios between fonts measured interleaved are not); at most 3
+of this branch's processes at a time.
 
 ### 6.1 Size and default build (MEASURED, build statistics)
 
-Default build with the flag off: Regular, Strict and LCD TTFs md5-identical to the committed v2.1
-fonts (`a068b1c4…`, `7aed02e2…`, `c8f14a01…`), `.fea` files byte-identical; checked after every source
-change on this branch.
+Default build with the flag off (all three styles, one `build_font.py` call): Regular, Strict and LCD
+TTFs md5-identical to the committed v2.1 fonts (`a068b1c4…`, `7aed02e2…`, `c8f14a01…`), WOFF2
+`cc70d0f4…`, `2dce4e2c…`, `09d3d534…`. With the flag, all three styles build (the LCD build failed
+on the option (a) build, RT6-B B4: `resNull` has no outline and got a COLR layer named ""; empty result
+glyphs now get no layers; `resBar0`/`resBar9` light their bar, `resCut` lights `…`).
 
-| Regular | v2.1 (main) | K = 2 | **K = 4** | K = 8 | K = 4 + 8 fraction phases (§6.5) |
+| Regular | v2.1 (main) | **K = 2** | K = 3 | K = 4 | (a) K = 4 |
 |---|---|---|---|---|---|
-| glyphs | 3,166 | 3,657 | **3,699** | 3,783 | 3,699 |
-| lookups (top-level) | 137 (28) | 143 (34) | **143 (34)** | 143 (34) | 143 (34) |
-| subtables | 641 | 1,552 | **1,556** | 1,564 | 1,556 |
-| rules | 1,810 | 2,766 | **2,792** | 2,844 | 2,792 |
-| GSUB bytes | 170,848 | 243,142 | **246,048** | 252,138 | 251,648 |
-| TTF bytes | 332,012 | 419,320 | **424,028** | 433,728 | 429,628 |
-| WOFF2 bytes | 36,240 | 49,704 | **49,836** (+37.5%) | 50,348 | 50,004 |
-| feaLib compile | 0.74 s | 0.83 s | 1.04 s | 0.92 s | |
+| glyphs | 3,166 | **3,761** | 3,782 | 3,803 | 3,699 |
+| lookups total (top-level) | 137 (28) | **156 (47)** | 156 (47) | 156 (47) | 143 (34) |
+| subtables | 641 | **1,948** | 2,040 | 2,132 | 1,556 |
+| rules | 1,810 | **3,163** | | | 2,792 |
+| GSUB bytes | 170,848 | **283,932** | 295,322 | 307,456 | 246,048 |
+| TTF bytes | 332,012 | **463,176** | 475,472 | 488,504 | 424,028 |
+| WOFF2 bytes | 36,240 | **55,684** (+53.7%) | 57,028 | 58,896 | 49,836 |
+| feaLib compile | 0.74 s | 1.19 s | | | 1.04 s |
 
-Strict K = 4: 3,699 glyphs, 1,559 subtables, GSUB 246,506 B, WOFF2 49,884 B (v2.1 Strict 171,288 /
-36,624). New rules at K = 4: KDIV_CASCADE 409, KDIV_COPY 220, KDIV_QREAD 220, FILL_B 21, EXPAND 20,
-RREAD 20; TAG +8, CONFIRM +9, PAD +48, ZEROS +7. Type 8 allows one rule per subtable, so the
-subtable count is the Type 8 rule count; the sanitizer numbers below show that this is cheap.
+Strict K = 2: 1,951 subtables, GSUB 284,390 B, WOFF2 55,740 B. LCD K = 2 / 3 / 4: WOFF2 55,712 /
+57,004 / 58,944 B, 33 COLR result glyphs (v2.1: 30). Longest grid rule (backtrack + input + lookahead):
+59 glyphs (FREAD's marker rod, 2N + 2F + 3); the EQ8 rules 8(K+3)+1 = 41 / 49 / 57.
 
 ### 6.2 Correctness (MEASURED, 0 failures everywhere)
 
-| suite | K = 2 | K = 4 Regular | K = 4 Strict | K = 8 |
+| suite | K = 2 Regular | K = 2 Strict | K = 3 | K = 4 |
 |---|---|---|---|---|
-| `test_div_v2.py` random (80% with \|B\| ≥ 2) | 3,000 | 3,000 | 3,000 | 3,000 |
-| every (\|A\|, \|B\|) pair × 3 | 120 | 240 | 240 | 480 |
-| edges (B = 0 of every length, nines, powers of ten, A < B, A = 0, leading zeros, `100/07=`, `1000/001=`) | 44 | 70 | 70 | 122 |
+| `test_div_v2.py` random (80% with \|B\| ≥ 2, \|A\| 1..20) | 3,000 | 3,000 | 1,000 | 1,000 |
+| every (\|A\|, \|B\|) pair × 3 | 120 | 120 | 180 | 240 |
+| edges (B = 0 of every length, nines, powers of ten, A < B, A = 0, leading zeros) | 44 | 44 | 57 | 70 |
 | overflow (\|B\| = K+1, K+2; \|A\| = 21: no result) | 60 | 60 | 60 | 60 |
 | several expressions per line, mixed with + − × | 300 | 300 | 300 | 300 |
-| every B from 10 to min(10^K − 1, 9,999) behind a random 20-digit A and behind B−1, B, B+1 | 180 | 19,980 | 19,980 | 19,980 |
-| exhaustive: A of 1..3 digits × B of 1..2 digits as typed (both signs for \|A\| ≤ 2) | 134,200 | 134,200 | 134,200 | 134,200 |
+| every B from 10 to min(10^K − 1, 9,999) behind a random 20-digit A, B−1, B, B+1 | 180 | 180 | 1,980 | 19,980 |
+| **exhaustive: A of 1..3 digits × B of 1..2 digits as typed** (both signs for \|A\| ≤ 2) | 134,200 | 134,200 | 134,200 | 134,200 |
 | guard contexts (22 left × 18 right × 5 divisions) | 1,980 | 1,980 | 1,980 | 1,980 |
-| `ss02` on every multi-digit line above (remainder form, unchanged) | 6,059 | 8,483 | 8,483 | 8,776 |
-| **total, all passing, 0 aborts** | **145,943** | **168,313** | **168,313** | **168,898** |
-| whole `tests/test_harfbuzz.py` (all v2.1 suites incl. div-decimal, chains, guards, RT1/RT4/RT5, CLI, ss01, ss02 on every division) | | **148,378 / 148,378** | **148,423 / 148,423** | |
-| CoreText (`test_coretext.py`, macOS 14.6; + grid lines and 250 random multi-digit divisions) | | 3,427 / 3,427, streams identical 3,418 / 3,418 | 3,427 / 3,427, 3,418 / 3,418 | 3,427 / 3,427 |
-| six HarfBuzz versions 2.6.4 … 15.2.0 (`test_hb_versions.py`, incl. multi-digit length corners) | | 5,048 / 5,048 each | 5,092 / 5,092 each | 5,048 / 5,048 each |
+| `ss02` on every multi-digit line above (remainder form) | 6,059 | 6,059 | 7,183 | 7,269 |
+| **total, all passing, 0 aborts** | **145,943** | **145,943** | **146,940** | **165,099** |
+| of which independent property checks (single grid divisions) | 124,716 | 124,712 | 124,977 | 143,019 |
+| whole `tests/test_harfbuzz.py` (all v2.1 suites, ss01, ss02 on every division) | **148,378 / 148,378** | **148,423 / 148,423** | | |
+| CoreText (`test_coretext.py`, macOS 14.6; grid lines, 250 random multi-digit divisions) | 3,432 / 3,432, streams identical 3,423 / 3,423 | 3,432 / 3,432, 3,423 / 3,423 | 3,432 / 3,432, 3,423 / 3,423 | 3,432 / 3,432, 3,423 / 3,423 |
+| six HarfBuzz versions 2.6.4 … 15.2.0 (`test_hb_versions.py`) | 5,024 / 5,024 each | 5,068 / 5,068 each | 5,048 / 5,048 each | 5,048 / 5,048 each |
+| LCD (`test_div_v2.py` without exhaustive/every-b, 500 random) | 5,282 / 5,282 | | 5,874 / 5,874 | 6,026 / 6,026 |
 
-Oracle: `testlib.Oracle` (Python big integers, `divmod`), extended for B of 1..K digits (one-digit
-B: the v2.1 decimal; 2..K digits: `q r rem`, `r` omitted for remainder 0; B = 0: `E`).
+Requirement 2 (no marker on an exact result, a bar only over a true repetend) is checked by the
+exhaustive suite (122,000 single grid divisions, both via the Oracle and the property check) and by
+random samples up to 20-digit A and 4-digit B (the property check covers every single division of
+the random, lengths, edges and every-b suites). Mutation check of the property check (12 hand-made
+wrong displays: a missing marker, a marker on an exact result, a wrong last cut digit, a bar one digit
+too long or too short, a repetend written twice, `7.0` for `7`, a marker inside a result): all
+flagged; the 8 right displays pass.
 
 ### 6.3 Speed and growth (MEASURED, uharfbuzz 15.0.0 in process, median of 41 interleaved runs)
 
-| line | v2.1 | K = 2 | **K = 4** | K = 8 |
+| line | v2.1 | **K = 2** | K = 3 | K = 4 |
 |---|---|---|---|---|
-| `1/1=` / `17/5=` / `22/7=` (one-digit path) | 12.9 / 20.3 / 21.8 µs | 12.8 / 20.0 / 21.5 | **12.8 / 20.1 / 21.4** | 13.0 / 20.4 / 21.7 |
-| `1+1=` (control) | 211 µs | 212 | **212** | 212 |
-| `1/10=` | no result | 68 µs, 18.2× | **94 µs, 21.0×** | 166 µs, 26.6× |
-| `1000/37=` | no result | 196 µs, 20.4× | **306 µs, 25.9×** | 551 µs, 36.9× |
-| `84/12=` | no result | 115 µs | **174 µs** | 317 µs |
-| `12345678901234567890/77=` (widest growth) | no result | 932 µs, 22.8× | **1.50 ms, 31.3×** | 2.67 ms, 48.3× |
-| `12345678901234567890/7777=` | | | **1.62 ms, 28.9×** | 2.82 ms |
-| `12345678901234567890/77777777=` | | | | 3.06 ms, 38.6× |
-| 10 × `1000/37=` in one line | | 1.91 ms | **3.03 ms** | 5.46 ms |
-| 16 × 16 multiply (control, shipped) | 2.58 ms | 2.58 | 2.57 | 2.58 |
+| `1/1=` / `17/5=` / `22/7=` (one-digit path) | 15.6 / 25.1 / 28.0 µs | **15.4 / 24.9 / 27.8** | 15.3 / 24.9 / 27.9 | 15.3 / 24.8 / 27.8 |
+| `1+1=` (control) | 253 µs, 48.25× | **254, 48.25×** | 254 | 254 |
+| `1/10=` (shortest: worst growth) | no result | **596 µs, 59.6×** | 785 µs, **68.8×** | 997 µs, **78.0×** |
+| `1/97=` (cut) / `1/12=` | no result | **599 / 614 µs, 59.6×** | 802 / 804 µs, 68.8× | 1,009 / 1,005 µs, 78.0× |
+| `1000/37=` | no result | **772 µs, 46.3×** | 1,017 µs, 53.9× | 1,274 µs, 61.5× |
+| `84/12=` | no result | **671 µs, 53.7×** | 884 µs, 62.2× | 1,115 µs, **70.7×** |
+| `1/256=` / `1/7777=` | | | 801 µs, 57.3× / | 1,001 µs, 65.0× / 1,697 µs, 55.7× |
+| 20 digits / 2 digits (widest) | no result | **1.71 ms, 31.4×** | 2.24 ms, 37.3× | 2.79 ms, 43.2× |
+| 20 digits / 4 digits | | | | 4.42 ms, 39.9× |
+| 10 × `1000/37=` / 10 × `1/97=` in one line | | **10.9 / 9.0 ms** | 15.2 / 11.4 ms | 17.6 / 12.2 ms |
+| 16 × 16 multiply (control, shipped) | 3.09 ms | 3.11 | 3.10 | 3.08 |
 
-- One-digit division and every non-division line: unchanged within noise (the grid rules never
-  match them).
-- CoreText growth (MEASURED, `test_coretext.py`): worst `/` 31.29× (K = 4 Regular), 30.08× (K = 4
-  Strict), 48.29× (K = 8), all under the 64× target; the worst line of the font stays `1+1=`
-  at 48.25×. The build's formula (§5) matches the measured counts exactly.
-- The widest K = 4 division (1.6 ms) is cheaper than the shipped 16 × 16 multiply (2.6 ms).
+- **Growth** (glyphs out / characters in) is worst for the shortest division, `1/10=`: the 8 fraction
+  phases are there whatever the value. **K = 2: 59.6×, the only K under the 64× target**; K = 3
+  68.8×, K = 4 78.0× (both under the 128× CoreText cap). CoreText's own count (`test_coretext.py`)
+  agrees: worst `/` line 59.6× (K = 2 Regular), 49.83× (K = 2 Strict, `=9/99=`), 68.8× (K = 3),
+  78.0× (K = 4). The build's formula matches every measured count.
+- One-digit division and every non-division line: unchanged within noise.
+- A grid division costs 0.6–1.7 ms at K = 2 (4–9× option (a)'s K = 2, measured under a different
+  load): the price of 8 more phases through 17 Type 8 passes. Ten on one line take 9–11 ms.
 
-### 6.4 HarfBuzz op budgets and sanitizer (MEASURED)
+### 6.4 HarfBuzz op budgets, sanitizer, packed lines (MEASURED)
 
-Ops with the budget lifted (rt4probe binaries), share of that version's own default budget for the
-line. "Worst grid line" is the worst of the named grid lines (`1/10=`, `1000/37=`, `84/12=`, the
-widest, 10 × `1000/37=`); the script also ran 200 random divisions (|A| 1..20, |B| 1..4) and reports the
-worst line of the whole font, given in brackets where it is not a grid line:
+Ops with the budget lifted (rt4probe binaries), share of that version's default budget for the line;
+worst line among the named lines and 200 random divisions (|A| 1..20, |B| 1..4):
 
-| | v2.1 | K = 2 | **K = 4** | K = 8 |
+| | v2.1 | **K = 2** | K = 3 | K = 4 |
 |---|---|---|---|---|
-| 2.6.4, worst grid line | (worst line of the font 10.25%, a one-digit division) | 8.04% | **8.74%** (10 × `1000/37=`) | 10.15% |
-| 3.4 / 8.0 / 11.0, worst grid line | | 0.50% | **0.55%** | 0.63% |
-| 14.2.1, worst grid line | (worst of the font: 16 × 16 multiply 12.03%) | 6.78% | **10.92%** (10 × `1000/37=`); 10.67% widest | **24.26%** (`…/44=`, the new worst of the font) |
-| 15.2.0, worst grid line | (worst: `1+1=` 1.04%) | 0.49% | **0.80%** | 1.66% |
-| sanitizer, worst version (2.6.4), `test_hb_versions` | 8.06% | | **9.65%** (Regular and Strict) | 9.87% |
+| 2.6.4 (worst) | 10.25% (`331587661263/4=`) | **11.34%** (10 × `1/97=`) | 11.34% | 11.34% |
+| 3.4 / 8.0 / 11.0 (worst) | 0.64% | **0.71%** | 0.71% | 0.71% |
+| **14.2.1** (worst) | 12.03% (16 × 16 multiply) | **21.91%** (10 × `1/97=`; `1/10=` 14.1%) | **30.14%** (20-digit / 3-digit) | **41.55%** (20-digit / 3-digit; `1/10=` 29.6%) |
+| 15.2.0 (worst) | 1.04% (`1+1=`) | **2.24%** (`84/12=`) | 3.42% | 4.83% |
+| sanitizer, worst version (2.6.4), `test_hb_versions` | 8.06% | **11.16%** (Regular and Strict) | 11.51% | 11.95% |
 
-So at K = 4 no version's worst line changes (the grid stays under the shipped worst lines); at K = 8
-the grid becomes the 14.2.1 worst line at 24%.
+So the grid becomes the 14.2.1 worst line of the font at every K (21.9% at K = 2, about twice v2.1's
+worst; the budget is 100%); the sanitizer stays far under its 25% limit.
 
-Packed lines (`measure_div_v2.py`, 1/10/100/400 copies up to 10,000 characters, on 2.6.4, 14.2.1,
-15.2.0): every copy correct for K = 2, 4, 8, including 100 copies of the widest K = 8 division on
-2.6.4. The v2.1 packed suite of `test_hb_versions` shows the same 2 blank `1+1=` lines on 2.6.4 for
-v2.1 and the prototype (D38's 2.x buffer cap, fail-closed).
+**Packed lines and the 2.x output cap** (`measure_div_v2.py`, one driver process per line, i.e. a
+fresh HarfBuzz buffer; see the note below): 14.2.1 and 15.2.0 compute every packed line (1, 10, 100,
+400 copies, up to 10,000 characters) for K = 2, 3, 4. HarfBuzz 2.6.4 caps a line's output at
+max(32 × length, 8,192) glyphs (D38); a grid division at K = 2 grows 31–60×, so a line of many
+short divisions passes the cap and shows **nothing** (fail-closed, the whole line):
 
-### 6.5 What display options (b)/(c) would cost: the fraction phases (MEASURED)
+| K = 2, 2.6.4, n copies on one line, n = 1..80 | first blank | correct / blank of 80 | WRONG |
+|---|---|---|---|
+| `1/97= ` (cut decimal) | **28** | 27 / 53 | 0 |
+| `1/10= ` | **28** | 27 / 53 | 0 |
+| `1000/37= ` | **23** | 46 / 34 | 0 |
+| `12345678901234567890/77= ` (31.4× < 32×) | never | 80 / 0 | 0 |
 
-`--div-cost-phases 8` builds the grid with 8 extra phases of dividend 0 after the last integer phase
-(left of it). FILL_B and CASCADE compute them, nothing reads them, so the shown result is unchanged
-(`test_div_v2.py` random, lengths, edges, multi: 910/910 correct at K = 4). This measures the compute
-part of (b)/(c); the period detection and display rods (§3.2, ~+10–12 lookups) are not built.
+Above the first blank, some counts compute again (`1000/37=`: 24 of the 58 counts above 22): 2.x
+checks the cap only when it has to grow the buffer, and it grows in 1.5× steps, so a line needing up
+to ~1.5× the cap can pass. Packed lines at K = 3 / 4 on 2.6.4 blank earlier (K = 4: 10 × the widest
+division is blank). v2.1 has the same class (`1+1=` at 48.25×: 2 of the 172 packed lines of
+`test_hb_versions` are blank on 2.6.4 for v2.1 and for every K here). 14.2.1 and later have a
+512× / 65,536-glyph cap: no packed line reaches it.
 
-| | K = 2 | K = 2 + 8 phases | K = 4 | K = 4 + 8 phases |
-|---|---|---|---|---|
-| `1/10=` | 68 µs, 18.2× | 362 µs, **58.2×** | 94 µs, 21.0× | 601 µs, **77.0×** |
-| `1000/37=` | 196 µs, 20.4× | 512 µs, 45.4× | 306 µs, 25.9× | 851 µs, 60.9× |
-| `84/12=` | 115 µs | 423 µs, 52.5× | 174 µs | 699 µs, **69.8×** |
-| widest (`…/77=`) | 932 µs, 22.8× | 1.25 ms, 31.1× | 1.50 ms, 31.3× | 2.05 ms, 43.0× |
-| 14.2.1 worst grid share | 6.78% | 11.33% | 10.92% | 20.37% |
-| 2.6.4 packed 100 × `1000/37=` | correct | correct | correct | **blank** (2.x buffer cap, fail-closed) |
-| GSUB / WOFF2 | 243,142 / 49,704 | 247,142 / 49,192 | 246,048 / 49,836 | 251,648 / 50,004 |
+**Measurement note (RT6-B B5).** The version driver shapes all its lines with one buffer. Because 2.x
+checks the cap only when the buffer grows, a line shaped after a longer one can pass the cap that it
+hits in a fresh buffer. The option (a) note reported "100 copies of the widest K = 8 division on 2.6.4:
+correct" from such a batch; in a fresh buffer the K = 8 line is blank from 8 copies (RT6-B; corrected
+in §9). `measure_div_v2.py` now shapes every packed and limit line in its own process, the
+conservative bound. Real applications may reuse buffers, so on 2.x the same line can be blank in one
+app and correct in another; both are fail-closed.
 
-So (b)/(c) at K = 4 break the 64× CoreText growth target for every short division (77×; still under
-the 128× cap) and make `1/10=` 6.4× slower; at K = 2 the growth stays under 64× (58×). The bytes
-are not the issue (+4–5 KB GSUB).
-
-### 6.6 Abort safety (MEASURED)
+### 6.5 Abort safety (MEASURED, K = 2)
 
 uharfbuzz 15.0 forced-abort sweep (`test_abort_safety.py --font/--display`: burner passes, the abort
-moved back through every lookup; the corpus gains 10 grid lines; plain and `ss02`):
+moved back through every lookup; corpus with 14 grid lines incl. `1/97=`, `1/81=`, `1/12=`, `17/50=`
+and a line of three cut and repeating divisions; plain and `ss02`):
 
-| | aborted shapings | correct | no result | partial | WRONG |
-|---|---|---|---|---|---|
-| K = 4 Regular | 7,909 | 168 | 7,704 | 37 | **0** |
-| K = 4 Strict | 7,811 | 153 | 7,621 | 37 | **0** |
+| K = 2 | aborted shapings | correct | no result | partial | pending | WRONG |
+|---|---|---|---|---|---|---|
+| Regular | 14,568 | 170 | 14,357 | 41 | 0 | **0** |
+| Strict | 14,373 | 161 | 14,171 | 41 | 0 | **0** |
 
-Abort hits per new lookup (Regular): KDIV_COPY 370, KDIV_FILL_B 520, KDIV_CASCADE 538, KDIV_QREAD 478,
-KDIV_RREAD 318; ZEROS 272, SEAL 318, REVEAL 43.
+Every grid lookup was hit (Regular: KDIV_COPY 644, FILL_B 958, CASCADE 960, QREAD 784, RREAD 116, EQ0
+123, EQ1–EQ8 207–722, DECIDE 200, STATUS 334, FREAD 352). "Partial": a line of several expressions
+where some show their full result and the others nothing.
 
 Engine sweeps (`test_abort_engines.py`, rt4probe 2.6.4 / 14.2.1 / 15.2.0, every op of SEAL and REVEAL,
-24 samples in every other charging lookup; plain and `ss02`):
+24 samples in every other charging lookup; plain and `ss02`). The judge accepts a cut decimal's
+pending form only with the marker drawn as `⋯` or `…` at its place; digits without it are WRONG:
 
-| K = 4 | 2.6.4 | 14.2.1 | 15.2.0 | WRONG |
+| K = 2 cuts | 2.6.4 | 14.2.1 | 15.2.0 (pending) | WRONG |
 |---|---|---|---|---|
-| Regular, plain | 5,778 cuts | 28,045 | 34,169 (11,941 pending) | **0** |
-| Regular, `ss02` | 2,190 | 7,470 | 9,100 (2,471 pending) | **0** |
-| Strict, plain | 6,035 | 29,408 | 35,503 (13,022 pending) | **0** |
-| Strict, `ss02` | 2,208 | 7,542 | 9,194 (2,475 pending) | **0** |
+| Regular, plain | 5,961 | 33,304 | 40,798 (12,406) | **0** |
+| Regular, `ss02` | 2,384 | 12,577 | 15,307 (2,778) | **0** |
+| Strict, plain | 6,228 | 34,697 | 42,147 (13,482) | **0** |
+| Strict, `ss02` | 2,412 | 12,679 | 15,420 (2,779) | **0** |
 
-Pending blocks only on 15.2.0, as D51 requires. Every charging lookup was hit (the script fails on an
-unhit one).
+Lookups hit (B8): on 2.6.4 only CONFIRM, ZEROS and SEAL among the division lookups; on 14.2.1 TAG,
+CONFIRM, ZEROS, SEAL, REVEAL and every grid Type 8 pass (266–360 each), never PAD or KDIV_EXPAND; on
+15.2.0 every lookup incl. PAD (72–209) and KDIV_EXPAND (88–183).
 
-**Finding (MEASURED, fixed):** the first K = 4 build drew the sealed empty glyph `hsNull` as a D51
-block. The 15.2.0 sweep showed **520 WRONG** (plain) and **490** (`ss02`) in Regular, e.g. `1/10=`
-cut inside REVEAL showed `▮▮▮▮▮1`: five blocks and the true last digit, for the three-character
-result `0r1`. Blocks are not digits, but the block count made it read as a six-character result; the
-judge (D51) counts that as WRONG. `hsNull` now draws nothing (§1.4); with the GSUB unchanged the same
-sweep gives 0 WRONG. Lesson for the D51 family: a sealed glyph must draw a block if and only if its
-revealed form draws a character.
+Every budget of single lines on 15.2.0 (`sweep152.py`, Regular): `1/97=` 5,665 budgets → 5,570 no
+result, 75 pending, 21 correct, 0 WRONG; `1000/37=` 7,862 budgets → 7,786 / 50 / 26, 0 WRONG. Every
+pending `1/97=` is either blocks only (1–10, a SEAL cut) or blocks followed by the true tail, which
+always ends in `…` (a REVEAL cut, e.g. `1/97=▮▮▮1030927…`, `1/97=▮.01030927…`). The marker's sealed form `⋯` never
+appeared (it is the END, §4.1).
 
 ## 7. Verdict
 
-**ADOPT WITH CHANGES, display option (a), K = 4.**
+**K = 2** for display option (c): the largest K whose worst growth stays ≤ 64× (59.6×; K = 3 68.8×,
+K = 4 78.0×, MEASURED by CoreText and HarfBuzz).
 
-- **Feasible on the v2.1 engine, and cheap where it matters.** `1000/37=27r1` works; every one-digit
-  division, `ss02`, chain and guard behaves exactly as in v2.1 (148,378 / 148,423 regression lines,
-  one-digit timings unchanged). 0 wrong in 651,467 `test_div_v2` lines over K = 2, 4, 8 and both
-  styles, 0 WRONG in 15,720 uharfbuzz and 176,642 engine budget cuts (K = 4, both styles, plain and
-  `ss02`).
-- **K = 4** keeps every budget with headroom and changes no version's worst line: growth 31.3× (64×
-  target), 14.2.1 10.9%, 2.6.4 8.7%, sanitizer 9.65% (25% limit), widest 1.6 ms (< the shipped 16 × 16
-  multiply). **K = 8 also passes everything** (48.3×, 24.3% on 14.2.1, 3.1 ms) but becomes the 14.2.1
-  worst line of the font. Largest K inside the 64× growth target: K = 11 (ESTIMATE from the measured
-  formula (343 + 102K) / 24 for the widest line; 14.2.1 share ~33%, linear ESTIMATE from K = 4 and 8).
-- **Display: recommend (a)** (`q r rem` for a divisor of 2..K digits, the v2.1 decimal for one digit,
-  remainder form for everything under `ss02`). It is exact, never lossy, needs no new display
-  machinery, and matches `ss02` and v2.0. Trade-off: two conventions on one page (`17/5=3.4`,
-  `17/50=0r17`). The rule the user has to learn: "a one-digit divisor gives the decimal".
-  - **(b) is the better display** (exact decimal wherever it fits, which covers 62% / 23% / 5% of
-    random divisions for |B| = 2 / 3 / 4), but at K = 4 its fraction phases alone put every short
-    division at 70–77× growth (over the 64× target) and make `1/10=` 6.4× slower (MEASURED, §6.5);
-    it needs ~10–12 more lookups for period detection and display (ESTIMATE, not built) and shows
-    two forms for look-alike divisions (`1000/37=27.0̅2̅7̅`, `1000/38=26r12`). **(b) at K = 2** fits
-    the targets (58×) if the user prefers decimals over a longer divisor.
-  - **(c)** costs the same as (b) and shows a marked, cut decimal for ~95% of 4-digit divisions:
-    not recommended.
-- **Changes needed before it can ship** (not done here, by design: the brief asks for a prototype):
-  1. The user's display decision (a / b at K = 2).
-  2. Fold the flag into the default build; update `test_invariants` (top-level lookup list, the
-     zero-advance allow-list gains `hNull`/`hsNull`/`resNull`, the D51 family gains `hsNull` as a
-     glyph that draws nothing), `test_coverage` (new reachability claims, e.g. `hsNull` never ends a
-     result), the outline decoder and the explainer/README; then `run_all.sh` incl. browsers.
-  3. Merge with `v3-tiers` (D56): both touch TAG/CONFIRM/PAD classes and the top-level lookup list
-     (both insert before LOCAL; the tools already read the list from the display map).
-- **Open risks.** (1) WOFF2 +37.5% (36.2 → 49.8 KB) and GSUB +44%, mostly the 409-rule CASCADE and
-  the 220-rule COPY/QREAD: the largest single size increase since v1. (2) A division result inside a
-  chain (`1000/37+1=`) stays undefined, as in v2.1. (3) The D38 packed-line cap on 2.x: fine up to K
-  = 8 in our packed lines, but the margin shrinks with K. (4) Only uharfbuzz 15.0 and the six probe
-  builds were measured; DirectWrite and browsers were not run for the prototype (CoreText was).
+- **Works, and fail-closed.** `1000/37=27.0̅2̅7̅`, `17/50=0.34`, `1/12=0.083̅`, `1/97=0.01030927…`,
+  `84/12=7`, `5/00=E`; `ss02` `1000/37=27r1`; one-digit divisions unchanged (D55). 0 failures in
+  603,925 `test_div_v2` lines (K = 2, 3, 4, both styles at K = 2; + 17,182 on LCD) incl. 134,200
+  exhaustive lines per font; the v2.1 regression (148,378 / 148,423), CoreText and six HarfBuzz
+  versions pass; 0 WRONG in 28,941 uharfbuzz and 223,914 engine budget cuts (K = 2, both styles,
+  plain and `ss02`).
+- **Requirement 1 holds by construction and by measurement**: the marker is written first, is the
+  END, and appears before any digit of a cut decimal on every cut (§4.1); 0 WRONG across all sweeps.
+- **Cost (the reason for K = 2):** every grid division carries 8 fraction phases: growth 31–60×
+  (v2.1's worst line is 48.25×), 0.6–1.7 ms per division (4–9× option (a) at K = 2), 14.2.1 worst
+  line 21.9% (v2.1 12.0%), WOFF2 +54% (36.2 → 55.7 KB). On 2.6.4 a line with 23–28 or more short
+  grid divisions is blank (fail-closed, D38; 22 `1000/37=` or 27 `1/97=` on one line still compute).
+- **K = 2 covers 62% of random 2-digit divisions exactly** and cuts the rest; 3- and 4-digit
+  divisors show nothing, as in v2.1.
+- **What could let K = 3 fit** (not built; ESTIMATE): sizing the slots and phases to |A| instead of
+  N = 20 would remove the null slots and part of the A and quotient padding and bring `1/10=` at
+  K = 3 from 344 to ~287–306 glyphs (57–61×); dropping the fraction phases' dividend glyphs saves 8.
+  Both need a restructure of PAD/EXPAND and new tests; option (a) at K = 4 (21×) remains the cheap
+  alternative.
+- **Changes needed before it can ship** (not done here, by design):
+  1. Fold the flag into the default build; update `test_invariants` (top-level lookup list, the
+     zero-advance allow-list gains `hNull`/`hsNull`/`resNull` and the new `kd*` helpers, the D51
+     family gains `hsBar0`/`hsBar9`/`hsCut` and `hsNull` as a glyph that draws nothing),
+     `test_coverage` (e.g. `hsCut` never drawn, `resCut` always the END), the outline decoder (done
+     here for `pendingCut`), the explainer and README (the `…` rule); then `run_all.sh` incl. browsers
+     and DirectWrite.
+  2. Merge with `v3-tiers` (D56): both touch TAG/CONFIRM/PAD classes and the top-level lookup list.
+- **Open risks.**
+  1. **Dates and fractions with a 2-digit second part compute (RT6-B B3, policy).** v2.1's rule
+     (`12/5=` computes) now reaches, MEASURED at K = 2: `12/25=` → `0.48`, `12/25= Christmas` →
+     `0.48 Christmas`, `31/12=` → `2.583̅`, `3/16= inch` → `0.1875 inch`, `16/10=` → `1.6`, `8/10= good`
+     → `0.8 good`, `12/34=won` → `0.35294117…won`, `km/h 12/34=` → `0.35294117…`, `1000/37=>` →
+     `27.0̅2̅7̅>`. `99/100=` and `1/100=` do not compute at K = 2 (3-digit B). Not computing (RT6-B,
+     same as v2.1, `2024/12/24=` and `100/25=4` rechecked at K = 2): `2024/12/24=`,
+     `24/12/2024 =`, `12/24/2024=`, `1/1/2025=`, `a/b/12/34=`, URLs, paths, versions, IPs, `x/24=`,
+     `1.2/10=`, `1,000/25=`, `12:00/30=`, `0x10/16=`, written answers (`100/25=4`, `= 4`, `=(4)` …),
+     full-width or look-alike slashes. No font-side rule separates `12/25=` from `84/12=`; the
+     coordinator is raising it with the user.
+  2. **Run splits and the keycap inside A (RT6-B B1, B2; pre-existing).** A ZWSP, NBSP or SHY inside A
+     (Firefox, WebKit) or U+20E3 after a digit starts a new A (`1`+ZWSP+`000/37=` → `…=0`); v2.1 does
+     the same for one-digit B; the grid widens the reach to 2-digit B. On the v3 fix list (cover
+     U+20E3/U+FE0F as inert).
+  3. **2.x packed lines** blank from 23–28 short divisions per line (fail-closed, §6.4); the threshold
+     depends on the application's buffer reuse.
+  4. **14.2.1 budget**: the grid is the new worst line (21.9%); a grid line inside a long document on
+     14.2.1 has less headroom than v2.1 had.
+  5. Size: WOFF2 +54%, the largest increase so far.
+  6. Only uharfbuzz 15.0, six probe builds and CoreText were run; browsers and DirectWrite were not.
 
 ## 8. Draft decision-log entry (D58)
 
-## D58. v3: division by a multi-digit divisor (grid, K = 4), remainder form for |B| ≥ 2
+## D58. v3: division by a multi-digit divisor (grid, K = 2), long division to 8 fraction digits with a cut marker
 - **Before (v2.1):** `/` and `÷` take a one-digit divisor; `1000/37=` shows nothing.
 - **After (prototype on `v3-div`, behind `--div-digits K`; default build byte-identical):**
   - A of 1..20 digits ÷ B of 2..K digits (leading zeros allowed) runs the non-restoring long-division
-    grid of v3-research §1 on the v2.1 engine: 6 new lookups (KDIV_COPY, EXPAND, FILL_B, CASCADE,
-    QREAD, RREAD) between MUL_READ and LOCAL; TAG/CONFIRM/PAD/ZEROS extended with a separate `kd*`
-    glyph family; SEAL/REVEAL rules unchanged.
-  - Display (pending the user's decision; recommended): `q r rem` (`1000/37=27r1`, `84/12=7`,
-    `1/10=0r1`); B = 0 → `E`; |B| > K → no result; one-digit B keeps the D55 decimal; `ss02` shows the
-    remainder form for all divisions.
-  - New empty result glyph `hNull`/`hsNull`/`resNull` for leading remainder zeros after `r`, so a
-    result stays one run for SEAL and REVEAL. All three draw nothing: drawn as a D51 block, the sealed
-    form made a cut `0r1` show `▮▮▮▮▮1` (520 WRONG on 15.2.0). **Rule:** a sealed glyph draws a block
-    if and only if its revealed form draws a character.
-- **Evidence (K = 4 unless noted, MEASURED):** `test_div_v2` 168,313 lines per style (exhaustive
-  |A| ≤ 3 × |B| ≤ 2, every B 10..9,999, guard contexts, `ss02`), 145,943 at K = 2, 168,898 at K = 8,
-  0 failures; `test_harfbuzz` 148,378 / 148,423; CoreText 3,427 / 3,427 per style, streams identical;
-  six versions 5,048 / 5,092 each; uharfbuzz forced aborts 7,909 / 7,811, 0 WRONG; engine sweeps
-  (2.6.4, 14.2.1, 15.2.0, plain and `ss02`) 86,752 / 89,890 cuts, 0 WRONG, pending only on 15.2.0.
-- **Cost (Regular, v2.1 → K = 4):** glyphs 3,166 → 3,699; lookups 137 → 143; rules 1,810 → 2,792;
-  GSUB 170,848 → 246,048 B; WOFF2 36,240 → 49,836 B. `1000/37=` 306 µs, widest 1.6 ms; growth ≤ 31.3×;
-  14.2.1 ≤ 10.9%; sanitizer 9.65%. One-digit division and all other lines unchanged.
-- **Display options not taken:** exact decimal when it fits (b) and long division to 8 digits with a
-  cut marker (c) need 8 fraction phases per division: 77× growth for `1/10=` at K = 4 (MEASURED),
-  6.4× slower; (b) fits the 64× target only at K = 2 (58×).
-- **Status:** PROPOSED (prototype); display to be decided with the user; not merged.
+    grid on the v2.1 engine, with 8 fraction phases (dividend 0) after the integer phases.
+  - Display (user decision, option (c)): if the remainder repeats or reaches 0 within 8 fraction
+    digits (pre-period + period ≤ 8), the exact decimal with the bar over the repetend
+    (`1000/37=27.0̅2̅7̅`, `17/50=0.34`, `1/12=0.083̅`, `84/12=7`); otherwise the first 8 digits,
+    truncated, and the cut marker `…` (`1/97=0.01030927…`). B = 0 → `E`; |B| > K → no result;
+    one-digit B keeps D55; `ss02` shows `q r rem` for every division (`1000/37=27r1`).
+  - 19 new top-level lookups: KDIV_COPY, EXPAND, FILL_B, CASCADE, QREAD, RREAD, EQ0–EQ8, DECIDE, STATUS, FREAD
+    between MUL_READ and LOCAL; KDIV_FORM (`ss02` only, after CONFIRM). Remainder comparisons run in a
+    mark-filtered view (final-row cells are GDEF marks; `UseMarkFilteringSet`), so every rule spells
+    out its exact context, ≤ 59 glyphs. SEAL and REVEAL rules unchanged.
+  - New result glyphs: barred 0 and 9; the marker `hCut`/`hsCut`/`resCut` (`…` with the underline;
+    sealed: three small squares, not a digit block, not a point); the empty `hNull` (`ss02`).
+  - **Abort rule:** FREAD writes the marker first (fail-safe: blank only when phase 8 proves an end),
+    so it is the last result glyph and SEAL's END; no cut can show a digit of a cut decimal without
+    the marker. **Rule (D51 family):** a sealed glyph draws a block iff its revealed form draws a
+    character; the marker's sealed form must not read as a digit or a point.
+  - **K = 2 by measurement:** worst growth (`1/10=`) 59.6× at K = 2, 68.8× at K = 3, 78.0× at K = 4
+    (target 64×, cap 128×).
+- **Evidence (K = 2 unless noted, MEASURED):** `test_div_v2` 145,943 lines per style (exhaustive
+  |A| ≤ 3 × |B| ≤ 2, independent property check of every single division), 146,940 at K = 3, 165,099
+  at K = 4, 0 failures; `test_harfbuzz` 148,378 / 148,423; CoreText 3,432 / 3,432 per style (K = 2, 3,
+  4), streams identical; six versions 5,024 / 5,068 each; LCD at K = 2, 3, 4; uharfbuzz forced aborts
+  14,568 / 14,373, 0 WRONG; engine sweeps (2.6.4, 14.2.1, 15.2.0, plain and `ss02`) 223,914 cuts,
+  0 WRONG, pending only on 15.2.0.
+- **Cost (Regular, v2.1 → K = 2):** glyphs 3,166 → 3,761; lookups 137 → 156; GSUB 170,848 → 283,932 B;
+  WOFF2 36,240 → 55,684 B. Grid division 0.6–1.7 ms; growth ≤ 59.6×; 14.2.1 ≤ 21.9% (new worst line);
+  sanitizer 11.16%. 2.6.4: a line of 23–28 or more short grid divisions is blank (D38, fail-closed).
+- **Options not taken:** (a) `q r rem` for |B| ≥ 2 (built, K = 4, 21×, §9); (b) exact decimal or
+  `q r rem` (two forms for look-alike divisions). K = 3 and 4 under (c) break the 64× target.
+- **Open:** `12/25=` and similar dates compute (policy, with the user); run splits inside A (v3 fix
+  list).
+- **Status:** PROPOSED (prototype); not merged.
+
+
+## 9. History: the option (a) build (first round, superseded by (c))
+
+The first round built display option (a) (`q r rem` for |B| = 2..K) behind the same flag, on commits
+c5bbf2b … c3dc45b, and recommended it at K = 4. Its MEASURED results (details in git history of this
+note and in `research/artifacts/v3/div-v2/results/*.json` without the `c/` prefix):
+
+| option (a) | K = 2 | K = 4 | K = 8 |
+|---|---|---|---|
+| glyphs / lookups (Regular; v2.1: 3,166 / 137) | 3,657 / 143 | 3,699 / 143 | 3,783 / 143 |
+| GSUB / WOFF2 bytes (v2.1: 170,848 / 36,240) | 243,142 / 49,704 | 246,048 / 49,836 | 252,138 / 50,348 |
+| `test_div_v2` lines, 0 failures | 145,943 | 168,313 per style | 168,898 |
+| growth `1/10=` / widest | 18.2× / 22.8× | 21.0× / 31.3× | 26.6× / 48.3× |
+| time `1/10=` / `1000/37=` / widest (uharfbuzz 15.0) | 68 / 196 / 932 µs | 94 / 306 / 1,500 µs | 166 / 551 / 2,670 µs |
+| 14.2.1 worst grid share | 6.78% | 10.92% | 24.26% |
+| sanitizer (2.6.4) | | 9.65% | 9.87% |
+
+At K = 4 (a) also passed `test_harfbuzz` (148,378 / 148,423), CoreText (3,427 / 3,427 per style), six
+HarfBuzz versions, the uharfbuzz forced aborts (7,909 / 7,811, 0 WRONG) and the engine sweeps (86,752 /
+89,890 cuts, 0 WRONG). The `hsNull` finding (§1.4) came from that build's 15.2.0 sweep. The first round
+also measured the cost of the fraction phases alone (`--div-cost-phases 8`, now removed): `1/10=` 58.2×
+/ 362 µs at K = 2, 77.0× / 601 µs at K = 4; 14.2.1 11.3% / 20.4%; 2.6.4 packed 100 × `1000/37=` blank at
+K = 4 (fail-closed).

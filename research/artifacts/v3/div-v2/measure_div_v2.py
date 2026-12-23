@@ -13,6 +13,9 @@ Sections (every number lands in the JSON report):
     packed   1, 10, 100, 400 copies of a grid division in one line (<= 10,000 characters) on 2.6.4,
              14.2.1 and 15.2.0 (the hbshape drivers): correct / no result / WRONG per line (D38's 2.x
              output cap of 32 x length makes long packed lines blank, never wrong)
+    limit    1..80 copies of each LIMIT_UNITS line on 2.6.4, 14.2.1 and 15.2.0: the first count that is
+             not correct per unit (D38's 2.x cap of max(32 x length, 8192) glyphs), and any WRONG.
+    packed and limit shape every line in its own driver process (a fresh buffer, see shape_fresh).
     ops      ops each HarfBuzz version charges for the line with an unlimited budget (the rt4probe
              binaries of test_abort_engines; GLYPHCALC_ABORT_PROBES_DIR), and the share of that
              version's default budget max(FACTOR x length, MIN); plus the worst share over --random
@@ -38,7 +41,10 @@ import testlib  # noqa: E402
 
 DEFAULT_REPEAT = 41
 DEFAULT_REPORT = os.path.join(ARTIFACT_DIR, "results", "measure_div_v2.json")
-ALL_SECTIONS = ("time", "growth", "ops", "packed")
+ALL_SECTIONS = ("time", "growth", "ops", "packed", "limit")
+# Packed-line limit (RT6-B B5): every count of copies 1..LIMIT_MAX_COPIES of each unit on one line.
+LIMIT_UNITS = ("1/97= ", "1/10= ", "1000/37= ", "12345678901234567890/77= ")
+LIMIT_MAX_COPIES = 80
 PACKED_UNITS = ("1/97= ", "1000/37= ", "12345678901234567890/77= ", "12345678901234567890/7777= ")
 PACKED_REPETITIONS = (1, 10, 100, 400)
 PACKED_MAX_CHARS = 10000
@@ -231,6 +237,22 @@ def measure_ops(font_paths, lines, random_count=0):
         raise RuntimeError(f"measure_ops failed: {error}") from error
 
 
+def shape_fresh(version, font_path, text, scratch_dir):
+    """Shape one line in its own driver process (a fresh HarfBuzz buffer); return (ok flag, names, clusters).
+
+    Args:
+        version: HarfBuzz version to run.
+        font_path: font TTF.
+        text: the line.
+        scratch_dir: directory for the driver case file.
+    """
+    try:
+        _reported, shaped, _stderr = test_hb_versions.run_driver(version, font_path, [text], scratch_dir)
+        return shaped[0]
+    except Exception as error:
+        raise RuntimeError(f"shape_fresh({version}) failed: {error}") from error
+
+
 def measure_packed(font_paths, scratch_dir):
     """Return {font: {version: {line label: outcome}}} for packed grid-division lines.
 
@@ -252,8 +274,10 @@ def measure_packed(font_paths, scratch_dir):
             oracle = testlib.build_oracle_pattern(widths)
             results[name] = {}
             for version in PACKED_VERSIONS:
-                _reported, shaped, _stderr = test_hb_versions.run_driver(version, path, [text for _label, text in lines],
-                                                                         scratch_dir)
+                # One driver process per line: the driver reuses one buffer for all its lines, and HarfBuzz 2.x
+                # checks max_len only when the buffer has to grow, so a line shaped after a longer one can pass
+                # the cap that the same line hits in a fresh buffer (RT6-B B5). A fresh buffer is the bound.
+                shaped = [shape_fresh(version, path, text, scratch_dir) for _label, text in lines]
                 outcomes = {}
                 for (label, text), (_ok, names, clusters) in zip(lines, shaped):
                     decoded = test_abort_safety.visible_text(testlib.decode_glyphs(names, clusters, text, display_map),
@@ -266,6 +290,41 @@ def measure_packed(font_paths, scratch_dir):
         return results
     except Exception as error:
         raise RuntimeError(f"measure_packed failed: {error}") from error
+
+
+def measure_limit(font_paths, scratch_dir):
+    """Return {font: {version: {unit: {"first_not_correct": copies or None, "outcomes": {outcome: n}}}}}.
+
+    Args:
+        font_paths: {font label: TTF path}; each needs its display map next to it.
+        scratch_dir: directory for the driver case files.
+    """
+    try:
+        os.makedirs(scratch_dir, exist_ok=True)
+        results = {}
+        for name, path in font_paths.items():
+            display_path = path[:-len(TTF_SUFFIX)] + DISPLAY_SUFFIX
+            widths, display_map = testlib.load_display_map(display_path)
+            oracle = testlib.build_oracle_pattern(widths)
+            results[name] = {}
+            for version in PACKED_VERSIONS:
+                results[name][version] = {}
+                for unit in LIMIT_UNITS:
+                    lines = [SPACE + unit * copies for copies in range(1, LIMIT_MAX_COPIES + 1)]
+                    shaped = [shape_fresh(version, path, line, scratch_dir) for line in lines]
+                    counts, first_bad = {}, None
+                    for copies, (text, (_ok, names, clusters)) in enumerate(zip(lines, shaped), start=1):
+                        decoded = test_abort_safety.visible_text(
+                            testlib.decode_glyphs(names, clusters, text, display_map), False)
+                        outcome = test_abort_safety.classify(decoded, text, oracle)
+                        counts[outcome] = counts.get(outcome, 0) + 1
+                        if outcome != test_abort_safety.OUTCOME_CORRECT and first_bad is None:
+                            first_bad = copies
+                    results[name][version][unit.strip()] = {"first_not_correct": first_bad, "outcomes": counts}
+                    print(f"[limit] {name} {version} {unit.strip()}: first not correct {first_bad}, {counts}", flush=True)
+        return results
+    except Exception as error:
+        raise RuntimeError(f"measure_limit failed: {error}") from error
 
 
 def main(argv=None):
@@ -289,6 +348,8 @@ def main(argv=None):
             report["ops"] = measure_ops(font_paths, lines, arguments.random)
         if "packed" in sections:
             report["packed"] = measure_packed(font_paths, os.path.join(test_abort_engines.WORK_DIR, "packed"))
+        if "limit" in sections:
+            report["limit"] = measure_limit(font_paths, os.path.join(test_abort_engines.WORK_DIR, "limit"))
         report["load_average_after"] = os.getloadavg()
         os.makedirs(os.path.dirname(os.path.abspath(arguments.report)), exist_ok=True)
         with open(arguments.report, "w", encoding="utf-8") as report_file:

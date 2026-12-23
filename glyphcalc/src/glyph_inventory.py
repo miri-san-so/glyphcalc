@@ -1104,6 +1104,10 @@ def result_layer_glyphs(spec):
     """
     try:
         extras = VISIBLE_EXTRA_COMPONENTS.get(spec.name, ())
+        if not extras and isinstance(spec.component, tuple):
+            # v3 prototype result glyphs (the barred 0 and 9): every component after the raw glyph but
+            # the underbar, exactly what VISIBLE_EXTRA_COMPONENTS lists for the shipped barred digits.
+            extras = tuple(name for name in spec.component[1:] if name != GLYPH_UNDERBAR)
         return [result_layer_glyph(spec)] + list(extras)
     except Exception as error:
         raise RuntimeError(f"result_layer_glyphs({spec.name}) failed: {error}") from error
@@ -1112,12 +1116,14 @@ def result_layer_glyphs(spec):
 def has_color_layers(spec):
     """Return True if the LCD build gives this glyph COLRv0 layers (ghost 8 + the lit glyph).
 
-    Result glyphs drawn from components get layers; the bead rods (raw outlines, D39) keep their own look.
+    Result glyphs drawn from components get layers; the bead rods (raw outlines, D39) keep their own look,
+    and an empty result glyph (component "", the v3 prototype's resNull) draws nothing, so it gets no
+    layer (RT6-B B4: a layer named "" broke the COLR build).
 
     Args:
         spec: GlyphSpec.
     """
     try:
-        return spec.is_result and spec.component is not None
+        return spec.is_result and spec.component is not None and spec.component != ""
     except Exception as error:
         raise RuntimeError(f"has_color_layers({spec.name}) failed: {error}") from error

@@ -376,8 +376,11 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, div_digits=
             constants.DISPLAY_KEY_DIV_DIGITS: div_digits,
             "growth_ratio_div_shortest": div_growth_ratio(max_digits, div_digits, 1),
             "growth_ratio_div_widest": div_growth_ratio(max_digits, div_digits, max_digits),
-            # KDIV_RREAD: 2N+K+1 wildcards between the final row and a remainder rod.
-            "longest_div_context": 2 * max_digits + div_digits + 3,
+            # Glyphs in one grid rule (backtrack + input + lookahead): KDIV_RREAD 2N+K+3, KDIV_FREAD's marker
+            # rod 2N+2F+3, KDIV_EQ8 8(K+3)+1 (each in its own filtered view).
+            "longest_div_context": max(2 * max_digits + div_digits + 3,
+                                       2 * max_digits + 2 * constants.KDIV_FRACTION_DIGITS + 3,
+                                       constants.KDIV_FRACTION_DIGITS * (div_digits + 3) + 1),
         }
         return {
             "max_digits": max_digits,
