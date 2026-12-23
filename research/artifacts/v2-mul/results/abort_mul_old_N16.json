@@ -1,0 +1,36 @@
+{
+ "width": 16,
+ "burners": [
+  0,
+  80
+ ],
+ "versions": {
+  "2.6.4": {
+   "totals": {
+    "correct": 1708,
+    "no_result": 779,
+    "partial": 24,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  "3.4.0": {
+   "totals": {
+    "correct": 2511,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  },
+  "11.0.0": {
+   "totals": {
+    "correct": 2511,
+    "no_result": 0,
+    "partial": 0,
+    "WRONG": 0
+   },
+   "wrong_examples": []
+  }
+ }
+}

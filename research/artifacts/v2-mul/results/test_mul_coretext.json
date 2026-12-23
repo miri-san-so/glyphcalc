@@ -1,0 +1,37 @@
+{
+ "2": {
+  "cases": 493,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 27.15,
+  "examples": []
+ },
+ "4": {
+  "cases": 497,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 29.33,
+  "examples": []
+ },
+ "8": {
+  "cases": 505,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 27.15,
+  "examples": []
+ },
+ "12": {
+  "cases": 513,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 14.28,
+  "examples": []
+ },
+ "16": {
+  "cases": 521,
+  "wrong": 0,
+  "glyph_stream_differences": 0,
+  "max_growth": 22.36,
+  "examples": []
+ }
+}
