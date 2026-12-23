@@ -835,7 +835,9 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - Regular and Strict: reachable coverage 9,281 / 9,281 = 100%, over 68,564 and 68,608 lines, 0 wrong, 0 aborts.
   - Previously unobserved but reachable: 15 mappings (MUL_CSA/MUL_CARRY, ZEROS, REMAINDER), all test gaps. None
     produced a wrong output.
-  - Orchestrator re-runs with other seeds: recorded below.
+  - Orchestrator re-runs with other seeds: Regular `--seed 7 --sample-limit 8000 --cases-per-operator 6000` and
+    Strict `--seed 11 --sample-limit 8000` both give reachable coverage 9,281 / 9,281, with 0 unreachable mappings
+    observed and every × length pair present.
 - **Limit:** a much smaller corpus (`--cases-per-operator 200 --sample-limit 1000`) misses some revert rules, and the test
   then fails. That is a sampling gap, so the default corpus size is part of the test.
 - **Status:** ADOPTED.
