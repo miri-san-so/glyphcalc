@@ -259,6 +259,8 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
         feature_lookups = {}
         for feature_record in gsub.FeatureList.FeatureRecord:
             feature_lookups.setdefault(feature_record.FeatureTag, list(feature_record.Feature.LookupListIndex))
+        chain_rods = gsub_program.rod_count(addsub_digits)
+        chain_backtrack = chain_rods + constants.DEFAULT_CHAIN_OPERANDS + 1
         return {
             "max_digits": max_digits,
             "addsub_digits": addsub_digits,
@@ -272,11 +274,15 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
             "rule_counts_top_level": {name: writer.rule_counts[name] for name in constants.TOP_LEVEL_LOOKUPS},
             "features": {tag: len(indices) for tag, indices in feature_lookups.items()},
             "gsub_bytes": len(font.reader["GSUB"]),
-            # FETCH_A: W+2 wildcards and the A digit (D36); x and / need N+4 at most.
-            "longest_backtrack": max(addsub_digits + 3, max_digits + 4),
-            "longest_context": max(addsub_digits + 4, max_digits + 5),
-            # CoreText growth of the shortest + expression `1+1=` (D29 cap 128x, target 64x).
-            "worst_growth_ratio_addsub": round((4 + addsub_digits + 1) / 4, 2),
+            "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
+            "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
+            # FETCH_M: R+M+1 wildcards and the digit (R = W+F+1 rods, D45); x and / need N+4 at most.
+            "longest_backtrack": max(chain_backtrack, max_digits + 4),
+            "longest_context": max(chain_backtrack + 1, max_digits + 5),
+            # CoreText growth of the shortest + expression `1+1=` (D29 cap 128x, target 64x): the
+            # typed 4 glyphs, F+1 padding glyphs per operand, the sign slot, the top rod and R rods.
+            "worst_growth_ratio_addsub": round(
+                (4 + 2 * (constants.DEFAULT_FRACTION_DIGITS + 1) + 2 + chain_rods) / 4, 2),
         }
     except Exception as error:
         raise RuntimeError(f"collect_statistics failed: {error}") from error
@@ -378,7 +384,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
 
         display_map = {spec.name: spec.display for spec in glyph_specs}
         with open(paths["display"], "w", encoding="utf-8") as display_file:
-            json.dump({"max_digits": max_digits, "addsub_digits": addsub_digits, "boundary": boundary_mode, "style": style_name,
+            json.dump({"max_digits": max_digits, "addsub_digits": addsub_digits,
+                       "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
+                       "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
+                       "boundary": boundary_mode, "style": style_name,
                        "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
                        "display": display_map}, display_file, indent=0, ensure_ascii=False)
 

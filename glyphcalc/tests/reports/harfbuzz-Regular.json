@@ -1,5 +1,5 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ab14a85869d1b6179/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae9ec5e4fef22de9/glyphcalc/fonts/GlyphCalc-Regular.ttf",
  "style": "Regular",
  "boundary": "loose",
  "max_digits": 20,
@@ -7,26 +7,26 @@
  "harfbuzz_in_process": "15.0.0",
  "suites": {
   "add": {
-   "cases": 3000,
-   "passed": 3000,
+   "cases": 600,
+   "passed": 600,
    "aborts": 0,
    "failures": []
   },
   "sub": {
-   "cases": 3000,
-   "passed": 3000,
+   "cases": 600,
+   "passed": 600,
    "aborts": 0,
    "failures": []
   },
   "mul": {
-   "cases": 3000,
-   "passed": 3000,
+   "cases": 600,
+   "passed": 600,
    "aborts": 0,
    "failures": []
   },
   "div": {
-   "cases": 3000,
-   "passed": 3000,
+   "cases": 600,
+   "passed": 600,
    "aborts": 0,
    "failures": []
   },
@@ -49,43 +49,61 @@
    "failures": []
   },
   "rt1": {
-   "cases": 83,
-   "passed": 83,
+   "cases": 144,
+   "passed": 144,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain": {
+   "cases": 600,
+   "passed": 600,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain-short": {
+   "cases": 600,
+   "passed": 600,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain-edge": {
+   "cases": 62,
+   "passed": 62,
+   "aborts": 0,
+   "failures": []
+  },
+  "answer-guard": {
+   "cases": 600,
+   "passed": 600,
    "aborts": 0,
    "failures": []
   },
   "multi": {
-   "cases": 1000,
-   "passed": 1000,
+   "cases": 200,
+   "passed": 200,
    "aborts": 0,
    "failures": []
   },
   "guard": {
-   "cases": 9000,
-   "passed": 9000,
+   "cases": 1800,
+   "passed": 1800,
    "aborts": 0,
    "failures": []
   },
   "text": {
-   "cases": 1000,
-   "passed": 1000,
+   "cases": 200,
+   "passed": 200,
    "aborts": 0,
    "failures": []
   },
   "noise": {
-   "cases": 3000,
-   "passed": 3000,
-   "aborts": 0,
-   "failures": []
-  },
-  "exhaustive": {
-   "cases": 224700,
-   "passed": 224700,
+   "cases": 600,
+   "passed": 600,
    "aborts": 0,
    "failures": []
   }
  },
- "seconds_in_process": 124.04,
+ "seconds_in_process": 34.4,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -101,15 +119,15 @@
   "failures": []
  },
  "median_shaping_microseconds": {
-  "add": 552.2,
-  "sub": 317.2,
-  "mul": 414.9,
-  "div": 72.4,
-  "mul_grid": 4945.4,
-  "mul_512": 390.7,
-  "short_add": 84.8
+  "add": 1439.1,
+  "sub": 353.0,
+  "mul": 475.3,
+  "div": 89.7,
+  "mul_grid": 6563.2,
+  "mul_512": 412.0,
+  "short_add": 305.4
  },
- "total_cases": 267574,
+ "total_cases": 23997,
  "total_failures": 0,
  "total_aborts": 0
 }

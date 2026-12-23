@@ -55,7 +55,7 @@ Type `129+871=`. The font should draw `1000` after the `=`, underlined.
 | `17÷5=` | `17÷5=3r2` | nothing added | division with remainder |
 | `7÷0=` | `7÷0=E` | nothing added | division by zero |
 | 20 digits + 20 digits | `...=111111111011111111100` | nothing added | long context, Type 8 and growth limits |
-| 169 nines + 1 | `...=1` followed by 169 zeros | nothing added | v2 maximum width for + and − |
+| 160 nines + 1 | `...=1` followed by 160 zeros | nothing added | maximum integer width for + and − |
 | `1+1= 2+2=` | `1+1=2 2+2=4` | `1+1= 2+2=4` | two sums split by a space |
 | `=129+871=` | unchanged (the loose font does not accept a leading `=`) | `=129+871=1000` | the Strict font needs this |
 | `total 64+36= ok` | `total 64+36=100 ok` | same | sum inside text |
@@ -67,6 +67,15 @@ Type `129+871=`. The font should draw `1000` after the `=`, underlined.
 | `12×34=` | `12×34=408` | nothing added | multi-digit multiplication (grid) |
 | `512*512=` | `512*512=262144` | nothing added | multi-digit multiplication (grid) |
 | 20 digits × 20 digits | `...=9999999999999999999800000000000000000001` | nothing added | full multiplication grid: long backtrack, GDEF mark/ligature views |
+| `1.50+2.5=` | `1.50+2.5=4.00` | nothing added | decimals: the result keeps the longest fraction |
+| `0.1+0.2=` | `0.1+0.2=0.3` | nothing added | exact decimals |
+| `-3+5=` | `-3+5=2` | nothing added | negative first number |
+| `1-2+3-4=` | `1-2+3-4=-2` | nothing added | chain of four numbers, left to right |
+| `10−2−3=` | `10−2−3=5` | nothing added | chain with real minus signs |
+| `10-2-3=` | unchanged | unchanged | must stay untouched (two ASCII hyphens in a row) |
+| `2024-12-23=` | unchanged | unchanged | must stay untouched (date) |
+| `3-5=-2` | unchanged | unchanged | must stay untouched (answer already written) |
+| `2+2= -3+5=` | `2+2=4 -3+5=2` | `2+2= -3+5=2` | two sums, the second one signed |
 
 The same table is in `windows-test.html` with a PASS/FAIL check. Why the Strict column shows "nothing" for lines that start a run: Strict needs a `=` or a space right before the first number.
 

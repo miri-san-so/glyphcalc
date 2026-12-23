@@ -38,7 +38,9 @@ PACKED_REPETITIONS = (1, 2, 3, 5, 10, 47, 100, 400)
 PACKED_MAX_CHARS = 24000                  # cap on one packed line (long operands use fewer repetitions)
 PACKED_LONG_DIGITS = 40
 PACKED_UNITS = ("1+1= ", "7-9= ", "9+9=x", "6\u00d77= ", "85\u00f74= ", "12+30= 7-9= ", "1\u00d71= ",
-                "512*512= ")
+                "512*512= ",
+                # v2 syntax (D44): decimals, a negative first operand, chains of M = 4 operands.
+                "1.5+2.25= ", "-3+5= ", "0.5-0.5= ", "1-2+3-4= ", "-1.25+0.5\u22122+9.99999999= ")
 PACKED_MIXED_UNITS = ("total: 12+30= ok ", "a 7-9= b 6\u00d77= c ", "x1+1=y 85\u00f74= z ")
 PACKED_TRIM_CHARS = 300
 # Multiplication grid units (D43): the HarfBuzz 12-15.1 peak (9 x a B of about 255/(N+1) digits,

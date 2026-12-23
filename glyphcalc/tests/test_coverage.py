@@ -52,6 +52,7 @@ MESSAGE_PATTERN = re.compile(r"^(start|end) lookup (\d+) feature '(?:" + FEATURE
 MESSAGE_START = "start"
 MESSAGE_END = "end"
 HB_OT_SHAPER = "ot"
+NOT_A_PAIR_BEFORE = testlib.ALL_OPERATOR_CHARS + constants.CHAR_PERIOD
 MAX_EXAMPLES = 40
 MAX_FAILURES_KEPT = 20
 REPORT_TEMPLATE = "coverage-{style}.json"
@@ -425,6 +426,10 @@ def record_length_pairs(text, oracle, families, pairs):
         if not computed_ends:
             return
         for match in testlib.CANDIDATE_PATTERN.finditer(text):
+            # The tail of a decimal or of a chain (`5+2=` in `1.5+2=`, `2+3=` in `1+2+3=`, D44) is
+            # not a two-operand integer expression: only whole A op B pairs count.
+            if match.start() > 0 and text[match.start() - 1] in NOT_A_PAIR_BEFORE:
+                continue
             if match.end() in computed_ends:
                 pairs[families[match.group(2)]].add((len(match.group(1)), len(match.group(3))))
     except Exception as error:

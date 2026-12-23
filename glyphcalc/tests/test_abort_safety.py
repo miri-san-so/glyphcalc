@@ -252,10 +252,15 @@ def test_lines(max_digits, prefix):
             f"{longest}+{longest}=", f"{longest}+1=", f"1-{longest}=", f"{power}-1=", f"{longest}-{power}=",
             f"{longest}*9=", f"{longest}\u00d77=", f"{longest}/7=", f"{power}\u00f79=",
             "12345678901234567890-98765432109876543210=", "98765432109876543210/3=",
+            # v2 syntax (D44): decimals, a negative first operand, chains of up to M = 4 operands.
+            "1.5+2.25=", "-3+5=", "0.5-0.5=", "-1.25-0.75=", "10\u22122\u22123=", "1-2+3-4=",
+            f"-{longest}.99999999-{longest}.99999999+{longest}.5\u2212{power}.00000001=",
+            f"{longest}.99999999+0.00000001=",
         ]
         lines = [prefix + body for body in bodies]
         lines.append(f"{prefix}129+871= {prefix}3-5= {prefix}12\u00d79= {prefix}17/5=")
         lines.append(f"{prefix}{longest}+{longest}= {prefix}{longest}*9= {prefix}1-{longest}=")
+        lines.append(f"{prefix}1.5+2= {prefix}-3+5= {prefix}1-2+3-4= {prefix}0.1+0.2=")
         # The multiplication grid (D43): full N x N, the 2N-digit product, B too long, several grids.
         half = "7" * (max_digits // 2)
         lines += [f"{prefix}{longest}\u00d7{longest}=", f"{prefix}1\u00d7{longest}=", f"{prefix}512*512=",

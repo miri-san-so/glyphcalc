@@ -17,10 +17,15 @@ Suites:
     edge              hand-written boundary and malformed inputs (research/06, research/07)
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     strict-splits     (Strict only) runs that start inside A must show no result
+    chain chain-short random + - chains (D44): decimals of 1..F digits, a leading sign, 2..M operands,
+                      over-long chains and fractions, consecutive ASCII hyphens (hyphen guard)
+    chain-edge        widths W and F, carries through the point, zero results, malformed decimals
+    answer-guard      chains followed by an answer, a sign or point, or another expression
     multi text noise  several expressions per line, expressions in text, random noise
     exhaustive        (--exhaustive) every operand pair of 1-2 digits for all seven operator
                       characters, every 3-digit A with a 1-digit B for x * / and the divide sign,
                       and every 3-digit A with a 2-digit B for * (the multiplication grid, D43)
+    exhaustive-chain  (--exhaustive) every small [sign] a op b and a op b op c over decimal operands
 Exits with status 1 if anything fails or any shaping call aborts.
 """
 
@@ -437,6 +442,122 @@ def exhaustive_lines(prefix):
         raise RuntimeError(f"exhaustive_lines failed: {error}") from error
 
 
+def chain_lines(random_source, widths, count, prefix, integer_cap=None):
+    """Return random + - chains (D44): decimals, a leading sign, 2..M operands, invalid ones.
+
+    Args:
+        random_source: random.Random.
+        widths: OperandWidths.
+        count: number of lines.
+        prefix: strict sentinel or nothing.
+        integer_cap: optional cap on integer digits per operand.
+    """
+    try:
+        return [prefix + testlib.random_chain_expression(random_source, widths, integer_cap) for _ in range(count)]
+    except Exception as error:
+        raise RuntimeError(f"chain_lines failed: {error}") from error
+
+
+def answer_guard_lines(random_source, widths, count, prefix):
+    """Return chains followed by something after '=': the author's signed or decimal answer
+    (guarded, D42 / D44), another (signed, decimal) chain or a multiplicative expression after
+    spaces (computes), or a sign / point that does not start a number (computes).
+
+    Args:
+        random_source: random.Random.
+        widths: OperandWidths.
+        count: number of lines.
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        followers = ["-2", "\u22122", "+2", ".5", "-.5", "+.5", " -2", "  .5", "\u00a0-3", " -", " .", "-",
+                     ".", "+", " -x", " .x", "-=", " -3=", " .5+1=", "=-1"]
+        lines = []
+        for _ in range(count):
+            first = testlib.random_chain_expression(random_source, widths, integer_cap=6)
+            style = random_source.random()
+            if style < 0.4:
+                follower = random_source.choice(followers)
+            elif style < 0.8:
+                follower = random_source.choice([" ", "  ", "\u00a0", " = "]) + \
+                    testlib.random_chain_expression(random_source, widths, integer_cap=6)
+            else:
+                follower = " " + testlib.random_expression(random_source, 4, testlib.MUL_OPERATORS
+                                                           + testlib.DIV_OPERATORS)
+            lines.append(prefix + first + follower)
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"answer_guard_lines failed: {error}") from error
+
+
+def chain_edge_lines(widths):
+    """Return fixed + - chain edge cases: widths W and F, carries across the point, M operands,
+    sign handling, zero results, the hyphen guard.
+
+    Args:
+        widths: OperandWidths.
+    """
+    try:
+        integer_width = testlib.addsub_width(widths)
+        fraction_digits = getattr(widths, "fraction", constants.DEFAULT_FRACTION_DIGITS)
+        nines = "9" * integer_width
+        fraction_nines = "9" * fraction_digits
+        tiny = "0." + "0" * (fraction_digits - 1) + "1"
+        minus = constants.CHAR_MINUS
+        return [
+            f"{nines}.{fraction_nines}+{tiny}=", f"-{nines}.{fraction_nines}-{tiny}=",
+            f"{nines}+{nines}+{nines}+{nines}=", f"-{nines}{minus}{nines}{minus}{nines}{minus}{nines}=",
+            f"{nines}9+1=", f"1+{nines}9=", f"1.{fraction_nines}9+1=", f"1+1.{fraction_nines}9=",
+            f"{tiny}-{tiny}=", f"{tiny}{minus}1=", f"0.{fraction_nines}+{tiny}=", f"1-{tiny}=",
+            f"-{tiny}+{tiny}=", "0-0=", "-0-0=", "-0.0+0=", "0.00-0=", "1.10+0.90=", "5.5-5.50=",
+            "1+2+3+4=", "1+2+3+4+5=", "-1-1-1-1=", f"-1{minus}1{minus}1{minus}1=", "9+9+9+9=", "-9.9-9.9-9.9-9.9=",
+            "1-1-1=", f"1-1{minus}1=", f"1{minus}1-1=", "1-1+1-1=", "1+1-1-1=", "2024-12-23=", "555-123-4567=",
+            "1.5.5+1=", "1+1.5.5=", "1..5+1=", "1.+1=", "1+.5=", "1+1.=", "-.5+1=", "1+-1=", "1--1=",
+            "-1+1=-0", "1.5+1=2.5", "1.5+1= 2.5", "1.5+1= -2.5+1=", "1.5+1=-2.5+1=", "1.5+1= .5+1=",
+            "- 1+1=", "-\u00a01+1=", "a-1+1=", "\u00e9-1+1=", " -1+1=", "=-1+1=", "x=-1+1=", "1 -1+1=",
+            "-1.5\u00d72=", "1.5\u00d72=", "2\u00d71.5=", "1.5/3=", "3/1.5=", "-3/1=", "-3\u00d71=",
+        ]
+    except Exception as error:
+        raise RuntimeError(f"chain_edge_lines failed: {error}") from error
+
+
+def exhaustive_chain_lines(prefix):
+    """Return small + - chains exhaustively: every [sign] a op b over 11 numbers (integers,
+    decimals of 1..3 digits, zero), every [sign] a op b op c over 7 numbers, and every operator
+    triple of a 4-operand chain.
+
+    Args:
+        prefix: text put before each expression.
+    """
+    try:
+        signs = ("",) + tuple(constants.LEADING_SIGN_CHARS)
+        pair_numbers = ("0", "1", "5", "9", "10", "99", "0.5", "1.25", "9.99", "0.001", "12.3")
+        triple_numbers = ("0", "1", "9", "10", "0.5", "1.25", "0.001")
+        lines = []
+        for sign in signs:
+            for left in pair_numbers:
+                for operator_char in testlib.ADD_SUB_OPERATORS:
+                    for right in pair_numbers:
+                        lines.append(f"{prefix}{sign}{left}{operator_char}{right}=")
+        for sign in signs:
+            for first in triple_numbers:
+                for first_operator in testlib.ADD_SUB_OPERATORS:
+                    for second in triple_numbers:
+                        for second_operator in testlib.ADD_SUB_OPERATORS:
+                            for third in triple_numbers:
+                                lines.append(f"{prefix}{sign}{first}{first_operator}{second}{second_operator}{third}=")
+        operands = ("7", "0.25", "30", "1.5")
+        for sign in signs:
+            for first_operator in testlib.ADD_SUB_OPERATORS:
+                for second_operator in testlib.ADD_SUB_OPERATORS:
+                    for third_operator in testlib.ADD_SUB_OPERATORS:
+                        lines.append(f"{prefix}{sign}{operands[0]}{first_operator}{operands[1]}{second_operator}"
+                                     f"{operands[2]}{third_operator}{operands[3]}=")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"exhaustive_chain_lines failed: {error}") from error
+
+
 def build_suites(arguments, max_digits, boundary_mode):
     """Return the ordered list of (suite name, lines, expected-or-None per line).
 
@@ -475,6 +596,11 @@ def build_suites(arguments, max_digits, boundary_mode):
             split_lines = rt1_cases.strict_split_lines()
             suites.append(("strict-splits", split_lines, list(split_lines)))
         suites += [
+            # + - chains (D44): decimals, signs, 2..M operands, the hyphen guard, the answer guard.
+            ("chain", chain_lines(random_source, max_digits, count, prefix), None),
+            ("chain-short", chain_lines(random_source, max_digits, count, prefix, integer_cap=6), None),
+            ("chain-edge", [prefix + line for line in chain_edge_lines(max_digits)], None),
+            ("answer-guard", answer_guard_lines(random_source, max_digits, count, prefix), None),
             ("multi", multi_expression_lines(random_source, max_digits, count // 3, prefix), None),
             ("guard", space_guard_lines(random_source, max_digits, count * 3, prefix), None),
             ("text", text_context_lines(random_source, max_digits, count // 3), None),
@@ -482,6 +608,7 @@ def build_suites(arguments, max_digits, boundary_mode):
         ]
         if arguments.exhaustive:
             suites.append(("exhaustive", exhaustive_lines(prefix), None))
+            suites.append(("exhaustive-chain", exhaustive_chain_lines(prefix), None))
         return suites
     except Exception as error:
         raise RuntimeError(f"build_suites failed: {error}") from error

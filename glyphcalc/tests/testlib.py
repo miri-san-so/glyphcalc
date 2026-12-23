@@ -2,14 +2,25 @@
 
 The oracle states the input policy independently of the GSUB program:
 
-    an expression is  A op B =  where A is the maximal run of ASCII digits before op and
-      op in + - \u2212 : A and B have 1..W digits (W = 169 since v2, decision D36)
+    additive chain (+ - \u2212, decision D44), read right to left from its '=' like the font's TAG:
+      chain  = [sign] number (addop number){1..M-1} '='      M = 4 operands
+      number = digit{1..W} ('.' digit{1..F})?                W = 160 integer digits, F = 8
+      addop  = '+' | '-' | U+2212        sign = '-' | U+2212 (leftmost operand only; no unary '+')
+      An addop with an ASCII digit right before it is always an operator, so the chain is maximal;
+      more than M operands, a fraction longer than F, or an integer part longer than W: no result.
+      Hyphen guard: two consecutive operators that are both ASCII '-' give no result (`2024-12-23=`,
+      `555-123-4567=`, `10-2-3=`); with U+2212 or a '+' in between it computes (`10\u22122\u22123=`).
+      Result: the exact decimal sum, scale = the longest fraction (`1.50+2.5=4.00`), one zero before
+      the point, never '-0' (`0.5-0.5=0.0`).
+    multiplicative (v1 grammar):  A op B =  where A is the maximal run of ASCII digits before op
       op in * \u00d7 : A and B have 1..N digits (N = 20, the multiplication grid, decision D43)
       op in / \u00f7 : A has 1..N digits and B is exactly one digit
-    right guard: '=' is not followed by a digit (ASCII or full-width), by '=', or by any number of
-      space-like characters and then a digit; nor (D42), directly or across spaces, by a sign or
-      point (+ - \u2212 .) and then a digit (`3-5=-2`, `7-9= -2`, `2+2=.5` are written answers)
-    left boundary (character just before A):
+    right guard: '=' is not followed by a digit (ASCII or full-width), by '=', by [sign][point]digit
+      (sign + - \u2212; `3-5=-2`, `2+2=.5`, `2+2=-.5`; D42, D44), nor across any number of space-like
+      characters by such a number, unless that number is the leftmost element of an expression
+      the font tags (a chain of at most M operands with fractions of at most F digits whose own
+      '=' is not guarded, or a multiplicative expression whose A fits): `2+2= -3+5=` computes both
+    left boundary (character just before A, or before the chain's sign):
       a space-like character preceded (through any number of spaces, D40) by a digit -> invalid (`1 000+1=`)
       loose:  start of text, a space-like character, or a character the font does not cover
               (a browser shapes it in a fallback font, i.e. a new run) -> valid; any other
@@ -50,16 +61,21 @@ class OperandWidths(int):
     width of + and - (v2, decision D36). Every test passes it where v1 passed N, so the helpers
     below can size + / - operands by W and x / / operands by N."""
 
-    def __new__(cls, max_digits, addsub_digits=None):
+    def __new__(cls, max_digits, addsub_digits=None, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
+                chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
         """Create the value.
 
         Args:
             max_digits: N.
             addsub_digits: W (None: same as N, the v1 meaning).
+            fraction_digits: F, fraction digits of a + / - operand (D44; 0: no decimals).
+            chain_operands: M, operands of a + / - chain (D44; 2: pairs only).
         """
         try:
             value = int.__new__(cls, max_digits)
             value.addsub = int(max_digits) if addsub_digits is None else int(addsub_digits)
+            value.fraction = int(fraction_digits)
+            value.chain = int(chain_operands)
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -120,14 +136,38 @@ def is_covered(character, decomposes=True):
         raise RuntimeError(f"is_covered({character!r}) failed: {error}") from error
 
 
+class AdditiveChain:
+    """One + - chain as the oracle parsed it."""
+
+    def __init__(self, operands, operators, sign_char, start_index, end_index):
+        """Store the parsed chain.
+
+        Args:
+            operands: list of (integer digits, fraction digits) tuples, left to right.
+            operators: operator characters, left to right (len(operands) - 1 of them).
+            sign_char: the leading sign character or None.
+            start_index: index of the leftmost element (the sign, else the first digit).
+            end_index: index right after the '='.
+        """
+        try:
+            self.operands = operands
+            self.operators = operators
+            self.sign_char = sign_char
+            self.start_index = start_index
+            self.end_index = end_index
+        except Exception as error:
+            raise RuntimeError(f"AdditiveChain init failed: {error}") from error
+
+
 class Oracle:
-    """Reference implementation of the input policy for one N and one boundary mode."""
+    """Reference implementation of the input policy for one set of widths and one boundary mode."""
 
     def __init__(self, max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True):
         """Store the policy parameters.
 
         Args:
-            max_digits: N, maximum digits per operand of x and / (an OperandWidths also gives W).
+            max_digits: N, maximum digits per operand of x and / (an OperandWidths also gives W, F
+                and M).
             boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
             decomposes: whether the engine decomposes uncovered precomposed characters (HarfBuzz
                 does, CoreText does not); see is_covered.
@@ -135,17 +175,19 @@ class Oracle:
         try:
             self.max_digits = int(max_digits)
             self.addsub_digits = addsub_width(max_digits)
+            self.fraction_digits = getattr(max_digits, "fraction", constants.DEFAULT_FRACTION_DIGITS)
+            self.chain_operands = getattr(max_digits, "chain", constants.DEFAULT_CHAIN_OPERANDS)
             self.boundary_mode = boundary_mode
             self.decomposes = decomposes
         except Exception as error:
             raise RuntimeError(f"Oracle init failed: {error}") from error
 
     def left_boundary_ok(self, text, start):
-        """Return True if the character before operand A (at ``start``) allows an expression.
+        """Return True if the character before the leftmost element (at ``start``) allows an expression.
 
         Args:
             text: the whole line.
-            start: index of the first digit of A.
+            start: index of the first digit of A, or of a chain's sign.
         """
         try:
             strict = self.boundary_mode == constants.BOUNDARY_STRICT
@@ -170,15 +212,19 @@ class Oracle:
             raise RuntimeError(f"left_boundary_ok failed: {error}") from error
 
     def signed_number_at(self, text, index):
-        """Return True if a sign or point followed by a digit starts at ``index`` (D42).
+        """Return True if [sign][point]digit starts at ``index`` (a written answer, D42 / D44).
 
         Args:
             text: the whole line.
             index: position to look at.
         """
         try:
-            return (index + 1 < len(text) and text[index] in constants.SIGN_POINT_CHARS
-                    and text[index + 1] in DIGIT_ANY_CHARS)
+            cursor = index
+            if cursor < len(text) and text[cursor] in constants.GUARD_SIGN_CHARS:
+                cursor += 1
+            if cursor < len(text) and text[cursor] == constants.CHAR_PERIOD:
+                cursor += 1
+            return cursor > index and cursor < len(text) and text[cursor] in DIGIT_ANY_CHARS
         except Exception as error:
             raise RuntimeError(f"signed_number_at failed: {error}") from error
 
@@ -202,46 +248,161 @@ class Oracle:
                 while end + space_count < len(text) and text[end + space_count] in constants.SPACE_LIKE_CHARS:
                     space_count += 1
                 after_spaces = end + space_count
-                if self.signed_number_at(text, after_spaces):
-                    return False
-                if after_spaces < len(text) \
-                        and text[after_spaces] in DIGIT_ANY_CHARS \
-                        and not self.starts_expression(text, after_spaces):
+                number_follows = after_spaces < len(text) and (
+                    text[after_spaces] in DIGIT_ANY_CHARS or self.signed_number_at(text, after_spaces))
+                if number_follows and not self.starts_expression(text, after_spaces):
                     return False
             return True
         except Exception as error:
             raise RuntimeError(f"right_guard_ok failed: {error}") from error
 
-    def starts_expression(self, text, start):
-        """Return True if a valid expression's operand A starts at ``start`` (after spaces).
-
-        Mirrors the font: TAG gives A tags only to the digits of a well-formed ``A op B =``
-        whose own '=' is not guarded (checked recursively to the right). For x and / A must fit
-        (A carries position tags up to N), and for / B must be one digit; for + and - any length
-        counts, and so does B of x (v2 tags carry no position, decisions D36 / D43: a too-long
-        expression after the spaces still releases the guard, although it shows no result
-        itself). The left boundary is a space here, which is valid in both modes.
+    def parse_number_left(self, text, end):
+        """Return ((integer digits, fraction digits), start) of the number ending at ``end``, or None.
 
         Args:
             text: the whole line.
-            start: index of the digit right after the spaces.
+            end: index right after the number's last digit.
         """
         try:
-            match = CANDIDATE_PATTERN.match(text, start)
-            if match is None:
+            cursor = end
+            while cursor > 0 and text[cursor - 1] in DIGITS:
+                cursor -= 1
+            if cursor == end:
+                return None
+            right_digits = text[cursor:end]
+            if self.fraction_digits and cursor >= 2 and text[cursor - 1] == constants.CHAR_PERIOD \
+                    and text[cursor - 2] in DIGITS:
+                point_index = cursor - 1
+                cursor = point_index
+                while cursor > 0 and text[cursor - 1] in DIGITS:
+                    cursor -= 1
+                return (text[cursor:point_index], right_digits), cursor
+            return (right_digits, ""), cursor
+        except Exception as error:
+            raise RuntimeError(f"parse_number_left failed: {error}") from error
+
+    def parse_additive(self, text, equal_index):
+        """Return the maximal additive chain ending at the '=' at ``equal_index``, or None.
+
+        Args:
+            text: the whole line.
+            equal_index: index of the '='.
+        """
+        try:
+            operands, operators = [], []
+            end = equal_index
+            while True:
+                parsed = self.parse_number_left(text, end)
+                if parsed is None:
+                    return None
+                operand, start = parsed
+                operands.insert(0, operand)
+                if start >= 2 and text[start - 1] in ADD_SUB_OPERATORS and text[start - 2] in DIGITS:
+                    operators.insert(0, text[start - 1])
+                    end = start - 1
+                    continue
+                break
+            if len(operands) < 2:
+                return None
+            sign_char = None
+            if start >= 1 and text[start - 1] in constants.LEADING_SIGN_CHARS:
+                sign_char = text[start - 1]
+                start -= 1
+            return AdditiveChain(operands, operators, sign_char, start, equal_index + 1)
+        except Exception as error:
+            raise RuntimeError(f"parse_additive failed: {error}") from error
+
+    def chain_is_taggable(self, chain):
+        """Return True if the font's TAG pass tags this chain (operand count and fractions only).
+
+        TAG knows nothing about integer widths and the hyphen guard (CONFIRM checks those), so a
+        chain that is too wide still releases the '= spaces' guard (D36 policy).
+
+        Args:
+            chain: AdditiveChain.
+        """
+        try:
+            if any(len(fraction_part) > self.fraction_digits for _integer, fraction_part in chain.operands):
                 return False
-            if match.group(2) in MUL_OPERATORS:
-                if len(match.group(1)) > self.max_digits:
+            return len(chain.operands) <= self.chain_operands
+        except Exception as error:
+            raise RuntimeError(f"chain_is_taggable failed: {error}") from error
+
+    def chain_is_valid(self, chain):
+        """Return True if the chain computes (widths, operand count, hyphen guard).
+
+        Args:
+            chain: AdditiveChain.
+        """
+        try:
+            if not self.chain_is_taggable(chain):
+                return False
+            if any(not 1 <= len(integer_part) <= self.addsub_digits for integer_part, _fraction in chain.operands):
+                return False
+            for left_operator, right_operator in zip(chain.operators, chain.operators[1:]):
+                if left_operator == constants.CHAR_HYPHEN and right_operator == constants.CHAR_HYPHEN:
                     return False
-            elif match.group(2) not in ADD_SUB_OPERATORS \
-                    and not self.operands_ok(match.group(1), match.group(2), match.group(3)):
+            return True
+        except Exception as error:
+            raise RuntimeError(f"chain_is_valid failed: {error}") from error
+
+    def multiplicative_at(self, text, equal_index):
+        """Return (start, A, op, B) of an  A op B =  with x or / ending at ``equal_index``, or None.
+
+        Args:
+            text: the whole line.
+            equal_index: index of the '='.
+        """
+        try:
+            cursor = equal_index
+            while cursor > 0 and text[cursor - 1] in DIGITS:
+                cursor -= 1
+            if cursor == equal_index or cursor < 2 or text[cursor - 1] not in MUL_OPERATORS + DIV_OPERATORS:
+                return None
+            operator_index = cursor - 1
+            start = operator_index
+            while start > 0 and text[start - 1] in DIGITS:
+                start -= 1
+            if start == operator_index:
+                return None
+            return start, text[start:operator_index], text[operator_index], text[cursor:equal_index]
+        except Exception as error:
+            raise RuntimeError(f"multiplicative_at failed: {error}") from error
+
+    def starts_expression(self, text, start):
+        """Return True if the font tags an expression whose leftmost element is at ``start``.
+
+        Mirrors the font: TAG tags a chain of at most M operands with fractions of at most F
+        digits (any integer width, and the hyphen guard is CONFIRM's: D36 policy), and a
+        multiplicative expression whose A fits N (x: B of any length; /: B one digit); in both
+        cases only when its own '=' is not guarded (checked recursively to the right). The left
+        boundary is a space here, which is valid in both modes.
+
+        Args:
+            text: the whole line.
+            start: index of the character right after the spaces.
+        """
+        try:
+            equal_index = text.find(constants.CHAR_EQUAL, start + 1)
+            if equal_index < 0:
                 return False
-            return self.right_guard_ok(text, match.end())
+            chain = self.parse_additive(text, equal_index)
+            if chain is not None and chain.start_index == start:
+                return self.chain_is_taggable(chain) and self.right_guard_ok(text, chain.end_index)
+            multiplicative = self.multiplicative_at(text, equal_index)
+            if multiplicative is None or multiplicative[0] != start:
+                return False
+            _start, left_text, operator_char, right_text = multiplicative
+            if len(left_text) > self.max_digits:
+                return False
+            if operator_char in DIV_OPERATORS and len(right_text) != 1:
+                return False
+            return self.right_guard_ok(text, equal_index + 1)
         except Exception as error:
             raise RuntimeError(f"starts_expression failed: {error}") from error
 
     def operands_ok(self, left_text, operator_char, right_text):
-        """Return True if the operand lengths are allowed for this operator.
+        """Return True if the operand lengths of a two-operand integer expression are allowed.
 
         Args:
             left_text: digits of A.
@@ -266,15 +427,25 @@ class Oracle:
         """
         try:
             found = []
-            for match in CANDIDATE_PATTERN.finditer(text):
-                left_text, operator_char, right_text = match.group(1), match.group(2), match.group(3)
-                if not self.operands_ok(left_text, operator_char, right_text):
+            for equal_index, character in enumerate(text):
+                if character != constants.CHAR_EQUAL:
                     continue
-                if not self.left_boundary_ok(text, match.start()):
+                multiplicative = self.multiplicative_at(text, equal_index)
+                if multiplicative is not None:
+                    start, left_text, operator_char, right_text = multiplicative
+                    if self.operands_ok(left_text, operator_char, right_text) \
+                            and self.left_boundary_ok(text, start) \
+                            and self.right_guard_ok(text, equal_index + 1):
+                        found.append((equal_index + 1, compute_result(left_text, operator_char, right_text)))
                     continue
-                if not self.right_guard_ok(text, match.end()):
+                chain = self.parse_additive(text, equal_index)
+                if chain is None or not self.chain_is_valid(chain):
                     continue
-                found.append((match.end(), compute_result(left_text, operator_char, right_text)))
+                if not self.left_boundary_ok(text, chain.start_index):
+                    continue
+                if not self.right_guard_ok(text, chain.end_index):
+                    continue
+                found.append((chain.end_index, chain_result(chain)))
             return found
         except Exception as error:
             raise RuntimeError(f"expressions({text!r}) failed: {error}") from error
@@ -297,6 +468,26 @@ class Oracle:
             return "".join(pieces)
         except Exception as error:
             raise RuntimeError(f"render({text!r}) failed: {error}") from error
+
+
+def chain_result(chain):
+    """Return the exact decimal result text of a + - chain (scale = the longest fraction, no -0).
+
+    Args:
+        chain: AdditiveChain.
+    """
+    try:
+        scale = max(len(fraction_part) for _integer, fraction_part in chain.operands)
+        signs = [-1 if chain.sign_char else 1] + [1 if operator == constants.CHAR_PLUS else -1
+                                                   for operator in chain.operators]
+        total = 0
+        for sign, (integer_part, fraction_part) in zip(signs, chain.operands):
+            total += sign * int(integer_part + fraction_part.ljust(scale, "0"))
+        magnitude = str(abs(total)).rjust(scale + 1, "0")
+        text = magnitude[:len(magnitude) - scale] + (constants.CHAR_PERIOD + magnitude[-scale:] if scale else "")
+        return (constants.CHAR_HYPHEN if total < 0 else "") + text
+    except Exception as error:
+        raise RuntimeError(f"chain_result failed: {error}") from error
 
 
 def build_oracle_pattern(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, decomposes=True):
@@ -368,7 +559,10 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             payload = json.load(display_file)
         display_map = dict(payload["display"])
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
-        return OperandWidths(payload["max_digits"], payload.get("addsub_digits")), display_map
+        # Display maps written before the v2 syntax (D44) have no F / M: pairs of integers only.
+        widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
+                               payload.get("fraction_digits", 0), payload.get("chain_operands", 2))
+        return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
 
@@ -589,6 +783,59 @@ def random_expression(random_source, max_digits, operator_chars):
         return f"{left}{operator_char}{right}="
     except Exception as error:
         raise RuntimeError(f"random_expression failed: {error}") from error
+
+
+def random_decimal_text(random_source, integer_width, fraction_digits):
+    """Return a random v2 number: 1..integer_width integer digits and, half the time, 1..F
+    fraction digits (biased toward 1 and F, sometimes trailing zeros).
+
+    Args:
+        random_source: random.Random.
+        integer_width: W (or a smaller cap for short numbers).
+        fraction_digits: F (0: integers only).
+    """
+    try:
+        integer_part = random_number_text(random_source, random_length(random_source, integer_width))
+        if fraction_digits <= 0 or random_source.random() < 0.5:
+            return integer_part
+        fraction_part = random_number_text(random_source, random_length(random_source, fraction_digits))
+        return f"{integer_part}{constants.CHAR_PERIOD}{fraction_part}"
+    except Exception as error:
+        raise RuntimeError(f"random_decimal_text failed: {error}") from error
+
+
+def random_chain_expression(random_source, widths, integer_cap=None, allow_invalid=True):
+    """Return a random + - chain (D44): optional leading sign, 2..M operands (sometimes M+1),
+    decimal operands, operators from + - U+2212 (sometimes two ASCII hyphens in a row, which the
+    hyphen guard must reject), sometimes a fraction of F+1 digits.
+
+    Args:
+        random_source: random.Random.
+        widths: OperandWidths (N, W, F, M).
+        integer_cap: optional cap on integer digits (keeps lines short); default W.
+        allow_invalid: also produce over-long chains and fractions.
+    """
+    try:
+        fraction_digits = getattr(widths, "fraction", constants.DEFAULT_FRACTION_DIGITS)
+        chain_operands = getattr(widths, "chain", constants.DEFAULT_CHAIN_OPERANDS)
+        integer_width = integer_cap or addsub_width(widths)
+        operand_count = random_source.randint(2, chain_operands)
+        if allow_invalid and random_source.random() < 0.05:
+            operand_count = chain_operands + 1
+        pieces = []
+        if random_source.random() < 0.3:
+            pieces.append(random_source.choice(constants.LEADING_SIGN_CHARS))
+        for operand_index in range(operand_count):
+            if operand_index:
+                pieces.append(random_source.choice(ADD_SUB_OPERATORS))
+            operand = random_decimal_text(random_source, integer_width, fraction_digits)
+            if allow_invalid and random_source.random() < 0.03:
+                operand = f"{operand.split(constants.CHAR_PERIOD)[0]}{constants.CHAR_PERIOD}" \
+                          f"{random_number_text(random_source, fraction_digits + 1)}"
+            pieces.append(operand)
+        return "".join(pieces) + constants.CHAR_EQUAL
+    except Exception as error:
+        raise RuntimeError(f"random_chain_expression failed: {error}") from error
 
 
 def make_random_source(seed):

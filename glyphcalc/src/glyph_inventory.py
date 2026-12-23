@@ -13,26 +13,32 @@ Every glyph is described by a GlyphSpec:
 State glyph families (N = max digits per operand), see gsub_program.py for how they flow:
 
   front end   aT{v}_{p} aO{v} aF{v}_{p}                  A digits of x and / (tagged, overflow, first)
-              aP{v}                                       A digits of + and - (tagged, no position)
-              aV{v}                                       A digit confirmed (every operator)
-              bT{v}                                       B digits of + and - (tagged, no position)
-              baV{v} / bsV{v}                             B digits confirmed for + / for - (GDEF
-                                                          LIGATURE class: FETCH_A skips them)
-              dT{v} dV{v}                                 one-digit right operand of x and /
-              opT_{raw} opV_{raw}                         operator tagged / confirmed (per typed glyph)
-              eqAT eqDT, eqA eqS eqX eqD{d}              '=' tagged / confirmed (op and digit known);
-                                                          eqAT also tags '=' of x (B of any length)
-              pad bq                                      zero-width padding (x, /), blanked result digit
-              slotA slotS slotD                           empty result rods, typed by operator
-              stopA stopS                                 the top rod of + / - (column W+1)
-  add         bA{v} bAx                                   rod holding b_k (FETCH_B) / B exhausted
-              s{t} sx{v}                                  column sum a_k+b_k (FETCH_A) / A exhausted
-              ra{v}_{c}                                   result digit + carry out (RIPPLE)
-              ovfA                                        top rod saw a digit: an operand is too long
-  sub         bS{v} bSx, sd{n9..p9} dx{v}                 as for add; dx{v}: A exhausted, value -v
-              sgU sg{n9..p9}{P|M}                         signed column difference (LOCAL)
-              rs{v}_{b} rn{v}_{b}                         result (positive / negative) + borrow out
-              ovfS
+              aV{v}                                       A digit of x and / confirmed
+              dT{v} dV{v}                                 one-digit right operand of /
+              opT_{raw} opV_{raw}                         x / operator tagged / confirmed (per typed glyph)
+              eqAT eqDT, eqX eqD{d}                       '=' tagged / confirmed; eqAT tags the '=' of
+                                                          + - chains and of x (B position-free)
+              pad bq                                      zero-width padding (x, /); blank rod or blanked
+                                                          result digit (GDEF LIGATURE: SEAL skips it)
+              slotD                                       empty result slot of /
+  + - chain   xT{t}_{v} xI{t}_{v} ptT{t}                  TAG: digit of operand t (t = 1 is the LAST
+  (D44, D45)                                              operand, also B of x), integer digit left of
+                                                          its point, its point (only with 1..F digits)
+              oT{t}_{raw} sgT_{raw}                       TAG: operator with operand t on its right,
+                                                          leading sign of the first operand
+              cd{t}{s}_{v} cp{t}{s}                       CONFIRM: digit / point of operand t; s is the
+                                                          term sign (P plus, N minus, H ASCII hyphen)
+              oV{t}_{raw} sgV_{raw} eqC                   CONFIRM: operator, leading sign, '='
+              pad{t} vpt{t}                               PAD_OPERANDS: fraction padding / virtual point
+              sgnSlot stopC slotC                         PAD: sign slot, top rod, value rods
+              rv{a}_{L|X} nrX stopX ovfC ptrL ptrX        FETCH_t: column sum a (-9M..9M) live / exhausted
+                                                          in this pass, never-real rod, top rod, overflow,
+                                                          point rod
+              dH{v} ptH padH                              operand glyph already read (GDEF LIGATURE:
+                                                          later FETCH passes skip it; dH shows its digit)
+              ne{e}_{c} ptc{c}                            NORMALIZE: signed digit e and carry c
+              sgU sg{n9..p9}{P|M} pU pP pM                LOCAL: sign of the result (first non-zero digit)
+              rs{v}_{b} rn{v}_{b} rnz pR{U|P|M}{b}        RIPPLE: magnitude digit + borrow out
   overflow    dead                                        every rod of a too-long + / - expression
   mul (grid)  bx{K}{v}                                    confirmed B digit of x = row head of row kind
                                                           K in L M T U (GDEF LIGATURE: the grid views
@@ -44,10 +50,10 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
               xc_{d}_{c}_{h}                              top-row digit, carry out, own high (CARRY)
               eqX topX rodX ovfX xr{v}                    '=', overflow rod, product rods (READ)
   div         da{v} q{d}_{r}_{v}                          copied A, quotient digit + running remainder
-  back end    h{v} hMinus hRem hErr                       final hidden result (after ZEROS)
+  back end    h{v} hMinus hPoint hRem hErr                final hidden result (after ZEROS)
               eqDone                                      '=' of a finished expression (SEAL)
-              hs{v} hsMinus hsRem hsErr                   sealed hidden result (SEAL)
-              res{v} resMinus resRem resErr               visible, underlined result (SEAL writes
+              hs{v} hsMinus hsPoint hsRem hsErr           sealed hidden result (SEAL)
+              res{v} resMinus resPoint resRem resErr      visible, underlined result (SEAL writes
                                                           the last one, REVEAL the rest)
 
 Every computed glyph stays invisible (empty, zero advance) until SEAL, the last forward lookup,
@@ -72,42 +78,41 @@ GLYPH_PAD_A = "pad"
 GLYPH_BLANK = "bq"
 GLYPH_DEAD = "dead"
 GLYPH_SLOT = {
-    constants.OPERATOR_ADD: "slotA",
-    constants.OPERATOR_SUB: "slotS",
     constants.OPERATOR_DIV: "slotD",
-}
-# The top rod of + / - (column W+1): it holds the final carry or the sign, and it is the rod that
-# detects a too-long operand (it can only read a digit when an operand has more than W digits).
-GLYPH_STOP = {
-    constants.OPERATOR_ADD: "stopA",
-    constants.OPERATOR_SUB: "stopS",
-}
-GLYPH_OVERFLOW = {
-    constants.OPERATOR_ADD: "ovfA",
-    constants.OPERATOR_SUB: "ovfS",
-}
-# FETCH_B: a rod of + / - that read its B digit ("bA{v}"), or found B exhausted ("bAx").
-FETCHED_B_PREFIX = {
-    constants.OPERATOR_ADD: "bA",
-    constants.OPERATOR_SUB: "bS",
-}
-EXHAUSTED_SUFFIX = "x"
-# FETCH_A: the rod found A exhausted; it keeps the B digit (+: sum = b; -: difference = -b).
-A_EXHAUSTED_PREFIX = {
-    constants.OPERATOR_ADD: "sx",
-    constants.OPERATOR_SUB: "dx",
-}
-# FETCH_A: the rod found BOTH operands exhausted (D38). RIPPLE blanks it directly (Type 8, no
-# nested call), so the per-rod forward passes only ever touch the columns that hold digits.
-BOTH_EXHAUSTED = {
-    constants.OPERATOR_ADD: "sxx",
-    constants.OPERATOR_SUB: "dxx",
 }
 GLYPH_EQ_TAG_ADDSUB = "eqAT"
 GLYPH_EQ_TAG_DIV = "eqDT"
-GLYPH_EQ_ADD = "eqA"
-GLYPH_EQ_SUB = "eqS"
 GLYPH_SIGN_UNDECIDED = "sgU"
+
+# + - chains (decisions D44 grammar, D45 mechanism; research/v2-syntax.md). Term signs of a
+# confirmed digit: P plus (or first operand), N minus (U+2212 operator or a leading sign), H minus
+# typed as an ASCII hyphen (the hyphen guard needs to tell it apart: `2024-12-23=`).
+TERM_PLUS = "P"
+TERM_MINUS = "N"
+TERM_HYPHEN = "H"
+TERM_SIGNS = (TERM_PLUS, TERM_MINUS, TERM_HYPHEN)
+TERM_SIGN_VALUE = {TERM_PLUS: 1, TERM_MINUS: -1, TERM_HYPHEN: -1}
+OPERATOR_TERM_SIGN = {constants.GLYPH_PLUS: TERM_PLUS, constants.GLYPH_HYPHEN: TERM_HYPHEN,
+                      constants.GLYPH_MINUS: TERM_MINUS}
+FLAG_LIVE = "L"
+FLAG_EXHAUSTED = "X"
+ROD_FLAGS = (FLAG_LIVE, FLAG_EXHAUSTED)
+POINT_UNDECIDED = "U"
+POINT_SIGNS = (POINT_UNDECIDED, SIGN_POSITIVE, SIGN_NEGATIVE)
+GLYPH_EQ_CHAIN = "eqC"
+GLYPH_SIGN_SLOT = "sgnSlot"
+GLYPH_STOP_ROD = "stopC"
+GLYPH_STOP_EXHAUSTED = "stopX"
+GLYPH_OVERFLOW_ROD = "ovfC"
+GLYPH_VALUE_SLOT = "slotC"
+GLYPH_NEVER_EXHAUSTED = "nrX"
+GLYPH_POINT_LIVE = "ptrL"
+GLYPH_POINT_EXHAUSTED = "ptrX"
+GLYPH_HIDDEN_POINT = "ptH"
+GLYPH_HIDDEN_PAD = "padH"
+GLYPH_NEGATIVE_ZERO = "rnz"
+HIDDEN_POINT = "hPoint"
+VISIBLE_POINT = "resPoint"
 GLYPH_EQ_DONE = "eqDone"
 GLYPH_UNDERBAR = "underbar"
 HIDDEN_PREFIX = "h"
@@ -124,6 +129,7 @@ HIDDEN_TO_VISIBLE = {
     **{f"{HIDDEN_PREFIX}{value}": (f"{VISIBLE_PREFIX}{value}", constants.DIGIT_NAMES[value], str(value))
        for value in range(constants.RADIX)},
     HIDDEN_MINUS: (VISIBLE_MINUS, constants.GLYPH_HYPHEN, constants.DISPLAY_RESULT_MINUS),
+    HIDDEN_POINT: (VISIBLE_POINT, constants.GLYPH_PERIOD, constants.CHAR_PERIOD),
     HIDDEN_REMAINDER: (VISIBLE_REMAINDER, constants.GLYPH_LETTER_R, constants.DISPLAY_REMAINDER),
     HIDDEN_ERROR: (VISIBLE_ERROR, constants.GLYPH_LETTER_E, constants.DISPLAY_ERROR),
 }
@@ -132,6 +138,27 @@ HIDDEN_TO_SEALED = {
     hidden_name: SEALED_PREFIX + hidden_name[len(HIDDEN_PREFIX):] for hidden_name in HIDDEN_TO_VISIBLE
 }
 FULLWIDTH_ADVANCE = constants.UNITS_PER_EM
+
+# Glyph-name templates of the + - chain families (one place, so the generator and the inventory agree).
+CHAIN_NAMES = {
+    "tag_digit": "xT{}_{}",
+    "tag_integer": "xI{}_{}",
+    "tag_point": "ptT{}",
+    "tag_operator": "oT{}_{}",
+    "confirmed_operator": "oV{}_{}",
+    "tag_sign": "sgT_{}",
+    "confirmed_sign": "sgV_{}",
+    "confirmed_digit": "cd{}{}_{}",
+    "confirmed_point": "cp{}{}",
+    "pad": "pad{}",
+    "virtual_point": "vpt{}",
+    "hidden_digit": "dH{}",
+    "real_rod": "rv{}_{}",
+    "normalized": "ne{}_{}",
+    "point_carry": "ptc{}",
+    "point_signed": "p{}",
+    "point_rippled": "pR{}{}",
+}
 
 
 @dataclass(frozen=True)
@@ -378,11 +405,294 @@ def rod_digit(value):
         raise RuntimeError(f"rod_digit({value}) failed: {error}") from error
 
 
-def build_inventory(max_digits):
+def signed_name(value):
+    """Return a glyph-name fragment for any integer: n12, 0, p7.
+
+    Args:
+        value: integer.
+    """
+    try:
+        if value < 0:
+            return f"n{-value}"
+        if value > 0:
+            return f"p{value}"
+        return "0"
+    except Exception as error:
+        raise RuntimeError(f"signed_name({value}) failed: {error}") from error
+
+
+def chain_name(template, *values):
+    """Return a + - chain glyph name from a CHAIN_NAMES template (one place for every family).
+
+    Args:
+        template: key of CHAIN_NAMES.
+        values: the values the template formats.
+    """
+    try:
+        return CHAIN_NAMES[template].format(*values)
+    except Exception as error:
+        raise RuntimeError(f"chain_name({template}, {values}) failed: {error}") from error
+
+
+def tag_digit(operand_index, value):
+    """Return the TAG glyph of a digit of operand t right of any point (``xT{t}_{v}``).
+
+    Args:
+        operand_index: t, 1 = the last operand.
+        value: digit 0..9.
+    """
+    try:
+        return chain_name("tag_digit", operand_index, value)
+    except Exception as error:
+        raise RuntimeError(f"digit_name failed: {error}") from error
+
+
+def tag_integer_digit(operand_index, value):
+    """Return the TAG glyph of an integer digit left of operand t's point (``xI{t}_{v}``).
+
+    Args:
+        operand_index: t.
+        value: digit 0..9.
+    """
+    try:
+        return chain_name("tag_integer", operand_index, value)
+    except Exception as error:
+        raise RuntimeError(f"tag_integer_digit failed: {error}") from error
+
+
+def tag_point(operand_index):
+    """Return the TAG glyph of operand t's point.
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        return chain_name("tag_point", operand_index)
+    except Exception as error:
+        raise RuntimeError(f"tag_point failed: {error}") from error
+
+
+def tag_operator(operand_index, raw_glyph):
+    """Return the TAG glyph of the operator with operand t on its right.
+
+    Args:
+        operand_index: t (1..M-1).
+        raw_glyph: plus, hyphen or minus.
+    """
+    try:
+        return chain_name("tag_operator", operand_index, raw_glyph)
+    except Exception as error:
+        raise RuntimeError(f"tag_operator failed: {error}") from error
+
+
+def confirmed_operator(operand_index, raw_glyph):
+    """Return the CONFIRM glyph of the operator with operand t on its right.
+
+    Args:
+        operand_index: t (1..M-1).
+        raw_glyph: plus, hyphen or minus.
+    """
+    try:
+        return chain_name("confirmed_operator", operand_index, raw_glyph)
+    except Exception as error:
+        raise RuntimeError(f"confirmed_operator failed: {error}") from error
+
+
+def tag_sign(raw_glyph):
+    """Return the TAG glyph of a leading sign.
+
+    Args:
+        raw_glyph: hyphen or minus.
+    """
+    try:
+        return chain_name("tag_sign", raw_glyph)
+    except Exception as error:
+        raise RuntimeError(f"tag_sign failed: {error}") from error
+
+
+def confirmed_sign(raw_glyph):
+    """Return the CONFIRM glyph of a leading sign.
+
+    Args:
+        raw_glyph: hyphen or minus.
+    """
+    try:
+        return chain_name("confirmed_sign", raw_glyph)
+    except Exception as error:
+        raise RuntimeError(f"confirmed_sign failed: {error}") from error
+
+
+def confirmed_digit(operand_index, term_sign, value):
+    """Return the CONFIRM glyph of a digit of operand t whose term has sign s.
+
+    Args:
+        operand_index: t.
+        term_sign: TERM_PLUS, TERM_MINUS or TERM_HYPHEN.
+        value: digit 0..9.
+    """
+    try:
+        return chain_name("confirmed_digit", operand_index, term_sign, value)
+    except Exception as error:
+        raise RuntimeError(f"confirmed_digit failed: {error}") from error
+
+
+def confirmed_point(operand_index, term_sign):
+    """Return the CONFIRM glyph of operand t's point (it carries the term sign into the fraction).
+
+    Args:
+        operand_index: t.
+        term_sign: TERM_PLUS, TERM_MINUS or TERM_HYPHEN.
+    """
+    try:
+        return chain_name("confirmed_point", operand_index, term_sign)
+    except Exception as error:
+        raise RuntimeError(f"confirmed_point failed: {error}") from error
+
+
+def pad_glyph(operand_index):
+    """Return the zero-width fraction padding glyph of operand t.
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        return chain_name("pad", operand_index)
+    except Exception as error:
+        raise RuntimeError(f"pad_glyph failed: {error}") from error
+
+
+def virtual_point(operand_index):
+    """Return the zero-width virtual point of an integer operand t.
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        return chain_name("virtual_point", operand_index)
+    except Exception as error:
+        raise RuntimeError(f"virtual_point failed: {error}") from error
+
+
+def hidden_operand_digit(value):
+    """Return the operand digit already read (GDEF ligature; it still shows the digit).
+
+    Args:
+        value: digit 0..9.
+    """
+    try:
+        return chain_name("hidden_digit", value)
+    except Exception as error:
+        raise RuntimeError(f"hidden_operand_digit failed: {error}") from error
+
+
+def real_rod(accumulated, flag):
+    """Return the FETCH state of a rod that has read at least one real digit.
+
+    Args:
+        accumulated: the column value so far.
+        flag: FLAG_LIVE or FLAG_EXHAUSTED (in the current pass).
+    """
+    try:
+        return chain_name("real_rod", signed_name(accumulated), flag)
+    except Exception as error:
+        raise RuntimeError(f"real_rod failed: {error}") from error
+
+
+def normalized_rod(digit, carry):
+    """Return the NORMALIZE state: signed digit and the carry it passes to its left neighbour.
+
+    Args:
+        digit: -9..9.
+        carry: -(M-1)..M-1.
+    """
+    try:
+        return chain_name("normalized", signed_name(digit), signed_name(carry))
+    except Exception as error:
+        raise RuntimeError(f"normalized_rod failed: {error}") from error
+
+
+def point_carry(carry):
+    """Return the NORMALIZE state of the point rod passing ``carry``.
+
+    Args:
+        carry: -(M-1)..M-1.
+    """
+    try:
+        return chain_name("point_carry", signed_name(carry))
+    except Exception as error:
+        raise RuntimeError(f"point_carry failed: {error}") from error
+
+
+def point_signed(sign_letter):
+    """Return the LOCAL state of the point rod (U undecided, P positive, M negative).
+
+    Args:
+        sign_letter: one of POINT_SIGNS.
+    """
+    try:
+        return chain_name("point_signed", sign_letter)
+    except Exception as error:
+        raise RuntimeError(f"real_rod failed: {error}") from error
+
+
+def point_rippled(sign_letter, borrow):
+    """Return the RIPPLE state of the point rod (sign as learnt, borrow passed through).
+
+    Args:
+        sign_letter: one of POINT_SIGNS.
+        borrow: 0 or 1.
+    """
+    try:
+        return chain_name("point_rippled", sign_letter, borrow)
+    except Exception as error:
+        raise RuntimeError(f"point_rippled failed: {error}") from error
+
+
+def truncated_division(value):
+    """Return (digit, carry) with value = 10 carry + digit, |digit| <= 9, carry rounded toward 0.
+
+    Args:
+        value: integer.
+    """
+    try:
+        carry = abs(value) // constants.RADIX * (1 if value >= 0 else -1)
+        return value - constants.RADIX * carry, carry
+    except Exception as error:
+        raise RuntimeError(f"truncated_division({value}) failed: {error}") from error
+
+
+def accumulator_limit(chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
+    """Return 9 M, the largest magnitude a column sum of M signed digits can reach.
+
+    Args:
+        chain_operands: M.
+    """
+    try:
+        return (constants.RADIX - 1) * chain_operands
+    except Exception as error:
+        raise RuntimeError(f"accumulator_limit failed: {error}") from error
+
+
+def carry_limit(chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
+    """Return M - 1, the largest carry magnitude between two columns of a chain.
+
+    Args:
+        chain_operands: M.
+    """
+    try:
+        return chain_operands - 1
+    except Exception as error:
+        raise RuntimeError(f"carry_limit failed: {error}") from error
+
+
+def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
+                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
     """Return the ordered list of GlyphSpec for a font with N = max_digits.
 
     Args:
-        max_digits: maximum digits per operand (N).
+        max_digits: maximum digits per operand of x and / (N).
+        fraction_digits: F, fraction digits per + / - operand (D44).
+        chain_operands: M, operands per + / - chain (D44).
     """
     try:
         inventory = []
@@ -430,10 +740,42 @@ def build_inventory(max_digits):
             for position in range(1, max_digits + 1):
                 for prefix in ("aT", "aF"):
                     add_digit_state(f"{prefix}{value}_{position}", value)
-            for prefix in ("aO", "aP", "bT", "dT"):
+            for prefix in ("aO", "dT"):
                 add_digit_state(f"{prefix}{value}", value)
-        for raw_glyph in constants.ALL_OPERATOR_GLYPHS:
-            add(operator_tag(raw_glyph), constants.RAW_GLYPH_CHARS[raw_glyph], raw_glyph)
+        for operator_key in (constants.OPERATOR_MUL, constants.OPERATOR_DIV):
+            for raw_glyph in constants.OPERATOR_GLYPHS[operator_key]:
+                add(operator_tag(raw_glyph), constants.RAW_GLYPH_CHARS[raw_glyph], raw_glyph)
+
+        def add_raw_like(name, raw_glyph):
+            """Append a state glyph that shows the raw glyph ``raw_glyph`` (operator, point, sign)."""
+            try:
+                add(name, constants.RAW_GLYPH_CHARS[raw_glyph], raw_glyph)
+            except Exception as inner_error:
+                raise RuntimeError(f"add_raw_like({name}) failed: {inner_error}") from inner_error
+
+        def add_blank(name):
+            """Append a zero-width empty glyph that may legitimately stay in the output."""
+            try:
+                add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
+            except Exception as inner_error:
+                raise RuntimeError(f"add_blank({name}) failed: {inner_error}") from inner_error
+
+        # + - chains, TAG pass (D44): operand t counted from the right, its point, the operators
+        # and the leading sign.
+        operand_indices = range(1, chain_operands + 1)
+        operator_indices = range(1, chain_operands)
+        for operand_index in operand_indices:
+            for value in DIGIT_VALUES:
+                add_digit_state(tag_digit(operand_index, value), value)
+            for value in DIGIT_VALUES:
+                add_digit_state(tag_integer_digit(operand_index, value), value)
+            add_raw_like(tag_point(operand_index), constants.GLYPH_PERIOD)
+        for operand_index in operator_indices:
+            for raw_glyph in constants.ADDITIVE_OPERATOR_GLYPHS:
+                add_raw_like(tag_operator(operand_index, raw_glyph), raw_glyph)
+        for raw_glyph in constants.LEADING_SIGN_GLYPHS:
+            add_raw_like(tag_sign(raw_glyph), raw_glyph)
+            add_raw_like(confirmed_sign(raw_glyph), raw_glyph)
         for eq_name in (GLYPH_EQ_TAG_ADDSUB, GLYPH_EQ_TAG_DIV):
             add(eq_name, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
 
@@ -461,34 +803,31 @@ def build_inventory(max_digits):
         # fixed-distance reads is one or two contiguous ID ranges. Coverage tables then compile
         # to a few 6-byte ranges instead of long glyph lists, which keeps the HarfBuzz sanitizer
         # byte budget (decision D21, RT2) far away: the long rules reference these coverages
-        # thousands of times. Order (D36):
-        #   [baV* slotA stopA bA* bAx ovfA eqA opV_plus] [pad aV*]
-        #   [opV_hyphen opV_minus eqS ovfS bSx bS* stopS slotS bsV*] [mul only] [dV*] [div only]
-        # so that FETCH_B+ = baV0..eqA, FETCH_A+ = stopA..aV9, FETCH_A- = aV0..stopS and
-        # FETCH_B- = eqS..bsV9 are single ranges, and LAYOUT_DIV stays two ranges.
-        for value in DIGIT_VALUES:
-            add_digit_state(f"baV{value}", value)
-        add_hidden_state(GLYPH_SLOT[constants.OPERATOR_ADD])
-        add_hidden_state(GLYPH_STOP[constants.OPERATOR_ADD])
-        for value in DIGIT_VALUES:
-            add_hidden_state(f"{FETCHED_B_PREFIX[constants.OPERATOR_ADD]}{value}")
-        add_hidden_state(FETCHED_B_PREFIX[constants.OPERATOR_ADD] + EXHAUSTED_SUFFIX)
-        add_hidden_state(GLYPH_OVERFLOW[constants.OPERATOR_ADD])
-        add(GLYPH_EQ_ADD, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
-        add_operator_confirmed(constants.OPERATOR_ADD)
+        # thousands of times. Order (D45):
+        #   [eqC sgnSlot stopC stopX ovfC slotC nrX ptrL ptrX rv*] [oV1_* .. oV{M-1}_*]
+        #   [operand 1: cd1* cp1* pad1 vpt1] .. [operand M]  [pad aV*] [opV_x .. x grid ..] [/ ..]
+        # so that FETCH_t = frame + operators 1..t-1 (one range) + operand t (one range), the x
+        # views end with [pad aV*] next to opV_x, and LAYOUT_DIV stays two ranges.
+        add(GLYPH_EQ_CHAIN, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+        for name in (GLYPH_SIGN_SLOT, GLYPH_STOP_ROD, GLYPH_STOP_EXHAUSTED, GLYPH_OVERFLOW_ROD,
+                     GLYPH_VALUE_SLOT, GLYPH_NEVER_EXHAUSTED, GLYPH_POINT_LIVE, GLYPH_POINT_EXHAUSTED):
+            add_hidden_state(name)
+        for accumulated in range(-accumulator_limit(chain_operands), accumulator_limit(chain_operands) + 1):
+            for flag in ROD_FLAGS:
+                add_hidden_state(real_rod(accumulated, flag))
+        for operand_index in operator_indices:
+            for raw_glyph in constants.ADDITIVE_OPERATOR_GLYPHS:
+                add_raw_like(confirmed_operator(operand_index, raw_glyph), raw_glyph)
+        for operand_index in operand_indices:
+            for term_sign in TERM_SIGNS:
+                for value in DIGIT_VALUES:
+                    add_digit_state(confirmed_digit(operand_index, term_sign, value), value)
+                add_raw_like(confirmed_point(operand_index, term_sign), constants.GLYPH_PERIOD)
+            add_blank(pad_glyph(operand_index))
+            add_blank(virtual_point(operand_index))
         add(GLYPH_PAD_A, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         for value in DIGIT_VALUES:
             add_digit_state(f"aV{value}", value)
-        add_operator_confirmed(constants.OPERATOR_SUB)
-        add(GLYPH_EQ_SUB, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
-        add_hidden_state(GLYPH_OVERFLOW[constants.OPERATOR_SUB])
-        add_hidden_state(FETCHED_B_PREFIX[constants.OPERATOR_SUB] + EXHAUSTED_SUFFIX)
-        for value in DIGIT_VALUES:
-            add_hidden_state(f"{FETCHED_B_PREFIX[constants.OPERATOR_SUB]}{value}")
-        add_hidden_state(GLYPH_STOP[constants.OPERATOR_SUB])
-        add_hidden_state(GLYPH_SLOT[constants.OPERATOR_SUB])
-        for value in DIGIT_VALUES:
-            add_digit_state(f"bsV{value}", value)
         # Multiplication grid block (research/v2-multiply.md). Order keeps every grid wildcard one
         # contiguous range: FILL_A0 = opV_x .. xf*, FILL_A = xf* .. bx*, CSA = bx* .. xs*,
         # READ = xsQ* .. rodX.
@@ -528,22 +867,22 @@ def build_inventory(max_digits):
         add("eqD0", constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         add(GLYPH_BLANK, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
 
-        # Addition: column sums (FETCH_A), then results.
-        for total in range(MAX_ADD_SUM + 1):
-            add_hidden_state(f"s{total}")
+        # + - chains after FETCH (D45): operand glyphs already read (GDEF ligatures that keep
+        # their look), NORMALIZE states, and the point rod through LOCAL and RIPPLE.
         for value in DIGIT_VALUES:
-            add_hidden_state(f"{A_EXHAUSTED_PREFIX[constants.OPERATOR_ADD]}{value}")
-        add_hidden_state(BOTH_EXHAUSTED[constants.OPERATOR_ADD])
-        for value in DIGIT_VALUES:
-            for carry in range(2):
-                add_hidden_state(f"ra{value}_{carry}")
-
-        # Subtraction column differences (FETCH_A).
-        for difference in signed_range():
-            add_hidden_state(difference_glyph(difference))
-        for value in DIGIT_VALUES:
-            add_hidden_state(f"{A_EXHAUSTED_PREFIX[constants.OPERATOR_SUB]}{value}")
-        add_hidden_state(BOTH_EXHAUSTED[constants.OPERATOR_SUB])
+            add_digit_state(hidden_operand_digit(value), value)
+        add_raw_like(GLYPH_HIDDEN_POINT, constants.GLYPH_PERIOD)
+        add_blank(GLYPH_HIDDEN_PAD)
+        for digit in signed_range():
+            for carry in range(-carry_limit(chain_operands), carry_limit(chain_operands) + 1):
+                add_hidden_state(normalized_rod(digit, carry))
+        for carry in range(-carry_limit(chain_operands), carry_limit(chain_operands) + 1):
+            add_hidden_state(point_carry(carry))
+        for sign_letter in POINT_SIGNS:
+            add_hidden_state(point_signed(sign_letter))
+            for borrow in range(2):
+                add_hidden_state(point_rippled(sign_letter, borrow))
+        add_hidden_state(GLYPH_NEGATIVE_ZERO)
 
         # Subtraction sign states and results.
         add_hidden_state(GLYPH_SIGN_UNDECIDED)
