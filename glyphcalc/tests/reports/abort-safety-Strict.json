@@ -1,5 +1,5 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad827cd888dd6e7c6/glyphcalc/fonts/GlyphCalc-Strict.ttf",
  "label": "Strict",
  "harfbuzz": "15.0.0",
  "burner_groups": 13,
@@ -9,6 +9,7 @@
   "correct": 127,
   "no_result": 2247,
   "partial": 12,
+  "pending": 0,
   "WRONG": 0
  },
  "lines_wrong_without_abort": 0,
@@ -43,6 +44,7 @@
     "correct": 0,
     "no_result": 89,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -101,6 +103,7 @@
     "correct": 0,
     "no_result": 81,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -157,6 +160,7 @@
     "correct": 0,
     "no_result": 81,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -213,6 +217,7 @@
     "correct": 0,
     "no_result": 79,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -273,6 +278,7 @@
     "correct": 0,
     "no_result": 46,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -333,6 +339,7 @@
     "correct": 0,
     "no_result": 6,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -383,6 +390,7 @@
     "correct": 0,
     "no_result": 81,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -439,6 +447,7 @@
     "correct": 1,
     "no_result": 86,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -509,6 +518,7 @@
     "correct": 1,
     "no_result": 66,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -579,6 +589,7 @@
     "correct": 1,
     "no_result": 68,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -651,6 +662,7 @@
     "correct": 1,
     "no_result": 67,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -723,6 +735,7 @@
     "correct": 0,
     "no_result": 85,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -793,6 +806,7 @@
     "correct": 1,
     "no_result": 64,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -863,6 +877,7 @@
     "correct": 1,
     "no_result": 64,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -933,6 +948,7 @@
     "correct": 1,
     "no_result": 34,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1003,6 +1019,7 @@
     "correct": 1,
     "no_result": 34,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1073,6 +1090,7 @@
     "correct": 0,
     "no_result": 85,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1143,6 +1161,7 @@
     "correct": 1,
     "no_result": 34,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1213,6 +1232,7 @@
     "correct": 0,
     "no_result": 122,
     "partial": 5,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1297,6 +1317,7 @@
     "correct": 0,
     "no_result": 89,
     "partial": 2,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1373,6 +1394,7 @@
     "correct": 1,
     "no_result": 103,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1449,6 +1471,7 @@
     "correct": 0,
     "no_result": 117,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1523,6 +1546,7 @@
     "correct": 1,
     "no_result": 146,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1589,6 +1613,7 @@
     "correct": 1,
     "no_result": 149,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1663,6 +1688,7 @@
     "correct": 112,
     "no_result": 0,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1733,6 +1759,7 @@
     "correct": 0,
     "no_result": 152,
     "partial": 3,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1807,6 +1834,7 @@
     "correct": 0,
     "no_result": 51,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1873,6 +1901,7 @@
     "correct": 1,
     "no_result": 51,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -1943,6 +1972,7 @@
     "correct": 1,
     "no_result": 51,
     "partial": 0,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
@@ -2013,6 +2043,7 @@
     "correct": 1,
     "no_result": 66,
     "partial": 2,
+    "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],

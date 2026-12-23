@@ -19,7 +19,7 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2240,
    "failures": [],
    "failure_count": 0
   },
@@ -28,7 +28,7 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2240,
    "failures": [],
    "failure_count": 0
   },
@@ -37,7 +37,7 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2240,
    "failures": [],
    "failure_count": 0
   },
@@ -46,11 +46,11 @@
    "skipped": null,
    "cases": 208,
    "passed": 208,
-   "glyph_count": 2239,
+   "glyph_count": 2240,
    "failures": [],
    "failure_count": 0
   }
  },
- "seconds": 31.4,
+ "seconds": 26.7,
  "total_failures": 0
 }

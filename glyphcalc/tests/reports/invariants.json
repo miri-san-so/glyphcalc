@@ -142,13 +142,13 @@
     },
     {
       "font": "Regular/ttf",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D49 pending glyphs",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Regular/ttf",
-      "check": "4 the D49 pending glyphs (and only they) draw the pending block at digit width",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
       "status": "PASS",
       "detail": "13 sealed glyphs, 13 pending in the inventory, not block + underbar at 600: []"
     },
@@ -160,7 +160,7 @@
     },
     {
       "font": "Regular/ttf",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 pending glyphs",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other non-zero []"
     },
@@ -554,13 +554,13 @@
     },
     {
       "font": "Regular/woff2",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D49 pending glyphs",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Regular/woff2",
-      "check": "4 the D49 pending glyphs (and only they) draw the pending block at digit width",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
       "status": "PASS",
       "detail": "13 sealed glyphs, 13 pending in the inventory, not block + underbar at 600: []"
     },
@@ -572,7 +572,7 @@
     },
     {
       "font": "Regular/woff2",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 pending glyphs",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other non-zero []"
     },
@@ -836,13 +836,13 @@
     },
     {
       "font": "Strict/ttf",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D49 pending glyphs",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Strict/ttf",
-      "check": "4 the D49 pending glyphs (and only they) draw the pending block at digit width",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
       "status": "PASS",
       "detail": "13 sealed glyphs, 13 pending in the inventory, not block + underbar at 600: []"
     },
@@ -854,7 +854,7 @@
     },
     {
       "font": "Strict/ttf",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 pending glyphs",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other non-zero []"
     },
@@ -1254,13 +1254,13 @@
     },
     {
       "font": "Strict/woff2",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D49 pending glyphs",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Strict/woff2",
-      "check": "4 the D49 pending glyphs (and only they) draw the pending block at digit width",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
       "status": "PASS",
       "detail": "13 sealed glyphs, 13 pending in the inventory, not block + underbar at 600: []"
     },
@@ -1272,7 +1272,7 @@
     },
     {
       "font": "Strict/woff2",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 pending glyphs",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other non-zero []"
     },
@@ -1542,13 +1542,13 @@
     },
     {
       "font": "LCD/ttf",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D49 pending glyphs",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "LCD/ttf",
-      "check": "4 the D49 pending glyphs (and only they) draw the pending block at digit width",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
       "status": "PASS",
       "detail": "13 sealed glyphs, 13 pending in the inventory, not block + underbar at 600: []"
     },
@@ -1560,7 +1560,7 @@
     },
     {
       "font": "LCD/ttf",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 pending glyphs",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other non-zero []"
     },
@@ -1954,13 +1954,13 @@
     },
     {
       "font": "LCD/woff2",
-      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D49 pending glyphs",
+      "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "LCD/woff2",
-      "check": "4 the D49 pending glyphs (and only they) draw the pending block at digit width",
+      "check": "4 the D50 pending glyphs (and only they) draw the pending block at digit width",
       "status": "PASS",
       "detail": "13 sealed glyphs, 13 pending in the inventory, not block + underbar at 600: []"
     },
@@ -1972,7 +1972,7 @@
     },
     {
       "font": "LCD/woff2",
-      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D49 pending glyphs",
+      "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
       "detail": "1551 internal glyphs (13 allow-listed pending), 0 other non-zero []"
     },
