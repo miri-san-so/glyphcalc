@@ -88,6 +88,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
+import build_font  # noqa: E402
 import div_grid  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import gsub_program  # noqa: E402
@@ -903,8 +904,26 @@ def check_export_names(results, label, style, source, stats):
         stats: build statistics (for N).
     """
     try:
-        raw_order = TTFont(artefact_paths(style)[source]).getGlyphOrder()
         specs = glyph_specs(stats, style)
+        id_names = constants.load_glyph_id_names(artefact_paths(style)[source])
+        if id_names is not None:
+            # A build with an ID map (v3-size B): format 3 has no names; "shared" names every non-cmap glyph
+            # `uniXXXX` (the character it stands for, U+0020 for the rest) once, without the internal suffix.
+            post_format = TTFont(artefact_paths(style)[source])[constants.TABLE_POST].formatType
+            map_ok = id_names == [spec.name for spec in specs]
+            if post_format == constants.POST_FORMAT_NO_NAMES:
+                record(results, label, "4b name-free post: format 3 and the glyph-ID map equals the inventory",
+                       map_ok, f"post format {post_format}, {len(id_names)} map entries vs {len(specs)} glyphs")
+                return
+            expected = {internal: renamed.split(constants.EXPORT_NAME_SEPARATOR)[0]
+                        for internal, renamed in build_font.export_name_map(specs).items()}
+            raw_names = [re.sub(r"#\d+$", "", name) for name in TTFont(artefact_paths(style)[source]).getGlyphOrder()]
+            wrong = [(raw, spec.name) for raw, spec in zip(raw_names, specs) if raw != expected.get(spec.name, spec.name)]
+            record(results, label, "4b shared post names: every non-cmap glyph carries its character's uniXXXX name "
+                   "and the glyph-ID map equals the inventory", map_ok and not wrong and len(raw_names) == len(specs),
+                   f"{len(specs) - len(wrong)}/{len(specs)} as expected {wrong[:4]}")
+            return
+        raw_order = TTFont(artefact_paths(style)[source]).getGlyphOrder()
         typed = set(constants.CMAP_ENTRIES.values())
         wrong = []
         result_digit_names = []
@@ -1252,7 +1271,9 @@ def check_shaping_sanity(results, style):
         buffer.add_str(SANITY_TEXT)
         buffer.guess_segment_properties()
         uharfbuzz.shape(font, buffer, {})
-        shown = [constants.internal_glyph_name(font.glyph_to_string(info.codepoint)) for info in buffer.glyph_infos]
+        id_names = constants.load_glyph_id_names(artefact_paths(style)[SOURCE_TTF])
+        shown = [constants.glyph_name_for_id(info.codepoint, font.glyph_to_string(info.codepoint), id_names)
+                 for info in buffer.glyph_infos]
         visible = [name for name in shown if name.startswith(SANITY_RESULT_PREFIX)]
         record(results, label, f"11 sanity: '{SANITY_TEXT.strip()}' shapes to {''.join(SANITY_RESULT_GLYPHS)}",
                visible == SANITY_RESULT_GLYPHS, f"result glyphs {visible or NO_RESULTS_ANYWHERE} from {len(shown)} glyphs")

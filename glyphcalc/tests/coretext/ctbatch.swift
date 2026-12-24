@@ -41,6 +41,9 @@ func loadFont(fontPath: String) throws -> (CTFont, CGFont, String) {
     }
 }
 
+/// True when glyphs are to be printed by ID (GLYPHCALC_GLYPH_IDS set).
+let printGlyphIds = ProcessInfo.processInfo.environment["GLYPHCALC_GLYPH_IDS"] != nil
+
 /// Shapes one line and returns "name=cluster" items in visual order.
 /// - Parameters:
 ///   - lineText: the text to shape.
@@ -72,7 +75,9 @@ func shapeLine(lineText: String, coreTextFont: CTFont, graphicsFont: CGFont, pos
             for glyphIndex in 0..<glyphCount {
                 let glyphName: String
                 if isGlyphCalcRun {
-                    glyphName = (graphicsFont.name(for: glyphIdentifiers[glyphIndex]) as String?) ?? "gid\(glyphIdentifiers[glyphIndex])"
+                    // GLYPHCALC_GLYPH_IDS set: print gid<N> (fonts with shared or no post names, v3-size B).
+                    glyphName = printGlyphIds ? "gid\(glyphIdentifiers[glyphIndex])"
+                        : ((graphicsFont.name(for: glyphIdentifiers[glyphIndex]) as String?) ?? "gid\(glyphIdentifiers[glyphIndex])")
                 } else {
                     glyphName = ".notdef"
                 }

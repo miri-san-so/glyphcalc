@@ -74,7 +74,8 @@ class Shaper:
             with open(path, "rb") as handle:
                 self.face = uharfbuzz.Face(handle.read())
             self.font = uharfbuzz.Font(self.face)
-            self.names = [constants.internal_glyph_name(self.font.glyph_to_string(index))
+            id_names = constants.load_glyph_id_names(path)
+            self.names = [constants.glyph_name_for_id(index, self.font.glyph_to_string(index), id_names)
                           for index in range(self.face.glyph_count)]
         except Exception as error:
             raise RuntimeError(f"Shaper({path}) failed: {error}") from error
