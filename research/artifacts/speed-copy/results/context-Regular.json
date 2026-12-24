@@ -1,0 +1,12 @@
+{
+ "mode": "context",
+ "style": "Regular",
+ "features": [
+  "plain",
+  "ss02"
+ ],
+ "lines_compared": 12000,
+ "different": 0,
+ "differences": [],
+ "seconds": 42.1
+}

@@ -172,3 +172,107 @@ top cell reads as a 0 or 9 cell after CASCADE, like K = 3's top cell), so the on
   the reference built with `--div-grid shared --grid-order v31 --variant-name GCSharedV31`.
 - Exhaustive: `python3 research/artifacts/grid-b/exhaustive_div.py --font F.ttf --display F.display.json
   [--style Strict] [--ss02]`.
+
+## 7. v3.3-speed: this branch plus speed-copy
+
+Branch `v3.3-speed` from speed-dummy (f217c4b), with `origin/speed-copy` (1729b23, research/speed-copy.md) merged.
+Defaults: `--div-grid shared`, `--grid-order frequency`, `--copy-null prepass`. Version unchanged (3.200).
+
+### 7.1 The merge of KDIV_COPY and KDIV_NULLS
+
+Both branches changed KDIV_COPY. The merged COPY has, for each slot t, speed-copy's order (ten digit rules, then
+the padding rule) and wildcard `@WILD_KNULL` (= `@WILD_KCOPY` + `kdnull`), with this branch's two-glyph input
+`[kdslot_t kd2slot_t]'` and two-glyph outputs; the trim fallback lists all 40 slots. KDIV_NULLS and its nested
+KDIV_NULL_SLOT take the `kd2slot` glyphs the same way (class-widened inputs, no new rule):
+
+```
+lookup KDIV_NULL_SLOT { sub [kdslot1 .. kdslot20 kd2slot1 .. kd2slot20] by kdnull; }
+lookup KDIV_NULLS {
+    ignore sub @KCOPY_SOURCE @WILD_KNULL x (2t - 1) [kdslot{t} kd2slot{t}]';      # t = 1 .. 20
+    sub [kdslot1 .. kdslot20 kd2slot1 .. kd2slot20]' lookup KDIV_NULL_SLOT;
+}
+```
+
+**Why the output is unchanged (the speed-copy proof carries over).**
+
+1. In the shared build, `kd2slot_t` is in exactly the KDIV_COPY rules that `kdslot_t` is in: the same subtables,
+   whose input is the class `[kdslot_t kd2slot_t]`, with the same backtrack, and the same fallback. So at any
+   position KDIV_COPY picks the same rule for a `kd2slot_t` as it would for a `kdslot_t` with the same left context,
+   and writes the corresponding glyph (`kd2cp*` for `kdcp*`, `kdnull` for `kdnull`).
+2. `@WILD_KCOPY` already lists the `kd2` operators and slots (they are wildcards in COPY's view), so
+   `@WILD_KNULL` = `@WILD_KCOPY` + `kdnull` is speed-copy's class with the same meaning.
+3. KDIV_NULLS's rules take `kd2slot_t` wherever they take `kdslot_t`, with the same context. Speed-copy's steps
+   1-4 (research/speed-copy.md §3) then hold with "slot t" read as either glyph: KDIV_NULLS keeps a `kd2slot_t`
+   exactly when KDIV_COPY would match one of slot t's 11 rules, and nulls it exactly when KDIV_COPY would reach the
+   fallback, which writes the same `kdnull`. The padding rule's move is still a pure reorder (the 11 rules read
+   distinct glyphs at distance 2t).
+4. Fail-closed is unchanged: a `kd2slot` that KDIV_NULLS leaves (a cut budget, a refused nested call) meets KDIV_COPY
+   as before. Nothing relies on `kd2slot` and `kdslot` never sharing a line (PAD writes `kd2slot` only after
+   `kd2Op_*`), though they never do.
+
+Excluding `kd2slot` from KDIV_NULLS would also be correct (COPY's fallback still nulls it), but it would give up
+speed-copy's gain on exactly the 2-digit divisions this branch speeds up.
+
+### 7.2 Speed (MEASURED, Regular, uharfbuzz, 501 interleaved rounds, load about 7)
+
+`research/artifacts/v3.3-speed/results/time-regular-501.json`. v3.3 = this branch's default build; speed-dummy and
+speed-copy are each branch's own default build.
+
+| line | glyphs | v3.2 µs | **v3.3-speed µs** | change | speed-dummy alone | speed-copy alone |
+|---|---|---|---|---|---|---|
+| `1000/37=` | 403 | 520.5 | **470.0** | **-9.7%** | 495.2 (-4.9%) | 498.6 (-4.2%) |
+| `1/97=` | 316 | 540.9 | **487.9** | **-9.8%** | 511.1 (-5.5%) | 516.4 (-4.5%) |
+| `17/50=` | 345 | 386.3 | **342.5** | **-11.3%** | 367.3 (-4.9%) | 360.8 (-6.6%) |
+| `7/3=` (1-digit B) | 45 | 18.3 | 18.5 | +1.1% | 18.4 | 18.4 |
+| `1000/123=` | 403 | 500.8 | **476.0** | **-5.0%** | 498.4 (-0.5%) | 475.0 (-5.2%) |
+| `1/128=` | 316 | 462.8 | **438.7** | **-5.2%** | 459.4 (-0.7%) | 438.1 (-5.3%) |
+| `999/999=` | 374 | 590.5 | **565.3** | **-4.3%** | 588.0 (-0.4%) | 563.8 (-4.5%) |
+| `12345678901234567890/999=` | 867 | 1,571.0 | 1,572.5 | +0.1% | 1,566.5 | 1,571.2 |
+| `129+871=` (control) | 57 | 71.0 | 71.1 | +0.1% | 71.0 | 71.0 |
+| `512*512=` (control) | 129 | 371.5 | 373.4 | +0.5% | 373.3 | 371.9 |
+
+The two gains add up: on 2-digit divisions the shared grid saves CASCADE work and KDIV_NULLS saves COPY's null-slot
+walks (-10 to -11%); 3-digit divisions get speed-copy's gain only (-4 to -5%); a 20-digit dividend has no null slot
+and a 3-digit divisor, so it is unchanged.
+
+### 7.3 Size and budgets (MEASURED)
+
+| | v3.2 | v3.3-speed |
+|---|---|---|
+| glyphs / lookups | 4,126 / 164 | 4,170 / 166 |
+| subtables Regular / Strict / LCD | 1,990 / 1,991 / 1,990 | **2,013 / 2,014 / 2,013** (<= 2,048; 35 / 34 to spare) |
+| sanitizer (test_invariants check 9) | 8 walks, 12.5% | **8 walks, 12.5%** (all three styles) |
+| WOFF2 Regular / Strict / LCD | 59,832 / 60,100 / 59,772 | 60,620 / 60,768 / 60,756 (+788 / +668 / +984 B) |
+| worst growth | 63.2x | **63.2x** (glyph counts per line unchanged) |
+| worst op share 14.2.1 / 15.2.0 / 2.6.4 | 28.908% / 3.244% / 11.6% | **29.14%** / 3.192% / 16.631% (speed-copy's nested calls; 2.6.4's worst is 10 x `1/97=` on one line) |
+| 2.6.4 packed windows (`packed_windows.py`, n = 1..80, 5 bodies) | | **identical to v3.2**, never WRONG |
+
+### 7.4 Correctness (MEASURED, `research/artifacts/v3.3-speed/results/`)
+
+The final-output comparison (`research/artifacts/v3.3-speed/compare_final.py`) shapes each line on v3.2 and on
+v3.3-speed and compares the (glyph, cluster, x advance) streams. The candidate's glyphs are mapped to v3.2's by name,
+with two documented normalisations: `kd2Op_*` reads as `kdOp_*` (checked: the same outline and advance), and a
+CASCADE output cell `kdvo{d}_{tag}` / `kdvF{d}_{tag}` compares by family and digit (a dummy cell carries the idle
+tag where v3.2's computed cell carried a subtraction or addition tag). Any other `kd2*` glyph in the output counts
+as a difference.
+
+| check | result |
+|---|---|
+| every `A/B=` with A, B in 0..999, plain and ss02, final output vs v3.2 | **Regular 2,000,000 / 2,000,000 equal**; Strict __STRICT_EXH__ |
+| RT9's corpus (random A of 1..20 digits over B of 1..3 digits, leading zeros, limits, prose, packed lines, RT8's lines) + 1..12 copies of five divisions per line; plain, ss01, ss02 | Regular 6,414 and Strict 6,414 lines: **equal except 27 per style, all with a divisor typed `00`, and those differ only in zero-advance, inkless glyphs** |
+| RT8's left-context fuzz (`context_rt8`, 3,000 lines, plain and ss02) | Regular 6,000 / Strict 6,000: **equal except 18 / 22, all `.../00=` or `...÷00=`, differing only in zero-advance, inkless glyphs** |
+| `test_div_v2` at K = 3 | **Regular 150,110 / 150,110, Strict 150,110 / 150,110; 0 failures, 0 aborts** |
+| `test_invariants` | **399 / 399** without the sanitizer step after the `@WILD_KNULL` limit update; the full run's sanitizer checks passed (8 walks), and its only 6 failures were `@WILD_KNULL` at 4 ranges against the old limit of 3 (`invariants-full-before-knull-limit.log`) |
+| `test_coverage` | __COVERAGE__ |
+| forced-abort sweeps (2.6.4 / 3.4.0 / 11.0.0 / 14.2.1 / 15.2.0; Regular and Strict; plain and ss02; 20 sweeps) | **371,608 budget-cut shapings: 0 WRONG / 0 MISLEADING / 0 FALSE_MARK**; pending only on 15.2.0 (as v3.2) |
+| explainer parser (`grid_extra.py`, fixed: it now finds `kd2Op_*` too) | `1000/37=`, `1/97=`, `1/12=` (and `1000/123=`, `17/50=`) read back with the right quotient digits and remainders |
+
+**Proof caveat: a divisor typed `00`.** For `A/00=` (B = 0 typed with two digits), the line's visible output is
+v3.2's (the division-by-zero result), but the hidden grid differs: v3.2 runs the K = 3 grid on B = 000 and the
+shared grid sets the dummy column from c_K's sign, which for B = 0 is not the value v3.2 computed, so later hidden
+cells and heads differ too. Every one of those glyphs has advance 0 and no outline, and the `=` is `kdEq0`, which
+hides the grid. The A, B in 0..999 sweep never types `00`, so it is the corpus and fuzz runs that show this. The
+forced-abort corpus (156 lines) has `5/000=` and `007/03=` but no divisor typed `00`, so a budget cut inside such
+a line is not covered by the sweeps (ESTIMATE: it is fail-closed like any grid line, because the `kdEq0` path does
+not read the grid, but this was not run).
+The same difference exists on speed-dummy alone (it comes from the shared grid, not from KDIV_NULLS).

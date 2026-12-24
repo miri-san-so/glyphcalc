@@ -1,0 +1,265 @@
+{
+ "rounds": 501,
+ "results": {
+  "1000/37=": {
+   "v32": {
+    "median_us": 520.5,
+    "min_us": 475.4,
+    "glyphs": 403,
+    "growth": 50.38
+   },
+   "v33": {
+    "median_us": 470.0,
+    "min_us": 425.1,
+    "glyphs": 403,
+    "growth": 50.38
+   },
+   "dummy": {
+    "median_us": 495.2,
+    "min_us": 447.3,
+    "glyphs": 403,
+    "growth": 50.38
+   },
+   "copy": {
+    "median_us": 498.6,
+    "min_us": 452.2,
+    "glyphs": 403,
+    "growth": 50.38
+   }
+  },
+  "1/97=": {
+   "v32": {
+    "median_us": 540.9,
+    "min_us": 505.8,
+    "glyphs": 316,
+    "growth": 63.2
+   },
+   "v33": {
+    "median_us": 487.9,
+    "min_us": 455.2,
+    "glyphs": 316,
+    "growth": 63.2
+   },
+   "dummy": {
+    "median_us": 511.1,
+    "min_us": 479.0,
+    "glyphs": 316,
+    "growth": 63.2
+   },
+   "copy": {
+    "median_us": 516.4,
+    "min_us": 481.7,
+    "glyphs": 316,
+    "growth": 63.2
+   }
+  },
+  "17/50=": {
+   "v32": {
+    "median_us": 386.3,
+    "min_us": 378.4,
+    "glyphs": 345,
+    "growth": 57.5
+   },
+   "v33": {
+    "median_us": 342.5,
+    "min_us": 334.0,
+    "glyphs": 345,
+    "growth": 57.5
+   },
+   "dummy": {
+    "median_us": 367.3,
+    "min_us": 359.2,
+    "glyphs": 345,
+    "growth": 57.5
+   },
+   "copy": {
+    "median_us": 360.8,
+    "min_us": 353.0,
+    "glyphs": 345,
+    "growth": 57.5
+   }
+  },
+  "7/3=": {
+   "v32": {
+    "median_us": 18.3,
+    "min_us": 18.0,
+    "glyphs": 45,
+    "growth": 11.25
+   },
+   "v33": {
+    "median_us": 18.5,
+    "min_us": 18.1,
+    "glyphs": 45,
+    "growth": 11.25
+   },
+   "dummy": {
+    "median_us": 18.4,
+    "min_us": 18.0,
+    "glyphs": 45,
+    "growth": 11.25
+   },
+   "copy": {
+    "median_us": 18.4,
+    "min_us": 18.0,
+    "glyphs": 45,
+    "growth": 11.25
+   }
+  },
+  "1000/123=": {
+   "v32": {
+    "median_us": 500.8,
+    "min_us": 491.2,
+    "glyphs": 403,
+    "growth": 44.78
+   },
+   "v33": {
+    "median_us": 476.0,
+    "min_us": 466.5,
+    "glyphs": 403,
+    "growth": 44.78
+   },
+   "dummy": {
+    "median_us": 498.4,
+    "min_us": 489.3,
+    "glyphs": 403,
+    "growth": 44.78
+   },
+   "copy": {
+    "median_us": 475.0,
+    "min_us": 465.7,
+    "glyphs": 403,
+    "growth": 44.78
+   }
+  },
+  "1/128=": {
+   "v32": {
+    "median_us": 462.8,
+    "min_us": 456.9,
+    "glyphs": 316,
+    "growth": 52.67
+   },
+   "v33": {
+    "median_us": 438.7,
+    "min_us": 433.4,
+    "glyphs": 316,
+    "growth": 52.67
+   },
+   "dummy": {
+    "median_us": 459.4,
+    "min_us": 455.4,
+    "glyphs": 316,
+    "growth": 52.67
+   },
+   "copy": {
+    "median_us": 438.1,
+    "min_us": 433.2,
+    "glyphs": 316,
+    "growth": 52.67
+   }
+  },
+  "999/999=": {
+   "v32": {
+    "median_us": 590.5,
+    "min_us": 579.5,
+    "glyphs": 374,
+    "growth": 46.75
+   },
+   "v33": {
+    "median_us": 565.3,
+    "min_us": 554.7,
+    "glyphs": 374,
+    "growth": 46.75
+   },
+   "dummy": {
+    "median_us": 588.0,
+    "min_us": 578.5,
+    "glyphs": 374,
+    "growth": 46.75
+   },
+   "copy": {
+    "median_us": 563.8,
+    "min_us": 554.0,
+    "glyphs": 374,
+    "growth": 46.75
+   }
+  },
+  "12345678901234567890/999=": {
+   "v32": {
+    "median_us": 1571.0,
+    "min_us": 1471.5,
+    "glyphs": 867,
+    "growth": 34.68
+   },
+   "v33": {
+    "median_us": 1572.5,
+    "min_us": 1472.4,
+    "glyphs": 867,
+    "growth": 34.68
+   },
+   "dummy": {
+    "median_us": 1566.5,
+    "min_us": 1467.6,
+    "glyphs": 867,
+    "growth": 34.68
+   },
+   "copy": {
+    "median_us": 1571.2,
+    "min_us": 1472.8,
+    "glyphs": 867,
+    "growth": 34.68
+   }
+  },
+  "129+871=": {
+   "v32": {
+    "median_us": 71.0,
+    "min_us": 70.5,
+    "glyphs": 57,
+    "growth": 7.12
+   },
+   "v33": {
+    "median_us": 71.1,
+    "min_us": 70.7,
+    "glyphs": 57,
+    "growth": 7.12
+   },
+   "dummy": {
+    "median_us": 71.0,
+    "min_us": 70.7,
+    "glyphs": 57,
+    "growth": 7.12
+   },
+   "copy": {
+    "median_us": 71.0,
+    "min_us": 70.6,
+    "glyphs": 57,
+    "growth": 7.12
+   }
+  },
+  "512*512=": {
+   "v32": {
+    "median_us": 371.5,
+    "min_us": 353.7,
+    "glyphs": 129,
+    "growth": 16.12
+   },
+   "v33": {
+    "median_us": 373.4,
+    "min_us": 354.7,
+    "glyphs": 129,
+    "growth": 16.12
+   },
+   "dummy": {
+    "median_us": 373.3,
+    "min_us": 354.7,
+    "glyphs": 129,
+    "growth": 16.12
+   },
+   "copy": {
+    "median_us": 371.9,
+    "min_us": 353.7,
+    "glyphs": 129,
+    "growth": 16.12
+   }
+  }
+ }
+}

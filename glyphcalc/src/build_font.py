@@ -108,6 +108,11 @@ def parse_arguments(argv=None):
                             help="the order of KDIV_CASCADE's mutually exclusive subtables (research/grid-b.md, B0; "
                                  "default %(default)s): frequency tries the most often met carries and digits first. "
                                  "Anything but the default needs --variant-name")
+        parser.add_argument("--copy-null", default=constants.DEFAULT_COPY_NULL, choices=constants.COPY_NULL_CHOICES,
+                            help="how a grid division's null slots are made (research/speed-copy.md; default "
+                                 "%(default)s): prepass adds KDIV_NULLS before KDIV_COPY (one walk per slot instead "
+                                 "of eleven); chain also nulls a slot right after a null slot with no walk. "
+                                 "Anything but the default needs --variant-name")
         parser.add_argument("--compact-gsub", default=constants.DEFAULT_COMPACT_GSUB, choices=constants.COMPACT_CHOICES,
                             help="merge GSUB subtables after feaLib (src/gsub_compact.py, research/v3-compact.md; "
                                  "default %(default)s): reverse = same-context Type 8 merges, all = also Type 6 "
@@ -622,8 +627,22 @@ def sized_growth_ratio(max_digits):
         raise RuntimeError(f"sized_growth_ratio failed: {error}") from error
 
 
+def effective_copy_null(div_digits, div_trim, copy_null):
+    """Return the copy_null a build really uses: v32 without a trimmed grid (speed-copy needs the trim).
+
+    Args:
+        div_digits: K, or None.
+        div_trim: the v3-compact trims.
+        copy_null: constants.COPY_NULL_CHOICES.
+    """
+    try:
+        return copy_null if (div_digits and div_trim) else constants.COPY_NULL_V32
+    except Exception as error:
+        raise RuntimeError(f"effective_copy_null failed: {error}") from error
+
+
 def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None, qmark_style=None,
-                       div_digits=None, div_trim=False):
+                       div_digits=None, div_trim=False, copy_null=constants.DEFAULT_COPY_NULL):
     """Read back the compiled font and return counts and sizes.
 
     Args:
@@ -649,7 +668,8 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
             feature_lookups.setdefault(feature_record.FeatureTag, list(feature_record.Feature.LookupListIndex))
         chain_rods = gsub_program.rod_count(addsub_digits)
         longest_backtrack, longest_context = compiled_context_extent(gsub)
-        top_level = constants.top_level_lookups(tier1_digits, qmark_style, div_digits)
+        top_level = constants.top_level_lookups(tier1_digits, qmark_style, div_digits,
+                                                effective_copy_null(div_digits, div_trim, copy_null))
         # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
         short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
         grid_statistics = {} if div_digits is None else {
@@ -747,7 +767,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None, div_trim=constants.DEFAULT_DIV_TRIM,
                compact_gsub=constants.DEFAULT_COMPACT_GSUB, post_format=constants.DEFAULT_POST_FORMAT,
                div_grid=constants.DEFAULT_DIV_GRID,
-               glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER):
+               glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER,
+               copy_null=constants.DEFAULT_COPY_NULL):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -775,6 +796,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             uniform is v3.2; sized (grid-a, research/grid-a.md) runs a 2-digit divisor on K = 2 blocks. Anything but
             the default needs a variant name.
         grid_order: constants.GRID_ORDER_CHOICES, the order of KDIV_CASCADE's exclusive subtables (research/grid-b.md);
+            anything but the default needs a variant name.
+        copy_null: constants.COPY_NULL_CHOICES, how the grid's null slots are made (research/speed-copy.md);
             anything but the default needs a variant name.
     """
     try:
@@ -807,6 +830,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                 raise ValueError("a non-default --compact-gsub needs --variant-name (it never makes a shipped-name font)")
             if grid_order != constants.DEFAULT_GRID_ORDER:
                 raise ValueError("a non-default --grid-order needs --variant-name (it never makes a shipped-name font)")
+            if copy_null != constants.DEFAULT_COPY_NULL:
+                raise ValueError("a non-default --copy-null needs --variant-name (it never makes a shipped-name font)")
             if post_format != constants.DEFAULT_POST_FORMAT:
                 raise ValueError("a non-default --post-format needs --variant-name (it never makes a shipped-name font)")
             basename = constants.font_basename(style_name)
@@ -861,7 +886,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
         fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, tier1_digits,
-                                                     qmark_style, div_digits, div_trim, grid_order)
+                                                     qmark_style, div_digits, div_trim, grid_order, copy_null)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -912,7 +937,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             display_payload[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
         display_payload[constants.DISPLAY_KEY_POST_FORMAT] = post_format
         display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(
-            tier1_digits, qmark_style, div_digits))
+            tier1_digits, qmark_style, div_digits, effective_copy_null(div_digits, div_trim, copy_null)))
         if qmark_style:
             display_payload[constants.DISPLAY_KEY_QMARK] = True
             display_payload[constants.DISPLAY_KEY_QMARK_GLYPHS] = inventory.qmark_glyph_names(div_digits)
@@ -922,9 +947,11 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             json.dump(display_payload, display_file, indent=0, ensure_ascii=False)
 
         stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits, tier1_digits, qmark_style,
-                                   div_digits, div_trim)
+                                   div_digits, div_trim, copy_null)
         if grid_order != constants.DEFAULT_GRID_ORDER:
             stats[constants.DISPLAY_KEY_GRID_ORDER] = grid_order
+        if copy_null != constants.DEFAULT_COPY_NULL:
+            stats[constants.DISPLAY_KEY_COPY_NULL] = copy_null
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
@@ -974,7 +1001,8 @@ def main(argv=None):
                                variant_name=arguments.variant_name, div_trim=arguments.div_trim,
                                compact_gsub=arguments.compact_gsub, post_format=arguments.post_format,
                                div_grid=arguments.div_grid,
-                               glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order)
+                               glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order,
+                               copy_null=arguments.copy_null)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

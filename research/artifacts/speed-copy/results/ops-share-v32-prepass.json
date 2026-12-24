@@ -1,0 +1,1493 @@
+{
+ "fonts": {
+  "v32": "/private/tmp/claude-501/s/017868631822/scratchpad/sc/v32/GlyphCalc-Regular.ttf",
+  "prepass": "/private/tmp/claude-501/s/017868631822/scratchpad/sc/new/GlyphCalc-Regular.ttf"
+ },
+ "lines": {
+  "1+1=": "1+1=",
+  "1/1=": "1/1=",
+  "17/5=": "17/5=",
+  "22/7=": "22/7=",
+  "1/10=": "1/10=",
+  "1000/37=": "1000/37=",
+  "84/12=": "84/12=",
+  "1/97= (cut)": "1/97=",
+  "1/12=": "1/12=",
+  "1/256= (|B| = 3)": "1/256=",
+  "1/7777= (|B| = 4, cut)": "1/7777=",
+  "20 digits / 1 digit": "12345678901234567890/7=",
+  "20 digits / 2 digits": "12345678901234567890/77=",
+  "20 digits / 3 digits": "12345678901234567890/777=",
+  "20 digits / 4 digits": "12345678901234567890/7777=",
+  "20 nines / 4 nines": "99999999999999999999/9999=",
+  "10 x 1000/37= in one line": "1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37=",
+  "10 x 1/97= in one line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+  "16x16 multiply (control)": "1234567890123456×9876543210987654="
+ },
+ "harfbuzz": "15.0.0",
+ "repeat": 41,
+ "load_average": [
+  15.4892578125,
+  12.75390625,
+  10.7734375
+ ],
+ "ops": {
+  "2.6.4": {
+   "worst (all lines)": {
+    "v32": {
+     "share_percent": 11.6,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 438
+    },
+    "prepass": {
+     "share_percent": 16.631,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 628
+    }
+   },
+   "1+1=": {
+    "v32": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 1.27
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 1.27
+    }
+   },
+   "1/1=": {
+    "v32": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 6.836
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 6.836
+    }
+   },
+   "17/5=": {
+    "v32": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 7.227
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 7.227
+    }
+   },
+   "22/7=": {
+    "v32": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 7.715
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 7.715
+    }
+   },
+   "1/10=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 3.32
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 53,
+     "share_percent": 5.176
+    }
+   },
+   "1000/37=": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 4.199
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 59,
+     "share_percent": 5.762
+    }
+   },
+   "84/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 3.32
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 52,
+     "share_percent": 5.078
+    }
+   },
+   "1/97= (cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 42,
+     "share_percent": 4.102
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 61,
+     "share_percent": 5.957
+    }
+   },
+   "1/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 36,
+     "share_percent": 3.516
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 55,
+     "share_percent": 5.371
+    }
+   },
+   "1/256= (|B| = 3)": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 4.199
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 62,
+     "share_percent": 6.055
+    }
+   },
+   "1/7777= (|B| = 4, cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 1.074
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 1.074
+    }
+   },
+   "20 digits / 1 digit": {
+    "v32": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 9.035
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 9.035
+    }
+   },
+   "20 digits / 2 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 6.12
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 6.12
+    }
+   },
+   "20 digits / 3 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 5.938
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 5.938
+    }
+   },
+   "20 digits / 4 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 1.803
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 1.803
+    }
+   },
+   "20 nines / 4 nines": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 1.803
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 1.803
+    }
+   },
+   "10 x 1000/37= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 448,
+     "share_percent": 7.865
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 608,
+     "share_percent": 10.674
+    }
+   },
+   "10 x 1/97= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 438,
+     "share_percent": 11.6
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 628,
+     "share_percent": 16.631
+    }
+   },
+   "16x16 multiply (control)": {
+    "v32": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 6.48
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 6.48
+    }
+   }
+  },
+  "3.4.0": {
+   "worst (all lines)": {
+    "v32": {
+     "share_percent": 0.725,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 438
+    },
+    "prepass": {
+     "share_percent": 1.039,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 628
+    }
+   },
+   "1+1=": {
+    "v32": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 0.079
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 0.079
+    }
+   },
+   "1/1=": {
+    "v32": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 0.427
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 0.427
+    }
+   },
+   "17/5=": {
+    "v32": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 0.452
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 0.452
+    }
+   },
+   "22/7=": {
+    "v32": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 0.482
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 0.482
+    }
+   },
+   "1/10=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 0.208
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 53,
+     "share_percent": 0.323
+    }
+   },
+   "1000/37=": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 0.262
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 59,
+     "share_percent": 0.36
+    }
+   },
+   "84/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 0.208
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 52,
+     "share_percent": 0.317
+    }
+   },
+   "1/97= (cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 42,
+     "share_percent": 0.256
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 61,
+     "share_percent": 0.372
+    }
+   },
+   "1/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 36,
+     "share_percent": 0.22
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 55,
+     "share_percent": 0.336
+    }
+   },
+   "1/256= (|B| = 3)": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 0.262
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 62,
+     "share_percent": 0.378
+    }
+   },
+   "1/7777= (|B| = 4, cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 0.067
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 0.067
+    }
+   },
+   "20 digits / 1 digit": {
+    "v32": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 0.565
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 0.565
+    }
+   },
+   "20 digits / 2 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 0.382
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 0.382
+    }
+   },
+   "20 digits / 3 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.371
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.371
+    }
+   },
+   "20 digits / 4 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    }
+   },
+   "20 nines / 4 nines": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    }
+   },
+   "10 x 1000/37= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 448,
+     "share_percent": 0.492
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 608,
+     "share_percent": 0.667
+    }
+   },
+   "10 x 1/97= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 438,
+     "share_percent": 0.725
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 628,
+     "share_percent": 1.039
+    }
+   },
+   "16x16 multiply (control)": {
+    "v32": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 0.405
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 0.405
+    }
+   }
+  },
+  "8.0.0": {
+   "worst (all lines)": {
+    "v32": {
+     "share_percent": 0.725,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 438
+    },
+    "prepass": {
+     "share_percent": 1.039,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 628
+    }
+   },
+   "1+1=": {
+    "v32": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 0.079
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 0.079
+    }
+   },
+   "1/1=": {
+    "v32": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 0.427
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 0.427
+    }
+   },
+   "17/5=": {
+    "v32": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 0.452
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 0.452
+    }
+   },
+   "22/7=": {
+    "v32": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 0.482
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 0.482
+    }
+   },
+   "1/10=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 0.208
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 53,
+     "share_percent": 0.323
+    }
+   },
+   "1000/37=": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 0.262
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 59,
+     "share_percent": 0.36
+    }
+   },
+   "84/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 0.208
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 52,
+     "share_percent": 0.317
+    }
+   },
+   "1/97= (cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 42,
+     "share_percent": 0.256
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 61,
+     "share_percent": 0.372
+    }
+   },
+   "1/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 36,
+     "share_percent": 0.22
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 55,
+     "share_percent": 0.336
+    }
+   },
+   "1/256= (|B| = 3)": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 0.262
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 62,
+     "share_percent": 0.378
+    }
+   },
+   "1/7777= (|B| = 4, cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 0.067
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 0.067
+    }
+   },
+   "20 digits / 1 digit": {
+    "v32": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 0.565
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 0.565
+    }
+   },
+   "20 digits / 2 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 0.382
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 0.382
+    }
+   },
+   "20 digits / 3 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.371
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.371
+    }
+   },
+   "20 digits / 4 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    }
+   },
+   "20 nines / 4 nines": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    }
+   },
+   "10 x 1000/37= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 448,
+     "share_percent": 0.492
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 608,
+     "share_percent": 0.667
+    }
+   },
+   "10 x 1/97= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 438,
+     "share_percent": 0.725
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 628,
+     "share_percent": 1.039
+    }
+   },
+   "16x16 multiply (control)": {
+    "v32": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 0.405
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 0.405
+    }
+   }
+  },
+  "11.0.0": {
+   "worst (all lines)": {
+    "v32": {
+     "share_percent": 0.725,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 438
+    },
+    "prepass": {
+     "share_percent": 1.039,
+     "line": "1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97= 1/97=",
+     "ops": 628
+    }
+   },
+   "1+1=": {
+    "v32": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 0.079
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 13,
+     "share_percent": 0.079
+    }
+   },
+   "1/1=": {
+    "v32": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 0.427
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 70,
+     "share_percent": 0.427
+    }
+   },
+   "17/5=": {
+    "v32": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 0.452
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 74,
+     "share_percent": 0.452
+    }
+   },
+   "22/7=": {
+    "v32": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 0.482
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 79,
+     "share_percent": 0.482
+    }
+   },
+   "1/10=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 0.208
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 53,
+     "share_percent": 0.323
+    }
+   },
+   "1000/37=": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 0.262
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 59,
+     "share_percent": 0.36
+    }
+   },
+   "84/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 34,
+     "share_percent": 0.208
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 52,
+     "share_percent": 0.317
+    }
+   },
+   "1/97= (cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 42,
+     "share_percent": 0.256
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 61,
+     "share_percent": 0.372
+    }
+   },
+   "1/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 36,
+     "share_percent": 0.22
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 55,
+     "share_percent": 0.336
+    }
+   },
+   "1/256= (|B| = 3)": {
+    "v32": {
+     "ok": true,
+     "ops": 43,
+     "share_percent": 0.262
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 62,
+     "share_percent": 0.378
+    }
+   },
+   "1/7777= (|B| = 4, cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 0.067
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 11,
+     "share_percent": 0.067
+    }
+   },
+   "20 digits / 1 digit": {
+    "v32": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 0.565
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 133,
+     "share_percent": 0.565
+    }
+   },
+   "20 digits / 2 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 0.382
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 94,
+     "share_percent": 0.382
+    }
+   },
+   "20 digits / 3 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.371
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.371
+    }
+   },
+   "20 digits / 4 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    }
+   },
+   "20 nines / 4 nines": {
+    "v32": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 30,
+     "share_percent": 0.113
+    }
+   },
+   "10 x 1000/37= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 448,
+     "share_percent": 0.492
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 608,
+     "share_percent": 0.667
+    }
+   },
+   "10 x 1/97= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 438,
+     "share_percent": 0.725
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 628,
+     "share_percent": 1.039
+    }
+   },
+   "16x16 multiply (control)": {
+    "v32": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 0.405
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 141,
+     "share_percent": 0.405
+    }
+   }
+  },
+  "14.2.1": {
+   "worst (all lines)": {
+    "v32": {
+     "share_percent": 28.908,
+     "line": "00000000000/473=",
+     "ops": 18945
+    },
+    "prepass": {
+     "share_percent": 29.14,
+     "line": "00000000000/473=",
+     "ops": 19097
+    }
+   },
+   "1+1=": {
+    "v32": {
+     "ok": true,
+     "ops": 1126,
+     "share_percent": 1.718
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 1126,
+     "share_percent": 1.718
+    }
+   },
+   "1/1=": {
+    "v32": {
+     "ok": true,
+     "ops": 754,
+     "share_percent": 1.151
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 754,
+     "share_percent": 1.151
+    }
+   },
+   "17/5=": {
+    "v32": {
+     "ok": true,
+     "ops": 774,
+     "share_percent": 1.181
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 774,
+     "share_percent": 1.181
+    }
+   },
+   "22/7=": {
+    "v32": {
+     "ok": true,
+     "ops": 804,
+     "share_percent": 1.227
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 804,
+     "share_percent": 1.227
+    }
+   },
+   "1/10=": {
+    "v32": {
+     "ok": true,
+     "ops": 13043,
+     "share_percent": 19.902
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 13065,
+     "share_percent": 19.936
+    }
+   },
+   "1000/37=": {
+    "v32": {
+     "ok": true,
+     "ops": 9714,
+     "share_percent": 14.822
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 9754,
+     "share_percent": 14.883
+    }
+   },
+   "84/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 16535,
+     "share_percent": 25.23
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 16561,
+     "share_percent": 25.27
+    }
+   },
+   "1/97= (cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 6077,
+     "share_percent": 9.273
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 6099,
+     "share_percent": 9.306
+    }
+   },
+   "1/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 10570,
+     "share_percent": 16.129
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 10592,
+     "share_percent": 16.162
+    }
+   },
+   "1/256= (|B| = 3)": {
+    "v32": {
+     "ok": true,
+     "ops": 6480,
+     "share_percent": 9.888
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 6502,
+     "share_percent": 9.921
+    }
+   },
+   "1/7777= (|B| = 4, cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 38,
+     "share_percent": 0.058
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 38,
+     "share_percent": 0.058
+    }
+   },
+   "20 digits / 1 digit": {
+    "v32": {
+     "ok": true,
+     "ops": 984,
+     "share_percent": 1.044
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 984,
+     "share_percent": 1.044
+    }
+   },
+   "20 digits / 2 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 13504,
+     "share_percent": 13.737
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 13944,
+     "share_percent": 14.185
+    }
+   },
+   "20 digits / 3 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 13913,
+     "share_percent": 13.587
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 14353,
+     "share_percent": 14.017
+    }
+   },
+   "20 digits / 4 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.089
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.089
+    }
+   },
+   "20 nines / 4 nines": {
+    "v32": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.089
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 95,
+     "share_percent": 0.089
+    }
+   },
+   "10 x 1000/37= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 97194,
+     "share_percent": 26.662
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 97594,
+     "share_percent": 26.772
+    }
+   },
+   "10 x 1/97= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 60824,
+     "share_percent": 25.169
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 61044,
+     "share_percent": 25.26
+    }
+   },
+   "16x16 multiply (control)": {
+    "v32": {
+     "ok": true,
+     "ops": 16760,
+     "share_percent": 12.035
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 16760,
+     "share_percent": 12.035
+    }
+   }
+  },
+  "15.2.0": {
+   "worst (all lines)": {
+    "v32": {
+     "share_percent": 3.244,
+     "line": "84/12=",
+     "ops": 17009
+    },
+    "prepass": {
+     "share_percent": 3.25,
+     "line": "84/12=",
+     "ops": 17040
+    }
+   },
+   "1+1=": {
+    "v32": {
+     "ok": true,
+     "ops": 1178,
+     "share_percent": 0.225
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 1178,
+     "share_percent": 0.225
+    }
+   },
+   "1/1=": {
+    "v32": {
+     "ok": true,
+     "ops": 804,
+     "share_percent": 0.153
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 804,
+     "share_percent": 0.153
+    }
+   },
+   "17/5=": {
+    "v32": {
+     "ok": true,
+     "ops": 823,
+     "share_percent": 0.157
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 823,
+     "share_percent": 0.157
+    }
+   },
+   "22/7=": {
+    "v32": {
+     "ok": true,
+     "ops": 857,
+     "share_percent": 0.163
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 857,
+     "share_percent": 0.163
+    }
+   },
+   "1/10=": {
+    "v32": {
+     "ok": true,
+     "ops": 13473,
+     "share_percent": 2.57
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 13499,
+     "share_percent": 2.575
+    }
+   },
+   "1000/37=": {
+    "v32": {
+     "ok": true,
+     "ops": 10307,
+     "share_percent": 1.966
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 10354,
+     "share_percent": 1.975
+    }
+   },
+   "84/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 17009,
+     "share_percent": 3.244
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 17040,
+     "share_percent": 3.25
+    }
+   },
+   "1/97= (cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 6488,
+     "share_percent": 1.237
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 6514,
+     "share_percent": 1.242
+    }
+   },
+   "1/12=": {
+    "v32": {
+     "ok": true,
+     "ops": 10981,
+     "share_percent": 2.094
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 11007,
+     "share_percent": 2.099
+    }
+   },
+   "1/256= (|B| = 3)": {
+    "v32": {
+     "ok": true,
+     "ops": 6910,
+     "share_percent": 1.318
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 6936,
+     "share_percent": 1.323
+    }
+   },
+   "1/7777= (|B| = 4, cut)": {
+    "v32": {
+     "ok": true,
+     "ops": 38,
+     "share_percent": 0.007
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 38,
+     "share_percent": 0.007
+    }
+   },
+   "20 digits / 1 digit": {
+    "v32": {
+     "ok": true,
+     "ops": 1049,
+     "share_percent": 0.07
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 1049,
+     "share_percent": 0.07
+    }
+   },
+   "20 digits / 2 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 14775,
+     "share_percent": 0.939
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 15239,
+     "share_percent": 0.969
+    }
+   },
+   "20 digits / 3 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 15184,
+     "share_percent": 0.927
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 15648,
+     "share_percent": 0.955
+    }
+   },
+   "20 digits / 4 digits": {
+    "v32": {
+     "ok": true,
+     "ops": 109,
+     "share_percent": 0.006
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 109,
+     "share_percent": 0.006
+    }
+   },
+   "20 nines / 4 nines": {
+    "v32": {
+     "ok": true,
+     "ops": 108,
+     "share_percent": 0.006
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 108,
+     "share_percent": 0.006
+    }
+   },
+   "10 x 1000/37= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 103237,
+     "share_percent": 1.77
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 103714,
+     "share_percent": 1.778
+    }
+   },
+   "10 x 1/97= in one line": {
+    "v32": {
+     "ok": true,
+     "ops": 65137,
+     "share_percent": 1.685
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 65402,
+     "share_percent": 1.691
+    }
+   },
+   "16x16 multiply (control)": {
+    "v32": {
+     "ok": true,
+     "ops": 18055,
+     "share_percent": 0.81
+    },
+    "prepass": {
+     "ok": true,
+     "ops": 18055,
+     "share_percent": 0.81
+    }
+   }
+  }
+ },
+ "load_average_after": [
+  15.36962890625,
+  12.7744140625,
+  10.7919921875
+ ]
+}

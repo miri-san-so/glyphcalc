@@ -1,0 +1,103 @@
+{
+ "mode": "context",
+ "style": "Regular",
+ "shard": 0,
+ "shards": 1,
+ "lines_compared": 6000,
+ "different": 18,
+ "different_only_in_zero_advance_inkless_glyphs": 18,
+ "small_operators_identical_to_kdOp": true,
+ "differences": [
+  {
+   "feature": "plain",
+   "line": "# 463/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "1167 136945982921486721881\u00d71= = 111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111+1= = 8359\u00f700=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "1617022817475421871\u00d74=\t610749432309119073505\u00d7713=  029/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "2 06215070\u00d74336615417583= 111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111+1=, 897\u00f700=, 39658823864944251124/6=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "2024-12-23= 59649/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "204135082654485044946+801546423348827=a 00+8\u2212073=, 556222763203260540272/06=, 92767/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "79/00=a 29879/533=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "83208504857059439+5= = 8416682750517173696\u00d7888=, 155647656086233124/00= 30/527=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "971210/00= 4266+1878\u2212894= = 880858/064=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "# 463/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "1167 136945982921486721881\u00d71= = 111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111+1= = 8359\u00f700=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "1617022817475421871\u00d74=\t610749432309119073505\u00d7713=  029/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "2 06215070\u00d74336615417583= 111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111+1=, 897\u00f700=, 39658823864944251124/6=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "2024-12-23= 59649/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "204135082654485044946+801546423348827=a 00+8\u2212073=, 556222763203260540272/06=, 92767/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "79/00=a 29879/533=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "83208504857059439+5= = 8416682750517173696\u00d7888=, 155647656086233124/00= 30/527=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "971210/00= 4266+1878\u2212894= = 880858/064=",
+   "only_zero_advance_inkless": true
+  }
+ ],
+ "seconds": 15.8
+}

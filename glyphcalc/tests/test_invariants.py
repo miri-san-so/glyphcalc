@@ -142,6 +142,8 @@ EXPECTED_INNER_TYPES[constants.LOOKUP_REVEAL_EQ] = 8
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.KDIV_GRID_LOOKUPS})
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_EXPAND] = 2
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_FORM] = 1
+# speed-copy (research/speed-copy.md): the forward pass that makes the null slots before KDIV_COPY (no flag).
+EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_NULLS] = 6
 TABLE_VHEA = "vhea"
 TABLE_VMTX = "vmtx"
 VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
@@ -210,6 +212,8 @@ KDIV_WILDCARD_MAX_RANGES = {
 KDIV_TRIM_WILDCARD_MAX_RANGES = {
     "WILD_KFILLB": MAX_DOCUMENTED_RANGES,
     "WILD_KFILLB_B": MAX_DOCUMENTED_RANGES + 1,
+    # speed-copy (research/speed-copy.md): KDIV_COPY's wildcard plus kdnull, a third range (KDIV_NULLS, KDIV_COPY).
+    constants.KDIV_CLASS_WILD_NULL: MAX_DOCUMENTED_RANGES + 1,
 }
 # speed-dummy (research/speed-dummy.md, the shared grid of research/grid-a.md): the dummy top cells (kd2x, kd2xF),
 # then a 2-digit divisor's operators, slots and copied digits (kd2Op_*, kd2slot{t}, kd2cp*) are 44 glyphs at the end
@@ -217,8 +221,11 @@ KDIV_TRIM_WILDCARD_MAX_RANGES = {
 # wildcard keeps its 2 ranges (with the dummies last, it had 3 and FILL_B cost about 5% more on `999/999=`).
 # COPY's wildcard gains the kd2 operators and slots as a third range (MEASURED: 3). The sanitizer cost is measured
 # directly (check 9: 8 walks, as v3.2).
+# v3.3-speed (shared grid + speed-copy's KDIV_NULLS): WILD_KNULL is WILD_KCOPY's 3 ranges plus kdnull, a fourth
+# (MEASURED: 4). The sanitizer cost is measured directly (check 9).
 KDIV_SHARED_WILDCARD_MAX_RANGES = {
     "WILD_KCOPY": MAX_DOCUMENTED_RANGES + 1,
+    constants.KDIV_CLASS_WILD_NULL: MAX_DOCUMENTED_RANGES + 2,
 }
 KDIV_SHARED_GLYPH_PATTERN = re.compile(r"^kd2(Op_|slot|cp|x)")
 COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAheadCoverage")
@@ -1185,6 +1192,11 @@ def check_wildcard_ranges(results, label, style, font):
                 limits.update(KDIV_TRIM_WILDCARD_MAX_RANGES)
             if font_div_shared(font):
                 limits.update(KDIV_SHARED_WILDCARD_MAX_RANGES)
+        # speed-copy: KDIV_COPY reads WILD_KNULL (WILD_KCOPY plus kdnull) in a KDIV_NULLS build, else WILD_KCOPY.
+        if constants.KDIV_CLASS_WILD_NULL in definitions:
+            limits.pop("WILD_KCOPY", None)
+        else:
+            limits.pop(constants.KDIV_CLASS_WILD_NULL, None)
         for class_name, maximum in limits.items():
             members = set(resolve_class(definitions, class_name))
             unknown = sorted(members - set(glyph_ids))

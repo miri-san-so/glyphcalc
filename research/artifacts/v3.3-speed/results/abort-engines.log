@@ -1,0 +1,42 @@
+[ 2.6.4         Regular]   8001 budget-cut shapings: correct 168 no_result 7368 partial 465 pending 0 WRONG 0
+      `=?` states {'result_plain': 819, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 8679, 'no_result_unmarked': 3822, 'unfinished_marked': 309, 'unfinished_unmarked': 178, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2212, 'CONFIRM': 1788}
+[ 2.6.4    Regular ss02]   3452 budget-cut shapings: correct 48 no_result 3266 partial 138 pending 0 WRONG 0
+      `=?` states {'result_plain': 222, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4405, 'no_result_unmarked': 1711, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1049, 'CONFIRM': 793}
+[ 2.6.4          Strict]   8421 budget-cut shapings: correct 73 no_result 7859 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 9150, 'no_result_unmarked': 4001, 'unfinished_marked': 433, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[ 2.6.4     Strict ss02]   3582 budget-cut shapings: correct 0 no_result 3420 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4606, 'no_result_unmarked': 1823, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[ 3.4.0         Regular]   8001 budget-cut shapings: correct 168 no_result 7368 partial 465 pending 0 WRONG 0
+      `=?` states {'result_plain': 819, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 8679, 'no_result_unmarked': 3822, 'unfinished_marked': 309, 'unfinished_unmarked': 178, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2212, 'CONFIRM': 1788}
+[ 3.4.0    Regular ss02]   3452 budget-cut shapings: correct 48 no_result 3266 partial 138 pending 0 WRONG 0
+      `=?` states {'result_plain': 222, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4405, 'no_result_unmarked': 1711, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1049, 'CONFIRM': 793}
+[ 3.4.0          Strict]   8421 budget-cut shapings: correct 73 no_result 7859 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 9150, 'no_result_unmarked': 4001, 'unfinished_marked': 433, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[ 3.4.0     Strict ss02]   3582 budget-cut shapings: correct 0 no_result 3420 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4606, 'no_result_unmarked': 1823, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[11.0.0         Regular]   8001 budget-cut shapings: correct 168 no_result 7368 partial 465 pending 0 WRONG 0
+      `=?` states {'result_plain': 819, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 8679, 'no_result_unmarked': 3822, 'unfinished_marked': 309, 'unfinished_unmarked': 178, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2212, 'CONFIRM': 1788}
+[11.0.0    Regular ss02]   3452 budget-cut shapings: correct 48 no_result 3266 partial 138 pending 0 WRONG 0
+      `=?` states {'result_plain': 222, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4405, 'no_result_unmarked': 1711, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1049, 'CONFIRM': 793}
+[11.0.0          Strict]   8421 budget-cut shapings: correct 73 no_result 7859 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 9150, 'no_result_unmarked': 4001, 'unfinished_marked': 433, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[11.0.0     Strict ss02]   3582 budget-cut shapings: correct 0 no_result 3420 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4606, 'no_result_unmarked': 1823, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[14.2.1         Regular]  44143 budget-cut shapings: correct 7268 no_result 34045 partial 2830 pending 0 WRONG 0
+      `=?` states {'result_plain': 18349, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 51015, 'no_result_unmarked': 7088, 'unfinished_marked': 2079, 'unfinished_unmarked': 276, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2589, 'TAG': 2600, 'CONFIRM': 2175}
+[14.2.1    Regular ss02]  18902 budget-cut shapings: correct 2113 no_result 15790 partial 999 pending 0 WRONG 0
+      `=?` states {'result_plain': 6262, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 26204, 'no_result_unmarked': 3358, 'unfinished_marked': 1891, 'unfinished_unmarked': 204, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1260, 'TAG': 1288, 'CONFIRM': 1014}
+[14.2.1          Strict]  47128 budget-cut shapings: correct 7700 no_result 36504 partial 2924 pending 0 WRONG 0
+      `=?` states {'result_plain': 19253, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 54227, 'no_result_unmarked': 7436, 'unfinished_marked': 2985, 'unfinished_unmarked': 408, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2787, 'TAG': 2774, 'CONFIRM': 2283}
+[14.2.1     Strict ss02]  20261 budget-cut shapings: correct 2275 no_result 16893 partial 1093 pending 0 WRONG 0
+      `=?` states {'result_plain': 6824, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 28190, 'no_result_unmarked': 3575, 'unfinished_marked': 1893, 'unfinished_unmarked': 202, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1356, 'TAG': 1369, 'CONFIRM': 1052}
+[15.2.0         Regular]  57786 budget-cut shapings: correct 6779 no_result 36995 partial 150 pending 13862 WRONG 0
+      `=?` states {'result_plain': 6524, 'result_marked': 8404, 'pending_marked': 18531, 'no_result_marked': 60298, 'no_result_unmarked': 7097, 'unfinished_marked': 3738, 'unfinished_unmarked': 276, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2589, 'TAG': 2600, 'CONFIRM': 2184}
+[15.2.0    Regular ss02]  24986 budget-cut shapings: correct 2925 no_result 18123 partial 0 pending 3938 WRONG 0
+      `=?` states {'result_plain': 3142, 'result_marked': 3570, 'pending_marked': 6032, 'no_result_marked': 32419, 'no_result_unmarked': 3347, 'unfinished_marked': 3140, 'unfinished_unmarked': 204, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1260, 'TAG': 1288, 'CONFIRM': 1003}
+[15.2.0          Strict]  61374 budget-cut shapings: correct 6611 no_result 39279 partial 150 pending 15334 WRONG 0
+      `=?` states {'result_plain': 6905, 'result_marked': 8725, 'pending_marked': 20212, 'no_result_marked': 63583, 'no_result_unmarked': 7448, 'unfinished_marked': 5501, 'unfinished_unmarked': 411, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2787, 'TAG': 2774, 'CONFIRM': 2298}
+[15.2.0     Strict ss02]  26660 budget-cut shapings: correct 3037 no_result 19337 partial 0 pending 4286 WRONG 0
+      `=?` states {'result_plain': 3480, 'result_marked': 3765, 'pending_marked': 6578, 'no_result_marked': 34679, 'no_result_unmarked': 3563, 'unfinished_marked': 3143, 'unfinished_unmarked': 203, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1356, 'TAG': 1369, 'CONFIRM': 1041}
+ABORT ENGINES: 20 version x font sweeps, WRONG 0, pending per version {'2.6.4': 0, '3.4.0': 0, '11.0.0': 0, '14.2.1': 0, '15.2.0': 4286} => PASS
+report -> research/artifacts/v3.3-speed/results/abort-engines.json

@@ -1,0 +1,10 @@
+K=3 Strict random          3000/   3000 pass, aborts 0, property checks 2433
+K=3 Strict lengths          180/    180 pass, aborts 0, property checks 120
+K=3 Strict edges             57/     57 pass, aborts 0, property checks 39
+K=3 Strict overflow          60/     60 pass, aborts 0, property checks 0
+K=3 Strict multi            300/    300 pass, aborts 0, property checks 0
+K=3 Strict every-b         1980/   1980 pass, aborts 0, property checks 1980
+K=3 Strict exhaustive    134200/ 134200 pass, aborts 0, property checks 122000
+K=3 Strict context         1980/   1980 pass, aborts 0, property checks 10
+K=3 Strict ss02            8353/   8353 pass, aborts 0, property checks 0
+done
