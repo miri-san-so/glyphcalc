@@ -1528,7 +1528,7 @@ def emit_status(writer, div_digits):
         raise RuntimeError(f"emit_status failed: {error}") from error
 
 
-def emit_fread(writer, max_digits):
+def emit_fread(writer, max_digits, grid_order=constants.DEFAULT_GRID_ORDER):
     """Emit KDIV_FREAD (Type 8, IgnoreLigatures, the null slot the only mark): the decimal rods become
     hidden final glyphs.
 
@@ -1544,11 +1544,17 @@ def emit_fread(writer, max_digits):
     lookup tries its subtables in order for each glyph, and no rule after a rod's own rules covers that
     rod, so moving its fallback to the end changes nothing.
 
+    grid-b B0 (``grid_order`` frequency): each fraction rod tries its hidden rule first. Its class (status hidden)
+    is disjoint from the shown and barred classes, so the order changes only how many rules a rod walks: a
+    rod after the end of an exact decimal (most rods of `17/50=`) walks one rule instead of 21.
+
     Args:
         writer: FeaWriter.
         max_digits: N.
+        grid_order: constants.GRID_ORDER_CHOICES.
     """
     try:
+        hidden_first = grid_order == constants.GRID_ORDER_FREQUENCY
         digits = constants.KDIV_FRACTION_DIGITS
         blank = inventory.GLYPH_BLANK
         fallback_inputs, fallback_outputs = [], []
@@ -1561,11 +1567,14 @@ def emit_fread(writer, max_digits):
         for position in range(digits, 0, -1):
             wildcards = repeat_class("WILD_KFREAD", 2 * max_digits + 2 * position)
             rod = fraction_rod(position)
+            if hidden_first:
+                writer.rule(f"rsub @KFD_HIDDEN {wildcards} {rod}' by {blank}")
             for value in DIGITS:
                 writer.rule(f"rsub @KFD_SHOWN_{value} {wildcards} {rod}' by {inventory.HIDDEN_PREFIX}{value}")
                 writer.rule(f"rsub @KFD_BARRED_{value} {wildcards} {rod}' "
                             f"by {inventory.barred_glyph(inventory.HIDDEN_PREFIX, value)}")
-            writer.rule(f"rsub @KFD_HIDDEN {wildcards} {rod}' by {blank}")
+            if not hidden_first:
+                writer.rule(f"rsub @KFD_HIDDEN {wildcards} {rod}' by {blank}")
             fallback_inputs.append(rod)
             fallback_outputs.append(blank)
         point_wild = repeat_class("WILD_KFREAD", 2 * max_digits)
@@ -1600,7 +1609,7 @@ def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False, grid_order
             emit_equal_pass(writer, div_digits, shift)
         emit_decide(writer, div_digits)
         emit_status(writer, div_digits)
-        emit_fread(writer, max_digits)
+        emit_fread(writer, max_digits, grid_order)
     except Exception as error:
         raise RuntimeError(f"emit_grid_lookups failed: {error}") from error
 
