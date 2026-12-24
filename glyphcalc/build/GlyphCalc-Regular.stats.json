@@ -104,8 +104,8 @@
   "ttf_bytes": 491696,
   "woff2_bytes": 59832,
   "fea_bytes": 1441499,
-  "seconds_feaLib_compile": 1.29,
-  "seconds_total": 4.46,
+  "seconds_feaLib_compile": 1.26,
+  "seconds_total": 4.51,
   "paths": {
     "ttf": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
     "woff2": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.woff2",

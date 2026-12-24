@@ -1782,7 +1782,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - grid-a: exhaustive 1- to 3-digit A by 1- to 3-digit B, 134,200 / 134,200.
   - Orchestrator: 9,018 shapings (all operators; plain, `ss01`, `ss02`) glyph-identical to v3.1. `+` and `-` PROVEN to n = 8 on the
     shipped v3.2 Regular (md5 2061052a1086f9bce186dd34211144c9; 192 shapes, 97 s).
-  - Full suite with real Safari: {{V32_RUN_ALL_RESULT}}
+  - Full suite with real Safari: `run_all.sh --parallel` with real Safari ALL GREEN, 0 SKIPPED, 22 steps, 4,099 s wall (2026-12-24, MEASURED; SOURCE_DATE_EPOCH set, fonts byte-identical to the committed ones; Safari 103 / 103)
   - Red team RT9 on the reordering (research/RT9-order.md): SHIP: 0 WRONG / MISLEADING / FALSE_MARK. A static proof shows all 12,061 reordered subtable pairs (KDIV_CASCADE 11,901, KDIV_FREAD 160) can never match the same glyphs (a planted overlap is caught); about 900,000 intermediate glyph streams are identical to v3.1; 693,660 per-op cuts per font on five HarfBuzz versions are identical to v3.1 field by field; CoreText 3,580 / 3,580; Chrome, Firefox and WebKit identical. Speed: 30 to 50% faster than v3.1 on short dividends; a 20-digit dividend gains about 28% (`12345678901234567890/999=` 2,797 to 2,025 us); no line is slower (all MEASURED)
 - **Risks:** the sanitizer margin is unchanged (58 subtables below 2,048). The order is measured on the current inputs; a grammar
   change needs the frequencies measured again for speed only. Correctness does not depend on the order, as long as the rules
