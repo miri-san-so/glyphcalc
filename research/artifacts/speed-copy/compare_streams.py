@@ -16,6 +16,9 @@ Two modes, both with uharfbuzz, glyph IDs compared directly (the two fonts have 
                 (KDIV_NULLS run, KDIV_COPY not yet) every glyph must equal v3.2's prefix j glyph, or be kdnull
                 where v3.2's prefix j + 1 (KDIV_COPY run) has kdnull too: the pass only writes what KDIV_COPY
                 would have written.
+    context     RT8's left-context fuzz (research/artifacts/rt8/context_rt8.py: short-A grid divisions after sums,
+                products, divisions, over-limit operands, written answers, prose and separators; KDIV_NULLS reads
+                exactly that left context), --random lines, plain and ss02; the final streams must be equal.
 
 Usage:
     python3 research/artifacts/speed-copy/compare_streams.py --mode exhaustive --reference V32.ttf
@@ -42,6 +45,7 @@ import dynamic_streams  # noqa: E402
 
 MODE_EXHAUSTIVE = "exhaustive"
 MODE_DYNAMIC = "dynamic"
+MODE_CONTEXT = "context"
 FEATURES_PLAIN = "plain"
 FEATURES_SS02 = "ss02"
 OPERAND_LIMIT = 1000
@@ -49,6 +53,9 @@ STRICT_STYLE = "Strict"
 STRICT_PREFIX = "="
 MAX_LISTED = 20
 KEY_DIFFERENCES = "differences"
+DISPLAY_SUFFIX = ".display.json"
+GLYPH_IDS_SUFFIX = ".glyphids.json"
+GLYPH_IDS_KEY = "glyph_names_by_id"
 
 
 def parse_arguments(argv=None):
@@ -59,7 +66,7 @@ def parse_arguments(argv=None):
     """
     try:
         parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-        parser.add_argument("--mode", choices=(MODE_EXHAUSTIVE, MODE_DYNAMIC), required=True)
+        parser.add_argument("--mode", choices=(MODE_EXHAUSTIVE, MODE_DYNAMIC, MODE_CONTEXT), required=True)
         parser.add_argument("--reference", required=True, help="v3.2 TTF")
         parser.add_argument("--candidate", required=True, help="KDIV_NULLS TTF")
         parser.add_argument("--candidate-display", default=None, help="display map of --candidate (dynamic mode)")
@@ -181,16 +188,17 @@ def nulls_only_where_copy_nulls(before_copy, after_copy, candidate_stream, null_
         raise RuntimeError(f"nulls_only_where_copy_nulls failed: {error}") from error
 
 
-def glyph_id_of(path, glyph_name):
-    """Return the glyph ID of a glyph name in a TTF (fontTools).
+def glyph_id_of(display_path, glyph_name):
+    """Return the glyph ID of a glyph name from the build's glyph-ID map (the post table has short names).
 
     Args:
-        path: TTF path.
+        display_path: the font's display map; its glyph-ID map sits beside it (.glyphids.json).
         glyph_name: glyph name.
     """
     try:
-        from fontTools.ttLib import TTFont
-        return TTFont(path, lazy=True).getGlyphID(glyph_name)
+        map_path = display_path.replace(DISPLAY_SUFFIX, GLYPH_IDS_SUFFIX)
+        with open(map_path, encoding="utf-8") as map_file:
+            return json.load(map_file)[GLYPH_IDS_KEY].index(glyph_name)
     except Exception as error:
         raise RuntimeError(f"glyph_id_of({glyph_name}) failed: {error}") from error
 
@@ -207,7 +215,7 @@ def run_dynamic(arguments):
         candidate_fonts = dynamic_streams.prefix_fonts(arguments.candidate)
         if len(candidate_fonts) != len(reference_fonts) + 1 or len(candidate_fonts) != candidate_count + 1:
             raise RuntimeError(f"prefix counts {len(reference_fonts)} / {len(candidate_fonts)}, rlig {candidate_count}")
-        null_id = glyph_id_of(arguments.candidate, constants.KDIV_GLYPH_NULL)
+        null_id = glyph_id_of(arguments.candidate_display, constants.KDIV_GLYPH_NULL)
         lines = dynamic_streams.corpus(arguments.style, arguments.random, arguments.seed)
         compared, differences = 0, []
         for feature_name, features in dynamic_streams.FEATURE_SETS.items():
@@ -238,6 +246,32 @@ def run_dynamic(arguments):
         raise RuntimeError(f"run_dynamic failed: {error}") from error
 
 
+def run_context(arguments):
+    """Compare RT8's left-context fuzz lines on the full fonts; return the summary dictionary.
+
+    Args:
+        arguments: parsed arguments.
+    """
+    try:
+        sys.path.insert(0, os.path.join(HERE, "..", "rt8"))
+        import context_rt8
+        reference = load_font(arguments.reference)
+        candidate = load_font(arguments.candidate)
+        lines = context_rt8.corpus(arguments.style, arguments.random, arguments.seed)
+        feature_names = [name for name in arguments.features.split(",") if name]
+        compared, differences = 0, []
+        for feature_name in feature_names:
+            features = dynamic_streams.FEATURE_SETS[feature_name]
+            for line in lines:
+                compared += 1
+                if full_stream(reference, line, features) != full_stream(candidate, line, features):
+                    differences.append({"feature": feature_name, "line": line})
+        return {"mode": MODE_CONTEXT, "style": arguments.style, "features": feature_names, "lines_compared": compared,
+                "different": len(differences), KEY_DIFFERENCES: differences[:MAX_LISTED]}
+    except Exception as error:
+        raise RuntimeError(f"run_context failed: {error}") from error
+
+
 def main(argv=None):
     """Run one mode and write the report; exit status 1 on any difference.
 
@@ -247,7 +281,8 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         started = time.perf_counter()
-        summary = run_exhaustive(arguments) if arguments.mode == MODE_EXHAUSTIVE else run_dynamic(arguments)
+        runners = {MODE_EXHAUSTIVE: run_exhaustive, MODE_DYNAMIC: run_dynamic, MODE_CONTEXT: run_context}
+        summary = runners[arguments.mode](arguments)
         summary["seconds"] = round(time.perf_counter() - started, 1)
         print(json.dumps({key: value for key, value in summary.items() if key != KEY_DIFFERENCES}))
         if arguments.report:

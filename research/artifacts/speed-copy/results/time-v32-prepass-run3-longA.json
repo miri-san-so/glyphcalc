@@ -1,0 +1,57 @@
+{
+ "repeat": 2001,
+ "fonts": {
+  "v32": "/private/tmp/claude-501/s/017868631822/scratchpad/sc/v32/GlyphCalc-Regular.ttf",
+  "prepass": "/private/tmp/claude-501/s/017868631822/scratchpad/sc/new/GlyphCalc-Regular.ttf"
+ },
+ "results": {
+  "12345678901234567890/999=": {
+   "v32": {
+    "median_us": 1777.8,
+    "p10_us": 1561.8,
+    "glyphs": 867
+   },
+   "prepass": {
+    "median_us": 1779.9,
+    "p10_us": 1561.9,
+    "glyphs": 867
+   }
+  },
+  "12345678901234567890/77=": {
+   "v32": {
+    "median_us": 1317.3,
+    "p10_us": 1260.4,
+    "glyphs": 867
+   },
+   "prepass": {
+    "median_us": 1319.1,
+    "p10_us": 1262.3,
+    "glyphs": 867
+   }
+  },
+  "1000/37=": {
+   "v32": {
+    "median_us": 517.0,
+    "p10_us": 514.1,
+    "glyphs": 403
+   },
+   "prepass": {
+    "median_us": 490.8,
+    "p10_us": 488.0,
+    "glyphs": 403
+   }
+  },
+  "129+871=": {
+   "v32": {
+    "median_us": 70.8,
+    "p10_us": 70.5,
+    "glyphs": 57
+   },
+   "prepass": {
+    "median_us": 70.8,
+    "p10_us": 70.5,
+    "glyphs": 57
+   }
+  }
+ }
+}
