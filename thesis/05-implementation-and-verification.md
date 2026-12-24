@@ -596,7 +596,7 @@ passes 31 / 31 lines in Regular and 21 / 21 in Strict in each of Chrome, WebKit 
 PostScript leg converts the printed PDF with `cupsfilter` and checks that no `/CharStrings` key repeats (0 repeated, 0
 unresolved) [report: pdf-text.json; D62; Section 5.2.18]. Live typing has 0 genuine failures, 46 failures in the
 GLUE-less control, and 12 of 12 failures in the control that deletes the demo page's media rule
-[report: live-typing.json]. The report has 174 case rows, of which 128 pass and 46 are the expected control failures.
+[report: live-typing.json]. 100 genuine cases pass (38 Regular, 38 Strict, 12 + 12 on the demo page), 24 more pass on the demo page with its media rules deleted, and the controls fail 46 times (34 GLUE-less plus 12 without the media rules; 4 control rows pass).
 
 ### 5.2.11 Canary, OTS and subsetting
 

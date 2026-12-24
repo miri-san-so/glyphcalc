@@ -188,7 +188,7 @@ would settle it.
    a measured cap would give a concrete lower bound for each width [research/05 §12.4; research/02 §6].
 5. **Formal verification by transducer equivalence.** Is a font equal to a reference transducer for all inputs
    up to N_max? Decidable in principle (Corollary 2c). The practical difficulties are the product construction
-   over a cascade with more than 2,000 glyphs and 20 top-level lookups (v3 quotes the earlier 1,524 and 14), and the need to validate the model of HarfBuzz semantics against the real
+   over a cascade with more than 2,000 glyphs and 20 top-level lookups (D36 gives the earlier 1,524 and 14 [D36]), and the need to validate the model of HarfBuzz semantics against the real
    shaper; otherwise the proof would be about the wrong machine. A staged route is in v3 §2.4: begin with the
    adder at W = 3, cross-check with `uharfbuzz` on all shapings, and if that is out of reach state the result as
    bounded exhaustive testing [RT3-10; research/05 Corollary 2c; v3 §2.4]. Partly solved for + and −: the product
