@@ -72,9 +72,27 @@ def sized_grid():
     """Return True when the build uses the divisor-sized grid (grid-a, research/grid-a.md): K = 2 blocks for a
     2-digit divisor, the K = 3 grid for a 3-digit divisor."""
     try:
-        return constants.KDIV_GRID_STATE["mode"] == constants.DIV_GRID_SIZED
+        return constants.KDIV_GRID_STATE["mode"] in (constants.DIV_GRID_SIZED, constants.DIV_GRID_SHARED)
     except Exception as error:
         raise RuntimeError(f"sized_grid failed: {error}") from error
+
+
+def split_grid():
+    """Return True for the sized grid with its own K = 2 blocks and passes (`--div-grid sized`)."""
+    try:
+        return constants.KDIV_GRID_STATE["mode"] == constants.DIV_GRID_SIZED
+    except Exception as error:
+        raise RuntimeError(f"split_grid failed: {error}") from error
+
+
+def shared_grid():
+    """Return True for the sized grid that runs K = 2 inside the K = 3 lookups (`--div-grid shared`): a 2-digit
+    divisor's block is the K = 3 block with every row's top cell c_{K+1} a dummy that CASCADE sets from c_K's sign
+    in one rule, so 4 of the 5 columns are computed."""
+    try:
+        return constants.KDIV_GRID_STATE["mode"] == constants.DIV_GRID_SHARED
+    except Exception as error:
+        raise RuntimeError(f"shared_grid failed: {error}") from error
 
 
 def small_name(name):
@@ -692,7 +710,12 @@ def small_inventory_entries(max_digits):
     try:
         entries = [(small_name(grid_operator(raw_glyph)), inventory.GRID_ENTRY_OPERATOR, raw_glyph)
                    for raw_glyph in division_raw_operators()]
-        entries += [(name, inventory.GRID_ENTRY_BLANK, None) for name in small_blank_names(max_digits)]
+        if shared_grid():
+            names = small_blank_names(max_digits)[:max_digits + 2 * constants.RADIX]   # slots, copied slots
+            names += [constants.KDIV_GLYPH_DUMMY, constants.KDIV_GLYPH_DUMMY_FINAL]
+        else:
+            names = small_blank_names(max_digits)
+        entries += [(name, inventory.GRID_ENTRY_BLANK, None) for name in names]
         return entries
     except Exception as error:
         raise RuntimeError(f"small_inventory_entries failed: {error}") from error
@@ -790,7 +813,8 @@ def emit_classes(writer, max_digits, div_digits, div_trim=False):
             writer.define_class("KVF_C0", c0_all)
             for position in range(1, max_digits + 1):
                 writer.define_class(f"AF_P{position}", [f"aF{value}_{position}" for value in DIGITS])
-        writer.define_class("WILD_KFILLB", heads_blank + ["@KVF_ALL"] + dividends)
+        dummies = [constants.KDIV_GLYPH_DUMMY, constants.KDIV_GLYPH_DUMMY_FINAL] if shared_grid() else []
+        writer.define_class("WILD_KFILLB", heads_blank + ["@KVF_ALL"] + dividends + dummies)
         writer.define_class("WILD_KFILLB_B", ["@KVF_ALL"] + dividends + [constants.KDIV_GLYPH_B_PAD, "@KDV",
                                                                          constants.KDIV_GLYPH_B_ZERO_SO_FAR])
         # CASCADE.
@@ -848,7 +872,7 @@ def emit_classes(writer, max_digits, div_digits, div_trim=False):
         writer.define_class("KRR_ZERO", [remainder_digit(0, constants.KDIV_FLAG_NONZERO),
                                          remainder_digit(0, constants.KDIV_FLAG_ZERO)])
         emit_fraction_classes(writer, max_digits)
-        if sized_grid():
+        if split_grid():
             emit_small_classes(writer)
     except Exception as error:
         raise RuntimeError(f"emit_classes(N={max_digits}, K={div_digits}) failed: {error}") from error
@@ -1076,7 +1100,7 @@ def emit_pad_rules(writer, max_digits, div_digits):
     try:
         for position in range(1, div_digits + 1):
             # grid-a: each grid is as wide as its B (|B| = K), so B is never padded.
-            padding = [] if sized_grid() else [constants.KDIV_GLYPH_B_PAD] * (div_digits - position)
+            padding = [] if split_grid() else [constants.KDIV_GLYPH_B_PAD] * (div_digits - position)
             for value in DIGITS:
                 writer.rule(f"sub {b_first(value, position)} by {' '.join(padding + [b_confirmed(value)])}")
             writer.rule(f"sub {b_first_zero(position)} by "
@@ -1266,6 +1290,41 @@ def phase_block(value, div_digits, final_block, div_trim=False):
         raise RuntimeError(f"phase_block({value}) failed: {error}") from error
 
 
+def shared_phase_block(value, final_block):
+    """Return the block of a 2-digit divisor in the shared mode (grid-a): the K = 3 trimmed block (29 glyphs) with
+    the top cell c_{K+1} of every row replaced by a dummy (kd2x; kd2xF in a final row). FILL_B leaves the dummies
+    alone (they are no FILL_B input), the K = 3 CASCADE computes c_K .. c_0 as for any B < 100 (b_2 = 0 from the
+    pad), and one CASCADE rule sets each dummy from c_K's sign (ten's complement over K + 1 = 4 digits: the K = 2
+    algorithm), so the row heads read the sign they would read on a K = 2 grid.
+
+    Args:
+        value: the phase's dividend digit.
+        final_block: True for slot 1 and the fraction phases.
+    """
+    try:
+        big_digits = constants.KDIV_SMALL_DIGITS + 1
+        block = phase_block(value, big_digits, final_block, True)
+        row_length = big_digits + 2
+        final_kind = constants.KDIV_ROW_FINAL if final_block else constants.KDIV_ROW_CORRECTION
+        heads = [head_blank(kind) for kind in constants.KDIV_HEAD_KINDS]
+        result = []
+        at_row_start = True
+        for name in block:
+            if at_row_start:
+                is_final = name == cell_name(constants.KDIV_PREFIX_BLANK_TOP, final_kind) and final_block
+                result.append(constants.KDIV_GLYPH_DUMMY_FINAL if is_final else constants.KDIV_GLYPH_DUMMY)
+                at_row_start = False
+                continue
+            result.append(name)
+            at_row_start = name in heads
+        if len(result) != 5 * row_length + len(heads) or result.count(constants.KDIV_GLYPH_DUMMY_FINAL) != (
+                1 if final_block else 0):
+            raise ValueError(f"unexpected block layout {result}")
+        return result
+    except Exception as error:
+        raise RuntimeError(f"shared_phase_block({value}) failed: {error}") from error
+
+
 def small_phase_block(value, final_block):
     """Return one phase block of the small grid (grid-a, K = 2, trimmed: 24 glyphs). A final block starts with the
     spacer kd2sp: a mark that FILL_B and the small CASCADE skip and KDIV_SPACER turns into a zero final cell, so
@@ -1276,6 +1335,8 @@ def small_phase_block(value, final_block):
         final_block: True for slot 1 and the fraction phases.
     """
     try:
+        if shared_grid():
+            return shared_phase_block(value, final_block)
         block = small_names(phase_block(value, constants.KDIV_SMALL_DIGITS, final_block, True))
         return [constants.KDIV_GLYPH_SPACER] + block if final_block else block
     except Exception as error:
@@ -1349,7 +1410,7 @@ def emit_fill_b(writer, div_digits, div_trim=False):
             writer.rule(f"rsub @KVB_ALL' {copy_wildcards} @KVF_B{value} by @KVF_B{value}")
         for value in DIGITS:
             writer.rule(f"rsub @KVB_ALL' {read_wildcards} @KB_SRC{value} by @KVF_B{value}")
-        if sized_grid():
+        if split_grid():
             emit_small_fill_b(writer)
         writer.end_lookup()
     except Exception as error:
@@ -1501,6 +1562,15 @@ def emit_cascade(writer, div_digits, div_trim=False, small=False):
             for value in DIGITS:
                 writer.rule(f"rsub @{family}2345F' {neighbour} {same_row} @KDIG_{value} "
                             f"by {cell_outputs(kinds_2345f, value, operation, carry)}")
+        if shared_grid() and not small:
+            # grid-a shared mode: a small block's dummy top cell copies c_K's sign (its right neighbour, done);
+            # in a final row it is the zero top cell (r < B < 100).
+            negative = out_glyph(constants.RADIX - 1, constants.KDIV_OP_IDLE, 0)
+            non_negative = out_glyph(0, constants.KDIV_OP_IDLE, 0)
+            writer.rule(f"rsub {constants.KDIV_GLYPH_DUMMY}' @KDIV_NEG by {negative}")
+            writer.rule(f"rsub {constants.KDIV_GLYPH_DUMMY}' @KDIV_NONNEG by {non_negative}")
+            writer.rule(f"rsub {constants.KDIV_GLYPH_DUMMY_FINAL}' by "
+                        f"{out_glyph(0, constants.KDIV_OP_IDLE, 0, final_row=True)}")
         # Heads: row r's sign (top digit >= 5) and the partial quotient.
         first_head = constants.KDIV_HEAD_KINDS[0]
         first_weight = constants.KDIV_TRIAL_WEIGHTS[0]
@@ -1803,7 +1873,7 @@ def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False):
         emit_expand(writer, div_digits, div_trim)
         emit_fill_b(writer, div_digits, div_trim)
         emit_cascade(writer, div_digits, div_trim)
-        if sized_grid():
+        if split_grid():
             emit_cascade(writer, constants.KDIV_SMALL_DIGITS, True, small=True)
             emit_spacer(writer)
         emit_qread(writer, max_digits)
@@ -1847,8 +1917,10 @@ def gdef_ligatures(div_digits, div_trim=False):
         else:
             names += [dividend(value) for value in DIGITS]
         names += [out_glyph(digit, operation, carry) for digit in DIGITS for operation, carry in op_carry_tags()]
-        if sized_grid():
+        if split_grid():
             names += small_gdef_ligatures()
+        if shared_grid():
+            names += [constants.KDIV_GLYPH_DUMMY, constants.KDIV_GLYPH_DUMMY_FINAL]
         return names
     except Exception as error:
         raise RuntimeError(f"gdef_ligatures failed: {error}") from error
@@ -1879,7 +1951,7 @@ def gdef_marks():
         final_outputs = [out_glyph(digit, operation, carry, final_row=True) for digit in DIGITS
                          for operation, carry in op_carry_tags(final_row=True)]
         cells = [remainder_cell(value, equal) for value in DIGITS for equal in (0, 1)]
-        spacer = [constants.KDIV_GLYPH_SPACER] if sized_grid() else []
+        spacer = [constants.KDIV_GLYPH_SPACER] if split_grid() else []
         return ([constants.KDIV_GLYPH_NULL] + final_outputs + cells + [summary_glyph(state) for state in summary_states()]
                 + [decision_glyph(state) for state in decision_states()] + spacer)
     except Exception as error:

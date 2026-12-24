@@ -805,8 +805,9 @@ KDIV_DISPLAY_LOOKUPS = (LOOKUP_KDIV_FORM,)
 # (the `kd2` names); a 3-digit divisor keeps the K = 3 grid of v3.1. The two families share every CASCADE
 # output, so from KDIV_SPACER on (a K = 2 final row gains one zero cell) both look the same to every later pass.
 DIV_GRID_UNIFORM = "uniform"
-DIV_GRID_SIZED = "sized"
-DIV_GRID_CHOICES = (DIV_GRID_UNIFORM, DIV_GRID_SIZED)
+DIV_GRID_SIZED = "sized"      # a separate small grid: K = 2 blocks, its own FILL_B rules and KDIV_CASCADE2
+DIV_GRID_SHARED = "shared"    # K = 2 inside the K = 3 lookups: the K = 3 block with its top column a dummy
+DIV_GRID_CHOICES = (DIV_GRID_UNIFORM, DIV_GRID_SIZED, DIV_GRID_SHARED)
 DEFAULT_DIV_GRID = DIV_GRID_UNIFORM
 DISPLAY_KEY_DIV_GRID = "div_grid"
 KDIV_GRID_STATE = {"mode": DEFAULT_DIV_GRID}   # set by build_font before the inventory and the FEA are made
@@ -816,6 +817,8 @@ KDIV_PREFIX_SMALL = "kd2"                      # the small grid's copy of a fami
 KDIV_GLYPH_SPACER = "kd2sp"                    # leftmost glyph of a small final row (GDEF mark), -> kdvF0_I0
 LOOKUP_KDIV_CASCADE_SMALL = "KDIV_CASCADE2"    # CASCADE of the small grid (marks: kdnull and the final cells)
 LOOKUP_KDIV_SPACER = "KDIV_SPACER"             # Type 1: kd2sp -> a zero final cell (after both CASCADEs)
+KDIV_GLYPH_DUMMY = "kd2x"                      # shared mode: c_{K+1} of a small block's non-final row
+KDIV_GLYPH_DUMMY_FINAL = "kd2xF"               # shared mode: c_{K+1} of a small block's final row
 KDIV_SIZED_LOOKUPS = (LOOKUP_KDIV_CASCADE_SMALL, LOOKUP_KDIV_SPACER)
 LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
 

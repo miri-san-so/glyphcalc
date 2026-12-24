@@ -100,8 +100,9 @@ def parse_arguments(argv=None):
                                  "--no-div-trim needs --variant-name")
         parser.add_argument("--div-grid", default=constants.DEFAULT_DIV_GRID, choices=constants.DIV_GRID_CHOICES,
                             help="grid-a (research/grid-a.md): uniform (default) runs every grid division on the K grid; "
-                                 "sized runs a 2-digit divisor on K = 2 blocks and a 3-digit divisor on the K = 3 grid "
-                                 "(needs --div-digits 3, the trims and --variant-name)")
+                                 "sized runs a 2-digit divisor on its own K = 2 blocks and passes and a 3-digit divisor "
+                                 "on the K = 3 grid; shared runs a 2-digit divisor inside the K = 3 lookups with the top "
+                                 "column a dummy (both need --div-digits 3, the trims and --variant-name)")
         parser.add_argument("--compact-gsub", default=constants.DEFAULT_COMPACT_GSUB, choices=constants.COMPACT_CHOICES,
                             help="merge GSUB subtables after feaLib (src/gsub_compact.py, research/v3-compact.md; "
                                  "default %(default)s): reverse = same-context Type 8 merges, all = also Type 6 "
@@ -774,7 +775,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
         if div_digits is None:
             div_trim = False
-        if div_grid == constants.DIV_GRID_SIZED:
+        if div_grid != constants.DIV_GRID_UNIFORM:
             if variant_name is None:
                 raise ValueError("--div-grid sized needs --variant-name (it never makes a shipped-name font)")
             if div_digits != constants.KDIV_SMALL_DIGITS + 1 or not div_trim:
@@ -910,9 +911,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
-        if div_grid == constants.DIV_GRID_SIZED:
+        if div_grid != constants.DIV_GRID_UNIFORM:
             stats[constants.DISPLAY_KEY_DIV_GRID] = div_grid
-            stats["growth_ratio_div_shortest"] = sized_growth_ratio(max_digits)
+            if div_grid == constants.DIV_GRID_SIZED:
+                stats["growth_ratio_div_shortest"] = sized_growth_ratio(max_digits)
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
