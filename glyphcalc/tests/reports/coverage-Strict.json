@@ -1,14 +1,14 @@
 {
  "style": "Strict",
  "max_digits": 20,
- "lines": 115052,
+ "lines": 115079,
  "aborted_lines": 0,
  "wrong_lines": 0,
  "wrong_examples": [],
  "lookups": {
   "GLUE": {
    "defined_non_identity": 0,
-   "identity_mappings": 571,
+   "identity_mappings": 572,
    "observed": 0,
    "fraction": null,
    "fired": true,
@@ -31235,5 +31235,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 223.7
+ "seconds": 135.7
 }

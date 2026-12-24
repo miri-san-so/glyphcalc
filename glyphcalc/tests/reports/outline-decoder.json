@@ -1,14 +1,14 @@
 {
  "full": {
   "Regular": {
-   "cases": 61219,
-   "passed": 61219,
+   "cases": 61252,
+   "passed": 61252,
    "failures": [],
    "failure_count": 0
   },
   "Strict": {
-   "cases": 61256,
-   "passed": 61256,
+   "cases": 61289,
+   "passed": 61289,
    "failures": [],
    "failure_count": 0
   }
@@ -19,7 +19,7 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4004,
+   "glyph_count": 4005,
    "failures": [],
    "failure_count": 0
   },
@@ -28,7 +28,7 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4004,
+   "glyph_count": 4005,
    "failures": [],
    "failure_count": 0
   },
@@ -37,7 +37,7 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4004,
+   "glyph_count": 4005,
    "failures": [],
    "failure_count": 0
   },
@@ -46,14 +46,14 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4004,
+   "glyph_count": 4005,
    "failures": [],
    "failure_count": 0
   }
  },
  "distinctness": {
   "Regular": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a81f2ae80369d7f86/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rcint/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -160,7 +160,7 @@
    "barred_failures": []
   },
   "Strict": {
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-a81f2ae80369d7f86/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rcint/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -267,6 +267,6 @@
    "barred_failures": []
   }
  },
- "seconds": 203.4,
+ "seconds": 91.7,
  "total_failures": 0
 }
