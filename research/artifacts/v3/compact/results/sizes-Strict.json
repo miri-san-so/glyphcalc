@@ -1,0 +1,29 @@
+{
+ "reference": {
+  "glyphs": 4005,
+  "lookups": 163,
+  "extension_lookups": 163,
+  "subtables": 2045,
+  "gsub_bytes": 303626,
+  "ttf_bytes": 492852,
+  "woff2_bytes": 58912
+ },
+ "K2 all": {
+  "glyphs": 4005,
+  "lookups": 163,
+  "extension_lookups": 163,
+  "subtables": 1895,
+  "gsub_bytes": 306506,
+  "ttf_bytes": 495732,
+  "woff2_bytes": 59220
+ },
+ "K3 trim+all": {
+  "glyphs": 4126,
+  "lookups": 164,
+  "extension_lookups": 164,
+  "subtables": 1991,
+  "gsub_bytes": 320470,
+  "ttf_bytes": 513096,
+  "woff2_bytes": 61184
+ }
+}

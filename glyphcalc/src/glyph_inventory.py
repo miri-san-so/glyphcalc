@@ -893,7 +893,8 @@ def carry_limit(chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
 
 def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
                     chain_operands=constants.DEFAULT_CHAIN_OPERANDS, tier1_digits=constants.DEFAULT_TIER1_DIGITS,
-                    qmark=constants.DEFAULT_QMARK_STYLE, div_digits=constants.DEFAULT_DIV_DIGITS):
+                    qmark=constants.DEFAULT_QMARK_STYLE, div_digits=constants.DEFAULT_DIV_DIGITS,
+                    div_trim=constants.DEFAULT_DIV_TRIM):
     """Return the ordered list of GlyphSpec for a font with N = max_digits.
 
     Args:
@@ -908,6 +909,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             join the hidden, sealed and visible families, every other grid glyph is appended last (after
             eqShown and qmarkTail); with `=?` the grid's confirmed '=' forms draw `=?` too. None: one-digit
             division only (no grid glyphs).
+        div_trim: the v3-compact grid trims (div_grid.inventory_entries).
     """
     try:
         inventory = []
@@ -1202,7 +1204,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             inventory[:] = qmark_inventory(inventory, qmark)
             seen_names.update(spec.name for spec in inventory)
         if div_digits:
-            for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits):
+            for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits, div_trim):
                 add_grid_entry(name, kind, argument)
             if qmark:
                 marked = set(div_grid.equal_forms())

@@ -192,6 +192,31 @@ def dividend(value):
         raise RuntimeError(f"dividend({value}) failed: {error}") from error
 
 
+def c0_blank(value):
+    """Return row 1's c_0 that carries the dividend digit (v3-compact trim: no dividend glyph).
+
+    Args:
+        value: the phase's dividend digit 0..9.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_C0_BLANK}{value}"
+    except Exception as error:
+        raise RuntimeError(f"c0_blank({value}) failed: {error}") from error
+
+
+def c0_filled(value, b_value):
+    """Return row 1's c_0 after FILL_B (trim): dividend digit and divisor digit b_0.
+
+    Args:
+        value: the dividend digit 0..9.
+        b_value: the divisor digit 0..9.
+    """
+    try:
+        return f"{constants.KDIV_PREFIX_C0_FILLED}{value}_{b_value}"
+    except Exception as error:
+        raise RuntimeError(f"c0_filled({value}, {b_value}) failed: {error}") from error
+
+
 def head_blank(head_kind):
     """Return the blank head glyph of a row.
 
@@ -498,7 +523,7 @@ def holder_value(partial, sign):
 # ---------------------------------------------------------------------------
 # Glyph inventory
 # ---------------------------------------------------------------------------
-def inventory_entries(max_digits, div_digits):
+def inventory_entries(max_digits, div_digits, div_trim=False):
     """Return the grid glyphs as (name, kind, argument), in glyph order.
 
     Kinds: "digit" (looks like digit ``argument``), "operator" (looks like raw glyph ``argument``),
@@ -510,6 +535,8 @@ def inventory_entries(max_digits, div_digits):
     Args:
         max_digits: N.
         div_digits: K.
+        div_trim: the v3-compact trims: the ten dividend glyphs are replaced (in place) by row 1's c_0
+            blanks kdvz{d}, and the hundred filled c_0 glyphs are appended last.
     """
     try:
         entries = []
@@ -543,7 +570,7 @@ def inventory_entries(max_digits, div_digits):
             for value in DIGITS:
                 entries.append((cell_name(constants.KDIV_PREFIX_FILLED, row_kind, value), inventory.GRID_ENTRY_BLANK, None))
         for value in DIGITS:
-            entries.append((dividend(value), inventory.GRID_ENTRY_BLANK, None))
+            entries.append((c0_blank(value) if div_trim else dividend(value), inventory.GRID_ENTRY_BLANK, None))
         for digit in DIGITS:
             for operation, carry in op_carry_tags():
                 entries.append((out_glyph(digit, operation, carry), inventory.GRID_ENTRY_BLANK, None))
@@ -586,6 +613,10 @@ def inventory_entries(max_digits, div_digits):
             entries.append((fraction_rod(position), inventory.GRID_ENTRY_BLANK, None))
         entries.append((constants.KDIV_GLYPH_MARKER_ROD, inventory.GRID_ENTRY_BLANK, None))
         entries.append((constants.GLYPH_PENDING_CUT, inventory.GRID_ENTRY_HELPER, None))
+        if div_trim:
+            for value in DIGITS:
+                for b_value in DIGITS:
+                    entries.append((c0_filled(value, b_value), inventory.GRID_ENTRY_BLANK, None))
         return entries
     except Exception as error:
         raise RuntimeError(f"inventory_entries(N={max_digits}, K={div_digits}) failed: {error}") from error
@@ -624,13 +655,14 @@ def result_family_entries():
 # ---------------------------------------------------------------------------
 # Classes
 # ---------------------------------------------------------------------------
-def emit_classes(writer, max_digits, div_digits):
+def emit_classes(writer, max_digits, div_digits, div_trim=False):
     """Emit the glyph classes of the grid (before the guard classes that list KDT_ALL and KDV_ALL).
 
     Args:
         writer: FeaWriter.
         max_digits: N.
         div_digits: K.
+        div_trim: the v3-compact trims (row 1's c_0 classes instead of the dividend glyphs; AF_P{p}).
     """
     try:
         positions = range(1, div_digits + 1)
@@ -650,19 +682,30 @@ def emit_classes(writer, max_digits, div_digits):
         writer.define_class("WILD_KCOPY", [inventory.GLYPH_PAD_A] + inventory.family("aV") + ["@KDOP"] + slots)
         # FILL_B.
         row_kinds = constants.KDIV_ROW_KINDS
-        writer.define_class("KVB_ALL", [cell_name(constants.KDIV_PREFIX_BLANK, kind) for kind in row_kinds])
+        c0_blanks = [c0_blank(value) for value in DIGITS] if div_trim else []
+        writer.define_class("KVB_ALL", [cell_name(constants.KDIV_PREFIX_BLANK, kind) for kind in row_kinds] + c0_blanks)
         writer.define_class("KVBT_ALL", [cell_name(constants.KDIV_PREFIX_BLANK_TOP, kind) for kind in row_kinds])
+        c0_all = [c0_filled(value, b_value) for value in DIGITS for b_value in DIGITS] if div_trim else []
         writer.define_class("KVF_ALL", [cell_name(constants.KDIV_PREFIX_FILLED, kind, value)
-                                        for kind in row_kinds for value in DIGITS])
-        dividends = [dividend(value) for value in DIGITS]
+                                        for kind in row_kinds for value in DIGITS] + c0_all)
+        dividends = [] if div_trim else [dividend(value) for value in DIGITS]
         heads_blank = [head_blank(kind) for kind in constants.KDIV_HEAD_KINDS]
         for value in DIGITS:
+            c0_with_b = [c0_filled(dividend_value, value) for dividend_value in DIGITS] if div_trim else []
             writer.define_class(f"KVF_B{value}", [cell_name(constants.KDIV_PREFIX_FILLED, kind, value)
-                                                  for kind in row_kinds])
+                                                  for kind in row_kinds] + c0_with_b)
+            if div_trim:
+                writer.define_class(f"KVF_R1_B{value}", [cell_name(constants.KDIV_PREFIX_FILLED, "1", value)]
+                                    + c0_with_b)
             sources = [b_confirmed(value)]
             if value == 0:
                 sources += [constants.KDIV_GLYPH_B_PAD, constants.KDIV_GLYPH_B_ZERO_SO_FAR]
             writer.define_class(f"KB_SRC{value}", sources)
+        if div_trim:
+            writer.define_class("KVB_R1", [cell_name(constants.KDIV_PREFIX_BLANK, "1")] + c0_blanks)
+            writer.define_class("KVF_C0", c0_all)
+            for position in range(1, max_digits + 1):
+                writer.define_class(f"AF_P{position}", [f"aF{value}_{position}" for value in DIGITS])
         writer.define_class("WILD_KFILLB", heads_blank + ["@KVF_ALL"] + dividends)
         writer.define_class("WILD_KFILLB_B", ["@KVF_ALL"] + dividends + [constants.KDIV_GLYPH_B_PAD, "@KDV",
                                                                          constants.KDIV_GLYPH_B_ZERO_SO_FAR])
@@ -917,6 +960,42 @@ def emit_pad_rules(writer, max_digits, div_digits):
         raise RuntimeError(f"emit_pad_rules failed: {error}") from error
 
 
+def emit_unpad_nested(writer, max_digits):
+    """Emit KDIV_UNPAD_A (nested Type 1, v3-compact trim): the first A digit aF{v}_{p} becomes aV{v}, so PAD
+    adds no padding before it.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_KDIV_UNPAD_A)
+        for position in range(1, max_digits + 1):
+            for value in DIGITS:
+                writer.rule(f"sub aF{value}_{position} by aV{value}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_unpad_nested failed: {error}") from error
+
+
+def emit_unpad_rules(writer, max_digits):
+    """PAD_OPERANDS (v3-compact trim): the first digit of a grid division's A (p digits, then the grid operator)
+    calls KDIV_UNPAD_A. One rule per p; the rules differ only in their input class and lookahead length, so
+    feaLib can keep them in one class-based subtable.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        writer.line(f"{INDENT}subtable;")
+        for position in range(1, max_digits + 1):
+            run = repeat_class("AV", position - 1)
+            writer.rule(f"sub @AF_P{position}' lookup {constants.LOOKUP_KDIV_UNPAD_A} {run} @KDOP".replace("  ", " "))
+    except Exception as error:
+        raise RuntimeError(f"emit_unpad_rules failed: {error}") from error
+
+
 def emit_zero_rules(writer):
     """ZEROS: the grid's quotient (and, in the ss02 layout, remainder) become hidden final glyphs.
 
@@ -963,7 +1042,7 @@ def emit_form(writer):
 # ---------------------------------------------------------------------------
 # The grid lookups
 # ---------------------------------------------------------------------------
-def emit_copy(writer, max_digits):
+def emit_copy(writer, max_digits, div_trim=False):
     """Emit KDIV_COPY (Type 8): slot t after the operator reads A position t at distance 2t.
 
     A is padded to exactly N digits, so position t is the t-th glyph left of the operator and slot
@@ -973,6 +1052,10 @@ def emit_copy(writer, max_digits):
     Args:
         writer: FeaWriter.
         max_digits: N.
+        div_trim: v3-compact: a grid division's A is not padded, so a slot past A's first digit finds no
+            pad; one context-free fallback (the last subtable) makes every slot no digit rule read a null
+            slot. A slot that PAD made always has its A converted (PAD meets A before the operator), so
+            only slots t > |A| reach the fallback.
     """
     try:
         writer.begin_lookup(constants.LOOKUP_KDIV_COPY)
@@ -982,6 +1065,9 @@ def emit_copy(writer, max_digits):
             writer.rule(f"rsub {inventory.GLYPH_PAD_A} {wildcards} {slot(slot_index)}' by {constants.KDIV_GLYPH_NULL}")
             for value in DIGITS:
                 writer.rule(f"rsub aV{value} {wildcards} {slot(slot_index)}' by {prefix}{value}")
+        if div_trim:
+            slots = [slot(index) for index in range(1, max_digits + 1)]
+            writer.rule(f"rsub {glyph_list(slots)}' by {glyph_list([constants.KDIV_GLYPH_NULL] * max_digits)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_copy failed: {error}") from error
@@ -1002,26 +1088,30 @@ def row_cells(row_kind, div_digits):
         raise RuntimeError(f"row_cells({row_kind}) failed: {error}") from error
 
 
-def phase_block(value, div_digits, final_block):
+def phase_block(value, div_digits, final_block, div_trim=False):
     """Return the glyph sequence of one phase block.
 
     Args:
         value: the phase's dividend digit.
         div_digits: K.
         final_block: True for slot 1 and the fraction phases, whose correction row is the final row.
+        div_trim: v3-compact: no dividend glyph; row 1's c_0 (the last cell) carries the dividend digit.
     """
     try:
         correction_kind = constants.KDIV_ROW_FINAL if final_block else constants.KDIV_ROW_CORRECTION
         sequence = row_cells(correction_kind, div_digits)
         for head_kind in reversed(constants.KDIV_HEAD_KINDS):
             sequence += [head_blank(head_kind)] + row_cells(head_kind, div_digits)
-        sequence.append(dividend(value))
+        if div_trim:
+            sequence[-1] = c0_blank(value)
+        else:
+            sequence.append(dividend(value))
         return sequence
     except Exception as error:
         raise RuntimeError(f"phase_block({value}) failed: {error}") from error
 
 
-def emit_expand(writer, div_digits):
+def emit_expand(writer, div_digits, div_trim=False):
     """Emit KDIV_EXPAND (Type 2): every copied slot becomes its phase block; slot 1 (the last integer
     phase) also gets the F fraction phases (dividend 0) on its left. Slot 1 and every fraction phase
     end in a final row.
@@ -1029,24 +1119,25 @@ def emit_expand(writer, div_digits):
     Args:
         writer: FeaWriter.
         div_digits: K.
+        div_trim: v3-compact: blocks of 5K+14 glyphs (no dividend glyph).
     """
     try:
         writer.begin_lookup(constants.LOOKUP_KDIV_EXPAND)
         fraction_phases = []
         for _phase in range(constants.KDIV_FRACTION_DIGITS):
-            fraction_phases += phase_block(0, div_digits, True)
+            fraction_phases += phase_block(0, div_digits, True, div_trim)
         for value in DIGITS:
             for prefix, final_block in ((constants.KDIV_PREFIX_COPIED, False),
                                         (constants.KDIV_PREFIX_COPIED_LAST, True)):
                 leading = fraction_phases if final_block else []
                 writer.rule(f"sub {prefix}{value} by "
-                            f"{' '.join(leading + phase_block(value, div_digits, final_block))}")
+                            f"{' '.join(leading + phase_block(value, div_digits, final_block, div_trim))}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_expand failed: {error}") from error
 
 
-def emit_fill_b(writer, div_digits):
+def emit_fill_b(writer, div_digits, div_trim=False):
     """Emit KDIV_FILL_B (Type 8, IgnoreMarks): every cell gets its divisor digit b_j.
 
     The first phase's row 1 reads B at distance K+1 (the null slots are marks and hidden); every
@@ -1056,6 +1147,9 @@ def emit_fill_b(writer, div_digits):
     Args:
         writer: FeaWriter.
         div_digits: K.
+        div_trim: v3-compact: with no dividend glyph, row 1 copies from the previous phase's row 5 at K+2
+            (its own rules, first: the K+3 rule would read one column off there) and the first phase reads
+            B at K.
     """
     try:
         stride = div_digits + 3
@@ -1065,7 +1159,11 @@ def emit_fill_b(writer, div_digits):
                                   for kind in constants.KDIV_ROW_KINDS])
         writer.rule(f"rsub @KVBT_ALL' by {top_outputs}")
         copy_wildcards = repeat_class("WILD_KFILLB", stride - 1)
-        read_wildcards = repeat_class("WILD_KFILLB_B", div_digits)
+        read_wildcards = repeat_class("WILD_KFILLB_B", div_digits - (1 if div_trim else 0))
+        if div_trim:
+            row1_wildcards = repeat_class("WILD_KFILLB", stride - 2)
+            for value in DIGITS:
+                writer.rule(f"rsub @KVB_R1' {row1_wildcards} @KVF_B{value} by @KVF_R1_B{value}")
         for value in DIGITS:
             writer.rule(f"rsub @KVB_ALL' {copy_wildcards} @KVF_B{value} by @KVF_B{value}")
         for value in DIGITS:
@@ -1117,7 +1215,7 @@ def cell_outputs(input_kinds, x_value, operation, carry_in):
         raise RuntimeError(f"cell_outputs failed: {error}") from error
 
 
-def emit_cascade(writer, div_digits):
+def emit_cascade(writer, div_digits, div_trim=False):
     """Emit KDIV_CASCADE (Type 8): every row of every phase, and every row head, in one pass.
 
     Type 8 meets the blocks first phase first, the rows of a block in order, and the cells of a row
@@ -1130,6 +1228,8 @@ def emit_cascade(writer, div_digits):
     Args:
         writer: FeaWriter.
         div_digits: K.
+        div_trim: v3-compact: row 1's c_0 carries its dividend digit (one context-free rule), and row 1's c_j
+            reads the previous phase's remainder at K+3 (no dividend glyph between the blocks).
     """
     try:
         sub_tags = [tag for tag in op_carry_tags() if tag[0] == constants.KDIV_OP_SUB]
@@ -1137,10 +1237,13 @@ def emit_cascade(writer, div_digits):
         kinds_5f = (constants.KDIV_ROW_CORRECTION, constants.KDIV_ROW_FINAL)
         kinds_2345f = kinds_234 + kinds_5f
         same_row = repeat_class("WILD_KCASC", div_digits + 1)
-        shifted = repeat_class("WILD_KCASC", div_digits + 2)
+        shifted = repeat_class("WILD_KCASC", div_digits + (1 if div_trim else 2))
         writer.begin_lookup(constants.LOOKUP_KDIV_CASCADE)
-        # Row 1, c_0: the dividend digit is the right neighbour; row 1 always subtracts 8B.
-        for value in DIGITS:
+        # Row 1, c_0: the dividend digit is the right neighbour (trim: c_0 itself); row 1 always subtracts 8B.
+        if div_trim:
+            outputs = " ".join(cell_outputs(('1',), value, constants.KDIV_OP_SUB, 0)[1:-1] for value in DIGITS)
+            writer.rule(f"rsub @KVF_C0' by [{outputs}]")
+        for value in DIGITS if not div_trim else ():
             writer.rule(f"rsub @KVF_ROW1' {dividend(value)} "
                         f"by {cell_outputs(('1',), value, constants.KDIV_OP_SUB, 0)}")
         # Row 1, c_j: the previous phase's remainder digit c_{j-1}; the first phase reads 0.
@@ -1441,19 +1544,20 @@ def emit_fread(writer, max_digits):
         raise RuntimeError(f"emit_fread failed: {error}") from error
 
 
-def emit_grid_lookups(writer, max_digits, div_digits):
+def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False):
     """Emit the grid lookups in execution order (after MUL_READ, before LOCAL).
 
     Args:
         writer: FeaWriter.
         max_digits: N.
         div_digits: K.
+        div_trim: the v3-compact trims (COPY fallback, EXPAND, FILL_B, CASCADE).
     """
     try:
-        emit_copy(writer, max_digits)
-        emit_expand(writer, div_digits)
-        emit_fill_b(writer, div_digits)
-        emit_cascade(writer, div_digits)
+        emit_copy(writer, max_digits, div_trim)
+        emit_expand(writer, div_digits, div_trim)
+        emit_fill_b(writer, div_digits, div_trim)
+        emit_cascade(writer, div_digits, div_trim)
         emit_qread(writer, max_digits)
         emit_rread(writer, max_digits, div_digits)
         for shift in range(constants.KDIV_FRACTION_DIGITS + 1):
@@ -1468,7 +1572,7 @@ def emit_grid_lookups(writer, max_digits, div_digits):
 # ---------------------------------------------------------------------------
 # GDEF
 # ---------------------------------------------------------------------------
-def gdef_ligatures(div_digits):
+def gdef_ligatures(div_digits, div_trim=False):
     """Return the grid glyphs in the GDEF ligature class (hidden from QREAD, RREAD and SEAL).
 
     B digits and padding, the cells of every non-final row, the heads of rows 1..3 and the
@@ -1476,6 +1580,7 @@ def gdef_ligatures(div_digits):
 
     Args:
         div_digits: K.
+        div_trim: v3-compact: row 1's c_0 glyphs instead of the dividend glyphs.
     """
     try:
         names = [constants.KDIV_GLYPH_B_PAD] + confirmed_b_glyphs(div_digits)
@@ -1488,7 +1593,11 @@ def gdef_ligatures(div_digits):
         for head_kind in constants.KDIV_HEAD_KINDS[:-1]:
             names.append(head_blank(head_kind))
             names += [head_glyph(head_kind, partial, sign) for partial, sign in head_states(head_kind)]
-        names += [dividend(value) for value in DIGITS]
+        if div_trim:
+            names += [c0_blank(value) for value in DIGITS]
+            names += [c0_filled(value, b_value) for value in DIGITS for b_value in DIGITS]
+        else:
+            names += [dividend(value) for value in DIGITS]
         names += [out_glyph(digit, operation, carry) for digit in DIGITS for operation, carry in op_carry_tags()]
         return names
     except Exception as error:

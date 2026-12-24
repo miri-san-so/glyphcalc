@@ -280,7 +280,8 @@ def bad_predecessors(boundary_mode):
         raise RuntimeError(f"bad_predecessors({boundary_mode}) failed: {error}") from error
 
 
-def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=None, div_digits=None):
+def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=None, div_digits=None,
+                 div_trim=False):
     """Emit every named glyph class used by the lookups.
 
     Args:
@@ -290,6 +291,7 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=No
         glyph_order: every glyph name of the font, in order (RT5-A1's catch-all classes).
         tier1_digits: W1 of the tiered rods (D56), or None (v2's single frame).
         div_digits: K of the multi-digit division grid (v3 item 2.1, D58), or None.
+        div_trim: the v3-compact grid trims (research/v3-compact.md).
     """
     try:
         mul_ops = operator_raw_glyphs(constants.OPERATOR_MUL)
@@ -350,7 +352,7 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=No
         # v3 item 2.1: the multi-digit division grid (its B tags and digits join the guard classes).
         grid_tags, grid_digits, grid_operators = [], [], []
         if div_digits:
-            div_grid.emit_classes(writer, max_digits, div_digits)
+            div_grid.emit_classes(writer, max_digits, div_digits, div_trim)
             grid_tags, grid_digits, grid_operators = ["@KDT_ALL"], ["@KDV_ALL"], ["@KDOP"]
 
         # Guard and boundary classes.
@@ -1586,7 +1588,7 @@ def emit_padding_nested(writer):
         raise RuntimeError(f"emit_padding_nested failed: {error}") from error
 
 
-def emit_pad_operands(writer):
+def emit_pad_operands(writer, max_digits=constants.DEFAULT_MAX_DIGITS, div_trim=False):
     """Emit PAD_OPERANDS (Type 6): pad every chain operand to exactly F fraction glyphs (D-CHAIN).
 
     The operator (or '=') right of operand t looks back over at most F+1 glyphs: a point
@@ -1595,8 +1597,13 @@ def emit_pad_operands(writer):
     it. Then every operand ends with its point in the same column, so each rod reads its digit
     at one constant distance. One nested call per operand (HarfBuzz 2.x ops, D38).
 
+    v3-compact trim (``div_trim``): a last subtable calls KDIV_UNPAD_A on the first digit of a grid
+    division's A, so PAD does not pad it (div_grid.emit_unpad_rules).
+
     Args:
         writer: FeaWriter.
+        max_digits: N.
+        div_trim: the v3-compact grid trims.
     """
     try:
         writer.begin_lookup(constants.LOOKUP_PAD_OPERANDS)
@@ -1611,6 +1618,8 @@ def emit_pad_operands(writer):
                 else:
                     writer.rule(f"sub {context} lookup {padding_lookup_name(operand_index, pad_count)}")
             writer.rule(f"sub @CD_{operand_index} {right}' lookup {padding_lookup_name(operand_index, None)}")
+        if div_trim:
+            div_grid.emit_unpad_rules(writer, max_digits)
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_pad_operands failed: {error}") from error
@@ -1948,7 +1957,7 @@ def emit_closure(writer, glyph_order):
         raise RuntimeError(f"emit_closure failed: {error}") from error
 
 
-def emit_gdef(writer, glyph_order, tier1_digits=None, div_digits=None):
+def emit_gdef(writer, glyph_order, tier1_digits=None, div_digits=None, div_trim=False):
     """Emit the GDEF glyph classes. LIGATURES: operand glyphs a FETCH pass has read (dH, ptH,
     padH: later FETCH passes do not see them, D-CHAIN), the blank bq (SEAL steps over it, D38) and the
     B row heads of x (D43). MARKS: the combining-mark glyph (what HarfBuzz synthesised for it from
@@ -1961,6 +1970,7 @@ def emit_gdef(writer, glyph_order, tier1_digits=None, div_digits=None):
         tier1_digits: W1 of the tiered rods, or None (v2's single frame). With tiers the short tier's
             per-operand hidden family hd{t}* is a ligature too.
         div_digits: K of the multi-digit division grid (its grid ligatures and marks), or None.
+        div_trim: the v3-compact grid trims (row 1's c_0 glyphs are ligatures).
     """
     try:
         ligatures = ([inventory.hidden_operand_digit(value) for value in DIGITS]
@@ -1970,7 +1980,7 @@ def emit_gdef(writer, glyph_order, tier1_digits=None, div_digits=None):
                 ligatures += tier_hidden_glyphs(operand_index)[0]
         marks = [constants.GLYPH_COMBINING_MARK] + mul_mark_cells()
         if div_digits:
-            ligatures += div_grid.gdef_ligatures(div_digits)
+            ligatures += div_grid.gdef_ligatures(div_digits, div_trim)
             marks += div_grid.gdef_marks()
         excluded = set(ligatures + marks + [constants.NOTDEF])
         bases = [name for name in glyph_order if name not in excluded]
@@ -2090,7 +2100,7 @@ def emit_features(writer, tier1_digits=None, qmark=False, div_digits=None):
 
 def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None,
                  tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark=constants.DEFAULT_QMARK_STYLE,
-                 div_digits=constants.DEFAULT_DIV_DIGITS):
+                 div_digits=constants.DEFAULT_DIV_DIGITS, div_trim=constants.DEFAULT_DIV_TRIM):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
@@ -2103,6 +2113,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
             (research/v3-qmark-v2.md); None or False for v2.1's '='.
         div_digits: K, maximum digits of a divisor (v3 item 2.1, D58, research/v3-div-v2.md, default 2); None:
             one-digit division only.
+        div_trim: the v3-compact grid trims (research/v3-compact.md); needs div_digits.
     """
     try:
         if boundary_mode not in constants.BOUNDARY_MODES:
@@ -2116,16 +2127,19 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         for script_tag, language_tag in constants.LANGUAGE_SYSTEMS:
             writer.line(f"languagesystem {script_tag} {language_tag};")
         glyph_order = [spec.name for spec in inventory.build_inventory(max_digits, tier1_digits=tier1_digits,
-                                                                       qmark=qmark, div_digits=div_digits)]
-        emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits, div_digits)
+                                                                       qmark=qmark, div_digits=div_digits,
+                                                                       div_trim=div_trim)]
+        emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits, div_digits, div_trim)
         emit_nested_lookups(writer)
         emit_padding_nested(writer)
+        if div_trim:
+            div_grid.emit_unpad_nested(writer, max_digits)
         emit_glue(writer)
         emit_tag(writer, max_digits, div_digits)
         emit_confirm(writer, max_digits, boundary_mode, div_digits)
         if div_digits:
             div_grid.emit_form(writer)
-        emit_pad_operands(writer)
+        emit_pad_operands(writer, max_digits, div_trim)
         emit_pad(writer, max_digits, short_digits, div_digits)
         emit_copy_a(writer, max_digits)
         for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
@@ -2142,7 +2156,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_mul_carry(writer)
         emit_mul_read(writer, max_digits)
         if div_digits:
-            div_grid.emit_grid_lookups(writer, max_digits, div_digits)
+            div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_trim)
         emit_local(writer)
         emit_ripple(writer)
         emit_remainder(writer)
@@ -2155,7 +2169,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_beads(writer)
         emit_caps(writer)
         emit_closure(writer, glyph_order)
-        emit_gdef(writer, glyph_order, tier1_digits, div_digits)
+        emit_gdef(writer, glyph_order, tier1_digits, div_digits, div_trim)
         emit_features(writer, tier1_digits, qmark, div_digits)
         return writer.text(), writer
     except Exception as error:
