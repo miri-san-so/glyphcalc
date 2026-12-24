@@ -1212,9 +1212,9 @@ The rows above are the 80d0e45 build. Release candidate [D53; the report files n
 |---|---|---|
 | Forced-abort sweep, uharfbuzz 15.0, per-lookup thresholds (D47), 41 lines: Regular 4,115 aborted shapings | correct 146, no result 3,949, PARTIAL 20, pending 0, **WRONG 0** | abort-safety-Regular.json |
 | Same, Strict: 4,102 | 131 / 3,953 / 18 / 0 / **0** | abort-safety-Strict.json |
-| Negative control: the v1 font before the SEAL/REVEAL rework, same harness | **790 WRONG** of 21,636, verdict unsafe | abort-safety-v1-control.json |
+| Negative control: the v1 font before the SEAL/REVEAL rework, same harness | **790 WRONG** of 21,636, verdict unsafe (v2.0 run; the v3.2 report has 1,096 of 26,444) | abort-safety-v1-control.json |
 | Real engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 (budget-override probes, every op in SEAL and REVEAL, 24 samples in every other op-charging lookup, 43 lines), both fonts: 139,561 budget-cut shapings over 12 sweeps (141,092 at the pre-D54 RC) | **WRONG 0** in every sweep; pending blocks only on 15.2.0 (Regular 10,203 of 27,861; Strict 11,277 of 29,107) | abort-engines.json |
-| Negative control: the pre-D50 font (`tests/fixtures/d50-control`, before the D51 blocks) on 15.2.0 | **5,948 WRONG** of 21,164 | abort-engines-control.json |
+| Negative control: the pre-D50 font (`tests/fixtures/d50-control`, before the D51 blocks) on 15.2.0 | **5,948 WRONG** of 21,164 (v2.0 run; the v3.2 report has 6,198 of 23,072) | abort-engines-control.json |
 | RT5-B, per-op cuts at every budget on 14.2.1 and 15.2.0, 12 v2-syntax lines, both fonts | 481,283 cuts, **WRONG 0**; pending 0 on 14.2.1, 3,485 on 15.2.0 | RT5-B §"Abort safety"; Section 4.11.8 |
 | HarfBuzz 2.x output cap, six versions, packed lines | 2.6.4: 170 of 172 packed lines correct, 2 blank (`blank_over_hb2_buffer_cap`); 3.4.0 and later 172 of 172 | hb-versions.json; D52 |
 

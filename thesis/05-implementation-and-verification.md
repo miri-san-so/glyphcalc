@@ -435,7 +435,7 @@ abort rarely hit. The v2 SEAL walks every result rod, so it is hit often [D37]. 
 testing a stricter property than the one D33 promises.
 
 **Positive control.** The pre-rework v1 font (`tests/fixtures/v1-control/`), whose results were revealed by a Type 8
-RIPPLE pass and finished by forward passes, must be classified UNSAFE. It is: 790 WRONG of 21,636 aborted shapings (15,626 at 80d0e45, D43; the RC corpus is larger, the WRONG count is the
+RIPPLE pass and finished by forward passes, must be classified UNSAFE. It is: 790 WRONG of 21,636 aborted shapings in the v2.0 run (1,096 of 26,444 at v3.2, Section 5.3.1; 15,626 at 80d0e45, D43; the RC corpus is larger, the WRONG count is the
 same), with outputs such as `129+871=001000` and `129+871=000000000000001000` [report: abort-safety-v1-control.json],
 and the earlier `1-99999999999999999999=0` and `17/5=0000000000003r2` [README]. This is what makes "0 wrong" mean something: the same
 harness, run on a design known to be unsafe, finds the wrong answers.
@@ -468,7 +468,7 @@ The fix for the D51 finding is that the 14 sealed glyphs (32 at v3.2, Chapter 6,
 re-hides the sealed glyphs of an expression whose SEAL was cut (Chapter 4, Section 4.10). The evidence is in Section
 5.3. In short: 12 sweeps (6 versions times 2 fonts), 139,561 budget-cut shapings (141,092 at the pre-D54 RC), 0 WRONG; pending blocks appear only on
 15.2.0 (10,203 of 27,861 in Regular, 11,277 of 29,107 in Strict) [report: abort-engines.json]. The negative control is
-the pre-D50 font on 15.2.0: 5,948 WRONG of 21,164 aborted shapings [report: abort-engines-control.json]. Before the
+the pre-D50 font on 15.2.0: 5,948 WRONG of 21,164 aborted shapings in the v2.0 run (6,198 of 23,072 at v3.2) [report: abort-engines-control.json]. Before the
 fix the same per-op sweep on 15.2.0 gave 5,094 WRONG of 19,801 [D51]. A pending block is not a wrong number, but it is
 not a result either, so it counts as no result.
 

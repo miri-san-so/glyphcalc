@@ -221,12 +221,13 @@ Multiplication and division are not proven.
 **C6. Multi-digit division with exact decimals in `GSUB`** (Chapter 4 §4.14).
 A non-restoring long division on a grid of reverse-chaining lookups, with a divisor of up to three digits and a dividend of up to
 20, showing the exact decimal with a bar over the repetend, or 8 cut digits and `…`. Exhaustive tests at K = 3: 150,110 lines per
-style and 2,000,000 divisions with A and B in 0 to 999, all correct. Red team RT8 checked about 530,000 divisions against Fraction
+style, and every A / B with A and B in 0 to 999, plain and with `ss02` (2,000,000 shapings), all correct. Red team RT8 checked about 530,000 divisions against Fraction
 with 0 WRONG [D58; D62; D63; research/RT8-k3.md].
 
 **C7. The sanitizer subtable budget as the binding resource** (Chapter 3 §3.12, Chapter 4 §4.15, Chapter 6).
 The division grid fits growth for K = 3 only with trims, and fits the 8-walk margin of 2,048 subtables only with compaction
-(1,990 subtables); K = 4 fails on both counts (Proposition 8). The result that compaction saves subtables but not bytes is
+(1,990 subtables); K = 4 misses both design targets (Proposition 8). Both are design targets: CoreText's cap is 128 times
+and the sanitizer drops the GSUB only at 16,384 subtables. The result that compaction saves subtables but not bytes is
 measured [research/v3-compact.md; D62].
 
 **C8. Subtable order as a performance lever** (Chapter 4 §4.16).
@@ -235,15 +236,15 @@ Ordering the subtables of mutually exclusive rules by measured frequency made di
 12,061 reordered pairs cannot match the same glyphs [D63; research/RT9-order.md].
 
 **C9. The shipped-font hazards of glyph names** (Chapter 6, Chapter 7 §7.2.4).
-Repeated post names break PostScript printing (91 of 142 runs wrong) and Apple FontValidator; no names break PDF text from Safari
+Repeated post names break PostScript output (91 of 142 runs wrong; the PostScript was measured, the drawing simulated) and Apple FontValidator; no names break PDF text from Safari
 and Firefox (178 mismatches). Unique short names `uXXXX.<n>` work and keep about 1.4 to 2.1 KB of a 4 KB saving [D62;
 research/RT8-names.md].
 
 **Methodological contribution (not in PLAN §9).** The verification method is itself a result worth reporting
 (Chapter 5): every font is classified as abort-exact or fail-closed and never unsafe, with forced aborts and a
-negative control that must still report the old font as unsafe (790 wrong of 21,636 aborted shapings in the latest run) [D33; D37;
-D53; v2 §10]. Since D51 the sweep also runs on six real HarfBuzz versions, with a second control (the pre-D50
-font shows 5,948 wrong on 15.2.0).
+negative control that must still report the old font as unsafe (1,096 wrong of 26,444 aborted shapings in the v3.2 run)
+[D33; D37; D53; v2 §10; report: abort-safety-v1-control.json]. Since D51 the sweep also runs on six real HarfBuzz versions,
+with a second control (the pre-D50 font shows 6,198 wrong on 15.2.0 in the v3.2 run) [report: abort-engines-control.json].
 
 ## 1.6 What the artifact does today
 
