@@ -131,7 +131,7 @@ none was found to show a wrong answer by itself except where marked.
 | HarfBuzz 2.7 and older reverse a right-to-left-script run before the font sees it (Ubuntu 22.04 ships 2.7.4, an inference) | Strict never computes in such a run. **Regular shows a false line** for an expression typed backwards after RTL text: 10 of 10 test lines on 2.6.4. Correct from 2.8; 3.4.0 to 15.2.0 tested. Browsers are not affected | [D41; v2 §8] |
 | CoreText growth cap of 128 times the input length (the count that matters is the largest count at any stage) | all later lookups skipped; raw intermediate glyphs shown. Bounds the rod frame of addition (169 rods): `1+1=` grows 48.25 times in the release candidate (43.5 at D43), under the 64-times target. The formula is INFERRED from data points | [D29; D53; research/02 §4.3] |
 | CoreText raw typesetter cutoff at 10,240 UTF-16 units | no GSUB at all in `CTTypesetter`, `CTLine`, `CTFramesetter`. Not Safari, not TextKit 1 | [research/02 §0.6] |
-| Sanitizer budgets (16,384 subtables; 64 times GSUB bytes, 8 times in 2.7 and older) | the whole GSUB is dropped. The release uses 3.9% of the subtable cap and 8.12% of the byte budget on the tightest version (2.6.4); 2.44% and 6.38% at D43; the CI limit is 25% | [research/01 §7.4; v2 §10; D53] |
+| Sanitizer budgets (16,384 subtables; 64 times GSUB bytes, 8 times in 2.7 and older) | the whole GSUB is dropped. The v2.0 release used 3.9% of the subtable cap and 8.12% of the byte budget on the tightest version (2.6.4); 2.44% and 6.38% at D43; v3.2 uses 12.15% and 10.99% [report: sanitizer_budget.json, hb-versions.json]; the CI limit is 25% | [research/01 §7.4; v2 §10; D53] |
 | Glyph order changes sanitizer cost by an order of magnitude (a random order was 10.8 times over budget on the old multiplier) | the font depends on a build-time ordering that must be checked in CI | [RT2 "Biggest lever"] |
 | Run splitting (inline markup, line wrap, bidi, fallback, `<wbr>`, ZWJ, NBSP in Firefox, every inline element in WebKit) | missing result, or **a wrong answer in Regular** when a valid-looking suffix remains. Strict converts this to no result. Right-side splits (`1+1=<b>3</b>`) remain | [RT1-1; Ch. 6 §6.4] |
 | Overflow of an operand shows no result and no message | a 161-digit integer part, or a fraction of more than 8 digits, looks like bad input | [v2 §11; D52] |
@@ -318,7 +318,7 @@ These are lessons about method, drawn from episodes in the DECISION-LOG. Each na
    two numbers apart [D29; research/05 §11].
 8. **Claims shrink under attack, and should.** The red team removed "arbitrary precision" (RT3-1), "first
    formal model" (RT3-3), "constant passes are faster" (RT3-4), and "works in browsers" for designs that had been
-   run only in HarfBuzz and CoreText (RT3-11); it required the bounded-nesting hypothesis (RT3-6); and it showed
+   run only in HarfBuzz and CoreText (RT3-11); it required the bounded-nesting hypothesis (RT3-6); and it
    objected that the multiplier was compared with a strawman (RT3-7, refuted by the existing 2N + O(N/C) construction, with Atrubin now cited). Each concession made the
    remaining claim checkable. The claim that survived most completely is the map of engine limits (C4) [RT3
    "What survives"; PLAN §10].
@@ -329,7 +329,8 @@ These are lessons about method, drawn from episodes in the DECISION-LOG. Each na
 
 ## 8.7 Final red team
 
-The finished fonts were attacked in two rounds, after RT1 to RT3 had attacked the research. Attackers only
+The finished fonts were attacked in four rounds (RT4 and RT5 on v2.0, RT6 and RT7 on v3.0, RT8, RT8-N and RT9 on v3.1
+and v3.2), after RT1 to RT3 had attacked the research. Attackers only
 reported; every fix went through its own branch and DECISION-LOG entry.
 
 **Round 1 (RT4, D48): three Opus attackers on main 80d0e45** (misreads, engines, applications)
@@ -439,8 +440,8 @@ are the truth or only the limit of the constructions found so far.
 
 - Rows 12 to 16 of Section 8.1 and Section 8.2.1 compile statements from D59, D62, D63, `docs/releases/v3.1.md`, `v3.2.md`,
   `research/v3-compact.md`, `research/RT8-names.md` and `research/RT9-order.md`. `research/grid-a.md` and `grid-b.md` are
-  cited by D63 and the v3.2 release notes but are not in this checkout at v3.2; their numbers (2,422 subtables; 3 to 4% for
-  44 glyphs; about 760 subtables) are taken from those two documents' summaries.
+  in this checkout; their numbers (2,422 subtables; 3 to 4% for 44 glyphs; about 760 subtables) match D63 and the v3.2
+  release notes (checked in the red-team review).
 - "Row 13" evidence combines `test_div_v2` (D62, D63) and RT8's Fraction check; the 2,000,000 figure is grid-b's own exhaustive run
   from the v3.2 notes.
 - The sentence in Section 8.2.1 that K = 4 misses "the target and the 8-walk margin" distinguishes two constraints; the sources

@@ -215,7 +215,8 @@ is silent, the defence and the source. Chapter 7 treats the consequences for acc
 **C5. A formal proof of `+` and `−`** (Chapter 3 §3.11, Chapter 5).
 For every bare line `A op B =` with op `+`, `-` or U+2212 and 1 to 8 digits in each operand, the shipped Regular font shows
 exactly `str(int(A) op int(B))`. The proof is relative to a model of HarfBuzz 15.0 that agreed with the engine on 19.7 million
-final buffers, and only for shapings that complete. It covers the v2.0, v2.1 and v3.2 shipped fonts (v3.0 and v3.1 at n = 3 and
+final buffers, only for shapings that complete, and as read through the build's display map (what each glyph
+draws, checked against the outlines). It covers the v2.0, v2.1 and v3.2 shipped fonts (v3.0 and v3.1 at n = 3 and
 n = 8); the W = 8 test build covers 7.0 × 10¹⁷ inputs in under two CPU-minutes [D59; research/v3-proof.md; docs/releases/v3.2.md].
 Multiplication and division are not proven.
 
@@ -271,7 +272,7 @@ of 290,447 HarfBuzz 15 cases correct and abort-free in Regular (including every 
 10,431 small chains; Strict 290,476 of 290,476) [D54]; CoreText 3,163 of 3,163; six HarfBuzz versions from
 2.6.4 to 15.2.0 all pass; forced-abort sweeps in uharfbuzz and in the six real versions show 0 wrong results.
 Chapter 5 gives the definitions and the limits of these numbers. Two red-team rounds attacked the finished
-fonts (Chapter 8, Section 8.7). The first (D48) led to the fixes D49 to D51, all in these numbers. The second
+v2.0 fonts; RT6 to RT9 followed on v3 (Chapter 8, Section 8.7). The first (D48) led to the fixes D49 to D51, all in these numbers. The second
 (RT5) found no arithmetic error but seven misread policy gaps and six engine and application findings, some
 of which show a wrong-looking number in Regular; their misread fixes (D54: signed chains need an in-run space, 285 inert
 covered glyphs and 11 look-alike points, the written-answer guard, prose equality, a pending block crossed by a white X)

@@ -24,7 +24,7 @@ research/03; RT2]. DirectWrite was **not tested**.
 
 | # | Limit | Engine and version | How it fails | Silent? | How GlyphCalc defends | Source |
 |---|---|---|---|---|---|---|
-| 1 | Sanitizer subtable count: 16,384 or more subtables summed over the LookupList (aliases count again) | HarfBuzz 3.4 and later (`HB_SANITIZE_MAX_SUBTABLES`) | Whole GSUB dropped; text shows unchanged | Yes | Few lookups and subtables. The build budget-checks. v1 used 2.2% of the subtable cap; v2 (D43) used 400 subtables per walk, 2.44%; the release candidate uses 621 per walk, 3.79% (Strict 624, 3.81%), so 26 more complete walks would fit | research/01 §7.4; D23; RT2 follow-up; v2 §10; report: sanitizer_budget.json |
+| 1 | Sanitizer subtable count: 16,384 or more subtables summed over the LookupList (aliases count again) | HarfBuzz 3.4 and later (`HB_SANITIZE_MAX_SUBTABLES`) | Whole GSUB dropped; text shows unchanged | Yes | Few lookups and subtables. The build budget-checks. v1 used 2.2% of the subtable cap; v2 (D43) used 400 subtables per walk, 2.44%; the release candidate uses 621 per walk, 3.79% (Strict 624, 3.81%), so 26 complete walks would fit in all (v2.0 RC; v3.2: 1,990 per walk, 8 walks, Section 6.11.1) | research/01 §7.4; D23; RT2 follow-up; v2 §10; report: sanitizer_budget.json |
 | 2 | Sanitizer byte budget: 64 × GSUB bytes (8× and one op per check in 2.6.4 and 2.7); aliased bodies charged per reference | HarfBuzz 2.8 and later (64×); 2.7 and earlier (8×) | Whole GSUB dropped | Yes | CI asserts under 25% of budget on the worst formula, using RT2's patched builds of six versions. v1 measured 2.2 to 4.8%; v2 (D43) at most 6.36% (Regular) and 6.38% (Strict); the release candidate at most 8.15% (Regular) and 8.16% (Strict), all on 2.6.4; 3.50 to 4.78% on the other five versions | research/01 §7.4; D21; RT2; v2 §10; report: hb-versions.json |
 | 3 | Glyph order changes sanitizer cost: a wildcard class spread over many ID ranges is charged per range | HarfBuzz, all versions tested | Whole GSUB dropped (a random glyph order was 10.8× over budget on the multiplier; moving 60 glyphs dropped it) | Yes | Glyph IDs are ordered so wildcard classes are contiguous ranges; checked in CI | RT2 (PARTLY, "Biggest lever") |
 | 4 | Shaping budget `max_ops`: max(4,096·len, 65,536) in 12.0 to 15.1; max(65,536·len, 524,288) in 15.2+; max(1,024·len, 16,384) in 3.4 to 11.x | HarfBuzz, by version | 12.0 to 15.1, abort: later forward lookups skipped, type 8 still runs, partial buffer returned. 15.2 and later, abort: every later lookup skipped, type 8 included, and the current lookup stops (D51). Before 12.0, only the nested call is skipped | Yes (`hb_shape()` ignores the failure flag) | Design target is the strictest shipped budget (12.0 to 15.1). v1 had headroom of at least 5.4× for packed runs; the D43 peak is 42.2% of the 14.2.1 budget (`9×` followed by 11 digits), headroom about 2.4× [D43]; × is unchanged in the release candidate, and a packed `1+1=` now uses 25.8% of the HarfBuzz 15 budget per expression (6.7% before the chain passes) [D53]. Abort classes below | research/01 §7.1, §7.3; research/05 §1.2; D32; RT2 follow-up |
@@ -54,7 +54,7 @@ research/03; RT2]. DirectWrite was **not tested**.
 | 28 | **Project budget for sanitizer walks**: the whole program must fit eight full walks, that is at most 16,384 / 8 = 2,048 subtables | HarfBuzz 3.4 and later (the 16,384 cap of row 1) | A feature that adds more subtables than the margin loses a walk; past 16,384 the GSUB is dropped (row 1). v3.2: 1,990 subtables (Strict 1,991), margin 58 | Yes | `measure_sanitizer_budget.py` on every build; the budget bounded the divisor width K at 3 and killed the divisor-sized grid (Section 6.11.1) | v3-compact §1.2, §3; D58, D62, D63; report: sanitizer_budget.json |
 | 29 | Op budget cuts at 15.2 and later stop every lookup, so a reveal can end half done | HarfBuzz 15.2.0 (row 5) | Pending blocks (▮) for sealed digits; never a wrong number (0 WRONG in 382,889 cut shapings at v3.2) | Yes | Sealed glyphs draw a block; REVEAL re-hide rule; sweeps on six real engines (Section 6.11.2) | D51; docs/releases/v3.2.md; report: abort-engines.json |
 | 30 | CoreText growth cap, as row 11, at the v3 grid | CoreText, Safari | v3.2 worst growth 63.2x (Regular), 52.83x (Strict): 0.8x below the 64x target and half the 128x cap | Yes | Width of K at 3; trims; growth asserted at 64x in CI (Section 6.11.3) | D58, D62; report: coretext-*.json |
-| 31 | **Glyph names are looked up by PostScript output**: duplicate `post` names make a Type 42 `/CharStrings` dictionary keep the last glyph of the name | macOS Quartz PostScript path (`cupsfilter`); Apple FontValidator | Wrong glyph printed (91 of 142 simulated runs wrong); FontValidator rejects the font (`'post' table usability`) | Yes (print), no (install check) | Unique `uXXXX.<n>` names; guards in the suite (Section 6.11.4) | RT8-names F1, F2; D62 |
+| 31 | **Glyph names are looked up by PostScript output**: duplicate `post` names make a Type 42 `/CharStrings` dictionary keep the last glyph of the name | macOS Quartz PostScript path (`cupsfilter`); Apple FontValidator | Wrong glyphs in the PostScript (91 of 142 runs wrong; text measured, printed drawing simulated); FontValidator rejects the font (`'post' table usability`) | Yes (print), no (install check) | Unique `uXXXX.<n>` names; guards in the suite (Section 6.11.4) | RT8-names F1, F2; D62 |
 | 32 | `post` format 3 (no names) breaks PDF text copy from Quartz PDFs | Safari and Firefox on macOS | 178 mismatches; WebKit 10 of 31 lines, PDFKit 0 of 31 | Yes | Names kept (Section 6.11.5) | D49 C-1; v3-size; D62 |
 | 33 | WebKit sizes a line from words shaped one at a time | WebKit 26 (Playwright); not shown in the Safari 17.6 rows | Blank space after a result that was computed only in the per-word measure: `12/345= 6` laid out as 20 cells for 9 drawn | Yes | None in the font; cosmetic (Section 6.11.6) | RT8-k3 K5 |
 | 34 | HarfBuzz 2.6.4 output cap shows windows of failing packed-line lengths | HarfBuzz 2.6.4 | Fail-closed blank lines at some counts, correct at others (`12345678901234567890/77=`: 16 of 80 counts) | Yes | Documented; nothing wrong is shown (Section 6.11.7) | RT8-k3 K4, K6; D62 |
@@ -284,13 +284,13 @@ must be non-numeric. The rule is in HANDOFF §2.
 
 - **Where a budget cut can land.** Inside EXPAND (and UNHIDE) the HarfBuzz op budget can cut only on 15.2 and newer. On
   2.6.4 to 11.0 they make no nested call and are charged no ops, and on 14.2.1 they are not charged either. Only the
-  output cap (max_len) stops there, and RT6-A and RT6-B found 4,374 and 1,020 such stops per style, all no result,
-  0 WRONG [RT6-A A7, RT6-B B8; MEASURED]. The abort argument of Chapter 4 §4.10 names the cap, not the budget.
+  output cap (max_len) stops there: 4,374 such stops across the versions up to 14.2.1 and both styles, all no result,
+  0 WRONG [D56; RT6-A A7; MEASURED]. RT6-B B8 records the same rule for the grid. The abort argument of Chapter 4 §4.10 names the cap, not the budget.
 - **Hidden default ignorables.** HarfBuzz marks CGJ, the Mongolian free variation selectors (U+180B to U+180D, U+180F)
   and the TAG characters (U+E0020 to U+E007F) as hidden: it draws them with no advance and no outline, but does not
   skip them when it matches GSUB rules. The font covered CGJ but not the others, so such a character ends the
   expression for GSUB and is invisible to the reader: `123<TAG SPACE>4+1=` draws `1234+1=5`, and `1234<FVS1>5678+1=`
-  draws `12345678+1=5679`. Regular showed 636 of 2,550 such lines wrong on every engine (identical on v2.1), Strict 18
+  draws `12345678+1=5679`. Regular showed 636 of 2,550 such lines wrong on every HarfBuzz version tested (identical on v2.1), Strict 18 of 2,540
   (only the written-answer form). No host split is involved, so Strict does not protect. This is the largest RT7 finding
   [RT7 F1; MEASURED; the fix covers the characters as inert glyphs, D60].
 - **Emoji fallback.** The keycap fix of v3.0 does not reach Chrome and Firefox: both draw `1\uFE0F\u20E3` with an
@@ -543,8 +543,10 @@ and `v3.2.md`. I mark a statement INFERENCE where it is my reading and not a sta
 Section 6.2 gives the cap: 16,384 subtables summed over the LookupList. The project turns it into a design budget. Its
 measurement script appends extra full copies of the lookup program and finds how many complete walks fit before a canary
 stops computing; the build must keep **eight walks**, so a font may have at most 16,384 / 8 = **2,048 subtables**
-[research/v3-compact.md §1.2; D56]. A check in `test_invariants` ("GSUB dropped after 8 extra full walks", all three fonts) holds
-the line. The sources do not say why eight was chosen: they treat "keeps 8 walks" as the budget. That reason is MISSING; I do not
+[research/v3-compact.md §1.2; D56]. The tests do not assert the eighth walk: `test_invariants` check 10 asserts only the count under the cap of 16,384 (1,990
+in 164 lookups at v3.2), and check 9 asks that 100 / walks stay under 25%, that is at least five walks
+[glyphcalc/tests/test_invariants.py; report: invariants.json]. The eight walks are measured on each build
+(`measure_sanitizer_budget`, report: sanitizer_budget.json). The sources do not say why eight was chosen: they treat "keeps 8 walks" as the budget. That reason is MISSING; I do not
 supply one.
 
 The budget at each release (Regular, subtables per walk):
@@ -654,8 +656,8 @@ The margin to the target is 0.8x (1.3%) and the margin to the cap is a factor of
 gave 31.29x on a packed line of 400 widest divisions [RT6-B §6]. The oracle passes at v3.2: 3,580 of 3,580 lines per style, glyph
 streams equal to HarfBuzz on 3,571 [report: coretext-*.json].
 
-The consequence is the one the budget table in 6.11.1 shows: K was bounded by the CoreText growth as much as by the sanitizer.
-Both limits fail silently, and both were found by building the variants.
+The consequence is the one the budget table in 6.11.1 shows: K was bounded by the CoreText growth target as much as by the sanitizer budget.
+The limits behind them, the 128x cap and the 16,384-subtable cap, both fail silently, and both were found by building the variants.
 
 Two host limits on the CoreText path were measured more closely. CoreText applies no substitution on a 25,000-character line (it
 returned 24,999 glyphs; the growth would have been only 8.5x, so this is not the growth cap), and 300 sums on one line compute while
@@ -765,8 +767,8 @@ speed only [D63, Risks].
 ### 6.11.9 What this adds to the map
 
 Of the new items, three are silent and wrong-looking (the 15.2 reveal before D51, the duplicate names in PostScript, the post
-format 3 PDF copy), one is silent and fail-closed (2.6.4 windows), one is a design-time bound that fails silently (the 2,048-subtable
-budget), and one is cosmetic (WebKit layout). Two of them, the duplicate names and format 3, were found by attacking or measuring a proposed
+format 3 PDF copy), one is silent and fail-closed (2.6.4 windows), one is a design-time budget (the 2,048 subtables that keep 8 walks; exceeding it only loses a walk, and the silent failure
+comes at the 16,384 cap), and one is cosmetic (WebKit layout). Two of them, the duplicate names and format 3, were found by attacking or measuring a proposed
 build before it shipped: RT8-N for the names, and the v3.1 size study for format 3. DirectWrite is the one engine for which none of these limits has
 a measurement.
 

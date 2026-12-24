@@ -176,7 +176,7 @@ result glyphs [stats; run_all log].
 Regular and Strict contain no COLR table, because forced-colours mode in Chrome drops colour fonts for digits and
 the expression then splits [RT1-6]. Only Regular and Strict are tested in the main suites. **LCD is covered by
 the canary** (Section 5.2.11) **and by the structural invariants** (Section 5.1.6) and shares the Regular GSUB, byte for
-byte (167,644 B) [D45; report: invariants.json].
+byte (317,464 B at v3.2; 167,644 B at D45) [D45; report: invariants.json; stats].
 
 ### 5.1.6 Invariants: how each is enforced
 
@@ -596,7 +596,7 @@ passes 31 / 31 lines in Regular and 21 / 21 in Strict in each of Chrome, WebKit 
 PostScript leg converts the printed PDF with `cupsfilter` and checks that no `/CharStrings` key repeats (0 repeated, 0
 unresolved) [report: pdf-text.json; D62; Section 5.2.18]. Live typing has 0 genuine failures, 46 failures in the
 GLUE-less control, and 12 of 12 failures in the control that deletes the demo page's media rule
-[report: live-typing.json]. I could not recover the count of genuine cases from the report.
+[report: live-typing.json]. The report has 174 case rows, of which 128 pass and 46 are the expected control failures.
 
 ### 5.2.11 Canary, OTS and subsetting
 
@@ -809,7 +809,8 @@ they do not fix. Reports are on branches (`rt6-tiers`, `rt6-div`, `rt7-rc`, `rt8
 severity, and what was not covered. The orchestrator then decides each finding in a DECISION-LOG entry: fixed, documented as
 a host rule, or left as is [D60, D62, D63]. The severity words are the reports' own. From RT6 on, the attackers use the
 classes of the abort classifier (WRONG, MISLEADING, FALSE_MARK, MISREAD, COSMETIC, DOC) for what a reader would see.
-Every round from RT4 on used the real engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0 where it forced aborts.
+The rounds forced aborts on real engines, but not always on all six: RT4-B and RT5-B used 14.2.1 and 15.2.0, RT8 four
+engines and RT9 five (2.6.4, 3.4.0, 11.0.0, 14.2.1, 15.2.0) [D48; RT5-B; D62; RT9-order].
 
 | Round | Target (build) | Method | Findings by severity | Fixes and dispositions |
 |---|---|---|---|---|
@@ -821,8 +822,8 @@ Every round from RT4 on used the real engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.
 | RT6-A | v3-tiers at d1654fc (3,405 glyphs) | 106,256 lines per style against the oracle; 108,732 engine shapings; 315,863 per-op cuts; CoreText, Firefox, WebKit, PDF | 0 WRONG and 0 MISREAD caused by the tiers; A1 run split (WRONG-looking, documented); A2 keycap U+20E3 (WRONG-looking); A3 to A6 COSMETIC; A7 DOC | A2 fixed in v3.0; others documented [RT6-A; D60] |
 | RT6-B | v3-div at c3dc45b (grid K = 2, 4, 8) | 155,000 arithmetic lines; 770,969 per-op cuts; 36,732 `max_len` stops; CoreText; browsers; PDF | 0 WRONG and 0 MISREAD caused by the grid; B1 run split; B2 keycap; B3 dates such as `12/25=` compute (MISREAD, policy); B4 LCD build failed (COSMETIC); B5 K = 8 blank on 2.6.4; B6, B7 COSMETIC; B8 DOC | B2 and B4 fixed; B3 decided to compute (D61); K = 8 not shipped; others documented [RT6-B; D60, D61] |
 | RT7 | v3.0 release candidate, v3-rc at 3eff286 | about 120 hand lines; 104,450 and 104,640 false-mark fuzz lines; about 820,000 forced aborts; about 128,000 `max_len` stops; browsers; PDF | F1 WRONG on every HarfBuzz (hidden TAG and variation-selector characters inside an expression: 636 of 2,550 Regular lines wrong, Strict 18); F2 to F4 WRONG on host splits; F5 FALSE_MARK (new in v3.0, host split only); F6 to F8 MISLEADING; F9, F10 COSMETIC | F1 fixed (D60: 100 code points mapped to one inert glyph; 0 of 2,550 and 0 of 2,540 after); F2 to F10 documented host rules [RT7; RT7-fix] |
-| RT8-k3 | v3.1 candidate: 3-digit divisors, trims, GSUB compaction (4,126 glyphs, 1,990 subtables) | 90,036 arithmetic shapings; 440,000 exhaustive 1- to 2-digit A by 000..999; 323,198 per-op cuts; 115,575 `max_len` stops; CoreText; Chrome, Firefox, WebKit | 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; K1 and K2 MISREAD (3-digit denominators compute); K3 MISLEADING (doc gap); K4 and K6 COSMETIC (HarfBuzz 2.6.4 windows); K5 COSMETIC (WebKit layout); K7, K8 | K1, K3, K4, K6, K8 recorded in D62; K2 and K5: no disposition in the log [RT8-k3; D62] |
-| RT8-N | v3.1 proposal: shared `post` glyph names | PostScript output (`cupsfilter`), Apple FontValidator, six PDF engines | F1 WRONG: 91 of 142 PostScript runs wrong; F2 TOOL-REJECT: FontValidator fails the `post` table; F3, F4 COSMETIC | shared names rejected; unique `uXXXX.<n>` names shipped in v3.1 (D62) [RT8-names] |
+| RT8-k3 | v3.1 candidate: 3-digit divisors, trims, GSUB compaction (4,126 glyphs, 1,990 subtables) | 90,036 arithmetic shapings; 440,000 exhaustive 1- to 2-digit A by 000..999; 323,198 per-op cuts; 115,575 `max_len` stops; CoreText; Chrome, Firefox, WebKit | 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; K1 MISREAD (3-digit denominators compute) and K2 borderline MISREAD (year-first and zero-padded forms); K3 MISLEADING as a doc gap (a bare `=` where the README promised `=?`; nothing misleading is drawn); K4 and K6 COSMETIC (HarfBuzz 2.6.4 windows); K5 COSMETIC (WebKit layout); K7, K8 | K1, K3, K4, K6, K8 recorded in D62; K2 and K5: no disposition in the log [RT8-k3; D62] |
+| RT8-N | v3.1 proposal: shared `post` glyph names | PostScript output (`cupsfilter`), Apple FontValidator, six PDF engines | F1 WRONG: 91 of 142 PostScript runs wrong (PostScript text measured, drawing simulated); F2 TOOL-REJECT: FontValidator fails the `post` table; F3, F4 COSMETIC | shared names rejected; unique `uXXXX.<n>` names shipped in v3.1 (D62) [RT8-names] |
 | RT9 | v3.2: frequency subtable order, `grid-b` at 0c43ad1 | static disjointness proof of 12,061 subtable pairs; about 900,000 glyph streams against v3.1; 693,660 per-op cuts per font on five versions; CoreText; three browsers | verdict SHIP: 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; O1 and O2 DOC (speed claims) | O1 adopted in D63 (a 20-digit dividend gains about 28%) [RT9-order; D63] |
 
 Notes on the table.
@@ -897,7 +898,8 @@ The independent outline decoder (Section 5.2.2) never used names and was not aff
 
 Guards added by D62 [D62]: `test_invariants` checks that all names are unique and that the part of each hidden name that the
 Adobe Glyph List parses gives the intended PDF text (4c); check 12 runs Apple FontValidator on the three TTFs (0 failures, 0
-warnings at v3.1 [D62]; the v3.2 invariants pass 399 / 399, which presumably includes this check, an inference); `test_pdf_text` has a
+warnings at v3.1 [D62]; at v3.2 the report lists check 12 as PASS on all three TTFs, exit 0, no failures or warnings
+[report: invariants.json]); `test_pdf_text` has a
 PostScript leg that fails if a `/CharStrings` key repeats. Each guard was run against the shared-name font and fails there. The
 Windows font validator was not run [D62, Risks].
 
@@ -1167,11 +1169,11 @@ deliberate cases at the boundary widths. Correctness at large widths is
 supported by the structure of the argument (Chapter 4) and by the length-pair, maximum-length and random suites, not
 by enumeration.
 
-**6. Coverage rests on a reachability argument and a corpus.** At the release, 13,611 of 16,696 defined mappings are observed
-(81.52%) and the other 3,085 are listed as unreachable, each with a reason (Section 5.2.12); reachable coverage is
-13,611 / 13,611 in both fonts [report: coverage-*.json; D54]. Two limits remain. First, the unreachability reasons are
+**6. Coverage rests on a reachability argument and a corpus.** At v3.2, 20,696 of 27,102 defined mappings are observed
+(76.36%) and the other 6,406 are listed as unreachable, each with a reason (Section 5.2.12); reachable coverage is
+20,696 / 20,696 in both fonts [report: coverage-*.json]. (At v2.0: 13,611 of 16,696, 3,085 unreachable [D54].) Two limits remain. First, the unreachability reasons are
 arguments, checked by simulation and by the test failing if an "unreachable" mapping is ever observed, not
-machine-checked proofs; at D44 MUL_CSA's 1,350 rest on the row induction (carry-in ≤ 9 + a), and the 3,085 now include the
+machine-checked proofs; at D44 MUL_CSA's 1,350 rest on the row induction (carry-in ≤ 9 + a), and the unreachable set (3,085 at v2.0, 6,406 at v3.2) includes the
 column model of the chain passes, which is CONSTRUCTED (Section 5.2.12). Second, observing every
 mapping is not observing every combination of mappings, and at D44 the result depended on the default corpus size: a
 much smaller corpus failed the test [D44]. That dependence was not re-tested for the chain model.
@@ -1181,8 +1183,9 @@ count for each of 26 lines and was found to spend most of its aborts before GLUE
 op-charging lookup by a per-lookup threshold, with at most 32 samples per lookup. Many lookups therefore have a few samples, not
 every abort point. The uharfbuzz sweep forces aborts through the HarfBuzz 12.0 or later budget (HarfBuzz 15.0 in
 process) only. The real-engine sweeps (Section 5.2.7) cover every op in SEAL and REVEAL and 24 samples in every other
-lookup, on six versions; the report's `full` flag is false. A sweep at every op over all lookups was done only by RT5-B
-on 12 lines on 14.2.1 and 15.2.0 (481,283 cuts, 0 WRONG), and not on 2.6.4 to 11.0.0 [D51; RT5-B]. Behaviour before 12.0,
+lookup, on six versions; the report's `full` flag is false. Per-op cut sweeps were done by the red teams: RT5-B on 12 lines on 14.2.1 and 15.2.0 (481,283 cuts by the sum of its
+table), RT6-A (315,863), RT6-B (770,969), RT7 (about 820,000), RT8 (323,198 on four engines) and RT9 (693,660 per font on five
+versions), all 0 WRONG [D51; RT5-B; D60; D62; D63]. None of them is a sweep at every op of every line on all six versions. Behaviour before 12.0,
 where a refused nested call is silent and no flag is set, is also covered by the packed lines on 2.6.4 (Section 5.2.8).
 CoreText's growth cap is checked as a ratio on the worst input, not by forcing it, and the LCD font has no abort sweep.
 No other abort mechanism (HarfBuzz buffer cap overflow, 2.x output cap) is forced; the 2.x cap is documented as
@@ -1201,10 +1204,10 @@ carry that caveat.
 **10. Canary and OTS leave no artefacts.** Their results are visible only as a step of `run_all.sh` passing; the reports
 directory has no file for them.
 
-**11. Invariants are checked structurally, not semantically.** `test_invariants.py` checks 288 structural facts (Section
+**11. Invariants are checked structurally, not semantically.** `test_invariants.py` checks 399 structural facts at v3.2 (288 at v2.0) (Section
 5.1.6) and closes the three gaps that D43 listed. A check that a wildcard class has at most 1 or 2 glyph-ID ranges is a
 bound, not a measurement of cost, and a bound can be wrong: D45 found that `@WILD_READ` occupied 3 ranges where the
-documentation said "one or two". The sanitizer percentage (8.12% worst, limit 25%) remains the guard that the
+documentation said "one or two". The sanitizer percentage (10.99% worst at v3.2, 8.12% at v2.0; limit 25%) remains the guard that the
 structure is cheap. The GDEF check compares the classes with an independent name-pattern derivation, which is still
 derived from the same naming scheme as the generator.
 
@@ -1339,7 +1342,8 @@ each of v2.0 and v2.1; when given a wrong oracle it failed on all 16,312), 0 mis
 **Mutation checks (MEASURED).** To show that a green proof can turn red, the author planted 7 defects at W = 3, n = 2 (24 shapes):
 3 in the font (NORMALIZE showing digit 6 for a sum of 7; RIPPLE giving 4 for 5; FETCH_2 one glyph too close), 3 in the engine
 model (Type 8 lookahead as a pre-pass; lookup flags ignored; Type 6 backtrack reading the input) and 1 in the specification
-(`+` as A + B + 1). All 7 were refuted with confirmed counterexamples, and the unmutated control was proven. A ninth mutant, in
+(`+` as A + B + 1). All 7 were refuted with confirmed counterexamples, and the unmutated control was proven (with the control, the source's
+"8 of 8"). A ninth mutant, in
 the checker (one cell loses a glyph guard), is caught only by the partition assertion [P5]. The review added 7 narrower
 mutants (RIPPLE entry, FETCH_2 entry, NORMALIZE carry into the tens only, ZEROS lookahead short, SEAL 0 to 1, SEAL -7 to -8); all
 were refuted, and on the 18 shapes small enough to enumerate the prover's counterexample counts equalled brute force [R5].
@@ -1364,10 +1368,9 @@ invariant was added as an assertion; the path-split code got its unit test; the 
 | v3.0, tiered small frames | W = 3 with W1 = 1 and 2, W = 8 with W1 = 3 and 4 (the long tier is reached by 42/45, 33/45, 213/240 and 192/240 shapes) | PROVEN. The shipped proof at n up to 8 reaches the long tier in 0 of 192 shapes [P12] |
 | v3.1 candidate (K = 3, compaction; 164 lookups, 1,990 subtables) | n = 3 and 8 | PROVEN. n = 8 in 66.6 s; validation 0 disagreements; mutation 8 of 8 refuted; no change to the model [P16] |
 | v3.1, shipped (unique glyph names) | the model could not at first match the new names and the run did not finish in 10 minutes; fixed by reading names from the glyph-ID map. n = 8 with overflow shapes on a copy with internal names restored (same GSUB bytes) | PROVEN, 240 shapes, 1,222 s wall on a loaded machine. On the shipped file itself, n = 3 without overflow is PROVEN [P17] |
-| v3.2, shipped Regular (MD5 2061052a1086f9bce186dd34211144c9) | n = 8 | PROVEN, 192 shapes, 97 s [docs/releases/v3.2.md] |
+| v3.2, shipped Regular (MD5 2061052a1086f9bce186dd34211144c9) | n = 8 | PROVEN, 192 shapes, 0 broken cells, 97.5 s, run on the shipped file; the W + 1 overflow shapes were not re-run (their lookups are byte-identical to v3.1) [P18; docs/releases/v3.2.md] |
 
-The research file ends at section 17 (v3.1). The v3.2 line is from the release notes only; the per-lookup validation of v3.2 is not in
-the sources, and the proof file has no v3.2 section. The reordering of D63 touches only the division lookups, and RT9 argues by a different method that it cannot change
+The v3.2 line is from the proof file's §18 and the release notes. The per-lookup model validation was not repeated for v3.2. The reordering of D63 touches only the division lookups, and RT9 argues by a different method that it cannot change
 the output (Section 5.2.16).
 
 **ARGUED, not proven.** (a) Model fidelity at long buffers, with the 64-glyph input cap and budgets, is validated by testing [P4.1].
