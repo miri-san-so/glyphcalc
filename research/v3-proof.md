@@ -803,3 +803,18 @@ only the post glyph names differ. The font has 164 lookups and 1,990 subtables, 
   it tests the checker, which is font-independent).
 - Results: `results/prove_shipped-v3.1-candidate_n3.json`, `_n8.json`, `results/validate_shipped-v3.1-candidate_n3.json`, `_n8.json`
   (and `.log`), `results/mutation_check_W3-v3.0-qmark-div2_n2.json` (overwritten, same file name as before) and `results/test_path_split_v3.1-candidate.json`.
+
+## 17. Regression on the shipped v3.1 font (orchestrator, 2026-12-24)
+
+Font: the shipped `glyphcalc/fonts/GlyphCalc-Regular.ttf` of v3.1 (md5 `0799ac13d4b31be419d28705d4840e28`, Version 3.100, unique
+`uXXXX.<n>` post names, glyph-ID map `glyphcalc/build/GlyphCalc-Regular.glyphids.json`).
+
+- **Model fix first.** With the `uXXXX.<n>` names the model could not match any glyph to the display map, and `prove_addsub` did not
+  finish (stopped after 10 minutes). `gsub_model.FontModel` now reads the internal names from the glyph-ID map
+  (`constants.load_glyph_id_names`) before any table is decompiled. GSUB refers to glyphs by ID, so this changes nothing the model runs.
+- **n = 8 with the overflow shapes.** `prove_addsub --width 8` (W + 1 overflow shapes included) on a copy of the shipped font with the
+  internal names written back (GSUB bytes identical to the shipped font, checked): **PROVEN**, 240 shapes, 0 broken cell partitions,
+  one path per shape, 1,222 s (1,183 CPU-s, peak 1,354 MB; MEASURED on a loaded machine). The overflow shapes cost 30 to 40 s each.
+- **Directly on the shipped file** (with the model fix): `prove_addsub --width 3 --no-overflow` PROVEN; `validate_model --width 2`
+  AGREE, 36,300 inputs, 0 glyph mismatches against uharfbuzz 15.0.0, 0 Oracle mismatches, 0 aborts (MEASURED).
+- **Reading.** v3.1's compaction and new names leave + and − proven for every operand up to 8 digits, as in v3.0 (§15).

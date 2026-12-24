@@ -1707,7 +1707,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     15.2.0) 182,741 planned cuts, 0 differences in op costs or in what a cut shows (Strict 194,290, 0). The default build
     with the flags off is byte-identical to v3.0. RT8: 147,530 compaction comparisons against v3.0, 0 unexplained differences.
   - Final v3.1 run (`research/artifacts/v3.1/`): `run_all.sh --no-safari --parallel` ALL GREEN, 0 SKIPPED, 22 steps, 3,725 s
-    wall; the real-Safari run: {{V31_RUN_ALL_RESULT}}. Invariants 399 / 399; HarfBuzz 471,988 / 472,033, 0 failures; coverage
+    wall; the real-Safari run: `run_all.sh --parallel` with real Safari ALL GREEN, 0 SKIPPED, 22 steps, 3,390 s wall (2026-12-24, MEASURED; the run rebuilds the fonts without SOURCE_DATE_EPOCH, so only the head timestamps differed from the committed fonts). Invariants 399 / 399; HarfBuzz 471,988 / 472,033, 0 failures; coverage
     115,184 lines, 0 wrong, reachable 20,696 / 20,696; forced aborts 17,283 / 17,301 shapings, 0 WRONG / MISLEADING / FALSE_MARK;
     24 engine sweeps, 0 WRONG; sanitizer 8 walks (12.15% of the cap), worst budget 10.99% on 2.6.4; hb-versions 12 / 12;
     CoreText 3,580 / 3,580, streams identical, worst growth 63.2x Regular and 52.83x Strict; outline decoder 61,252 / 61,289;
@@ -1731,7 +1731,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - The nested KDIV_UNPAD_A call is a new cut point. A refused call falls back to the padded path (0 WRONG in the sweeps).
   - Tools that read glyph names from the font must use the glyph-ID map. The Windows font validator was not run
     (Apple FontValidator: 0 failures, 0 warnings on all three TTFs (invariant 12)).
-  - Not run: DirectWrite. Real Safari: {{V31_SAFARI_RESULT}}.
+  - Not run: DirectWrite. Real Safari: 103 / 103 width checks (with the documented engine limitations).
 - **Deferred:** a divisor-sized grid, so 2-digit divisions keep v3.0 speed. Its constant read distances (QREAD, RREAD, FREAD)
   are why the null slots and quotient rods are still sized to 20; sizing them to the dividend would need per-length rules.
   Also: the tests hard-code an old scratch path (`/private/tmp/claude-501/s/953631655332/...`, pre-existing since v1); make them
