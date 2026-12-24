@@ -323,11 +323,11 @@ RT7-rc.md; D60]. The new engines held. What the rounds found:
 - **RT7 F1, the largest:** hidden default-ignorable characters (TAG characters, Mongolian free variation selectors)
   inside an expression end it for GSUB and give a wrong number on every HarfBuzz, in Strict as well, with no host split
   involved. It predates v3 and the v2 tests shared the oracle's blind spot (the oracle did not list U+180F). The fix
-  covers them as inert glyphs and is in progress (D60).
+  covers them as inert glyphs (D60, cf56b47) and brings RT7's F1 sweep to 0 WRONG on every engine tested.
 - **RT7 F2 to F8, host behaviour:** the keycap fix does not reach Chrome and Firefox (emoji fallback); several hosts split
   a run at invisible characters, so the piece after the split computes; a written answer after such a split computes in
   Strict too; and CoreText over 10,240 UTF-16 units shows a bare `=`. Two of the README's host rules were wrong and are
-  being corrected.
+  corrected in v3.0.
 - **RT7 F5, new in v3:** after a host run split, a `=?` can stand beside a written answer (FALSE_MARK). It needs a host
   split and is documented.
 - **Open policy question (RT6-B B3):** dates such as `12/25=` compute as a two-digit division.

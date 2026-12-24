@@ -1499,7 +1499,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - Proof (D59 re-run): the v3.0 Regular font is PROVEN at n = 3 and n = 8 (the long tier on small frames; the transfer to
     W = 160 is argued).
 - **Cost (Regular, v2.1 → tiers):** glyphs 3,166 → 3,405; lookups 137 → 143; GSUB 170,848 → 189,228 B; WOFF2
-  36,240 → 38,912 B. Worst sanitizer budget on 2.6.4 falls (8.07% → 7.95% at the time of measurement).
+  36,240 → 38,912 B. Worst sanitizer budget on 2.6.4: 7.90% for tiers alone (v2.1: 8.07%); the v3.0 font with the division grid reaches 10.84% (hb-versions) and 2,042 of the 2,048 subtables that keep 8 sanitizer walks.
 - **Variant build:** `build_font.py --tier1-digits 0` builds v2.1's single frame; `run_all.sh --tiers-dir DIR` runs
   every step on a variant build.
 - **Status:** on `v3-rc` as the default of all three fonts, pending the user's review. Real Safari is run by the
@@ -1592,7 +1592,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 | RT6-B B3 | dates (`12/25=`) compute as a two-digit division | OPEN, a policy question for the user |
 | RT6-B B4 | the LCD build crashed with the grid flag | FIXED |
 | RT6-B B5 | the K = 8 claim about 2.6.4 | corrected (K = 8 is not shipped) |
-| RT7 F1 | hidden default ignorables (TAG U+E0020..E007F, FVS U+180B..180D, U+180F) split an expression inside one HarfBuzz run (WRONG, every HarfBuzz) | pre-existing since v2.1; FIX IN PROGRESS: RT7_F1_PLACEHOLDER |
+| RT7 F1 | hidden default ignorables (TAG U+E0020..E007F, FVS U+180B..180D, U+180F) split an expression inside one HarfBuzz run (WRONG, every HarfBuzz) | pre-existing since v2.1; FIXED in cf56b47: the 100 code points map to one inert zero-advance glyph `hiddenignorable` (0 new lookups or subtables); RT7's F1 sweep went from 636/2,550 (Regular) and 18/2,540 (Strict) WRONG to 0 on 2.6.4, 3.4.0, 14.2.1 and 15.2.0 (research/RT7-fix.md). Left documented: an invisible covered character beside the space before a written answer (`2+2=\u180b 5` shows `2+2=4 5`; VS16 too, since the keycap fix); closing it needs new subtables, user decision |
 | RT7 F2 | the keycap fix does not reach Chrome and Firefox (emoji fallback) | README host rules corrected by the rt7-fix agent |
 | RT7 F3, F4, F6, F8 | host run splits at invisible characters, answers after a split, RTL and wrapping | documented (host rules); Strict does not fully cover F4 |
 | RT7 F5 | `=?` beside a written answer after a host split (FALSE_MARK) | the one new v3 issue; host split only; documented |
@@ -1601,7 +1601,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 
 - **Also found:** the README host rules were wrong in places (rule 2's NBSP advice makes Strict compute in Firefox;
   "a word joiner fails closed" holds only inside decimals). The rt7-fix agent corrects them.
-- **Status:** the RT7 F1 fix is in progress. Nothing else from these rounds blocks v3.0. The remaining items are host
+- **Status:** the RT7 F1 fix is merged on v3-rc (cf56b47); README host rules corrected (372ce9e). Nothing else from these rounds blocks v3.0. The remaining items are host
   limits and a policy question (B3).
 
 ## D24. Parallel execution (user request)

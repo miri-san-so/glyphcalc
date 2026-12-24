@@ -824,7 +824,7 @@ They found, in Regular, wrong-looking numbers of the same kind as RT4 and RT5 fo
 U+E0020 to U+E007F, Mongolian free variation selectors) inside an expression, which act as an invisible boundary inside one
 HarfBuzz run and give a wrong number on every HarfBuzz version. That one predates v3; its fix is in progress (D60). RT7
 also found one new v3 issue: after a host run split, a `=?` can stand beside a written answer (F5, FALSE_MARK, host split
-only). The README's host rules were wrong in places and are being corrected. Chapter 8 §8.7 lists all of them.
+only). The README's host rules were wrong in places and are corrected in v3.0. Chapter 8 §8.7 lists all of them.
 
 ---
 

@@ -24,7 +24,7 @@ v3.0 is a release candidate, pending your review. Release notes: `docs/releases/
 - `+` and `−` are cheaper: a short frame of 29 rods unless a number has more than 20 integer digits (growth 13.25x, was 48.25x).
 - A keycap or VS16 inside a number makes the text inert on HarfBuzz and CoreText (not in Chrome and Firefox).
 - Regular: 4,004 glyphs, WOFF2 58,100 B. Tests ALL GREEN (471,949 HarfBuzz cases, 378,122 forced-abort shapings with 0 wrong). Real Safari and Windows are not tested.
-- Open: one pre-existing wrong-number case (hidden TAG and Mongolian selector characters inside a number; the fix is in progress), your decision on dates such as `12/25=` (they now compute as a division), and the README host rules (being corrected).
+- Open for you: dates such as `12/25=` (they now compute as a division), and whether the `=` guard should look through invisible characters beside the space before a written answer (`2+2=\u180b 5` shows `2+2=4 5`; closing it costs GSUB subtables). The hidden-character wrong-number case (RT7 F1) is fixed and the README host rules are corrected.
 The sections below were written for v2 and v2.1; the v3.0 figures above replace the sizes and counts in them.
 
 ## What's ready
