@@ -10,6 +10,11 @@ font's own advances), and a row whose result is missing or different has another
 result or no result, never with anything else.
 The page reports its results to the local test server (run_browsers.py) and shows a banner.
 
+For a `=?` font (v3 item 2.8, D57: the default since v3.0) every expected
+rendering marks the recognised '=' without a result as `=?` (one more 0.6 em cell), and QMARK_ROWS are added:
+over-limit operands followed by text, next to the same line within the limit, so the width of each state
+(and the shift of the text after it) is measured. A main build writes the page unchanged.
+
 Usage: python3 tests/browser/make_test_page.py
 """
 
@@ -181,6 +186,55 @@ ROWS = [
     ("=129+871=", "", '=12<a href="#">9</a>+871=', CHECK_CORRECT_OR_BLANK, "strict: link in A", STRICT),
     ("=1 000+1=", "", None, CHECK_WIDTH, "strict: thousands space", STRICT),
     ("=1\u00a0000+1=", "", None, CHECK_WIDTH, "strict: thousands NBSP (no result even when split)", STRICT),
+]
+
+# v3 item 2.8 (`=?` fonts only): `=?` states and the same lines within the limit, with text after them.
+QMARK_TAIL_TEXT = " end"
+QMARK_ROWS = [
+    ("3\u00d7" + "7" * constants.DEFAULT_MAX_DIGITS + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: x within the limit, text after it"),
+    ("3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: x with B over N digits shows =?"),
+    ("9" * constants.DEFAULT_ADDSUB_DIGITS + "+1=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: + within the limit"),
+    ("9" * (constants.DEFAULT_ADDSUB_DIGITS + 1) + "+1=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: + over W digits shows =?"),
+    ("8" * (constants.DEFAULT_MAX_DIGITS + 1) + "\u00d75=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark: x with A over N digits is not recognised (bare =)"),
+    ("2+2=5 x1=? 2024-12-23=", "", None, CHECK_WIDTH, "qmark: written answer, typed ?, date: never marked"),
+    ("=3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark strict: B over N digits shows =?", STRICT),
+    ("=3\u00d7" + "7" * constants.DEFAULT_MAX_DIGITS + "=" + QMARK_TAIL_TEXT, "", None, CHECK_WIDTH,
+     "qmark strict: within the limit", STRICT),
+]
+
+
+def font_has_qmark():
+    """Return True if the built Regular font is a `=?` font (its display map lists `=?` glyphs)."""
+    try:
+        return testlib.has_qmark(testlib.load_display_map(constants.font_paths(REGULAR)["display_map"])[1])
+    except Exception as error:
+        raise RuntimeError(f"font_has_qmark failed: {error}") from error
+
+
+def font_qmark_cells():
+    """Return the cells the `=?` mark of the built `=?` font adds (wide 1, stacked 0; 0 without the mark)."""
+    try:
+        return testlib.qmark_cells(testlib.load_display_map(constants.font_paths(REGULAR)["display_map"])[1])
+    except Exception as error:
+        raise RuntimeError(f"font_qmark_cells failed: {error}") from error
+
+
+# v3 item 2.1 (multi-digit division builds only, option (c)): exact, repeating and cut decimals, and the ss02
+# remainder form of a two-digit divisor.
+DIV_ROWS = [
+    ("1000/37=", "", None, CHECK_WIDTH, "div grid: repeating decimal 27.0(27)"),
+    ("1/97=", "", None, CHECK_WIDTH, "div grid: cut after 8 digits, marker \u2026"),
+    ("17/50=", "", None, CHECK_WIDTH, "div grid: exact decimal"),
+    ("84/12= 5/00=", "", None, CHECK_WIDTH, "div grid: integer result and zero divisor"),
+    ("1000/37=", REMAINDER_FORM_CSS_CLASS, None, CHECK_WIDTH, "div grid ss02: remainder form 27r1",
+     REGULAR_REMAINDER),
+    ("=1/97= =1000/37=", "", None, CHECK_WIDTH, "div grid strict: cut and repeating", STRICT),
 ]
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
@@ -369,7 +423,7 @@ def text_width_em(text, advances):
         raise RuntimeError(f"text_width_em failed: {error}") from error
 
 
-def build_row(index, row, oracles, advances):
+def build_row(index, row, oracles, advances, qmark=False, qmark_cells=1):
     """Return the HTML of one table row.
 
     Args:
@@ -377,12 +431,18 @@ def build_row(index, row, oracles, advances):
         row: tuple (source, css class, inner html override, check mode, note[, style]).
         oracles: dict style -> testlib.Oracle.
         advances: from advance_table.
+        qmark: the fonts are a `=?` font: a recognised '=' without a result shows `=?`.
+        qmark_cells: cells the mark adds (wide: the '?' takes one 0.6 em cell, like the '?' character;
+            stacked: 0, the '?' sits above the '=').
     """
     try:
         source, css_class, inner_html, check_mode, note = row[:5]
         style_name = row[5] if len(row) > 5 else REGULAR
         known_engines = row[6] if len(row) > 6 else ()
-        expected = testlib.expected_rendering(source, oracles[style_name])
+        if qmark:
+            expected = testlib.qmark_width_text(oracles[style_name].render(source, mark_qmark=True), qmark_cells)
+        else:
+            expected = testlib.expected_rendering(source, oracles[style_name])
         content = inner_html if inner_html is not None else html.escape(source)
         classes = " ".join(part for part in ("calc", STYLE_CSS_CLASS[style_name], css_class) if part)
         return (
@@ -408,10 +468,15 @@ def main():
                 division_form=constants.DIVISION_FORM_REMAINDER),
         }
         advances = advance_table()
-        rows_html = "\n".join(build_row(index + 1, row, oracles, advances) for index, row in enumerate(ROWS))
+        qmark = font_has_qmark()
+        qmark_cells = font_qmark_cells()
+        div_build = testlib.fonts_div_digits() > 1
+        rows = ROWS + (QMARK_ROWS if qmark else []) + (DIV_ROWS if div_build else [])
+        rows_html = "\n".join(build_row(index + 1, row, oracles, advances, qmark, qmark_cells)
+                              for index, row in enumerate(rows))
         with open(PAGE_PATH, "w", encoding="utf-8") as page_file:
             page_file.write(PAGE_TEMPLATE.format(rows=rows_html, max_digits=constants.DEFAULT_MAX_DIGITS))
-        print(f"wrote {PAGE_PATH} ({len(ROWS)} rows)")
+        print(f"wrote {PAGE_PATH} ({len(rows)} rows{', =? font' if qmark else ''}{', division grid' if div_build else ''})")
         return 0
     except Exception as error:
         raise RuntimeError(f"make_test_page main failed: {error}") from error

@@ -12,6 +12,9 @@ process, decodes the glyphs to text and checks:
     each operator (`1+1=`, `1-2=`, `1*2=`, `9/3=`, ...); its output/input glyph ratio is
     computed from CoreText's own output and must stay below GROWTH_RATIO_LIMIT (64, half the cap).
     Glyphs are only ever inserted, never deleted, so the final glyph count is the peak.
+For a `=?` font (v3 item 2.8, D57: the default since v3.0) the over-limit lines
+of test_harfbuzz are added, and every line is also decoded with the `=?` glyphs marked and compared with the
+Oracle's marked rendering (test_harfbuzz.qmark_problem).
 Exits with status 1 on any failure.
 """
 
@@ -27,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
 import rt5_cases  # noqa: E402
+import rt6_cases  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 import test_harfbuzz  # noqa: E402
@@ -34,6 +38,9 @@ import test_harfbuzz  # noqa: E402
 GROWTH_RATIO_LIMIT = 64
 CORETEXT_GROWTH_CAP = 128
 MINIMAL_INPUTS = ("1+1=", "1-2=", "1\u22122=", "1*2=", "1\u00d72=", "9/3=", "7/3=", "9\u00f73=", "1/0=", "0+0=")
+# v3.0 division grid (D58 draft; builds with K >= 2 only): the shortest grid division is its worst growth (1/10=, about
+# 60x against the 64x target), then a repeating, a cut and the widest division.
+GRID_MINIMAL_INPUTS = ("1/10=", "1000/37=", "1/97=", "12345678901234567890/77=")
 
 SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
@@ -129,6 +136,20 @@ def shape_with_coretext(font_path, lines):
         raise RuntimeError(f"shape_with_coretext failed: {error}") from error
 
 
+def minimal_inputs(max_digits):
+    """Return the shortest inputs per operator whose growth is measured: MINIMAL_INPUTS, plus GRID_MINIMAL_INPUTS
+    when the build has the division grid (K >= 2 in ``max_digits.divisor``).
+
+    Args:
+        max_digits: OperandWidths of the build.
+    """
+    try:
+        has_grid = getattr(max_digits, "divisor", 1) >= constants.KDIV_MIN_DIVISOR_DIGITS
+        return MINIMAL_INPUTS + (GRID_MINIMAL_INPUTS if has_grid else ())
+    except Exception as error:
+        raise RuntimeError(f"minimal_inputs failed: {error}") from error
+
+
 def build_lines(max_digits, count, seed, prefix):
     """Return the CoreText case list: minimal inputs, random per operator, maximum length, edge,
     RT1 and RT4 regressions, + - chains (D-SYNTAX), multi-expression, text and noise lines.
@@ -141,14 +162,16 @@ def build_lines(max_digits, count, seed, prefix):
     """
     try:
         random_source = testlib.make_random_source(seed)
-        lines = [prefix + text for text in MINIMAL_INPUTS]
+        lines = [prefix + text for text in minimal_inputs(max_digits)]
+        lines += testlib.grid_interaction_lines(max_digits, prefix)
         for operator_chars in ("+", testlib.SUBTRACTION_CHARS, testlib.MUL_OPERATORS, testlib.DIV_OPERATORS):
             lines += [prefix + testlib.random_expression(random_source, max_digits, operator_chars)
                       for _ in range(count)]
         lines += test_harfbuzz.max_length_lines(max_digits, prefix)
         lines += test_harfbuzz.edge_case_lines(max_digits)
         lines += [case[0] for case in rt1_cases.RT1_CASES]
-        lines += [case[0] for case in rt4_cases.RT4_CASES + rt5_cases.RT5_CASES if coretext_comparable(case[0])]
+        lines += [case[0] for case in rt4_cases.RT4_CASES + rt5_cases.RT5_CASES + rt6_cases.RT6_CASES
+                  if coretext_comparable(case[0])]
         # v2 syntax (D-SYNTAX): + - chains with decimals and signs, and what may follow their '='.
         lines += [prefix + line for line in test_harfbuzz.chain_edge_lines(max_digits)]
         lines += test_harfbuzz.chain_lines(random_source, max_digits, count, prefix)
@@ -161,7 +184,7 @@ def build_lines(max_digits, count, seed, prefix):
         raise RuntimeError(f"build_lines failed: {error}") from error
 
 
-def growth_ratios(lines, coretext_results, oracle, prefix):
+def growth_ratios(lines, coretext_results, oracle, prefix, max_digits=None):
     """Return per-operator worst output/input glyph ratios measured on CoreText's output.
 
     Args:
@@ -169,10 +192,11 @@ def growth_ratios(lines, coretext_results, oracle, prefix):
         coretext_results: (names, clusters) per line.
         oracle: testlib.Oracle.
         prefix: strict sentinel or nothing.
+        max_digits: OperandWidths of the build (the grid's minimal inputs count when it has the grid), or None.
     """
     try:
         ratios = {}
-        minimal_lines = {prefix + text for text in MINIMAL_INPUTS}
+        minimal_lines = {prefix + text for text in minimal_inputs(max_digits)}
         for text, (names, _clusters) in zip(lines, coretext_results):
             if text not in minimal_lines or not oracle.expressions(text):
                 continue
@@ -202,6 +226,10 @@ def main(argv=None):
         hand_written = {case[0]: rt1_cases.expected_line(case, mode)
                         for case in rt1_cases.RT1_CASES + rt4_cases.RT4_CASES + rt5_cases.RT5_CASES}
         lines = build_lines(max_digits, arguments.cases_per_operator, arguments.seed, prefix)
+        has_qmark = testlib.has_qmark(display_map)
+        qmark_counts = test_harfbuzz.new_qmark_counts()
+        if has_qmark:
+            lines += [line for line in test_harfbuzz.over_limit_lines(max_digits) if "\t" not in line]
         coretext_results = shape_with_coretext(arguments.font, lines)
         harfbuzz_shaper = testlib.HarfBuzzShaper(arguments.font)
         font_characters = set(chr(codepoint) for codepoint in constants.CMAP_ENTRIES)
@@ -215,6 +243,9 @@ def main(argv=None):
             plain_actual = actual.replace(testlib.RESULT_OPEN, "").replace(testlib.RESULT_CLOSE, "")
             if actual != expected or (text in hand_written and plain_actual != hand_written[text]):
                 oracle_failures.append({"input": text, "expected": expected, "actual": actual})
+            elif test_harfbuzz.qmark_problem(names, clusters, text, display_map, pattern, qmark_counts):
+                oracle_failures.append({"input": text, "expected": pattern.render(text, True, True),
+                                        "actual": testlib.decode_glyphs(names, clusters, text, display_map, True, True)})
             # CoreText draws a lone combining mark with another glyph than HarfBuzz (the expression
             # stays untouched in both); such lines are checked against the oracle only.
             has_combining_mark = any(unicodedata.combining(character) for character in text)
@@ -225,7 +256,7 @@ def main(argv=None):
                     identical_count += 1
                 else:
                     engine_mismatches.append({"input": text, "coretext": names, "harfbuzz": harfbuzz_names})
-        ratios = growth_ratios(lines, coretext_results, pattern, prefix)
+        ratios = growth_ratios(lines, coretext_results, pattern, prefix, max_digits)
         worst_ratio = max(entry["ratio"] for entry in ratios.values())
         report = {
             "font": arguments.font, "style": arguments.style, "cases": len(lines),
@@ -236,6 +267,9 @@ def main(argv=None):
             "glyph_streams_compared_with_harfbuzz": comparable_count,
             "glyph_streams_identical": identical_count, "engine_mismatches": engine_mismatches[:50],
         }
+        if has_qmark:
+            report["qmark"] = qmark_counts
+            print(f"[CoreText qmark] `=?` checks: {qmark_counts}")
         print(f"[CoreText {arguments.style}] oracle {report['passed']}/{len(lines)}; glyph streams identical to "
               f"HarfBuzz {identical_count}/{comparable_count}; worst growth ratio {worst_ratio}x "
               f"(limit {GROWTH_RATIO_LIMIT}x, cap {CORETEXT_GROWTH_CAP}x)")

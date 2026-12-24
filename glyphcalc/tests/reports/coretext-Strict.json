@@ -1,23 +1,23 @@
 {
- "font": "/Users/miri/Desktop/apps/font-calculator/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rcint/glyphcalc/fonts/GlyphCalc-Strict.ttf",
  "style": "Strict",
- "cases": 3163,
- "passed": 3163,
+ "cases": 3580,
+ "passed": 3580,
  "growth_ratio_per_operator": {
   "+": {
-   "ratio": 38.8,
+   "ratio": 10.8,
    "input": "=1+1=",
-   "output_glyphs": 194
+   "output_glyphs": 54
   },
   "-": {
-   "ratio": 38.8,
+   "ratio": 10.8,
    "input": "=1-2=",
-   "output_glyphs": 194
+   "output_glyphs": 54
   },
   "−": {
-   "ratio": 38.8,
+   "ratio": 10.8,
    "input": "=1−2=",
-   "output_glyphs": 194
+   "output_glyphs": 54
   },
   "*": {
    "ratio": 17.2,
@@ -30,9 +30,9 @@
    "output_glyphs": 86
   },
   "/": {
-   "ratio": 9.2,
-   "input": "=7/3=",
-   "output_glyphs": 46
+   "ratio": 49.83,
+   "input": "=1/97=",
+   "output_glyphs": 299
   },
   "÷": {
    "ratio": 8.8,
@@ -40,11 +40,18 @@
    "output_glyphs": 44
   }
  },
- "growth_ratio_worst": 38.8,
+ "growth_ratio_worst": 49.83,
  "growth_ratio_limit": 64,
  "coretext_growth_cap": 128,
  "oracle_failures": [],
- "glyph_streams_compared_with_harfbuzz": 3154,
- "glyph_streams_identical": 3154,
- "engine_mismatches": []
+ "glyph_streams_compared_with_harfbuzz": 3571,
+ "glyph_streams_identical": 3571,
+ "engine_mismatches": [],
+ "qmark": {
+  "lines": 3580,
+  "marks_expected": 246,
+  "marks_seen": 246,
+  "marks_next_to_result": 0,
+  "mismatches": 0
+ }
 }

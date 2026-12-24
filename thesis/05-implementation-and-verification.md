@@ -788,6 +788,44 @@ Notes on reading the table.
   42.2% of its budget, and a maximum growth of 21.9x for multiplication. Those come from sub-agent runs recorded in the
   decision log and `research/v2-multiply.md`. I cite them as D43 values, not as RC values or report values.
 
+### 5.3.1 The v3.0 release candidate (v3-rc at `8f0acb4`)
+
+The figures in this section are from the orchestrator's `sh tests/run_all.sh --no-safari --parallel` on the merged
+`v3-rc`: ALL GREEN, 0 SKIPPED. The parallel run takes about 20 minutes (46 sequentially); the 19 reports are identical in
+both modes, and `compare_reports` is an ALL-GREEN gate. The six fonts rebuild byte-identically. Real Safari was not
+run, and no DirectWrite data exists. The earlier tables of this section are for v2.1 and v2.0.
+
+| Check | Regular | Strict | Source |
+|---|---|---|---|
+| Structural invariants (all three fonts) | 390 / 390 | (same run) | invariants.json |
+| HarfBuzz suites, every shaping abort-free | 471,949 / 471,949 | 471,994 / 471,994 | harfbuzz-{Regular,Strict}.json |
+| of which `div`, `div-decimal`, `grid-merge` | 3,000, 20,920, 6 | same | same |
+| CoreText cases; glyph streams equal to HarfBuzz | 3,580; 3,571 | 3,580; 3,571 | coretext-{Regular,Strict}.json |
+| CoreText worst growth | 59.6 times | 49.83 times | same |
+| Forced aborts, uharfbuzz 15.0 | 0 WRONG of 16,714 | 0 WRONG of 16,660 | abort-safety-{Regular,Strict}.json |
+| Real-engine sweeps (6 versions, plain and `ss02`) | 378,122 cut shapings in all, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; pending blocks only on 15.2.0 | same | abort-engines.json |
+| Reachable coverage | 20,237 / 20,237 (6,412 argued unreachable) | same | coverage-{Regular,Strict}.json |
+| Outline decoder | 61,219 cases, 0 failures | 61,256, 0 failures | outline-decoder.json |
+| Version matrix, six versions | PASS; packed lines 172 / 172 on every version | same | hb-versions.json |
+| Sanitizer | 8 full walks fit; 2,042 / 2,045 of 2,048 subtables | | sanitizer_budget.json |
+| Browsers (in-page) | Chrome 114, Firefox 112, WebKit 103, all passing | | browsers.json |
+| PDF text layer (each of three) | 31 / 31 | 21 / 21 | pdf-text.json |
+| Live typing in Chrome | 0 failures; the negative control (media rules deleted) fails 12 of 12 | | live-typing.json |
+
+The sanitizer margin is the tight point. The full walk uses 2,042 of the 2,048 subtables that eight walks fit in, so one
+more grid or tier lookup would need a new plan (a larger walk count is not available on HarfBuzz 2.6.4). Coverage grew
+because the new lookups add reachable mappings; the unreachable count was derived again with the tier-aware column model.
+
+**Red-team rounds on v3.** RT6-A attacked the tiers (315,863 per-op cuts on six engines, 0 WRONG, tiers equal to v2.1),
+RT6-B the division grid (770,969 cuts, 155,000 independently checked lines, 0 WRONG), and RT7 the release candidate
+(about 820,000 cuts, 128,000 output-cap stops, 209,000 fuzz lines for the `=?` mark: 0 MISLEADING and 0 FALSE_MARK).
+They found, in Regular, wrong-looking numbers of the same kind as RT4 and RT5 found: a combining keycap inside an operand
+(fixed in v3.0) and host run splits (documented); and, new in RT7, hidden default-ignorable characters (TAG characters
+U+E0020 to U+E007F, Mongolian free variation selectors) inside an expression, which act as an invisible boundary inside one
+HarfBuzz run and give a wrong number on every HarfBuzz version. That one predates v3; its fix is in progress (D60). RT7
+also found one new v3 issue: after a host run split, a `=?` can stand beside a written answer (F5, FALSE_MARK, host split
+only). The README's host rules were wrong in places and are corrected in v3.0. Chapter 8 §8.7 lists all of them.
+
 ---
 
 ## 5.4 What the tests taught the tests
@@ -985,6 +1023,14 @@ operation budgets are not modelled. It covers neither multiplication and divisio
 nor budget aborts, nor other HarfBuzz versions, CoreText or DirectWrite. Those remain tested properties
 (Sections 5.2 to 5.5). An independent review found the proof SOUND WITH CAVEATS and no soundness hole. Its two code
 findings, a loader that could not read v2.1 and a partition invariant that was relied on but not checked, are fixed.
+
+**Re-run on v3.0 (D59 re-run, `research/v3-proof.md` sections 12 to 14).** The model now loads the tiered pipeline
+and the 48 `rlig` lookups of the grid; `=?` is shown as `=` plus a mark, so a mark left next to a result breaks the
+property. The shipped v3.0 Regular font is PROVEN at n = 3 and n = 8 for + and −, and the model validates against
+uharfbuzz at n = 3 (0 disagreements; 3,696,300 shapings and 96,000 per-lookup snapshots with the grid). The long tier
+is proven only on small frames (W = 3 with W1 = 1 and 2), where both tiers work; the step to W = 160 is ARGUED, not
+proven. The division grid is in the model at n = 3 for the display and for the absence of a left-over mark, and its
+arithmetic is tested, not proven. Mutation checks (removing REVEAL_EQ refutes 27 of 27 shapes) behave as expected.
 
 ---
 

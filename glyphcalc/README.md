@@ -11,12 +11,21 @@ table (feature `rlig` for every computing lookup; the optional display features 
 **The promise (D51).** An expression shows its correct result, nothing, or pending blocks (▮), possibly
 followed by the true last digits of its result. It never shows a number that isn't its result. Blocks
 appear only when HarfBuzz 15.2 or newer stops shaping part-way through a very long line (see "Abort safety");
-on every other engine the choice is a correct result or nothing. The promise is about what the font draws
+on every other engine the choice is a correct result or nothing. Since v3.0 a recognised `=` that has no result
+yet draws `=?` (one cell), and a plain `=` stands only next to the full, correct result (D57 draft; "`=?`" below). The promise is about what the font draws
 for the text it is given. A host that splits the text into several shaping runs changes the input itself;
 the "Host rules" below, and the Strict font, exist for that.
 
-This is the v2 release candidate (not tagged yet). Every figure below comes from `research/DECISION-LOG.md`
-(D36 to D53), `build/*.stats.json` or `tests/reports/*.json`; where two sources differ, the text says which one it uses.
+This is v3.0 (released 2026-12-24, tag `v3.0`, Version 3.000). What v3.0 changes against v2.1:
+tiered rods for `+` and `−` (D56 draft, `research/v3-tiers-v2.md`; "How it works" below), the keycap fix (U+20E3 and
+VS16 are inert covered glyphs, RT6-A A2 / RT6-B B2; it does not reach Chrome and Firefox on macOS, see Known limits),
+HarfBuzz's hidden default-ignorables covered as inert glyphs (RT7 F1, `research/RT7-fix.md`), `=?` for an expression without a result (D57 draft,
+`research/v3-qmark-v2.md`; "`=?`" below), division by a **two-digit** divisor (D58 draft, `research/v3-div-v2.md`;
+"Division by two digits" below) and measured backtrack figures in the stats. The size and test
+figures below are the v3.0 run's (`tests/reports/*.json`); sections not about those five keep their v2 wording and
+sources. Every figure comes from `research/DECISION-LOG.md` (D36 to D55), `research/v3-tiers-v2.md`, `research/v3-qmark-v2.md`,
+`research/v3-div-v2.md`,
+`build/*.stats.json` or `tests/reports/*.json`; where two sources differ, the text says which one it uses.
 
 ## The three fonts
 
@@ -75,6 +84,8 @@ computing the part after the split.
 | `1.5+2.25-0.75=` | `1.5+2.25-0.75=3.00` | decimals and a chain together (checked on the shipped Regular font with HarfBuzz 15) |
 | `12*34=` / `12×34=` | `12×34=408` | multiplication, A and B **1 to 20 digits each** (D43); `512*512=262144`, 20 nines × 20 nines gives all 40 digits |
 | `17/5=` / `17÷5=` | `17÷5=3.4` | division by **one** digit, A up to 20 digits: exact decimal; repeating digits drawn with a bar (`22÷7=3.1̅4̅2̅8̅5̅7̅`); `ss02` shows the remainder form `3r2` (D55) |
+| `1000/37=` / `17/50=` | `1000/37=27.0̅2̅7̅` / `17/50=0.34` | since v3.0, division by **two** digits (D58 draft): the exact decimal, repetend barred, when the expansion ends or repeats within 8 fraction digits; `84/12=7` |
+| `1/97=` | `1/97=0.01030927…` | otherwise the first 8 fraction digits, **truncated** (not rounded), and the cut marker `…`; `ss02` shows `0r1` (`1000/37=27r1`) |
 | `7÷0=` | `7÷0=E` | division by zero |
 | `total 64+36= ok` | `total 64+36=100 ok` | expressions inside other text; a space ends an expression |
 | `12+30= 7-9= 6×7=` | `12+30=42 7-9=-2 6×7=42` | several expressions separated by spaces (or no-break spaces) |
@@ -90,7 +101,7 @@ for typed text. Leading zeros in operands are allowed (`007+005=12`); results ha
 
 **A worked decimal chain.** `1.5+2.25-0.75=`, shaped with the shipped Regular font in uharfbuzz (HarfBuzz 15); the
 final stream is 204 glyphs. TAG and CONFIRM tag the three operands from the right. PAD_OPERANDS pads each fraction to
-8 digits with invisible zeros so the points line up. PAD adds the rod frame (169 rods) after the `=`. FETCH_1 to FETCH_3 each
+8 digits with invisible zeros so the points line up. PAD adds the rod frame (169 rods) after the `=` (this trace is v2.1's; since v3.0 PAD adds the 29-rod short tier, so the stream is shorter). FETCH_1 to FETCH_3 each
 read one operand's digit into every rod as a signed column sum; an operand that has been read is hidden from the next pass.
 NORMALIZE turns the sums into digits and carries, and RIPPLE, ZEROS, SEAL and REVEAL finish as for any sum. The visible result
 is `3`, the point and `00`: the longest operand (`2.25`) has two fraction digits, so the result keeps two. `docs/versions/v2.md`
@@ -120,28 +131,38 @@ exactly as typed. That includes:
 - `+`, `−` operands over 160 integer digits and `×`/`÷` operands over 20 digits.
 
 Each of the 151 red-team (RT1) inputs and 185 RT4 inputs is a regression test with the exact expected line for both
-fonts (`tests/rt1_cases.py`: `RT1_CASES`, 151 entries; `tests/rt4_cases.py`: `RT4_CASES`, 185 entries; an earlier version of this file said 83 RT1 inputs). The full input
+fonts (`tests/rt1_cases.py`: `RT1_CASES`, 151 entries; `tests/rt4_cases.py`: `RT4_CASES`, 185 entries; an earlier version of this file said 83 RT1 inputs). RT5, RT6 and RT7 add 110, 16 and 27 such lines (`tests/rt5_cases.py`, `rt6_cases.py`, `rt7_cases.py`). The full input
 rule is the `Oracle` class in `tests/testlib.py`.
 
 Glyphs: digits, `+ - − * × / ÷ = r E` and the point, the barred digits and the division point (D55), all printable ASCII (14-segment style, so ordinary text
 around an expression renders in GlyphCalc), 162 look-alike signs, dashes, currency signs and foreign digits (D50), full-width digits,
 the space, no-break space (U+00A0), narrow no-break space (U+202F), the fixed-width spaces U+2000 to U+2006, U+205F, U+3000 and TAB (all drawn with the
-space glyph), 285 inert script, number-form and punctuation glyphs and 11 point/separator look-alikes (D54). The font has 3,166 glyphs. Every internal glyph has zero advance and no outline, except the 30 pending-block glyphs (D51, D53, D55), which are only
-visible when HarfBuzz 15.2 or newer stops shaping part-way.
+space glyph), 285 inert script, number-form and punctuation glyphs and 11 point/separator look-alikes (D54), and since v3.0 the
+combining keycap U+20E3 (drawn as a key frame) and VS16 U+FE0F (no outline, no advance) as inert glyphs too: `1⃣000/7=`,
+`1⃣+1=` and `1️000/7=` show nothing in HarfBuzz and CoreText (RT6-A A2, RT6-B B2; Chrome and Firefox on macOS draw a digit
+before VS16 with the emoji font, so the fix does not reach them, RT7 F2). Since v3.0 the characters HarfBuzz hides but
+does not skip are covered too, all by one glyph with no outline and no advance: the Mongolian free variation selectors
+U+180B to U+180D and U+180F and the TAG characters U+E0020 to U+E007F (100 code points; CGJ U+034F already uses the
+combining-mark glyph). Uncovered, each was an invisible boundary inside one run: `1234\u180b5678+1=` drew
+`12345678+1=5679` and `2+2=\u180b5` drew `2+2=45`, in both fonts (RT7 F1). Now they show nothing. The font has 4,005 glyphs (since v3.0 including `eqShown` and the
+`=?` outline helper, D57, and 595 glyphs of the two-digit division grid, D58 draft: its cells, rods and states, the
+barred 0 and 9, and the cut marker `…`). Every internal glyph has zero advance and no outline, except the 32 pending-block glyphs (D51, D53, D55, D58), which are only
+visible when HarfBuzz 15.2 or newer stops shaping part-way. The cut marker's sealed form draws three small squares,
+not a digit block, so a cut decimal cannot read as a longer number while it is pending.
 
 ## Host rules
 
 Every rule below was found by a test. A page or app that follows them gets the behaviour in this README. One that does not may get no result or, with Regular, a wrong-looking result when the host splits a number.
 
 1. **One font file. Never slice by `unicode-range`** (D49, RT4 C-4). Slicing splits the font, and the blockers for full-width digits and combining marks go missing. Use `font-synthesis: none` (no fake bold or italic).
-2. **One line, no wrap after `=`.** Use `white-space: nowrap` or `pre`, or join an answer to its `=` with a no-break space. WebKit shapes each wrapped line alone and drops the trailing space, so after a break behind `= ` the right-hand guard is lost (D49 C-6). Add `word-break: keep-all`: Safari splits after every `-` otherwise.
+2. **One line, no wrap after `=`.** Use `white-space: nowrap` or `pre`. WebKit shapes each wrapped line alone and drops the trailing space, so after a break behind `= ` the right-hand guard is lost (D49 C-6); a wrapped line also loses the `=?` (RT7 F8). Between `=` and a written answer type an ordinary space or a narrow no-break space (U+202F): both held in Chrome, Firefox, WebKit and CoreText (RT7). **Do not use a no-break space (U+00A0) there.** Firefox splits the run at it when the line has no ordinary space, and then both fonts compute the written answer: `2+2=\u00a05` shows `2+2=4 5` in Regular and Strict (RT7 F4). Add `word-break: keep-all`: Safari splits after every `-` otherwise.
 3. **One plain text node per expression.** No `<span>` that changes size, weight or font, no `<wbr>`, inside an expression; highlight with `color` or `background` only. Chrome and Firefox compute across plain spans, a colour change and a link inside A; WebKit splits at all of them.
 4. **Chrome canvas: set `ctx.textRendering = "optimizeLegibility"` (or `"geometricPrecision"`).** By default Chrome shapes canvas text word by word and every space guard is blind: `2+2= 5` shows 4 in both fonts (D49 C-5, measured). Without the setting, canvas is an unsupported host.
 5. **Keep lines that hold expressions under 10,000 characters** (D51). Dense product lines cost about 0.1 ms per character (a 100,000-character line took 10 s of layout in Chrome and 2.3 s per keystroke in Firefox). Firefox shapes in pieces of 32,760 characters and can cut mid-number. CoreText applies no GSUB on a line over 10,240 UTF-16 units (it then shows no result). HarfBuzz 15.2 can show pending blocks on very long lines. No font-side cap exists, because GSUB has no counter.
-6. **Printing and PDF: use a tagged PDF and an ActualText-aware reader.** Chrome's Ctrl+P and `--print-to-pdf` write tagged PDFs with the typed text in `/ActualText` spans, which PDFium, PDFKit, Acrobat and MuPDF read correctly. pdfminer and pypdf ignore ActualText and show NULs, and no font can change that; an untagged Chrome `page.pdf()` has no ActualText (D49). PDFs made by Quartz (WebKit, Safari and Firefox on macOS) read correctly through the font's post names. The result is never in the text layer: a PDF holds only what was typed.
-7. **Right-to-left text: isolate the expression** with `unicode-bidi: isolate; direction: ltr`. Use **Strict** if the page may run on HarfBuzz 2.7 or older.
+6. **Printing and PDF: use a tagged PDF and an ActualText-aware reader.** Chrome's Ctrl+P and `--print-to-pdf` write tagged PDFs with the typed text in `/ActualText` spans, which PDFium, PDFKit, Acrobat and MuPDF read correctly. pdfminer and pypdf ignore ActualText and show NULs, and no font can change that; an untagged Chrome `page.pdf()` has no ActualText (D49). PDFs made by Quartz (WebKit, Safari and Firefox on macOS) read correctly through the font's post names, except emoji pieces: their text layer drops a skin tone (WebKit, Firefox) and Firefox's drops VS16, so `1\ufe0f000/7=` copies as `1000/7=` (RT7 F10, cosmetic). The result is never in the text layer: a PDF holds only what was typed.
+7. **Right-to-left text: isolate the expression** with `unicode-bidi: isolate; direction: ltr`. Use **Strict** if the page may run on HarfBuzz 2.7 or older. Without the isolation (`direction: rtl` on the line) the `=` takes the paragraph direction and leaves the run: a valid sum shows nothing and an over-limit sum shows a bare `=` instead of `=?` (RT7 F8, Chrome, Firefox, WebKit). Isolating the whole line, Arabic word included, is not enough: after an Arabic letter the digits are Arabic numbers (bidi rule W2). Isolate the expression alone. (RT7 did not run that form in browsers.)
 8. **Load with `font-display: block`, regular weight.** Do not subset with a feature whitelist (it strips the rules); use `pyftsubset`, or do not subset.
-9. **Use Strict for untrusted text and for any host that splits runs** (Firefox at no-break spaces and ZWSP, WebKit at elements, SHY and ZWSP). Strict shows no result where Regular would compute the part after a split.
+9. **Use Strict for untrusted text and for any host that splits runs.** Every browser and CoreText split runs at some invisible characters; the measured lists are under "Run splits" in Known limits. A split inside an operand is invisible, so in Regular the part after it computes and the line can show a **wrong-looking number** (`1234\u200d5678+1=` shows `12345678+1=5679` in Chrome). Strict shows no result there: it holds against splits inside operands (RT7 F3, every host). Strict does **not** hold against a written answer after a split character: `2+2=5\ufe0f`, `2+2=\u200b5` and `2+2=5\u200d` show `2+2=45` in both fonts in the hosts listed below (RT7 F4). No font rule can see across a split. Keep such characters out of text next to an `=`.
 10. **Display features:** `ss01`, `ss02`, `smcp`, `pcap`, `c2sc` and `c2pc` are the only features besides `rlig`, and none can change a result. With small caps or petite caps (real or synthesized) letters draw as full-size capitals and `0x10+1=` still shows nothing (D49 C-2, fixed).
 11. **WebKit: `word-break: keep-all`, or write minus as U+2212 `−`.** Without one of them WebKit measures the box of `3-5=` word by word and the width can be off (RT5-B B3). Rule 2 already asks for `keep-all`.
 
@@ -149,7 +170,21 @@ Every rule below was found by a test. A page or app that follows them gets the b
 
 - **Run splits.** The font only sees one shaping run. If a browser or app splits an expression
   into several runs, Regular computes the part after the split (for example `000+1=` in
-  `1 000+1=`), and Strict shows nothing for it. Measured cases:
+  `1 000+1=`), and Strict shows nothing for it. A split right after `=` hides a written answer from the
+  guard in **both** fonts. Invisible characters measured by RT7 (`1234X5678+1=` and `2+2=X5` / `2+2=5X`,
+  macOS, `research/RT7-rc.md` F3 and F4):
+
+  | Host | splits inside a number (Regular computes the tail; Strict shows nothing) | written answer computes after it (both fonts) |
+  |---|---|---|
+  | Chrome | ZWJ, ZWNJ, VS15, VS16, RLM | VS15 or VS16 after the answer, a keycap, RLM before it |
+  | Firefox | ZWSP, WJ, VS16, BOM, NBSP (a line with no ordinary space) | NBSP, ZWSP, WJ, RLM before it; a skin tone after it |
+  | WebKit | ZWJ, ZWNJ, ZWSP, WJ, SHY, U+180E, VS1, VS14, VS15, VS17, LRM, U+2061 to U+2064, BOM, U+1D173 | ZWSP, SHY, WJ, ZWJ, RLM, U+180E before it; VS15 after it (and TAG DIGIT ONE or CANCEL TAG, measured before the RT7 fix) |
+  | CoreText | ZWJ, ZWNJ, U+180E (and the visible skin tones, U+20DD, U+20E0) | ZWJ or a skin tone after it, U+180E before it (CANCEL TAG too before the RT7 fix) |
+
+  The browser columns were measured on the release candidate before the RT7 fix and not re-run since; the fix only
+  covers characters, so it can remove a split, not add one. The width of a split is zero, so the line reads `12345678+1=5679` or `2+2=45`. Since the RT7 fix CoreText no longer
+  splits at TAG DIGIT ONE or CANCEL TAG inside a number (covered); it drops the TAG space, capital letters and
+  punctuation before shaping, and the line then computes what is drawn. Measured cases in more detail:
   - **Firefox** splits a run at a no-break space when the run contains no ordinary space, so in
     Regular `1 000+1=` with U+00A0 shows `1`. Strict shows no result there (tested). An unsigned decimal is also affected: `1\u00a0000.5+1=` shows `1.5` in Regular and nothing in Strict. A signed chain after the split shows nothing (D54). Firefox also splits at ZWSP and, in very long lines, at 32,760 characters (host rule 5).
   - **Safari / WebKit** shape each HTML element separately (`=<b>1</b>29+871=`), split at a soft hyphen (SHY) and a zero-width space (ZWSP), and split after
@@ -163,9 +198,12 @@ Every rule below was found by a test. A page or app that follows them gets the b
 - **Uncovered characters** (CJK, emoji, `➖`) still end the run: `字 -3+5=` computes (D54).
 - **The word look-back is 8 letters** (D54).
 - **Prose equality is narrow.** `(2+3) = 5+1=` and `2*3*4= 5+1=` still compute; only "digit, spaces, `=`" counts as prose equality (D54).
-- **Division shows a bar, not text.** The barred digits are drawn with an overbar; copy, search and PDF text see only what was typed (`22/7=`). The bar needs the font's own digits: a host that replaces the result glyphs breaks it. `ss02` shows the remainder form, and with `ss02` on the decimal never appears (D55).
+- **Division shows a bar, not text.** The barred digits and the cut marker `…` of a two-digit division are drawn by the font; copy, search and PDF text see only what was typed (`22/7=`, `1/97=`). The bar needs the font's own digits: a host that replaces the result glyphs breaks it. `ss02` shows the remainder form, and with `ss02` on the decimal never appears (D55).
 - **No ligature may touch visible glyphs (D55a).** From HarfBuzz 12, a Type 4 ligature cut by the budget leaves its ligature glyph plus the leftover components. `ss02` therefore joins hidden glyphs before SEAL, so a cut shows nothing.
-- **Word joiner inside a decimal.** A word joiner (U+2060) between the digits of a decimal shows no result in Firefox and WebKit (RT5-B B5). Fail-closed.
+- **Word joiner.** A word joiner (U+2060) between the digits of a decimal shows no result in Firefox and WebKit (RT5-B B5): fail-closed there only. Between the digits of an integer it splits the run in Firefox and WebKit, and Regular computes the tail: `1234\u20605678+1=` shows `12345678+1=5679` (RT7 F3). Strict shows nothing.
+- **The keycap fix does not reach Chrome and Firefox on macOS (RT7 F2).** There a digit followed by VS16 is drawn by the emoji font, so the run splits before GlyphCalc sees VS16. In Regular `1\ufe0f000/7=` shows `1000/7=0`, `12\ufe0f3+1=` shows `123+1=4`, and `1\ufe0f\u20e32+3=` draws a keycap and `2+3=5`. WebKit, CoreText and HarfBuzz apps show nothing; Strict shows nothing in all three browsers.
+- **An invisible covered character beside the space after `=` (RT7 fix).** VS16, CGJ and the hidden default-ignorables guard a written answer only directly after `=`. Next to the space before the answer they do not: `2+2=\u180b 5`, `2+2= \u180b5`, `2+2=\ufe0f 5` and `2+2= \u034f5` show `2+2=4 5` in both fonts (with a start marker in Strict), on every HarfBuzz and in uharfbuzz. The font sees a visible glyph there. 402 of 29,820 to 29,925 lines per font in the RT7 fix sweep, all of this one form (`research/RT7-fix.md`).
+- **HarfBuzz 2.6.4 skips VS16 (RT7 F9, cosmetic).** It skips VS16 in GSUB matching, so `1\ufe0f000/7=` computes `1000/7` there. VS16 has no outline, so the line reads as a correct `1000/7=142.857142…`. 3.4.0 and later show nothing.
 - **Firefox 32,760-character cut inside a decimal.** The cut can land inside a decimal number (RT5-B B2). Covered by the 10,000-character rule (host rule 5).
 - **WebKit vertical text.** In upright vertical text Chrome and Firefox are fixed (D49: the vertical advance is 1 em for a visible glyph and 0 for the others, so `12+30=` at 40 px is 320 px tall, not 7,040). WebKit draws this font sideways in upright vertical text for any string, plain digits included: cosmetic.
 - **Pending blocks (▮).** On HarfBuzz 15.2 or newer, a shaping that exhausts its budget stops every later lookup, and sealed digits that were not revealed draw as an underlined block crossed by a white X (D54) instead of a digit, so it cannot pass for a digit beside a point (D51). Blocks are non-numeric by design and never survive a finished shaping. A 656,700-character line showed 29,595 pending expressions and 14,185 blank ones on 15.2.0, and 0 wrong.
@@ -187,7 +225,8 @@ Every rule below was found by a test. A page or app that follows them gets the b
   drawn by the font and is not part of the text. Screen readers will not read it. Worksheets
   that need the answer in the text should not use GlyphCalc.
 - **Size limits:** `+` and `−` take up to 160 digits before the point, 8 after, 4 operands; `×` takes up to 20 digits in **each** operand (D43);
-  `÷` takes up to 20 digits and a single-digit second operand. A longer operand shows no result. No decimals or sign with `×` and `÷`, no chains of `×` or `÷`, no
+  `÷` takes up to 20 digits and a second operand of **one or two** typed digits (since v3.0; `1/123=` and `1000/037=` show
+  nothing, `5/00=` shows `E`). A longer operand shows no result. No decimals or sign with `×` and `÷`, no chains of `×` or `÷`, no
   precedence or parentheses (v3, `docs/versions/v3.md`).
 - **Multiplication cost (D43).** On modern HarfBuzz the cost of a product grows as q·N² (q digits in B, N = 20), mostly
   in MUL_CSA. Median shaping time in the current report: `512*512=` 351 µs, 20 digits × 20 digits 4.4 ms
@@ -210,7 +249,14 @@ Every rule below was found by a test. A page or app that follows them gets the b
   `tests/reports/hb-versions.json`). Browsers are not affected; native apps on older Linux (Ubuntu 22.04
   ships HarfBuzz 2.7.4) can be. Use Strict there. Browsers also put Arabic-Indic digits in separate bidi runs (D50).
 - **Other residuals from RT4** (fail-closed or cosmetic): `2+2=/=5` shows 4, which reads as 4 ≠ 5; clicking the drawn answer in WebKit edits operand B (caret placement, C-8); after an abort on HarfBuzz 12 to 15.x, `ss01` results can draw as 7-segment digits instead of beads (F7); HarfBuzz's op counter overflows at 524,288 and 2,097,152 characters, never wrong (F9); TAB handling in browsers depends on `white-space` (D50).
-- **Not built** (v3 candidates, D46): a visible `=?` for an expression without a result (measured prototype; v2 shows a bare `=`), tiered rods, multi-digit division.
+- **`=?` gaps (D57 draft).** A bare `=` (no mark, no result) is still possible when an abort lands in GLUE, TAG or CONFIRM, before the `=` is recognised (measured in the forced sweeps only), and for `×` / `÷` with A over 20 digits (TAG cannot see them). CoreText applies no GSUB on a line over 10,240 UTF-16 units, so an over-limit expression there shows a bare `=` (at 10,240 units it still shows `=?`; RT7 F7; host rule 5 keeps lines under 10,000 characters). A run split can lose the mark: a split inside an over-limit operand or right before `=` shows a bare `=` (`1{161}+1\u200b=` in Firefox and WebKit, RT7 F6). A split can also add one: when it cuts a written answer off, the font sees `1{161}+1=` alone and draws `=?` beside the answer (`1{161}+1=5\ufe0f` in Chrome, `1{161}+1=\u200b5` in Firefox and WebKit, `1{161}+1=5\u200d` in CoreText; RT7 F5). On HarfBuzz 15.2 and newer a `=?` can stand next to the full, correct result (an abort in REVEAL or REVEAL_EQ). The mark is visual only: copy and paste and the PDF text layer read `=`.
+- **Two-digit division (D58 draft).** A result that neither ends nor repeats within 8 fraction digits is cut, not
+  rounded: `1/97=0.01030927…`; the `…` is part of the result (underlined), a typed `…` is not. About 38% of random
+  two-digit divisions are cut (`research/v3-div-v2.md` §3). A grid division grows up to 59.6× (`1/10=`; target 64×, cap
+  128×), so on HarfBuzz 2.x a line of about 23 to 28 or more short two-digit divisions shows nothing (the 2.x output cap,
+  D38, fail-closed). A division costs 0.6 to 1.7 ms on HarfBuzz 15 and is the heaviest line of the font in HarfBuzz
+  14.x's op budget (about 22% for ten `1/97=` on one line). Dates such as `12/25=` compute (`0.48`; decided for the release, D61). Divisors of three or more
+  digits are not built.
 - **Not tested:** DirectWrite (Windows apps, Office) and Android text stacks. The multiplication grid relies on
   `IgnoreLigatures IgnoreMarks` on Type 8 lookups and a backtrack of 2N+2 = 42 glyphs, and the chain passes on `IgnoreLigatures` with reads up to 175 glyphs away; none is checked there
   yet (D43, D53). The Windows kit (`tests/windows/`) lists `12×34=`, `512*512=`, 20 × 20 digits and decimal and chain lines. Also not tested: live screen readers and Chrome Translate. Google Docs cannot load the font.
@@ -236,7 +282,19 @@ GlyphCalc is built so that none of these can show a wrong number:
 - on 15.2 and newer, sealed digits that were not revealed draw as **pending blocks (▮)**: 30 glyphs, the sealed digits `hs0` to `hs9`, `hsMinus`, `hsRem`, `hsErr` (D51, 13 glyphs), `hsPoint` (D53) and, for the division fraction, `hsBar1` to `hsBar8` and `hsDivPt1` to `hsDivPt8` (D55), each an underlined block crossed by a white X (D54), so it cannot pass for a digit beside a point, at digit width. A REVEAL rule also re-hides the sealed glyphs of an expression whose SEAL was cut, on engines that keep running Type 8.
   An atomic reveal is impossible on 15.2: every visibility change is its own substitution and an abort can land between any two, so every intermediate state is made non-numeric.
 
-So an expression shows its correct result, nothing, or blocks followed by the true last digits of its result. CoreText's growth cap (128× the input length) has the same effect, and the worst growth (48.25×) is below it.
+So an expression shows its correct result, nothing, or blocks followed by the true last digits of its result. CoreText's growth cap (128× the input length) has the same effect, and the worst growth (21.25× since v3.0; 48.25× in v2.1) is below it.
+
+**`=?` (v3.0, D57 draft, `research/v3-qmark-v2.md`).** CONFIRM's `=` states for a recognised expression (`eqC`, `eqX`,
+`eqD0` to `eqD9`) and the sealed `eqDone` draw `=?` in the `=`'s own cell: a condensed `=` and a full-height `?` side
+by side (drawing `stacked:D`, advance unchanged, so nothing moves when the result appears). REVEAL_EQ (Type 8,
+`IgnoreLigatures`, right after REVEAL) turns a sealed `=` into the plain `eqShown` only when the glyph after it is a
+visible result glyph. So a plain `=` stands only next to the full, correct result, and an expression that gets no
+result (an operand over its limit, an abort after CONFIRM, CoreText's cap) shows `=?`. The display text of every `=`
+state stays `=` (post names `uni003D.*`). Measured on v3.0 (all 24 engine sweeps and both uharfbuzz sweeps): 0 plain
+`=` next to anything but the full correct result, 0 `=?` on a non-expression; cuts in the tiered passes (FETCH_1 to
+FETCH_4, EXPAND, UNHIDE, FETCH_1L to FETCH_4L) and NORMALIZE all leave `=?`, and the bare-`=` gap is only for cuts
+in GLUE, TAG and CONFIRM. `src/build_font.py --qmark off --variant-name NAME --output-dir DIR` builds the v2.1 `=`;
+`--qmark wide|stacked|stacked:A|stacked:B|stacked:C` the other drawings of the design pass.
 
 **Proof by forced abort.**
 
@@ -267,8 +325,30 @@ Examples the v1 control showed: `1-99999999999999999999=0`, `17/5=0000000000003r
 ## How it works (short)
 
 For `+` and `−` the font uses result **rods** (D36, research/05 section 4.1; decimals and chains in D52 and D53). After the `=` it
-inserts a sign slot, a `stop` glyph (the top rod) and a frame of **169 rods**: R = W + F + 1, with W = 160 integer digits and F = 8 fraction digits (R is the same 169 as before; W shrank from 169 to 160 to make room for the fraction). Each operand's fraction is padded to F digits so the points line up. FETCH_1 to FETCH_4 are Type 8 lookups with `IgnoreLigatures`: FETCH_t reads operand t's digit into every rod from a fixed distance (R + t + 2) and adds it to the rod's signed column sum. An operand that has been read becomes a GDEF ligature, so the next pass skips it and the distances stay fixed whatever the lengths. NORMALIZE turns the signed sums into a digit and a carry (truncated division); LOCAL, RIPPLE, ZEROS, SEAL and REVEAL then run as before. `÷` still uses the padded fixed frame of
+inserts a sign slot, a `stop` glyph (the top rod) and a frame of **169 rods** (v2; since v3.0 the frame comes in two tiers, see "Tiered rods" below): R = W + F + 1, with W = 160 integer digits and F = 8 fraction digits (R is the same 169 as before; W shrank from 169 to 160 to make room for the fraction). Each operand's fraction is padded to F digits so the points line up. FETCH_1 to FETCH_4 are Type 8 lookups with `IgnoreLigatures`: FETCH_t reads operand t's digit into every rod from a fixed distance (R + t + 2) and adds it to the rod's signed column sum. An operand that has been read becomes a GDEF ligature, so the next pass skips it and the distances stay fixed whatever the lengths. NORMALIZE turns the signed sums into a digit and a carry (truncated division); LOCAL, RIPPLE, ZEROS, SEAL and REVEAL then run as before.
+
+**Tiered rods (v3.0, D56 draft, `research/v3-tiers-v2.md`).** PAD gives every `+` / `−` expression only a short tier of
+R1 = W1 + F + 1 = 29 rods (W1 = 20 integer digits), so a short sum carries 29 rods instead of 169 (`1+1=` grows 13.25x
+instead of 48.25x). FETCH_1 to FETCH_4 read the short tier; operand t is hidden into its own family (`hd{t}*`, `hpt{t}`,
+`hpad{t}`). When the short top rod reads a digit (an integer part longer than 20 digits), FETCH writes `ovf1`; EXPAND
+(Type 2) turns it into the long top rod and 140 more rods, UNHIDE (Type 1) makes the operands readable again, and
+FETCH_1L to FETCH_4L read the long columns 30..170. W = 160 is unchanged. `src/build_font.py --tier1-digits 0
+--variant-name NAME --output-dir DIR` builds v2's single frame (its GSUB, GDEF, cmap, glyf and hmtx are byte-identical to
+v2.1's). A `÷` with a one-digit B still uses the padded fixed frame of
 `research/06-arithmetic-designs.md` (D19), with A padded to 20 digits.
+
+**Division by two digits (v3.0, D58 draft, `research/v3-div-v2.md`).** A `÷` whose B has two typed digits runs a
+non-restoring long division on a grid of Type 8 passes. TAG writes the grid's own `=` (`kdEqT`, then `kdEq` after
+CONFIRM, drawn `=?` like every recognised `=`). PAD lays out one phase block per digit of A plus 8 fraction phases,
+each with the trial rows 8B, ±4B, ±2B, ±B and a correction row over K + 2 = 4 ten's-complement cells. A row is
+computed least significant cell first, so the sign of a trial (its top cell) is written last and the next row,
+to its left, can read it: KDIV_CASCADE runs the whole division in one Type 8 pass. QREAD reads the quotient
+digits. EQ0 to EQ8, DECIDE and STATUS compare the remainders of the fraction phases to find where the expansion
+ends or repeats. FREAD then writes the exact fraction (repetend barred), or the 8 digits and the cut marker `…`.
+FREAD writes the marker first, so a cut decimal can never show without it. The final-row cells are GDEF marks,
+and each comparison pass sees them through its own mark filtering set (`UseMarkFilteringSet`), so every read is
+at a fixed distance (59 glyphs at most). `ss02` (KDIV_FORM, after CONFIRM) lays out `q r rem` instead.
+`src/build_font.py --div-digits 0 --variant-name NAME --output-dir DIR` builds the fonts without the grid.
 
 `×` builds a soroban grid after the `=` (D43, `research/v2-multiply.md`): one row of 21 cells per digit
 of B, each cell holding its B digit and reading one digit of A and the cells of the row before it from fixed
@@ -277,39 +357,45 @@ the top row and let each of 40 result rods read its column. They are all Type 8 
 HarfBuzz 2.6.4 to 11.x charge the grid nothing. The B row heads are GDEF ligatures, and the blank
 upper cells and carry-save body cells are GDEF marks, which is what keeps every read at a fixed distance.
 
-There are 28 top-level lookups (137 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 28, `lookup_count_total` 137; D53 says 24 top-level, which the stats file does not support). Twenty-three are
+Since v3.0 there are 54 top-level lookups (163 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 54, `lookup_count_total` 163; v2.1 had 28 and 137). Forty-eight are
 registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning those off does nothing, and
-`rlig` cannot be turned off by `font-variant-ligatures`). The other five are display-only, each under its own feature (D39, D49, D55): BEADS under `ss01`, REMFORM_JOIN and REMFORM_SPLIT under `ss02`, CAPS_LOWER under `smcp` and `pcap`, CAPS_UPPER under `c2sc` and `c2pc`. Display lookups come from the `constants.DISPLAY_FEATURES` allow-list and are disjoint from `rlig`; `test_invariants` and `test_harfbuzz` assert it. The table lists the `rlig` lookups in the order of `constants.TOP_LEVEL_LOOKUPS`; rules are Regular's `rule_counts_top_level`.
+`rlig` cannot be turned off by `font-variant-ligatures`). The other six are display-only, each under its own feature (D39, D49, D55, D58): BEADS under `ss01`, KDIV_FORM, REMFORM_JOIN and REMFORM_SPLIT under `ss02`, CAPS_LOWER under `smcp` and `pcap`, CAPS_UPPER under `c2sc` and `c2pc`. Display lookups come from the `constants.DISPLAY_FEATURES` allow-list and are disjoint from `rlig`; `test_invariants` and `test_harfbuzz` assert it. The table lists the `rlig` lookups in the order of `constants.TOP_LEVEL_LOOKUPS`; rules are Regular's `rule_counts_top_level`.
 
 | # | lookup | type | rules | job |
 |---|---|---|---|---|
 | 0 | GLUE | 6 | 1 | no-op match on every adjacent pair of expression glyphs (unsafe-to-break, live typing) |
-| 1 | TAG | 8 (right to left) | 84 | find `A op B =` and chains; tag operands t = 1..4 from the right; guard `=` followed by a visible glyph, a sign, a point, `=`, or spaces and a digit that does not start a valid expression; carry the space-run mark leftwards (D40) |
-| 2 | CONFIRM | 6 | 91 (Regular), 94 (Strict) | check the left boundary (loose or strict) and the glyphs before A; revert malformed chains and numbers; record the operator; row kinds for `×` (D43); carry the space-run mark rightwards |
+| 1 | TAG | 8 (right to left) | 88 | find `A op B =` and chains; tag operands t = 1..4 from the right; guard `=` followed by a visible glyph, a sign, a point, `=`, or spaces and a digit that does not start a valid expression; carry the space-run mark leftwards (D40) |
+| 2 | CONFIRM | 6 | 100 (Regular), 103 (Strict) | check the left boundary (loose or strict) and the glyphs before A; revert malformed chains and numbers; record the operator; row kinds for `×` (D43); carry the space-run mark rightwards |
+| 2a | KDIV_FORM | 1 | 1 | `ss02` only: the grid's `=` takes the `q r rem` layout (D58 draft) |
 | 3 | PAD_OPERANDS | 6 | 36 | `+`, `−`: pad every operand's fraction to F = 8 glyphs |
-| 4 | PAD | 2 | 252 | `×`, `÷`: pad A to 20 digits; `÷`: result slots; `×`: grid cells, `eqX`, `topX`, 40 `rodX`. `+`, `−`: sign slot, `stop` and the 169-rod frame |
+| 4 | PAD | 2 | 279 | `×`, `÷`: pad A to 20 digits; `÷`: result slots (two-digit B: the phase blocks, quotient, fraction and marker rods); `×`: grid cells, `eqX`, `topX`, 40 `rodX`. `+`, `−`: sign slot, `stop` and the 169-rod frame |
 | 5 | COPY_A | 6 | 10 | `÷`: every slot reads its digit of A from a fixed distance back |
 | 6-9 | FETCH_1 to FETCH_4 | 8, IgnoreLigatures | 29 each | `+`, `−`: rod k adds operand t's digit into its signed column sum at distance R + t + 2; the operand read becomes a GDEF ligature |
+| 9a-9f | EXPAND, UNHIDE, FETCH_1L to FETCH_4L | 2, 1, 8 IgnoreLigatures | see `build/*.stats.json` | v3.0 tiers: `ovf1` → long top rod + 140 rods; operands readable again; the long columns read as FETCH_t does (D56 draft) |
 | 10 | NORMALIZE | 8 | 31 | `+`, `−`: column sums to a signed digit and a carry |
 | 11 | MUL_FILL_A0 | 8, IgnoreLigatures IgnoreMarks | 10 | `×`: row 0 reads each digit of A at a fixed view distance |
 | 12 | MUL_FILL_A | 8 | 10 | `×`: every other row copies A from the row to its right |
 | 13 | MUL_CSA | 8 | 101 | `×`: carry-save cell sums, each at most 99 |
 | 14 | MUL_CARRY | 8 | 21 | `×`: ripple the carries along the top row |
 | 15 | MUL_READ | 8, IgnoreLigatures IgnoreMarks | 13 | `×`: rod c reads column c at distance 2N+2; the top rod reads a cell only on overflow |
+| 15a-15s | KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_QREAD, KDIV_RREAD, KDIV_EQ0 to KDIV_EQ8, KDIV_DECIDE, KDIV_STATUS, KDIV_FREAD | 8 (EXPAND 2); FILL_B IgnoreMarks; QREAD to FREAD IgnoreLigatures + a mark filtering set | 220, 20, 21, 409, 220, 20, 6 + 8 × 23, 11, 14, 171 | v3.0 `÷` by two digits (D58 draft): copy A, expand the phase blocks, fill the B rows, run the long division, read the quotient and the remainder, compare the fraction remainders, decide exact / repeating / cut, write the fraction or the cut marker |
 | 16 | LOCAL | 6 | 60 | `+`, `−`: sign of the result and the overflow flag `ovfC` (D53); `÷`: remainder transducer |
 | 17 | RIPPLE | 8 | 14 | carry (`+`) and borrow (`−`) in one right-to-left pass; blanks rods above both operands directly (D38) |
 | 18 | REMAINDER | 6 | 2 | `÷`: append the point and the exact fraction, repetend barred (D55); REM_INSERT (Type 2) writes the whole fraction in one substitution |
-| 19 | ZEROS | 6 | 14 | blank leading zeros (and a point with no fraction); put `-` on the blank rod before a negative result's first digit; normalise to hidden final digits; an overflowed result becomes `dead` |
+| 19 | ZEROS | 6 | 21 | blank leading zeros (and a point with no fraction); put `-` on the blank rod before a negative result's first digit; normalise to hidden final digits; an overflowed result becomes `dead` |
 | 19a | REMFORM_JOIN, REMFORM_SPLIT | 4, 2 | 1 each | `ss02` only: hidden fraction → `r` + remainder, before SEAL (D55; on hidden glyphs because of D55a) |
 | 20 | SEAL | 6, IgnoreLigatures | 3 | `=` of every finished expression becomes `eqDone`; seal the result and make its last glyph visible (last forward pass) |
 | 21 | REVEAL | 8 | 2 | sealed glyphs left of a visible one become visible, right to left (D33); since D51 also re-hides the sealed glyphs of an expression whose SEAL was cut |
+| 21a | REVEAL_EQ | 8, IgnoreLigatures | 1 | v3.0 `=?` (D57 draft): a sealed `=` (`eqDone`, drawn `=?`) next to a visible result glyph becomes the plain `eqShown` |
 | 22 | CLOSURE | 3 | 1 | `zero` → alternates [`zero`, every other glyph]; `rlig` picks alternate 0, a no-op. It exists for subsetters: hb-subset's GSUB closure is depth-limited and otherwise drops deep pipeline glyphs, silently losing long results |
 | | BEADS, CAPS_LOWER, CAPS_UPPER | 1 | 1 each | display only (REMFORM_JOIN and REMFORM_SPLIT above run before SEAL): `ss01` beads; `smcp`/`pcap` a-z to A-Z; `c2sc`/`c2pc` A-Z identity |
 
 Nesting depth is 1 (far below HarfBuzz's limit of 64). Glyph IDs are ordered so that each
 wildcard class is a few ID ranges, which keeps the sanitizer cost low (each chain wildcard WILD_t takes 2 ranges; WILD_READ takes 3, amended in D45). The GDEF ligature class holds
 the chain operands already read (`dH*`, `ptH`, `padH`), the row heads of `×` and the blank `bq`; the GDEF mark class holds the
-blank upper cells and the carry-save body cells of the `×` grid (D43, D53).
+blank upper cells and the carry-save body cells of the `×` grid (D43, D53). Since v3.0 the division grid adds its row
+heads and B digits to the ligature class and its null slots, final-row cells and comparison states to the mark class;
+its read and comparison passes use mark filtering sets (D58 draft).
 
 Post names (D49): every glyph the cmap does not reach is exported as `uniXXXX.<internal name>`. States of a typed character use that character's code point; rods, padding, grid cells and results use U+0020. A drawn result therefore never enters the text layer of a Quartz-made PDF. Shaping never reads glyph names.
 
@@ -317,15 +403,15 @@ Post names (D49): every glyph the cmap does not reach is exported as `uniXXXX.<i
 
 | font | glyphs | lookups (top-level) | subtables | rules | GSUB | TTF | WOFF2 |
 |---|---|---|---|---|---|---|---|
-| Regular | 3,166 | 137 (28) | 641 | 1,810 | 170,848 B | 332,012 B | 36,240 B |
-| Strict | 3,166 | 137 (28) | 644 | 1,813 | 171,288 B | 332,488 B | 36,624 B |
-| LCD | 3,166 (14 COLR) | 137 (28) | 641 | 1,810 | 170,848 B | 332,532 B | 36,352 B |
+| Regular | 4,005 | 163 (54) | 2,042 | 3,257 | 303,168 B | 492,356 B | 58,592 B |
+| Strict | 4,005 | 163 (54) | 2,045 | 3,260 | 303,626 B | 492,852 B | 58,912 B |
+| LCD | 4,005 (33 COLR) | 163 (54) | 2,042 | 3,257 | 303,168 B | 492,924 B | 58,888 B |
 
-(`build/*.stats.json`.) The stats file gives longest backtrack 174 and longest context 175; these two fields come from a formula in `build_font.py`, not from the compiled rules. History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB; D55 (+57 glyphs: barred digits, fraction state, 16 pending blocks; +2 lookups) 36.2 KB. Release fonts for v2.1 are Version 2.100. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
+(`build/*.stats.json`.) The release sizes are a little larger than the release candidate's (Regular WOFF2 58,228 B) because of the name strings (copyright, license); the shaping tables are byte-identical. The stats file gives longest backtrack 175 and longest context 176, measured on the compiled rules since v3.0 (before, a formula in `build_font.py` gave 174 and 175). The RT7 fix (one glyph for 100 hidden default-ignorables) costs +1 glyph, 0 lookups, 0 subtables, 0 rules, GSUB +2 B and TTF +1,252 B (Strict +1,256 B; the cmap's format 12 needs one group per TAG character); WOFF2 +128 B (Strict +252 B, LCD +472 B). v3.0 before the RT7 fix (tiered rods, keycap fix, `=?`, two-digit division) against v2.1: +838 glyphs, +26 lookups, GSUB +132,318 B, WOFF2 +21,860 B. The division grid alone (against `--div-digits 0`, the same tiered engine with `=?`): +595 glyphs, +19 lookups, subtables 744 → 2,042, GSUB +113,894 B, WOFF2 +18,764 B. `=?` alone (against `--qmark off`, the same tiered engine): +2 glyphs, +1 lookup, +1 rule, GSUB +44 B, TTF +284 B (WOFF2 +424 B in the release build; WOFF2 sizes of the two builds differ by a few hundred bytes with the timestamp, so read that figure loosely). History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB; D55 (+57 glyphs: barred digits, fraction state, 16 pending blocks; +2 lookups) 36.2 KB. Release fonts for v2.1 are Version 2.100; the v3.0 release-candidate fonts are Version 3.000. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
 
 ## Speed
 
-Median per line on HarfBuzz 15. The `+` and `−` figures are D53's (measured before and after the chain passes); the working-tree report was written during a loaded run, and its `short_add` is 256 µs against D53's 238 µs for `12+30=`. The `×` and `÷` figures are from `tests/reports/harfbuzz-Regular.json`, and D53 says they are unchanged.
+Median per line on HarfBuzz 15. Not re-measured for v3.0; the tiered rods' timings are in `research/v3-tiers-v2.md`. The `+` and `−` figures are D53's (measured before and after the chain passes); the working-tree report was written during a loaded run, and its `short_add` is 256 µs against D53's 238 µs for `12+30=`. The `×` and `÷` figures are from `tests/reports/harfbuzz-Regular.json`, and D53 says they are unchanged.
 
 | line | before D52/D53 | v2 release candidate |
 |---|---|---|
@@ -341,37 +427,44 @@ Packed `1+1=` uses 25.8% of HarfBuzz 15's op budget per expression (was 6.7%). v
 
 ## Test results
 
-Figures are from `tests/reports/*.json` as they stand in the working tree at the v2 release candidate (`97d7099` plus log edits); they match D53's list. Two caveats. The reports record fonts built in a sub-agent worktree. D53 records that sub-agent's run as ALL GREEN after the final control fix in `97d7099`; the orchestrator's full re-run on merged main was still in progress when this was written, so this section is the sub-agent run, and a new `run_all.sh` overwrites the reports.
+Figures are from `tests/reports/*.json` of the v3.0 release-candidate run (the fonts differ from the release fonts only in the `head` and `name` tables, D61) with `=?` and the two-digit division grid (`v3-rc`, `SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --no-safari --parallel --jobs=3`, 3 worker slots, ALL GREEN in about 28 min (1,655 s for the 22 parallel steps after the build), 0 skipped, on a shared machine; log `research/artifacts/v3/rc/run_all-parallel-no-safari-div.log`; the final RC run with real Safari is `research/artifacts/v3/rc/run_all-parallel-safari-final.log`: ALL GREEN, 0 SKIPPED). The build in that run reproduced the committed fonts byte for byte. The CoreText report is from a re-run of that step after it learned to measure the grid's inputs (`research/v3-div-v2.md` §11). The two caveats below are from the v2 release candidate and are kept for the record. Two caveats. The reports record fonts built in a sub-agent worktree. D53 records that sub-agent's run as ALL GREEN after the final control fix in `97d7099`; the orchestrator's full re-run on merged main was still in progress when this was written, so this section is the sub-agent run, and a new `run_all.sh` overwrites the reports.
 
 | suite | Regular | Strict |
 |---|---|---|
-| Structural invariants (`test_invariants.py`: features, lookup order, tables, zero advances with the 30-glyph pending allow-list, no ligature on visible glyphs (D55a), wildcard ranges, GDEF classes, RTL script records, LCD = Regular; TTF and decoded WOFF2) | 318 / 318 checks over the three fonts | |
-| HarfBuzz 15.0 (uharfbuzz), total; every shaping also asserted abort-free | **471,909 / 471,909, 0 aborts** | **471,954 / 471,954, 0 aborts** (includes the `div-decimal` suite of 20,920 per font and the `ss02` remainder check of 160,542 / 160,558) |
+| Structural invariants (`test_invariants.py`: features, lookup order, tables, zero advances with the 30-glyph pending allow-list, no ligature on visible glyphs (D55a), wildcard ranges, GDEF classes, RTL script records, LCD = Regular; TTF and decoded WOFF2) | 390 / 390 checks over the three fonts (the 3 sanitizer checks are skipped here and run as the sanitizer budget steps; since v3.0 one `0q` check per font file that the font, its display map and the build agree on `=?`, and the grid's `0d` checks and mark filtering sets) | |
+| HarfBuzz 15.0 (uharfbuzz), total; every shaping also asserted abort-free | **471,949 / 471,949, 0 aborts** | **471,994 / 471,994, 0 aborts** (includes the `div-decimal` suite of 20,920 per font, the `grid-merge` lines and the `ss02` remainder check of 160,560 / 160,576) |
+| … `=?` check (v3.0): every line decoded with the mark against the Oracle's marked rendering | 468,919 lines, 2,024 marks = 2,024 expected, 0 next to a result, 0 mismatches | 468,964 lines, 1,834 = 1,834, 0, 0 |
 | … exhaustive: every operand pair of 1 to 2 digits for all seven operator characters, every 3-digit A with a 1-digit B for `* × / ÷`, every 3-digit A with a 2-digit B for `*` | 224,700 | 224,700 |
 | … exhaustive chains (`exhaustive-chain`) | 10,431 | 10,431 |
-| … random 3,000 each: add, sub, mul, div, chain, chain-short, answer-guard; 10,425 length pairs; 776 edge; 77 chain-edge (Strict 62); 153 RT1, 185 RT4 and 110 RT5 hand-written lines; 20,920 div-decimal lines; 3,000 sign-context lines; 9,000 `=`-space-guard fuzz lines; multi-expression, text and noise lines | all pass | all pass, plus 44 strict run-split lines |
+| … random 3,000 each: add, sub, mul, div, chain, chain-short, answer-guard; 10,425 length pairs; 776 edge; 77 chain-edge (Strict 62); 153 RT1, 185 RT4, 110 RT5 and 16 RT6 hand-written lines; 20,920 div-decimal lines; 3,000 sign-context lines; 9,000 `=`-space-guard fuzz lines; multi-expression, text and noise lines | all pass | all pass, plus 44 strict run-split lines |
 | `rlig` off: untouched; `calt`/`rclt` off: still computes; Arabic context: result printed once; display features disjoint from `rlig` | see `harfbuzz-*.json` `feature_variants` | same |
 | hb-shape CLI (HarfBuzz 14.2.1), random sample | 2,500 / 2,500 | 2,500 / 2,500 |
-| CoreText (Swift `ctbatch`): oracle / glyph streams identical to HarfBuzz | 3,163 / 3,163 and 3,154 / 3,154 | same |
-| CoreText worst growth ratio (limit 64×, cap 128×) | 48.25× (`1+1=`, `1-2=`); `1*2=` 21.25×; `7/3=` 11.25×; `9÷3=` 10.75× | 38.8× (`=1+1=`); `=1*2=` 17.2×; `=7/3=` 9.2× |
-| Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 61,149 / 61,149 | 61,186 / 61,186 |
-| … pyftsubset and hb-subset copies (defaults, all code points) | 210 / 210 each | 210 / 210 each |
-| Glyph distinctness (`tests/glyph_distinctness.py`, in the outline-decoder step): each letter/digit pair differs by at least one full stroke, 126 px (D50) | 52 / 52 pairs; closest T~7 at 141 px | same |
-| Reachable coverage (`test_coverage.py` with `coverage_chain.py`, `coverage_reach.py`, `coverage_unreachable.py`; D44, D53) | 13,663 / 13,663 = 100% reachable, 3,113 proven unreachable of 16,776 defined mappings; 113,176 lines, 0 wrong | 13,663 / 13,663; 113,205 lines, 0 wrong |
-| Forced-abort sweep, uharfbuzz 15.0 (above) | fail-closed, 0 wrong of 5,191 aborted shapings | 0 wrong of 5,159 |
-| Abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (above) | 24 sweeps in all (6 versions × 2 fonts × plain/`ss02`), 185,723 cut shapings, 0 wrong; blocks only on 15.2.0 | same |
-| PDF text layer (`test_pdf_text.py`: Chrome CLI, WKWebView createPDF, Firefox BiDi print) | 27 / 27 on each engine | 18 / 18 on each engine |
+| CoreText (Swift `ctbatch`): oracle / glyph streams identical to HarfBuzz | 3,580 / 3,580 and 3,571 / 3,571 (v3.0 adds the `=?` lines, 646 marks = 646 expected, and the grid's lines) | 3,580 / 3,580 and 3,571 / 3,571 (246 marks = 246) |
+| CoreText worst growth ratio (limit 64×, cap 128×) | **59.6× (`1/10=`, the grid)**; `1*2=` 21.25×; `1+1=` 13.25× (48.25× in v2.1); `9÷3=` 10.75× | 49.83× (`=1/97=`); `=1*2=` 17.2×; `=1+1=` 10.8× (38.8× in v2.1) |
+| Independent **outline decoder** (reads only outlines, no glyph names or tables): full font | 61,219 / 61,219 | 61,256 / 61,256 |
+| … pyftsubset and hb-subset copies (defaults, all code points) | 226 / 226 each | 226 / 226 each |
+| Glyph distinctness (`tests/glyph_distinctness.py`, in the outline-decoder step): each letter/digit pair differs by at least one full stroke, 126 px (D50) | 273 / 273 letters (Latin, Greek, Cyrillic, Roman numerals); closest Э~3 at 132 px | same |
+| Reachable coverage (`test_coverage.py` with `coverage_chain.py`, `coverage_reach.py`, `coverage_unreachable.py`; D44, D53) | 20,237 / 20,237 = 100% reachable, 6,412 proven unreachable of 26,649 defined mappings (tier-aware model, and since v3.0 a model of the division grid, `tests/coverage_div.py`); 115,023 lines, 0 wrong | 20,237 / 20,237; 115,052 lines, 0 wrong |
+| Forced-abort sweep, uharfbuzz 15.0 (above) | fail-closed, 0 wrong of 16,714 aborted shapings (the corpus has the grid's lines since v3.0); `=?`: 0 MISLEADING, 0 FALSE_MARK; every cut in a grid lookup leaves `=?` | 0 wrong of 16,660; 0 / 0 |
+| Abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (above) | 24 sweeps in all (6 versions × 2 fonts × plain/`ss02`), 378,122 cut shapings, 0 wrong, 0 MISLEADING, 0 FALSE_MARK; a bare `=` only for cuts in GLUE, TAG and CONFIRM; blocks only on 15.2.0 | same |
+| PDF text layer (`test_pdf_text.py`: Chrome CLI, WKWebView createPDF, Firefox BiDi print) | 31 / 31 on each engine (v3.0 adds the grid's lines; `--qmark-lines` ran separately for the `=?` build: 30 / 30) | 21 / 21 on each engine |
+
+The RT7 fix (branch `rt7-fix`, one glyph for the hidden default-ignorables) was checked with single steps, not a
+full `run_all.sh`: invariants 393 / 393; HarfBuzz 471,988 / 471,988 (Regular) and 472,033 / 472,033 (Strict), 0 aborts,
+with the new `rt7` suite of 27 hand-written lines; CoreText 3,580 / 3,580 each; outline decoder 61,252 and 61,289,
+0 failures; canary OK; forced aborts 0 WRONG; coverage 20,237 / 20,237; 8 sanitizer walks fit
+(`research/RT7-fix.md`). The table above is the run before the fix.
 
 Both negative controls must fail, so that the tests can see the bugs: the v1 control (1,096 wrong of 26,444 aborted shapings) and the pre-D50 control on 15.2.0 (6,198 wrong).
 
 | other checks | result |
 |---|---|
-| HarfBuzz version matrix (`tests/test_hb_versions.py`, `hb-versions.json`): six builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0, both fonts, 500 cases per family | verdict PASS: 12 / 12 runs. Correctness 5,000 / 5,000 (Regular) and 5,044 / 5,044 (Strict) per version, 0 aborts. Packed lines: 172 per run, all correct on 3.4.0 and later; on 2.6.4, 170 correct and 2 blank (output cap, never wrong). Sanitizer budget on the worst formula: 8.06% (Regular), 8.07% (Strict) on 2.6.4; 4.76 to 4.77% on 3.4.0; 3.50 to 3.51% on 8.0.0 to 15.2.0 (limit 25%) |
+| HarfBuzz version matrix (`tests/test_hb_versions.py`, `hb-versions.json`): six builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0, both fonts, 500 cases per family | verdict PASS: 12 / 12 runs. Correctness 5,024 / 5,024 (Regular) and 5,068 / 5,068 (Strict) per version, 0 aborts. Packed lines: 172 per run, all correct on every version, 2.6.4 included (v2.1: 2 blank there, at the 2.x output cap; likely the shorter + / − frame, not separately measured; the packed lines hold no two-digit division, see the limits). Sanitizer budget on the worst formula: 10.84% (Regular), 10.83% (Strict) on 2.6.4; 5.80 to 5.81% on 3.4.0; 4.09 to 4.10% on 8.0.0 to 15.2.0 (limit 25%) |
 | … Arabic-script lines (183 per run) | Regular correct on 3.4.0 to 15.2.0; on 2.6.4 the 10 backwards-typed lines compute (known limit, D41). Strict shows no result on every version, 0 wrong |
-| Sanitizer headroom (D21, `tests/measure_sanitizer_budget.py`) | one walk is 641 (Regular) or 644 (Strict) subtables, 3.91% / 3.93% of the 16,384 cap; both fonts survive 25 extra complete re-walks before HarfBuzz would drop the GSUB (40 at D43) |
-| Browsers, in-page width check (`tests/browser/test.html`, `browsers.json`) | Chrome 100/100; Firefox 98/98; WebKit (WKWebView) 89/89 (width rows, including two leading-space signed rows added at D54, are listed as known); real Safari 17.6 (macOS 14.6.1) 89/89 |
-| Chrome **live typing** via CDP (character by character, backspace, edit in the middle), both fonts (`live-typing.json`) | 0 genuine failures. The negative control with GLUE removed fails 32 (required) |
-| Live typing, informational demo control (`live-typing.json`, `informational_demo_control`) | 9 of 9 cases fail, so the control detects the bug |
+| Sanitizer headroom (D21, `tests/measure_sanitizer_budget.py`) | one walk is 2,042 (Regular) or 2,045 (Strict) subtables, 12.46% / 12.48% of the 16,384 cap (744 / 747 before the division grid); both survive 8 extra complete re-walks, the gate of `measure_sanitizer_budget.py` (22 and 21 before the grid, 25 in v2.1, 40 at D43). The margin is small: 2,048 subtables is the most that keeps 8 walks |
+| Browsers, in-page width check (`tests/browser/test.html`, `browsers.json`) | v3.0 (with the `=?` and division-grid rows): Chrome 114/114; Firefox 112/112; WebKit (WKWebView) 103/103 (width rows, including two leading-space signed rows added at D54, are listed as known); real Safari not run for v3.0 (v2: 17.6, macOS 14.6.1, 89/89) |
+| Chrome **live typing** via CDP (character by character, backspace, edit in the middle), both fonts (`live-typing.json`) | 0 genuine failures (v3.0 adds the `=?` and the two-digit division typing cases). The negative control with GLUE removed fails 46 (required) |
+| Live typing, informational demo control (`live-typing.json`, `informational_demo_control`) | 12 of 12 cases fail, so the control detects the bug |
 | Live typing in Chrome, Firefox and WebKit (RT4-C: 14 scenarios, 3 editors; harness in `research/artifacts/rt4/`, not in `run_all.sh`) | every final state equals a freshly rendered element (D48, on the pre-fix build) |
 
 OTS (the sanitizer Chrome and Firefox run on web fonts) on all three WOFF2 and the GSUB-drop canary
@@ -387,6 +480,10 @@ Screenshots (checked by eye for v1 and at D43; not re-checked for the release ca
 `chrome-typing-{Regular,Strict,control}.png`, `chrome-typing-demo-{Regular,Strict}.png`,
 `chrome-typing-demo-no-media-rule-{Regular,Strict,Control}.png`.
 
+## License
+
+GlyphCalc is licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Copyright 2026 miri-san-so. The full text is in `OFL.txt` (at the repo root and in this folder). The license and copyright are also stored in the fonts (name IDs 0, 13 and 14). The designer and vendor URLs are empty while the repo is private.
+
 ## Rebuild and test
 
 Requirements: Python 3.12 with `fonttools`, `uharfbuzz`, `brotli`, `opentype-sanitizer`,
@@ -400,6 +497,10 @@ Without them `run_all.sh` prints a loud SKIPPED line for those steps.
 ```sh
 python3 src/build_font.py                       # all three fonts -> fonts/, build/*.fea/.json
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]
+python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain   # a variant engine (v2 single frame)
+python3 src/build_font.py --qmark off --variant-name Plain --output-dir /tmp/plain        # no `=?` (v2.1's '='; other drawings: --qmark wide|stacked|stacked:A..C)
+python3 src/build_font.py --div-digits 0 --variant-name OneDigitDiv --output-dir /tmp/onediv  # no division grid (one-digit divisors only)
+sh tests/run_all.sh --tiers-dir DIR [--parallel] ...  # every step on GlyphCalcTiers-* built into DIR (W1 from GLYPHCALC_TIER1_DIGITS)
 sh tests/run_all.sh                             # build + every test below (a few minutes)
 sh tests/run_all.sh --no-safari                 # skip the one Safari window
 sh tests/run_all.sh --no-safari --parallel      # same checks and reports, steps run concurrently (see below)

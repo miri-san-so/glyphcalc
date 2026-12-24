@@ -1466,7 +1466,170 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     (wording) are applied in this document.
 - **Status.** ADOPTED as a research result, merged to main (2574475). No font change. The proof is a regression check to re-run on
   any GSUB change to + / − (first: v3 tiered rods, §2.2).
-- **Numbering note:** D56 (tiered rods), D57 (`=?`) and D58 (multi-digit division) are drafts on their v3 branches; each gets its entry when it merges.
+- **Numbering note:** D56 (tiered rods), D57 (`=?`) and D58 (multi-digit division) follow below; D60 records the RT6 and RT7 rounds.
+
+## D56. v3: tiered rods for + and − (the default engine of v3.0)
+- **Source:** branch `v3-tiers` (research/v3-tiers-v2.md), merged onto `v3-rc`. Red team RT6-A (research/RT6-A-tiers.md).
+- **Before (v2.1):** every + / − expression gets the whole frame of R = W + F + 1 = 169 rods, and FETCH_1..4 read at
+  distance R + t + 2 = 171..174. `1+1=` grows to 193 glyphs (48.25×; Strict 38.8×). A line of 50 short sums costs 25.9% of
+  HarfBuzz 14.2.1's op budget. On HarfBuzz 2.6.4 two packed lines of the test family are blank (output cap, D38).
+- **After:**
+  - PAD writes a short frame of R1 = W1 + F + 1 = 29 rods (W1 = 20 integer digits). The short FETCH_1..4 read at
+    distance 31..34.
+  - Only when a top short rod reads a digit (`ovf1`, an operand with more than 20 integer digits) does EXPAND (Type 2)
+    insert the other 140 slots for that expression. UNHIDE (Type 1) restores its operands. FETCH_1L..4L (Type 8,
+    IgnoreLigatures, the v2.1 geometry on the long rod family) read the long columns.
+  - NORMALIZE handles both rod families, so carries cross the tier boundary unchanged. SEAL, REVEAL and the D51
+    pending blocks are untouched. W = 160 is unchanged.
+- **Invariant changes:**
+  - The top-level lookup list gains EXPAND, UNHIDE and FETCH_1L..4L between FETCH_4 and NORMALIZE. EXPAND and UNHIDE
+    are forward and make no nested call, so SEAL is still the last forward pass (D33, D51).
+  - The GDEF ligature class gains the short tier's hidden operands `hd{t}{P|N}_{v}`, `hpt{t}`, `hpad{t}` (88 glyphs).
+    They draw like the confirmed operand glyphs, so a cut between FETCH and UNHIDE shows the typed text.
+- **Evidence (MEASURED):**
+  - Tier-boundary suite 2,930 / 2,930; the exhaustive and random suites unchanged; CoreText streams identical to
+    HarfBuzz; six HarfBuzz versions pass; packed lines 172 / 172 on every version, 2.6.4 included (v2.1: 170 / 172).
+  - Forced-abort sweeps: 0 WRONG. RT6-A cut 315,863 budget cuts on Regular and Strict over six engines: 0 WRONG, no
+    misread caused by the tiers, tiers = v2.1 on every engine.
+  - The op budget can cut inside EXPAND or UNHIDE only on HarfBuzz 15.2 and newer (0 of 144,364 cuts on 14.2.1). On
+    2.6.4 to 14.2.1 only max_len stops there: 4,374 such stops, all no result (RT6-A A7, now documented).
+  - Speed (uharfbuzz 15.0, interleaved medians): `1+1=` 253 → 58 µs; a 4-operand chain 465 → 118 µs; 50 sums per
+    line 16.0 → 3.6 ms; 160 + 160 digits 9.0 → 7.5 ms. Growth of + / − 48.25× → 13.25×; the worst growth is now ×
+    (21.25×). Ops on 14.2.1 and 15.2.0 are about 4.7× lower for short sums and 4% higher for 160 + 160.
+  - Proof (D59 re-run): the v3.0 Regular font is PROVEN at n = 3 and n = 8 (the long tier on small frames; the transfer to
+    W = 160 is argued).
+- **Cost (Regular, v2.1 → tiers):** glyphs 3,166 → 3,405; lookups 137 → 143; GSUB 170,848 → 189,228 B; WOFF2
+  36,240 → 38,912 B. Worst sanitizer budget on 2.6.4: 7.90% for tiers alone (v2.1: 8.07%); the v3.0 font with the division grid reaches 10.84% (hb-versions) and 2,042 of the 2,048 subtables that keep 8 sanitizer walks.
+- **Variant build:** `build_font.py --tier1-digits 0` builds v2.1's single frame; `run_all.sh --tiers-dir DIR` runs
+  every step on a variant build.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The default of all three fonts; the user reviewed it and approved it.
+  The final RC run with real Safari is ALL GREEN (D61).
+
+## D57. v3: `=?` for an expression that got no result
+- **Source:** branch `v3-qmark` (research/v3-qmark-v2.md), merged onto `v3-rc`. Design chosen from a contact sheet.
+- **Before (v2.1):** a recognised expression with no result (an operand over its limit, an aborted shaping,
+  CoreText's growth cap) shows a bare `=`, the same as text that is not an expression.
+- **After:**
+  - A recognised `=` (CONFIRM's eqC, eqX, eqD0..eqD9, and the sealed eqDone) draws `=?` inside the `=`'s own cell
+    (`stacked:D`: a condensed `=` and a full-height `?` side by side; advance unchanged).
+  - REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL) turns a sealed `=` next to a visible result glyph into the
+    plain `eqShown`. So a plain `=` stands only next to the full, correct result.
+  - The display text stays `=` (post name `uni003D.*`), so copy, paste and PDF text read `=`.
+- **Design choice:** the two-cell drawing (`=` plus an underlined `?`) broke Apple PDFKit copy (26 / 30 lines). The
+  small `?` above the `=` was a dot at 20 px. `stacked:D` reads as `=?` from 12 px; PDF 30 / 30, PDFKit 30 / 30.
+- **Evidence (MEASURED):**
+  - 0 MISLEADING and 0 FALSE_MARK in 14 sweeps on the first build and in all 24 engine sweeps and both uharfbuzz
+    sweeps of v3.0 (HarfBuzz 2.6.4 to 15.2.0, both fonts, plain and `ss02`). Every cut in the tiered passes and in
+    NORMALIZE leaves `=?`.
+  - Invariants 327 / 327 at the time; version matrix pass; the proof shows `=?` as `=` plus a mark, so a mark left next
+    to a result breaks it (removing REVEAL_EQ: 27 / 27 shapes refuted).
+  - RT7 found one new problem: F5, `=?` beside a written answer after a host run split (FALSE_MARK, host split only).
+- **Cost:** +2 glyphs, +1 lookup, +44 B GSUB, no measurable time, no sanitizer change.
+- **Limits:** a bare `=` stays for cuts in GLUE, TAG and CONFIRM (12 to 13% of no-result `=`) and for × / ÷ with A over
+  20 digits; on HarfBuzz 15.2 and newer a `=?` can stand next to the correct result; the mark is visual only.
+- **Variant builds:** `--qmark off` builds the v2.1 `=`; `wide`, `stacked`, `stacked:A|B|C` stay buildable.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The default of all three fonts.
+
+## D58. v3: division by a two-digit divisor (grid, K = 2)
+- **Source:** branch `v3-div` (research/v3-div-v2.md), merged onto `v3-rc`. Red team RT6-B (research/RT6-B-div.md).
+- **Before (v2.1):** `/` and `÷` take one divisor digit; `1000/37=` shows nothing.
+- **After:**
+  - A of 1 to 20 digits divided by B of two typed digits (a leading zero is allowed) runs a non-restoring long
+    division on a grid of Type 8 passes, with 8 fraction phases after the integer phases.
+  - Display (user decision, option (c)): if the remainder repeats or reaches 0 within 8 fraction digits, the exact
+    decimal with the repetend barred (`1000/37=27.0̅2̅7̅`, `17/50=0.34`, `1/12=0.083̅`, `84/12=7`). Otherwise the first
+    8 digits, truncated, and the cut marker `…` (`1/97=0.01030927…`). `5/00=E`; a three-digit B shows nothing; a
+    one-digit B keeps D55; `ss02` shows `q r rem` for every division (`1000/37=27r1`).
+  - 19 new top-level lookups: KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_QREAD, KDIV_RREAD, KDIV_EQ0 to
+    KDIV_EQ8, KDIV_DECIDE, KDIV_STATUS, KDIV_FREAD (between MUL_READ and LOCAL) and KDIV_FORM (`ss02` only). The
+    comparisons run in a mark-filtered view, so each rule spells out its exact context.
+  - New glyphs: barred 0 and 9, the cut marker (`hCut`, `hsCut`, `resCut`) and the empty `hNull` under `ss02`.
+- **Abort rule:** FREAD writes the marker first, so it is the last result glyph and SEAL's end. No cut can show a
+  digit of a cut decimal without the marker.
+- **Rule added to the D51 family:** a sealed glyph draws a block only if its revealed form draws a character. A block
+  drawn for an empty glyph produced 520 WRONG (`▮▮▮▮▮1` for `0r1`) in the first round. The marker's sealed form draws three
+  small squares, which cannot be read as a digit or a point.
+- **K = 2 by measurement:** worst growth (`1/10=`) 59.6× at K = 2, 68.8× at K = 3, 78.0× at K = 4 (target 64×, cap 128×).
+  Option (a) (`q r rem`, K = 4) was built first and recommended at 21×; the user chose (c).
+- **Evidence (MEASURED, K = 2):**
+  - `test_div_v2`: 145,943 lines per style (exhaustive |A| ≤ 3 × |B| ≤ 2, with an independent property check of every
+    division and a mutation test), 0 failures. `run_all --no-safari --parallel` ALL GREEN, 0 SKIPPED.
+  - HarfBuzz 471,949 / 471,994 lines, 0 aborts; CoreText 3,580 / 3,580, streams identical, worst growth 59.6×.
+  - RT6-B on the K = 2, 4, 8 prototype: 0 WRONG and 0 MISREAD caused by the grid in 155,000 lines, 770,969 per-op
+    budget cuts and 36,732 max_len stops.
+  - 24 engine sweeps, 378,122 cut shapings, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; pending blocks only on 15.2.0.
+  - Proof (D59 re-run): the model loads the 48 `rlig` lookups including the grid; shipped Regular PROVEN at n = 3.
+- **Cost (Regular, tiers + `=?` → grid):** glyphs 3,409 → 4,004; lookups 144 → 163 (35 → 54 top-level); subtables
+  744 → 2,042; GSUB 189,272 → 303,166 B; WOFF2 39,336 → 58,100 B. Sanitizer: 8 full walks fit (12.46% of the
+  subtable cap). A grid division takes 0.6 to 1.7 ms. On HarfBuzz 2.x a line of about 23 to 28 or more short
+  two-digit divisions is blank (D38, fail-closed).
+- **Found in RT6-B and fixed:** B4 (the LCD build crashed with the flag), B5 (a K = 8 claim about 2.6.4 did not
+  reproduce; corrected) and B8 (the abort argument now says that only max_len cuts inside EXPAND on 14.2.1 and older).
+- **B3 (decided 24 Dec 2026):** dates such as `12/25=` compute (`0.48`), because v2.1's syntax now reaches two-digit
+  divisors. The user decided to keep v2.1's rule (D61). K = 3 needs a restructured grid.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The default of all three fonts with K = 2. Real Safari was run on the
+  RC (D61); DirectWrite is not run.
+
+## D60. RT6 and RT7: red-team rounds on v3
+- **Source:** RT6-A (tiered rods, research/RT6-A-tiers.md, branch `rt6-tiers`), RT6-B (division grid,
+  research/RT6-B-div.md, branch `rt6-div`) and RT7 (the v3.0 release candidate `3eff286`, research/RT7-rc.md, branch
+  `rt7-rc`).
+- **What held:**
+  - RT6-A: no WRONG and no misread caused by the tiers, 315,863 per-op cuts, tiers = v2.1 on every engine.
+  - RT6-B: no WRONG and no misread caused by the grid, 770,969 cuts, 106,656 guard-context pairs.
+  - RT7: about 820,000 abort cuts and 128,000 max_len stops with 0 MISLEADING, 209,000 FALSE_MARK fuzz lines with 0,
+    50,000 tier-boundary lines at 100%.
+- **Findings and dispositions:**
+
+| id | finding | disposition |
+|---|---|---|
+| RT6-A A2, RT6-B B2 | an uncovered keycap U+20E3 inside an operand starts a new operand (WRONG, Regular) | FIXED: U+20E3 and VS16 are inert covered glyphs; `1⃣000/7=` and `1️⃣2+3=` show nothing |
+| RT6-A A1, RT6-B B1 | host run splits (Firefox, WebKit) compute the piece after the split | documented; Strict |
+| RT6-A A3, RT6-B B6 | HarfBuzz 2.6.4 skips CGJ | documented (cosmetic) |
+| RT6-A A4 | Strict and U+061C show nothing | documented (fail-closed) |
+| RT6-A A5 | CoreText applies no GSUB on a 25,000-character line | documented (host limit) |
+| RT6-A A7, RT6-B B8 | only max_len cuts inside EXPAND on 14.2.1 and older | documented in the abort argument |
+| RT6-B B3 | dates (`12/25=`) compute as a two-digit division | DECIDED 24 Dec 2026: they compute (`12/25=0.48`), v2.1's rule is kept (D61) |
+| RT6-B B4 | the LCD build crashed with the grid flag | FIXED |
+| RT6-B B5 | the K = 8 claim about 2.6.4 | corrected (K = 8 is not shipped) |
+| RT7 F1 | hidden default ignorables (TAG U+E0020..E007F, FVS U+180B..180D, U+180F) split an expression inside one HarfBuzz run (WRONG, every HarfBuzz) | pre-existing since v2.1; FIXED in cf56b47: the 100 code points map to one inert zero-advance glyph `hiddenignorable` (0 new lookups or subtables); RT7's F1 sweep went from 636/2,550 (Regular) and 18/2,540 (Strict) WRONG to 0 on 2.6.4, 3.4.0, 14.2.1 and 15.2.0 (research/RT7-fix.md). Left documented: an invisible covered character beside the space before a written answer (`2+2=\u180b 5` shows `2+2=4 5`; VS16 too, since the keycap fix); closing it needs new subtables, user decision |
+| RT7 F2 | the keycap fix does not reach Chrome and Firefox (emoji fallback) | README host rules corrected by the rt7-fix agent |
+| RT7 F3, F4, F6, F8 | host run splits at invisible characters, answers after a split, RTL and wrapping | documented (host rules); Strict does not fully cover F4 |
+| RT7 F5 | `=?` beside a written answer after a host split (FALSE_MARK) | the one new v3 issue; host split only; documented |
+| RT7 F7 | CoreText over 10,240 UTF-16 units shows a bare `=` | documentation gap, now documented |
+| RT7 F9, F10 | HarfBuzz 2.6.4 skips VS16; PDF copy drops emoji parts | cosmetic |
+
+- **Also found:** the README host rules were wrong in places (rule 2's NBSP advice makes Strict compute in Firefox;
+  "a word joiner fails closed" holds only inside decimals). The rt7-fix agent corrects them.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The RT7 F1 fix is in (cf56b47); README host rules corrected (372ce9e). The remaining items are host
+  limits. B3 was decided (D61). The `2+2=X 5` case (an invisible covered character beside the space before a written
+  answer shows `2+2=4 5`) stays a documented known limit (D61).
+
+## D61. v3.0 release: user decisions and font metadata
+- **Source:** the user's review of the v3.0 RC on macOS, 24 Dec 2026 (morning); release commits 5ed17f4 (metadata) and
+  fe2725d (stats); the RC run `research/artifacts/v3/rc/run_all-parallel-safari-final.log`.
+- **Before:** v3.0 was a release candidate on `v3-rc`, pending the user's review. Two questions were open: dates without a
+  year (RT6-B B3) and the `2+2=X 5` guard case (D60). The fonts had no copyright, designer, manufacturer or license
+  strings, and the repo had no license file.
+- **After (user decisions):**
+  1. The `=?` drawing D (stacked:D) is the shipped drawing (D57).
+  2. Dates without a year, such as `12/25=`, compute (`0.48`). This keeps v2.1's rule and closes RT6-B B3.
+  3. `2+2=X 5` (an invisible covered character beside the space before a written answer shows `2+2=4 5`) stays a
+     documented known limit. Closing it would cost GSUB subtables.
+  4. The license is the SIL Open Font License 1.1, under the name miri-san-so.
+  5. v3.0 is tagged and merged into `main`.
+- **Font metadata (5ed17f4):** copyright "Copyright 2026 miri-san-so", designer and manufacturer "miri-san-so", the
+  OFL 1.1 license text and URL (name IDs 13 and 14, https://openfontlicense.org). `OFL.txt` is at the repo root and in
+  `glyphcalc/`. The designer and vendor URLs are empty on purpose while the repo is private.
+- **Evidence:**
+  - Only the `head` and `name` tables differ from the fully tested RC fonts; every shaping table is byte-identical.
+  - Release checks on the rebuilt fonts: invariants 393/393, canary OK, HarfBuzz 148,457/148,457, CoreText 3,580/3,580
+    (glyph streams identical to HarfBuzz).
+  - The full suite that counts is the RC run with real Safari (`run_all-parallel-safari-final.log`): ALL GREEN, 0 SKIPPED.
+  - Release sizes (`glyphcalc/build/*.stats.json`): WOFF2 Regular 58,592 B, Strict 58,912 B, LCD 58,888 B; TTF 492,356 B,
+    492,852 B, 492,924 B. The Regular WOFF2 grew from the RC's 58,228 B because of the name strings.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). Next is v3.1: GSUB compaction, smaller fonts and 3-digit division
+  (research branches `v3-compact` and `v3-size`).
 
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,

@@ -1,0 +1,16 @@
+{
+  "font": "<scratch>/run_all-tiers/GlyphCalcTiers-Regular.ttf",
+  "gsub_bytes": 189224,
+  "lookup_list_entries": 143,
+  "subtables_per_full_walk": 743,
+  "subtable_cap": 16384,
+  "subtable_cap_used_percent": 4.53,
+  "extra_full_aliases_until_gsub_dropped": 22,
+  "full_walks_that_fit": 22,
+  "headroom_factor": 22,
+  "budget_used_percent_upper_bound": 4.55,
+  "subtables_visited_at_drop": 17089,
+  "binding_limit_at_drop": "subtable cap (16384)",
+  "gsub_bytes_at_drop": 195516,
+  "hb_shape_cli_agrees": true
+}

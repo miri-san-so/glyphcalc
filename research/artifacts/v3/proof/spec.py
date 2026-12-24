@@ -11,8 +11,10 @@ every diagram linear in W (research/v3-proof.md §4 explains why a left-to-right
 
 Specification: the line followed by the exact result of integer arithmetic, written as decimal
 text without leading zeros and with '-' (ASCII hyphen) when negative, i.e.
-``text + str(int(A) op int(B))``; an overflow shape is followed by nothing. testlib's Oracle says
-the same thing on this slice; check_spec_against_oracle tests that.
+``text + str(int(A) op int(B))``; an overflow shape is followed by nothing, or, in a `=?` build (v3 item 2.8,
+D57: the `=` is recognised but gets no result), by constants.QMARK_SENTINEL only (prove_addsub.load_display shows
+the `=?` glyphs as '=' plus that sentinel). testlib's Oracle says the same thing on this slice (render with
+mark_qmark for a `=?` build); check_spec_against_oracle tests that.
 """
 
 import mdd
@@ -25,7 +27,7 @@ TRUE = mdd.TRUE
 class Shape:
     """One layout of the slice: operand lengths and operator."""
 
-    def __init__(self, left_length, right_length, operator_char, overflow_width=None):
+    def __init__(self, left_length, right_length, operator_char, overflow_width=None, qmark=False):
         """Create a shape and its variable order.
 
         Args:
@@ -33,12 +35,14 @@ class Shape:
             right_length: digits of B.
             operator_char: '+', '-' or U+2212.
             overflow_width: W when an operand longer than W must give no result, else None.
+            qmark: True for a `=?` build: an overflow shape's '=' shows the mark (QMARK_SENTINEL), no result.
         """
         try:
             self.left_length = left_length
             self.right_length = right_length
             self.operator_char = operator_char
             self.overflow = overflow_width is not None and max(left_length, right_length) > overflow_width
+            self.marked_overflow = self.overflow and bool(qmark)
             self.left_levels = {}
             self.right_levels = {}
             level = 0
@@ -172,9 +176,11 @@ class Specification:
             raise RuntimeError(f"Specification({shape.label()}) failed: {error}") from error
 
     def build_result_length(self):
-        """Return the partition of len(result text) (0 for an overflow shape)."""
+        """Return the partition of len(result text) (0 for an overflow shape, 1 (the `=?` sentinel) for a marked one)."""
         try:
             manager = self.manager
+            if self.shape.marked_overflow:
+                return {len(pc.constants.QMARK_SENTINEL): TRUE}
             if self.shape.overflow:
                 return {0: TRUE}
             lengths = {}
@@ -206,6 +212,8 @@ class Specification:
         """
         try:
             manager = self.manager
+            if self.shape.marked_overflow:
+                return TRUE if index == 0 and character == pc.constants.QMARK_SENTINEL else FALSE
             guard = FALSE
             if index == 0 and character == pc.NEGATIVE_SIGN_CHAR:
                 guard = self.negative
@@ -237,7 +245,7 @@ class Specification:
                 raise ValueError("no result length covers the assignment")
             characters = []
             for index in range(length):
-                for character in pc.NEGATIVE_SIGN_CHAR + pc.DIGIT_CHARS:
+                for character in pc.NEGATIVE_SIGN_CHAR + pc.DIGIT_CHARS + pc.constants.QMARK_SENTINEL:
                     if manager.evaluate(self.expected_char_guard(length, index, character), assignment):
                         characters.append(character)
                         break
@@ -258,13 +266,14 @@ class Specification:
             raise RuntimeError(f"roots failed: {error}") from error
 
 
-def slice_shapes(width, overflow_width=None, operator_chars=pc.OPERATOR_CHARS):
+def slice_shapes(width, overflow_width=None, operator_chars=pc.OPERATOR_CHARS, qmark=False):
     """Return every shape with operands of 1..width digits (and W+1 overflow shapes if asked).
 
     Args:
         width: largest operand length proven.
         overflow_width: the font's W, to add the shapes with one operand of W+1 digits; or None.
         operator_chars: operators to include.
+        qmark: True for a `=?` build (prove_addsub.display_has_qmark): overflow shapes expect the mark.
     """
     try:
         shapes = []
@@ -275,7 +284,7 @@ def slice_shapes(width, overflow_width=None, operator_chars=pc.OPERATOR_CHARS):
                     longest = max(left_length, right_length)
                     if longest <= width or (overflow_width is not None and longest == overflow_width + 1
                                             and min(left_length, right_length) <= width):
-                        shapes.append(Shape(left_length, right_length, operator_char, overflow_width))
+                        shapes.append(Shape(left_length, right_length, operator_char, overflow_width, qmark))
         return shapes
     except Exception as error:
         raise RuntimeError(f"slice_shapes failed: {error}") from error

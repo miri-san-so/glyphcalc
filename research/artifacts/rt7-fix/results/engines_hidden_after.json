@@ -1,0 +1,186 @@
+{
+ "Regular 2.6.4": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 2550
+  },
+  "states": {
+   "result_plain": 792,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 56,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 861,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Regular 3.4.0": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 2550
+  },
+  "states": {
+   "result_plain": 792,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 56,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 861,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Regular 14.2.1": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 2550
+  },
+  "states": {
+   "result_plain": 792,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 56,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 861,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Regular 15.2.0": {
+  "lines": 2550,
+  "outcomes": {
+   "correct": 2550
+  },
+  "states": {
+   "result_plain": 792,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 56,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 861,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 2.6.4": {
+  "lines": 2540,
+  "outcomes": {
+   "correct": 2540
+  },
+  "states": {
+   "result_plain": 547,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 7,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 3.4.0": {
+  "lines": 2540,
+  "outcomes": {
+   "correct": 2540
+  },
+  "states": {
+   "result_plain": 547,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 7,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 14.2.1": {
+  "lines": 2540,
+  "outcomes": {
+   "correct": 2540
+  },
+  "states": {
+   "result_plain": 547,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 7,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ },
+ "Strict 15.2.0": {
+  "lines": 2540,
+  "outcomes": {
+   "correct": 2540
+  },
+  "states": {
+   "result_plain": 547,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 0,
+   "no_result_unmarked": 0,
+   "unfinished_marked": 52,
+   "unfinished_unmarked": 0,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "wrong": [],
+  "cosmetic": [],
+  "false_mark": [],
+  "differs_v21": 7,
+  "wrong_count": 0,
+  "cosmetic_count": 0
+ }
+}

@@ -1,0 +1,171 @@
+{
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/qmark/qmark-fonts/GlyphCalc-Regular.ttf",
+ "style": "Regular",
+ "boundary": "loose",
+ "max_digits": 20,
+ "seed": 20261223,
+ "harfbuzz_in_process": "15.0.0",
+ "suites": {
+  "add": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "sub": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "mul": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "div": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "lengths": {
+   "cases": 10425,
+   "passed": 10425,
+   "aborts": 0,
+   "failures": []
+  },
+  "maxlen": {
+   "cases": 60,
+   "passed": 60,
+   "aborts": 0,
+   "failures": []
+  },
+  "edge": {
+   "cases": 776,
+   "passed": 776,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt1": {
+   "cases": 153,
+   "passed": 153,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt4": {
+   "cases": 185,
+   "passed": 185,
+   "aborts": 0,
+   "failures": []
+  },
+  "rt5": {
+   "cases": 110,
+   "passed": 110,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain-short": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "chain-edge": {
+   "cases": 77,
+   "passed": 77,
+   "aborts": 0,
+   "failures": []
+  },
+  "answer-guard": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "multi": {
+   "cases": 100,
+   "passed": 100,
+   "aborts": 0,
+   "failures": []
+  },
+  "guard": {
+   "cases": 900,
+   "passed": 900,
+   "aborts": 0,
+   "failures": []
+  },
+  "text": {
+   "cases": 100,
+   "passed": 100,
+   "aborts": 0,
+   "failures": []
+  },
+  "sign-context": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "noise": {
+   "cases": 300,
+   "passed": 300,
+   "aborts": 0,
+   "failures": []
+  },
+  "div-decimal": {
+   "cases": 20920,
+   "passed": 20920,
+   "aborts": 0,
+   "failures": []
+  }
+ },
+ "seconds_in_process": 25.07,
+ "hb_shape_cli": {
+  "cases": 2500,
+  "passed": 2500,
+  "failures": []
+ },
+ "feature_variants": {
+  "cases": 30,
+  "failures": []
+ },
+ "bead_display": {
+  "cases": 3000,
+  "passed": 3000,
+  "failures": []
+ },
+ "remainder_form": {
+  "cases": 52086,
+  "passed": 52086,
+  "failures": []
+ },
+ "qmark": {
+  "lines": 91092,
+  "marks_expected": 529,
+  "marks_seen": 529,
+  "marks_next_to_result": 0,
+  "mismatches": 0
+ },
+ "median_shaping_microseconds": {
+  "add": 1336.6,
+  "sub": 333.8,
+  "mul": 442.4,
+  "div": 86.8,
+  "div_17_5": 28.5,
+  "div_22_7": 31.5,
+  "mul_grid": 5055.9,
+  "mul_512": 405.3,
+  "short_add": 292.3
+ },
+ "total_cases": 94122,
+ "total_failures": 0,
+ "total_aborts": 0
+}

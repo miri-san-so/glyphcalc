@@ -84,9 +84,12 @@ SUBTRACTION_CHARS = constants.OPERATOR_CHARS[constants.OPERATOR_SUB]
 ALL_OPERATOR_CHARS = ADD_SUB_OPERATORS + MUL_OPERATORS + DIV_OPERATORS
 DIGIT_ANY_CHARS = DIGITS + constants.FULLWIDTH_DIGIT_CHARS + constants.FOREIGN_DIGIT_CHARS + constants.NUMBER_FORM_CHARS
 SPACE_RUN_BLOCKER_CHARS = DIGIT_ANY_CHARS + constants.SPACE_RUN_BLOCKER_CHARS
-# HarfBuzz's hb_unicode_funcs_t::is_default_ignorable (hb-unicode.hh), as code-point ranges.
+# HarfBuzz's hb_unicode_funcs_t::is_default_ignorable (hb-unicode.hh), as code-point ranges. RT7 F1: U+180F
+# (FVS4, default-ignorable since Unicode 14) is in it in HarfBuzz 15.2.0 (0x180B..0x180F) and not in 2.6.4 to 14.2.1
+# (0x180B..0x180E). The newer range is used: the font covers U+180F (constants.HIDDEN_IGNORABLE_CHARS), so it is
+# never transparent, and its shared glyph decodes as the typed character on every release.
 DEFAULT_IGNORABLE_RANGES = (
-    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x17B4, 0x17B5), (0x180B, 0x180E),
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x17B4, 0x17B5), (0x180B, 0x180F),
     (0x200B, 0x200F), (0x202A, 0x202E), (0x2060, 0x206F), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
     (0xFFF0, 0xFFF8), (0x1D173, 0x1D17A), (0xE0000, 0xE0FFF),
 )
@@ -109,7 +112,8 @@ class OperandWidths(int):
     below can size + / - operands by W and x / / operands by N."""
 
     def __new__(cls, max_digits, addsub_digits=None, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL):
+                chain_operands=constants.DEFAULT_CHAIN_OPERANDS, division_form=constants.DIVISION_FORM_DECIMAL,
+                div_digits=1):
         """Create the value.
 
         Args:
@@ -118,6 +122,8 @@ class OperandWidths(int):
             fraction_digits: F, fraction digits of a + / - operand (D-SYNTAX; 0: no decimals).
             chain_operands: M, operands of a + / - chain (D-SYNTAX; 2: pairs only).
             division_form: DIVISION_FORM_DECIMAL (D55) or DIVISION_FORM_REMAINDER (fonts before D55).
+            div_digits: K, the longest divisor of / (1 in the shipped fonts; the v3 prototype built with
+                --div-digits K divides by 2..K digits on a grid, research/v3-div-v2.md).
         """
         try:
             value = int.__new__(cls, max_digits)
@@ -125,6 +131,7 @@ class OperandWidths(int):
             value.fraction = int(fraction_digits)
             value.chain = int(chain_operands)
             value.division = division_form
+            value.divisor = int(div_digits)
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -143,11 +150,22 @@ def addsub_width(max_digits):
 
 
 def default_widths():
-    """Return the widths of the shipped fonts (N = 20, W = 169)."""
+    """Return the widths of the shipped fonts (N = 20, W = 169; K = constants.DEFAULT_DIV_DIGITS, 1 unless a
+    test tree makes the multi-digit division grid the default build, research/v3-div-v2.md)."""
     try:
-        return OperandWidths(constants.DEFAULT_MAX_DIGITS, constants.DEFAULT_ADDSUB_DIGITS)
+        return OperandWidths(constants.DEFAULT_MAX_DIGITS, constants.DEFAULT_ADDSUB_DIGITS,
+                             div_digits=constants.DEFAULT_DIV_DIGITS or 1)
     except Exception as error:
         raise RuntimeError(f"default_widths failed: {error}") from error
+
+
+def fonts_div_digits():
+    """Return K of the built fonts in fonts/ (their Regular display map), or 1 for main's build (v3 item 2.1)."""
+    try:
+        with open(constants.font_paths(constants.STYLE_REGULAR)["display_map"], encoding="utf-8") as display_file:
+            return json.load(display_file).get(constants.DISPLAY_KEY_DIV_DIGITS) or 1
+    except Exception as error:
+        raise RuntimeError(f"fonts_div_digits failed: {error}") from error
 
 
 def operand_width(max_digits, operator_char):
@@ -294,6 +312,7 @@ class Oracle:
         """
         try:
             self.max_digits = int(max_digits)
+            self.div_digits = getattr(max_digits, "divisor", 1)
             self.division_form = division_form or getattr(max_digits, "division", constants.DIVISION_FORM_DECIMAL)
             if self.division_form not in constants.DIVISION_FORMS:
                 raise ValueError(f"unknown division form {self.division_form!r}")
@@ -633,11 +652,27 @@ class Oracle:
             _start, left_text, operator_char, right_text = multiplicative
             if len(left_text) > self.max_digits:
                 return False
-            if operator_char in DIV_OPERATORS and len(right_text) != 1:
+            if operator_char in DIV_OPERATORS and not 1 <= len(right_text) <= self.div_digits:
                 return False
             return self.right_guard_ok(text, equal_index + 1)
         except Exception as error:
             raise RuntimeError(f"starts_expression failed: {error}") from error
+
+    def form_of(self, right_text):
+        """Return the division form of a divisor: the v3 grid (B of 2..K digits, research/v3-div-v2.md,
+        display option (c)) shows the decimal cut after KDIV_FRACTION_DIGITS digits unless it ends or
+        repeats within them (`1/97=0.01030927…`, `1000/37=27.0̅2̅7̅`), and the remainder form under ss02;
+        a one-digit B shows the oracle's form.
+
+        Args:
+            right_text: digits of B.
+        """
+        try:
+            if len(right_text) >= constants.KDIV_MIN_DIVISOR_DIGITS and self.division_form == constants.DIVISION_FORM_DECIMAL:
+                return constants.DIVISION_FORM_CUT
+            return self.division_form
+        except Exception as error:
+            raise RuntimeError(f"form_of({right_text!r}) failed: {error}") from error
 
     def operands_ok(self, left_text, operator_char, right_text):
         """Return True if the operand lengths of a two-operand integer expression are allowed.
@@ -652,7 +687,7 @@ class Oracle:
                 # The soroban grid (D43): A and B each 1..N digits.
                 return 1 <= len(left_text) <= self.max_digits and 1 <= len(right_text) <= self.max_digits
             if operator_char in DIV_OPERATORS:
-                return 1 <= len(left_text) <= self.max_digits and len(right_text) == 1
+                return 1 <= len(left_text) <= self.max_digits and 1 <= len(right_text) <= self.div_digits
             return 1 <= len(left_text) <= self.addsub_digits and 1 <= len(right_text) <= self.addsub_digits
         except Exception as error:
             raise RuntimeError(f"operands_ok failed: {error}") from error
@@ -696,7 +731,7 @@ class Oracle:
                             and self.left_boundary_ok(text, start) \
                             and self.right_guard_ok(text, equal_index + 1):
                         found.append((equal_index + 1, compute_result(left_text, operator_char, right_text,
-                                                                      self.division_form)))
+                                                                      self.form_of(right_text))))
                     continue
                 chain = self.parse_additive(text, equal_index)
                 if chain is None or not self.chain_is_valid(chain):
@@ -710,19 +745,97 @@ class Oracle:
         except Exception as error:
             raise RuntimeError(f"expressions_in({text!r}) failed: {error}") from error
 
-    def render(self, text, mark_results=False):
+    def chain_is_recognised(self, chain):
+        """Return True if CONFIRM recognises this chain whatever its integer widths (v3 item 2.8): TAG
+        tags it (operand count, fractions) and the hyphen guard holds. A recognised chain that is too wide
+        gets no result (ZEROS kills its rods); a qmark font shows its '=' as `=?`.
+
+        Args:
+            chain: AdditiveChain.
+        """
+        try:
+            if not self.chain_is_taggable(chain):
+                return False
+            for left_operator, right_operator in zip(chain.operators, chain.operators[1:]):
+                if left_operator == constants.CHAR_HYPHEN and right_operator == constants.CHAR_HYPHEN:
+                    return False
+            return True
+        except Exception as error:
+            raise RuntimeError(f"chain_is_recognised failed: {error}") from error
+
+    def unfinished_equals(self, text):
+        """Return the indexes of every '=' of a recognised expression that gets no result (v3 item 2.8):
+        a + - chain with an integer part over W, or x with A of 1..N digits and B over N digits, with every
+        boundary and guard rule of ``expressions``. A qmark font draws exactly these '=' as `=?` when the
+        shaping finishes. (x or / with A over N digits is NOT recognised: TAG stops counting at N + 1.)
+
+        Uncovered default-ignorables are removed first on engines that skip them, as in ``expressions``.
+
+        Args:
+            text: input line.
+        """
+        try:
+            if self.skips_ignorables and any(is_transparent(character) for character in text):
+                kept = [index for index, character in enumerate(text) if not is_transparent(character)]
+                stripped = "".join(text[index] for index in kept)
+                return [kept[index] for index in self.unfinished_equals_in(stripped)]
+            return self.unfinished_equals_in(text)
+        except Exception as error:
+            raise RuntimeError(f"unfinished_equals({text!r}) failed: {error}") from error
+
+    def unfinished_equals_in(self, text):
+        """Return unfinished_equals for a line that holds no transparent character.
+
+        Args:
+            text: input line.
+        """
+        try:
+            if self.boundary_mode == constants.BOUNDARY_STRICT and guessed_right_to_left(text):
+                return []
+            found = []
+            for equal_index, character in enumerate(text):
+                if character != constants.CHAR_EQUAL:
+                    continue
+                multiplicative = self.multiplicative_at(text, equal_index)
+                if multiplicative is not None:
+                    start, left_text, operator_char, right_text = multiplicative
+                    if operator_char in MUL_OPERATORS and 1 <= len(left_text) <= self.max_digits \
+                            and len(right_text) > self.max_digits \
+                            and self.left_boundary_ok(text, start) \
+                            and self.right_guard_ok(text, equal_index + 1):
+                        found.append(equal_index)
+                    continue
+                chain = self.parse_additive(text, equal_index)
+                if chain is None or not self.chain_is_recognised(chain) or self.chain_is_valid(chain):
+                    continue
+                if not self.left_boundary_ok(text, chain.start_index, signed=chain.sign_char is not None):
+                    continue
+                if not self.right_guard_ok(text, chain.end_index):
+                    continue
+                found.append(equal_index)
+            return found
+        except Exception as error:
+            raise RuntimeError(f"unfinished_equals_in({text!r}) failed: {error}") from error
+
+    def render(self, text, mark_results=False, mark_qmark=False):
         """Return what a correct GlyphCalc font must display for one line of text.
 
         Args:
             text: input line.
             mark_results: wrap each inserted result in RESULT_OPEN / RESULT_CLOSE.
+            mark_qmark: put QMARK_SENTINEL after every recognised '=' without a result (what a qmark font
+                draws as `=?`, v3 item 2.8).
         """
         try:
+            insertions = [(end, f"{RESULT_OPEN}{result}{RESULT_CLOSE}" if mark_results else result)
+                          for end, result in self.expressions(text)]
+            if mark_qmark:
+                insertions += [(index + 1, constants.QMARK_SENTINEL) for index in self.unfinished_equals(text)]
             pieces = []
             cursor = 0
-            for end, result in self.expressions(text):
+            for end, inserted in sorted(insertions, key=lambda insertion: insertion[0]):
                 pieces.append(text[cursor:end])
-                pieces.append(f"{RESULT_OPEN}{result}{RESULT_CLOSE}" if mark_results else result)
+                pieces.append(inserted)
                 cursor = end
             pieces.append(text[cursor:])
             return "".join(pieces)
@@ -782,6 +895,84 @@ def multiplicative_order(base, modulus):
         raise RuntimeError(f"multiplicative_order({base}, {modulus}) failed: {error}") from error
 
 
+def decimal_periods(remainder, right_value):
+    """Return (pre-period, period) of remainder / right_value by number theory (D55): with
+    q = d / gcd(r, d), the pre-period is the larger exponent of 2 and 5 in q, the period the
+    multiplicative order of 10 modulo q without its factors 2 and 5 (0 when that part is 1).
+
+    Args:
+        remainder: 1 <= r < right_value.
+        right_value: B >= 2.
+    """
+    try:
+        reduced = right_value // math.gcd(remainder, right_value)
+        exponents, core = {}, reduced
+        for prime in PRE_PERIOD_PRIMES:
+            exponents[prime] = 0
+            while core % prime == 0:
+                core //= prime
+                exponents[prime] += 1
+        pre_period = max(exponents.values())
+        period = 0 if core == 1 else multiplicative_order(constants.RADIX, core)
+        return pre_period, period
+    except Exception as error:
+        raise RuntimeError(f"decimal_periods({remainder}, {right_value}) failed: {error}") from error
+
+
+def grid_interaction_lines(max_digits, prefix):
+    """Return the lines where the v3.0 division grid meets the other v3.0 items (tiers, `=?`, the cut marker): a
+    grid division next to + / - sums on the long tier, A of N digits (computes) and of N+1 digits (not
+    recognised: a bare '='), an over-limit x (`=?`) beside a grid result, and a typed U+2026 next to a result
+    and to the cut marker. Empty unless the build has the grid (K >= 2 in ``max_digits.divisor``).
+
+    Args:
+        max_digits: OperandWidths of the build.
+        prefix: strict sentinel or nothing.
+    """
+    try:
+        if getattr(max_digits, "divisor", 1) < constants.KDIV_MIN_DIVISOR_DIGITS:
+            return []
+        widest = "9" * int(max_digits)
+        too_wide = "9" * (int(max_digits) + 1)
+        long_tier = "1" * (constants.DEFAULT_TIER1_DIGITS + 5)
+        ellipsis = constants.CHAR_ELLIPSIS
+        return [
+            f"{prefix}{long_tier}+1= {prefix}{widest}/37= {prefix}{too_wide}/37= end",
+            f"{prefix}{too_wide}+1= {prefix}1/97= {prefix}{widest}/99=",
+            f"{prefix}{widest}/12= {prefix}{long_tier}-{long_tier}9=",
+            f"{prefix}3\u00d7{too_wide}= {prefix}1000/37= {prefix}1/97=",
+            f"{prefix}1/97={ellipsis} {prefix}1000/37=",
+            f"a{ellipsis}b {prefix}17/50= {ellipsis} {prefix}1/81=",
+        ]
+    except Exception as error:
+        raise RuntimeError(f"grid_interaction_lines failed: {error}") from error
+
+
+def cut_decimal_quotient(left_value, right_value, fraction_digits=constants.KDIV_FRACTION_DIGITS):
+    """Return the display of left_value / right_value for a grid divisor (display option (c)).
+
+    The exact decimal of decimal_quotient when the expansion ends or repeats within ``fraction_digits``
+    digits (pre-period + period <= fraction_digits); otherwise the integer part, the point, the first
+    ``fraction_digits`` fraction digits truncated (not rounded) and CHAR_ELLIPSIS.
+
+    Args:
+        left_value: A >= 0.
+        right_value: B >= 1.
+        fraction_digits: F.
+    """
+    try:
+        quotient, remainder = divmod(left_value, right_value)
+        if not remainder:
+            return str(quotient)
+        pre_period, period = decimal_periods(remainder, right_value)
+        if pre_period + period <= fraction_digits:
+            return decimal_quotient(left_value, right_value)
+        digits = str(remainder * constants.RADIX ** fraction_digits // right_value).rjust(fraction_digits, "0")
+        return f"{quotient}{constants.CHAR_PERIOD}{digits}{constants.CHAR_ELLIPSIS}"
+    except Exception as error:
+        raise RuntimeError(f"cut_decimal_quotient({left_value}, {right_value}) failed: {error}") from error
+
+
 def decimal_quotient(left_value, right_value):
     """Return the exact decimal of left_value / right_value in standard form (D55), repetend digits
     each followed by U+0305.
@@ -839,7 +1030,8 @@ def compute_result(left_text, operator_char, right_text, division_form=constants
         left_text: digits of A.
         operator_char: the operator character as typed.
         right_text: digits of B.
-        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
+        division_form: DIVISION_FORM_DECIMAL (exact decimal, D55), DIVISION_FORM_CUT (a grid divisor of the
+            v3 prototype: cut_decimal_quotient) or DIVISION_FORM_REMAINDER (ss02, `3r2`).
     """
     try:
         left_value, right_value = int(left_text), int(right_text)
@@ -854,6 +1046,8 @@ def compute_result(left_text, operator_char, right_text, division_form=constants
                 return constants.DISPLAY_ERROR
             if division_form == constants.DIVISION_FORM_DECIMAL:
                 return decimal_quotient(left_value, right_value)
+            if division_form == constants.DIVISION_FORM_CUT:
+                return cut_decimal_quotient(left_value, right_value)
             quotient, remainder = divmod(left_value, right_value)
             return str(quotient) + (f"{constants.DISPLAY_REMAINDER}{remainder}" if remainder else "")
         raise ValueError(f"unknown operator {operator_char!r}")
@@ -875,12 +1069,25 @@ def expected_rendering(text, oracle, mark_results=False):
         raise RuntimeError(f"expected_rendering failed on {text!r}: {error}") from error
 
 
+def top_level_lookups(display_path):
+    """Return the top-level lookup names of a build, from its display map (build_options).
+
+    Args:
+        display_path: path of the .display.json file.
+    """
+    try:
+        return build_options(display_path)[0]
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({display_path}) failed: {error}") from error
+
+
 def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
     """Return (widths, glyph name -> displayed text) written by the font builder.
 
     ``widths`` is an OperandWidths: N as an int, W as ``.addsub`` (v1 maps have no W: W = N).
 
-    The map gains the key RESULT_GLYPHS_KEY (a set of visible result glyph names).
+    The map gains the key RESULT_GLYPHS_KEY (a set of visible result glyph names) and QMARK_GLYPHS_KEY (the
+    glyphs a `=?` font draws as `=?`; empty for a `--qmark off` build).
 
     Args:
         display_path: path of the .display.json file.
@@ -890,18 +1097,88 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             payload = json.load(display_file)
         display_map = dict(payload["display"])
         display_map[RESULT_GLYPHS_KEY] = frozenset(payload.get("result_glyphs", ()))
+        # v3 item 2.8, D57: the '=' glyphs a qmark build draws as `=?` (empty for a `--qmark off` build).
+        display_map[QMARK_GLYPHS_KEY] = frozenset(payload.get(constants.DISPLAY_KEY_QMARK_GLYPHS, ()))
+        # Cells the `=?` mark adds (wide 1, stacked 0); maps of the first, wide-only prototype lack the key.
+        display_map[QMARK_CELLS_KEY] = payload.get(constants.DISPLAY_KEY_QMARK_CELLS,
+                                                   1 if display_map[QMARK_GLYPHS_KEY] else 0)
         # Display maps written before the v2 syntax (D-SYNTAX) have no F / M: pairs of integers only; maps
         # written before D55 have no division form: those fonts show the remainder form (`17/5=3r2`).
         widths = OperandWidths(payload["max_digits"], payload.get("addsub_digits"),
                                payload.get("fraction_digits", 0), payload.get("chain_operands", 2),
-                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER))
+                               payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER),
+                               payload.get(constants.DISPLAY_KEY_DIV_DIGITS) or 1)
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
 
 
+def tiers_font_paths(build_dir, style_name):
+    """Return the artefact paths (ttf, woff2, fea, display_map, stats) of a tiered-rod prototype build.
+
+    The v3 prototype (research/v3-tiers-v2.md) is built with `build_font.py --tier1-digits W1
+    --output-dir DIR` as DIR/GlyphCalcTiers-<style>.*; same keys as constants.font_paths.
+
+    Args:
+        build_dir: the build's --output-dir.
+        style_name: STYLE_REGULAR or STYLE_STRICT.
+    """
+    try:
+        stem = os.path.join(os.path.abspath(build_dir),
+                            f"{constants.FAMILY_NAME}{constants.TIERS_FAMILY_SUFFIX}-{style_name}")
+        return {"ttf": stem + ".ttf", "woff2": stem + ".woff2", "fea": stem + ".fea",
+                "display_map": stem + ".display.json", "stats": stem + ".stats.json"}
+    except Exception as error:
+        raise RuntimeError(f"tiers_font_paths({build_dir}, {style_name}) failed: {error}") from error
+
+
+SERVED_FONT_PATTERN = re.compile(r"^/fonts/GlyphCalc-(Regular|Strict|LCD)\.(woff2|ttf)$")
+
+
+def served_font_path(url_path):
+    """Return the file a local test server should send for a /fonts/GlyphCalc-<style>.<ext> URL, or None.
+
+    None (serve the project file) unless GLYPHCALC_TIERS_DIR is set: then the test pages, the demo and the
+    typing page, which name the shipped fonts by URL, get the tiered-rod builds of the same style.
+
+    Args:
+        url_path: request path (query string allowed).
+    """
+    try:
+        if constants.TIERS_DIR is None:
+            return None
+        match = SERVED_FONT_PATTERN.match(url_path.split("?")[0])
+        if match is None:
+            return None
+        return constants.font_paths(match.group(1))[match.group(2)]
+    except Exception as error:
+        raise RuntimeError(f"served_font_path({url_path}) failed: {error}") from error
+
+
+def build_options(display_path):
+    """Return (top-level lookup names, W1) of a build from its display map (v3 tiered-rod prototype).
+
+    Every build since v3.0 writes both; a display map from before has neither: its lookups are
+    constants.CHAIN_TOP_LEVEL_LOOKUPS and W1 is None (the single frame).
+
+    Args:
+        display_path: path of the .display.json file.
+    """
+    try:
+        with open(display_path, encoding="utf-8") as display_file:
+            payload = json.load(display_file)
+        names = tuple(payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS) or constants.CHAIN_TOP_LEVEL_LOOKUPS)
+        return names, payload.get(constants.DISPLAY_KEY_TIER1_DIGITS)
+    except Exception as error:
+        raise RuntimeError(f"build_options({display_path}) failed: {error}") from error
+
+
 RESULT_GLYPHS_KEY = "__result_glyphs__"
-SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE) + constants.SPACE_STATE_GLYPHS)
+QMARK_GLYPHS_KEY = "__qmark_glyphs__"
+QMARK_CELLS_KEY = "__qmark_cells__"
+# RT7 F1: the shared glyph of the hidden default-ignorables decodes as the character typed, like the space glyph.
+SOURCE_CHARACTER_GLYPHS = frozenset((constants.NOTDEF, constants.GLYPH_SPACE, constants.GLYPH_HIDDEN_IGNORABLE)
+                                    + constants.SPACE_STATE_GLYPHS)
 
 
 def logical_order(glyph_names, clusters):
@@ -937,7 +1214,8 @@ def cluster_spans(clusters, text_length):
 
 def source_characters(text, start, end):
     """Return the characters of a cluster that the font draws with a source-character glyph (the
-    shared space glyph or .notdef): space-like, uncovered, or default-ignorable characters.
+    shared space glyph, the shared hidden-ignorable glyph or .notdef): space-like, uncovered, or
+    default-ignorable characters (every hidden default-ignorable is one, RT7 F1).
 
     Args:
         text: the input line.
@@ -1025,7 +1303,46 @@ class MarkDecoder:
             raise RuntimeError(f"MarkDecoder.decode failed: {error}") from error
 
 
-def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False):
+def qmark_cells(display_map):
+    """Return how many cells the `=?` mark of a `=?` font adds to a line (wide 1, stacked 0; 0 for
+    main's fonts).
+
+    Args:
+        display_map: from load_display_map.
+    """
+    try:
+        return display_map.get(QMARK_CELLS_KEY, 0) if has_qmark(display_map) else 0
+    except Exception as error:
+        raise RuntimeError(f"qmark_cells failed: {error}") from error
+
+
+def qmark_width_text(marked_text, cells):
+    """Return a marked rendering (Oracle.render(..., mark_qmark=True)) with each sentinel replaced by as many
+    '?' as the mark has cells, so that its length is the line's width in cells.
+
+    Args:
+        marked_text: rendering with QMARK_SENTINEL after each unfinished '='.
+        cells: qmark_cells of the font.
+    """
+    try:
+        return marked_text.replace(constants.QMARK_SENTINEL, "?" * cells)
+    except Exception as error:
+        raise RuntimeError(f"qmark_width_text failed: {error}") from error
+
+
+def has_qmark(display_map):
+    """Return True if the font of this display map is a `=?` font (it draws `=?`, item 2.8).
+
+    Args:
+        display_map: from load_display_map.
+    """
+    try:
+        return bool(display_map.get(QMARK_GLYPHS_KEY))
+    except Exception as error:
+        raise RuntimeError(f"has_qmark failed: {error}") from error
+
+
+def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False, mark_qmark=False):
     """Turn shaped glyph names back into the text a reader would see.
 
     Characters missing from the font (.notdef) are shown as their source character, which is
@@ -1040,10 +1357,13 @@ def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False):
         text: the input line.
         display_map: glyph name -> displayed text (from load_display_map).
         mark_results: wrap each run of visible result glyphs in RESULT_OPEN / RESULT_CLOSE.
+        mark_qmark: write QMARK_SENTINEL after a '=' glyph that a `=?` font draws as `=?` (v3 item
+            2.8). Off, such a glyph decodes as '=', the character it stands for (copy and paste, PDF text).
     """
     try:
         glyph_names, clusters = logical_order(glyph_names, clusters)
         result_glyphs = display_map.get(RESULT_GLYPHS_KEY, frozenset())
+        qmark_glyphs = display_map.get(QMARK_GLYPHS_KEY, frozenset()) if mark_qmark else frozenset()
         spans = cluster_spans(clusters, len(text))
         pending_sources = {}
         mark_decoder = MarkDecoder(text)
@@ -1070,6 +1390,8 @@ def decode_glyphs(glyph_names, clusters, text, display_map, mark_results=False):
             else:
                 pieces.append(composed_source(display_map.get(glyph_name, f"<{glyph_name}>"), text, cluster,
                                               spans[cluster]))
+                if glyph_name in qmark_glyphs:
+                    pieces.append(constants.QMARK_SENTINEL)
                 piece_is_base = not is_result
             previous_cluster = cluster
             previous_piece_is_base = piece_is_base

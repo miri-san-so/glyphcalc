@@ -1,0 +1,3735 @@
+[
+ {
+  "sweep": "2.6.4 Regular",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6326,
+   "no_result_unmarked": 2888,
+   "unfinished_marked": 231,
+   "unfinished_unmarked": 138,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1586,
+     "unfinished_unmarked": 71
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1302,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 67,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 198,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1207,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1553,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2518,
+     "result_plain": 647,
+     "unfinished_marked": 61
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "2.6.4 Regular ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 777,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 446,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "2.6.4 Strict",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6596,
+   "no_result_unmarked": 2967,
+   "unfinished_marked": 355,
+   "unfinished_unmarked": 225,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1643,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1324,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 105,
+     "unfinished_marked": 15
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 202,
+     "unfinished_marked": 12
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1253,
+     "unfinished_marked": 95
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1599,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2692,
+     "result_plain": 647,
+     "unfinished_marked": 71
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "2.6.4 Strict ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 789,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 458,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "3.4.0 Regular",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6326,
+   "no_result_unmarked": 2888,
+   "unfinished_marked": 231,
+   "unfinished_unmarked": 138,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1586,
+     "unfinished_unmarked": 71
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1302,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 67,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 198,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1207,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1553,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2518,
+     "result_plain": 647,
+     "unfinished_marked": 61
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "3.4.0 Regular ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 777,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 446,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "3.4.0 Strict",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6596,
+   "no_result_unmarked": 2967,
+   "unfinished_marked": 355,
+   "unfinished_unmarked": 225,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1643,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1324,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 105,
+     "unfinished_marked": 15
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 202,
+     "unfinished_marked": 12
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1253,
+     "unfinished_marked": 95
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1599,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2692,
+     "result_plain": 647,
+     "unfinished_marked": 71
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "3.4.0 Strict ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 789,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 458,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "8.0.0 Regular",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6326,
+   "no_result_unmarked": 2888,
+   "unfinished_marked": 231,
+   "unfinished_unmarked": 138,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1586,
+     "unfinished_unmarked": 71
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1302,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 67,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 198,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1207,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1553,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2518,
+     "result_plain": 647,
+     "unfinished_marked": 61
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "8.0.0 Regular ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 777,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 446,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "8.0.0 Strict",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6596,
+   "no_result_unmarked": 2967,
+   "unfinished_marked": 355,
+   "unfinished_unmarked": 225,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1643,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1324,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 105,
+     "unfinished_marked": 15
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 202,
+     "unfinished_marked": 12
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1253,
+     "unfinished_marked": 95
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1599,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2692,
+     "result_plain": 647,
+     "unfinished_marked": 71
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "8.0.0 Strict ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 789,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 458,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "11.0.0 Regular",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6326,
+   "no_result_unmarked": 2888,
+   "unfinished_marked": 231,
+   "unfinished_unmarked": 138,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1586,
+     "unfinished_unmarked": 71
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1302,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 67,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 198,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1207,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1553,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2518,
+     "result_plain": 647,
+     "unfinished_marked": 61
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "11.0.0 Regular ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 777,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 446,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "11.0.0 Strict",
+  "totals": {
+   "result_plain": 647,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6596,
+   "no_result_unmarked": 2967,
+   "unfinished_marked": 355,
+   "unfinished_unmarked": 225,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1643,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1324,
+     "no_result_marked": 306,
+     "unfinished_unmarked": 105,
+     "unfinished_marked": 15
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 202,
+     "unfinished_marked": 12
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1253,
+     "unfinished_marked": 95
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1599,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 2692,
+     "result_plain": 647,
+     "unfinished_marked": 71
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "11.0.0 Strict ss02",
+  "totals": {
+   "result_plain": 65,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 2080,
+   "no_result_unmarked": 789,
+   "unfinished_marked": 201,
+   "unfinished_unmarked": 91,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 458,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 331,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 500,
+     "unfinished_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 530,
+     "unfinished_marked": 47
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 44,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 532,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 336,
+     "result_plain": 65,
+     "unfinished_marked": 55
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 24,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "14.2.1 Regular",
+  "totals": {
+   "result_plain": 14191,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 31085,
+   "no_result_unmarked": 5149,
+   "unfinished_marked": 1354,
+   "unfinished_unmarked": 212,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 1320,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 1320,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 1320,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 1320,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 1009,
+     "unfinished_marked": 34
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 1054,
+     "unfinished_marked": 34
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 527,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 492,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 1320,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1809,
+     "unfinished_unmarked": 72
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 1810,
+     "unfinished_unmarked": 72
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1530,
+     "no_result_marked": 308,
+     "unfinished_unmarked": 68,
+     "unfinished_marked": 4
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 358,
+     "unfinished_marked": 9
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1419,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 766,
+     "unfinished_marked": 27
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1710,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 13104,
+     "result_plain": 3622,
+     "unfinished_marked": 286
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "result_plain": 5630,
+     "unfinished_marked": 100
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_plain": 4939,
+     "unfinished_marked": 68
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 456
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 570,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 600,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 600,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 360,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "14.2.1 Regular ss02",
+  "totals": {
+   "result_plain": 2346,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6583,
+   "no_result_unmarked": 1419,
+   "unfinished_marked": 1202,
+   "unfinished_unmarked": 140,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 156,
+     "unfinished_marked": 34
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 156,
+     "unfinished_marked": 34
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 48,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 48,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 504,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 522,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 393,
+     "no_result_marked": 118,
+     "unfinished_unmarked": 44,
+     "unfinished_marked": 4
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 1921,
+     "result_plain": 583,
+     "unfinished_marked": 264
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "result_plain": 550,
+     "unfinished_marked": 90
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_plain": 1213,
+     "unfinished_marked": 68
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 42,
+     "unfinished_marked": 9
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 180,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 74,
+     "unfinished_marked": 27
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 96,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "14.2.1 Strict",
+  "totals": {
+   "result_plain": 14533,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 32309,
+   "no_result_unmarked": 5322,
+   "unfinished_marked": 2259,
+   "unfinished_unmarked": 345,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 1344,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 1344,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 1344,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 1344,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 1046,
+     "unfinished_marked": 82
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 1091,
+     "unfinished_marked": 82
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 575,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 540,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 1344,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1884,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 1869,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1569,
+     "no_result_marked": 308,
+     "unfinished_unmarked": 105,
+     "unfinished_marked": 15
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 375,
+     "unfinished_marked": 21
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1461,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 812,
+     "unfinished_marked": 75
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1754,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 13793,
+     "result_plain": 3622,
+     "unfinished_marked": 352
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "result_plain": 5970,
+     "unfinished_marked": 104
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_plain": 4941,
+     "unfinished_marked": 112
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 456
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 594,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 624,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 624,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 384,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "14.2.1 Strict ss02",
+  "totals": {
+   "result_plain": 2346,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6583,
+   "no_result_unmarked": 1461,
+   "unfinished_marked": 1203,
+   "unfinished_unmarked": 139,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 156,
+     "unfinished_marked": 34
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 156,
+     "unfinished_marked": 34
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 48,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 48,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 525,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 536,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 400,
+     "no_result_marked": 118,
+     "unfinished_unmarked": 43,
+     "unfinished_marked": 5
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 1921,
+     "result_plain": 583,
+     "unfinished_marked": 264
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "result_plain": 550,
+     "unfinished_marked": 90
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_plain": 1213,
+     "unfinished_marked": 68
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 42,
+     "unfinished_marked": 9
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 180,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 74,
+     "unfinished_marked": 27
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 96,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "15.2.0 Regular",
+  "totals": {
+   "result_plain": 4633,
+   "result_marked": 5724,
+   "pending_marked": 14088,
+   "no_result_marked": 32062,
+   "no_result_unmarked": 5157,
+   "unfinished_marked": 2202,
+   "unfinished_unmarked": 212,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 1594,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 1594,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 1594,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 1594,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "EXPAND",
+    "states": {
+     "no_result_marked": 278,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "UNHIDE",
+    "states": {
+     "no_result_marked": 825,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 1158,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 1191,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 895,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 1140,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 1594,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1809,
+     "unfinished_unmarked": 72
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 1810,
+     "unfinished_unmarked": 72
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1538,
+     "no_result_marked": 300,
+     "unfinished_unmarked": 68,
+     "unfinished_marked": 4
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 597,
+     "unfinished_marked": 25
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD",
+    "states": {
+     "no_result_marked": 368,
+     "unfinished_marked": 18
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1541,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 1073,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1789,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 8135,
+     "pending_marked": 9021,
+     "result_marked": 1057,
+     "unfinished_marked": 413
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "pending_marked": 5067,
+     "result_marked": 1974,
+     "unfinished_marked": 227
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_marked": 2693,
+     "result_plain": 3733,
+     "unfinished_marked": 195
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "CLOSURE",
+    "states": {
+     "result_plain": 900,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 760,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 640,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 600,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 600,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 600,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 1026,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "15.2.0 Regular ss02",
+  "totals": {
+   "result_plain": 1039,
+   "result_marked": 971,
+   "pending_marked": 1942,
+   "no_result_marked": 7878,
+   "no_result_unmarked": 1423,
+   "unfinished_marked": 1784,
+   "unfinished_unmarked": 140,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 280,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 280,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 280,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 280,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "EXPAND",
+    "states": {
+     "no_result_marked": 48,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "UNHIDE",
+    "states": {
+     "no_result_marked": 244,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 156,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 244,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 280,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 504,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 522,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 397,
+     "no_result_marked": 114,
+     "unfinished_unmarked": 44,
+     "unfinished_marked": 4
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 577,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 577,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 577,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 1593,
+     "pending_marked": 1258,
+     "unfinished_marked": 359
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "pending_marked": 684,
+     "result_marked": 209,
+     "unfinished_marked": 185
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_marked": 762,
+     "result_plain": 798,
+     "unfinished_marked": 163
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "CLOSURE",
+    "states": {
+     "result_plain": 241,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 86,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD",
+    "states": {
+     "no_result_marked": 56,
+     "unfinished_marked": 17
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 265,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 229,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 176,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "15.2.0 Strict",
+  "totals": {
+   "result_plain": 4676,
+   "result_marked": 5845,
+   "pending_marked": 15218,
+   "no_result_marked": 32939,
+   "no_result_unmarked": 5331,
+   "unfinished_marked": 3770,
+   "unfinished_unmarked": 347,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 1623,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 1623,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 1623,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 1623,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "EXPAND",
+    "states": {
+     "no_result_marked": 327,
+     "unfinished_marked": 72
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "UNHIDE",
+    "states": {
+     "no_result_marked": 866,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 1182,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 1215,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 927,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 1177,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 1623,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 1884,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 1869,
+     "unfinished_unmarked": 120
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 1578,
+     "no_result_marked": 299,
+     "unfinished_unmarked": 107,
+     "unfinished_marked": 13
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 643,
+     "unfinished_marked": 66
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD",
+    "states": {
+     "no_result_marked": 412,
+     "unfinished_marked": 51
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 1567,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 1107,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 1817,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 8261,
+     "pending_marked": 9700,
+     "result_marked": 1057,
+     "unfinished_marked": 600
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "pending_marked": 5518,
+     "result_marked": 1979,
+     "unfinished_marked": 352
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_marked": 2809,
+     "result_plain": 3735,
+     "unfinished_marked": 360
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "CLOSURE",
+    "states": {
+     "result_plain": 941,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 817,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 697,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 624,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 624,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 624,
+     "unfinished_marked": 120
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 1062,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "15.2.0 Strict ss02",
+  "totals": {
+   "result_plain": 1039,
+   "result_marked": 971,
+   "pending_marked": 1942,
+   "no_result_marked": 7942,
+   "no_result_unmarked": 1464,
+   "unfinished_marked": 1786,
+   "unfinished_unmarked": 140,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 285,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 285,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 285,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 285,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "EXPAND",
+    "states": {
+     "no_result_marked": 48,
+     "unfinished_marked": 24
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "UNHIDE",
+    "states": {
+     "no_result_marked": 249,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 156,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 249,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 285,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 525,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 536,
+     "unfinished_unmarked": 48
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 403,
+     "no_result_marked": 115,
+     "unfinished_unmarked": 44,
+     "unfinished_marked": 4
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 576,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 577,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 577,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 577,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 1593,
+     "pending_marked": 1258,
+     "unfinished_marked": 359
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "pending_marked": 684,
+     "result_marked": 209,
+     "unfinished_marked": 185
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_marked": 762,
+     "result_plain": 798,
+     "unfinished_marked": 163
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "CLOSURE",
+    "states": {
+     "result_plain": 241,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 93,
+     "unfinished_marked": 25
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD",
+    "states": {
+     "no_result_marked": 67,
+     "unfinished_marked": 18
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 270,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 234,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 192,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 176,
+     "unfinished_marked": 48
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "uharfbuzz 15.0.0 Regular",
+  "totals": {
+   "result_plain": 218,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6567,
+   "no_result_unmarked": 1050,
+   "unfinished_marked": 323,
+   "unfinished_unmarked": 37,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 727,
+     "unfinished_marked": 8
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 1110,
+     "unfinished_marked": 12
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 246
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 222,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 245
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 124
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 40
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 38
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 148,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 323,
+     "unfinished_unmarked": 12
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 245,
+     "unfinished_unmarked": 9
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 179,
+     "no_result_marked": 58,
+     "unfinished_unmarked": 7,
+     "unfinished_marked": 2
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 190,
+     "unfinished_marked": 6
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 254,
+     "result_plain": 54,
+     "unfinished_marked": 6
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "result_plain": 53,
+     "unfinished_marked": 1
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_plain": 111,
+     "unfinished_marked": 1
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "burners",
+    "states": {
+     "no_result_unmarked": 303,
+     "unfinished_unmarked": 9
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 323
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 395,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 33,
+     "unfinished_marked": 3
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 692,
+     "unfinished_marked": 66
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 354,
+     "unfinished_marked": 10
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 866,
+     "unfinished_marked": 10
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 98
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 12
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 8
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 384,
+     "unfinished_marked": 96
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ },
+ {
+  "sweep": "uharfbuzz 15.0.0 Strict",
+  "totals": {
+   "result_plain": 211,
+   "result_marked": 0,
+   "pending_marked": 0,
+   "no_result_marked": 6431,
+   "no_result_unmarked": 1068,
+   "unfinished_marked": 517,
+   "unfinished_unmarked": 61,
+   "MISLEADING": 0,
+   "FALSE_MARK": 0
+  },
+  "by_lookup": [
+   {
+    "lookup": "FETCH_1",
+    "states": {
+     "no_result_marked": 690,
+     "unfinished_marked": 16
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2",
+    "states": {
+     "no_result_marked": 1041,
+     "unfinished_marked": 18
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3",
+    "states": {
+     "no_result_marked": 237,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4",
+    "states": {
+     "no_result_marked": 211
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_1L",
+    "states": {
+     "no_result_marked": 268,
+     "unfinished_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_2L",
+    "states": {
+     "no_result_marked": 149,
+     "unfinished_marked": 64
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_3L",
+    "states": {
+     "no_result_marked": 43
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "FETCH_4L",
+    "states": {
+     "no_result_marked": 34,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "NORMALIZE",
+    "states": {
+     "no_result_marked": 151,
+     "unfinished_marked": 10
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "GLUE",
+    "states": {
+     "no_result_unmarked": 327,
+     "unfinished_unmarked": 20
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "TAG",
+    "states": {
+     "no_result_unmarked": 252,
+     "unfinished_unmarked": 15
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "CONFIRM",
+    "states": {
+     "no_result_unmarked": 183,
+     "no_result_marked": 61,
+     "unfinished_unmarked": 11,
+     "unfinished_marked": 4
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "LOCAL",
+    "states": {
+     "no_result_marked": 188,
+     "unfinished_marked": 8
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "ZEROS",
+    "states": {
+     "no_result_marked": 357,
+     "unfinished_marked": 17
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "SEAL",
+    "states": {
+     "no_result_marked": 236,
+     "result_plain": 56,
+     "unfinished_marked": 10
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL",
+    "states": {
+     "result_plain": 46
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REVEAL_EQ",
+    "states": {
+     "result_plain": 109,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "burners",
+    "states": {
+     "no_result_unmarked": 306,
+     "unfinished_unmarked": 15
+    },
+    "verdict": "gap (bare =)"
+   },
+   {
+    "lookup": "MUL_FILL_A0",
+    "states": {
+     "no_result_marked": 315
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CSA",
+    "states": {
+     "no_result_marked": 406,
+     "unfinished_marked": 138
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_CARRY",
+    "states": {
+     "no_result_marked": 26,
+     "unfinished_marked": 3
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_READ",
+    "states": {
+     "no_result_marked": 675,
+     "unfinished_marked": 69
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "COPY_A",
+    "states": {
+     "no_result_marked": 834,
+     "unfinished_marked": 10
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "REMAINDER",
+    "states": {
+     "no_result_marked": 90
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "RIPPLE",
+    "states": {
+     "no_result_marked": 10,
+     "unfinished_marked": 2
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "PAD_OPERANDS",
+    "states": {
+     "no_result_marked": 4
+    },
+    "verdict": "=? or plain = + full result"
+   },
+   {
+    "lookup": "MUL_FILL_A",
+    "states": {
+     "no_result_marked": 405,
+     "unfinished_marked": 138
+    },
+    "verdict": "=? or plain = + full result"
+   }
+  ]
+ }
+]

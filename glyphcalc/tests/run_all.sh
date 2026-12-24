@@ -10,12 +10,51 @@
 #                                    original order at the end, stops at the first failing step
 #   sh tests/run_all.sh --quick ...  ITERATION ONLY, NOT A RELEASE CHECK: every 10th exhaustive HarfBuzz line, no
 #                                    HarfBuzz version matrix (combine with --parallel)
+#   sh tests/run_all.sh --tiers-dir DIR ...
+#                                    a variant build (research/v3-tiers-v2.md): builds GlyphCalcTiers-{Regular,
+#                                    Strict,LCD} into DIR and runs every step on them; W1 is
+#                                    $GLYPHCALC_TIER1_DIGITS, default 20 as shipped (0: v2's single frame)
+#                                    (GLYPHCALC_TIERS_DIR: constants.font_paths names them, the browser servers
+#                                    serve them at the shipped fonts' URLs); reports go to DIR/reports unless
+#                                    GLYPHCALC_REPORTS_DIR is set. fonts/, build/ and tests/reports/ are untouched.
+#                                    Combines with --parallel and --quick.
 # Other arguments go to tests/browser/run_browsers.py.
 set -e
+TIERS_DIR=""
+for argument do
+  shift
+  if [ "$TIERS_DIR" = "-" ]; then
+    mkdir -p "$argument"
+    TIERS_DIR=$(cd "$argument" && pwd)
+    continue
+  fi
+  case $argument in
+    --tiers-dir) TIERS_DIR="-" ;;
+    --tiers-dir=*) mkdir -p "${argument#--tiers-dir=}"; TIERS_DIR=$(cd "${argument#--tiers-dir=}" && pwd) ;;
+    *) set -- "$@" "$argument" ;;
+  esac
+done
+if [ "$TIERS_DIR" = "-" ]; then
+  echo "usage: sh tests/run_all.sh --tiers-dir DIR [--parallel] [--no-safari] ..."
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 mkdir -p build
 STEP_LOG=build/run_all-step.log
 STYLES="Regular Strict"
+FONT_STEM=fonts/GlyphCalc
+OTS_OUTPUT=build/ots-check.ttf
+STRICT_BUDGET_REPORT=tests/reports/sanitizer_budget-Strict.json
+TIER1_DIGITS=${GLYPHCALC_TIER1_DIGITS:-20}
+if [ -n "$TIERS_DIR" ]; then
+  GLYPHCALC_REPORTS_DIR=${GLYPHCALC_REPORTS_DIR:-$TIERS_DIR/reports}
+  export GLYPHCALC_REPORTS_DIR
+  mkdir -p "$GLYPHCALC_REPORTS_DIR"
+  STEP_LOG=$TIERS_DIR/run_all-step.log
+  FONT_STEM=$TIERS_DIR/GlyphCalcTiers
+  OTS_OUTPUT=$TIERS_DIR/ots-check.ttf
+  STRICT_BUDGET_REPORT=$GLYPHCALC_REPORTS_DIR/sanitizer_budget-Strict.json
+fi
 PARALLEL=0
 QUICK=0
 QUICK_SAMPLE_EVERY=10
@@ -62,14 +101,21 @@ note() {
   fi
 }
 
-step "build (Regular loose, Strict, LCD)" 3 python3 src/build_font.py
+if [ -n "$TIERS_DIR" ]; then
+  step "build tiers W1=$TIER1_DIGITS (Regular loose, Strict, LCD) into $TIERS_DIR" 3 \
+    python3 src/build_font.py --tier1-digits "$TIER1_DIGITS" --variant-name Tiers --output-dir "$TIERS_DIR"
+  GLYPHCALC_TIERS_DIR=$TIERS_DIR
+  export GLYPHCALC_TIERS_DIR
+else
+  step "build (Regular loose, Strict, LCD)" 3 python3 src/build_font.py
+fi
 if [ "$PARALLEL" = 1 ]; then
   RUN_DIR=$(mktemp -d "${TMPDIR:-/tmp}/glyphcalc-run_all.XXXXXX")
   QUEUE="$RUN_DIR/steps"
   : > "$QUEUE"
 fi
-for font in fonts/GlyphCalc-Regular.woff2 fonts/GlyphCalc-Strict.woff2 fonts/GlyphCalc-LCD.woff2; do
-  step "OTS sanitizer $font" 1 python3 -m ots "$font" build/ots-check.ttf
+for font in "$FONT_STEM-Regular.woff2" "$FONT_STEM-Strict.woff2" "$FONT_STEM-LCD.woff2"; do
+  step "OTS sanitizer $font" 1 python3 -m ots "$font" "$OTS_OUTPUT"
 done
 # Fast structural check of the HANDOFF section 2 invariants (feature registration, lookup order, GDEF,
 # zero advances, wildcard ID ranges, ...). The sanitizer budget steps below cover check 9 for the
@@ -86,8 +132,8 @@ step "forced-abort negative control (pre-rework v1 font must be UNSAFE)" 1 pytho
 step "independent outline decoder (full fonts, subsets, letter shapes)" 9 python3 tests/test_outline_decoder.py
 step "lookup / rule coverage and (|A|,|B|) length pairs" 12 python3 tests/test_coverage.py
 step "sanitizer budget Regular" 16 python3 tests/measure_sanitizer_budget.py
-step "sanitizer budget Strict" 16 python3 tests/measure_sanitizer_budget.py --font fonts/GlyphCalc-Strict.ttf \
-  --report tests/reports/sanitizer_budget-Strict.json
+step "sanitizer budget Strict" 16 python3 tests/measure_sanitizer_budget.py --font "$FONT_STEM-Strict.ttf" \
+  --report "$STRICT_BUDGET_REPORT"
 step "browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots" 5 python3 tests/browser/run_browsers.py "$@"
 step "PDF text layer (Chrome, WebKit, Firefox print to PDF)" 8 python3 tests/test_pdf_text.py
 step "Chrome live typing (CDP) with GLUE-less negative control" 1 python3 tests/browser/live_typing.py

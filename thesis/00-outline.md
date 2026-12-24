@@ -21,7 +21,7 @@ Status of the chapters in this folder:
 | 5 Implementation and verification | `05-implementation-and-verification.md` | drafted (numbers are the v2.0 release, D54 verified; DirectWrite placeholder remains) |
 | 6 Engine limits | `06-engine-limits.md` | drafted |
 | 7 Ethics and dual use | `07-ethics.md` | drafted |
-| 8 Conclusion and open problems | `08-conclusion.md` | drafted (release candidate; both red-team rounds described; D54 fixes adopted) |
+| 8 Conclusion and open problems | `08-conclusion.md` | drafted (v3.0 released; red-team rounds through RT7 described; D54 and D60 fixes adopted) |
 
 ---
 
@@ -126,10 +126,11 @@ Status of the chapters in this folder:
 - Open problem: formal verification by transducer equivalence [RT3-10].
 - Future work: long division in a raster grid (conjectured), precedence and brackets (design only)
   [PLAN §4; research/05 §7, §8].
-- Future work: v2.1 exact decimal division with a repetend bar (planned, D55 in progress); v3 prototypes of D46
-  (multi-digit ÷ with K = 4, tiered rods W1 = 20, `=?`).
+- v3.0 released 2026-12-24 (D56 to D61): tiered rods (W1 = 20), `=?`, ÷ by two digits (K = 2), the keycap fix and the proof
+  re-run, with RT6/RT7 (ch4 §4.14, ch5 §5.3.1, ch6 §6.3.6, ch8 §8.5 and §8.7).
+- Future work: ÷ by three or more digits, precedence, brackets, the long-tier proof at W = 160, DirectWrite.
 - What was not shown, platform limits, limits of the tests, lessons (D32, D37, D38, D42, D51), and the two
-  red-team rounds on the finished fonts (RT4: D48 to D51; RT5: D54, verified).
+  red-team rounds on the finished fonts (RT4: D48 to D51; RT5: D54, verified; RT6 and RT7 on v3: D60).
 
 ---
 

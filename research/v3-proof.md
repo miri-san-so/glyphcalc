@@ -616,3 +616,159 @@ Files:
 | `build_fonts.py` | small-frame fonts |
 | `proof_constants.py` | shared strings |
 | `results/*.json` | every run quoted here |
+
+---
+
+## 12. Re-run on the v3.0 tiered default engine (2026-12-24, D56)
+
+v3.0 makes the tiered + / − rods the default engine (PAD gives each chain a short tier of W1 + F + 1 = 29 rods,
+W1 = 20; short FETCH_1..4 hide each operand; EXPAND (Type 2, `ovf1` -> 141 glyphs) and UNHIDE (Type 1) run only when
+an integer part exceeds W1; FETCH_1L..4L (Type 8, IgnoreLigatures) re-hide into the long family). Generator tag is now
+`v3.0` (`proof_constants.GENERATOR_TAG`); the v2.0 / v2.1 result files are untouched.
+
+**What changed in the tooling (MEASURED where a number is given).**
+
+- `gsub_model.py`: `FontModel(ttf_path, display_path=None)` now takes the rlig lookup names from the display map's
+  `top_level_lookups` (tiered or single-frame list of that very font); without the key it falls back to the
+  v2 single-frame list. The model needed no new lookup semantics: Type 2 (length-changing, path split by length),
+  Type 1, and Type 8 with IgnoreLigatures plus the GDEF ligature glyph class were already modelled (`forward_pass`,
+  `is_skipped`). On a tiered W = 3, W1 = 1 build the model shapes `12+34=` as 36 glyphs after the short FETCH
+  (one `ovf1`), 38 after EXPAND, as HarfBuzz does, and the 29 lookup indices map one-to-one to the 29 names.
+- `build_fonts.py`: the engine is explicit. `ensure_font(frame, tier1=None)` builds the v2 single frame with
+  `tier1_digits=None, variant_name="W<W>"` (dir `build/v3.0/W<W>`, label `W<W>-v3.0`); `--tier1 W1` (0 < W1 < W)
+  builds the tiered engine (`variant_name="W<W>T<W1>"`, dir `build/v3.0/W<W>t<W1>`, label `W<W>t<W1>-v3.0`).
+  `prove_addsub.py`, `validate_model.py`, `mutation_check.py` gained `--tier1`; all loaders pass the display map.
+- `check_expand.py` (new): per shape, whether any cell can hold `ovf1` after the short FETCH under a non-FALSE guard,
+  and the buffer lengths before and after EXPAND.
+
+**Is EXPAND exercised by the shipped font? (MEASURED, `results/expand_*.json`).** On the shipped Regular
+(W1 = 20) no shape of the n <= 8 slice reaches `ovf1`: 0 of 192 shapes, no length change. So the shipped-font proofs
+below say nothing about EXPAND; they cover the short-tier path as the shipped binary compiles it (FETCH_1..4, UNHIDE, FETCH_1L..4L as loaded
+from the font), with EXPAND present in the lookup list but never changing a buffer. The claim "W1 overflow is correct" rests on the small tiered frames
+below, where `ovf1` is reached by 42 of 45 shapes (W3, W1 = 1), 33 of 45 (W3, W1 = 2), 213 of 240 (W8, W1 = 3),
+192 of 240 (W8, W1 = 4), each with one path (the buffer length depends on the shape, not on the digits) and the
+length change modelled faithfully (never treated as identity).
+
+**Commands and results (MEASURED; HarfBuzz 15.0.0, uharfbuzz 0.57.0; shared machine under load).**
+
+| Run (cd research/artifacts/v3/proof) | Verdict | Shapes | Inputs | Broken cells | Paths | Wall s |
+|---|---|---|---|---|---|---|
+| `prove_addsub.py --shipped --width 3` (W = 160, W1 = 20) | PROVEN | 27 | 3,696,300 | 0 | 1 | 1.5 |
+| `prove_addsub.py --shipped --width 8` | PROVEN | 192 | 3.70 x 10^16 | 0 | 1 | 70.5 |
+| `validate_model.py --shipped --width 3 --trace 2000 --workers 3` | AGREE | 27 (all exhaustive, 3,696,300 shapings) | | | | 279 |
+| `prove_addsub.py --frame 3 --width 3` (single frame, v2 engine) | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 1.9 |
+| `prove_addsub.py --frame 3 --tier1 1 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.0 |
+| `prove_addsub.py --frame 3 --tier1 2 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.0 |
+| `prove_addsub.py --frame 8 --width 8` (single frame) | PROVEN | 240 | 7.04 x 10^17 | 0 | 1 | 83.5 |
+| `prove_addsub.py --frame 8 --tier1 3 --width 8` | PROVEN | 240 | 7.04 x 10^17 | 0 | 1 | 78.4 |
+| `prove_addsub.py --frame 8 --tier1 4 --width 8` | PROVEN | 240 | 7.04 x 10^17 | 0 | 1 | 77.5 |
+| `validate_model.py --frame 3 --tier1 1 --width 3 --trace 4000 --workers 3` | AGREE | 45 (39 exhaustive, 10,416,312 shapings) | | | | 493 |
+| `mutation_check.py --frame 3 --width 2` (single frame) | all 9 as expected | 24 | | | | 11 |
+| `mutation_check.py --frame 3 --tier1 1 --width 2` | all 9 as expected | 24 | | | | not timed |
+
+Validation details: the shipped run compared 58,000 per-lookup snapshots (2,000 lines x 29 lookups) and found 0
+model-vs-HarfBuzz glyph mismatches, 0 oracle mismatches, 0 HarfBuzz aborts; the W3, W1 = 1 run compared 116,000
+snapshots (4,000 lines), also 0 and 0 and 0. The 6 non-exhaustive shapes of that run (those too large to enumerate) were sampled at 20,000 inputs each.
+Extra mutant, ad hoc (not saved as a result file): replacing EXPAND by identity in the W3, W1 = 1 model is REFUTED
+(9 of 24 shapes, first counterexample `0+00=`, confirmed against the oracle), so the checker does see the
+tiered lookup. `test_path_split.py` re-run: unchanged result.
+
+**Caveats, stated plainly.**
+
+1. The shipped-font proof does not exercise EXPAND / the long tier (n <= 8 < W1 = 20). A shipped-font proof at
+   n = 21 and above (to reach `ovf1`) was not run; the tiered behaviour on overflow is shown by the small tiered
+   frames (same generator, W1 < W), not on the W = 160 binary itself.
+2. The tiered small frames are different binaries from the shipped font. The proof transfers by the generator being
+   the same code with only (W, W1) changed; this is ARGUED, not proven.
+3. `contracts.py` (per-pass contracts) was not re-run on tiered builds; its pass names assume the single-frame
+   pipeline.
+4. The W = 16 diagonal row was not re-run. The mutant checks above ran at the smallest size (W = 3, n = 2).
+
+## 13. Re-run on the v3.0 font with `=?` (2026-12-24, D57 draft)
+
+v3.0 on `v3-rc` now draws a recognised `=` without a result as `=?` (research/v3-qmark-v2.md §14): CONFIRM's `=`
+states and the sealed `eqDone` draw the mark, and REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL) turns a
+sealed `=` next to a visible result glyph into the plain `eqShown`. The display text of every `=` state is `=`, so
+the spec as it stood could not tell a `=?` left next to its result from a plain `=`. Generator tag `v3.0-qmark`
+(`proof_constants.GENERATOR_TAG`); the §12 result files are untouched.
+
+**Tooling changes.**
+- `prove_addsub.load_display`: the display map's `qmark_glyphs` show `=` followed by `constants.QMARK_SENTINEL`.
+  Every proven line of the slice has a result, so its `=` must be the plain `eqShown`; a mark left there is a
+  character the spec does not expect, a broken cell. `display_has_qmark(display_path)` tells the tools a build has
+  the mark.
+- `spec.Shape(..., qmark)` / `slice_shapes(..., qmark)`: in a `=?` build an overflow shape (an operand of W + 1
+  digits) expects exactly the sentinel after the `=` (recognised, no result), not nothing.
+- `validate_model.py` and `mutation_check.py`: the oracle renders with `mark_qmark` for a `=?` build.
+- The model needed no change: it takes the lookup list (30 rlig lookups now) from the display map, and REVEAL_EQ is
+  an ordinary Type 8 lookup with IgnoreLigatures.
+
+**Results (MEASURED; HarfBuzz 15.0.0, uharfbuzz; shared machine).**
+
+| Run (cd research/artifacts/v3/proof) | Verdict | Shapes | Inputs | Broken cells | Paths | Wall s |
+|---|---|---|---|---|---|---|
+| `prove_addsub.py --shipped --width 3` (W = 160, W1 = 20, `=?`) | PROVEN | 27 | 3,696,300 | 0 | 1 | 1.6 |
+| `validate_model.py --shipped --width 3 --trace 2000 --workers 2` | AGREE | 27 (all exhaustive, 3,696,300 shapings) | | | | 282 |
+| `prove_addsub.py --frame 3 --width 3` (single frame) | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 1.9 |
+| `prove_addsub.py --frame 3 --tier1 1 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.1 |
+| `prove_addsub.py --frame 3 --tier1 2 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.1 |
+| `validate_model.py --frame 3 --tier1 1 --width 3 --trace 4000 --workers 2` | AGREE | 45 (39 exhaustive, 10,416,312 shapings) | | | | 418 |
+| `mutation_check.py --frame 3 --width 2` | all 9 as expected | 24 | | | | not timed |
+| `mutation_check.py --frame 3 --tier1 1 --width 2` | all 9 as expected | 24 | | | | not timed |
+
+The shipped validation compared 60,000 per-lookup snapshots (2,000 lines x 30 lookups, REVEAL_EQ included), the
+W3 / W1 = 1 one 120,000; 0 model-vs-HarfBuzz glyph mismatches, 0 oracle mismatches (oracle with the mark), 0 aborts.
+Before the spec knew about the mark, the small frames were REFUTED on their overflow shapes only (`0000−00=` drew
+`=?`, the old spec expected nothing): that is the intended behaviour, now specified.
+
+**Does the proof see the mark? (MEASURED, ad hoc, not saved as a result file.)** With REVEAL_EQ removed from the
+shipped model, `12+34=` shows `=` + mark + `46`, and `prove_shape` REFUTES all 27 shapes of n = 3. So the PROVEN
+verdict above includes "no `=?` next to a result" for the slice.
+
+**Not re-run:** the n = 8 proofs, `prove_chains.py`, `contracts.py` and `check_expand.py` on the `=?` build.
+
+
+## 14. Re-run on the v3.0 font with the division grid (2026-12-24, D58 draft)
+
+v3.0 on `v3-rc` now also divides by a two-digit divisor (research/v3-div-v2.md §11): 19 more top-level lookups
+(KDIV_COPY … KDIV_FREAD between MUL_READ and LOCAL, 18 of them under `rlig`; KDIV_FORM under `ss02` after CONFIRM),
+mark filtering sets in the grid's read and comparison passes, and new glyphs after `eqShown` / `qmarkTail`.
+Generator tag `v3.0-qmark-div2` (`proof_constants.GENERATOR_TAG` now names K); the §12 and §13 result files are
+untouched.
+
+**Tooling change.** `gsub_model.pipeline_names` skips KDIV_FORM with the other display lookups (`ss02`, not
+`rlig`), so the k-th `rlig` lookup is again the k-th non-display pipeline name. Nothing else was needed: the model
+loads every `rlig` lookup of the font (48 now). The grid's lookups never match a `+` / `−` shape, because no grid
+glyph is reachable from one, but they are loaded and run on every input like the others.
+
+**Results (MEASURED; HarfBuzz 15.0.0, uharfbuzz; shipped Regular md5 57ac5ee1…, the committed font).**
+
+| Run (cd research/artifacts/v3/proof) | Verdict | Shapes | Inputs | Broken cells | Paths | Wall s |
+|---|---|---|---|---|---|---|
+| `prove_addsub.py --shipped --width 3` (W = 160, W1 = 20, `=?`, K = 2) | PROVEN | 27 | 3,696,300 | 0 | 1 | 1.9 |
+| `validate_model.py --shipped --width 3 --trace 2000 --workers 2` | AGREE | 27 (all exhaustive, 3,696,300 shapings) | | | | 279 |
+| `prove_addsub.py --frame 3 --width 3` (single frame, with the grid) | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.3 |
+| `prove_addsub.py --frame 3 --tier1 1 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.4 |
+| `prove_addsub.py --frame 3 --tier1 2 --width 3` | PROVEN | 45 | 7.03 x 10^7 | 0 | 1 | 2.4 |
+| `mutation_check.py --frame 3 --width 2` | all 9 as expected | 24 | | | | not timed |
+
+The shipped validation compared 96,000 per-lookup snapshots (2,000 lines x 48 lookups, the grid's included), with
+0 model-vs-HarfBuzz glyph mismatches, 0 oracle mismatches and 0 aborts.
+
+**Not re-run:** the n = 8 proofs, `prove_chains.py`, `contracts.py`, `check_expand.py` and the small-frame
+validation on the grid build. Division itself is not in the proof's scope; it is tested (`test_div_v2`, the
+HarfBuzz suites, coverage and the abort sweeps), not proven.
+
+
+## 15. Regression on the final v3.0 RC font (n = 8)
+
+Run by the orchestrator on the final release-candidate Regular font (md5 7c1e3656724d2c67e3afc4678e1700ae: tiers, `=?`
+stacked:D, the K = 2 division grid and the RT7 F1 inert glyph), with `prove_addsub.py --shipped --width 8` and
+`validate_model.py --shipped --width 8 --max-inputs 1000 --samples 300`.
+
+- **Proof (PROVEN):** 192 shapes, 3.70 × 10¹⁶ inputs, one path per shape, 0 broken cell partitions, 72 s (71.5 CPU-s),
+  peak 378 MB. Results: `results/prove_shipped-v3.0-qmark-div2_n8.json`.
+- **Model validation (AGREE, MEASURED):** 61,566 lines over all 192 shapes (9 exhaustive), 0 glyph mismatches against
+  uharfbuzz 15.0.0, 0 text mismatches against the Oracle, 0 aborts. Results: `results/validate_shipped-v3.0-qmark-div2_n8.json`.
+- **Scope unchanged:** + / − with operands of up to 8 digits never reach the long tier (EXPAND), so the long tier still
+  rests on the small-frame argument of §12. ×, ÷, the grid, text around the expression, aborts and other engines stay tested.

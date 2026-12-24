@@ -3,7 +3,7 @@
     "Chrome": {
       "Regular": {
         "pdf": "build/pdf_text/Regular-chrome.pdf",
-        "actual_text_spans": 56,
+        "actual_text_spans": 73,
         "lines": [
           {
             "typed": "129+871=",
@@ -139,6 +139,26 @@
             "typed": "sum -1.25+0.5−3+9.99999999=",
             "extracted": "sum -1.25+0.5−3+9.99999999=",
             "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12= 5/00= x",
+            "ok": true
           }
         ],
         "pdfminer_plain_extract_text_informational": {
@@ -181,20 +201,29 @@
             "1<NUL>",
             "<NUL><NUL>3<NUL>",
             "sum\t-1.25<NUL>",
-            "<NUL><NUL>5<NUL>",
+            "<NUL>1000<NUL><NUL>",
+            "<NUL>97<NUL><NUL>",
+            "<NUL>1<NUL><NUL>",
+            "<NUL>17<NUL><NUL>",
             "<NUL><NUL>0.5<NUL>",
+            "<NUL>37<NUL><NUL>",
+            "<NUL><NUL>5<NUL>",
+            "<NUL>50<NUL><NUL>",
             "<NUL><NUL>2<NUL>",
             "<NUL><NUL>4<NUL>",
             "<NUL><NUL>3<NUL>",
             "<NUL><NUL>1<NUL>",
-            "<NUL><NUL>9.99999999<NUL><NUL>"
+            "<NUL><NUL>9.99999999<NUL><NUL>",
+            "<NUL><NUL>4<NUL><NUL>",
+            "<NUL>12<NUL><NUL>",
+            "<NUL>00<NUL><NUL>\tx"
           ],
-          "nul_only_lines": 2431
+          "nul_only_lines": 2397
         }
       },
       "Strict": {
         "pdf": "build/pdf_text/Strict-chrome.pdf",
-        "actual_text_spans": 35,
+        "actual_text_spans": 48,
         "lines": [
           {
             "typed": "=129+871=",
@@ -285,6 +314,21 @@
             "typed": "=1-2+3-4=",
             "extracted": "=1-2+3-4=",
             "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50= =1000/37=",
+            "ok": true
           }
         ],
         "pdfminer_plain_extract_text_informational": {
@@ -318,13 +362,25 @@
             "=1.5<NUL>",
             "=-3<NUL>",
             "=1<NUL>",
+            "=<NUL>",
+            "=<NUL>",
+            "=<NUL>",
+            "<NUL><NUL>3<NUL>",
+            "<NUL><NUL>2<NUL>",
+            "<NUL>1000<NUL><NUL>",
+            "<NUL>1<NUL><NUL>",
+            "<NUL>97<NUL><NUL>",
+            "<NUL>17<NUL><NUL>",
+            "<NUL>50<NUL><NUL>",
+            "<NUL><NUL>5<NUL>",
             "<NUL><NUL>2.25<NUL>",
             "<NUL><NUL>4<NUL>",
-            "<NUL><NUL>3<NUL>",
-            "<NUL><NUL>5<NUL>",
-            "<NUL><NUL>2<NUL>"
+            "<NUL>37<NUL><NUL>",
+            "<NUL>\t=<NUL>",
+            "<NUL>1000<NUL><NUL>",
+            "<NUL>37<NUL><NUL>"
           ],
-          "nul_only_lines": 1712
+          "nul_only_lines": 1874
         }
       }
     },
@@ -467,6 +523,26 @@
             "typed": "sum -1.25+0.5−3+9.99999999=",
             "extracted": "sum -1.25+0.5−3+9.99999999=          ",
             "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=    ",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
           }
         ],
         "pdfkit": [
@@ -604,6 +680,26 @@
             "typed": "sum -1.25+0.5−3+9.99999999=",
             "extracted": "sum -1.25+0.5−3+9.99999999=",
             "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
           }
         ]
       },
@@ -700,6 +796,21 @@
             "typed": "=1-2+3-4=",
             "extracted": "=1-2+3-4=  ",
             "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=     =1000/37=      ",
+            "ok": true
           }
         ],
         "pdfkit": [
@@ -791,6 +902,21 @@
           {
             "typed": "=1-2+3-4=",
             "extracted": "=1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=     =1000/37=",
             "ok": true
           }
         ]
@@ -935,6 +1061,26 @@
             "typed": "sum -1.25+0.5−3+9.99999999=",
             "extracted": "sum -1.25+0.5−3+9.99999999=          ",
             "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=    ",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
           }
         ],
         "pdfkit": [
@@ -1072,6 +1218,26 @@
             "typed": "sum -1.25+0.5−3+9.99999999=",
             "extracted": "sum -1.25+0.5−3+9.99999999=",
             "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
           }
         ]
       },
@@ -1168,6 +1334,21 @@
             "typed": "=1-2+3-4=",
             "extracted": "=1-2+3-4=  ",
             "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=     =1000/37=      ",
+            "ok": true
           }
         ],
         "pdfkit": [
@@ -1259,6 +1440,21 @@
           {
             "typed": "=1-2+3-4=",
             "extracted": "=1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=     =1000/37=",
             "ok": true
           }
         ]

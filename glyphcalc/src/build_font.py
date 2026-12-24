@@ -5,6 +5,16 @@ Usage:
     python3 src/build_font.py                      # all three: Regular, Strict, LCD
     python3 src/build_font.py --boundary strict    # one font (style picked from the options)
     python3 src/build_font.py --boundary loose --colr --max-digits 4 --output-dir /tmp/x
+    python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain
+                                                   # a variant engine under its own family name: here
+                                                   # v2's single + / - frame ("GlyphCalc Chain"); the
+                                                   # shipped fonts have tiered rods, W1 = 20 (D56)
+    python3 src/build_font.py --qmark off --variant-name Plain --output-dir /tmp/plain
+                                                   # no `=?` (v2.1's '=', "GlyphCalc Plain"); the shipped
+                                                   # fonts draw `=?` as stacked:D until the result shows (D57)
+    python3 src/build_font.py --div-digits 0 --variant-name OneDigitDiv --output-dir /tmp/onediv
+                                                   # one-digit division only (no grid); the shipped fonts
+                                                   # divide by up to K = 2 digits on the grid (D58)
 
 Fonts (decisions RT1-1 and RT1-6):
     GlyphCalc-Regular  loose left boundary (`129+871=`), no COLR, underlined result digits
@@ -68,12 +78,28 @@ def parse_arguments(argv=None):
                             help="build one font with this left-boundary rule (default: build all fonts)")
         parser.add_argument("--colr", action="store_true",
                             help="with --boundary: add the COLRv0 ghost-8 result layers (the LCD style)")
+        parser.add_argument("--tier1-digits", type=int, default=constants.DEFAULT_TIER1_DIGITS,
+                            help="tiered + / - rods with a short tier of W1 integer digits (D56, "
+                                 "research/v3-tiers-v2.md; default %(default)s); 0: v2's single frame. "
+                                 "Anything but the default needs --variant-name")
+        parser.add_argument("--qmark", default=constants.DEFAULT_QMARK_STYLE, choices=constants.QMARK_ARGUMENTS,
+                            help="a recognised '=' draws `=?` until its result is revealed (v3 item 2.8, D57, "
+                                 "research/v3-qmark-v2.md): the drawing (default %(default)s; stacked:A..C, "
+                                 "stacked and wide are the other designs of section 13), or off for v2.1's '='. "
+                                 "Anything but the default needs --variant-name")
+        parser.add_argument("--div-digits", type=int, default=constants.DEFAULT_DIV_DIGITS,
+                            help="divide by a divisor of up to K digits on a Type 8 grid (v3 item 2.1, D58, "
+                                 "research/v3-div-v2.md; default %(default)s); 0: one-digit division only. "
+                                 "Anything but the default needs --variant-name")
+        parser.add_argument("--variant-name", default=None,
+                            help="build a variant named GlyphCalc<NAME>-<style> (family 'GlyphCalc NAME') into "
+                                 "--output-dir, so it never replaces a shipped font (run_all.sh --tiers-dir: Tiers)")
         return parser.parse_args(argv)
     except Exception as error:
         raise RuntimeError(f"parse_arguments failed: {error}") from error
 
 
-def build_raw_outline(glyph_name):
+def build_raw_outline(glyph_name, qmark_style=constants.DEFAULT_QMARK_STYLE):
     """Return the TrueType glyph for a raw (non-composite) glyph.
 
     Args:
@@ -90,8 +116,14 @@ def build_raw_outline(glyph_name):
             return outlines.draw_contours(outlines.underbar_contours())
         if glyph_name == constants.GLYPH_PENDING_BLOCK:
             return outlines.draw_contours(outlines.pending_block_contours())
+        if glyph_name == constants.GLYPH_QMARK_TAIL:
+            return outlines.draw_contours(segment_glyphs.qmark_tail_contours(qmark_style))
         if glyph_name == inventory.GLYPH_OVERBAR:
             return outlines.draw_contours(outlines.overbar_contours())
+        if glyph_name == constants.GLYPH_PENDING_CUT:
+            return outlines.draw_contours(outlines.pending_cut_contours())
+        if glyph_name == constants.GLYPH_HIDDEN_IGNORABLE:
+            return outlines.draw_contours([])
         if glyph_name in constants.TEXT_GLYPH_CHARS or glyph_name == constants.GLYPH_COMBINING_MARK:
             return outlines.draw_contours(segment_glyphs.text_glyph_contours(glyph_name))
         return outlines.draw_contours(outlines.symbol_contours(glyph_name))
@@ -116,14 +148,16 @@ def build_composite(component_names, raw_glyphs):
         raise RuntimeError(f"build_composite({component_names}) failed: {error}") from error
 
 
-def build_glyphs(glyph_specs):
+def build_glyphs(glyph_specs, qmark_style=constants.DEFAULT_QMARK_STYLE):
     """Return the dict of TrueType glyph objects for the whole inventory.
 
     Args:
         glyph_specs: list of GlyphSpec.
+        qmark_style: drawing of the `=?` mark in a qmark build (unused otherwise).
     """
     try:
-        raw_glyphs = {spec.name: build_raw_outline(spec.name) for spec in glyph_specs if spec.component is None}
+        raw_glyphs = {spec.name: build_raw_outline(spec.name, qmark_style)
+                      for spec in glyph_specs if spec.component is None}
         glyph_objects = {}
         for spec in glyph_specs:
             if spec.component is None:
@@ -318,7 +352,82 @@ def wrap_lookups_in_extension(font):
         raise RuntimeError(f"wrap_lookups_in_extension failed: {error}") from error
 
 
-def collect_statistics(font_path, writer, max_digits, addsub_digits):
+def unwrap_subtables(lookup):
+    """Return (lookup type, subtables) of a GSUB lookup with any Extension (type 7) wrapper removed.
+
+    Args:
+        lookup: a fontTools otTables.Lookup.
+    """
+    try:
+        if lookup.LookupType != 7:
+            return lookup.LookupType, list(lookup.SubTable)
+        subtables = [subtable.ExtSubTable for subtable in lookup.SubTable]
+        return lookup.SubTable[0].ExtensionLookupType, subtables
+    except Exception as error:
+        raise RuntimeError(f"unwrap_subtables failed: {error}") from error
+
+
+def compiled_context_extent(gsub):
+    """Return (longest backtrack, longest context) in glyphs over every compiled contextual rule.
+
+    The context is backtrack + input + lookahead of one rule. Chaining contextual (type 6, formats 1-3) and
+    reverse chaining (type 8) rules have a backtrack; contextual (type 5) rules only an input.
+
+    Args:
+        gsub: the compiled GSUB table (font["GSUB"].table).
+    """
+    try:
+        longest_backtrack = 0
+        longest_context = 0
+        for lookup in gsub.LookupList.Lookup:
+            lookup_type, subtables = unwrap_subtables(lookup)
+            for subtable in subtables:
+                extents = []
+                if lookup_type == 8:
+                    extents.append((subtable.BacktrackGlyphCount, 1 + subtable.LookAheadGlyphCount))
+                elif lookup_type == 6 and subtable.Format == 3:
+                    extents.append((subtable.BacktrackGlyphCount,
+                                    subtable.InputGlyphCount + subtable.LookAheadGlyphCount))
+                elif lookup_type == 6:
+                    rule_sets = subtable.ChainSubRuleSet if subtable.Format == 1 else subtable.ChainSubClassSet
+                    rule_attribute = "ChainSubRule" if subtable.Format == 1 else "ChainSubClassRule"
+                    for rule_set in rule_sets or []:
+                        for rule in getattr(rule_set, rule_attribute, None) or []:
+                            extents.append((rule.BacktrackGlyphCount, rule.InputGlyphCount + rule.LookAheadGlyphCount))
+                elif lookup_type == 5 and subtable.Format == 3:
+                    extents.append((0, subtable.GlyphCount))
+                for backtrack, rest in extents:
+                    longest_backtrack = max(longest_backtrack, backtrack)
+                    longest_context = max(longest_context, backtrack + rest)
+        return longest_backtrack, longest_context
+    except Exception as error:
+        raise RuntimeError(f"compiled_context_extent failed: {error}") from error
+
+
+def div_growth_ratio(max_digits, div_digits, dividend_digits):
+    """Return the CoreText growth (glyphs out / characters in) of a grid division with |B| = 2.
+
+    Glyphs (display option (c)): A padded to N, the operator, |A| + F phase blocks of 5K+15 glyphs and
+    N-|A| null slots, B padded to K, '=', N quotient rods, the point rod, F fraction rods and the marker
+    rod (the ss02 layout has K+1 rods instead of F+2, never more).
+
+    Args:
+        max_digits: N.
+        div_digits: K.
+        dividend_digits: |A|.
+    """
+    try:
+        block = 5 * div_digits + 15
+        fraction = constants.KDIV_FRACTION_DIGITS
+        glyphs = (max_digits + 1 + (dividend_digits + fraction) * block + (max_digits - dividend_digits)
+                  + div_digits + 1 + max_digits + fraction + 2)
+        return round(glyphs / (dividend_digits + 1 + constants.KDIV_MIN_DIVISOR_DIGITS + 1), 2)
+    except Exception as error:
+        raise RuntimeError(f"div_growth_ratio failed: {error}") from error
+
+
+def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None, qmark_style=None,
+                       div_digits=None):
     """Read back the compiled font and return counts and sizes.
 
     Args:
@@ -326,6 +435,9 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
         writer: FeaWriter with per-lookup rule counts.
         max_digits: N (operand digits of x and /).
         addsub_digits: W (operand digits of + and -).
+        tier1_digits: W1 of a tiered build (the default), or None (the single-frame variant).
+        qmark_style: the `=?` drawing (one more top-level lookup, REVEAL_EQ), or None (no mark).
+        div_digits: K of a grid build (the default, 2), or None (one-digit division only).
     """
     try:
         font = TTFont(font_path)
@@ -339,29 +451,45 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits):
         for feature_record in gsub.FeatureList.FeatureRecord:
             feature_lookups.setdefault(feature_record.FeatureTag, list(feature_record.Feature.LookupListIndex))
         chain_rods = gsub_program.rod_count(addsub_digits)
-        chain_backtrack = chain_rods + constants.DEFAULT_CHAIN_OPERANDS + 1
+        longest_backtrack, longest_context = compiled_context_extent(gsub)
+        top_level = constants.top_level_lookups(tier1_digits, qmark_style, div_digits)
+        # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
+        short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
+        grid_statistics = {} if div_digits is None else {
+            "growth_ratio_div_shortest": div_growth_ratio(max_digits, div_digits, 1),
+            "growth_ratio_div_widest": div_growth_ratio(max_digits, div_digits, max_digits),
+            # Glyphs in one grid rule (backtrack + input + lookahead): KDIV_RREAD 2N+K+3, KDIV_FREAD's marker
+            # rod 2N+2F+3, KDIV_EQ8 8(K+3)+1 (each in its own filtered view).
+            "longest_div_context": max(2 * max_digits + div_digits + 3,
+                                       2 * max_digits + 2 * constants.KDIV_FRACTION_DIGITS + 3,
+                                       constants.KDIV_FRACTION_DIGITS * (div_digits + 3) + 1),
+        }
         return {
             "max_digits": max_digits,
             "addsub_digits": addsub_digits,
             "glyph_count": len(font.getGlyphOrder()),
             "lookup_count_total": len(lookups),
-            "lookup_count_top_level": len(constants.TOP_LEVEL_LOOKUPS),
+            "lookup_count_top_level": len(top_level),
             "lookup_types_inside_extension": inner_types,
             "all_lookups_extension": all(lookup.LookupType == 7 for lookup in lookups),
             "subtable_count": sum(lookup.SubTableCount for lookup in lookups),
             "rule_count_total": sum(writer.rule_counts.values()),
-            "rule_counts_top_level": {name: writer.rule_counts[name] for name in constants.TOP_LEVEL_LOOKUPS},
+            "rule_counts_top_level": {name: writer.rule_counts[name] for name in top_level},
             "features": {tag: len(indices) for tag, indices in feature_lookups.items()},
             "gsub_bytes": len(font.reader["GSUB"]),
             "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
             "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
-            # FETCH_M: R+M+1 wildcards and the digit (R = W+F+1 rods, D-CHAIN); x and / need N+4 at most.
-            "longest_backtrack": max(chain_backtrack, max_digits + 4),
-            "longest_context": max(chain_backtrack + 1, max_digits + 5),
+            # Measured on the compiled rules (FETCH_M's backtrack is the longest, R + M + 2 with R = W+F+1
+            # rods; it was a formula giving R + M + 1 before v3.0).
+            "longest_backtrack": longest_backtrack,
+            "longest_context": longest_context,
             # CoreText growth of the shortest + expression `1+1=` (D29 cap 128x, target 64x): the
             # typed 4 glyphs, F+1 padding glyphs per operand, the sign slot, the top rod and R rods.
             "worst_growth_ratio_addsub": round(
-                (4 + 2 * (constants.DEFAULT_FRACTION_DIGITS + 1) + 2 + chain_rods) / 4, 2),
+                (4 + 2 * (constants.DEFAULT_FRACTION_DIGITS + 1) + 2 + short_rods) / 4, 2),
+            constants.DISPLAY_KEY_TIER1_DIGITS: tier1_digits,
+            constants.DISPLAY_KEY_DIV_DIGITS: div_digits,
+            **grid_statistics,
         }
     except Exception as error:
         raise RuntimeError(f"collect_statistics failed: {error}") from error
@@ -387,6 +515,19 @@ def output_paths(style_name, output_dir):
         raise RuntimeError(f"output_paths failed: {error}") from error
 
 
+def variant_basename(style_name, variant_name):
+    """Return the file base name of a variant font, e.g. GlyphCalcTiers-Regular.
+
+    Args:
+        style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
+        variant_name: the variant's name (no spaces), e.g. constants.TIERS_FAMILY_SUFFIX.
+    """
+    try:
+        return f"{constants.FAMILY_NAME}{variant_name}-{style_name}"
+    except Exception as error:
+        raise RuntimeError(f"variant_basename({style_name}) failed: {error}") from error
+
+
 def style_for(boundary_mode, use_colr):
     """Return the style name for a boundary mode and COLR choice.
 
@@ -403,7 +544,9 @@ def style_for(boundary_mode, use_colr):
 
 
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
-               boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS):
+               boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
+               tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
+               div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -412,22 +555,49 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         output_dir: None for the default layout, else a single output directory.
         use_colr: add the COLRv0 ghost-8 result layers (LCD style).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (left boundary rule of operand A).
+        tier1_digits: W1 of the tiered + / - rods (D56, default 20), or None for v2's single frame.
+        qmark_style: the `=?` drawing of a recognised '=' without a result (v3 item 2.8, D57, default
+            stacked:D; constants.QMARK_STYLES), or None for v2.1's plain '='.
+        div_digits: K, the most digits of a divisor on the division grid (v3 item 2.1, D58, default 2), or
+            None for one-digit division only.
+        variant_name: None for a shipped-name font (default engine and drawing only), else the variant's
+            name: the font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
     """
     try:
         started = time.perf_counter()
         style_name = style_for(boundary_mode, use_colr)
-        basename = constants.font_basename(style_name)
-        family_name = constants.FAMILY_NAME if style_name == constants.STYLE_REGULAR else f"{constants.FAMILY_NAME} {style_name}"
+        if div_digits is not None and div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
+            raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
+        if variant_name is None:
+            if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
+                raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
+            if qmark_style != constants.DEFAULT_QMARK_STYLE:
+                raise ValueError("a non-default --qmark needs --variant-name (it never makes a shipped-name font)")
+            if div_digits != constants.DEFAULT_DIV_DIGITS:
+                raise ValueError("a non-default --div-digits needs --variant-name (it never makes a shipped-name font)")
+            basename = constants.font_basename(style_name)
+            family_base = constants.FAMILY_NAME
+        else:
+            if output_dir is None:
+                raise ValueError("a --variant-name build needs --output-dir (it never replaces fonts/)")
+            basename = variant_basename(style_name, variant_name)
+            family_base = f"{constants.FAMILY_NAME} {variant_name}"
+        family_name = family_base if style_name == constants.STYLE_REGULAR else f"{family_base} {style_name}"
         paths = output_paths(style_name, output_dir)
+        if variant_name is not None:
+            paths = {key: os.path.join(output_dir, os.path.basename(path).replace(constants.font_basename(style_name),
+                                                                                  basename))
+                     for key, path in paths.items()}
         for path in paths.values():
             os.makedirs(os.path.dirname(path), exist_ok=True)
-        glyph_specs = inventory.build_inventory(max_digits)
+        glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits, qmark=qmark_style,
+                                                div_digits=div_digits)
         glyph_order = [spec.name for spec in glyph_specs]
 
         builder = FontBuilder(constants.UNITS_PER_EM, isTTF=True)
         builder.setupGlyphOrder(glyph_order)
         builder.setupCharacterMap(dict(constants.CMAP_ENTRIES))
-        builder.setupGlyf(build_glyphs(glyph_specs))
+        builder.setupGlyf(build_glyphs(glyph_specs, qmark_style or constants.DEFAULT_QMARK_STYLE))
         builder.setupHorizontalMetrics(compute_metrics(builder.font, glyph_specs))
         builder.setupHorizontalHeader(ascent=constants.ASCENT, descent=constants.DESCENT)
         builder.setupVerticalMetrics(compute_vertical_metrics(builder.font, glyph_specs))
@@ -439,7 +609,12 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             "fullName": f"{family_name} {constants.STYLE_NAME}",
             "psName": basename,
             "version": constants.FONT_VERSION,
-            "description": "Arithmetic in OpenType GSUB: type 129+871= and the result appears.",
+            "description": constants.FONT_DESCRIPTION,
+            "copyright": constants.FONT_COPYRIGHT,
+            "manufacturer": constants.FONT_AUTHOR,
+            "designer": constants.FONT_AUTHOR,
+            "licenseDescription": constants.FONT_LICENSE_DESCRIPTION,
+            "licenseInfoURL": constants.FONT_LICENSE_URL,
         })
         builder.setupOS2(sTypoAscender=constants.ASCENT, sTypoDescender=constants.DESCENT, sTypoLineGap=0,
                          usWinAscent=constants.ASCENT, usWinDescent=-constants.DESCENT,
@@ -447,7 +622,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.setupPost(keepGlyphNames=True, isFixedPitch=1)
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
-        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits)
+        fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, tier1_digits,
+                                                     qmark_style, div_digits)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -465,16 +641,28 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         woff2_font.save(paths["woff2"])
 
         display_map = {spec.name: spec.display for spec in glyph_specs}
+        display_payload = {"max_digits": max_digits, "addsub_digits": addsub_digits,
+                           "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
+                           "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
+                           "boundary": boundary_mode, "style": style_name,
+                           constants.DIVISION_FORM_KEY: constants.DIVISION_FORM_DECIMAL,
+                           "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
+                           "display": display_map}
+        # Every build names its engine and lookup list (the test harness truncates fonts by it).
+        display_payload[constants.DISPLAY_KEY_TIER1_DIGITS] = tier1_digits
+        display_payload[constants.DISPLAY_KEY_DIV_DIGITS] = div_digits
+        display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(
+            tier1_digits, qmark_style, div_digits))
+        if qmark_style:
+            display_payload[constants.DISPLAY_KEY_QMARK] = True
+            display_payload[constants.DISPLAY_KEY_QMARK_GLYPHS] = inventory.qmark_glyph_names(div_digits)
+            display_payload[constants.DISPLAY_KEY_QMARK_STYLE] = qmark_style
+            display_payload[constants.DISPLAY_KEY_QMARK_CELLS] = constants.QMARK_EXTRA_CELLS[qmark_style]
         with open(paths["display"], "w", encoding="utf-8") as display_file:
-            json.dump({"max_digits": max_digits, "addsub_digits": addsub_digits,
-                       "fraction_digits": constants.DEFAULT_FRACTION_DIGITS,
-                       "chain_operands": constants.DEFAULT_CHAIN_OPERANDS,
-                       "boundary": boundary_mode, "style": style_name,
-                       constants.DIVISION_FORM_KEY: constants.DIVISION_FORM_DECIMAL,
-                       "result_glyphs": [spec.name for spec in glyph_specs if spec.is_result],
-                       "display": display_map}, display_file, indent=0, ensure_ascii=False)
+            json.dump(display_payload, display_file, indent=0, ensure_ascii=False)
 
-        stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits)
+        stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits, tier1_digits, qmark_style,
+                                   div_digits)
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
@@ -507,9 +695,14 @@ def main(argv=None):
             variants = DEFAULT_VARIANTS
         else:
             variants = ((None, arguments.boundary, arguments.colr),)
+        tier1_digits = None if arguments.tier1_digits == constants.UNTIERED_TIER1_ARGUMENT else arguments.tier1_digits
+        qmark_style = None if arguments.qmark == constants.QMARK_OFF else arguments.qmark
+        div_digits = None if arguments.div_digits == constants.NO_DIV_GRID_ARGUMENT else arguments.div_digits
         for _style, boundary_mode, use_colr in variants:
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
-                               boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits)
+                               boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
+                               tier1_digits=tier1_digits, qmark_style=qmark_style, div_digits=div_digits,
+                               variant_name=arguments.variant_name)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

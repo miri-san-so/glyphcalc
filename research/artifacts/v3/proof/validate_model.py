@@ -168,9 +168,9 @@ def font_choice(arguments):
         if arguments.shipped:
             frame = pc.constants.DEFAULT_ADDSUB_DIGITS
             return pc.SHIPPED_TTF_PATH, pc.SHIPPED_DISPLAY_PATH, pc.SHIPPED_LABEL, frame, testlib.default_widths()
-        ttf_path, display_path = build_fonts.ensure_font(arguments.frame)
+        ttf_path, display_path = build_fonts.ensure_font(arguments.frame, tier1=arguments.tier1)
         widths = testlib.OperandWidths(pc.constants.DEFAULT_MAX_DIGITS, arguments.frame)
-        return ttf_path, display_path, pc.SMALL_LABEL_TEMPLATE.format(width=arguments.frame), arguments.frame, widths
+        return ttf_path, display_path, build_fonts.font_label(arguments.frame, arguments.tier1), arguments.frame, widths
     except Exception as error:
         raise RuntimeError(f"font_choice failed: {error}") from error
 
@@ -184,10 +184,11 @@ def worker_init(ttf_path, display_path, widths_tuple):
         widths_tuple: (N, W) for the oracle.
     """
     try:
-        WORKER_STATE["model"] = gsub_model.FontModel(ttf_path)
+        WORKER_STATE["model"] = gsub_model.FontModel(ttf_path, display_path)
         WORKER_STATE["shaper"] = Shaper(ttf_path)
         WORKER_STATE["display"] = prove_addsub.load_display(display_path)
         WORKER_STATE["oracle"] = testlib.Oracle(testlib.OperandWidths(*widths_tuple))
+        WORKER_STATE["qmark"] = prove_addsub.display_has_qmark(display_path)
     except Exception as error:
         raise RuntimeError(f"worker_init failed: {error}") from error
 
@@ -255,7 +256,7 @@ def validate_shape(job):
                 glyph_mismatches += 1
                 if len(examples) < EXAMPLE_LIMIT:
                     examples.append({"text": text, "model": decode(model_glyphs), "harfbuzz": decode(harfbuzz_glyphs)})
-            expected = oracle.render(text)
+            expected = oracle.render(text, mark_qmark=WORKER_STATE["qmark"])
             if decode(harfbuzz_glyphs) != expected:
                 oracle_mismatches += 1
                 if len(examples) < EXAMPLE_LIMIT:
@@ -369,6 +370,7 @@ def parse_arguments(argv=None):
         parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
         parser.add_argument("--frame", type=int)
         parser.add_argument("--shipped", action="store_true")
+        parser.add_argument("--tier1", type=int, default=None, help="with --frame: tiered build with this W1 < W")
         parser.add_argument("--width", type=int, required=True)
         parser.add_argument("--no-overflow", action="store_true")
         parser.add_argument("--diagonal", action="store_true", help="only the shapes |A| = |B| = width")
@@ -393,10 +395,11 @@ def main(argv=None):
         arguments = parse_arguments(argv)
         ttf_path, display_path, font_label, frame, widths = font_choice(arguments)
         overflow_width = None if (arguments.no_overflow or arguments.shipped) else frame
-        shapes = spec.slice_shapes(arguments.width, overflow_width)
+        qmark = prove_addsub.display_has_qmark(display_path)
+        shapes = spec.slice_shapes(arguments.width, overflow_width, qmark=qmark)
         if arguments.diagonal:
             shapes = [shape for shape in shapes if shape.left_length == shape.right_length == arguments.width]
-        jobs = [((shape.left_length, shape.right_length, shape.operator_char, overflow_width),
+        jobs = [((shape.left_length, shape.right_length, shape.operator_char, overflow_width, qmark),
                  arguments.max_inputs, arguments.samples, arguments.seed) for shape in shapes]
         started = time.perf_counter()
         initializer_arguments = (ttf_path, display_path, (int(widths), widths.addsub))

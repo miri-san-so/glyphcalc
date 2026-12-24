@@ -16,6 +16,18 @@ To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.t
 Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
 To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet). The stylistic set `ss02` shows division as quotient and remainder (`17÷5=3r2`).
 
+## v3.0 released (tag `v3.0`, 2026-12-24)
+
+v3.0 is released: you reviewed it, installed it and approved it. It is licensed under the SIL Open Font License 1.1 (copyright 2026 miri-san-so; `OFL.txt`). Release notes: `docs/releases/v3.0.md`. What is new since v2.1:
+- `÷` by a **two-digit** number: `1000/37=` shows `27.0̅2̅7̅`, `17/50=` shows `0.34`, `1/97=` shows `0.01030927…` (the first 8 digits, cut, not rounded). `ss02` shows `1000/37=27r1`. A three-digit divisor shows nothing.
+- `=?` marks an expression that was recognised but got no result.
+- `+` and `−` are cheaper: a short frame of 29 rods unless a number has more than 20 integer digits (growth 13.25x, was 48.25x).
+- A keycap or VS16 inside a number makes the text inert on HarfBuzz and CoreText (not in Chrome and Firefox).
+- Regular: 4,005 glyphs, WOFF2 58,592 B. Tests ALL GREEN (471,949 HarfBuzz cases, 378,122 forced-abort shapings with 0 wrong), including real Safari. Windows is not tested.
+- Decided (24 Dec 2026, D61): dates such as `12/25=` compute (`0.48`); `2+2=X 5` (an invisible covered character beside the space before a written answer shows `2+2=4 5`) stays a documented limit; the `=?` drawing D is the shipped one. The hidden-character wrong-number case (RT7 F1) is fixed and the README host rules are corrected.
+- Next: v3.1 (GSUB compaction, smaller fonts, 3-digit division).
+The sections below were written for v2 and v2.1; the v3.0 figures above replace the sizes and counts in them.
+
 ## What's ready
 
 | Font | Syntax | Notes |

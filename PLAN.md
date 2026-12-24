@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** v1 is released (tag `v1.0`). v2 is the release candidate on `main` (`97d7099` plus log edits, not tagged): research is complete (8 tracks),
-red-team rounds RT1 to RT4 are answered and fixed (RT5, a second round on the fixed build, is done: D54, verified ALL GREEN on merged main), and the full suite was green in the sub-agent's run recorded in D53.
+**Status:** v1.0, v2.0, v2.1 and v3.0 are released (tags; v3.0 on 2026-12-24, D61). Red-team rounds RT1 to RT7 are
+answered and fixed or documented. Next is v3.1 (GSUB compaction, smaller fonts, 3-digit division). The v2 notes below are history.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**
@@ -187,8 +187,12 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
         |               DONE: RT5 (second red-team round, D54), and the orchestrator's full re-run (ALL GREEN)
         |               PENDING: release (tag v2.0); Windows (DirectWrite) results
         |
-  v3  (research)        measured prototypes (D46): multi-digit division, tiered rods, =? for no result;
-                        precedence, brackets, formal verification, DirectWrite study, multi-board fallback
+  v3.0 (RELEASED 2026-12-24, tag v3.0, D56 to D61)
+        |               DONE: tiered rods (D56), =? (D57), division by two digits (D58), keycap fix, proof re-run (D59), RT6/RT7 (D60)
+        |               DONE: RT7 F1 fix, host-rules README, dates compute (12/25=0.48), real Safari ALL GREEN, OFL 1.1, tag v3.0
+        |
+  v3.1 (next)           GSUB compaction, smaller fonts, 3-digit division (research branches v3-compact, v3-size)
+  future                precedence, brackets, division by three or more digits, DirectWrite study, multi-board fallback
 ```
 
 Pipeline (lookup order; the v1 shape with the v2 fetch passes):
@@ -215,7 +219,7 @@ Pipeline (lookup order; the v1 shape with the v2 fetch passes):
 | CoreText, lines over 10,240 UTF-16 units | CoreText | **limit (D51, RT4 F6)**: no GSUB runs at all: blank, never wrong |
 | Word, native Windows apps | DirectWrite | **unknown**: no Windows machine; probably ignores `rlig` by default |
 | Native apps on HarfBuzz 2.7 or older (e.g. Ubuntu 22.04 ships 2.7.4) | HarfBuzz | **limit (D41)**: a right-to-left-script run reaches the font reversed. Strict never computes there; Regular shows a false line for an expression typed backwards after RTL text (10 of 10 test lines on 2.6.4). Fine from HarfBuzz 2.8 (3.4.0 to 15.2.0 tested) |
-| Any app on HarfBuzz 2.x (output cap 32 x length, 3.x: 64 x) | HarfBuzz | **limit (D38, D52)**: a line of 43 or more packed one-digit sums (`1+1= ` x 43 or more on 2.x) shows no result at all, never a wrong one; v3 tiered rods are the fix |
+| Any app on HarfBuzz 2.x (output cap 32 x length, 3.x: 64 x) | HarfBuzz | **limit (D38, D52)**: a line of 43 or more packed one-digit sums (`1+1= ` x 43 or more on 2.x) shows no result at all, never a wrong one; v3.0 tiered rods remove this for short sums (a packed line of 172 sums works on 2.6.4); about 23 to 28 or more short two-digit divisions on one line still show nothing |
 | Gmail, Google Docs, Tor / Lockdown Mode | none | **cannot work**: no custom web fonts |
 
 **Rules any page using the font must follow** (each was found by testing; rules 7 to 11 were added by RT4, D49 to D51):
@@ -357,4 +361,4 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 2. **Done:** RT5, the second red-team round on the fixed build (engines and syntax), fixed in D54, and the orchestrator's full `run_all.sh` re-run on merged main (ALL GREEN, 2,415 s).
 3. **Done:** v2.1, exact decimal division (D55, D55a; the orchestrator's full run, real Safari included, ALL GREEN). **Pending:** the `v2.1` tag; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
 4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
-5. v3 research (D46): multi-digit division, tiered rods, `=?`; precedence and brackets.
+5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. Next, v3.1: GSUB compaction, smaller fonts, 3-digit division. Still research: precedence and brackets, division by three or more digits.

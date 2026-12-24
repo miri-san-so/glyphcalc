@@ -1,0 +1,16 @@
+[hb   2.6.4 GlyphCalc-Regular.ttf] budget  8.06% (110234/1367136 ops, GSUB 170892 B)  correct 5000/5000 aborts 0  packed 170/172 (+2 blank over the 2.x buffer cap) correct=170/no_result=2/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 183/183 (known difference <= 2.7)  PASS
+[hb   3.4.0 GlyphCalc-Regular.ttf] budget  4.75% (519974/10937088 ops, GSUB 170892 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb   8.0.0 GlyphCalc-Regular.ttf] budget  3.50% (382432/10937088 ops, GSUB 170892 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  11.0.0 GlyphCalc-Regular.ttf] budget  3.50% (382432/10937088 ops, GSUB 170892 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  14.2.1 GlyphCalc-Regular.ttf] budget  3.50% (382432/10937088 ops, GSUB 170892 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  15.2.0 GlyphCalc-Regular.ttf] budget  3.50% (383176/10937088 ops, GSUB 170892 B)  correct 5000/5000 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb   2.6.4 GlyphCalc-Strict.ttf] budget  8.07% (110580/1370656 ops, GSUB 171332 B)  correct 5044/5044 aborts 0  packed 170/172 (+2 blank over the 2.x buffer cap) correct=170/no_result=2/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183 (known difference <= 2.7)  PASS
+[hb   3.4.0 GlyphCalc-Strict.ttf] budget  4.76% (522516/10965248 ops, GSUB 171332 B)  correct 5044/5044 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb   8.0.0 GlyphCalc-Strict.ttf] budget  3.50% (384216/10965248 ops, GSUB 171332 B)  correct 5044/5044 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  11.0.0 GlyphCalc-Strict.ttf] budget  3.50% (384216/10965248 ops, GSUB 171332 B)  correct 5044/5044 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  14.2.1 GlyphCalc-Strict.ttf] budget  3.50% (384216/10965248 ops, GSUB 171332 B)  correct 5044/5044 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  15.2.0 GlyphCalc-Strict.ttf] budget  3.51% (384960/10965248 ops, GSUB 171332 B)  correct 5044/5044 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+worst sanitizer budget for GlyphCalc-Regular.ttf: 8.06% on HarfBuzz 2.6.4 (limit 25.0%)
+worst sanitizer budget for GlyphCalc-Strict.ttf: 8.07% on HarfBuzz 2.6.4 (limit 25.0%)
+hb-versions: 12/12 version-font runs passed, 0 SKIPPED, 521.6 s -> /private/tmp/claude-501/s/017868631822/scratchpad/qmark/tree-D/tests/reports/hb-versions.json
+PASS

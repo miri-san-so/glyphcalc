@@ -15,7 +15,15 @@ PROJECT_DIR = os.path.dirname(SOURCE_DIR)
 BUILD_DIR = os.path.join(PROJECT_DIR, "build")
 FONTS_DIR = os.path.join(PROJECT_DIR, "fonts")
 TESTS_DIR = os.path.join(PROJECT_DIR, "tests")
-REPORTS_DIR = os.path.join(TESTS_DIR, "reports")
+# Test-run switches (environment, unset by default): GLYPHCALC_REPORTS_DIR sends every report elsewhere;
+# GLYPHCALC_TIERS_DIR makes font_paths() name the variant builds in that directory (GlyphCalcTiers-<style>.*,
+# `build_font.py --variant-name Tiers --output-dir DIR`, any W1), so `tests/run_all.sh --tiers-dir DIR` runs
+# every step on them. Neither changes anything when unset.
+REPORTS_DIR_ENV = "GLYPHCALC_REPORTS_DIR"
+TIERS_DIR_ENV = "GLYPHCALC_TIERS_DIR"
+REPORTS_DIR = os.environ.get(REPORTS_DIR_ENV) or os.path.join(TESTS_DIR, "reports")
+TIERS_DIR = os.environ.get(TIERS_DIR_ENV) or None
+TIERS_FAMILY_SUFFIX = "Tiers"
 
 # Font variants (decision RT1-1/RT1-6). "loose" accepts an expression at the start of a run
 # (`129+871=`); "strict" needs a space or an '=' sentinel right before A in the same run
@@ -44,12 +52,16 @@ def font_basename(style_name):
 def font_paths(style_name):
     """Return a dict of every build artefact path of one font style.
 
-    Keys: ttf, woff2, fea, display_map, stats.
+    Keys: ttf, woff2, fea, display_map, stats. With GLYPHCALC_TIERS_DIR set: the tiered-rod builds there.
 
     Args:
         style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
     """
     try:
+        if TIERS_DIR is not None:
+            stem = os.path.join(TIERS_DIR, f"{FAMILY_NAME}{TIERS_FAMILY_SUFFIX}-{style_name}")
+            return {"ttf": stem + ".ttf", "woff2": stem + ".woff2", "fea": stem + ".fea",
+                    "display_map": stem + ".display.json", "stats": stem + ".stats.json"}
         basename = font_basename(style_name)
         return {
             "ttf": os.path.join(FONTS_DIR, basename + ".ttf"),
@@ -74,6 +86,15 @@ SWIFT_COMPILER = "/usr/bin/swiftc"
 # Font metadata and metrics
 # ---------------------------------------------------------------------------
 FAMILY_NAME = "GlyphCalc"
+
+# Font metadata for the name table (user decision, v3.0 release): designer, manufacturer and copyright holder, and the
+# SIL Open Font License 1.1 (no Reserved Font Name). Designer and vendor URLs stay empty while the repository is private.
+FONT_AUTHOR = "miri-san-so"
+FONT_COPYRIGHT = f"Copyright 2026 {FONT_AUTHOR}"
+FONT_DESCRIPTION = "Arithmetic in OpenType GSUB: type 129+871= and the result appears."
+FONT_LICENSE_DESCRIPTION = ("This Font Software is licensed under the SIL Open Font License, Version 1.1. "
+                            "This license is available with a FAQ at: https://openfontlicense.org")
+FONT_LICENSE_URL = "https://openfontlicense.org"
 STYLE_NAME = "Regular"
 TTF_PATH = font_paths(STYLE_REGULAR)["ttf"]
 WOFF2_PATH = font_paths(STYLE_REGULAR)["woff2"]
@@ -85,8 +106,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 2.100"
-FONT_VERSION_NUMBER = 2.1
+FONT_VERSION = "Version 3.000"
+FONT_VERSION_NUMBER = 3.0
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -288,14 +309,33 @@ FULLWIDTH_PUNCTUATION_CHARS = code_point_chars(range(0xFF01, 0xFF0A), 0xFF1A, 0x
 HALFWIDTH_PUNCTUATION_CHARS = code_point_chars(range(0xFF61, 0xFF66))
 # Curly and low quotes, guillemets, the Greek ano teleia and the ellipsis (U+2018/2019 are covered).
 QUOTE_PUNCTUATION_CHARS = "\u201b\u201c\u201d\u201e\u201f\u00ab\u00bb\u2039\u203a\u2026\u0387"
+# RT6-A A2 / RT6-B B2 (v3.0): the combining enclosing keycap and VS16 (emoji presentation selector) of a keycap
+# sequence `1️⃣` are inert glyphs too. Uncovered, U+20E3 was a valid left boundary in Regular (`1⃣000/7=` showed
+# 000/7=0) and VS16 was transparent to HarfBuzz's context matching (`1️000/7=` showed 1000/7). Covered, both are
+# bad predecessors like every covered glyph: `1⃣000/7=`, `1⃣+1=`, `1️000/7=` show nothing. VS16 has no
+# outline and no advance (it only selects a presentation); the keycap is drawn as a key frame.
+CHAR_COMBINING_KEYCAP = "\u20e3"
+CHAR_EMOJI_PRESENTATION_SELECTOR = "\ufe0f"
+KEYCAP_CHARS = CHAR_COMBINING_KEYCAP + CHAR_EMOJI_PRESENTATION_SELECTOR
+ZERO_ADVANCE_INERT_CHARS = CHAR_EMOJI_PRESENTATION_SELECTOR
 INERT_TEXT_CHARS = (NUMBER_FORM_CHARS + SCRIPT_LETTER_CHARS + FULLWIDTH_PUNCTUATION_CHARS
-                    + HALFWIDTH_PUNCTUATION_CHARS + QUOTE_PUNCTUATION_CHARS)
+                    + HALFWIDTH_PUNCTUATION_CHARS + QUOTE_PUNCTUATION_CHARS + KEYCAP_CHARS)
 INERT_TEXT_GLYPH_NAMES = {codepoint_glyph_name(ord(character)): character for character in INERT_TEXT_CHARS}
 # Glyphs drawn on a full-width (1000 unit) advance.
 FULLWIDTH_ADVANCE_CHARS = (FULLWIDTH_DIGIT_CHARS + "\uff0b\uff0d\uff0a\uff0f" + CHAR_FULLWIDTH_EQUAL
                            + FULLWIDTH_PUNCTUATION_CHARS + "\uff0c\uff0e\u3001\u3002")
 GLYPH_COMBINING_MARK = "combiningmark"
 COMBINING_MARK_RANGE = range(0x0300, 0x0370)
+# RT7 F1 (v3.0): HarfBuzz's hidden default-ignorables. HarfBuzz marks the Mongolian free variation selectors
+# FVS1..FVS3 (U+180B..U+180D), FVS4 (U+180F, from the HarfBuzz release whose is_default_ignorable includes it; 15.2.0
+# here, not 14.2.1) and the TAG characters (U+E0020..U+E007F) as hidden: GSUB matching does NOT skip them, but they
+# are drawn with no outline and no advance. Uncovered, each one was an invisible boundary inside one run:
+# `1234\u180b5678+1=` drew 12345678+1=5679 and `2+2=\u180b5` drew 2+2=45, in both styles. Covered, they are bad
+# predecessors and guards after '=' like the other inert glyphs (VS16 above), through ONE shared glyph with no
+# outline and no advance (many code points, one glyph, like the combining marks). CGJ (U+034F), the fourth hidden
+# character, is already covered by the combining-mark glyph.
+GLYPH_HIDDEN_IGNORABLE = "hiddenignorable"
+HIDDEN_IGNORABLE_CHARS = code_point_chars(range(0x180B, 0x180E), 0x180F, range(0xE0020, 0xE0080))
 # Space runs of ANY length are looked through (no bound): `1 000+1=` (a digit, spaces, then A) is
 # not an expression, and `2+2= 5` ('=', spaces, then a digit) is left untouched. Two state glyphs
 # carry the answer along a run so each decision reads only the adjacent glyph (D40): TAG marks
@@ -413,7 +453,7 @@ WORD_LOOKBACK_LETTERS = 8
 # run (browsers fall back to another font, which starts a new run).
 BAD_PREDECESSOR_RAW_GLYPHS = (
     DIGIT_NAMES + (GLYPH_PERIOD, GLYPH_COMMA, GLYPH_EQUAL) + ALL_OPERATOR_GLYPHS
-    + (GLYPH_LETTER_R, GLYPH_LETTER_E) + tuple(TEXT_GLYPH_CHARS) + (GLYPH_COMBINING_MARK,)
+    + (GLYPH_LETTER_R, GLYPH_LETTER_E) + tuple(TEXT_GLYPH_CHARS) + (GLYPH_COMBINING_MARK, GLYPH_HIDDEN_IGNORABLE)
 )
 
 # Code points mapped by the cmap.
@@ -423,6 +463,7 @@ CMAP_ENTRIES = {
     **{ord(character): glyph_name for glyph_name, character in TEXT_GLYPH_CHARS.items()},
     **{ord(character): GLYPH_SPACE for character in SPACE_LIKE_CHARS},
     **{code: GLYPH_COMBINING_MARK for code in COMBINING_MARK_RANGE},
+    **{ord(character): GLYPH_HIDDEN_IGNORABLE for character in HIDDEN_IGNORABLE_CHARS},
 }
 SPACE_RUN_BLOCKER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in SPACE_RUN_BLOCKER_CHARS)
 TIMES_LETTER_GLYPHS = tuple(CMAP_ENTRIES[ord(character)] for character in TIMES_LETTER_CHARS)
@@ -499,7 +540,8 @@ LOOKUP_MUL_CSA = "MUL_CSA"
 LOOKUP_MUL_CARRY = "MUL_CARRY"
 LOOKUP_MUL_READ = "MUL_READ"
 MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKUP_MUL_CARRY, LOOKUP_MUL_READ)
-TOP_LEVEL_LOOKUPS = (
+# The single-frame (v2) pipeline. The shipped fonts are tiered (v3, D56): TOP_LEVEL_LOOKUPS below.
+CHAIN_TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
 ) + LOOKUP_FETCH_PASSES + (LOOKUP_NORMALIZE,) + MUL_GRID_LOOKUPS + (
     LOOKUP_LOCAL, LOOKUP_RIPPLE, LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_REMAINDER_FORM_JOIN,
@@ -512,7 +554,7 @@ DISPLAY_LOOKUPS = (LOOKUP_REMAINDER_FORM_JOIN, LOOKUP_REMAINDER_FORM_SPLIT, LOOK
                    LOOKUP_CAPS_UPPER)
 # Forward lookups that may still be running when a HarfBuzz budget abort happens. SEAL is the
 # last forward pass; REVEAL (Type 8) shows digits only next to a sealed '=' (D33 fail-closed).
-FORWARD_LOOKUPS = (
+CHAIN_FORWARD_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A, LOOKUP_LOCAL,
     LOOKUP_REMAINDER, LOOKUP_ZEROS, LOOKUP_SEAL,
 )
@@ -523,6 +565,45 @@ LOOKUP_FLAG_IGNORE_LIGATURES = "IgnoreLigatures"
 # The fill and read views of the multiplication grid (D43) also hide GDEF marks: the B row heads
 # are ligatures, the blank cells of rows above row 0 and the carry-save body cells are marks.
 LOOKUP_FLAG_GRID_VIEW = "IgnoreLigatures IgnoreMarks"
+# v3 tiered + / - rods (D56, research/v3-tiers-v2.md), the default since v3.0 (W1 = 20): PAD gives every
+# chain only the short tier (R1 = W1 + F + 1 rods), FETCH_1..FETCH_M read it, an expression whose integer
+# part is longer than W1 gets the rest of the frame from EXPAND, UNHIDE makes the operands readable again,
+# and FETCH_1L..FETCH_ML read the columns R1+1..R+1. `build_font.py --tier1-digits 0` builds the v2
+# single frame (None here) for comparisons.
+DEFAULT_TIER1_DIGITS = 20
+UNTIERED_TIER1_ARGUMENT = 0
+LOOKUP_EXPAND = "EXPAND"
+LOOKUP_UNHIDE = "UNHIDE"
+LOOKUP_FETCH_LONG_SUFFIX = "L"
+LOOKUP_FETCH_LONG_PASSES = tuple(f"{name}{LOOKUP_FETCH_LONG_SUFFIX}" for name in LOOKUP_FETCH_PASSES)
+# Derived from the single-frame lists, so every change to them (e.g. D55's ss02 pair before SEAL) carries over:
+# EXPAND, UNHIDE and FETCH_1L..FETCH_ML follow the last short FETCH; EXPAND and UNHIDE are forward passes.
+_LAST_SHORT_FETCH = CHAIN_TOP_LEVEL_LOOKUPS.index(LOOKUP_FETCH_PASSES[-1]) + 1
+TIERED_TOP_LEVEL_LOOKUPS = (CHAIN_TOP_LEVEL_LOOKUPS[:_LAST_SHORT_FETCH] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                            + LOOKUP_FETCH_LONG_PASSES + CHAIN_TOP_LEVEL_LOOKUPS[_LAST_SHORT_FETCH:])
+_AFTER_COPY_A = CHAIN_FORWARD_LOOKUPS.index(LOOKUP_COPY_A) + 1
+TIERED_FORWARD_LOOKUPS = (CHAIN_FORWARD_LOOKUPS[:_AFTER_COPY_A] + (LOOKUP_EXPAND, LOOKUP_UNHIDE)
+                          + CHAIN_FORWARD_LOOKUPS[_AFTER_COPY_A:])
+# The shipped fonts' forward lists (tiered since v3.0); TOP_LEVEL_LOOKUPS (with `=?`'s REVEAL_EQ) follows the
+# v3 item 2.8 constants below.
+FORWARD_LOOKUPS = TIERED_FORWARD_LOOKUPS
+# Key of the display map that lists the top-level lookups of a build (tests name truncated fonts by it).
+DISPLAY_KEY_TOP_LEVEL_LOOKUPS = "top_level_lookups"
+DISPLAY_KEY_TIER1_DIGITS = "tier1_digits"
+
+
+def forward_lookups(tier1_digits=None):
+    """Return the forward (Type 1/2/6) top-level lookup names, in order, of a build with or without tiers.
+
+    Args:
+        tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
+    """
+    try:
+        return CHAIN_FORWARD_LOOKUPS if tier1_digits is None else TIERED_FORWARD_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"forward_lookups({tier1_digits}) failed: {error}") from error
+
+
 GDEF_CLASS_BASE = "base"
 GDEF_CLASS_LIGATURE = "ligature"
 GDEF_CLASS_MARK = "mark"
@@ -573,6 +654,183 @@ GLYPH_EQ_MUL = "eqX"            # confirmed '=' of a multiplication
 GLYPH_ROD_MUL = "rodX"          # empty product rod
 GLYPH_TOP_ROD_MUL = "topX"      # rod of column 2N: overflow detector (B longer than N digits)
 GLYPH_OVERFLOW_MUL = "ovfX"
+
+# ---------------------------------------------------------------------------
+# v3 item 2.1 (D58 draft, research/v3-div-v2.md): division by a multi-digit divisor
+# ---------------------------------------------------------------------------
+# In the shipped fonts since v3.0 with K = 2 (DEFAULT_DIV_DIGITS); `build_font.py --div-digits 0` builds without it.
+# A / B with A of 1..N digits and B of 2..K digits runs on a grid of Type 8 passes: one phase block
+# of five rows per digit of A (non-restoring trial rows 8B, +-4B, +-2B, +-B and one correction row),
+# the first phase rightmost, so every read is a constant distance (research/v3-research.md §1). A
+# one-digit B keeps the v2.1 path (exact decimal, D55). Display option (c) (the user's decision): the
+# long division continues into KDIV_FRACTION_DIGITS fraction phases; the exact decimal (bar over the
+# repetend) when the expansion ends or repeats within them, else the truncated digits and the cut
+# marker `…`. Under ss02 every division shows `quotient r remainder`.
+# The shipped fonts divide by up to K = 2 digits since v3.0 (D58); `build_font.py --div-digits 0` builds
+# one-digit division only (None here), for comparisons.
+DEFAULT_DIV_DIGITS = 2
+NO_DIV_GRID_ARGUMENT = 0
+DISPLAY_KEY_DIV_DIGITS = "div_digits"
+KDIV_MIN_DIVISOR_DIGITS = 2
+KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
+KDIV_ROW_TRIAL_KINDS = ("1", "2", "3", "4")
+KDIV_ROW_CORRECTION = "5"
+KDIV_ROW_FINAL = "F"           # the correction row of slot 1 and of every fraction phase: GDEF marks
+KDIV_ROW_KINDS = KDIV_ROW_TRIAL_KINDS + (KDIV_ROW_CORRECTION, KDIV_ROW_FINAL)
+KDIV_ROW_WEIGHT = {"1": 8, "2": 4, "3": 2, "4": 1, KDIV_ROW_CORRECTION: 1, KDIV_ROW_FINAL: 1}
+KDIV_HEAD_KINDS = ("1", "2", "3", "4")
+KDIV_OP_SUB = "S"
+KDIV_OP_ADD = "A"
+KDIV_OP_IDLE = "I"
+KDIV_CARRY_MIN = -8
+KDIV_CARRY_MAX = 8
+KDIV_NEGATIVE_TOP_DIGIT = 5    # ten's complement over K+2 digits: a top digit >= 5 means negative
+# Glyph name prefixes of the grid (all start with "kd": no clash with the shipped families).
+KDIV_PREFIX_B_TAG = "kdT"           # kdT{v}_{p}: B digit with its position p from the right (TAG)
+KDIV_PREFIX_B_FIRST = "kdF"         # kdF{v}_{p}: confirmed first (leftmost) B digit, nonzero
+KDIV_PREFIX_B_FIRST_ZERO = "kdFz"   # kdFz{p}: confirmed first B digit 0
+KDIV_PREFIX_B_CONFIRMED = "kdV"     # kdV{v}: confirmed B digit (GDEF ligature, keeps its look)
+KDIV_GLYPH_B_ZERO_SO_FAR = "kdVz"   # confirmed B digit 0 with only zeros to its left
+KDIV_GLYPH_B_PAD = "kdpad"          # B padding up to K digits (counts as 0)
+KDIV_PREFIX_OPERATOR = "kdOp_"      # kdOp_{raw}: confirmed operator of a grid division
+KDIV_GLYPH_EQ_TAG = "kdEqT"         # tagged '=' of A / B with 2..K digits of B
+KDIV_GLYPH_EQ = "kdEq"              # confirmed '=' (B > 0)
+KDIV_GLYPH_EQ_ZERO = "kdEq0"        # confirmed '=' (B = 0): shows E
+KDIV_PREFIX_SLOT = "kdslot"         # kdslot{t}: slot t after the operator (reads A position t)
+KDIV_PREFIX_COPIED = "kdcp"         # kdcp{v}: slot that read digit v
+KDIV_PREFIX_COPIED_LAST = "kdcpL"   # kdcpL{v}: the same for slot 1 (its block has the final row)
+KDIV_GLYPH_NULL = "kdnull"          # slot that read A's padding: no phase (GDEF mark)
+KDIV_PREFIX_BLANK = "kdvb"          # kdvb{row}: blank cell
+KDIV_PREFIX_BLANK_TOP = "kdvbt"     # kdvbt{row}: blank top cell (b = 0)
+KDIV_PREFIX_FILLED = "kdvf"         # kdvf{row}_{b}: cell that knows its divisor digit
+KDIV_PREFIX_DIVIDEND = "kddvd"      # kddvd{a}: the phase's dividend digit
+KDIV_PREFIX_OUT = "kdvo"            # kdvo{d}_{op}{carry}: cell after CASCADE
+KDIV_PREFIX_FINAL_OUT = "kdvF"      # kdvF{d}_{op}{carry}: final-row cell after CASCADE (GDEF mark)
+KDIV_PREFIX_HEAD_BLANK = "kdhb"     # kdhb{r}: blank row head
+KDIV_PREFIX_HEAD = "kdhd"           # kdhd{r}_{partial}_{sign}
+KDIV_PREFIX_QUOTIENT_ROD = "kdqrod"  # kdqrod{p}: quotient rod of position p
+KDIV_PREFIX_QUOTIENT_DIGIT = "kdqr"  # kdqr{v}
+KDIV_GLYPH_REMAINDER_TOP = "kdrTop"  # becomes 'r' or a blank
+KDIV_GLYPH_REMAINDER_ROD = "kdrrod"
+KDIV_PREFIX_REMAINDER_DIGIT = "kdrr"  # kdrr{v}{flag}: flag n = a nonzero digit at or right of this rod
+KDIV_FLAG_NONZERO = "n"
+KDIV_FLAG_ZERO = "z"
+# An empty result glyph: a leading zero of the remainder after 'r'. It is sealed and revealed like a
+# digit, so a result is one unbroken run for SEAL and REVEAL; all three forms draw nothing (zero
+# advance), so a cut result shows exactly one D51 block per character still to be revealed.
+KDIV_HIDDEN_NULL = "hNull"
+KDIV_SEALED_NULL = "hsNull"
+KDIV_VISIBLE_NULL = "resNull"
+KDIV_CARRY_NEGATIVE = "m"
+LOOKUP_KDIV_COPY = "KDIV_COPY"
+LOOKUP_KDIV_EXPAND = "KDIV_EXPAND"
+LOOKUP_KDIV_FILL_B = "KDIV_FILL_B"
+LOOKUP_KDIV_CASCADE = "KDIV_CASCADE"
+LOOKUP_KDIV_QREAD = "KDIV_QREAD"
+LOOKUP_KDIV_RREAD = "KDIV_RREAD"
+# Display option (c): the fraction phases, the remainder comparisons and the fraction rods.
+KDIV_FRACTION_DIGITS = 8            # F: fraction phases after the last integer phase
+KDIV_GLYPH_EQ_REMAINDER = "kdEqR"   # confirmed '=' under ss02 (KDIV_FORM): the remainder form layout
+KDIV_PREFIX_CELL = "kdc"            # kdc{v}_{e}: remainder cell after an EQ pass (e: equal so far)
+KDIV_PREFIX_SUMMARY = "kdS"         # kdS{state}: the phase's c_K cell, which earlier remainder r_j equals
+KDIV_PREFIX_DECISION = "kdD"        # kdD{state}: the phase's c_{K+1} cell, first event so far
+KDIV_PREFIX_FRACTION_HOLDER = "kdfd"  # kdfd{v}{status}: a fraction phase's quotient holder with its status
+KDIV_PREFIX_POINT_HOLDER = "kdpt"   # kdpt{status}: slot 1's quotient holder, integer (I) or not (F)
+KDIV_GLYPH_POINT_ROD = "kdptrod"    # becomes the point or a blank
+KDIV_PREFIX_FRACTION_ROD = "kdfrod"  # kdfrod{k}: fraction digit k
+KDIV_GLYPH_MARKER_ROD = "kdmkrod"   # becomes the cut marker or a blank
+KDIV_SUMMARY_NONE = "n"             # r_j matches no earlier remainder and is not 0
+KDIV_SUMMARY_ZERO = "z"             # r_j = 0
+KDIV_DECISION_PRE = "pre"           # no event at or before this phase
+KDIV_DECISION_ZERO = "evZ"          # first event here: r_j = 0 (the decimal ends)
+KDIV_DECISION_REPEAT = "ev"         # ev{p}: first event here: r_j = r_{j-p} (repetend of p digits)
+KDIV_DECISION_POST = "post"         # the first event was at an earlier phase
+KDIV_STATUS_HIDDEN = "H"            # fraction digit after the end of the shown decimal: blank
+KDIV_STATUS_PLAIN = "P"             # shown digit
+KDIV_STATUS_BARRED = "B"            # shown digit of the repetend
+KDIV_STATUS_CUT = "C"               # last fraction digit, the expansion goes on: the marker follows
+KDIV_STATUSES = (KDIV_STATUS_HIDDEN, KDIV_STATUS_PLAIN, KDIV_STATUS_BARRED, KDIV_STATUS_CUT)
+KDIV_POINT_INTEGER = "I"
+KDIV_POINT_FRACTION = "F"
+# Barred digits v2.1 lacks (its repetends use 1..8 only); added to the hidden/sealed/visible families.
+KDIV_EXTRA_BARRED_DIGITS = (0, 9)
+# The cut marker (U+2026, drawn in the result style with the underline). Its sealed form draws three
+# small blocks (GLYPH_PENDING_CUT), never a digit-sized block or a point, and decodes as
+# DISPLAY_PENDING_CUT, so a cut REVEAL shows one block per hidden digit plus the pending marker.
+KDIV_HIDDEN_CUT = "hCut"
+KDIV_SEALED_CUT = "hsCut"
+KDIV_VISIBLE_CUT = "resCut"
+GLYPH_ELLIPSIS = "uni2026"
+CHAR_ELLIPSIS = "\u2026"
+GLYPH_PENDING_CUT = "pendingCut"
+DISPLAY_PENDING_CUT = "\u22ef"     # decoded text of the sealed marker (one pending unit)
+# Oracle form of a divisor of 2..K digits (testlib): exact decimal when the expansion ends or repeats
+# within KDIV_FRACTION_DIGITS digits, else those digits truncated plus CHAR_ELLIPSIS.
+DIVISION_FORM_CUT = "cut"
+LOOKUP_KDIV_FORM = "KDIV_FORM"      # ss02 only, between CONFIRM and PAD: kdEq -> kdEqR
+LOOKUP_KDIV_EQ_PREFIX = "KDIV_EQ"   # KDIV_EQ0 (r_j = 0?), KDIV_EQ1 .. KDIV_EQ8 (r_j = r_{j-p}?)
+LOOKUP_KDIV_DECIDE = "KDIV_DECIDE"
+LOOKUP_KDIV_STATUS = "KDIV_STATUS"
+LOOKUP_KDIV_FREAD = "KDIV_FREAD"
+KDIV_GRID_LOOKUPS = (LOOKUP_KDIV_COPY, LOOKUP_KDIV_EXPAND, LOOKUP_KDIV_FILL_B, LOOKUP_KDIV_CASCADE,
+                     LOOKUP_KDIV_QREAD, LOOKUP_KDIV_RREAD) + tuple(
+    f"{LOOKUP_KDIV_EQ_PREFIX}{shift}" for shift in range(KDIV_FRACTION_DIGITS + 1)) + (
+    LOOKUP_KDIV_DECIDE, LOOKUP_KDIV_STATUS, LOOKUP_KDIV_FREAD)
+# Display-only lookups of a grid build (registered under ss02, not rlig).
+KDIV_DISPLAY_LOOKUPS = (LOOKUP_KDIV_FORM,)
+LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
+
+
+def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None):
+    """Return the top-level lookup names, in LookupList order, of a build with or without tiers, `=?` and the
+    multi-digit division grid.
+
+    Args:
+        tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
+        qmark: truthy (a QMARK_STYLES name) for a `=?` build (v3 item 2.8, D57): REVEAL_EQ follows REVEAL.
+        div_digits: K of a grid build (v3 item 2.1, D58): KDIV_FORM follows CONFIRM and the grid passes come
+            right before LOCAL; None for one-digit division only.
+    """
+    try:
+        names = list(CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS)
+        if div_digits is not None:
+            form_at = names.index(LOOKUP_CONFIRM) + 1
+            names[form_at:form_at] = KDIV_DISPLAY_LOOKUPS
+            grid_at = names.index(LOOKUP_LOCAL)
+            names[grid_at:grid_at] = KDIV_GRID_LOOKUPS
+        if qmark:
+            names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
+        return tuple(names)
+    except Exception as error:
+        raise RuntimeError(f"top_level_lookups({tier1_digits}, {qmark}, {div_digits}) failed: {error}") from error
+
+
+def display_lookups(div_digits=None):
+    """Return the display-only lookup names of a build (never under rlig).
+
+    Args:
+        div_digits: K of the multi-digit division grid (adds KDIV_FORM), or None (no grid).
+    """
+    try:
+        return DISPLAY_LOOKUPS if div_digits is None else DISPLAY_LOOKUPS + KDIV_DISPLAY_LOOKUPS
+    except Exception as error:
+        raise RuntimeError(f"display_lookups({div_digits}) failed: {error}") from error
+
+
+def display_features(div_digits=None):
+    """Return (feature tag, lookup names) of the display features of a build.
+
+    Args:
+        div_digits: K of the multi-digit division grid (KDIV_FORM joins ss02, first), or None.
+    """
+    try:
+        if div_digits is None:
+            return DISPLAY_FEATURES
+        return tuple((feature_tag, KDIV_DISPLAY_LOOKUPS + lookup_names)
+                     if feature_tag == REMAINDER_FORM_FEATURE_TAG else (feature_tag, lookup_names)
+                     for feature_tag, lookup_names in DISPLAY_FEATURES)
+    except Exception as error:
+        raise RuntimeError(f"display_features({div_digits}) failed: {error}") from error
 
 # ---------------------------------------------------------------------------
 # HarfBuzz sanitizer limits (research/01 section 7.4)
@@ -688,3 +946,73 @@ PDF_TEXT_ENGINE_FIREFOX = "Firefox"
 PDF_TEXT_ACTUAL_TEXT_KEY = "ActualText"
 PDF_TEXT_FONT_SIZE_PX = 28
 PDF_TEXT_ZERO_WIDTH_SPACE = "\u200b"
+
+
+# ---------------------------------------------------------------------------
+# v3 item 2.8 (D57): `=?` for a recognised expression without a result (research/v3-qmark-v2.md). The
+# default since v3.0, drawn as stacked:D; `build_font.py --qmark off --variant-name NAME` builds the v2.1 '='.
+# ---------------------------------------------------------------------------
+# The confirmed '=' states (CONFIRM recognised the expression) and the sealed '=' draw `=?` until
+# REVEAL_EQ (Type 8, right after REVEAL) turns the sealed '=' next to a visible result glyph into eqShown.
+LOOKUP_REVEAL_EQ = "REVEAL_EQ"
+GLYPH_EQ_SHOWN = "eqShown"
+# Outline helper: the result-underlined '?' one cell to the right (a component only, zero advance).
+GLYPH_QMARK_TAIL = "qmarkTail"
+GLYPH_QUESTION = "question"
+QMARK_ADVANCE = 2 * ADVANCE_WIDTH
+QMARK_TAIL_OFFSET = ADVANCE_WIDTH
+# Two drawings of the mark (`build_font.py --qmark [STYLE]`, research/v3-qmark-v2.md section 9.6):
+#   wide: '=' and an underlined '?' in the next cell, advance two cells (PDFKit merges lines: not shipped);
+#   stacked: a small '?' above the '=' in the same cell (like U+225F QUESTIONED EQUAL TO), advance unchanged.
+QMARK_STYLE_WIDE = "wide"
+QMARK_STYLE_STACKED = "stacked"
+# One-cell design variants (research/v3-qmark-v2.md section 13): each draws its whole mark (its own '=' and '?')
+# in the qmarkTail outline, advance one cell. Shapes: ("h", left, right, center_y, half) a hexagonal bar,
+# ("v", center_x, bottom, top, half) a vertical bar, ("r", left, bottom, right, top) a square dot.
+QMARK_STYLE_STACKED_A = "stacked:A"
+QMARK_STYLE_STACKED_B = "stacked:B"
+QMARK_STYLE_STACKED_C = "stacked:C"
+QMARK_STYLE_STACKED_D = "stacked:D"
+QMARK_VARIANT_SHAPES = {
+    # A: a lowered, tighter '=' (lower 55 % of the cap height) with a tall '?' above it.
+    QMARK_STYLE_STACKED_A: (("h", 120, 480, 70, 35), ("h", 120, 480, 220, 35),
+                            ("h", 170, 430, 765, 32), ("v", 445, 610, 765, 32), ("h", 300, 445, 600, 32),
+                            ("v", 300, 450, 600, 32), ("r", 268, 330, 332, 394)),
+    # B: U+225F proportions: a slightly lowered '=' and a '?' of about 45 % of the cap height.
+    QMARK_STYLE_STACKED_B: (("h", 120, 480, 175, 35), ("h", 120, 480, 335, 35),
+                            ("h", 200, 400, 762, 28), ("v", 372, 650, 762, 28), ("h", 300, 372, 640, 28),
+                            ("v", 300, 545, 640, 28), ("r", 272, 455, 328, 511)),
+    # C: a dashed '=' (each bar in two pieces), lowered, with a medium '?'.
+    QMARK_STYLE_STACKED_C: (("h", 120, 270, 100, 35), ("h", 330, 480, 100, 35),
+                            ("h", 120, 270, 250, 35), ("h", 330, 480, 250, 35),
+                            ("h", 185, 415, 760, 30), ("v", 415, 620, 760, 30), ("h", 300, 415, 590, 30),
+                            ("v", 300, 480, 590, 30), ("r", 270, 370, 330, 430)),
+    # D: '=' and '?' side by side, both condensed into the one cell, the '?' at full digit height.
+    QMARK_STYLE_STACKED_D: (("h", 40, 250, 255, 35), ("h", 40, 250, 445, 35),
+                            ("h", 310, 560, 668, 32), ("v", 528, 430, 668, 32), ("h", 435, 528, 400, 32),
+                            ("v", 435, 170, 400, 32), ("r", 403, 0, 467, 64)),
+}
+QMARK_VARIANT_STYLES = tuple(QMARK_VARIANT_SHAPES)
+QMARK_STYLES = (QMARK_STYLE_WIDE, QMARK_STYLE_STACKED) + QMARK_VARIANT_STYLES
+# Cells the mark adds to the line (the Oracle's sentinel counts as this many cells in width checks).
+QMARK_EXTRA_CELLS = dict({QMARK_STYLE_WIDE: 1, QMARK_STYLE_STACKED: 0},
+                         **{style: 0 for style in QMARK_VARIANT_STYLES})
+# The stacked '?': solid bars (left, bottom, right, top) above the '=' bars (which end at y 480), under the
+# ascent (800): top bar, right bar, middle bar, stem, dot.
+QMARK_STACKED_RECTANGLES = ((210, 745, 390, 795), (340, 665, 390, 795), (275, 665, 390, 715),
+                            (275, 610, 325, 715), (275, 530, 325, 580))
+# build_font.py --qmark: the shipped drawing, and the argument that builds no mark (v2.1's '=').
+DEFAULT_QMARK_STYLE = QMARK_STYLE_STACKED_D
+QMARK_OFF = "off"
+QMARK_ARGUMENTS = QMARK_STYLES + (QMARK_OFF,)
+# Display-map keys of a qmark build: the flag and the glyphs that draw `=?` (their display text stays
+# '=', so the exported post name, the PDF text layer and copy and paste read '=').
+DISPLAY_KEY_QMARK = "qmark"
+DISPLAY_KEY_QMARK_GLYPHS = "qmark_glyphs"
+DISPLAY_KEY_QMARK_STYLE = "qmark_style"
+DISPLAY_KEY_QMARK_CELLS = "qmark_cells"
+# Test decoders write this after a '=' drawn as `=?` (mark_qmark=True); the Oracle puts it after every
+# recognised '=' that has no result.
+QMARK_SENTINEL = "\ue000"
+# The shipped fonts' top-level lookups (tiered, `=?` and the division grid since v3.0).
+TOP_LEVEL_LOOKUPS = top_level_lookups(DEFAULT_TIER1_DIGITS, DEFAULT_QMARK_STYLE, DEFAULT_DIV_DIGITS)

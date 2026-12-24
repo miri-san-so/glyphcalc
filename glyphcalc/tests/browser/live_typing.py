@@ -17,6 +17,11 @@ input, which masks a stale shaping even without GLUE. So the demo is typed twice
 which fails there; recorded for information only).
 Exit code 1 if any GlyphCalc case fails or the bare-editor control passes everything.
 
+v3 item 2.8: when fonts/ draws `=?` (D57, the default since v3.0), every expected rendering shows a
+recognised '=' without a result as `=?` (one more cell), QMARK_TYPING_CASES are typed too (over-limit operands
+followed by text), and an edit case crosses the limit: `3x` + N sevens + `= end` (result), insert a seventh
+digit before '=' (`=?`), Backspace (result again). Each state must equal the same text set in one go.
+
 Usage: python3 tests/browser/live_typing.py
 Outputs: tests/reports/live-typing.json and tests/reports/screens/chrome-typing-*.png
          (chrome-typing-demo-{Regular,Strict,Control}.png: every final demo state, stacked)
@@ -33,6 +38,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 
 import websockets
 
@@ -45,7 +51,9 @@ sys.path.insert(0, os.path.join(PROJECT_DIR, "src"))
 import constants  # noqa: E402
 import testlib  # noqa: E402
 
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent"
+# GLYPHCALC_TYPING_SCRATCH: a second run (a prototype's copy of the tree) gets its own Chrome profile.
+SCRATCH_DIR = os.environ.get("GLYPHCALC_TYPING_SCRATCH",
+                             "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent")
 # Per process (concurrent runs in other checkouts must not share a Chrome profile), removed at the end of main.
 PROFILE_DIR = os.path.join(SCRATCH_DIR, f"chrome-profile-{os.getpid()}")
 CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, f"GlyphCalc-Control-{os.getpid()}.woff2")
@@ -91,6 +99,14 @@ KIND_EDIT_MIDDLE = "edit-middle"
 TYPING_CASES = ("129+871=", "9" * 20 + "+1=", "3-5=", "12\u00d79=", "17/5=", "512\u00d7512=",
                 " -1.5+2.25-0.75=")
 FIRST_CASE = TYPING_CASES[0]
+# v3 item 2.8 (`=?` fonts only): `=?` states while typing, with text after the expression.
+QMARK_TAIL_TEXT = " end"
+QMARK_TYPING_CASES = ("3\u00d7" + "7" * (constants.DEFAULT_MAX_DIGITS + 1) + "=" + QMARK_TAIL_TEXT,
+                      "9" * (constants.DEFAULT_ADDSUB_DIGITS + 1) + "+1=" + QMARK_TAIL_TEXT)
+QMARK_EDIT_CASE = "3\u00d7" + "7" * constants.DEFAULT_MAX_DIGITS + "=" + QMARK_TAIL_TEXT
+KIND_EDIT_LIMIT = "edit-limit"
+# v3 item 2.1 (multi-digit division builds in fonts/ only): repeating, cut and exact decimals of the grid.
+DIV_TYPING_CASES = ("1000/37=", "1/97=", "17/50=")
 EDIT_OPERAND_END = 3
 
 DEMO_URL_PATH = "/demo/index.html"
@@ -154,6 +170,59 @@ JS_AWAIT_FRAMES = "window.typing.frames()"
 JS_CREATE_ROW = "window.typing.createRow({label}, {family}, {kind})"
 
 
+def fonts_have_qmark():
+    """Return True if fonts/ holds a `=?` font (its Regular display map lists `=?` glyphs)."""
+    try:
+        return testlib.has_qmark(testlib.load_display_map(constants.font_paths(constants.STYLE_REGULAR)["display_map"])[1])
+    except Exception as error:
+        raise RuntimeError(f"fonts_have_qmark failed: {error}") from error
+
+
+QMARK = fonts_have_qmark()
+
+
+def fonts_qmark_cells():
+    """Return the cells the `=?` mark of the fonts/ prototype adds (wide 1, stacked 0; 0 for main's fonts)."""
+    try:
+        return testlib.qmark_cells(testlib.load_display_map(constants.font_paths(constants.STYLE_REGULAR)["display_map"])[1])
+    except Exception as error:
+        raise RuntimeError(f"fonts_qmark_cells failed: {error}") from error
+
+
+QMARK_CELLS = fonts_qmark_cells()
+
+
+def expected_rendering(oracle, text):
+    """Return the expected rendering of a state: a recognised '=' without a result shows `=?` (as many cells
+    as the mark adds: wide 1, stacked 0) when fonts/ holds a `=?` font; otherwise the plain oracle
+    rendering.
+
+    Args:
+        oracle: testlib.Oracle.
+        text: the editor's text.
+    """
+    try:
+        if not QMARK:
+            return oracle.render(text)
+        return testlib.qmark_width_text(oracle.render(text, mark_qmark=True), QMARK_CELLS)
+    except Exception as error:
+        raise RuntimeError(f"expected_rendering failed: {error}") from error
+
+
+def typing_cases(include_qmark=True):
+    """Return the typed cases: TYPING_CASES, plus QMARK_TYPING_CASES in a `=?` build and DIV_TYPING_CASES in a
+    multi-digit division build (both are the default since v3.0).
+
+    Args:
+        include_qmark: False for the demo page, whose pixel check (result drawn or not) has no `=?` state.
+    """
+    try:
+        return (TYPING_CASES + (QMARK_TYPING_CASES if QMARK and include_qmark else ())
+                + (DIV_TYPING_CASES if testlib.fonts_div_digits() > 1 else ()))
+    except Exception as error:
+        raise RuntimeError(f"typing_cases failed: {error}") from error
+
+
 def log(message):
     """Print a progress line immediately.
 
@@ -214,7 +283,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
             if path.startswith(SCRATCH_URL_PREFIX):
                 name = path[len(SCRATCH_URL_PREFIX):].split("?")[0]
                 return CONTROL_FONT_PATH if name == CONTROL_FONT_URL_NAME else os.path.join(SCRATCH_DIR, name)
-            return super().translate_path(path)
+            return testlib.served_font_path(path) or super().translate_path(path)
         except Exception as error:
             raise RuntimeError(f"translate_path failed: {error}") from error
 
@@ -440,6 +509,19 @@ async def measure(session, row_id):
         raise RuntimeError(f"measure failed: {error}") from error
 
 
+def display_cells(text):
+    """Return the 0.6 em cells a rendering takes: its characters without the combining marks (a repetend's
+    U+0305 overline is drawn over its digit, D55).
+
+    Args:
+        text: an oracle rendering.
+    """
+    try:
+        return sum(1 for character in text if not unicodedata.combining(character))
+    except Exception as error:
+        raise RuntimeError(f"display_cells failed: {error}") from error
+
+
 def to_cells(width):
     """Convert a pixel width to a whole number of 0.6 em cells (None stays None).
 
@@ -487,7 +569,7 @@ async def check_state(session, row_id, kind, typed_text, expected_text):
         await session.evaluate(f"window.typing.blurEditor({js_quote(row_id)})")
         await session.evaluate(JS_AWAIT_FRAMES, wait=True)
         data = await measure(session, row_id)
-        expected_cells = len(expected_text)
+        expected_cells = display_cells(expected_text)
         reference_cells = to_cells(data["referenceWidth"])
         outcome = {
             "text": data["text"], "expected_cells": expected_cells, "reference_cells": reference_cells,
@@ -543,7 +625,7 @@ async def run_typing_case(session, font_name, family, oracle, prefix, kind, case
     """
     try:
         typed_text = prefix + case_text
-        expected_text = oracle.render(typed_text)
+        expected_text = expected_rendering(oracle, typed_text)
         row_id = await create_row(session, f"{font_name} | {kind} | {typed_text}", family, kind)
         await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
         await type_text(session, row_id, kind, typed_text)
@@ -569,15 +651,15 @@ async def run_edit_backspace(session, font_name, family, oracle, prefix):
         row_id = await create_row(session, f"{font_name} | edit backspace | {typed_text}", family, KIND_CONTENTEDITABLE)
         await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
         await type_text(session, row_id, KIND_CONTENTEDITABLE, typed_text)
-        first = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, oracle.render(typed_text))
+        first = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, expected_rendering(oracle, typed_text))
         await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
         await session.press_key(KEY_BACKSPACE, KEYCODE_BACKSPACE, COMMAND_BACKSPACE)
         await session.evaluate(JS_AWAIT_FRAMES, wait=True)
         shorter = typed_text[:-1]
-        removed = await check_state(session, row_id, KIND_CONTENTEDITABLE, shorter, oracle.render(shorter))
+        removed = await check_state(session, row_id, KIND_CONTENTEDITABLE, shorter, expected_rendering(oracle, shorter))
         await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
         await type_text(session, row_id, KIND_CONTENTEDITABLE, "=")
-        again = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, oracle.render(typed_text))
+        again = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, expected_rendering(oracle, typed_text))
         steps = {"typed": first, "after_backspace": removed, "after_equals_again": again}
         return {
             "font": font_name, "editor": KIND_EDIT_BACKSPACE, "input": typed_text, "steps": steps,
@@ -615,11 +697,73 @@ async def run_edit_middle(session, font_name, family, oracle, prefix):
         await session.insert_text("0")
         await session.evaluate(JS_AWAIT_FRAMES, wait=True)
         edited_text = typed_text[:target_offset] + "0" + typed_text[target_offset:]
-        outcome = await check_state(session, row_id, KIND_CONTENTEDITABLE, edited_text, oracle.render(edited_text))
+        outcome = await check_state(session, row_id, KIND_CONTENTEDITABLE, edited_text, expected_rendering(oracle, edited_text))
         outcome.update({"font": font_name, "editor": KIND_EDIT_MIDDLE, "input": edited_text, "arrow_presses": presses})
         return outcome
     except Exception as error:
         raise RuntimeError(f"run_edit_middle failed: {error}") from error
+
+
+async def move_caret(session, row_id, target_offset):
+    """Focus a contenteditable editor at its end and press ArrowLeft until the caret is at target_offset;
+    return the number of presses.
+
+    Args:
+        session: CdpSession.
+        row_id: row id.
+        target_offset: caret offset (UTF-16 units from the start of the text).
+    """
+    try:
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        presses = 0
+        while presses < MAX_ARROW_PRESSES:
+            offset = await session.evaluate(f"window.typing.caretOffset({js_quote(row_id)})")
+            if offset == target_offset:
+                break
+            await session.press_key(KEY_ARROW_LEFT, KEYCODE_ARROW_LEFT, COMMAND_LEFT)
+            presses += 1
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        return presses
+    except Exception as error:
+        raise RuntimeError(f"move_caret failed: {error}") from error
+
+
+async def run_edit_limit(session, font_name, family, oracle, prefix):
+    """Edit case (v3 item 2.8, qmark prototype only): `3x` + N sevens + `= end` shows the product; a seventh is
+    inserted before '=' (B over N digits: `=?`, the text after it moves); Backspace brings the product back.
+
+    Args:
+        session: CdpSession.
+        font_name: font label.
+        family: CSS family name.
+        oracle: Oracle.
+        prefix: "" or "=".
+    """
+    try:
+        typed_text = prefix + QMARK_EDIT_CASE
+        row_id = await create_row(session, f"{font_name} | edit limit | {typed_text}", family, KIND_CONTENTEDITABLE)
+        await session.evaluate(f"window.typing.focusEnd({js_quote(row_id)})")
+        await type_text(session, row_id, KIND_CONTENTEDITABLE, typed_text)
+        first = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, expected_rendering(oracle, typed_text))
+        target_offset = typed_text.index(constants.CHAR_EQUAL, len(prefix))
+        # check_state blurs the editor: focus it again before every edit.
+        presses = await move_caret(session, row_id, target_offset)
+        await session.insert_text("7")
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        longer = typed_text[:target_offset] + "7" + typed_text[target_offset:]
+        over = await check_state(session, row_id, KIND_CONTENTEDITABLE, longer, expected_rendering(oracle, longer))
+        presses += await move_caret(session, row_id, target_offset + 1)
+        await session.press_key(KEY_BACKSPACE, KEYCODE_BACKSPACE, COMMAND_BACKSPACE)
+        await session.evaluate(JS_AWAIT_FRAMES, wait=True)
+        back = await check_state(session, row_id, KIND_CONTENTEDITABLE, typed_text, expected_rendering(oracle, typed_text))
+        steps = {"within_limit": first, "over_limit_qmark": over, "back_within_limit": back}
+        return {
+            "font": font_name, "editor": KIND_EDIT_LIMIT, "input": typed_text, "steps": steps,
+            "arrow_presses": presses, "expected_cells": over["expected_cells"], "measured_cells": over["measured_cells"],
+            "passed": all(step["passed"] for step in steps.values()),
+        }
+    except Exception as error:
+        raise RuntimeError(f"run_edit_limit failed: {error}") from error
 
 
 async def run_font(session, base_url, font_name, family, boundary_mode, prefix, screenshot_name, with_edits):
@@ -648,12 +792,18 @@ async def run_font(session, base_url, font_name, family, boundary_mode, prefix, 
             raise RuntimeError(f"font {family} did not load")
         oracle = testlib.build_oracle_pattern(testlib.default_widths(), boundary_mode)
         results = []
-        for case_text in TYPING_CASES:
+        for case_text in typing_cases():
             for kind in EDITOR_KINDS:
+                # A line wider than the page scrolls inside a textarea, so its pixel check against the
+                # reference cannot apply; such a (qmark-only, 161-digit) line is measured in the other editors.
+                if kind == KIND_TEXTAREA and len(prefix + case_text) * CELL_PIXELS > PAGE_WIDTH:
+                    continue
                 results.append(await run_typing_case(session, font_name, family, oracle, prefix, kind, case_text))
         if with_edits:
             results.append(await run_edit_backspace(session, font_name, family, oracle, prefix))
             results.append(await run_edit_middle(session, font_name, family, oracle, prefix))
+            if QMARK:
+                results.append(await run_edit_limit(session, font_name, family, oracle, prefix))
         height = await session.evaluate(f"window.typing.setHeading({js_quote(f'GlyphCalc {font_name} - live typing (top = typed, green = full value)')})")
         png = await session.screenshot({"x": 0, "y": 0, "width": PAGE_WIDTH, "height": height}, full_page=True)
         os.makedirs(SCREENS_DIR, exist_ok=True)
@@ -766,11 +916,11 @@ async def demo_check_state(session, oracle, typed_text, crops, label):
         _, _, plain_png = await demo_capture(session)
         await session.evaluate(f"{JS_DEMO_RLIG}(true)")
         await demo_wait_frames(session)
-        expected_text = oracle.render(typed_text)
+        expected_text = expected_rendering(oracle, typed_text)
         expects_result = expected_text != typed_text
         outcome = {
             "text": value, "text_ok": value == typed_text, "expected_text": expected_text,
-            "expected_cells": len(expected_text), "measured_cells": None,
+            "expected_cells": display_cells(expected_text), "measured_cells": None,
             "typed_matches_full_reshape": typed_png == reshaped_png,
             "result_drawn": reshaped_png != plain_png,
         }
@@ -857,7 +1007,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
         results = []
         crops = []
         report_name = (DEMO_STRIPPED_PREFIX if strip_media else DEMO_PREFIX) + font_name
-        for case_text in TYPING_CASES:
+        for case_text in typing_cases(include_qmark=False):
             typed_text = prefix + case_text
             await session.evaluate(JS_DEMO_CLEAR)
             await demo_type(session, typed_text)
@@ -876,7 +1026,7 @@ async def run_demo(session, base_url, font_name, boundary_mode, prefix, strip_me
         await demo_type(session, "=")
         steps["after_equals_again"] = await demo_check_state(session, oracle, typed_text, crops, "'=' typed again")
         results.append({"font": report_name, "editor": KIND_DEMO_BACKSPACE, "input": typed_text, "steps": steps,
-                        "expected_cells": len(oracle.render(typed_text)), "measured_cells": None,
+                        "expected_cells": display_cells(expected_rendering(oracle, typed_text)), "measured_cells": None,
                         "passed": all(step["passed"] for step in steps.values())})
         await session.evaluate(JS_DEMO_CLEAR)
         await demo_type(session, typed_text)

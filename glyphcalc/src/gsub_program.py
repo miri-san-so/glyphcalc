@@ -85,6 +85,19 @@ are registered under the rlig feature only (decision D25).
                                hb-subset's GSUB closure is bounded in depth and otherwise drops
                                ~400 deep pipeline glyphs, which silently loses long results
 
+Tiered rods (v3 item 2.7 prototype, research/v3-tiers-v2.md; only with tier1_digits = W1, off by
+default, and then the program is main's unchanged):
+
+    3  PAD        + and -: the sign slot, the top rod and only R1 = W1+F+1 value rods (short tier)
+    5  FETCH_t    as above with W = W1 (distance R1+t+2); the top rod reading a digit writes ovf1
+                  (the expression needs the long tier); operand t is hidden as its own hd{t}* family
+   5c EXPAND     Type 2: ovf1 -> topL vL x (R-R1); rod k is then at '=' + R+3-k, as in main
+   5d UNHIDE     Type 1: hd{t}* -> the confirmed glyphs again (same look), every operand
+   5e FETCH_tL   Type 8, IgnoreLigatures: main's FETCH_t on the long rod family only (columns
+                  R1+1..R, topL = column R+1 reads the real overflow ovfC); re-hides operand t
+   5b NORMALIZE  also normalises the long rod family; ZEROS kills, and LOCAL treats as undecided, an
+                  ovf1 that EXPAND never replaced
+
 Abort safety (decision D33, revised by D51): every computed glyph is empty and zero-width until
 SEAL. HarfBuzz 12.0-15.1 stop forward lookups after a budget abort but still run Type 8 lookups, so
 REVEAL still runs; it only uncovers glyphs to the left of a visible END glyph, which only SEAL (the
@@ -115,6 +128,7 @@ another operand (or of '=') lies inside the read window and is not in the FETCH_
 
 import bead_glyphs
 import constants
+import div_grid
 import glyph_inventory as inventory
 
 DIGITS = inventory.DIGIT_VALUES
@@ -266,7 +280,7 @@ def bad_predecessors(boundary_mode):
         raise RuntimeError(f"bad_predecessors({boundary_mode}) failed: {error}") from error
 
 
-def emit_classes(writer, max_digits, boundary_mode, glyph_order):
+def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=None, div_digits=None):
     """Emit every named glyph class used by the lookups.
 
     Args:
@@ -274,6 +288,8 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order):
         max_digits: N (x and / operand width; + and - have no per-width classes).
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
         glyph_order: every glyph name of the font, in order (RT5-A1's catch-all classes).
+        tier1_digits: W1 of the tiered rods (D56), or None (v2's single frame).
+        div_digits: K of the multi-digit division grid (v3 item 2.1, D58), or None.
     """
     try:
         mul_ops = operator_raw_glyphs(constants.OPERATOR_MUL)
@@ -303,7 +319,8 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order):
         writer.define_class("OPV_MUL", [inventory.operator_confirmed(glyph) for glyph in mul_ops])
         writer.define_class("OPV_DIV", [inventory.operator_confirmed(glyph) for glyph in div_ops])
         writer.define_class("OPV_MULDIV", ["@OPV_MUL", "@OPV_DIV"])
-        writer.define_class("EQD", inventory.family("eqD"))
+        grid_equal_forms = div_grid.equal_forms() if div_digits else []
+        writer.define_class("EQD", inventory.family("eqD") + grid_equal_forms)
         writer.define_class("EQD_NONZERO", inventory.family("eqD", NONZERO))
 
         # Back-end state classes (shared names with v1: sg, rs, rn, q).
@@ -329,7 +346,12 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order):
         writer.define_class("RN_NONZERO", [f"rn{value}_{borrow}" for value in NONZERO for borrow in range(2)])
 
         # + - chains (D-SYNTAX, D-CHAIN).
-        emit_chain_classes(writer, boundary_mode)
+        emit_chain_classes(writer, boundary_mode, tier1_digits)
+        # v3 item 2.1: the multi-digit division grid (its B tags and digits join the guard classes).
+        grid_tags, grid_digits, grid_operators = [], [], []
+        if div_digits:
+            div_grid.emit_classes(writer, max_digits, div_digits)
+            grid_tags, grid_digits, grid_operators = ["@KDT_ALL"], ["@KDV_ALL"], ["@KDOP"]
 
         # Guard and boundary classes.
         writer.define_class("GLUE_ALL", covered_glyphs())
@@ -338,12 +360,12 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order):
         # RT5-A2: the number forms (vulgar fractions, Roman numerals, infinity) are digit-like too.
         writer.define_class("FOREIGN_DIGIT", constants.FOREIGN_DIGIT_NAMES + constants.NUMBER_FORM_NAMES)
         writer.define_class("DIGIT_LIKE", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@ALL_AT", "@AO", "@DT",
-                                           "@XANY_ALL"])
+                                           "@XANY_ALL"] + grid_tags)
         # '=' + spaces + one of these stays untouched. The leftmost element of another expression
         # there (an A tag of x or /, a digit of a chain operand t >= 2, a chain's sign) lets the
         # '=' compute ("1+1= 2+2=", "2+2= -3+5="); operand 1 of a chain can never be leftmost.
         writer.define_class("GUARD_AFTER_SPACES", ["@RAW_DIGIT", "@FW_DIGIT", "@FOREIGN_DIGIT", "@AO", "@DT",
-                                                   "@XANY_1"])
+                                                   "@XANY_1"] + grid_tags)
         # D42 widened by RT4-A3: across spaces a raw sign, point, dash or currency sign and then a
         # digit is a written answer. A TAGGED sign there is the leftmost element of another chain
         # (D-SYNTAX: `2+2= -3+5=` computes both), so it is not in this class.
@@ -358,7 +380,8 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order):
         writer.define_class("GUARD_SECOND", ["@SIGN_POINT", "@SGT"])
         writer.define_class("GUARD_SIGN_ANY", ["@GUARD_SIGN_RAW", "@SGT"])
         writer.define_class("POINT_LIKE", list(constants.POINT_LIKE_GLYPHS))
-        writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@DV", "@BX_ALL", "@CD_ALL"])
+        writer.define_class("DIGIT_ANY", ["@DIGIT_LIKE", "@AV", "@AF_ALL", "@DV", "@BX_ALL", "@CD_ALL"]
+                            + grid_digits)
         # RT4-A1: a space run after one of these is never the left boundary of an expression (spD chain);
         # this also covers a chain's leading sign (`- 5+3=`, `10 - 3+2=`, `1 - -3+5=` do not compute).
         writer.define_class("SPACE_RUN_BLOCKER", ["@DIGIT_ANY"] + list(constants.SPACE_RUN_BLOCKER_GLYPHS))
@@ -373,35 +396,66 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order):
         writer.define_class("SIGN_HARD", space_states + equal_forms + list(constants.HARD_PUNCTUATION_GLYPHS))
         word_start = set([constants.NOTDEF] + space_states + list(constants.HARD_PUNCTUATION_GLYPHS)
                          + list(constants.WORD_LETTER_GLYPHS) + [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_CHAIN,
-                                                               constants.GLYPH_EQ_MUL] + inventory.family("eqD"))
+                                                               constants.GLYPH_EQ_MUL] + inventory.family("eqD")
+                         + grid_equal_forms)
         writer.define_class("NOT_WORD_START", [name for name in glyph_order if name not in word_start])
         writer.define_class("ANY_GLYPH", [name for name in glyph_order if name != constants.NOTDEF])
         writer.define_class("EQUAL_ANY", [constants.GLYPH_EQUAL, inventory.GLYPH_EQ_TAG_ADDSUB,
-                                          inventory.GLYPH_EQ_TAG_DIV])
+                                          inventory.GLYPH_EQ_TAG_DIV]
+                            + ([constants.KDIV_GLYPH_EQ_TAG] if div_digits else []))
         writer.define_class("BAD_PREDECESSOR", bad_predecessors(boundary_mode) + [
             "@OPV_ALL", constants.GLYPH_EQ_MUL, "@EQD", "@CHAIN_CONFIRMED",
-        ])
+        ] + grid_operators)
 
         # Overflowed expressions: every result state ZEROS may meet after the overflow rod.
-        writer.define_class("OVERFLOW_ANY", [inventory.GLYPH_OVERFLOW_ROD, constants.GLYPH_OVERFLOW_MUL])
+        overflow_any = [inventory.GLYPH_OVERFLOW_ROD, constants.GLYPH_OVERFLOW_MUL]
+        if tier1_digits is not None:
+            # Tiers: an ovf1 that EXPAND never replaced (research/v3-tiers-v2.md §3, second line of defence).
+            overflow_any.append(inventory.GLYPH_TIER1_OVERFLOW)
+        writer.define_class("OVERFLOW_ANY", overflow_any)
         writer.define_class("DEAD_CASCADE", ["@DIGIT_RES", "@POINT_RESULT", "@XR_ALL"])
 
         # Back end: hidden final glyphs, sealed '=', sealed and visible result (D36 chain).
         writer.define_class("EQ_SEALABLE", [inventory.GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL, "@EQD"])
-        writer.define_class("HIDDEN_FINAL", list(inventory.HIDDEN_TO_VISIBLE))
-        writer.define_class("VISIBLE_FINAL", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
-        writer.define_class("SEALABLE", list(inventory.HIDDEN_TO_VISIBLE))
-        writer.define_class("SEALED_OF_SEALABLE", list(inventory.HIDDEN_TO_SEALED.values()))
-        writer.define_class("END_OF_SEALABLE", [visible for visible, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()])
+        hidden_finals, sealed_finals, visible_finals = final_glyph_families(div_digits)
+        writer.define_class("HIDDEN_FINAL", hidden_finals)
+        writer.define_class("VISIBLE_FINAL", visible_finals)
+        writer.define_class("SEALABLE", hidden_finals)
+        writer.define_class("SEALED_OF_SEALABLE", sealed_finals)
+        writer.define_class("END_OF_SEALABLE", visible_finals)
         writer.define_class("SEAL_LEFT", [inventory.GLYPH_EQ_DONE, "@SEALED_OF_SEALABLE"])
-        writer.define_class("SEALED_DIGIT", list(inventory.HIDDEN_TO_SEALED.values()))
+        writer.define_class("SEALED_DIGIT", sealed_finals)
         writer.define_class("LAYOUT_DIV", [PAD_A, "@AV", "@OPV_DIV", "@DV", "@EQD_NONZERO",
                                            SLOT[constants.OPERATOR_DIV], "@DA"])
     except Exception as error:
         raise RuntimeError(f"emit_classes failed: {error}") from error
 
 
-def emit_tag(writer, max_digits):
+def final_glyph_families(div_digits=None):
+    """Return (hidden, sealed, visible) final result glyph lists, index-aligned (SEAL and REVEAL).
+
+    The multi-digit division grid adds its empty result glyph (a leading zero of the remainder after
+    'r', so the result stays one unbroken run of result glyphs), the barred digits 0 and 9 and the cut
+    marker (display option (c), research/v3-div-v2.md).
+
+    Args:
+        div_digits: K of the multi-digit division grid, or None (main).
+    """
+    try:
+        hidden = list(inventory.HIDDEN_TO_VISIBLE)
+        sealed = [inventory.HIDDEN_TO_SEALED[name] for name in hidden]
+        visible = [inventory.HIDDEN_TO_VISIBLE[name][0] for name in hidden]
+        if div_digits:
+            grid_hidden, grid_sealed, grid_visible = div_grid.final_glyph_extras()
+            hidden += grid_hidden
+            sealed += grid_sealed
+            visible += grid_visible
+        return hidden, sealed, visible
+    except Exception as error:
+        raise RuntimeError(f"final_glyph_families({div_digits}) failed: {error}") from error
+
+
+def emit_tag(writer, max_digits, div_digits=None):
     """Emit TAG (Type 8, right to left). First matching rule wins at each glyph.
 
     Lookahead in a Type 8 pass sees glyphs already rewritten by this pass, so the position tag
@@ -421,6 +475,7 @@ def emit_tag(writer, max_digits):
     Args:
         writer: FeaWriter.
         max_digits: N.
+        div_digits: K of the multi-digit division grid (B of 2..K digits is tagged too), or None.
     """
     try:
         equal = constants.GLYPH_EQUAL
@@ -454,8 +509,12 @@ def emit_tag(writer, max_digits):
         writer.rule(f"rsub {space}' {space_sign} by {space_sign}")
         writer.rule(f"rsub {equal}' {space_guard} by {equal}")
         writer.rule(f"rsub @RAW_DIGIT @OP_RAW_DIV @RAW_DIGIT {equal}' by {inventory.GLYPH_EQ_TAG_DIV}")
+        if div_digits:
+            div_grid.emit_tag_equal_rules(writer, div_digits)
         writer.rule(f"rsub @RAW_DIGIT {equal}' by {inventory.GLYPH_EQ_TAG_ADDSUB}")
         writer.rule(f"rsub @OP_RAW_DIV @RAW_DIGIT' {inventory.GLYPH_EQ_TAG_DIV} by @DT")
+        if div_digits:
+            div_grid.emit_tag_digit_rules(writer, div_digits)
         for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
             right_end = (inventory.GLYPH_EQ_TAG_ADDSUB if operand_index == 1 else f"@OT_{operand_index - 1}")
             writer.rule(f"rsub @RAW_DIGIT' [{right_end} @XT_{operand_index}] by @XT_{operand_index}")
@@ -472,6 +531,8 @@ def emit_tag(writer, max_digits):
         leftmost = " ".join(f"@XANY_{index}" for index in range(2, constants.DEFAULT_CHAIN_OPERANDS + 1))
         writer.rule(f"rsub @SIGN_RAW' [{leftmost}] by @SGT")
         writer.rule("rsub @RAW_DIGIT @OP_RAW_DIV' @DT by @OPT_DIV")
+        if div_digits:
+            div_grid.emit_tag_operator_rule(writer)
         writer.rule("rsub @RAW_DIGIT' @OPT_MULDIV by @AT_1")
         for position in range(1, max_digits):
             writer.rule(f"rsub @RAW_DIGIT' @AT_{position} by @AT_{position + 1}")
@@ -481,7 +542,7 @@ def emit_tag(writer, max_digits):
         raise RuntimeError(f"emit_tag failed: {error}") from error
 
 
-def emit_confirm(writer, max_digits, boundary_mode):
+def emit_confirm(writer, max_digits, boundary_mode, div_digits=None):
     """Emit CONFIRM (Type 6, left to right): validate or revert every tagged glyph.
 
     Backtrack sees glyphs already rewritten by this pass, so one reverted glyph reverts the next
@@ -494,6 +555,7 @@ def emit_confirm(writer, max_digits, boundary_mode):
         writer: FeaWriter.
         max_digits: N.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
+        div_digits: K of the multi-digit division grid, or None.
     """
     try:
         raw_per_tag = glyph_list(inventory.repeated_family("", max_digits))
@@ -596,18 +658,22 @@ def emit_confirm(writer, max_digits, boundary_mode):
         else:
             writer.rule(f"sub @A_TAGS' by {first_per_tag}")
         writer.rule("sub @RAW_DIGIT @OPT_ALL' by @OP_RAW_ALL")
+        if div_digits:
+            div_grid.emit_confirm_operator_rule(writer)
         writer.rule("sub @OPT_ALL' by @OPV_ALL")
         writer.rule("sub @OPV_MULDIV @DT' by @DV")
         writer.rule(f"sub @DT' by {raw_digits}")
         for value in DIGITS:
             writer.rule(f"sub dV{value} {inventory.GLYPH_EQ_TAG_DIV}' by eqD{value}")
         writer.rule(f"sub {inventory.GLYPH_EQ_TAG_DIV}' by {constants.GLYPH_EQUAL}")
+        if div_digits:
+            div_grid.emit_confirm_rules(writer)
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_confirm failed: {error}") from error
 
 
-def emit_pad(writer, max_digits, addsub_digits):
+def emit_pad(writer, max_digits, addsub_digits, div_digits=None):
     """Emit PAD (Type 2): / pads A to exactly N digits and gets N typed result slots; every B
     digit of x gets its grid row of N+1 cells (b baked in) and '=' of x the top rod + 2N product
     rods; the '=' of a + - chain gets the sign slot, the top rod and R = W + F + 1 value rods.
@@ -622,6 +688,7 @@ def emit_pad(writer, max_digits, addsub_digits):
         writer: FeaWriter.
         max_digits: N (x and /).
         addsub_digits: W (integer digits of + and -).
+        div_digits: K of the multi-digit division grid, or None.
     """
     try:
         writer.begin_lookup(constants.LOOKUP_PAD)
@@ -642,6 +709,8 @@ def emit_pad(writer, max_digits, addsub_digits):
         for divisor in NONZERO:
             writer.rule(f"sub eqD{divisor} by eqD{divisor} {div_slots}")
         writer.rule(f"sub eqD0 by eqD0 {inventory.HIDDEN_ERROR}")
+        if div_digits:
+            div_grid.emit_pad_rules(writer, max_digits, div_digits)
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_pad failed: {error}") from error
@@ -823,7 +892,7 @@ def hidden_digit(value):
         raise RuntimeError(f"hidden_digit({value}) failed: {error}") from error
 
 
-def emit_zeros(writer):
+def emit_zeros(writer, div_digits=None):
     """Emit ZEROS: overflow, the result's '-', leading zeros, hidden final glyphs.
 
     Forward pass: backtrack sees glyphs already rewritten here (bq / h{v} / hMinus), lookahead
@@ -834,6 +903,7 @@ def emit_zeros(writer):
 
     Args:
         writer: FeaWriter.
+        div_digits: K of the multi-digit division grid (its quotient and remainder), or None.
     """
     try:
         writer.begin_lookup(constants.LOOKUP_ZEROS)
@@ -855,6 +925,8 @@ def emit_zeros(writer):
         writer.rule(f"sub @XR_ALL' by {glyph_list([hidden_digit(value) for value in DIGITS])}")
         div_targets = [hidden_digit(digit) for divisor in NONZERO for _remainder in range(divisor) for digit in DIGITS]
         writer.rule(f"sub @Q_ALL' by {glyph_list(div_targets)}")
+        if div_digits:
+            div_grid.emit_zero_rules(writer)
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_zeros failed: {error}") from error
@@ -1217,15 +1289,26 @@ def hidden_of_operand():
         raise RuntimeError(f"hidden_of_operand failed: {error}") from error
 
 
-def chain_frame_glyphs():
-    """Return the frame glyphs every FETCH window may cross: '=', sign slot, top rod, value rods."""
+def chain_frame_glyphs(tier1_digits=None):
+    """Return the frame glyphs every FETCH window may cross: '=', sign slot, top rod, value rods.
+
+    Args:
+        tier1_digits: W1 of the tiered-rod prototype, or None (main). With tiers the frame also holds
+            ovf1 and the long tier (research/v3-tiers-v2.md §2.6): one class serves both tiers.
+    """
     try:
         limit = inventory.accumulator_limit()
-        return ([inventory.GLYPH_EQ_CHAIN, inventory.GLYPH_SIGN_SLOT, inventory.GLYPH_STOP_ROD,
-                 inventory.GLYPH_STOP_EXHAUSTED, inventory.GLYPH_OVERFLOW_ROD, inventory.GLYPH_VALUE_SLOT,
-                 inventory.GLYPH_NEVER_EXHAUSTED, inventory.GLYPH_POINT_LIVE, inventory.GLYPH_POINT_EXHAUSTED]
-                + [inventory.real_rod(value, flag) for value in range(-limit, limit + 1)
-                   for flag in inventory.ROD_FLAGS])
+        frame = ([inventory.GLYPH_EQ_CHAIN, inventory.GLYPH_SIGN_SLOT, inventory.GLYPH_STOP_ROD,
+                  inventory.GLYPH_STOP_EXHAUSTED, inventory.GLYPH_OVERFLOW_ROD, inventory.GLYPH_VALUE_SLOT,
+                  inventory.GLYPH_NEVER_EXHAUSTED, inventory.GLYPH_POINT_LIVE, inventory.GLYPH_POINT_EXHAUSTED]
+                 + [inventory.real_rod(value, flag) for value in range(-limit, limit + 1)
+                    for flag in inventory.ROD_FLAGS])
+        if tier1_digits is not None:
+            frame += ([inventory.GLYPH_TIER1_OVERFLOW, inventory.GLYPH_LONG_TOP, inventory.GLYPH_LONG_TOP_EXHAUSTED,
+                       inventory.GLYPH_LONG_SLOT, inventory.GLYPH_LONG_NEVER_EXHAUSTED]
+                      + [inventory.long_rod(value, flag) for value in range(-limit, limit + 1)
+                         for flag in inventory.ROD_FLAGS])
+        return frame
     except Exception as error:
         raise RuntimeError(f"chain_frame_glyphs failed: {error}") from error
 
@@ -1247,6 +1330,74 @@ def value_rod_inputs(operand_index):
         return states, values
     except Exception as error:
         raise RuntimeError(f"value_rod_inputs failed: {error}") from error
+
+
+def long_rod_inputs(operand_index):
+    """Return (states, values) of the long-tier rods that can exist before FETCH_tL (tiers only).
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        limit = (constants.RADIX - 1) * (operand_index - 1)
+        states = [inventory.GLYPH_LONG_SLOT, inventory.GLYPH_LONG_NEVER_EXHAUSTED]
+        values = [0, 0]
+        for value in range(-limit, limit + 1):
+            for flag in inventory.ROD_FLAGS:
+                states.append(inventory.long_rod(value, flag))
+                values.append(value)
+        return states, values
+    except Exception as error:
+        raise RuntimeError(f"long_rod_inputs failed: {error}") from error
+
+
+def long_rod_states():
+    """Return (states, values) of every long-tier rod that has read a real digit (tiers only)."""
+    try:
+        limit = inventory.accumulator_limit()
+        states, values = [], []
+        for value in range(-limit, limit + 1):
+            for flag in inventory.ROD_FLAGS:
+                states.append(inventory.long_rod(value, flag))
+                values.append(value)
+        return states, values
+    except Exception as error:
+        raise RuntimeError(f"long_rod_states failed: {error}") from error
+
+
+def tier_hidden_of_operand(operand_index):
+    """Return the short-tier hidden glyph of each glyph of operand_glyphs(t), same order (tiers only).
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        hidden_point = inventory.tier_hidden_point(operand_index)
+        hidden_pad = inventory.tier_hidden_pad(operand_index)
+        return ([inventory.tier_hidden_digit(operand_index, inventory.TIER_HIDDEN_SIGN_OF[term_sign], value)
+                 for term_sign in inventory.TERM_SIGNS for value in DIGITS]
+                + [hidden_point] * len(inventory.TERM_SIGNS) + [hidden_pad, hidden_pad])
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_of_operand failed: {error}") from error
+
+
+def tier_hidden_glyphs(operand_index):
+    """Return (hidden, restored): the short-tier hidden family of operand t and what UNHIDE makes of it.
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        hidden, restored = [], []
+        for term_sign in inventory.TIER_HIDDEN_SIGNS:
+            for value in DIGITS:
+                hidden.append(inventory.tier_hidden_digit(operand_index, term_sign, value))
+                restored.append(inventory.confirmed_digit(operand_index, term_sign, value))
+        hidden += [inventory.tier_hidden_point(operand_index), inventory.tier_hidden_pad(operand_index)]
+        restored += [inventory.confirmed_point(operand_index, inventory.TERM_PLUS), inventory.pad_glyph(operand_index)]
+        return hidden, restored
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_glyphs failed: {error}") from error
 
 
 def real_rod_states():
@@ -1272,12 +1423,13 @@ def carry_range():
         raise RuntimeError(f"carry_range failed: {error}") from error
 
 
-def emit_chain_classes(writer, boundary_mode):
+def emit_chain_classes(writer, boundary_mode, tier1_digits=None):
     """Emit the classes of the + - chain engine (D-SYNTAX grammar, D-CHAIN mechanism).
 
     Args:
         writer: FeaWriter.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT (unused: the boundary is in the rules).
+        tier1_digits: W1 of the tiered-rod prototype, or None (main).
     """
     try:
         operand_indices = range(1, constants.DEFAULT_CHAIN_OPERANDS + 1)
@@ -1350,12 +1502,17 @@ def emit_chain_classes(writer, boundary_mode):
         for operand_index in operand_indices:
             operators_right = [inventory.confirmed_operator(index, raw) for index in range(1, operand_index)
                                for raw in constants.ADDITIVE_OPERATOR_GLYPHS]
-            writer.define_class(f"WILD_{operand_index}", chain_frame_glyphs() + operators_right
+            writer.define_class(f"WILD_{operand_index}", chain_frame_glyphs(tier1_digits) + operators_right
                                 + operand_glyphs(operand_index))
         limit = inventory.accumulator_limit()
         writer.define_class("ROD_EXHAUSTED", [inventory.GLYPH_NEVER_EXHAUSTED, inventory.GLYPH_STOP_EXHAUSTED,
                                               inventory.GLYPH_POINT_EXHAUSTED] + [
             inventory.real_rod(value, inventory.FLAG_EXHAUSTED) for value in range(-limit, limit + 1)])
+        if tier1_digits is not None:
+            # Long tier: only long states count as "exhausted in this pass", so the first long rod
+            # (column R1+1, a short rod on its right) always attempts its read.
+            writer.define_class("ROD_EXHAUSTED_L", [inventory.GLYPH_LONG_NEVER_EXHAUSTED] + [
+                inventory.long_rod(value, inventory.FLAG_EXHAUSTED) for value in range(-limit, limit + 1)])
 
         # NORMALIZE / LOCAL / RIPPLE / ZEROS classes.
         normalized_all = [inventory.normalized_rod(digit, carry) for digit in inventory.signed_range()
@@ -1378,8 +1535,11 @@ def emit_chain_classes(writer, boundary_mode):
                                              for letter in inventory.POINT_SIGNS for borrow in range(2)])
         writer.define_class("SIGN_PLUS_LEFT", ["@SG_P", inventory.point_signed(inventory.SIGN_POSITIVE)])
         writer.define_class("SIGN_MINUS_LEFT", ["@SG_M", inventory.point_signed(inventory.SIGN_NEGATIVE)])
-        writer.define_class("UNDECIDED_LEFT", [BLANK, inventory.GLYPH_SIGN_UNDECIDED, inventory.GLYPH_OVERFLOW_ROD,
-                                               inventory.point_signed(inventory.POINT_UNDECIDED)])
+        undecided_left = [BLANK, inventory.GLYPH_SIGN_UNDECIDED, inventory.GLYPH_OVERFLOW_ROD,
+                          inventory.point_signed(inventory.POINT_UNDECIDED)]
+        if tier1_digits is not None:
+            undecided_left.append(inventory.GLYPH_TIER1_OVERFLOW)
+        writer.define_class("UNDECIDED_LEFT", undecided_left)
     except Exception as error:
         raise RuntimeError(f"emit_chain_classes failed: {error}") from error
 
@@ -1474,17 +1634,22 @@ def fetch_distance(addsub_digits, operand_index):
         raise RuntimeError(f"fetch_distance failed: {error}") from error
 
 
-def emit_fetch(writer, addsub_digits, operand_index):
+def emit_fetch(writer, addsub_digits, operand_index, tier1_digits=None):
     """Emit FETCH_t (Type 8, IgnoreLigatures): the rods read operand t, then operand t is hidden.
 
     Rule order matters for speed only: a failing rule walks its whole wildcard window before it
     reaches the deciding glyph, so the frequent reads (exhaustion, padding, point) come first.
     The exhaustion chain (D36) keeps every read inside its own expression.
 
+    Tiered rods (research/v3-tiers-v2.md §2.1): called with W = W1, this is the short tier. Its top rod
+    (column R1+1) reading a digit writes ovf1 (EXPAND follows) instead of the overflow ovfC, and
+    operand t is hidden into its own signed family hd{t}*, which UNHIDE can restore.
+
     Args:
         writer: FeaWriter.
-        addsub_digits: W.
+        addsub_digits: W (W1 for the short tier).
         operand_index: t.
+        tier1_digits: W1 of the tiered-rod prototype, or None (main).
     """
     try:
         wildcards = repeat_class(f"WILD_{operand_index}", fetch_distance(addsub_digits, operand_index) - 1)
@@ -1520,19 +1685,107 @@ def emit_fetch(writer, addsub_digits, operand_index):
             outputs = [inventory.real_rod(value + delta, inventory.FLAG_LIVE) for value in values]
             writer.rule(f"rsub {glyph_list(sources)} {wildcards} {inputs_class}' by {glyph_list(outputs)}")
         # 5. The top rod (column R+1) reads a digit only when an integer part is too long.
-        writer.rule(f"rsub @CD_{operand_index} {wildcards} {stop_rods}' by {inventory.GLYPH_OVERFLOW_ROD}")
+        top_overflow = inventory.GLYPH_OVERFLOW_ROD if tier1_digits is None else inventory.GLYPH_TIER1_OVERFLOW
+        writer.rule(f"rsub @CD_{operand_index} {wildcards} {stop_rods}' by {top_overflow}")
         # 6. Nothing found: exhausted for this pass.
         writer.rule(f"rsub {inputs_class}' by {glyph_list(exhausted_outputs)}")
         writer.rule(f"rsub {point_rods}' by {inventory.GLYPH_POINT_EXHAUSTED}")
         writer.rule(f"rsub {stop_rods}' by {inventory.GLYPH_STOP_EXHAUSTED}")
         # 7. Hide operand t: it is processed after every rod of its expression in this pass.
-        writer.rule(f"rsub @OPERAND_{operand_index}' by {glyph_list(hidden_of_operand())}")
+        hidden = hidden_of_operand() if tier1_digits is None else tier_hidden_of_operand(operand_index)
+        writer.rule(f"rsub @OPERAND_{operand_index}' by {glyph_list(hidden)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_fetch(t={operand_index}) failed: {error}") from error
 
 
-def emit_normalize(writer):
+def emit_expand(writer, tier1_digits, addsub_digits):
+    """Emit EXPAND (Type 2, top level, tiers only): an expression whose short top rod read a digit
+    gets the rest of the 169-rod frame.
+
+    ``ovf1 -> topL vL x (R - R1)``. Afterwards rod k sits at '=' + R + 3 - k for every k, as in main,
+    so FETCH_tL reads columns R1+1 .. R+1 at main's distance R + t + 2; the low rods moved, but the
+    short tier has finished them. No nested call (HarfBuzz 2.x's call budget, D38, is not touched).
+
+    Args:
+        writer: FeaWriter.
+        tier1_digits: W1.
+        addsub_digits: W.
+    """
+    try:
+        slots = [inventory.GLYPH_LONG_SLOT] * (rod_count(addsub_digits) - rod_count(tier1_digits))
+        writer.begin_lookup(constants.LOOKUP_EXPAND)
+        writer.rule(f"sub {inventory.GLYPH_TIER1_OVERFLOW} by {' '.join([inventory.GLYPH_LONG_TOP] + slots)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_expand failed: {error}") from error
+
+
+def emit_unhide(writer):
+    """Emit UNHIDE (Type 1, no lookup flag, tiers only): every operand hidden by the short tier becomes
+    readable again (hd{t}{s}_{v} -> cd{t}{s}_{v}, hpt{t} -> cp{t}P, hpad{t} -> pad{t}), so FETCH_tL
+    sees operand t visible and operands < t hidden (it re-hides each one), main's FETCH_t geometry.
+    Each pair draws the same, so nothing visible changes.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        hidden, restored = [], []
+        for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
+            operand_hidden, operand_restored = tier_hidden_glyphs(operand_index)
+            hidden += operand_hidden
+            restored += operand_restored
+        writer.begin_lookup(constants.LOOKUP_UNHIDE)
+        writer.rule(f"sub {glyph_list(hidden)} by {glyph_list(restored)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_unhide failed: {error}") from error
+
+
+def emit_fetch_long(writer, addsub_digits, operand_index):
+    """Emit FETCH_tL (Type 8, IgnoreLigatures, tiers only): the long rods read operand t, then operand
+    t is hidden for good (main's dH / ptH / padH).
+
+    Main's FETCH_t restricted to the long rod family: columns R1+1 .. R (integer columns only, so no
+    padding or point rules) and the long top rod topL (column R+1), whose read is the real overflow
+    ovfC. Exhaustion only counts long states, so the first long rod (a short rod on its right) always
+    reads. In an expression that was not expanded this lookup only re-hides operand t.
+
+    Args:
+        writer: FeaWriter.
+        addsub_digits: W.
+        operand_index: t.
+    """
+    try:
+        wildcards = repeat_class(f"WILD_{operand_index}", fetch_distance(addsub_digits, operand_index) - 1)
+        inputs, values = long_rod_inputs(operand_index)
+        never_states = (inventory.GLYPH_LONG_SLOT, inventory.GLYPH_LONG_NEVER_EXHAUSTED)
+        exhausted_outputs = [inventory.GLYPH_LONG_NEVER_EXHAUSTED if state in never_states
+                             else inventory.long_rod(value, inventory.FLAG_EXHAUSTED)
+                             for state, value in zip(inputs, values)]
+        inputs_class = glyph_list(inputs)
+        top_rods = glyph_list([inventory.GLYPH_LONG_TOP, inventory.GLYPH_LONG_TOP_EXHAUSTED])
+        writer.begin_lookup(f"{constants.LOOKUP_FETCH_PREFIX}{operand_index}{constants.LOOKUP_FETCH_LONG_SUFFIX}")
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES};")
+        writer.rule(f"rsub {inputs_class}' @ROD_EXHAUSTED_L by {glyph_list(exhausted_outputs)}")
+        writer.rule(f"rsub {top_rods}' @ROD_EXHAUSTED_L by {inventory.GLYPH_LONG_TOP_EXHAUSTED}")
+        for delta in inventory.signed_range():
+            sources = sorted({inventory.confirmed_digit(operand_index, term_sign, abs(delta))
+                              for term_sign in inventory.TERM_SIGNS
+                              if inventory.TERM_SIGN_VALUE[term_sign] * abs(delta) == delta or delta == 0})
+            outputs = [inventory.long_rod(value + delta, inventory.FLAG_LIVE) for value in values]
+            writer.rule(f"rsub {glyph_list(sources)} {wildcards} {inputs_class}' by {glyph_list(outputs)}")
+        writer.rule(f"rsub @CD_{operand_index} {wildcards} {top_rods}' by {inventory.GLYPH_OVERFLOW_ROD}")
+        writer.rule(f"rsub {inputs_class}' by {glyph_list(exhausted_outputs)}")
+        writer.rule(f"rsub {top_rods}' by {inventory.GLYPH_LONG_TOP_EXHAUSTED}")
+        writer.rule(f"rsub @OPERAND_{operand_index}' by {glyph_list(hidden_of_operand())}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_fetch_long(t={operand_index}) failed: {error}") from error
+
+
+def emit_normalize(writer, tier1_digits=None):
     """Emit NORMALIZE (Type 8, right to left): column sums -> signed digits with carries.
 
     digit = x - 10 trunc(x/10) (|carry| <= M-1). Rods that no operand reached become the blank
@@ -1541,13 +1794,24 @@ def emit_normalize(writer):
     there), the point when no operand has a fraction, and the sign slot. A final carry gives a
     digit to the first rod on the left (|carry| <= 3).
 
+    Tiered rods (research/v3-tiers-v2.md §2.4): the long rod family normalises like the short one, so a
+    carry crosses the tier boundary like any other column.
+
     Args:
         writer: FeaWriter.
+        tier1_digits: W1 of the tiered-rod prototype, or None (main).
     """
     try:
         real_states, real_values = real_rod_states()
-        never = glyph_list([inventory.GLYPH_VALUE_SLOT, inventory.GLYPH_NEVER_EXHAUSTED])
-        stop_rods = glyph_list([inventory.GLYPH_STOP_ROD, inventory.GLYPH_STOP_EXHAUSTED])
+        never_states = [inventory.GLYPH_VALUE_SLOT, inventory.GLYPH_NEVER_EXHAUSTED]
+        stop_states = [inventory.GLYPH_STOP_ROD, inventory.GLYPH_STOP_EXHAUSTED]
+        if tier1_digits is not None:
+            long_states, long_values = long_rod_states()
+            real_states, real_values = real_states + long_states, real_values + long_values
+            never_states += [inventory.GLYPH_LONG_SLOT, inventory.GLYPH_LONG_NEVER_EXHAUSTED]
+            stop_states += [inventory.GLYPH_LONG_TOP, inventory.GLYPH_LONG_TOP_EXHAUSTED]
+        never = glyph_list(never_states)
+        stop_rods = glyph_list(stop_states)
         point_rods = glyph_list([inventory.GLYPH_POINT_LIVE, inventory.GLYPH_POINT_EXHAUSTED])
         nonzero_carries = [carry for carry in carry_range() if carry != 0]
         writer.begin_lookup(constants.LOOKUP_NORMALIZE)
@@ -1617,7 +1881,7 @@ def emit_seal(writer):
         raise RuntimeError(f"emit_seal failed: {error}") from error
 
 
-def emit_reveal(writer):
+def emit_reveal(writer, div_digits=None):
     """Emit REVEAL (Type 8, right to left): a sealed glyph left of a visible one becomes visible.
 
     Type 8 lookahead sees the glyph this pass has just rewritten, so the uncovering ripples from
@@ -1633,15 +1897,38 @@ def emit_reveal(writer):
 
     Args:
         writer: FeaWriter.
+        div_digits: K of the multi-digit division grid (its empty result glyph), or None.
     """
     try:
-        visible = [visible_name for visible_name, _raw, _text in inventory.HIDDEN_TO_VISIBLE.values()]
+        hidden, _sealed, visible = final_glyph_families(div_digits)
         writer.begin_lookup(constants.LOOKUP_REVEAL)
         writer.rule(f"rsub @SEALED_DIGIT' @VISIBLE_FINAL by {glyph_list(visible)}")
-        writer.rule(f"rsub @SEALED_DIGIT' @HIDDEN_FINAL by {glyph_list(list(inventory.HIDDEN_TO_SEALED))}")
+        writer.rule(f"rsub @SEALED_DIGIT' @HIDDEN_FINAL by {glyph_list(hidden)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_reveal failed: {error}") from error
+
+
+def emit_reveal_eq(writer):
+    """Emit REVEAL_EQ (Type 8, IgnoreLigatures, right after REVEAL; v3 item 2.8, D57: `=?` builds only).
+
+    The sealed '=' draws `=?` and becomes the plain eqShown only when the glyph after it (the leading
+    blanks bq are GDEF ligatures and are skipped) is a visible result glyph. REVEAL uncovers a result right
+    to left from its END, and makes a sealed glyph visible only next to a visible one, so a visible leftmost
+    glyph means the whole result is visible; SEAL wrote that END only after every computing pass finished
+    for the expression (D33, D51). On HarfBuzz >= 15.2 an abort stops every pass, so this pass runs only
+    after REVEAL finished the whole line: a plain '=' never stands next to blocks or a partial result.
+
+    Args:
+        writer: FeaWriter.
+    """
+    try:
+        writer.begin_lookup(constants.LOOKUP_REVEAL_EQ)
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_LIGATURES};")
+        writer.rule(f"rsub {inventory.GLYPH_EQ_DONE}' @VISIBLE_FINAL by {constants.GLYPH_EQ_SHOWN}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_reveal_eq failed: {error}") from error
 
 
 def emit_closure(writer, glyph_order):
@@ -1661,7 +1948,7 @@ def emit_closure(writer, glyph_order):
         raise RuntimeError(f"emit_closure failed: {error}") from error
 
 
-def emit_gdef(writer, glyph_order):
+def emit_gdef(writer, glyph_order, tier1_digits=None, div_digits=None):
     """Emit the GDEF glyph classes. LIGATURES: operand glyphs a FETCH pass has read (dH, ptH,
     padH: later FETCH passes do not see them, D-CHAIN), the blank bq (SEAL steps over it, D38) and the
     B row heads of x (D43). MARKS: the combining-mark glyph (what HarfBuzz synthesised for it from
@@ -1671,11 +1958,20 @@ def emit_gdef(writer, glyph_order):
     Args:
         writer: FeaWriter.
         glyph_order: every glyph name of the font, in order.
+        tier1_digits: W1 of the tiered rods, or None (v2's single frame). With tiers the short tier's
+            per-operand hidden family hd{t}* is a ligature too.
+        div_digits: K of the multi-digit division grid (its grid ligatures and marks), or None.
     """
     try:
         ligatures = ([inventory.hidden_operand_digit(value) for value in DIGITS]
                      + [inventory.GLYPH_HIDDEN_POINT, inventory.GLYPH_HIDDEN_PAD, BLANK] + mul_b_digits())
+        if tier1_digits is not None:
+            for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
+                ligatures += tier_hidden_glyphs(operand_index)[0]
         marks = [constants.GLYPH_COMBINING_MARK] + mul_mark_cells()
+        if div_digits:
+            ligatures += div_grid.gdef_ligatures(div_digits)
+            marks += div_grid.gdef_marks()
         excluded = set(ligatures + marks + [constants.NOTDEF])
         bases = [name for name in glyph_order if name not in excluded]
         writer.define_class("GDEF_BASE", bases)
@@ -1764,22 +2060,26 @@ def emit_caps(writer):
         raise RuntimeError(f"emit_caps failed: {error}") from error
 
 
-def emit_features(writer):
+def emit_features(writer, tier1_digits=None, qmark=False, div_digits=None):
     """Register every computing lookup under rlig only (decision D25), and the display-only
     lookups under their display features only: BEADS under ss01 (D39), CAPS_LOWER under smcp and
     pcap, CAPS_UPPER under c2sc and c2pc (RT4-C C-2).
 
     Args:
         writer: FeaWriter.
+        tier1_digits: W1 of the tiered rods, or None (v2's single frame).
+        qmark: truthy (the `=?` drawing) for a `=?` build (REVEAL_EQ joins rlig after REVEAL).
+        div_digits: K of the multi-digit division grid (adds its grid lookups, and KDIV_FORM under ss02),
+            or None.
     """
     try:
         for feature_tag in constants.FEATURE_TAGS:
             writer.line(f"feature {feature_tag} {{")
-            for lookup_name in constants.TOP_LEVEL_LOOKUPS:
-                if lookup_name not in constants.DISPLAY_LOOKUPS:
+            for lookup_name in constants.top_level_lookups(tier1_digits, qmark, div_digits):
+                if lookup_name not in constants.display_lookups(div_digits):
                     writer.line(f"{INDENT}lookup {lookup_name};")
             writer.line(f"}} {feature_tag};")
-        for feature_tag, lookup_names in constants.DISPLAY_FEATURES:
+        for feature_tag, lookup_names in constants.display_features(div_digits):
             writer.line(f"feature {feature_tag} {{")
             for lookup_name in lookup_names:
                 writer.line(f"{INDENT}lookup {lookup_name};")
@@ -1788,52 +2088,75 @@ def emit_features(writer):
         raise RuntimeError(f"emit_features failed: {error}") from error
 
 
-def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None):
+def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None,
+                 tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark=constants.DEFAULT_QMARK_STYLE,
+                 div_digits=constants.DEFAULT_DIV_DIGITS):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
         max_digits: N, maximum digits per operand of x and /.
         boundary_mode: BOUNDARY_LOOSE or BOUNDARY_STRICT.
         addsub_digits: W, maximum integer digits per operand of + and - (default DEFAULT_ADDSUB_DIGITS).
+        tier1_digits: W1 of the tiered rods (research/v3-tiers-v2.md, D56), 1 <= W1 < W, or None
+            for v2's single frame.
+        qmark: the `=?` drawing (v3 item 2.8, D57, default stacked:D): add REVEAL_EQ and the `=?` glyphs
+            (research/v3-qmark-v2.md); None or False for v2.1's '='.
+        div_digits: K, maximum digits of a divisor (v3 item 2.1, D58, research/v3-div-v2.md, default 2); None:
+            one-digit division only.
     """
     try:
         if boundary_mode not in constants.BOUNDARY_MODES:
             raise ValueError(f"unknown boundary mode {boundary_mode!r}")
         if addsub_digits is None:
             addsub_digits = constants.DEFAULT_ADDSUB_DIGITS
+        if tier1_digits is not None and not 1 <= tier1_digits < addsub_digits:
+            raise ValueError(f"need 1 <= W1 < W, got W1={tier1_digits} W={addsub_digits}")
+        short_digits = addsub_digits if tier1_digits is None else tier1_digits
         writer = FeaWriter()
         for script_tag, language_tag in constants.LANGUAGE_SYSTEMS:
             writer.line(f"languagesystem {script_tag} {language_tag};")
-        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits)]
-        emit_classes(writer, max_digits, boundary_mode, glyph_order)
+        glyph_order = [spec.name for spec in inventory.build_inventory(max_digits, tier1_digits=tier1_digits,
+                                                                       qmark=qmark, div_digits=div_digits)]
+        emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits, div_digits)
         emit_nested_lookups(writer)
         emit_padding_nested(writer)
         emit_glue(writer)
-        emit_tag(writer, max_digits)
-        emit_confirm(writer, max_digits, boundary_mode)
+        emit_tag(writer, max_digits, div_digits)
+        emit_confirm(writer, max_digits, boundary_mode, div_digits)
+        if div_digits:
+            div_grid.emit_form(writer)
         emit_pad_operands(writer)
-        emit_pad(writer, max_digits, addsub_digits)
+        emit_pad(writer, max_digits, short_digits, div_digits)
         emit_copy_a(writer, max_digits)
         for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
-            emit_fetch(writer, addsub_digits, operand_index)
-        emit_normalize(writer)
+            emit_fetch(writer, short_digits, operand_index, tier1_digits)
+        if tier1_digits is not None:
+            emit_expand(writer, tier1_digits, addsub_digits)
+            emit_unhide(writer)
+            for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
+                emit_fetch_long(writer, addsub_digits, operand_index)
+        emit_normalize(writer, tier1_digits)
         emit_mul_fill_a0(writer, max_digits)
         emit_mul_fill_a(writer, max_digits)
         emit_mul_csa(writer, max_digits)
         emit_mul_carry(writer)
         emit_mul_read(writer, max_digits)
+        if div_digits:
+            div_grid.emit_grid_lookups(writer, max_digits, div_digits)
         emit_local(writer)
         emit_ripple(writer)
         emit_remainder(writer)
-        emit_zeros(writer)
+        emit_zeros(writer, div_digits)
         emit_remainder_form(writer)
         emit_seal(writer)
-        emit_reveal(writer)
+        emit_reveal(writer, div_digits)
+        if qmark:
+            emit_reveal_eq(writer)
         emit_beads(writer)
         emit_caps(writer)
         emit_closure(writer, glyph_order)
-        emit_gdef(writer, glyph_order)
-        emit_features(writer)
+        emit_gdef(writer, glyph_order, tier1_digits, div_digits)
+        emit_features(writer, tier1_digits, qmark, div_digits)
         return writer.text(), writer
     except Exception as error:
         raise RuntimeError(f"generate_fea(N={max_digits}) failed: {error}") from error

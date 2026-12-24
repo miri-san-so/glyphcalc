@@ -39,6 +39,11 @@ State glyph families (N = max digits per operand), see gsub_program.py for how t
               ne{e}_{c} ptc{c}                            NORMALIZE: signed digit e and carry c
               sgU sg{n9..p9}{P|M} pU pP pM                LOCAL: sign of the result (first non-zero digit)
               rs{v}_{b} rn{v}_{b} rnz pR{U|P|M}{b}        RIPPLE: magnitude digit + borrow out
+  tiers       ovf1 topL topLX vL nrXL rvL{a}_{L|X}        v3 prototype (--tier1-digits, research/v3-tiers-v2.md):
+                                                          short top rod saw a digit, long top rod, long
+                                                          slot, long rod family
+              hd{t}{P|N}_{v} hpt{t} hpad{t}               operand t hidden by the short tier (GDEF
+                                                          LIGATURE; UNHIDE restores it)
   overflow    dead                                        every rod of a too-long + / - expression
   mul (grid)  bx{K}{v}                                    confirmed B digit of x = row head of row kind
                                                           K in L M T U (GDEF LIGATURE: the grid views
@@ -73,6 +78,7 @@ leave a truncated number. REVEAL turns every block into its digit (or back into 
 SEAL was cut inside that expression), so a finished shaping never shows one.
 """
 
+import dataclasses
 from dataclasses import dataclass
 
 import bead_glyphs
@@ -122,6 +128,21 @@ GLYPH_POINT_EXHAUSTED = "ptrX"
 GLYPH_HIDDEN_POINT = "ptH"
 GLYPH_HIDDEN_PAD = "padH"
 GLYPH_NEGATIVE_ZERO = "rnz"
+# Tiered rods (v3 item 2.7 prototype, research/v3-tiers-v2.md; only with --tier1-digits):
+#   ovf1        the short top rod (column R1+1) read a digit: the expression needs the long tier
+#   topL topLX  the long top rod (column R+1) and its exhausted state
+#   vL nrXL     a long value slot and a long slot that no operand reached (exhausted)
+#   rvL{a}_{L|X} long rod family (FETCH_1L..FETCH_ML), as rv{a}_{L|X}
+#   hd{t}{s}_{v} hpt{t} hpad{t}  operand t hidden by the SHORT tier (GDEF ligature, signed, per
+#               operand, so UNHIDE can restore cd{t}{s}_{v} / cp{t}P / pad{t}); same look as dH / ptH / padH
+GLYPH_TIER1_OVERFLOW = "ovf1"
+GLYPH_LONG_TOP = "topL"
+GLYPH_LONG_TOP_EXHAUSTED = "topLX"
+GLYPH_LONG_SLOT = "vL"
+GLYPH_LONG_NEVER_EXHAUSTED = "nrXL"
+# Term signs a hidden short-tier digit keeps: P, or N for both N and H (the hyphen guard is done).
+TIER_HIDDEN_SIGNS = (TERM_PLUS, TERM_MINUS)
+TIER_HIDDEN_SIGN_OF = {TERM_PLUS: TERM_PLUS, TERM_MINUS: TERM_MINUS, TERM_HYPHEN: TERM_MINUS}
 HIDDEN_POINT = "hPoint"
 VISIBLE_POINT = "resPoint"
 GLYPH_EQ_DONE = "eqDone"
@@ -258,6 +279,16 @@ HIDDEN_TO_SEALED = {
     hidden_name: SEALED_PREFIX + hidden_name[len(HIDDEN_PREFIX):] for hidden_name in HIDDEN_TO_VISIBLE
 }
 FULLWIDTH_ADVANCE = constants.UNITS_PER_EM
+# Kinds of the multi-digit division grid's glyph entries (div_grid.inventory_entries).
+GRID_ENTRY_DIGIT = "digit"
+GRID_ENTRY_OPERATOR = "operator"
+GRID_ENTRY_EQUAL = "equal"
+GRID_ENTRY_BLANK = "blank"
+GRID_ENTRY_SEALED = "sealed"
+GRID_ENTRY_RESULT_EMPTY = "result_empty"
+GRID_ENTRY_HIDDEN_FINAL = "hidden_final"   # a hidden final result glyph (empty, zero advance)
+GRID_ENTRY_COMPOSITE = "composite"         # argument (display text, component names, is_result)
+GRID_ENTRY_HELPER = "helper"               # an outline helper (component only, zero advance)
 
 # Glyph-name templates of the + - chain families (one place, so the generator and the inventory agree).
 CHAIN_NAMES = {
@@ -274,6 +305,10 @@ CHAIN_NAMES = {
     "virtual_point": "vpt{}",
     "hidden_digit": "dH{}",
     "real_rod": "rv{}_{}",
+    "long_rod": "rvL{}_{}",
+    "tier_hidden_digit": "hd{}{}_{}",
+    "tier_hidden_point": "hpt{}",
+    "tier_hidden_pad": "hpad{}",
     "normalized": "ne{}_{}",
     "point_carry": "ptc{}",
     "point_signed": "p{}",
@@ -718,6 +753,57 @@ def real_rod(accumulated, flag):
         raise RuntimeError(f"real_rod failed: {error}") from error
 
 
+def long_rod(accumulated, flag):
+    """Return the FETCH_tL state of a long-tier rod that has read at least one real digit (tiers only).
+
+    Args:
+        accumulated: the column value so far.
+        flag: FLAG_LIVE or FLAG_EXHAUSTED (in the current pass).
+    """
+    try:
+        return chain_name("long_rod", signed_name(accumulated), flag)
+    except Exception as error:
+        raise RuntimeError(f"long_rod failed: {error}") from error
+
+
+def tier_hidden_digit(operand_index, term_sign, value):
+    """Return the short-tier hidden form of a digit of operand t (tiers only; GDEF ligature).
+
+    Args:
+        operand_index: t.
+        term_sign: TERM_PLUS or TERM_MINUS (TIER_HIDDEN_SIGN_OF maps TERM_HYPHEN to TERM_MINUS).
+        value: digit 0..9.
+    """
+    try:
+        return chain_name("tier_hidden_digit", operand_index, term_sign, value)
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_digit failed: {error}") from error
+
+
+def tier_hidden_point(operand_index):
+    """Return the short-tier hidden form of operand t's real point (tiers only; GDEF ligature).
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        return chain_name("tier_hidden_point", operand_index)
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_point failed: {error}") from error
+
+
+def tier_hidden_pad(operand_index):
+    """Return the short-tier hidden form of operand t's padding and virtual point (tiers only).
+
+    Args:
+        operand_index: t.
+    """
+    try:
+        return chain_name("tier_hidden_pad", operand_index)
+    except Exception as error:
+        raise RuntimeError(f"tier_hidden_pad failed: {error}") from error
+
+
 def normalized_rod(digit, carry):
     """Return the NORMALIZE state: signed digit and the carry it passes to its left neighbour.
 
@@ -806,13 +892,22 @@ def carry_limit(chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
 
 
 def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGITS,
-                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS):
+                    chain_operands=constants.DEFAULT_CHAIN_OPERANDS, tier1_digits=constants.DEFAULT_TIER1_DIGITS,
+                    qmark=constants.DEFAULT_QMARK_STYLE, div_digits=constants.DEFAULT_DIV_DIGITS):
     """Return the ordered list of GlyphSpec for a font with N = max_digits.
 
     Args:
         max_digits: maximum digits per operand of x and / (N).
         fraction_digits: F, fraction digits per + / - operand (D-SYNTAX).
         chain_operands: M, operands per + / - chain (D-SYNTAX).
+        tier1_digits: W1 of the tiered rods (D56, the default since v3.0), or None (v2's single frame: no
+            tier glyphs).
+        qmark: the `=?` drawing (v3 item 2.8, D57, default stacked:D): the recognised '=' states draw `=?`,
+            and eqShown and qmarkTail are appended after the v2.1 glyphs. None or False: no mark (v2.1's '=').
+        div_digits: K of the multi-digit division grid (v3 item 2.1, D58, default 2): its final result glyphs
+            join the hidden, sealed and visible families, every other grid glyph is appended last (after
+            eqShown and qmarkTail); with `=?` the grid's confirmed '=' forms draw `=?` too. None: one-digit
+            division only (no grid glyphs).
     """
     try:
         inventory = []
@@ -850,8 +945,12 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             add(raw_name, character, None)
         for text_name, character in constants.TEXT_GLYPH_CHARS.items():
             text_advance = FULLWIDTH_ADVANCE if character in constants.FULLWIDTH_ADVANCE_CHARS else constants.ADVANCE_WIDTH
+            if character in constants.ZERO_ADVANCE_INERT_CHARS:
+                text_advance = constants.ZERO_WIDTH
             add(text_name, character, None, advance=text_advance)
         add(constants.GLYPH_COMBINING_MARK, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
+        # RT7 F1: one inert glyph for every hidden default-ignorable (no outline, no advance).
+        add(constants.GLYPH_HIDDEN_IGNORABLE, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
         add(constants.GLYPH_GHOST, constants.DISPLAY_EMPTY, None)
         add(GLYPH_UNDERBAR, constants.DISPLAY_EMPTY, None)
 
@@ -935,6 +1034,15 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         for accumulated in range(-accumulator_limit(chain_operands), accumulator_limit(chain_operands) + 1):
             for flag in ROD_FLAGS:
                 add_hidden_state(real_rod(accumulated, flag))
+        if tier1_digits is not None:
+            # Tiered rods: the long-tier frame glyphs stay inside the frame block, so every WILD_t
+            # (frame + operators 1..t-1, then operand t) is still two ID ranges (research/v3-tiers-v2.md §2.6).
+            for name in (GLYPH_TIER1_OVERFLOW, GLYPH_LONG_TOP, GLYPH_LONG_TOP_EXHAUSTED, GLYPH_LONG_SLOT,
+                         GLYPH_LONG_NEVER_EXHAUSTED):
+                add_hidden_state(name)
+            for accumulated in range(-accumulator_limit(chain_operands), accumulator_limit(chain_operands) + 1):
+                for flag in ROD_FLAGS:
+                    add_hidden_state(long_rod(accumulated, flag))
         for operand_index in operator_indices:
             for raw_glyph in constants.ADDITIVE_OPERATOR_GLYPHS:
                 add_raw_like(confirmed_operator(operand_index, raw_glyph), raw_glyph)
@@ -993,6 +1101,14 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             add_digit_state(hidden_operand_digit(value), value)
         add_raw_like(GLYPH_HIDDEN_POINT, constants.GLYPH_PERIOD)
         add_blank(GLYPH_HIDDEN_PAD)
+        if tier1_digits is not None:
+            # Operand t hidden by the short tier (per operand and sign, so UNHIDE can restore it).
+            for operand_index in operand_indices:
+                for term_sign in TIER_HIDDEN_SIGNS:
+                    for value in DIGIT_VALUES:
+                        add_digit_state(tier_hidden_digit(operand_index, term_sign, value), value)
+                add_raw_like(tier_hidden_point(operand_index), constants.GLYPH_PERIOD)
+                add_blank(tier_hidden_pad(operand_index))
         for digit in signed_range():
             for carry in range(-carry_limit(chain_operands), carry_limit(chain_operands) + 1):
                 add_hidden_state(normalized_rod(digit, carry))
@@ -1020,18 +1136,58 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                 for digit in DIGIT_VALUES:
                     add_hidden_state(quotient_glyph(divisor, remainder, digit))
 
+        def add_grid_entry(name, kind, argument):
+            """Append one glyph of the multi-digit division grid (div_grid entry kinds)."""
+            try:
+                if kind == GRID_ENTRY_DIGIT:
+                    add_digit_state(name, argument)
+                elif kind == GRID_ENTRY_OPERATOR:
+                    add_raw_like(name, argument)
+                elif kind == GRID_ENTRY_EQUAL:
+                    add(name, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+                elif kind == GRID_ENTRY_SEALED:
+                    # The sealed empty result glyph draws nothing (not a D51 block): it stands for no
+                    # character of the shown result, so a block would add one block too many.
+                    add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
+                elif kind == GRID_ENTRY_RESULT_EMPTY:
+                    add(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH, is_result=True)
+                elif kind == GRID_ENTRY_HIDDEN_FINAL:
+                    add_hidden_state(name)
+                elif kind == GRID_ENTRY_COMPOSITE:
+                    display_text, component_names, is_result = argument
+                    add(name, display_text, component_names, is_result=is_result)
+                elif kind == GRID_ENTRY_HELPER:
+                    add(name, constants.DISPLAY_EMPTY, None, advance=constants.ZERO_WIDTH)
+                else:
+                    add_grid_cell(name)
+            except Exception as inner_error:
+                raise RuntimeError(f"add_grid_entry({name}) failed: {inner_error}") from inner_error
+
+        # Multi-digit division prototype: its final result glyphs join each family right after the
+        # shipped ones (one ID range per family for SEAL and REVEAL); a default build has none.
+        result_extras = {}
+        if div_digits:
+            import div_grid  # only a grid build needs it (div_grid imports this module)
+            result_extras = div_grid.result_family_entries()
+
         # Back end: hidden final result (contiguous IDs next to each other so that the REVEAL
         # wildcard class is one range), the sealed '=', and the visible underlined result.
         for hidden_name in HIDDEN_TO_VISIBLE:
             add_hidden_state(hidden_name)
+        for entry in result_extras.get(HIDDEN_PREFIX, ()):
+            add_grid_entry(*entry)
         for sealed_name in HIDDEN_TO_SEALED.values():
             # D50: a pending block (digit width), not an empty glyph, so a reveal cut short shows blocks.
             add(sealed_name, constants.DISPLAY_PENDING, (constants.GLYPH_PENDING_BLOCK, GLYPH_UNDERBAR))
+        for entry in result_extras.get(SEALED_PREFIX, ()):
+            add_grid_entry(*entry)
         add(GLYPH_DEAD, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         add(GLYPH_EQ_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         for hidden_name, (visible_name, raw_glyph, display_text) in HIDDEN_TO_VISIBLE.items():
             add(visible_name, display_text, (raw_glyph, GLYPH_UNDERBAR) + VISIBLE_EXTRA_COMPONENTS.get(visible_name, ()),
                 is_result=True)
+        for entry in result_extras.get(VISIBLE_PREFIX, ()):
+            add_grid_entry(*entry)
         # ss01 soroban rods (D39): raw outlines from bead_glyphs, shown in place of result digits.
         for value in DIGIT_VALUES:
             add(bead_glyphs.bead_glyph_name(value), str(value), None, is_result=True)
@@ -1042,9 +1198,86 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         # ss02 hidden remainder-form ligatures (D55): intermediate states, last for the same reason.
         for remainder in DIVISION_REMAINDERS:
             add_hidden_state(remainder_form_glyph(remainder))
+        if qmark:
+            inventory[:] = qmark_inventory(inventory, qmark)
+            seen_names.update(spec.name for spec in inventory)
+        if div_digits:
+            for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits):
+                add_grid_entry(name, kind, argument)
+            if qmark:
+                marked = set(div_grid.equal_forms())
+                inventory[:] = [qmark_spec(spec, qmark) if spec.name in marked else spec for spec in inventory]
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
+
+
+def qmark_glyph_names(div_digits=None):
+    """Return the '=' states that draw `=?` in a qmark build (v3 item 2.8): the ones CONFIRM writes for a
+    recognised expression (eqC, eqX, eqD0..eqD9) and the sealed eqDone. TAG's candidates eqAT / eqDT stay
+    plain: CONFIRM turns most of them back into '=' (dates, `x1=`), so marking them would put a '?' on text
+    that is not an expression whenever an abort lands in TAG or CONFIRM. A grid build (v3 item 2.1) adds the
+    grid's confirmed '=' forms kdEq, kdEq0 and kdEqR (its candidate kdEqT stays plain, like eqDT).
+
+    Args:
+        div_digits: K of a grid build, or None.
+    """
+    try:
+        names = ([GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL] + [f"eqD{value}" for value in DIGIT_VALUES]
+                 + [GLYPH_EQ_DONE])
+        if div_digits:
+            import div_grid  # div_grid imports this module
+            names += div_grid.equal_forms()
+        return names
+    except Exception as error:
+        raise RuntimeError(f"qmark_glyph_names failed: {error}") from error
+
+
+def qmark_spec(spec, style=constants.DEFAULT_QMARK_STYLE):
+    """Return a GlyphSpec redrawn as `=?` in the given qmark style (its display text stays '=').
+
+    Args:
+        spec: the plain '=' state's GlyphSpec.
+        style: see qmark_inventory.
+    """
+    try:
+        is_variant = style in constants.QMARK_VARIANT_STYLES
+        advance = (constants.ADVANCE_WIDTH if is_variant or style == constants.QMARK_STYLE_STACKED
+                   else constants.QMARK_ADVANCE)
+        components = ((constants.GLYPH_QMARK_TAIL,) if is_variant
+                      else (constants.GLYPH_EQUAL, constants.GLYPH_QMARK_TAIL))
+        return dataclasses.replace(spec, component=components, advance=advance)
+    except Exception as error:
+        raise RuntimeError(f"qmark_spec({spec.name}) failed: {error}") from error
+
+
+def qmark_inventory(inventory, style=constants.DEFAULT_QMARK_STYLE):
+    """Return a qmark build's inventory: every qmark glyph draws `=?` (its display text stays '=', so its post
+    name and PDF text stay '='), and two glyphs are appended last, so no other glyph ID moves: eqShown (a
+    plain '=' that REVEAL_EQ writes next to a revealed result) and the outline helper qmarkTail.
+
+    Args:
+        inventory: the list of GlyphSpec without the mark.
+        style: constants.QMARK_STYLE_WIDE (two cells), QMARK_STYLE_STACKED (the '?' above the '=', one cell)
+            or a one-cell variant (QMARK_VARIANT_STYLES: qmarkTail draws the whole mark, its own '=' included);
+            True (the plain --qmark of the first prototype) means wide.
+    """
+    try:
+        marked = set(qmark_glyph_names())
+        patched = []
+        for spec in inventory:
+            if spec.name in marked:
+                spec = qmark_spec(spec, style)
+                marked.discard(spec.name)
+            patched.append(spec)
+        if marked:
+            raise ValueError(f"qmark glyphs missing from the inventory: {sorted(marked)}")
+        patched.append(GlyphSpec(constants.GLYPH_EQ_SHOWN, constants.CHAR_EQUAL, constants.GLYPH_EQUAL))
+        patched.append(GlyphSpec(constants.GLYPH_QMARK_TAIL, constants.DISPLAY_EMPTY, None,
+                                 advance=constants.ZERO_WIDTH))
+        return patched
+    except Exception as error:
+        raise RuntimeError(f"qmark_inventory failed: {error}") from error
 
 
 def result_layer_glyph(spec):
@@ -1068,6 +1301,10 @@ def result_layer_glyphs(spec):
     """
     try:
         extras = VISIBLE_EXTRA_COMPONENTS.get(spec.name, ())
+        if not extras and isinstance(spec.component, tuple):
+            # v3 prototype result glyphs (the barred 0 and 9): every component after the raw glyph but
+            # the underbar, exactly what VISIBLE_EXTRA_COMPONENTS lists for the shipped barred digits.
+            extras = tuple(name for name in spec.component[1:] if name != GLYPH_UNDERBAR)
         return [result_layer_glyph(spec)] + list(extras)
     except Exception as error:
         raise RuntimeError(f"result_layer_glyphs({spec.name}) failed: {error}") from error
@@ -1076,12 +1313,14 @@ def result_layer_glyphs(spec):
 def has_color_layers(spec):
     """Return True if the LCD build gives this glyph COLRv0 layers (ghost 8 + the lit glyph).
 
-    Result glyphs drawn from components get layers; the bead rods (raw outlines, D39) keep their own look.
+    Result glyphs drawn from components get layers; the bead rods (raw outlines, D39) keep their own look,
+    and an empty result glyph (component "", the v3 prototype's resNull) draws nothing, so it gets no
+    layer (RT6-B B4: a layer named "" broke the COLR build).
 
     Args:
         spec: GlyphSpec.
     """
     try:
-        return spec.is_result and spec.component is not None
+        return spec.is_result and spec.component is not None and spec.component != ""
     except Exception as error:
         raise RuntimeError(f"has_color_layers({spec.name}) failed: {error}") from error

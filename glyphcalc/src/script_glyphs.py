@@ -244,6 +244,10 @@ ARABIC_COMMA = "\u060c"
 SMALL_COMMA = "\ufe50"
 SINGLE_LOW_QUOTE = "\u201a"
 ERROR_UNKNOWN_GLYPH = "unknown glyph"
+# RT6-A A2 / RT6-B B2: the combining keycap is a key frame, taller and wider than a digit (it reaches below the
+# baseline and above the digit top) and thinner than the .notdef box, so it is read as neither.
+KEYCAP_FRAME_OUTER = (20, -120, 580, 780)
+KEYCAP_FRAME_INNER = (50, -40, 550, 750)
 ERROR_UNKNOWN_TOKEN = "unknown token"
 
 
@@ -658,6 +662,10 @@ def inert_glyph_contours(character):
             return infinity_contours()
         if character in FRACTION_TEXTS:
             return fraction_contours(character)
+        if character == constants.CHAR_COMBINING_KEYCAP:
+            return ring_contours(KEYCAP_FRAME_OUTER, KEYCAP_FRAME_INNER)
+        if character in constants.ZERO_ADVANCE_INERT_CHARS:
+            return []
         if code_point in RECIPES:
             return recipe_contours(code_point)
         if ROMAN_CAPITAL_START <= code_point < ROMAN_LOWERCASE_START + len(ROMAN_TEXTS):

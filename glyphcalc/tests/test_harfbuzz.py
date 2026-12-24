@@ -18,6 +18,8 @@ Suites:
     rt1               red-team RT1 regressions with hand-written expectations (rt1_cases.py)
     rt4               red-team RT4-A misread regressions with hand-written expectations (rt4_cases.py)
     rt5               red-team RT5 v2-syntax misread regressions with hand-written expectations (rt5_cases.py)
+    rt6               red-team RT6 A2 / B2: keycap U+20E3 and VS16 in or before an operand (rt6_cases.py)
+    rt7               red-team RT7 F1: HarfBuzz's hidden default-ignorables (FVS, TAG) in an expression (rt7_cases.py)
     sign-context      RT5 (D54): random left / right contexts around short (often signed) chains, vs the oracle
     strict-splits     (Strict only) runs that start inside A must show no result
     chain chain-short random + - chains (D-SYNTAX): decimals of 1..F digits, a leading sign, 2..M operands,
@@ -36,6 +38,10 @@ Suites:
                       remainder form (`17/5=3r2`) and keep no division point, barred digit or hidden
                       remainder ligature; with ss01 + ss02 as well (the remainder digit as a bead rod); and
                       a sample of every other line must be unchanged by ss02
+    qmark             (v3 item 2.8, D57, only for a font whose display map lists `=?` glyphs) every line
+                      checked above is decoded a second time with the `=?` glyphs marked and must equal the
+                      Oracle's rendering with every recognised '=' without a result marked: `=?` exactly on
+                      the over-limit expressions, never on a valid expression or on text that is not one
 Exits with status 1 if anything fails or any shaping call aborts.
 """
 
@@ -50,6 +56,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
 import rt5_cases  # noqa: E402
+import rt6_cases  # noqa: E402
+import rt7_cases  # noqa: E402
 import testlib  # noqa: E402
 import testpool  # noqa: E402
 from testlib import constants  # noqa: E402
@@ -711,6 +719,8 @@ def build_suites(arguments, max_digits, boundary_mode):
         rt1_expected = [rt1_cases.expected_line(case, mode) for case in rt1_cases.RT1_CASES]
         rt4_lines, rt4_expected = rt4_cases.rt4_lines_and_expected(mode)
         rt5_lines, rt5_expected = rt5_cases.rt5_lines_and_expected(mode)
+        rt6_lines, rt6_expected = rt6_cases.rt6_lines_and_expected(mode)
+        rt7_lines, rt7_expected = rt7_cases.rt7_lines_and_expected(mode)
         suites = [
             ("add", random_suite("+"), None),
             ("sub", random_suite(testlib.SUBTRACTION_CHARS), None),
@@ -722,6 +732,8 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("rt1", rt1_lines, rt1_expected),
             ("rt4", rt4_lines, rt4_expected),
             ("rt5", rt5_lines, rt5_expected),
+            ("rt6", rt6_lines, rt6_expected),
+            ("rt7", rt7_lines, rt7_expected),
         ]
         if boundary_mode == constants.BOUNDARY_STRICT:
             split_lines = rt1_cases.strict_split_lines()
@@ -740,6 +752,8 @@ def build_suites(arguments, max_digits, boundary_mode):
             ("sign-context", sign_context_lines(random_source, count), None),
             ("noise", noise_lines(random_source, count), None),
             ("div-decimal", division_decimal_lines(max_digits, prefix), None),
+            # v3.0: the division grid next to the long tier, `=?` and a typed U+2026 (empty without the grid).
+            ("grid-merge", testlib.grid_interaction_lines(max_digits, prefix), None),
         ]
         if arguments.exhaustive:
             sample_every = max(1, getattr(arguments, "sample_every", 1))
@@ -748,6 +762,62 @@ def build_suites(arguments, max_digits, boundary_mode):
         return suites
     except Exception as error:
         raise RuntimeError(f"build_suites failed: {error}") from error
+
+
+QMARK_COUNT_KEYS = ("lines", "marks_expected", "marks_seen", "marks_next_to_result", "mismatches")
+
+
+def new_qmark_counts():
+    """Return zeroed counters of the `=?` checks (v3 item 2.8)."""
+    try:
+        return dict.fromkeys(QMARK_COUNT_KEYS, 0)
+    except Exception as error:
+        raise RuntimeError(f"new_qmark_counts failed: {error}") from error
+
+
+def add_qmark_counts(total, part):
+    """Add the `=?` counters of one chunk (a sharded run's worker) into ``total`` in place.
+
+    Args:
+        total: dict from new_qmark_counts.
+        part: dict from new_qmark_counts.
+    """
+    try:
+        for key in QMARK_COUNT_KEYS:
+            total[key] += part.get(key, 0)
+    except Exception as error:
+        raise RuntimeError(f"add_qmark_counts failed: {error}") from error
+
+
+def qmark_problem(names, clusters, text, display_map, oracle, counts):
+    """Check the `=?` signal of one shaping (v3 item 2.8); return None or a problem string.
+
+    The line is decoded with the `=?` glyphs marked and compared with the Oracle's rendering with every
+    recognised '=' without a result marked. A font without `=?` glyphs is not checked (returns None).
+
+    Args:
+        names: shaped glyph names.
+        clusters: clusters.
+        text: input line.
+        display_map: from testlib.load_display_map.
+        oracle: testlib.Oracle for this shaping (decimal or remainder form).
+        counts: dict from new_qmark_counts, updated in place.
+    """
+    try:
+        if not testlib.has_qmark(display_map):
+            return None
+        expected = oracle.render(text, mark_results=True, mark_qmark=True)
+        actual = testlib.decode_glyphs(names, clusters, text, display_map, mark_results=True, mark_qmark=True)
+        counts["lines"] += 1
+        counts["marks_expected"] += expected.count(constants.QMARK_SENTINEL)
+        counts["marks_seen"] += actual.count(constants.QMARK_SENTINEL)
+        counts["marks_next_to_result"] += actual.count(constants.QMARK_SENTINEL + testlib.RESULT_OPEN)
+        if actual != expected:
+            counts["mismatches"] += 1
+            return f"`=?` signal differs from the marked oracle: expected {expected!r}, shown {actual!r}"
+        return None
+    except Exception as error:
+        raise RuntimeError(f"qmark_problem({text!r}) failed: {error}") from error
 
 
 def strip_marks(text):
@@ -762,7 +832,7 @@ def strip_marks(text):
         raise RuntimeError(f"strip_marks failed: {error}") from error
 
 
-def run_bead_checks(shaper, display_map, oracle, lines):
+def run_bead_checks(shaper, display_map, oracle, lines, qmark_counts=None):
     """Check the ss01 soroban display (D39) on a sample of lines; return (cases, failures).
 
     With ss01 on, every line must still decode to the oracle's rendering (bead rods display as
@@ -773,9 +843,11 @@ def run_bead_checks(shaper, display_map, oracle, lines):
         display_map: from testlib.load_display_map.
         oracle: testlib.Oracle.
         lines: input lines to check.
+        qmark_counts: counters of the `=?` checks of a qmark font (v3 item 2.8), or None.
     """
     try:
         failures = []
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         visible_digits = {f"{VISIBLE_RESULT_PREFIX}{value}" for value in range(testlib.constants.RADIX)}
         for text in lines:
             expected = oracle.render(text, mark_results=True)
@@ -788,6 +860,8 @@ def run_bead_checks(shaper, display_map, oracle, lines):
                 problem = "ss01 differs from oracle"
             elif visible_digits.intersection(names):
                 problem = "ss01 left a 7-segment result digit"
+            elif qmark_problem(names, clusters, text, display_map, oracle, qmark_counts):
+                problem = "ss01: " + qmark_problem(names, clusters, text, display_map, oracle, new_qmark_counts())
             else:
                 plain_names, _plain_clusters, _plain_ok = shaper.shape_full(text)
                 if any(name.startswith(BEAD_PREFIX) for name in plain_names):
@@ -811,7 +885,8 @@ def is_division_line(text):
         raise RuntimeError(f"is_division_line failed: {error}") from error
 
 
-def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines, variants=None):
+def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines, variants=None,
+                              qmark_counts=None):
     """Check the ss02 remainder form (D55); return (cases, failures).
 
     With ss02 on (alone and with ss01), every division line must decode to the remainder-form oracle
@@ -826,12 +901,14 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
         division_lines: lines holding a division.
         other_lines: a sample of the other lines.
         variants: (features, beads) pairs to check the division lines with (default REMAINDER_VARIANTS).
+        qmark_counts: counters of the `=?` checks of a qmark font (v3 item 2.8), or None.
     """
     try:
         variants = REMAINDER_VARIANTS if variants is None else variants
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         remainder_oracle = testlib.build_oracle_pattern(
             testlib.OperandWidths(oracle.max_digits, oracle.addsub_digits, oracle.fraction_digits,
-                                  oracle.chain_operands), oracle.boundary_mode,
+                                  oracle.chain_operands, div_digits=oracle.div_digits), oracle.boundary_mode,
             division_form=constants.DIVISION_FORM_REMAINDER)
         leftover_glyphs = ({inventory.division_point_glyph(inventory.VISIBLE_PREFIX, remainder)
                             for remainder in inventory.DIVISION_REMAINDERS}
@@ -855,6 +932,8 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
                     problem = f"{sorted(features)} left a division point, fraction or two-cell glyph"
                 elif beads and visible_digits.intersection(names):
                     problem = "ss01 + ss02 left a 7-segment result digit"
+                elif qmark_problem(names, clusters, text, display_map, remainder_oracle, qmark_counts):
+                    problem = f"{sorted(features)}: `=?` signal differs from the marked remainder-form oracle"
                 if problem:
                     failures.append({"input": text, "problem": problem, "expected": expected, "actual": actual})
         for text in other_lines:
@@ -870,7 +949,7 @@ def run_remainder_form_checks(shaper, display_map, oracle, division_lines, other
         raise RuntimeError(f"run_remainder_form_checks failed: {error}") from error
 
 
-def run_suite(shaper, display_map, oracle, lines, expected_lines):
+def run_suite(shaper, display_map, oracle, lines, expected_lines, qmark_counts=None):
     """Shape and check one suite; return (failures, abort count, oracle disagreements).
 
     A line passes when the decoded text (results marked) equals the oracle's rendering, and, for
@@ -882,10 +961,12 @@ def run_suite(shaper, display_map, oracle, lines, expected_lines):
         oracle: testlib.Oracle.
         lines: input lines.
         expected_lines: None, or the hand-written expected rendering (unmarked) per line.
+        qmark_counts: counters of the `=?` checks of a qmark font (v3 item 2.8), or None.
     """
     try:
         failures = []
         abort_count = 0
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         for index, text in enumerate(lines):
             names, clusters, succeeded = shaper.shape_full(text)
             if not succeeded:
@@ -899,6 +980,8 @@ def run_suite(shaper, display_map, oracle, lines, expected_lines):
                 problem = "differs from oracle"
             elif expected_lines is not None and strip_marks(actual) != expected_lines[index]:
                 problem = "differs from hand-written expectation"
+            else:
+                problem = qmark_problem(names, clusters, text, display_map, oracle, qmark_counts)
             if problem:
                 failures.append({"input": text, "problem": problem, "expected": expected,
                                  "hand_written": None if expected_lines is None else expected_lines[index],
@@ -983,7 +1066,9 @@ def run_feature_variants(shaper, display_map, oracle, prefix):
         else:
             rlig_indexes = lookups_by_tag[constants.FEATURE_TAGS[0]]
             display_indexes = set().union(*(lookups_by_tag[tag] for tag in constants.DISPLAY_FEATURE_TAGS))
-            display_count = len(constants.DISPLAY_LOOKUPS)
+            # The v3 prototype (display map K >= 2) adds KDIV_FORM under ss02 (research/v3-div-v2.md).
+            grid_digits = oracle.div_digits if oracle.div_digits > 1 else None
+            display_count = len(constants.display_lookups(grid_digits))
             checked += 1
             if len(display_indexes) != display_count or display_indexes & rlig_indexes:
                 failures.append({"variant": "display features must hold only the display lookups, none of them in rlig",
@@ -1045,21 +1130,23 @@ def _init_suite_worker(font_path, display_path, boundary_mode):
 
 
 def _run_suite_chunk(task):
-    """Run run_suite on one contiguous chunk of one suite; return (suite index, failures, abort count).
+    """Run run_suite on one contiguous chunk of one suite; return (suite index, failures, abort count,
+    the chunk's `=?` counters).
 
     Args:
         task: (suite index, lines, expected lines or None).
     """
     try:
         suite_index, lines, expected_lines = task
+        qmark_counts = new_qmark_counts()
         failures, abort_count = run_suite(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"],
-                                          _SUITE_WORKER["oracle"], lines, expected_lines)
-        return suite_index, failures, abort_count
+                                          _SUITE_WORKER["oracle"], lines, expected_lines, qmark_counts)
+        return suite_index, failures, abort_count, qmark_counts
     except Exception as error:
         raise RuntimeError(f"_run_suite_chunk failed: {error}") from error
 
 
-def run_suites_sharded(arguments, suites, jobs, shaper, display_map, oracle):
+def run_suites_sharded(arguments, suites, jobs, shaper, display_map, oracle, qmark_counts=None):
     """Return [(failures, abort count)] per suite, the suites cut into chunks run by ``jobs`` workers.
 
     Chunks are contiguous and merged in order, so every failure list is exactly the sequential one.
@@ -1072,10 +1159,12 @@ def run_suites_sharded(arguments, suites, jobs, shaper, display_map, oracle):
         shaper: this process's HarfBuzzShaper (one job only).
         display_map: this process's display map (one job only).
         oracle: this process's oracle (one job only).
+        qmark_counts: `=?` counters (v3 item 2.8) updated in place with every chunk's, or None.
     """
     try:
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         if jobs <= 1:
-            return [run_suite(shaper, display_map, oracle, lines, expected_lines)
+            return [run_suite(shaper, display_map, oracle, lines, expected_lines, qmark_counts)
                     for _name, lines, expected_lines in suites]
         total_lines = sum(len(lines) for _name, lines, _expected in suites)
         chunk_size = max(1, -(-total_lines // (jobs * testpool.CHUNKS_PER_WORKER)))
@@ -1089,27 +1178,32 @@ def run_suites_sharded(arguments, suites, jobs, shaper, display_map, oracle):
         aborts_per_suite = [0 for _suite in suites]
         chunk_results = testpool.map_ordered(_run_suite_chunk, tasks, jobs, _init_suite_worker,
                                              (arguments.font, arguments.display, STYLE_BOUNDARY[arguments.style]))
-        for suite_index, failures, abort_count in chunk_results:
+        for suite_index, failures, abort_count, chunk_qmark_counts in chunk_results:
             failures_per_suite[suite_index].extend(failures)
             aborts_per_suite[suite_index] += abort_count
+            add_qmark_counts(qmark_counts, chunk_qmark_counts)
         return list(zip(failures_per_suite, aborts_per_suite))
     except Exception as error:
         raise RuntimeError(f"run_suites_sharded failed: {error}") from error
 
 
 def _run_bead_chunk(lines):
-    """Run run_bead_checks on one contiguous chunk of lines in a worker; return (cases, failures).
+    """Run run_bead_checks on one contiguous chunk of lines in a worker; return (cases, failures, the chunk's
+    `=?` counters).
 
     Args:
         lines: input lines.
     """
     try:
-        return run_bead_checks(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"], _SUITE_WORKER["oracle"], lines)
+        qmark_counts = new_qmark_counts()
+        cases, failures = run_bead_checks(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"],
+                                          _SUITE_WORKER["oracle"], lines, qmark_counts)
+        return cases, failures, qmark_counts
     except Exception as error:
         raise RuntimeError(f"_run_bead_chunk failed: {error}") from error
 
 
-def run_bead_checks_sharded(arguments, lines, jobs, shaper, display_map, oracle):
+def run_bead_checks_sharded(arguments, lines, jobs, shaper, display_map, oracle, qmark_counts=None):
     """Return run_bead_checks(lines) computed by ``jobs`` workers on contiguous chunks, merged in order.
 
     Args:
@@ -1119,34 +1213,43 @@ def run_bead_checks_sharded(arguments, lines, jobs, shaper, display_map, oracle)
         shaper: this process's HarfBuzzShaper (one job only).
         display_map: this process's display map (one job only).
         oracle: this process's oracle (one job only).
+        qmark_counts: `=?` counters (v3 item 2.8) updated in place with every chunk's, or None.
     """
     try:
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         if jobs <= 1:
-            return run_bead_checks(shaper, display_map, oracle, lines)
+            return run_bead_checks(shaper, display_map, oracle, lines, qmark_counts)
         chunk_results = testpool.map_ordered(_run_bead_chunk, testpool.split_chunks(lines, jobs), jobs,
                                              _init_suite_worker,
                                              (arguments.font, arguments.display, STYLE_BOUNDARY[arguments.style]))
-        failures = [failure for _cases, chunk_failures in chunk_results for failure in chunk_failures]
-        return sum(cases for cases, _failures in chunk_results), failures
+        failures = [failure for _cases, chunk_failures, _counts in chunk_results for failure in chunk_failures]
+        for _cases, _failures, chunk_qmark_counts in chunk_results:
+            add_qmark_counts(qmark_counts, chunk_qmark_counts)
+        return sum(cases for cases, _failures, _counts in chunk_results), failures
     except Exception as error:
         raise RuntimeError(f"run_bead_checks_sharded failed: {error}") from error
 
 
 def _run_remainder_chunk(task):
-    """Run run_remainder_form_checks on one chunk in a worker; return (cases, failures).
+    """Run run_remainder_form_checks on one chunk in a worker; return (cases, failures, the chunk's `=?`
+    counters).
 
     Args:
         task: (variants, division lines, other lines).
     """
     try:
         variants, division_lines, other_lines = task
-        return run_remainder_form_checks(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"],
-                                         _SUITE_WORKER["oracle"], division_lines, other_lines, variants)
+        qmark_counts = new_qmark_counts()
+        cases, failures = run_remainder_form_checks(_SUITE_WORKER["shaper"], _SUITE_WORKER["display_map"],
+                                                    _SUITE_WORKER["oracle"], division_lines, other_lines, variants,
+                                                    qmark_counts)
+        return cases, failures, qmark_counts
     except Exception as error:
         raise RuntimeError(f"_run_remainder_chunk failed: {error}") from error
 
 
-def run_remainder_form_checks_sharded(arguments, division_lines, other_lines, jobs, shaper, display_map, oracle):
+def run_remainder_form_checks_sharded(arguments, division_lines, other_lines, jobs, shaper, display_map, oracle,
+                                      qmark_counts=None):
     """Return run_remainder_form_checks(division_lines, other_lines) computed by ``jobs`` workers, merged in order.
 
     One run of chunks per variant over the division lines, then chunks of the other lines, so the failures
@@ -1160,17 +1263,22 @@ def run_remainder_form_checks_sharded(arguments, division_lines, other_lines, jo
         shaper: this process's HarfBuzzShaper (one job only).
         display_map: this process's display map (one job only).
         oracle: this process's oracle (one job only).
+        qmark_counts: `=?` counters (v3 item 2.8) updated in place with every chunk's, or None.
     """
     try:
+        qmark_counts = new_qmark_counts() if qmark_counts is None else qmark_counts
         if jobs <= 1:
-            return run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines)
+            return run_remainder_form_checks(shaper, display_map, oracle, division_lines, other_lines,
+                                             qmark_counts=qmark_counts)
         tasks = [((variant,), chunk, []) for variant in REMAINDER_VARIANTS
                  for chunk in testpool.split_chunks(division_lines, jobs)]
         tasks += [((), [], chunk) for chunk in testpool.split_chunks(other_lines, jobs)]
         chunk_results = testpool.map_ordered(_run_remainder_chunk, tasks, jobs, _init_suite_worker,
                                              (arguments.font, arguments.display, STYLE_BOUNDARY[arguments.style]))
-        failures = [failure for _cases, chunk_failures in chunk_results for failure in chunk_failures]
-        return sum(cases for cases, _failures in chunk_results), failures
+        failures = [failure for _cases, chunk_failures, _counts in chunk_results for failure in chunk_failures]
+        for _cases, _failures, chunk_qmark_counts in chunk_results:
+            add_qmark_counts(qmark_counts, chunk_qmark_counts)
+        return sum(cases for cases, _failures, _counts in chunk_results), failures
     except Exception as error:
         raise RuntimeError(f"run_remainder_form_checks_sharded failed: {error}") from error
 
@@ -1209,13 +1317,14 @@ def main(argv=None):
         total_cases = 0
         total_failures = 0
         total_aborts = 0
+        qmark_counts = new_qmark_counts()
         started = time.perf_counter()
         label = f"[{arguments.style} hb {report['harfbuzz_in_process']}]"
         if getattr(arguments, "sample_every", 1) > 1:
             report["exhaustive_sample_every"] = arguments.sample_every
             print(f"QUICK MODE: every {arguments.sample_every}th exhaustive line only - NOT a release check")
         suite_results = run_suites_sharded(arguments, suites, testpool.resolve_jobs(arguments.jobs), shaper,
-                                           display_map, oracle)
+                                           display_map, oracle, qmark_counts)
         for (suite_name, lines, expected_lines), (failures, abort_count) in zip(suites, suite_results):
             report["suites"][suite_name] = {"cases": len(lines), "passed": len(lines) - len(failures),
                                             "aborts": abort_count, "failures": failures[:50]}
@@ -1242,6 +1351,9 @@ def main(argv=None):
             expected = oracle.render(text, mark_results=True)
             if actual != expected:
                 cli_failures.append({"input": text, "expected": expected, "actual": actual})
+            elif qmark_problem(names, clusters, text, display_map, oracle, qmark_counts):
+                cli_failures.append({"input": text, "expected": oracle.render(text, True, True),
+                                     "actual": testlib.decode_glyphs(names, clusters, text, display_map, True, True)})
         report["hb_shape_cli"] = {"cases": len(cli_lines), "passed": len(cli_lines) - len(cli_failures),
                                   "failures": cli_failures[:50]}
         print(f"[hb-shape CLI] sample      {len(cli_lines) - len(cli_failures):7d}/{len(cli_lines):<7d}")
@@ -1257,7 +1369,7 @@ def main(argv=None):
         bead_source = testlib.make_random_source(arguments.seed + 2)
         bead_lines = bead_source.sample(all_lines, min(BEAD_SAMPLE_SIZE, len(all_lines)))
         bead_cases, bead_failures = run_bead_checks_sharded(arguments, bead_lines, testpool.resolve_jobs(arguments.jobs),
-                                                            shaper, display_map, oracle)
+                                                            shaper, display_map, oracle, qmark_counts)
         report["bead_display"] = {"cases": bead_cases, "passed": bead_cases - len(bead_failures),
                                   "failures": bead_failures[:50]}
         total_failures += len(bead_failures)
@@ -1268,12 +1380,18 @@ def main(argv=None):
         remainder_source = testlib.make_random_source(arguments.seed + 3)
         other_sample = remainder_source.sample(other_lines, min(REMAINDER_SAMPLE_SIZE, len(other_lines)))
         remainder_cases, remainder_failures = run_remainder_form_checks_sharded(
-            arguments, division_lines, other_sample, testpool.resolve_jobs(arguments.jobs), shaper, display_map, oracle)
+            arguments, division_lines, other_sample, testpool.resolve_jobs(arguments.jobs), shaper, display_map, oracle,
+            qmark_counts)
         report["remainder_form"] = {"cases": remainder_cases, "passed": remainder_cases - len(remainder_failures),
                                     "failures": remainder_failures[:50]}
         total_failures += len(remainder_failures)
         print(f"[ss02 remainder] all /      {remainder_cases - len(remainder_failures):7d}/{remainder_cases:<7d}")
         print_failures(remainder_failures)
+        if testlib.has_qmark(display_map):
+            report["qmark"] = qmark_counts
+            print(f"[qmark] `=?` checks: {qmark_counts['lines']} lines, {qmark_counts['marks_seen']} marks seen, "
+                  f"{qmark_counts['marks_expected']} expected, {qmark_counts['marks_next_to_result']} next to a "
+                  f"result, {qmark_counts['mismatches']} mismatches")
         report["median_shaping_microseconds"] = measure_timing(shaper, max_digits, prefix)
         print(f"[timing] median microseconds per line: {report['median_shaping_microseconds']}")
         report["total_cases"] = total_cases + len(cli_lines) + variants["cases"] + bead_cases + remainder_cases

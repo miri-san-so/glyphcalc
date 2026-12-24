@@ -166,12 +166,13 @@ would settle it.
 
 ## 8.5 Future work: the v3 directions
 
-From `docs/versions/v3.md`. Nothing here exists in any font, and every item carries a stated engine-budget risk
-and a result that would decide it. The first step is a measurement, not a build [v3 §3].
+From `docs/versions/v3.md`. Multi-digit division (K = 2), tiered rods and `=?` are in v3.0 (released)
+(below). The items still in the table are not in any font, and every item carries a stated engine-budget risk and a
+result that would decide it. The first step is a measurement, not a build [v3 §3].
 
 | Item | Idea | Status | The risk named in v3 | What decides it |
 |---|---|---|---|---|
-| Long division by a multi-digit divisor | an SRT grid with carry-save remainder, one row per quotient digit, estimated 7 to 8 passes; or binary-greedy restoring division at about 4N + 7 passes | SRT: CONJECTURED. Restoring: CONSTRUCTED, not built | the grid has the multiplier's shape and so its ops cost; CoreText growth on short inputs; the selection table and normalisation of B add rules | does a radix-10 SRT selection table with digit set {-9..9} fit a few hundred rules (paper-and-Python check), then a prototype at N = 4 and 8, exhaustive, with the abort-free assertion |
+| Long division by a multi-digit divisor (K up to 2 built in v3.0) | an SRT grid with carry-save remainder, one row per quotient digit, estimated 7 to 8 passes; or binary-greedy restoring division at about 4N + 7 passes | SRT: CONJECTURED. Restoring: CONSTRUCTED, not built | the grid has the multiplier's shape and so its ops cost; CoreText growth on short inputs; the selection table and normalisation of B add rules | does a radix-10 SRT selection table with digit set {-9..9} fit a few hundred rules (paper-and-Python check), then a prototype at N = 4 and 8, exhaustive, with the abort-free assertion |
 | Operator precedence (`2+3*4=`) | a register per product term, terms in parallel, then an additive chain over fixed registers | CONSTRUCTED, not built | glyph growth per term in CoreText, already 48.25 times for one term in the release candidate | a two-term prototype and the CoreText ratio of `1+1*1=` against 64 times |
 | Brackets, depth up to 2 | depth tags, innermost first, fixed-width level results | design only | passes repeat per depth; rods of every level live in the line | depth 1 measured first; unbalanced input must show no result |
 | Formal verification | Section 8.4, problem 5 | + / − proven up to 8 digits, relative to a HarfBuzz 15.0 model (Ch. 5 §5.6.1) | x and ÷ (product digits have no small decision diagram) | extend to context and chains |
@@ -193,15 +194,14 @@ for d = 3, 6, 9), so the remainder transducer of Section 4.7 only has to be cont
 past the point (PROVEN, elementary: the remainders mod d take at most d values, and the period is the order of
 10 modulo the part of d prime to 10).
 
-**v3 (D46, measured prototypes, nothing combined, nothing shipped).** Three prototypes were measured
-separately against 80d0e45: multi-digit division with B up to K = 4 digits (one Type 8 long-division grid of 5
-lookups; 482,332 HarfBuzz cases and 29,674 forced aborts, 0 wrong; 11.2% of the 14.2.1 op budget; growth
-32.7×); tiered rods for + and −, with a short tier of W1 = 20 rods expanded only for long operands (`12+30=`
-81 → 14 µs; growth 43.5× → 8.1×, which would remove the HarfBuzz 2.x packed-line limit; 96,160 forced aborts, 0
-wrong); and `=?` shown for an expression until REVEAL succeeds (103,790 forced aborts, 0 wrong; +42 B GSUB)
-[D46]. Each was measured on the D43 front end, before D49 to D53, so each must be re-measured on the v2 font
-before any claim carries over. Also on the list: a cheaper MUL_CSA for the O(q N²) cost of products [v2 §12;
-research/v2-multiply §7].
+**v3.0 (released 2026-12-24, tag `v3.0`, D56 to D61).** The three D46 prototypes were re-built
+on the v2.1 engine, measured, and merged: tiered rods for + and − (a 29-rod short tier; growth 48.25 → 13.25 times; the
+HarfBuzz 2.x packed-line limit is gone), the `=?` mark (+2 glyphs, +44 B) and division by a two-digit divisor (K = 2,
+an exact decimal with a bar or 8 cut digits and `…`; worst growth 59.6 times, where K = 3 gives 68.8 and K = 4 78.0
+against a 64-times target). Chapter 4 §4.14 gives the constructions, Chapter 5 §5.3.1 the figures, and Chapter 5 §5.6.1
+the proof re-run. Real Safari and DirectWrite were not run on it. What stays future work: division by three or more
+digits (it needs a restructured grid; at K = 3 the grid exceeds the growth target), precedence, brackets, a proof of
+the long tier at W = 160, and a cheaper MUL_CSA for the O(q N²) cost of products [v2 §12; research/v2-multiply §7].
 
 ## 8.6 Lessons
 
@@ -312,7 +312,30 @@ version [D48]. It now does: 139,561 budget-cut shapings on six versions, 0 WRONG
   (`ff9d695`, merged as `5d98de4`) and verified by the orchestrator's full run (ALL GREEN, 2,415 s). The numbers in
   this thesis are from the fixed build unless marked RC.
 
-What the two rounds show together: the arithmetic held under attack in both rounds; the failures were in what
+**Round 3 (RT6, RT7) on v3-rc.** RT6-A attacked the tiers (315,863 per-op cuts, 0 WRONG), RT6-B the division grid
+(770,969 cuts, 155,000 checked lines, 0 WRONG), and RT7 the release candidate (about 820,000 cuts, 128,000 output-cap
+stops, 209,000 fuzz lines for the mark; 0 MISLEADING and 0 FALSE_MARK) [research/RT6-A-tiers.md, RT6-B-div.md,
+RT7-rc.md; D60]. The new engines held. What the rounds found:
+
+- **Fixed in v3.0:** a combining keycap inside an operand (A2, B2; WRONG in Regular), the LCD build crash with the grid
+  flag (B4), a K = 8 claim about HarfBuzz 2.6.4 that did not reproduce (B5), and two doc gaps (A7 and B8: only the output
+  cap cuts inside EXPAND on 14.2.1 and older).
+- **RT7 F1, the largest:** hidden default-ignorable characters (TAG characters, Mongolian free variation selectors)
+  inside an expression end it for GSUB and give a wrong number on every HarfBuzz, in Strict as well, with no host split
+  involved. It predates v3 and the v2 tests shared the oracle's blind spot (the oracle did not list U+180F). The fix
+  covers them as inert glyphs (D60, cf56b47) and brings RT7's F1 sweep to 0 WRONG on every engine tested.
+- **RT7 F2 to F8, host behaviour:** the keycap fix does not reach Chrome and Firefox (emoji fallback); several hosts split
+  a run at invisible characters, so the piece after the split computes; a written answer after such a split computes in
+  Strict too; and CoreText over 10,240 UTF-16 units shows a bare `=`. Two of the README's host rules were wrong and are
+  corrected in v3.0.
+- **RT7 F5, new in v3:** after a host run split, a `=?` can stand beside a written answer (FALSE_MARK). It needs a host
+  split and is documented.
+- **Open policy question (RT6-B B3):** dates such as `12/25=` compute as a two-digit division.
+
+The lesson repeats the earlier rounds. The arithmetic and the new engines held; the failures were again in what the
+engine treats as part of the expression, and the shared oracle again hid one of them (Section 8.6).
+
+What the first two rounds show together: the arithmetic held under attack in both rounds; the failures were in what
 counts as an expression and in what an engine does after it gives up. Both are places where the specification
 says nothing (Chapter 6 §6.10).
 

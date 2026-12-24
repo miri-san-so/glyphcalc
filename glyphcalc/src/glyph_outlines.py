@@ -36,6 +36,9 @@ OVERBAR_BOTTOM = 750
 OVERBAR_TOP = 800
 # RT5-B4: the gap that cuts the pending block into four triangles along its diagonals.
 PENDING_CROSS_INSET = 55
+# Sealed cut marker (v3 prototype, display option (c)): three squares at the ellipsis dot centres.
+PENDING_CUT_SQUARE = 110
+PENDING_CUT_CENTERS = (150, 300, 450)
 
 # Classic 7-segment assignment: a=top, b=upper right, c=lower right, d=bottom,
 # e=lower left, f=upper left, g=middle.
@@ -361,6 +364,22 @@ def pending_block_contours():
         ]
     except Exception as error:
         raise RuntimeError(f"pending_block_contours failed: {error}") from error
+
+
+def pending_cut_contours():
+    """Return the sealed form of the cut marker (display option (c) of research/v3-div-v2.md): three
+    small solid squares on the baseline where the marker's dots will be.
+
+    It is not a digit-sized block, so a cut REVEAL shows one block per hidden digit and this glyph
+    for the marker (a block would read as one more digit, the hsNull lesson), and three squares do not
+    read as a point.
+    """
+    try:
+        half = PENDING_CUT_SQUARE // 2
+        return [rectangle(center_x - half, 0, center_x + half, PENDING_CUT_SQUARE)
+                for center_x in PENDING_CUT_CENTERS]
+    except Exception as error:
+        raise RuntimeError(f"pending_cut_contours failed: {error}") from error
 
 
 def ghost_eight_contours():

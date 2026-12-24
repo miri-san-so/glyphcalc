@@ -1,0 +1,16 @@
+[pdf-text] Chrome Regular 30/30 lines equal the typed text
+[pdf-text] Chrome Regular: 110 ActualText spans in the PDF
+[pdf-text] Chrome Regular: plain pdfminer extract_text (informational, ActualText-unaware): 52 lines with text, 3601 NUL-only lines; first lines ['<NUL><NUL>×<NUL><NUL>', '<NUL><NUL>9<NUL>', '<NUL>\tok', '<NUL><NUL>871<NUL>', '129<NUL>', '<NUL><NUL>5<NUL>', '3<NUL>', '7<NUL>']
+[pdf-text] Chrome Strict 20/20 lines equal the typed text
+[pdf-text] Chrome Strict: 88 ActualText spans in the PDF
+[pdf-text] Chrome Strict: plain pdfminer extract_text (informational, ActualText-unaware): 43 lines with text, 2879 NUL-only lines; first lines ['<NUL><NUL>9<NUL>', '<NUL>\t7<NUL>', '<NUL><NUL>36<NUL>', '<NUL>\tok', '<NUL><NUL>871<NUL>', '=129<NUL>', '<NUL><NUL>5<NUL>', '=3<NUL>']
+[pdf-text] WebKit Regular 30/30 lines equal the typed text
+[pdf-text] WebKit Regular PDFKit 30/30 lines equal the typed text
+[pdf-text] WebKit Strict 20/20 lines equal the typed text
+[pdf-text] WebKit Strict PDFKit 20/20 lines equal the typed text
+[pdf-text] Firefox Regular 30/30 lines equal the typed text
+[pdf-text] Firefox Regular PDFKit 30/30 lines equal the typed text
+[pdf-text] Firefox Strict 20/20 lines equal the typed text
+[pdf-text] Firefox Strict PDFKit 20/20 lines equal the typed text
+[pdf-text] report: tests/reports/pdf-text.json (7.3s)
+[pdf-text] PASS

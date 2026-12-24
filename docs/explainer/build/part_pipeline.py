@@ -3,7 +3,11 @@ import json
 
 from common import *
 
-EXAMPLES = ["129+871=", "12+30=", "3-5=", "1.5+2.25=", "12-4+7=", "17/5=", "22/7=", "12*34=", "2024-12-23="]
+# The step-through examples (v3.0): a short-tier sum, a sum long enough for the long tier, signs, decimals, a chain,
+# one-digit division (D55), the two-digit division grid (D58, exact and cut), multiplication and a guarded date.
+LONG_SUM = "12345678901234567890123+1="
+EXAMPLES = ["129+871=", "12+30=", "1+1=", LONG_SUM, "3-5=", "1.5+2.25=", "12-4+7=", "17/5=", "22/7=", "1000/37=", "1/97=",
+            "12*34=", "2024-12-23="]
 
 
 def compress(names, advances, display_map):
@@ -44,12 +48,13 @@ def build_pipeline():
                 counts.append(len(names))
                 if count == len(shapers) - 1:
                     final_visible = test_abort_safety.visible_text(
-                        testlib.decode_glyphs(names, clusters, text, display_map), False)
+                        testlib.decode_glyphs(names, clusters, text, display_map, mark_qmark=True), False)
+            expected = oracle.render(text, mark_qmark=True)
             result[text] = {"stages": stages, "glyph_count": counts, "final_visible": final_visible,
-                            "oracle": oracle.render(text)}
-            print(text, "->", repr(final_visible), "oracle", repr(oracle.render(text)))
-            if final_visible != oracle.render(text):
-                problems.append(f"{text}: final {final_visible!r} != oracle {oracle.render(text)!r}")
+                            "oracle": expected}
+            print(text, len(names), "glyphs ->", repr(final_visible), "oracle", repr(expected))
+            if final_visible != expected:
+                problems.append(f"{text}: final {final_visible!r} != oracle {expected!r}")
         return result, problems
     except Exception as error:
         raise RuntimeError(f"build_pipeline failed: {error}") from error
