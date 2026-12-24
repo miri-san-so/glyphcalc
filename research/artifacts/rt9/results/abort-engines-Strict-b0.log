@@ -1,0 +1,22 @@
+[ 2.6.4 GlyphCalcB0-Strict]   8102 budget-cut shapings: correct 73 no_result 7540 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 8577, 'no_result_unmarked': 4001, 'unfinished_marked': 409, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[ 2.6.4 GlyphCalcB0-Strict ss02]   3263 budget-cut shapings: correct 0 no_result 3101 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4033, 'no_result_unmarked': 1823, 'unfinished_marked': 249, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[ 3.4.0 GlyphCalcB0-Strict]   8102 budget-cut shapings: correct 73 no_result 7540 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 8577, 'no_result_unmarked': 4001, 'unfinished_marked': 409, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[ 3.4.0 GlyphCalcB0-Strict ss02]   3263 budget-cut shapings: correct 0 no_result 3101 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4033, 'no_result_unmarked': 1823, 'unfinished_marked': 249, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[11.0.0 GlyphCalcB0-Strict]   8102 budget-cut shapings: correct 73 no_result 7540 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 8577, 'no_result_unmarked': 4001, 'unfinished_marked': 409, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[11.0.0 GlyphCalcB0-Strict ss02]   3263 budget-cut shapings: correct 0 no_result 3101 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4033, 'no_result_unmarked': 1823, 'unfinished_marked': 249, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[14.2.1 GlyphCalcB0-Strict]  46773 budget-cut shapings: correct 7700 no_result 36149 partial 2924 pending 0 WRONG 0
+      `=?` states {'result_plain': 19253, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 53573, 'no_result_unmarked': 7436, 'unfinished_marked': 2961, 'unfinished_unmarked': 408, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2787, 'TAG': 2774, 'CONFIRM': 2283}
+[14.2.1 GlyphCalcB0-Strict ss02]  19906 budget-cut shapings: correct 2275 no_result 16538 partial 1093 pending 0 WRONG 0
+      `=?` states {'result_plain': 6824, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 27536, 'no_result_unmarked': 3575, 'unfinished_marked': 1869, 'unfinished_unmarked': 202, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1356, 'TAG': 1369, 'CONFIRM': 1052}
+[15.2.0 GlyphCalcB0-Strict]  59163 budget-cut shapings: correct 6539 no_result 37140 partial 150 pending 15334 WRONG 0
+      `=?` states {'result_plain': 6905, 'result_marked': 8725, 'pending_marked': 20212, 'no_result_marked': 59746, 'no_result_unmarked': 7448, 'unfinished_marked': 5117, 'unfinished_unmarked': 411, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2787, 'TAG': 2774, 'CONFIRM': 2298}
+[15.2.0 GlyphCalcB0-Strict ss02]  25986 budget-cut shapings: correct 3037 no_result 18663 partial 0 pending 4286 WRONG 0
+      `=?` states {'result_plain': 3480, 'result_marked': 3765, 'pending_marked': 6578, 'no_result_marked': 33253, 'no_result_unmarked': 3563, 'unfinished_marked': 2975, 'unfinished_unmarked': 203, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1356, 'TAG': 1369, 'CONFIRM': 1041}
+ABORT ENGINES: 10 version x font sweeps, WRONG 0, pending per version {'2.6.4': 0, '3.4.0': 0, '11.0.0': 0, '14.2.1': 0, '15.2.0': 4286} => PASS
+report -> research/artifacts/rt9/results/abort-engines-Strict-b0.md

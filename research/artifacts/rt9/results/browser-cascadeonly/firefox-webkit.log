@@ -1,0 +1,43 @@
+560 rows
+[firefox 144.0.2]
+   k3/Regular/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Regular/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Regular/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Regular/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Regular/split {'rows': 102, 'match': 53, 'split': 36, 'unexplained': 13}
+   k3/Strict/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Strict/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Strict/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Strict/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Strict/split {'rows': 114, 'match': 65, 'split': 36, 'unexplained': 13}
+   v30/Regular/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Regular/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Regular/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Regular/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Regular/split {'rows': 102, 'match': 53, 'split': 36, 'unexplained': 13}
+   v30/Strict/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Strict/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Strict/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Strict/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Strict/split {'rows': 114, 'match': 65, 'split': 36, 'unexplained': 13}
+[webkit 26.0]
+   k3/Regular/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Regular/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Regular/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Regular/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Regular/split {'rows': 102, 'match': 42, 'split': 60, 'unexplained': 0}
+   k3/Strict/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Strict/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   k3/Strict/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Strict/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   k3/Strict/split {'rows': 114, 'match': 46, 'split': 68, 'unexplained': 0}
+   v30/Regular/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Regular/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Regular/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Regular/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Regular/split {'rows': 102, 'match': 42, 'split': 60, 'unexplained': 0}
+   v30/Strict/main {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Strict/main+ss02 {'rows': 15, 'match': 15, 'split': 0, 'unexplained': 0}
+   v30/Strict/packed {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Strict/packed+ss02 {'rows': 1, 'match': 1, 'split': 0, 'unexplained': 0}
+   v30/Strict/split {'rows': 114, 'match': 46, 'split': 68, 'unexplained': 0}

@@ -1,0 +1,23 @@
+{"lines": 3012, "simulator_mismatches": 0, "total_ratio": 0.848, "lines_b0_more_tries": 0, "lines_b0_more_covered_tries": 0, "grid_lines": 2019, "grid_ratio_range": [0.78, 0.924], "grid_covered_ratio_max": 0.72}
+{'line': '1000/37=', 'v31': 104749, 'v31_covered': 27717, 'b0': 87947, 'b0_covered': 10915, 'ratio': 0.84, 'covered_ratio': 0.394}
+{'line': '1/97=', 'v31': 84616, 'v31_covered': 21342, 'b0': 73758, 'b0_covered': 10484, 'ratio': 0.872, 'covered_ratio': 0.491}
+{'line': '17/50=', 'v31': 91012, 'v31_covered': 23152, 'b0': 74164, 'b0_covered': 6304, 'ratio': 0.815, 'covered_ratio': 0.272}
+{'line': '1000/123=', 'v31': 105747, 'v31_covered': 28715, 'b0': 86702, 'b0_covered': 9670, 'ratio': 0.82, 'covered_ratio': 0.337}
+{'line': '1/128=', 'v31': 84511, 'v31_covered': 21237, 'b0': 71992, 'b0_covered': 8718, 'ratio': 0.852, 'covered_ratio': 0.411}
+{'line': '999/999=', 'v31': 97469, 'v31_covered': 25023, 'b0': 86703, 'b0_covered': 14257, 'ratio': 0.89, 'covered_ratio': 0.57}
+{'line': '12345678901234567890/999=', 'v31': 214052, 'v31_covered': 63644, 'b0': 192968, 'b0_covered': 42560, 'ratio': 0.902, 'covered_ratio': 0.669}
+{'line': '1/7=', 'v31': 17200, 'v31_covered': 0, 'b0': 17200, 'b0_covered': 0, 'ratio': 1.0, 'covered_ratio': 1.0}
+{'line': '99999999999999999999/101=', 'v31': 218474, 'v31_covered': 68066, 'b0': 170437, 'b0_covered': 20029, 'ratio': 0.78, 'covered_ratio': 0.294}
+{'line': '1/999=', 'v31': 84104, 'v31_covered': 20830, 'b0': 75795, 'b0_covered': 12521, 'ratio': 0.901, 'covered_ratio': 0.601}
+{'line': '5/007=', 'v31': 85019, 'v31_covered': 21745, 'b0': 72429, 'b0_covered': 9155, 'ratio': 0.852, 'covered_ratio': 0.421}
+{'line': '88888888888888888888/889=', 'v31': 216096, 'v31_covered': 65688, 'b0': 192244, 'b0_covered': 41836, 'ratio': 0.89, 'covered_ratio': 0.637}
+{'line': '79898/999=', 'v31': 111910, 'v31_covered': 30292, 'b0': 103418, 'b0_covered': 21800, 'ratio': 0.924, 'covered_ratio': 0.72}
+{'line': '37740060/999=', 'v31': 132191, 'v31_covered': 36815, 'b0': 121608, 'b0_covered': 26232, 'ratio': 0.92, 'covered_ratio': 0.713}
+{'line': '91/799=', 'v31': 91131, 'v31_covered': 23271, 'b0': 82829, 'b0_covered': 14969, 'ratio': 0.909, 'covered_ratio': 0.643}
+{'line': '3/979=', 'v31': 83882, 'v31_covered': 20608, 'b0': 76112, 'b0_covered': 12838, 'ratio': 0.907, 'covered_ratio': 0.623}
+{'line': '43873999814518/999=', 'v31': 173872, 'v31_covered': 50980, 'b0': 157639, 'b0_covered': 34747, 'ratio': 0.907, 'covered_ratio': 0.682}
+{'line': '9573/889=', 'v31': 103814, 'v31_covered': 26782, 'b0': 93950, 'b0_covered': 16918, 'ratio': 0.905, 'covered_ratio': 0.632}
+{'line': '12345678901234567890/999=', 'v31': 214052, 'v31_covered': 63644, 'b0': 192968, 'b0_covered': 42560, 'ratio': 0.902, 'covered_ratio': 0.669}
+{'line': '1/999=', 'v31': 84104, 'v31_covered': 20830, 'b0': 75795, 'b0_covered': 12521, 'ratio': 0.901, 'covered_ratio': 0.601}
+{'line': '636849718/899=', 'v31': 138008, 'v31_covered': 38046, 'b0': 124354, 'b0_covered': 24392, 'ratio': 0.901, 'covered_ratio': 0.641}
+{'line': '6/979=', 'v31': 83521, 'v31_covered': 20247, 'b0': 75085, 'b0_covered': 11811, 'ratio': 0.899, 'covered_ratio': 0.583}
