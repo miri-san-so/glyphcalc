@@ -21,29 +21,27 @@
   const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
   const PRESETS = [
-    ["129+871=", ""], ["512*512=", ""], ["17/5=", ""], ["22/7=", "repeating digits"], ["1.5+2.25=", ""], ["Balance -3+5=", "space before a signed chain"], ["12-4+7=", ""],
+    ["129+871=", ""], ["512*512=", ""], ["1000/37=", "two-digit divisor"], ["1/97=", "cut after 8 digits"], ["22/7=", "repeating digits"],
+    ["17/5=", ""], ["1.5+2.25=", ""], ["Balance -3+5=", "space before a signed chain"], ["12-4+7=", ""],
     ["2024-12-23=", "left alone"], ["2+2=5", "written answer, left alone"]
   ];
-  const FONT_LABELS = {
-    regular: "GlyphCalc Regular 2.100 · woff2 · 36,240 bytes",
-    strict: "GlyphCalc Strict 2.100 · woff2 · 36,624 bytes"
-  };
-  const LOOKUP_INFO = {
-    GLUE: ["6", "", 1], TAG: ["8", "", 84], CONFIRM: ["6", "", 91], PAD_OPERANDS: ["6", "", 36], PAD: ["2", "", 252],
-    COPY_A: ["6", "", 10], FETCH_1: ["8", "IgnoreLigatures", 29], FETCH_2: ["8", "IgnoreLigatures", 29],
-    FETCH_3: ["8", "IgnoreLigatures", 29], FETCH_4: ["8", "IgnoreLigatures", 29], NORMALIZE: ["8", "", 31],
-    MUL_FILL_A0: ["8", "IgnoreLigatures IgnoreMarks", 10], MUL_FILL_A: ["8", "", 10], MUL_CSA: ["8", "", 101],
-    MUL_CARRY: ["8", "", 21], MUL_READ: ["8", "IgnoreLigatures IgnoreMarks", 13], LOCAL: ["6", "", 60],
-    RIPPLE: ["8", "", 14], REMAINDER: ["6", "", 2], ZEROS: ["6", "", 14], SEAL: ["6", "IgnoreLigatures", 3],
-    REVEAL: ["8", "", 2], CLOSURE: ["3", "", 1]
-  };
+  /* Font facts (version, WOFF2 bytes) and per-lookup type, flags and rule counts are generated from the font files. */
+  const FONT_FACTS = DATA.fonts;
+  const LOOKUP_INFO = DATA.lookupInfo;
+  const LOOKUP_COUNT = DATA.lookups.length;
   const FRIENDLY = {
     GLUE: "hold hands", TAG: "name tags", CONFIRM: "check the start", PAD_OPERANDS: "line up the points",
     PAD: "build the rods", COPY_A: "copy (÷ only)", FETCH_1: "read number 1", FETCH_2: "read number 2",
     FETCH_3: "read number 3", FETCH_4: "read number 4", NORMALIZE: "carry", MUL_FILL_A0: "grid: fill row 0",
     MUL_FILL_A: "grid: copy rows", MUL_CSA: "grid: add up", MUL_CARRY: "grid: carry", MUL_READ: "grid: read",
     LOCAL: "plus or minus", RIPPLE: "settle digits", REMAINDER: "fraction (÷ only)", ZEROS: "tidy zeros",
-    SEAL: "seal", REVEAL: "reveal", CLOSURE: "spare"
+    SEAL: "seal", REVEAL: "reveal", REVEAL_EQ: "plain =", CLOSURE: "spare",
+    EXPAND: "more rods?", UNHIDE: "unhide", FETCH_1L: "long read 1", FETCH_2L: "long read 2", FETCH_3L: "long read 3",
+    FETCH_4L: "long read 4", KDIV_COPY: "÷: copy digits", KDIV_EXPAND: "÷: build steps", KDIV_FILL_B: "÷: fill divisor",
+    KDIV_CASCADE: "÷: try and take", KDIV_QREAD: "÷: read answer", KDIV_RREAD: "÷: read leftover", KDIV_EQ0: "÷: none left?",
+    KDIV_EQ1: "÷: repeat 1?", KDIV_EQ2: "÷: repeat 2?", KDIV_EQ3: "÷: repeat 3?", KDIV_EQ4: "÷: repeat 4?",
+    KDIV_EQ5: "÷: repeat 5?", KDIV_EQ6: "÷: repeat 6?", KDIV_EQ7: "÷: repeat 7?", KDIV_EQ8: "÷: repeat 8?",
+    KDIV_DECIDE: "÷: decide", KDIV_STATUS: "÷: bar or cut", KDIV_FREAD: "÷: read decimals"
   };
   const KIND_WORDS = {
     typed: "tagged", "operand-read": "already read", frame: "empty rod", rod: "rod", pad: "padding", blank: "blank",
@@ -59,15 +57,17 @@
   ];
   const NOOP_PREFIX = ["(Nothing to do for this sum.) ", "(No change for this sum.) ", "(No change here.) ", "(No-op for this input.) ", "(Identity on this input.) "];
   const RODS_EXAMPLE = "129+871=";
+  const SHAPING_EXAMPLE = "12+30=";
+  const COMPACT_INPUT_LIMIT = 16;
+  /* Rod stages by lookup name; k (stages applied) is looked up in DATA.lookups, so a change of the lookup list moves them. */
   const RODS_STAGES = [
-    { k: 5, label: "Empty", lookup: "PAD" }, { k: 7, label: "Read 871", lookup: "FETCH_1" },
-    { k: 8, label: "Add 129", lookup: "FETCH_2" }, { k: 11, label: "Carry", lookup: "NORMALIZE" },
-    { k: 20, label: "Hidden", lookup: "ZEROS" }, { k: 21, label: "Sealed", lookup: "SEAL" },
-    { k: 22, label: "Shown", lookup: "REVEAL" }
+    { label: "Empty", lookup: "PAD" }, { label: "Read 871", lookup: "FETCH_1" },
+    { label: "Add 129", lookup: "FETCH_2" }, { label: "Carry", lookup: "NORMALIZE" },
+    { label: "Hidden", lookup: "ZEROS" }, { label: "Sealed", lookup: "SEAL" },
+    { label: "Shown", lookup: "REVEAL" }
   ];
-  const RODS_BEFORE_NORMALIZE = 10;
   const RODS_COUNT = 5;
-  const ROD_ONES_OFFSET = 162;
+  const EQUAL_NAMES = /^eq(C|Done|Shown)$/;
   const ROD_PLACE = ["1", "10", "100", "1,000", "10,000"];
   const RODS_MAX_WIDTH = 560;
   const RODS_MIN_WIDTH = 300;
@@ -76,17 +76,14 @@
   const GRID_COLUMNS = { "512*512=": 7, "12*34=": 5 };
   const GRID_CELLS = 21;
   const GRID_STAGES = [
-    { k: 5, lookup: "PAD", simple: "The table is built. Each row knows only its own digit of the second number.", tech: "PAD inserts the row heads bx*, 21 blank cells per row (B digit baked in), eqX, topX and 40 rods." },
-    { k: 12, lookup: "MUL_FILL_A0", simple: "The first row (next to =) fetches the digits of the first number.", tech: "MUL_FILL_A0: row 0 reads a_k′ at view distance N + 2 (IgnoreLigatures IgnoreMarks)." },
-    { k: 13, lookup: "MUL_FILL_A", simple: "Every other row copies those digits from the row beside it.", tech: "MUL_FILL_A: each row copies A from the already-filled row to its right." },
-    { k: 14, lookup: "MUL_CSA", simple: "Every cell multiplies and adds what the row before handed over. A small raised digit is the cell's tens.", tech: "MUL_CSA: s = low(j−1, k′+1) + a·b + high(j−1, k′) ≤ 99, stored as (low, high); raised digit = high." },
-    { k: 15, lookup: "MUL_CARRY", simple: "The top row passes its carries along, right to left. Red digits are final.", tech: "MUL_CARRY: top row digit = low + right neighbour's high + its carry (xc_digit_carry_high)." },
-    { k: 16, lookup: "MUL_READ", simple: "The answer rods read the bottom of each column: the right end of each lower row, then the top row.", tech: "MUL_READ: rod c reads column c at distance 2N + 2 = 42 in the filtered view (row tails for low columns, top row above)." },
-    { k: 22, lookup: "REVEAL", simple: "Sealed and revealed: the rods are now the drawn answer.", tech: "ZEROS blanks leading zero rods (bq), SEAL and REVEAL draw the digits (res*)." }
+    { lookup: "PAD", simple: "The table is built. Each row knows only its own digit of the second number.", tech: "PAD inserts the row heads bx*, 21 blank cells per row (B digit baked in), eqX, topX and 40 rods." },
+    { lookup: "MUL_FILL_A0", simple: "The first row (next to =) fetches the digits of the first number.", tech: "MUL_FILL_A0: row 0 reads a_k′ at view distance N + 2 (IgnoreLigatures IgnoreMarks)." },
+    { lookup: "MUL_FILL_A", simple: "Every other row copies those digits from the row beside it.", tech: "MUL_FILL_A: each row copies A from the already-filled row to its right." },
+    { lookup: "MUL_CSA", simple: "Every cell multiplies and adds what the row before handed over. A small raised digit is the cell's tens.", tech: "MUL_CSA: s = low(j−1, k′+1) + a·b + high(j−1, k′) ≤ 99, stored as (low, high); raised digit = high." },
+    { lookup: "MUL_CARRY", simple: "The top row passes its carries along, right to left. Red digits are final.", tech: "MUL_CARRY: top row digit = low + right neighbour's high + its carry (xc_digit_carry_high)." },
+    { lookup: "MUL_READ", simple: "The answer rods read the bottom of each column: the right end of each lower row, then the top row.", tech: "MUL_READ: rod c reads column c at distance 2N + 2 = 42 in the filtered view (row tails for low columns, top row above)." },
+    { lookup: "REVEAL", simple: "Sealed and revealed: the rods are now the drawn answer.", tech: "ZEROS blanks leading zero rods (bq), SEAL and REVEAL draw the digits (res*)." }
   ];
-  const ABORT_FULL = {
-    "129+871=": "129+871=1000", "512*512=": "512*512=262144", "129+871= 3-5= 17/5=": "129+871=1000 3-5=-2 17/5=3.4"
-  };
   const OUTCOME_NAMES = { correct: "correct", no_result: "no result", partial: "partial", pending: "pending", WRONG: "WRONG" };
   const OUTCOME_ORDER = ["correct", "partial", "no_result", "pending", "WRONG"];
   const GUARD_FILTERS = [["all", "All"], ["written", "Written answers"], ["lookalike", "Look-alikes"], ["format", "Number formats"], ["spaces", "Spaces and signs"]];
@@ -106,27 +103,43 @@
   const LEVEL_D54_CASES = 3;
   /* Section "Dividing, with a bar": live lines in the real font; the captions describe the input, the font draws the answer. */
   const DIVIDE_EXAMPLES = [
-    ["17/5=", "ends after one digit"], ["15/5=", "no fraction at all"], ["7/8=", "ends after three digits"],
-    ["10/3=", "one digit repeats"], ["1/6=", "a digit, then one repeating"], ["22/7=", "six digits repeat"]
+    ["17/5=", "ends after one digit"], ["7/8=", "ends after three digits"], ["10/3=", "one digit repeats"],
+    ["22/7=", "six digits repeat"], ["1000/37=", "two-digit divisor: three digits repeat"],
+    ["17/50=", "two-digit divisor: ends"], ["1/12=", "two digits, then one repeating"], ["84/12=", "no fraction at all"],
+    ["1/97=", "no end or repeat within 8 digits: cut"], ["100/07=", "a leading zero in the divisor"],
+    ["5/00=", "division by zero"], ["1/123=", "three-digit divisor: left alone"]
   ];
-  const PROOF_FIGS = [
-    { num: ["471,909 / 471,909", "471,954 / 471,954"], label: "lines shaped on HarfBuzz 15.0, all correct, 0 aborts (includes 224,700 exhaustive cases, 10,431 exhaustive chains and 20,920 decimal-division lines)", src: "tests/reports/harfbuzz-*.json" },
-    { num: ["13,663 / 13,663", "13,663 / 13,663"], label: "reachable rule mappings observed; 3,113 more of the 16,776 are proven unreachable", src: "coverage-*.json (D44, D55)" },
-    { num: ["12 / 12", "12 / 12"], label: "HarfBuzz builds 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0 × both fonts PASS (on 2.6.4, 2 packed lines per font are blank over the HarfBuzz 2.x output cap, a documented limit; worst sanitizer budget 8.07%)", src: "hb-versions.json" },
-    { num: ["3,163 / 3,163", "3,163 / 3,163"], label: "CoreText (macOS) lines correct; glyph streams identical to HarfBuzz on 3,154 / 3,154", src: "coretext-*.json" },
-    { num: ["100 · 98 · 89 · 89", "100 · 98 · 89 · 89"], label: "browser test rows passed in Chrome, Firefox, WebKit and Safari (plus 2, 9 and 9 rows of documented known limits); PDF text 27 / 27 and 18 / 18 on Chrome, WebKit and Firefox", src: "browsers.json, pdf-text.json" },
-    { num: ["61,149 / 61,149", "61,186 / 61,186"], label: "lines decoded from glyph outlines alone, with no glyph names or tables; barred and plain digits 8 / 8 distinct", src: "outline-decoder.json" },
-    { num: ["151 + 185 + 110", "151 + 185 + 110"], label: "red-team inputs (RT1, RT4, RT5) kept as regression tests with the exact expected line", src: "tests/rt1_cases.py, rt4_cases.py, rt5_cases.py" },
-    { num: ["0 wrong", "0 wrong"], label: "in 24 forced-abort sweeps (185,723 budget-cut shapings; six engines × two fonts, with and without ss02) on the real HarfBuzz 2.6.4 to 15.2.0", src: "abort-engines.json" },
-    { num: ["1,096 · 6,198", "1,096 · 6,198"], label: "wrong results the abort tests catch in two older control fonts, as they must", src: "abort-safety-v1-control.json, abort-engines-control.json" }
+  /* Keycap and VS16 (v3.0, RT6): inert covered glyphs, shown live from the undergrad level up with the D54 cases. */
+  const GUARD_LIVE_V3 = [
+    ["1\u20e3+1=", "keycap on a digit: left alone"], ["1\u20e3000/7=", "keycap inside a number: left alone"],
+    ["1\ufe0f000/7=", "VS16 in a number: inert in the font; Chrome and Firefox on macOS draw 1\ufe0f with the emoji font, so 000/7= computes (RT7 F2)"], ["1\ufe0f\u20e3 2+3=", "keycap bullet, then a space: computes"]
   ];
-  const PROOF_CHART = [
-    { name: "uharfbuzz 15.0", sub: "burner-lookup sweep", data: [[158, 5004, 29, 0, 0], [143, 4987, 29, 0, 0]] },
-    { name: "HarfBuzz 2.6.4–11.0.0", sub: "same on each of 4", data: [[120, 4710, 283, 0, 0], [73, 5008, 283, 0, 0]] },
-    { name: "HarfBuzz 14.2.1", sub: "real engine", data: [[3164, 19264, 2489, 0, 0], [3432, 20329, 2489, 0, 0]] },
-    { name: "HarfBuzz 15.2.0", sub: "real engine", data: [[1205, 18009, 0, 10902, 0], [903, 18524, 0, 11978, 0]] },
-    { name: "HarfBuzz 15.2.0, ss02", sub: "remainder form", data: [[78, 3461, 0, 1462, 0], [78, 3512, 0, 1462, 0]] }
+  /* The =? section: live lines; the long one is a 161-digit operand, one over the 160-digit limit of + and −. */
+  const QMARK_LONG = `${"9".repeat(161)}+1=`;
+  const QMARK_EXAMPLES = [
+    ["2+2=", "a result: plain ="], [QMARK_LONG, "161-digit operand, over the limit: =?"],
+    ["2+2=5", "a written answer: not an expression, plain ="], ["1/123=", "three-digit divisor: not recognised, plain ="]
   ];
+  const QMARK_STATE_ORDER = ["result_plain", "result_marked", "pending_marked", "no_result_marked", "unfinished_marked",
+    "no_result_unmarked", "unfinished_unmarked", "MISLEADING", "FALSE_MARK"];
+  const QMARK_STATE_NAMES = {
+    result_plain: "result, plain =", result_marked: "full result, =? still on (HarfBuzz 15.2+)",
+    pending_marked: "=? and pending blocks", no_result_marked: "=?, no result", unfinished_marked: "=?, expression cut",
+    no_result_unmarked: "bare =, no result", unfinished_unmarked: "bare =, expression cut",
+    MISLEADING: "plain = next to blocks", FALSE_MARK: "=? on text that is not an expression"
+  };
+  const QMARK_STATE_CLASS = {
+    result_plain: "k-correct", result_marked: "k-partial", pending_marked: "k-pending", no_result_marked: "k-qmark",
+    unfinished_marked: "k-qmark", no_result_unmarked: "k-no_result", unfinished_unmarked: "k-no_result",
+    MISLEADING: "k-WRONG", FALSE_MARK: "k-WRONG"
+  };
+  const QMARK_SET = new Set(DATA.qmark.glyphs);
+  const QMARK_SENTINEL = DATA.qmark.sentinel;
+  const QMARK_LABEL = "equals with a question mark: no result";
+  const DIVISION_STATUS_CLASS = { barred: "bar", cut: "cut", hidden: "hid", shown: "" };
+  /* Proof cards and the abort chart are read from tests/reports/*.json by build/proof_figs.py. */
+  const PROOF_FIGS = DATA.proof.figures;
+  const PROOF_CHART = DATA.proof.chart;
   const PROOF_CHART_KEYS = ["correct", "no_result", "partial", "pending", "WRONG"];
 
   const state = {
@@ -146,7 +159,8 @@
     abortLine: "129+871=",
     abortRun: 0,
     guardFilter: "all",
-    proofFont: 0
+    proofFont: 0,
+    divisionExample: Object.keys(DATA.division)[0]
   };
   const glyphCache = new Map();
   /* Last HTML written to each container: identical HTML is never written again, so unchanged GlyphCalc text is
@@ -325,6 +339,9 @@
       renderGrid();
       renderAbort();
       renderGuardLive();
+      renderDivisionTable();
+      renderTiers();
+      renderQmark();
       if (fromUser) {
         storeLevel(state.level);
         if (window.history?.replaceState) {
@@ -384,6 +401,26 @@
   }
 
   /**
+   * Return the compressed runs of a pipeline stage; a stored 0 means "the same as the stage before" (a no-op lookup).
+   * @param {string} example - pipeline example.
+   * @param {number} step - stage index k.
+   * @returns {Array} runs.
+   */
+  function stageRuns(example, step) {
+    try {
+      const stages = DATA.pipe[example].stages;
+      let index = Math.max(0, Math.min(stages.length - 1, step));
+      while (index > 0 && stages[index] === 0) {
+        index -= 1;
+      }
+      return stages[index];
+    } catch (error) {
+      reportError("stageRuns", error);
+      return [];
+    }
+  }
+
+  /**
    * Expand a run-length stage ([name, count, visible, shown]) into one item per glyph.
    * @param {Array} runs - compressed stage.
    * @returns {Array<{name: string, visible: boolean, shown: string}>} glyphs.
@@ -391,9 +428,11 @@
   function expandStage(runs) {
     try {
       const glyphs = [];
-      runs.forEach((run) => {
+      (runs ?? []).forEach((run) => {
+        const name = DATA.pipeNames[run[0]];
+        const visible = run[2] === 1;
         for (let copy = 0; copy < run[1]; copy += 1) {
-          glyphs.push({ name: run[0], visible: run[2] === 1, shown: run[3] });
+          glyphs.push({ name, visible, shown: visible ? DATA.pipeShown[run[0]] : "" });
         }
       });
       return glyphs;
@@ -483,6 +522,45 @@
   }
 
   /**
+   * SVG polygons of the font's =? drawing (stacked:D), from the outline shapes in src/constants.py: "h" a
+   * horizontal bar (left, right, centre y, half height), "v" a vertical bar (centre x, bottom, top, half width),
+   * "r" a square dot (left, bottom, right, top). Font units, y up; the SVG flips y.
+   * @returns {string} SVG child markup.
+   */
+  function qmarkShapes() {
+    try {
+      return DATA.qmark.shapes.map((shape) => {
+        const [kind, first, second, third, fourth] = shape;
+        let points = [];
+        if (kind === "h") {
+          points = [[first, third], [first + fourth, third + fourth], [second - fourth, third + fourth], [second, third], [second - fourth, third - fourth], [first + fourth, third - fourth]];
+        } else if (kind === "v") {
+          points = [[first, second], [first + fourth, second + fourth], [first + fourth, third - fourth], [first, third], [first - fourth, third - fourth], [first - fourth, second + fourth]];
+        } else {
+          points = [[first, second], [third, second], [third, fourth], [first, fourth]];
+        }
+        return `<polygon points="${points.map((point) => `${point[0]},${-point[1]}`).join(" ")}"/>`;
+      }).join("");
+    } catch (error) {
+      reportError("qmarkShapes", error);
+      return "";
+    }
+  }
+
+  /**
+   * Inline HTML drawing of the =? mark, one cell wide like the font's glyph.
+   * @returns {string} HTML.
+   */
+  function qmarkHtml() {
+    try {
+      return `<svg class="qm" viewBox="0 -800 ${DATA.qmark.advance} 1000" role="img" aria-label="${QMARK_LABEL}">${qmarkShapes()}</svg>`;
+    } catch (error) {
+      reportError("qmarkHtml", error);
+      return "=?";
+    }
+  }
+
+  /**
    * Build the "on screen" line of a stage: visible glyphs, results styled.
    * @param {Array} glyphs - expanded stage.
    * @returns {string} HTML.
@@ -492,6 +570,9 @@
       return glyphs.filter((glyph) => glyph.visible).map((glyph) => {
         if (glyph.shown === BLOCK) {
           return pendingHtml();
+        }
+        if (QMARK_SET.has(glyph.name)) {
+          return qmarkHtml();
         }
         return isResultGlyph(glyph.name) ? `<span class="res">${escapeHtml(glyph.shown)}</span>` : escapeHtml(glyph.shown);
       }).join("");
@@ -540,6 +621,22 @@
   }
 
   /**
+   * Label of a font as the page loads it: name, version and WOFF2 size, from the generated font facts.
+   * @param {string} style - "regular" or "strict".
+   * @returns {string} label text.
+   */
+  function fontLabel(style) {
+    try {
+      const facts = FONT_FACTS?.[style];
+      const name = style === "strict" ? "Strict" : "Regular";
+      return facts ? `GlyphCalc ${name} ${facts.version} · woff2 · ${formatNumber(facts.page_woff2_bytes)} bytes` : `GlyphCalc ${name}`;
+    } catch (error) {
+      reportError("fontLabel", error);
+      return "GlyphCalc";
+    }
+  }
+
+  /**
    * Switch the live field between the Regular and Strict font files and the ss01 bead display.
    * @returns {void}
    */
@@ -554,7 +651,7 @@
       field?.classList.toggle("remform", remainderForm);
       const label = byId("font-label");
       if (label) {
-        label.textContent = strict ? FONT_LABELS.strict : FONT_LABELS.regular;
+        label.textContent = fontLabel(strict ? "strict" : "regular");
       }
       byId("strict-hint")?.classList.toggle(CLASS_HIDE, !strict);
     } catch (error) {
@@ -575,16 +672,15 @@
       if (!lane || !title) {
         return;
       }
-      const stages = DATA.pipe["12+30="].stages;
-      const titles = ["what the keyboard sent: characters", "after cmap: one glyph per character", "after TAG, lookup 2 of 23", "after CONFIRM, lookup 3 of 23"];
+      const titles = ["what the keyboard sent: characters", "after cmap: one glyph per character", `after TAG, lookup 2 of ${LOOKUP_COUNT}`, `after CONFIRM, lookup 3 of ${LOOKUP_COUNT}`];
       title.textContent = titles[state.shapeStage];
       if (state.shapeStage === 0) {
         lane.innerHTML = Array.from("12+30=").map((character) => `<div class="cell"><span class="big">${escapeHtml(character)}</span><span class="small">U+${character.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}</span></div>`).join("");
         return;
       }
       const stageIndex = [0, 0, 2, 3][state.shapeStage];
-      const current = expandStage(stages[stageIndex]);
-      const previous = state.shapeStage >= 2 ? expandStage(stages[stageIndex === 2 ? 0 : 2]) : null;
+      const current = expandStage(stageRuns(SHAPING_EXAMPLE, stageIndex));
+      const previous = state.shapeStage >= 2 ? expandStage(stageRuns(SHAPING_EXAMPLE, stageIndex === 2 ? 0 : 2)) : null;
       const changed = changedFlags(current, previous);
       lane.innerHTML = current.map((glyph, index) => `<div class="cell${changed[index] ? " changed" : ""}" title="${escapeHtml(describeGlyph(glyph.name).meaning)}"><span class="big">${escapeHtml(glyph.shown)}</span><span class="small">${escapeHtml(glyph.name)}</span></div>`).join("");
     } catch (error) {
@@ -616,8 +712,7 @@
    */
   function isNoop(example, step) {
     try {
-      const stages = DATA.pipe[example].stages;
-      return step > 0 && JSON.stringify(stages[step]) === JSON.stringify(stages[step - 1]);
+      return step > 0 && DATA.pipe[example].stages[step] === 0;
     } catch (error) {
       reportError("isNoop", error);
       return false;
@@ -631,10 +726,18 @@
    */
   function stepText(lookup) {
     try {
-      if (lookup.startsWith("FETCH_")) {
-        return STEP.FETCH[state.level].replaceAll("{t}", lookup.slice(-1));
+      let template = STEP[lookup]?.[state.level] ?? "";
+      const longFetch = /^FETCH_(\d)L$/.exec(lookup);
+      const equality = /^KDIV_EQ(\d)$/.exec(lookup);
+      if (longFetch) {
+        template = STEP.FETCH_L[state.level].replaceAll("{t}", longFetch[1]);
+      } else if (lookup.startsWith("FETCH_")) {
+        template = STEP.FETCH[state.level].replaceAll("{t}", lookup.slice(-1));
+      } else if (equality && equality[1] !== "0") {
+        template = STEP.KDIV_EQ[state.level].replaceAll("{p}", equality[1]);
       }
-      return STEP[lookup]?.[state.level] ?? "";
+      const rules = LOOKUP_INFO[lookup]?.[2] ?? 0;
+      return template.replaceAll("{rules}", `${formatNumber(rules)} rule${rules === 1 ? "" : "s"}`);
     } catch (error) {
       reportError("stepText", error);
       return "";
@@ -680,8 +783,8 @@
     try {
       const example = DATA.pipe[state.pipeExample];
       const step = state.pipeStep;
-      const current = expandStage(example.stages[step]);
-      const previous = step > 0 ? expandStage(example.stages[step - 1]) : null;
+      const current = expandStage(stageRuns(state.pipeExample, step));
+      const previous = step > 0 ? expandStage(stageRuns(state.pipeExample, step - 1)) : null;
       const changed = changedFlags(current, previous);
       const runs = [];
       current.forEach((glyph, index) => {
@@ -707,7 +810,7 @@
         line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[lookup] : lookup)}</span>${escapeHtml(prefix + stepText(lookup)).replaceAll(BLOCK, pendingHtml())}`;
       }
       const visibleCount = current.filter((glyph) => glyph.visible).length;
-      const parts = [`<span>after <b>${step}</b> of 23 lookups</span>`, `<span><b>${formatNumber(current.length)}</b> glyphs, <b>${visibleCount}</b> drawn</span>`];
+      const parts = [`<span>after <b>${step}</b> of ${LOOKUP_COUNT} lookups</span>`, `<span><b>${formatNumber(current.length)}</b> glyphs, <b>${visibleCount}</b> drawn</span>`];
       if (step > 0 && state.level >= LEVEL_TECH) {
         const info = LOOKUP_INFO[DATA.lookups[step - 1]];
         parts.push(`<span>Type <b>${escapeHtml(info[0])}</b>${info[1] ? `, ${escapeHtml(info[1])}` : ""}; ${info[2]} rule${info[2] === 1 ? "" : "s"}</span>`);
@@ -874,17 +977,54 @@
   }
 
   /**
+   * Return the stage index k (lookups applied) right after a named lookup.
+   * @param {string} lookup - lookup name.
+   * @returns {number} k, 1 … LOOKUP_COUNT (0 if the lookup is not in the list).
+   */
+  function stageAfter(lookup) {
+    try {
+      return DATA.lookups.indexOf(lookup) + 1;
+    } catch (error) {
+      reportError("stageAfter", error);
+      return 0;
+    }
+  }
+
+  /**
+   * Distance from the = to the ones rod of 129+871=, read from the finished stream (the last visible result
+   * digit), so the short frame of v3 (and any later frame) is decoded without a hard-coded offset.
+   * @returns {number} offset in glyphs.
+   */
+  function onesRodOffset() {
+    try {
+      const glyphs = expandStage(stageRuns(RODS_EXAMPLE, LOOKUP_COUNT));
+      const equalIndex = glyphs.findIndex((glyph) => EQUAL_NAMES.test(glyph.name));
+      let last = -1;
+      glyphs.forEach((glyph, index) => {
+        if (/^res\d$/.test(glyph.name)) {
+          last = index;
+        }
+      });
+      return last - equalIndex;
+    } catch (error) {
+      reportError("onesRodOffset", error);
+      return 0;
+    }
+  }
+
+  /**
    * Return the five displayed rod names (ten thousands … ones) of a pipeline stage of 129+871=.
    * @param {number} stageIndex - stage index k.
    * @returns {string[]} rod names, left to right.
    */
   function rodNames(stageIndex) {
     try {
-      const glyphs = expandStage(DATA.pipe[RODS_EXAMPLE].stages[stageIndex]);
-      const equalIndex = glyphs.findIndex((glyph) => /^eq(C|Done)$/.test(glyph.name));
+      const glyphs = expandStage(stageRuns(RODS_EXAMPLE, stageIndex));
+      const equalIndex = glyphs.findIndex((glyph) => EQUAL_NAMES.test(glyph.name));
+      const offset = onesRodOffset();
       const names = [];
       for (let rod = RODS_COUNT - 1; rod >= 0; rod -= 1) {
-        names.push(glyphs[equalIndex + ROD_ONES_OFFSET - rod]?.name ?? "");
+        names.push(glyphs[equalIndex + offset - rod]?.name ?? "");
       }
       return names;
     } catch (error) {
@@ -986,9 +1126,9 @@
         return;
       }
       const stage = RODS_STAGES[state.rodsStage];
-      let names = rodNames(stage.k);
+      let names = rodNames(stageAfter(stage.lookup));
       if (stage.lookup === "NORMALIZE" && state.rodsNormalized >= 0) {
-        const before = rodNames(RODS_BEFORE_NORMALIZE);
+        const before = rodNames(stageAfter(stage.lookup) - 1);
         names = names.map((name, index) => (RODS_COUNT - 1 - index < state.rodsNormalized ? name : before[index]));
       }
       const rods = names.map(decodeRod);
@@ -1019,7 +1159,7 @@
       if (readout) {
         const lookupIndex = DATA.lookups.indexOf(stage.lookup) + 1;
         const nameText = state.level >= LEVEL_NAMES_SHOWN ? ` · ${names.join(" ")}` : "";
-        readout.innerHTML = `<span>after <b>${escapeHtml(stage.lookup)}</b> (lookup ${lookupIndex} of 23)${escapeHtml(nameText)}</span>`;
+        readout.innerHTML = `<span>after <b>${escapeHtml(stage.lookup)}</b> (lookup ${lookupIndex} of ${LOOKUP_COUNT})${escapeHtml(nameText)}</span>`;
       }
       document.querySelectorAll("#rods-stages input").forEach((input, index) => {
         input.checked = index === state.rodsStage;
@@ -1180,9 +1320,9 @@
         return;
       }
       const stage = GRID_STAGES[state.gridStage];
-      const names = DATA.grid[state.gridExample][String(stage.k)];
+      const names = DATA.grid[state.gridExample][stage.lookup];
       const previousStage = state.gridStage > 0 ? GRID_STAGES[state.gridStage - 1] : null;
-      const previous = previousStage ? DATA.grid[state.gridExample][String(previousStage.k)] : null;
+      const previous = previousStage ? DATA.grid[state.gridExample][previousStage.lookup] : null;
       const columns = GRID_COLUMNS[state.gridExample];
       const heads = [];
       names.forEach((name, index) => {
@@ -1221,7 +1361,7 @@
       view.innerHTML = parts.join("");
       const line = byId("grid-line");
       const lookupIndex = DATA.lookups.indexOf(stage.lookup) + 1;
-      line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[stage.lookup] : stage.lookup)}</span>${escapeHtml(state.level <= LEVEL_KID ? stage.simple : `${stage.tech} (lookup ${lookupIndex} of 23)`)}`;
+      line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[stage.lookup] : stage.lookup)}</span>${escapeHtml(state.level <= LEVEL_KID ? stage.simple : `${stage.tech} (lookup ${lookupIndex} of ${LOOKUP_COUNT})`)}`;
       const slider = byId("grid-step");
       slider.value = String(state.gridStage);
       slider.setAttribute("aria-valuetext", stage.lookup);
@@ -1305,9 +1445,14 @@
         if (!token.startsWith(base)) {
           return escapeHtml(token);
         }
-        const extra = token.slice(base.length);
+        let extra = token.slice(base.length);
+        let baseHtml = escapeHtml(base);
+        if (extra.startsWith(QMARK_SENTINEL) && base.endsWith("=")) {
+          baseHtml = escapeHtml(base.slice(0, -1)) + qmarkHtml();
+          extra = extra.slice(QMARK_SENTINEL.length);
+        }
         const extraHtml = Array.from(extra).map((character) => (character === BLOCK ? pendingHtml() : `<span class="res">${escapeHtml(character)}</span>`)).join("");
-        return escapeHtml(base) + extraHtml;
+        return baseHtml + extraHtml;
       }).join(" ");
     } catch (error) {
       reportError("seenAgainstTyped", error);
@@ -1351,7 +1496,7 @@
       slider.value = String(state.abortRun);
       const full = state.abortRun >= runs.length;
       const run = full ? null : runs[state.abortRun];
-      const seen = full ? ABORT_FULL[state.abortLine] : run[4];
+      const seen = full ? info.full : run[4];
       const outcome = full ? "correct" : run[3];
       const lookup = full ? "" : run[2];
       const prefix = info.prefix;
@@ -1373,7 +1518,11 @@
       const totals = info.totals;
       const totalCount = OUTCOME_ORDER.reduce((sum, key) => sum + (totals[key] ?? 0), 0);
       byId("abort-stack").innerHTML = OUTCOME_ORDER.map((key) => (totals[key] ? `<span class="k-${key}" style="flex-grow:${totals[key]}"></span>` : "")).join("");
-      byId("abort-keys").innerHTML = OUTCOME_ORDER.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])}${key === "pending" ? ` ${pendingHtml()}` : ""} ${formatNumber(totals[key] ?? 0)}</span>`).join("") + `<span>${formatNumber(totalCount)} budgets tried${info.exhaustive ? " (every budget)" : " (sampled; every one in SEAL and REVEAL)"}</span>`;
+      const marks = info.qmark ?? {};
+      const marked = (marks.no_result_marked ?? 0) + (marks.pending_marked ?? 0) + (marks.unfinished_marked ?? 0);
+      const bare = (marks.no_result_unmarked ?? 0) + (marks.unfinished_unmarked ?? 0);
+      const qmarkLine = state.level >= LEVEL_NAMES_SHOWN ? `<span>each = without its result: ${qmarkHtml()} ${formatNumber(marked)} times, bare = ${formatNumber(bare)} (cut before CONFIRM finished); plain = next to blocks ${formatNumber(marks.MISLEADING ?? 0)}</span>` : "";
+      byId("abort-keys").innerHTML = OUTCOME_ORDER.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])}${key === "pending" ? ` ${pendingHtml()}` : ""} ${formatNumber(totals[key] ?? 0)}</span>`).join("") + `<span>${formatNumber(totalCount)} budgets tried${info.exhaustive ? " (every budget)" : " (sampled; every one in SEAL and REVEAL)"}</span>` + qmarkLine;
       document.querySelectorAll("#abort-versions input").forEach((input) => {
         input.checked = input.value === state.abortVersion;
       });
@@ -1545,7 +1694,7 @@
    */
   function renderGuardLive() {
     try {
-      const cases = state.level >= LEVEL_D54_CASES ? GUARD_LIVE.concat(GUARD_LIVE_D54) : GUARD_LIVE;
+      const cases = state.level >= LEVEL_D54_CASES ? GUARD_LIVE.concat(GUARD_LIVE_D54, GUARD_LIVE_V3) : GUARD_LIVE;
       setHtmlIfChanged(byId("guard-live"), cases.map((item) => `<figure><div class="drawn" dir="ltr" style="font-size:28px">${escapeHtml(item[0])}</div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join(""));
     } catch (error) {
       reportError("renderGuardLive", error);
@@ -1588,8 +1737,9 @@
         return `<div class="chart-row"><div><div class="nm">${escapeHtml(row.name)}</div><div class="sub">${escapeHtml(row.sub)} · ${formatNumber(total)} aborts · <b>${formatNumber(counts[4])} wrong</b></div></div><div class="stack">${bars}</div></div>`;
       }).join("");
       byId("proof-keys").innerHTML = PROOF_CHART_KEYS.map((key) => `<span><i class="k-${key}"></i>${escapeHtml(OUTCOME_NAMES[key])}${key === "pending" ? ` ${pendingHtml()}` : ""}</span>`).join("");
-      byId("proof-coverage").innerHTML = `<span class="k-correct" style="flex-grow:13663"></span><span class="k-unreach" style="flex-grow:3113"></span>`;
-      byId("proof-coverage-keys").innerHTML = `<span><i class="k-correct"></i>observed in tests 13,663</span><span><i class="k-unreach"></i>proven unreachable 3,113</span><span>of 16,776 defined mappings; reachable coverage 100%</span>`;
+      const coverage = DATA.proof.coverage;
+      byId("proof-coverage").innerHTML = `<span class="k-correct" style="flex-grow:${coverage.observed}"></span><span class="k-unreach" style="flex-grow:${coverage.unreachable}"></span>`;
+      byId("proof-coverage-keys").innerHTML = `<span><i class="k-correct"></i>observed in tests ${formatNumber(coverage.observed)}</span><span><i class="k-unreach"></i>proven unreachable ${formatNumber(coverage.unreachable)}</span><span>of ${formatNumber(coverage.defined)} defined mappings; reachable coverage ${formatNumber(Math.round(100 * coverage.observed / coverage.reachable))}%</span>`;
     } catch (error) {
       reportError("renderProof", error);
     }
@@ -1604,6 +1754,7 @@
     try {
       state.proofFont = Number(event.target.value) || 0;
       renderProof();
+      renderQmark();
     } catch (error) {
       reportError("onProofFont", error);
     }
@@ -1654,6 +1805,151 @@
       setHtmlIfChanged(holder, DIVIDE_EXAMPLES.map((item) => `<figure><div class="drawn" dir="ltr">${escapeHtml(item[0])}</div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join(""));
     } catch (error) {
       reportError("renderDivide", error);
+    }
+  }
+
+  /**
+   * Draw the chips of the long-division table.
+   * @returns {void}
+   */
+  function renderDivisionChips() {
+    try {
+      setHtmlIfChanged(byId("division-chips"), Object.keys(DATA.division).map((example, index) => `<button class="chip" type="button" id="division-ex-${index}" data-example="${escapeHtml(example)}" ${ATTR_PRESSED}="false">${escapeHtml(example)}</button>`).join(""));
+    } catch (error) {
+      reportError("renderDivisionChips", error);
+    }
+  }
+
+  /**
+   * Render the phases of the two-digit division grid as a long-division table (decoded from the real stream:
+   * build/grid_extra.py). The working number of a phase is the previous remainder times 10 plus the digit it
+   * brings down.
+   * @returns {void}
+   */
+  function renderDivisionTable() {
+    try {
+      const table = DATA.division[state.divisionExample];
+      if (!table) {
+        return;
+      }
+      const tech = state.level >= LEVEL_TECH;
+      const kid = state.level <= LEVEL_KID;
+      const heads = kid ? ["step", "bring down", "number", "goes in", "left over"] : ["phase", "down", "divides", "digit", "rem.", "shown as"];
+      if (tech) {
+        heads.push("trial q, sign", "kdS · kdD");
+      }
+      let previous = 0;
+      const rows = table.phases.map((phase, index) => {
+        const working = previous * 10 + phase.dividend;
+        previous = phase.remainder ?? 0;
+        const name = phase.kind === "integer" ? (kid ? `${index + 1}` : `int ${index + 1}`) : (kid ? `${index + 1}` : `frac ${phase.phase}`);
+        const shown = phase.kind === "integer" ? (phase.point === "integer" ? "last, no point" : phase.point ? "last, then ." : "digit") : (phase.status ?? "");
+        const cells = [name, String(phase.dividend), String(working), String(phase.digit ?? ""), String(phase.remainder ?? "")];
+        if (!kid) {
+          cells.push(shown);
+        }
+        if (tech) {
+          cells.push((phase.partials ?? []).filter(Boolean).map((pair) => `${pair[0]}${pair[1] ? "−" : "+"}`).join("→"));
+          cells.push(phase.summary !== undefined ? `${phase.summary} · ${phase.decision}` : "");
+        }
+        const rowClass = DIVISION_STATUS_CLASS[phase.status] ?? "";
+        return `<tr${rowClass ? ` class="${rowClass}"` : ""}>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`;
+      }).join("");
+      setHtmlIfChanged(byId("division-table"), `<thead><tr>${heads.map((head) => `<th scope="col">${escapeHtml(head)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`);
+      const drawn = byId("division-drawn");
+      if (drawn && drawn.textContent !== state.divisionExample) {
+        drawn.textContent = state.divisionExample;
+      }
+      const note = byId("division-note");
+      if (note) {
+        note.textContent = `${formatNumber(table.glyphs)} glyphs after shaping; ${table.phases.length} phases, read back from the glyph stream.`;
+      }
+      document.querySelectorAll("#division-chips .chip").forEach((chip) => chip.setAttribute(ATTR_PRESSED, String(chip.dataset.example === state.divisionExample)));
+    } catch (error) {
+      reportError("renderDivisionTable", error);
+    }
+  }
+
+  /**
+   * Handle the long-division chips.
+   * @param {Event} event - click event.
+   * @returns {void}
+   */
+  function onDivisionChip(event) {
+    try {
+      const chip = event.target.closest?.(".chip");
+      if (!chip) {
+        return;
+      }
+      state.divisionExample = chip.dataset.example;
+      renderDivisionTable();
+    } catch (error) {
+      reportError("onDivisionChip", error);
+    }
+  }
+
+  /**
+   * Shorten a very long input for a table cell.
+   * @param {string} text - input line.
+   * @returns {string} display text.
+   */
+  function compactInput(text) {
+    try {
+      return text.length > COMPACT_INPUT_LIMIT ? `${text.slice(0, 4)}…${text.slice(-5)} (${text.length})` : text;
+    } catch (error) {
+      reportError("compactInput", error);
+      return text;
+    }
+  }
+
+  /**
+   * Render the tier comparison: v2.1's single 169-rod frame against v3.0's short frame (measured by build/part_tiers.py).
+   * @returns {void}
+   */
+  function renderTiers() {
+    try {
+      const tiers = DATA.tiers;
+      const kid = state.level <= LEVEL_KID;
+      const heads = kid ? ["sum", "helpers before", "helpers now"] : ["input", `glyphs ${tiers.baseline} → v3.0`, `HarfBuzz ${tiers.probe} ops`, "median µs"].map((head, index) => (index === 0 ? "input (length)" : head));
+      const rows = tiers.rows.map((row) => {
+        const ratio = row.ops[1] > 0 ? row.ops[0] / row.ops[1] : 0;
+        const cells = kid ? [compactInput(row.input), formatNumber(row.glyphs[0]), formatNumber(row.glyphs[1])]
+          : [compactInput(row.input), `${formatNumber(row.glyphs[0])} → ${formatNumber(row.glyphs[1])}`, `${formatNumber(row.ops[0])} → ${formatNumber(row.ops[1])} ÷${ratio.toFixed(1)}`, `${Math.round(row.microseconds[0])} → ${Math.round(row.microseconds[1])}`];
+        return `<tr>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`;
+      }).join("");
+      setHtmlIfChanged(byId("tier-table"), `<thead><tr>${heads.map((head) => `<th scope="col">${escapeHtml(head)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`);
+    } catch (error) {
+      reportError("renderTiers", error);
+    }
+  }
+
+  /**
+   * Render the =? section: live lines in the real font, and the state of every = over the forced-abort sweeps.
+   * @returns {void}
+   */
+  function renderQmark() {
+    try {
+      setHtmlIfChanged(byId("qmark-live"), QMARK_EXAMPLES.map((item) => `<figure><div class="scroll-x qmark-scroll"><div class="drawn" dir="ltr">${escapeHtml(item[0])}</div></div><figcaption>${escapeHtml(item[1])}</figcaption></figure>`).join(""));
+      document.querySelectorAll("#qmark-live .qmark-scroll").forEach((box) => {
+        box.scrollLeft = box.scrollWidth;
+      });
+      const summary = DATA.proof.qmark;
+      const states = summary.states;
+      setHtmlIfChanged(byId("qmark-stack"), QMARK_STATE_ORDER.map((key) => (states[key] ? `<span class="${QMARK_STATE_CLASS[key]}" style="flex-grow:${states[key]}" title="${escapeHtml(`${QMARK_STATE_NAMES[key]}: ${formatNumber(states[key])}`)}"></span>` : "")).join(""));
+      const keys = QMARK_STATE_ORDER.filter((key) => state.level >= LEVEL_NAMES_SHOWN || states[key]).map((key) => `<span><i class="${QMARK_STATE_CLASS[key]}"></i>${escapeHtml(QMARK_STATE_NAMES[key])} ${formatNumber(states[key] ?? 0)}</span>`);
+      const gaps = Object.entries(summary.gaps).map(([lookup, count]) => `${lookup} ${formatNumber(count)}`).join(", ");
+      keys.push(`<span>${summary.sweeps} sweeps; a bare = is left only by cuts in ${escapeHtml(gaps)}</span>`);
+      setHtmlIfChanged(byId("qmark-keys"), keys.join(""));
+      const lines = summary.lines;
+      const font = state.proofFont === 1 ? "Strict" : "Regular";
+      const harfbuzz = lines[font].harfbuzz;
+      const coretext = lines[font].coretext;
+      const note = byId("qmark-lines");
+      if (note) {
+        note.textContent = `${font}: HarfBuzz 15.0 suites ${formatNumber(harfbuzz.lines)} lines, ${formatNumber(harfbuzz.marks_seen)} of ${formatNumber(harfbuzz.marks_expected)} expected =? marks seen, ${formatNumber(harfbuzz.marks_next_to_result)} next to a result; CoreText ${formatNumber(coretext.lines)} lines, ${formatNumber(coretext.marks_seen)} of ${formatNumber(coretext.marks_expected)}, ${formatNumber(coretext.marks_next_to_result)} next to a result.`;
+      }
+    } catch (error) {
+      reportError("renderQmark", error);
     }
   }
 
@@ -1758,6 +2054,7 @@
       document.querySelectorAll("input[name='proof-font']").forEach((input) => input.addEventListener(EVENT_CHANGE, onProofFont));
       document.querySelectorAll("#split-toggle, input[name='split-font']").forEach((input) => input.addEventListener(EVENT_CHANGE, renderSplit));
       byId("divide-ss02")?.addEventListener(EVENT_CHANGE, renderDivide);
+      byId("division-chips")?.addEventListener(EVENT_CLICK, onDivisionChip);
     } catch (error) {
       reportError("wire", error);
     }
@@ -1780,10 +2077,20 @@
       renderProof();
       renderSplit();
       renderDivide();
+      renderDivisionChips();
+      const pipeSlider = byId("pipe-step");
+      if (pipeSlider) {
+        pipeSlider.max = String(LOOKUP_COUNT);
+      }
       applyHeroFont();
       wire();
       watchAnimatedSections();
       document.fonts?.load?.('1em "GlyphCalc Strict"').catch((error) => reportError("fonts.load", error));
+      document.fonts?.ready?.then(() => {
+        document.querySelectorAll("#qmark-live .qmark-scroll").forEach((box) => {
+          box.scrollLeft = box.scrollWidth;
+        });
+      }).catch((error) => reportError("fonts.ready", error));
       window.addEventListener("resize", onResize);
       const fromHash = hashLevel();
       const level = fromHash ?? readStoredLevel() ?? DEFAULT_LEVEL;
