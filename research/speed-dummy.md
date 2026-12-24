@@ -136,13 +136,13 @@ and outputs) are in `results/pre-reorder/` and passed identically.
 | check | result |
 |---|---|
 | every `A/B=` with A, B in 0..999 (`exhaustive_div.py`: the Oracle, plus `fractions.Fraction` and a long-division simulation for every grid division), plain | **Regular 1,000,000 / 1,000,000, Strict 1,000,000 / 1,000,000; 0 failures, 0 aborts** (990,000 Fraction checks each) |
-| the same, ss02 (remainder form against the remainder Oracle) | 1,000,000 / 1,000,000 per style, 0 failures (first port; final build: running) |
-| `test_div_v2` at K = 3 (random 3,000, lengths 180, edges 57, overflow 60, multi 300, every-b 1,980, exhaustive 134,200, context 1,980, ss02 8,353) | 150,110 / 150,110 per style, 0 failures, 0 aborts (first port; final build: running) |
-| `test_invariants` | 399 / 399 without the sanitizer step; sanitizer 8 walks (first port; final build: running) |
-| `test_coverage` (reachability) | running |
-| forced-abort sweeps (`test_abort_engines`, 2.6.4 / 3.4.0 / 11.0.0 / 14.2.1 / 15.2.0, Regular and Strict, plain and ss02: 20 sweeps) | 363,545 budget-cut shapings, 0 WRONG / MISLEADING / FALSE_MARK (first port; final build: running) |
-| HarfBuzz 2.6.4 packed long divisions (`packed_windows.py`, n = 1..80) | windows identical to v3.2's for all 5 bodies; 0 WRONG (first port; final build: running) |
-| B0 order still exclusive (`rt9/static_exclusive.py`, reference = the same build with `--grid-order v31`) | 0 CONFLICT, 0 benign (CASCADE 11,901 and FREAD 160 inverted pairs, all disjoint) (first port; final build: running) |
+| the same, ss02 (remainder form against the remainder Oracle) | **Regular 1,000,000 / 1,000,000, Strict 1,000,000 / 1,000,000; 0 failures, 0 aborts** |
+| `test_div_v2` at K = 3 (random 3,000, lengths 180, edges 57, overflow 60, multi 300, every-b 1,980, exhaustive 134,200, context 1,980, ss02 8,353) | **Regular 150,110 / 150,110, Strict 150,110 / 150,110; 0 failures, 0 aborts** (126,587 / 126,582 Fraction property checks) |
+| `test_invariants` | **402 / 402** (`results/invariants.log`; sanitizer: GSUB dropped after 8 extra full walks, 12.5%, all styles; `@WILD_KFILLB` 2 ranges, `@WILD_KCOPY` 3) |
+| `test_coverage` (reachability) | run on the combined v3.3-speed build (see that branch); the first port's run was stopped when the glyph order changed |
+| forced-abort sweeps (`test_abort_engines`, 2.6.4 / 3.4.0 / 11.0.0 / 14.2.1 / 15.2.0, Regular and Strict, plain and ss02: 20 sweeps) | **363,545 budget-cut shapings, 0 WRONG / 0 MISLEADING / 0 FALSE_MARK**; pending only on 15.2.0 (as v3.2); counts per sweep equal the first port's |
+| HarfBuzz 2.6.4 packed long divisions (`packed_windows.py`, n = 1..80) | **identical to v3.2**: `.../77=` no result at n = 10, 15, 22-23, 33-34, 49-52, 73-78; `1/97=` 26-80; `1000/37=` 21-28, 31-42, 47-64, 70-80; `1000/373=` 21-25, 31-38, 47-58, 70-80; `.../373=` 22, 33, 49-50, 73-75; never WRONG. 3-digit lines give byte-identical hbshape streams |
+| B0 order still exclusive (`rt9/static_exclusive.py`, reference = the same build with `--grid-order v31`) | **0 CONFLICT, 0 benign** (CASCADE 11,901 and FREAD 160 inverted pairs, all disjoint; `results/static-Regular.json`) |
 
 **test_invariants update.** The `kd2*` glyphs needed three expectation changes, each commented in the test: the two
 dummies `kd2x` / `kd2xF` are GDEF ligatures (the name-pattern derivation gains `KDIV_SHARED_LIGATURE_NAME_PATTERN`);
