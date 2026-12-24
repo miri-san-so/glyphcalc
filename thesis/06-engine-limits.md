@@ -713,8 +713,8 @@ the whole-line shaping. uharfbuzz and CoreText agree on the whole-line result. E
 width as blank space at the end of the line: `12/345= 6` is laid out as 20 cells for 9 drawn, `1/77= 1/7777=` as 21 for 13,
 `1/7= 1/7777= end` as 24 for 16, `2+2= 5` as 7 for 6 (the last also in v3.0) [RT8-k3 K5]. No wrong digit is drawn in the gap, and
 Chrome and Firefox size the line by what is drawn. Selection and caret are off by the same amount. The report rates it COSMETIC and
-a wider case of a class that already existed; the log has no disposition for K5, and the 86 / 86 and 103 / 103 rows of the test page
-of Safari 17.6 do not exercise it [RT8-k3; Chapter 5, Section 5.5 item 3]. It belongs with the older WebKit layout findings: the
+a wider case of a class that already existed; the log has no disposition for K5, and the 86 / 86 (v2.0) and 103 / 103 (v3.2) rows of the test
+page in real Safari do not exercise it [RT8-k3; Chapter 5, Section 5.5 item 3]. It belongs with the older WebKit layout findings: the
 per-piece box after an ASCII `-` (row 18, RT5-B B3) and the line break after `= ` (D49 C-6). INFERENCE: the common cause is that
 WebKit measures text in pieces the shaper does not see as one run; the sources describe the symptom and not WebKit's code.
 

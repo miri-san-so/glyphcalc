@@ -1054,8 +1054,8 @@ Notes on reading the table.
 
 The figures in this section are from the orchestrator's `sh tests/run_all.sh --no-safari --parallel` on the merged
 `v3-rc`: ALL GREEN, 0 SKIPPED. The parallel run takes about 20 minutes (46 sequentially); the 19 reports are identical in
-both modes, and `compare_reports` is an ALL-GREEN gate. The six fonts rebuild byte-identically. Real Safari was not
-run, and no DirectWrite data exists. The earlier tables of this section are for v2.1 and v2.0.
+both modes, and `compare_reports` is an ALL-GREEN gate. The six fonts rebuild byte-identically. This run skipped real Safari; the release candidate's later full run with real
+Safari was ALL GREEN, 0 SKIPPED [D61]. No DirectWrite data exists. The earlier tables of this section are for v2.1 and v2.0.
 
 | Check | Regular | Strict | Source |
 |---|---|---|---|
@@ -1084,7 +1084,7 @@ RT6-B the division grid (770,969 cuts, 155,000 independently checked lines, 0 WR
 They found, in Regular, wrong-looking numbers of the same kind as RT4 and RT5 found: a combining keycap inside an operand
 (fixed in v3.0) and host run splits (documented); and, new in RT7, hidden default-ignorable characters (TAG characters
 U+E0020 to U+E007F, Mongolian free variation selectors) inside an expression, which act as an invisible boundary inside one
-HarfBuzz run and give a wrong number on every HarfBuzz version. That one predates v3; its fix is in progress (D60). RT7
+HarfBuzz run and give a wrong number on every HarfBuzz version. That one predates v3; it was fixed in v3.0 by mapping the 100 code points to one inert glyph (cf56b47; D60). RT7
 also found one new v3 issue: after a host run split, a `=?` can stand beside a written answer (F5, FALSE_MARK, host split
 only). The README's host rules were wrong in places and are corrected in v3.0. Chapter 8 §8.7 lists all of them.
 

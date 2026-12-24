@@ -872,8 +872,8 @@ For `7÷0=`: CONFIRM gives `aF7_1 opV_divide dV0 eqD0`, PAD gives `pad×19 aV7 o
 gives `… eqDone resErr`. The display is `7÷0=E`.
 
 The `17÷5=` streams were re-measured on the release candidate and are identical, pass for pass [measured RC,
-§4.A]. Exact decimal quotients, with the repeating part (the repetend) marked by a bar, are the planned v2.1
-extension (D55, in progress; Chapter 8 §8.5); nothing of it is in the release candidate.
+§4.A]. Exact decimal quotients, with the repeating part (the repetend) marked by a bar, are the v2.1
+extension (D55, shipped in v2.1; Chapter 8 §8.5); nothing of it is in the v2.0 release candidate.
 
 Resources: N+3 = 23 glyph reach; `1/7=` grows to 45 glyphs from 4 characters (11.25×) [measured, §4.A]; the
 worst line of the whole font on the HarfBuzz 2.6.4 nested-call budget is `17/5=` at 23.1% [D43]; 73 µs median
