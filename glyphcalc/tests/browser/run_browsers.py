@@ -52,7 +52,7 @@ TEST_PAGE_PATH = "/tests/browser/test.html"
 DEMO_PAGE_PATH = "/demo/index.html"
 SCREENS_DIR = os.path.join(constants.REPORTS_DIR, "screens")
 # Per process (throwaway browser profiles), removed at the end of main.
-SCRATCH_DIR = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/browsers-{os.getpid()}"
+SCRATCH_DIR = testlib.scratch_dir(constants.SCRATCH_LABEL_BROWSERS)
 WINDOW_SIZE = (1300, 2000)
 REPORT_TIMEOUT_SECONDS = 40
 # Grace period for the page's POSTed report after a headless Chrome / WebKit run has exited. It returns

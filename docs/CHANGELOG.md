@@ -13,6 +13,12 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 
 ---
 
+## Unreleased
+
+- **Tests:** the seven test scripts that hard-coded an old session's scratch folder (`/private/tmp/claude-501/...`) and the explainer build scripts now use one helper, `testlib.scratch_dir(label)`: a per-process folder under `GLYPHCALC_SCRATCH` or the system temp folder, removed when the run ends (a folder you pass in is never deleted). No font change.
+
+---
+
 ## v1.0 → v2.0
 
 ### Bigger numbers for + and −

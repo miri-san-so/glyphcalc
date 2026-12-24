@@ -16,8 +16,8 @@ import test_abort_safety  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
-# Scratch folder for generated files (truncated fonts, data.json, grid_streams.json, explainer-data.json).
-WORK = os.environ.get("EXPLAINER_WORK", "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-data/work-v3")
+# Scratch folder (a fixed, kept folder under GLYPHCALC_SCRATCH or the system temp folder) for generated files (truncated fonts, data.json, grid_streams.json, explainer-data.json).
+WORK = os.environ.get("EXPLAINER_WORK") or testlib.scratch_dir(constants.SCRATCH_LABEL_EXPLAINER, per_process=False)
 os.makedirs(WORK, exist_ok=True)
 # The budget-override HarfBuzz probes are build products, not tracked files: a fresh worktree has none, so this
 # can point at another checkout's tests/hb_versions/build/abort/bin.

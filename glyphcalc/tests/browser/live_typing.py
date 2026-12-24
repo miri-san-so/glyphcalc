@@ -52,8 +52,9 @@ import constants  # noqa: E402
 import testlib  # noqa: E402
 
 # GLYPHCALC_TYPING_SCRATCH: a second run (a prototype's copy of the tree) gets its own Chrome profile.
-SCRATCH_DIR = os.environ.get("GLYPHCALC_TYPING_SCRATCH",
-                             "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/typing-agent")
+# A folder passed in through it belongs to the user: only this process's files inside it are removed.
+USER_SCRATCH_DIR = os.environ.get("GLYPHCALC_TYPING_SCRATCH")
+SCRATCH_DIR = USER_SCRATCH_DIR or testlib.scratch_dir(constants.SCRATCH_LABEL_TYPING)
 # Per process (concurrent runs in other checkouts must not share a Chrome profile), removed at the end of main.
 PROFILE_DIR = os.path.join(SCRATCH_DIR, f"chrome-profile-{os.getpid()}")
 CONTROL_FONT_PATH = os.path.join(SCRATCH_DIR, f"GlyphCalc-Control-{os.getpid()}.woff2")

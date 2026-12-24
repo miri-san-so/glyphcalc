@@ -46,7 +46,7 @@ SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
 GLYPH_IDS_ENVIRONMENT = "GLYPHCALC_GLYPH_IDS"
 # Per process: concurrent runs (run_all.sh --parallel, other checkouts) must not share it.
-SCRATCH_TEXT_FILE = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/ct_cases-{os.getpid()}.txt"
+SCRATCH_TEXT_NAME = "ct_cases.txt"
 MAX_FAILURES_SHOWN = 8
 BMP_LIMIT = 0xFFFF
 BIDI_RIGHT_TO_LEFT = ("R", "AL", "AN")
@@ -117,13 +117,13 @@ def shape_with_coretext(font_path, lines):
         lines: list of input lines.
     """
     try:
-        os.makedirs(os.path.dirname(SCRATCH_TEXT_FILE), exist_ok=True)
-        with open(SCRATCH_TEXT_FILE, "w", encoding="utf-8") as text_file:
+        scratch_text_file = os.path.join(testlib.scratch_dir(constants.SCRATCH_LABEL_CORETEXT), SCRATCH_TEXT_NAME)
+        with open(scratch_text_file, "w", encoding="utf-8") as text_file:
             text_file.write("\n".join(lines) + "\n")
         id_names = constants.load_glyph_id_names(font_path)
         # A font with an ID map (shared or no post names, v3-size B) is read by glyph ID: ctbatch prints gid<N>.
         child_environment = dict(os.environ, **({GLYPH_IDS_ENVIRONMENT: "1"} if id_names is not None else {}))
-        completed = subprocess.run([ensure_binary(), font_path, SCRATCH_TEXT_FILE],
+        completed = subprocess.run([ensure_binary(), font_path, scratch_text_file],
                                    capture_output=True, text=True, check=True, env=child_environment)
         results = []
         for output_line in completed.stdout.strip("\n").split("\n"):

@@ -32,7 +32,7 @@ CANARY_TEXT = " 129+871="   # leading space: a valid left boundary in both Regul
 CANARY_GLYPH = "res0"   # a visible result digit: only present when the whole pipeline ran
 SEARCH_UPPER_BOUND = 100
 # Per process: concurrent runs (run_all.sh --parallel, other checkouts) must not share it.
-SCRATCH_FONT = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/budget_probe-{os.getpid()}.ttf"
+SCRATCH_FONT_NAME = "budget_probe.ttf"
 
 
 def parse_arguments(argv=None):
@@ -118,10 +118,11 @@ def canary_computes_cli(font_bytes, canary_id):
         canary_id: glyph ID of the canary glyph (canary_glyph_id); hb-shape prints IDs (--no-glyph-names).
     """
     try:
-        with open(SCRATCH_FONT, "wb") as font_file:
+        scratch_font = os.path.join(testlib.scratch_dir(constants.SCRATCH_LABEL_BUDGET), SCRATCH_FONT_NAME)
+        with open(scratch_font, "wb") as font_file:
             font_file.write(font_bytes)
         completed = subprocess.run([constants.HB_SHAPE_BINARY, "--no-positions", "--no-clusters", "--no-glyph-names",
-                                    SCRATCH_FONT, CANARY_TEXT], capture_output=True, text=True, check=True)
+                                    scratch_font, CANARY_TEXT], capture_output=True, text=True, check=True)
         shaped_ids = completed.stdout.strip().strip("[]").split("|")
         return str(canary_id) in shaped_ids
     except Exception as error:

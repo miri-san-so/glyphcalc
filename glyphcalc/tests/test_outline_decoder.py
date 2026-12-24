@@ -42,8 +42,11 @@ from testlib import constants  # noqa: E402
 # Per run, removed at the end of main (a concurrent run in another checkout must not delete these subsets);
 # the --jobs workers inherit the directory through the environment.
 SCRATCH_ENVIRONMENT_VARIABLE = "GLYPHCALC_DECODER_SCRATCH_DIR"
-SCRATCH_DIR = os.environ.setdefault(
-    SCRATCH_ENVIRONMENT_VARIABLE, f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/decoder-agent-{os.getpid()}")
+# A folder passed in through the variable belongs to the user and is never deleted; otherwise testlib makes (and at
+# exit removes) a per-process folder, shared with the workers through the environment.
+USER_SCRATCH_DIR = os.environ.get(SCRATCH_ENVIRONMENT_VARIABLE)
+SCRATCH_DIR = USER_SCRATCH_DIR or testlib.scratch_dir(constants.SCRATCH_LABEL_DECODER)
+os.environ[SCRATCH_ENVIRONMENT_VARIABLE] = SCRATCH_DIR
 REPORT_NAME = "outline-decoder.json"
 STYLES = (constants.STYLE_REGULAR, constants.STYLE_STRICT)
 RANDOM_SUBSET_LINES = 200
@@ -494,7 +497,8 @@ def main(argv=None):
     except Exception as error:
         raise RuntimeError(f"test_outline_decoder main failed: {error}") from error
     finally:
-        shutil.rmtree(SCRATCH_DIR, ignore_errors=True)
+        if USER_SCRATCH_DIR is None:
+            shutil.rmtree(SCRATCH_DIR, ignore_errors=True)
 
 
 if __name__ == "__main__":

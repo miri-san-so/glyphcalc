@@ -1,10 +1,16 @@
 """Interaction checks: presets in the live field, Strict and ss01, run split, steppers; element screenshots."""
 import json
 import os
+import sys
+
+# The repo's test helpers (scratch_dir) and constants; both import with the standard library only.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "glyphcalc", "tests"))
+import testlib  # noqa: E402
+from testlib import constants  # noqa: E402
 
 from playwright.sync_api import sync_playwright
 
-WORK = os.environ.get("EXPLAINER_WORK", "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-data/work-v3")
+WORK = os.environ.get("EXPLAINER_WORK") or testlib.scratch_dir(constants.SCRATCH_LABEL_EXPLAINER, per_process=False)
 with open(os.path.join(WORK, "explainer-data.json"), encoding="utf-8") as handle:
     LOOKUPS = json.load(handle)["lookups"]
 PRESET_COUNT = 11
@@ -36,7 +42,7 @@ def after(lookup):
         raise RuntimeError(f"after({lookup}) failed: {error}") from error
 
 URL = "http://127.0.0.1:8765/index.html"
-SHOTS = os.environ.get("EXPLAINER_SHOTS", "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-shots")
+SHOTS = os.environ.get("EXPLAINER_SHOTS") or testlib.scratch_dir(constants.SCRATCH_LABEL_EXPLAINER_SHOTS, per_process=False)
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 

@@ -85,6 +85,23 @@ def font_paths(style_name):
 # External tools
 # ---------------------------------------------------------------------------
 HB_SHAPE_BINARY = "/opt/homebrew/bin/hb-shape"
+
+# ---------------------------------------------------------------------------
+# Test scratch folders (testlib.scratch_dir)
+# ---------------------------------------------------------------------------
+# GLYPHCALC_SCRATCH, when set, is the parent of every scratch folder; otherwise the system temp folder is.
+SCRATCH_ENVIRONMENT_VARIABLE = "GLYPHCALC_SCRATCH"
+SCRATCH_PREFIX = "glyphcalc"
+# Labels of the scratch folders (one per test script that needs files outside the repo).
+SCRATCH_LABEL_BROWSERS = "browsers"
+SCRATCH_LABEL_TYPING = "typing"
+SCRATCH_LABEL_BUDGET = "budget"
+SCRATCH_LABEL_CANARY = "canary"
+SCRATCH_LABEL_CORETEXT = "coretext"
+SCRATCH_LABEL_HARFBUZZ = "harfbuzz"
+SCRATCH_LABEL_DECODER = "decoder"
+SCRATCH_LABEL_EXPLAINER = "explainer"
+SCRATCH_LABEL_EXPLAINER_SHOTS = "explainer-shots"
 CHROME_BINARY = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 FIREFOX_BINARY = "/Applications/Firefox.app/Contents/MacOS/firefox"
 SWIFT_COMPILER = "/usr/bin/swiftc"

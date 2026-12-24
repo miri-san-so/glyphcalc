@@ -36,7 +36,7 @@ from testlib import constants  # noqa: E402
 from fontTools.ttLib import TTFont  # noqa: E402
 
 # Per process, removed at the end of main: a concurrent run (other checkout) must not clear it under this one.
-SCRATCH_DIR = f"/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder/canary-{os.getpid()}"
+SCRATCH_DIR = testlib.scratch_dir(constants.SCRATCH_LABEL_CANARY)
 BANNER = "!" * 72
 PYFTSUBSET = "pyftsubset"
 HB_SUBSET = "/opt/homebrew/bin/hb-subset"
