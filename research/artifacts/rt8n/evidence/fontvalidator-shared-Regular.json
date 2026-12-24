@@ -1,0 +1,26 @@
+{
+  "Failures" : 1,
+  "FilesProcessed" : 1,
+  "FontFiles" : 0,
+  "Details" : [
+    {
+      "path" : "/tmp/claude-501/s/017868631822/scratchpad/fonts_pure/GlyphCalc-Regular.ttf",
+      "validation" : {
+        "result" : false,
+        "fonts" : [
+          {
+            "warnings" : [
+
+            ],
+            "fontname" : "GlyphCalc-Regular",
+            "failures" : [
+              "‘post’ table usability"
+            ]
+          }
+        ]
+      },
+      "error_desc" : "Validation failed",
+      "error" : -101
+    }
+  ]
+}
