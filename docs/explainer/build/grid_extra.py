@@ -1,5 +1,5 @@
-"""Full glyph streams per rlig prefix for the multiplication grid examples, and the phases of the two-digit
-division grid (v3.0, D58) read back from the real glyph streams."""
+"""Full glyph streams per rlig prefix for the multiplication grid examples, and the phases of the division
+grid (D58; K = 3 with the v3.1 trims, D62) read back from the real glyph streams."""
 import json
 import os
 import re
@@ -7,10 +7,12 @@ import re
 from common import FONT, LOOKUPS, Shaper, truncated_paths, WORK, constants
 
 GRID_EXAMPLES = ["512*512=", "12*34="]
-# Two-digit divisions shown as long-division tables: one exact decimal with a repetend, one cut with '…'.
+# Grid divisions shown as long-division tables: one exact decimal with a repetend, one cut with '…'.
 DIVISION_EXAMPLES = ["1000/37=", "1/97=", "1/12="]
 DIVISOR_DIGITS = constants.DEFAULT_DIV_DIGITS
 ROW_CELLS = DIVISOR_DIGITS + 2
+# One phase block: 5 rows of K + 2 cells and 4 heads (5K + 14; v3.0 had a dividend glyph more, 5K + 15).
+BLOCK_GLYPHS = 5 * ROW_CELLS + 4
 HEAD = re.compile(r"^kdhd(\d)_(\d+)_(\d)$")
 CELL_DIGIT = re.compile(r"^kd(?:vo|vF|c)(\d)_")
 FRACTION_HOLDER = re.compile(r"^kdfd(\d)([HPBC])$")
@@ -44,17 +46,20 @@ def cell_digit(name):
         raise RuntimeError(f"cell_digit({name}) failed: {error}") from error
 
 
-def parse_block(tokens):
-    """Decode one phase block: [row 5: c_{K+1} .. c_0] h4 [row 4] h3 [row 3] h2 [row 2] h1 [row 1] dividend.
+def parse_block(tokens, dividend):
+    """Decode one phase block: [row 5: c_{K+1} .. c_0] h4 [row 4] h3 [row 3] h2 [row 2] h1 [row 1].
+
+    v3.1 (`--div-trim`, D62): a block has no dividend glyph; row 1's c_0 carries the dividend digit, so the
+    caller passes it (A's digit for an integer phase, 0 for a fraction phase).
 
     Args:
-        tokens: the block's glyph names, left to right.
+        tokens: the block's glyph names, left to right (BLOCK_GLYPHS of them).
+        dividend: the digit this phase brings down.
     """
     try:
         row5 = tokens[:ROW_CELLS]
         head4 = tokens[ROW_CELLS]
         heads = [tokens[ROW_CELLS + (ROW_CELLS + 1) * step] for step in range(4)]
-        dividend = int(tokens[-1][len(constants.KDIV_PREFIX_DIVIDEND):])
         partials = []
         for head in heads[1:][::-1]:
             match = HEAD.match(head)
@@ -90,15 +95,22 @@ def division_phases(text, final_names, qread_names):
     """
     try:
         operator = next(index for index, name in enumerate(final_names) if name.startswith("kdOp_"))
-        blocks, current = [], []
+        grid = []
         for name in final_names[operator + 1:]:
             if name == constants.KDIV_GLYPH_NULL or name.startswith(constants.KDIV_PREFIX_B_CONFIRMED) \
                     or name == constants.KDIV_GLYPH_B_PAD:
                 break
-            current.append(name)
-            if name.startswith(constants.KDIV_PREFIX_DIVIDEND):
-                blocks.append(parse_block(current))
-                current = []
+            grid.append(name)
+        if len(grid) % BLOCK_GLYPHS:
+            raise ValueError(f"grid of {len(grid)} glyphs is not whole blocks of {BLOCK_GLYPHS}")
+        a_digits = [int(character) for character in text.split("/")[0]]
+        fraction_count = constants.KDIV_FRACTION_DIGITS
+        if len(grid) // BLOCK_GLYPHS != len(a_digits) + fraction_count:
+            raise ValueError(f"{len(grid) // BLOCK_GLYPHS} blocks for |A| = {len(a_digits)}")
+        # Blocks left to right: fraction phases F .. 1 (dividend 0), then A's digits from least to most significant.
+        dividends = [0] * fraction_count + a_digits[::-1]
+        blocks = [parse_block(grid[index * BLOCK_GLYPHS:(index + 1) * BLOCK_GLYPHS], dividends[index])
+                  for index in range(len(grid) // BLOCK_GLYPHS)]
         equal = next(index for index, name in enumerate(qread_names) if name.startswith("kdEq"))
         rods = []
         for name in qread_names[equal + 1:]:
@@ -106,7 +118,6 @@ def division_phases(text, final_names, qread_names):
                 break
             rods.append(name)
         quotient = [int(QUOTIENT_DIGIT.match(name)[1]) if QUOTIENT_DIGIT.match(name) else None for name in rods]
-        fraction_count = constants.KDIV_FRACTION_DIGITS
         integer_count = len(blocks) - fraction_count
         phases = []
         # Blocks left to right: fraction phase F .. 1, then slot 1 .. slot |A|; long division runs right to left.
