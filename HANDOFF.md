@@ -8,7 +8,7 @@ no apps. v1.0, v2.0, v2.1, v3.0 and v3.1 are tagged and verified (v3.0 on 2026-1
 **Read in this order (about 30 minutes):**
 1. `MORNING.md`: what works today, how to test it in 2 minutes, and the known limits.
 2. `PLAN.md`: the design in simple English with ASCII diagrams (§3 abacus trick, §5 roadmap, §6 host rules).
-3. `research/DECISION-LOG.md`: **every** decision (D1–D53) and every red-team objection, with its defense
+3. `research/DECISION-LOG.md`: **every** decision (D1–D62) and every red-team objection, with its defense
    and verdict. Before you change anything, check that it doesn't contradict an entry here.
 4. `glyphcalc/README.md`: build, test, file layout, results table, limitations.
 
