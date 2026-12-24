@@ -1541,7 +1541,7 @@ because some are insurance for engines that behave differently.
 
 ## 4.14 v3.0: tiered rods, the `=?` mark and the division grid (D56, D57, D58)
 
-v3.0 (branch `v3-rc`, Version 3.000, a release candidate pending the author's review) adds three mechanisms to the v2.1
+v3.0 (released 2026-12-24, tag `v3.0`, Version 3.000) adds three mechanisms to the v2.1
 engine. Each was built on its own branch, measured on the v2.1 engine, and merged. Figures are MEASURED unless a label
 says otherwise. The design notes are `research/v3-tiers-v2.md`, `research/v3-qmark-v2.md` and `research/v3-div-v2.md`.
 

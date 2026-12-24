@@ -15,19 +15,18 @@ no apps. v1 is tagged and verified. v2 is feature-complete on `main` and is the 
 
 ## 1. Where things stand (2026-12-24)
 
-**v3.0 release candidate (branch `v3-rc`, Version 3.000, tests at `8f0acb4`; pending the user's review, not tagged).**
+**v3.0 is released (tag `v3.0`, 2026-12-24, Version 3.000; merged into `main`; the user reviewed and approved it).** The tested engine is the RC at `8f0acb4`; the release adds font metadata and the OFL 1.1 license (D61). The next work is v3.1: GSUB compaction, smaller fonts and 3-digit division (research branches `v3-compact` and `v3-size`).
 v3.0 is v2.1 plus: tiered rods for + and − (D56), the `=?` mark (D57), division by a two-digit divisor with the exact
 decimal or 8 cut digits and `…` (D58, K = 2), the keycap and VS16 fix, formal verification of + / − (D59) and
 `run_all.sh --parallel`. Release notes: `docs/releases/v3.0.md`; design: `docs/versions/v3.md` section 0; red teams RT6-A,
 RT6-B and RT7 are D60.
-- **Fonts (Regular):** 4,004 glyphs, 163 lookups (54 top-level), GSUB 303,166 B, TTF 490,356 B, WOFF2 58,100 B (Strict
-  WOFF2 58,248 B, LCD 58,320 B).
+- **Fonts (Regular):** 4,005 glyphs, 163 lookups (54 top-level), GSUB 303,168 B, TTF 492,356 B, WOFF2 58,592 B (Strict
+  WOFF2 58,912 B, LCD 58,888 B).
 - **Tests (orchestrator, `run_all.sh --no-safari --parallel`, ALL GREEN, 0 SKIPPED):** invariants 390 / 390; HarfBuzz 471,949
   (Regular) and 471,994 (Strict) cases, 0 aborts; CoreText 3,580 per style, worst growth 59.6x; 24 engine sweeps, 378,122
   cuts, 0 WRONG / MISLEADING / FALSE_MARK; coverage 20,237 / 20,237; browsers Chrome 114, Firefox 112, WebKit 103; proof at n = 3
-  PROVEN. Real Safari and DirectWrite not run.
-- **Open before a tag:** the RT7 F1 fix (hidden default ignorables, in progress, D60), the corrected README host rules (the
-  rt7-fix agent), the user's decision on dates such as `12/25=` (RT6-B B3), and the user's review of D56 to D58.
+  PROVEN. The final RC run with real Safari (`research/artifacts/v3/rc/run_all-parallel-safari-final.log`) is ALL GREEN, 0 SKIPPED; DirectWrite not run. Release fonts: invariants 393/393, HarfBuzz 148,457/148,457, CoreText 3,580/3,580.
+- **Decided for the release (D61):** drawing D for `=?`; dates such as `12/25=` compute (`0.48`, B3 closed); `2+2=X 5` stays a documented limit; license OFL 1.1 (miri-san-so). Nothing is open before v3.1.
 - **Watch:** the sanitizer margin on HarfBuzz 2.6.4 is tight (2,042 of 2,048 subtables for 8 full walks). Another grid or
   tier lookup needs a plan first.
 - The bullets below were written for v2.0 and v2.1; where they give v2 figures (glyph counts, test counts, growth 48.25x),
@@ -119,7 +118,7 @@ RT6-B and RT7 are D60.
 8. **RT5, the second red-team round on the fixed build.** **DONE: D54** (engines and syntax; fixes merged as `5d98de4`, verified ALL GREEN by the orchestrator's full run, 2,415 s). Log every objection → defense → verdict → plan change as D-entries.
 9. **Release v2.** **DONE:** the orchestrator's full `run_all.sh` re-run on merged main `5d98de4` was ALL GREEN. Release date 2026-12-23, tag `v2.0`.
 10. **v2.1, exact decimal division.** **DONE** (D55, D55a; merged at `da28fda`, Version 2.100): `17/5=3.4`, repetend barred, `ss02` keeps `3r2`. The orchestrator's full `sh tests/run_all.sh` on main, real Safari included, was ALL GREEN (browsers 100/98/89 and Safari 89/89; 24 abort sweeps, 0 WRONG).
-11. **v3.0.** **RELEASE CANDIDATE** (`v3-rc`, D56 to D60): tiered rods, `=?`, division by two digits, keycap fix, proof re-run, parallel tests. Next: the RT7 F1 fix, the host-rules README, a decision on dates (B3), real Safari and the tag. Still future: precedence, brackets, division by three or more digits (needs a restructured grid), the long-tier proof at W = 160, the multi-board fallback (D33) and DirectWrite.
+11. **v3.0.** **RELEASED** (tag `v3.0`, 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits, keycap fix, proof re-run, parallel tests, the RT7 F1 fix, the host-rules README, dates compute (B3 decided), real Safari ALL GREEN, OFL 1.1 license. Next: v3.1 (GSUB compaction, smaller fonts, 3-digit division; research branches `v3-compact` and `v3-size`). Still future: precedence, brackets, division by three or more digits (needs a restructured grid), the long-tier proof at W = 160, the multi-board fallback (D33) and DirectWrite.
 12. **Write-up.**
    - The thesis chapters (`thesis/`): model and theorems (research/05), constructions (06, 08), engine limits
      (01–03), ethics (PLAN §8).

@@ -215,7 +215,7 @@ of which show a wrong-looking number in Regular; their misread fixes (D54: signe
 covered glyphs and 11 look-alike points, the written-answer guard, prose equality, a pending block crossed by a white X)
 are in these numbers.
 
-**v3.0 (release candidate, `v3-rc`, pending the author's review).** On top of v2.1: tiered rods make + and − 3.6
+**v3.0 (released 2026-12-24, tag `v3.0`).** On top of v2.1: tiered rods make + and − 3.6
 times cheaper in growth (13.25 times instead of 48.25) and remove the HarfBuzz 2.x packed-line limit; the mark `=?` shows
 that an expression was recognised and got no result; ÷ takes a divisor of one or two digits, with the exact decimal (the
 repetend barred) or 8 cut digits and `…` (`1000/37=27.0̅2̅7̅`, `1/97=0.01030927…`); a keycap or VS16 inside an operand makes

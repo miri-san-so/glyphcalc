@@ -8,7 +8,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v1.0 | released 2026-12-23 | [versions/v1.md](versions/v1.md) | tag `v1.0` |
 | v2.0 | released 2026-12-23 (Version 2.000) | [versions/v2.md](versions/v2.md) | tag `v2.0` |
 | v2.1 | released 2026-12-23 (Version 2.100) | [versions/v2.1.md](versions/v2.1.md) | tag `v2.1` |
-| v3.0 | release candidate (Version 3.000), not tagged | [versions/v3.md](versions/v3.md) | branch `v3-rc` |
+| v3.0 | released 2026-12-24 (Version 3.000) | [versions/v3.md](versions/v3.md) | tag `v3.0` |
 
 ---
 
@@ -191,7 +191,14 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 
 ---
 
-## v2.1 → v3.0 (release candidate, branch `v3-rc`)
+## v2.1 → v3.0 (released 2026-12-24, tag `v3.0`)
+
+### Release: metadata and license (D61)
+- **Before (RC):** the fonts had no copyright, designer, manufacturer or license strings, and the repo had no license file.
+- **After:** copyright "Copyright 2026 miri-san-so", designer and manufacturer "miri-san-so", the SIL Open Font License 1.1 (name IDs 13 and 14, https://openfontlicense.org), and `OFL.txt` at the repo root and in `glyphcalc/`. The designer and vendor URLs are empty while the repo is private.
+- **Cost:** only the `head` and `name` tables differ from the tested RC fonts. WOFF2 sizes: Regular 58,592 B (RC 58,228 B), Strict 58,912 B, LCD 58,888 B; TTF 492,356 / 492,852 / 492,924 B.
+- **Checks:** invariants 393/393, canary OK, HarfBuzz 148,457/148,457, CoreText 3,580/3,580. The full suite is the RC run with real Safari: ALL GREEN, 0 SKIPPED.
+- **User decisions:** drawing D for `=?`; dates such as `12/25=` compute (`0.48`); `2+2=X 5` stays a documented limit; OFL 1.1 under miri-san-so; v3.0 tagged and merged into `main`.
 
 ### Tiered rods for + and − (D56 draft, `research/v3-tiers-v2.md`)
 - **Before (v2.1):** every `+` / `−` expression carried the whole 169-rod frame: `1+1=` grew to 193 glyphs (48.25x, 38.8x in Strict), the largest CoreText growth of any operator.

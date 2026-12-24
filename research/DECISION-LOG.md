@@ -1502,8 +1502,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   36,240 → 38,912 B. Worst sanitizer budget on 2.6.4: 7.90% for tiers alone (v2.1: 8.07%); the v3.0 font with the division grid reaches 10.84% (hb-versions) and 2,042 of the 2,048 subtables that keep 8 sanitizer walks.
 - **Variant build:** `build_font.py --tier1-digits 0` builds v2.1's single frame; `run_all.sh --tiers-dir DIR` runs
   every step on a variant build.
-- **Status:** on `v3-rc` as the default of all three fonts, pending the user's review. Real Safari is run by the
-  orchestrator.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The default of all three fonts; the user reviewed it and approved it.
+  The final RC run with real Safari is ALL GREEN (D61).
 
 ## D57. v3: `=?` for an expression that got no result
 - **Source:** branch `v3-qmark` (research/v3-qmark-v2.md), merged onto `v3-rc`. Design chosen from a contact sheet.
@@ -1528,7 +1528,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Limits:** a bare `=` stays for cuts in GLUE, TAG and CONFIRM (12 to 13% of no-result `=`) and for × / ÷ with A over
   20 digits; on HarfBuzz 15.2 and newer a `=?` can stand next to the correct result; the mark is visual only.
 - **Variant builds:** `--qmark off` builds the v2.1 `=`; `wide`, `stacked`, `stacked:A|B|C` stay buildable.
-- **Status:** on `v3-rc` as the default of all three fonts, pending the user's review.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The default of all three fonts.
 
 ## D58. v3: division by a two-digit divisor (grid, K = 2)
 - **Source:** branch `v3-div` (research/v3-div-v2.md), merged onto `v3-rc`. Red team RT6-B (research/RT6-B-div.md).
@@ -1565,10 +1565,10 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   two-digit divisions is blank (D38, fail-closed).
 - **Found in RT6-B and fixed:** B4 (the LCD build crashed with the flag), B5 (a K = 8 claim about 2.6.4 did not
   reproduce; corrected) and B8 (the abort argument now says that only max_len cuts inside EXPAND on 14.2.1 and older).
-- **Open:** B3 (dates such as `12/25=` compute, because v2.1's syntax now reaches two-digit divisors; a policy question
-  for the user). K = 3 needs a restructured grid.
-- **Status:** on `v3-rc` as the default of all three fonts with K = 2, pending the user's review. Real Safari and
-  DirectWrite are not run.
+- **B3 (decided 24 Dec 2026):** dates such as `12/25=` compute (`0.48`), because v2.1's syntax now reaches two-digit
+  divisors. The user decided to keep v2.1's rule (D61). K = 3 needs a restructured grid.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The default of all three fonts with K = 2. Real Safari was run on the
+  RC (D61); DirectWrite is not run.
 
 ## D60. RT6 and RT7: red-team rounds on v3
 - **Source:** RT6-A (tiered rods, research/RT6-A-tiers.md, branch `rt6-tiers`), RT6-B (division grid,
@@ -1589,7 +1589,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 | RT6-A A4 | Strict and U+061C show nothing | documented (fail-closed) |
 | RT6-A A5 | CoreText applies no GSUB on a 25,000-character line | documented (host limit) |
 | RT6-A A7, RT6-B B8 | only max_len cuts inside EXPAND on 14.2.1 and older | documented in the abort argument |
-| RT6-B B3 | dates (`12/25=`) compute as a two-digit division | OPEN, a policy question for the user |
+| RT6-B B3 | dates (`12/25=`) compute as a two-digit division | DECIDED 24 Dec 2026: they compute (`12/25=0.48`), v2.1's rule is kept (D61) |
 | RT6-B B4 | the LCD build crashed with the grid flag | FIXED |
 | RT6-B B5 | the K = 8 claim about 2.6.4 | corrected (K = 8 is not shipped) |
 | RT7 F1 | hidden default ignorables (TAG U+E0020..E007F, FVS U+180B..180D, U+180F) split an expression inside one HarfBuzz run (WRONG, every HarfBuzz) | pre-existing since v2.1; FIXED in cf56b47: the 100 code points map to one inert zero-advance glyph `hiddenignorable` (0 new lookups or subtables); RT7's F1 sweep went from 636/2,550 (Regular) and 18/2,540 (Strict) WRONG to 0 on 2.6.4, 3.4.0, 14.2.1 and 15.2.0 (research/RT7-fix.md). Left documented: an invisible covered character beside the space before a written answer (`2+2=\u180b 5` shows `2+2=4 5`; VS16 too, since the keycap fix); closing it needs new subtables, user decision |
@@ -1601,8 +1601,35 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 
 - **Also found:** the README host rules were wrong in places (rule 2's NBSP advice makes Strict compute in Firefox;
   "a word joiner fails closed" holds only inside decimals). The rt7-fix agent corrects them.
-- **Status:** the RT7 F1 fix is merged on v3-rc (cf56b47); README host rules corrected (372ce9e). Nothing else from these rounds blocks v3.0. The remaining items are host
-  limits and a policy question (B3).
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The RT7 F1 fix is in (cf56b47); README host rules corrected (372ce9e). The remaining items are host
+  limits. B3 was decided (D61). The `2+2=X 5` case (an invisible covered character beside the space before a written
+  answer shows `2+2=4 5`) stays a documented known limit (D61).
+
+## D61. v3.0 release: user decisions and font metadata
+- **Source:** the user's review of the v3.0 RC on macOS, 24 Dec 2026 (morning); release commits 5ed17f4 (metadata) and
+  fe2725d (stats); the RC run `research/artifacts/v3/rc/run_all-parallel-safari-final.log`.
+- **Before:** v3.0 was a release candidate on `v3-rc`, pending the user's review. Two questions were open: dates without a
+  year (RT6-B B3) and the `2+2=X 5` guard case (D60). The fonts had no copyright, designer, manufacturer or license
+  strings, and the repo had no license file.
+- **After (user decisions):**
+  1. The `=?` drawing D (stacked:D) is the shipped drawing (D57).
+  2. Dates without a year, such as `12/25=`, compute (`0.48`). This keeps v2.1's rule and closes RT6-B B3.
+  3. `2+2=X 5` (an invisible covered character beside the space before a written answer shows `2+2=4 5`) stays a
+     documented known limit. Closing it would cost GSUB subtables.
+  4. The license is the SIL Open Font License 1.1, under the name miri-san-so.
+  5. v3.0 is tagged and merged into `main`.
+- **Font metadata (5ed17f4):** copyright "Copyright 2026 miri-san-so", designer and manufacturer "miri-san-so", the
+  OFL 1.1 license text and URL (name IDs 13 and 14, https://openfontlicense.org). `OFL.txt` is at the repo root and in
+  `glyphcalc/`. The designer and vendor URLs are empty on purpose while the repo is private.
+- **Evidence:**
+  - Only the `head` and `name` tables differ from the fully tested RC fonts; every shaping table is byte-identical.
+  - Release checks on the rebuilt fonts: invariants 393/393, canary OK, HarfBuzz 148,457/148,457, CoreText 3,580/3,580
+    (glyph streams identical to HarfBuzz).
+  - The full suite that counts is the RC run with real Safari (`run_all-parallel-safari-final.log`): ALL GREEN, 0 SKIPPED.
+  - Release sizes (`glyphcalc/build/*.stats.json`): WOFF2 Regular 58,592 B, Strict 58,912 B, LCD 58,888 B; TTF 492,356 B,
+    492,852 B, 492,924 B. The Regular WOFF2 grew from the RC's 58,228 B because of the name strings.
+- **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). Next is v3.1: GSUB compaction, smaller fonts and 3-digit division
+  (research branches `v3-compact` and `v3-size`).
 
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,

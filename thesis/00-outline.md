@@ -126,7 +126,7 @@ Status of the chapters in this folder:
 - Open problem: formal verification by transducer equivalence [RT3-10].
 - Future work: long division in a raster grid (conjectured), precedence and brackets (design only)
   [PLAN §4; research/05 §7, §8].
-- v3.0 release candidate (D56 to D60): tiered rods (W1 = 20), `=?`, ÷ by two digits (K = 2), the keycap fix and the proof
+- v3.0 released 2026-12-24 (D56 to D61): tiered rods (W1 = 20), `=?`, ÷ by two digits (K = 2), the keycap fix and the proof
   re-run, with RT6/RT7 (ch4 §4.14, ch5 §5.3.1, ch6 §6.3.6, ch8 §8.5 and §8.7).
 - Future work: ÷ by three or more digits, precedence, brackets, the long-tier proof at W = 160, DirectWrite.
 - What was not shown, platform limits, limits of the tests, lessons (D32, D37, D38, D42, D51), and the two

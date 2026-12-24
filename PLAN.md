@@ -187,9 +187,11 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
         |               DONE: RT5 (second red-team round, D54), and the orchestrator's full re-run (ALL GREEN)
         |               PENDING: release (tag v2.0); Windows (DirectWrite) results
         |
-  v3.0 (release candidate, branch v3-rc, D56 to D60, pending review)
+  v3.0 (RELEASED 2026-12-24, tag v3.0, D56 to D61)
         |               DONE: tiered rods (D56), =? (D57), division by two digits (D58), keycap fix, proof re-run (D59), RT6/RT7 (D60)
-        |               PENDING: RT7 F1 fix, host-rules README, decision on dates (12/25=), real Safari, tag v3.0
+        |               DONE: RT7 F1 fix, host-rules README, dates compute (12/25=0.48), real Safari ALL GREEN, OFL 1.1, tag v3.0
+        |
+  v3.1 (next)           GSUB compaction, smaller fonts, 3-digit division (research branches v3-compact, v3-size)
   future                precedence, brackets, division by three or more digits, DirectWrite study, multi-board fallback
 ```
 
@@ -359,4 +361,4 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 2. **Done:** RT5, the second red-team round on the fixed build (engines and syntax), fixed in D54, and the orchestrator's full `run_all.sh` re-run on merged main (ALL GREEN, 2,415 s).
 3. **Done:** v2.1, exact decimal division (D55, D55a; the orchestrator's full run, real Safari included, ALL GREEN). **Pending:** the `v2.1` tag; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
 4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
-5. v3.0 (release candidate; D56 to D60): tiered rods, `=?`, division by two digits. Still research: precedence and brackets, division by three or more digits.
+5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. Next, v3.1: GSUB compaction, smaller fonts, 3-digit division. Still research: precedence and brackets, division by three or more digits.

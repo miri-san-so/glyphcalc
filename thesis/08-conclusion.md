@@ -166,7 +166,7 @@ would settle it.
 
 ## 8.5 Future work: the v3 directions
 
-From `docs/versions/v3.md`. Multi-digit division (K = 2), tiered rods and `=?` are in the v3.0 release candidate
+From `docs/versions/v3.md`. Multi-digit division (K = 2), tiered rods and `=?` are in v3.0 (released)
 (below). The items still in the table are not in any font, and every item carries a stated engine-budget risk and a
 result that would decide it. The first step is a measurement, not a build [v3 §3].
 
@@ -194,7 +194,7 @@ for d = 3, 6, 9), so the remainder transducer of Section 4.7 only has to be cont
 past the point (PROVEN, elementary: the remainders mod d take at most d values, and the period is the order of
 10 modulo the part of d prime to 10).
 
-**v3.0 (release candidate, `v3-rc`, D56 to D60; pending the author's review).** The three D46 prototypes were re-built
+**v3.0 (released 2026-12-24, tag `v3.0`, D56 to D61).** The three D46 prototypes were re-built
 on the v2.1 engine, measured, and merged: tiered rods for + and − (a 29-rod short tier; growth 48.25 → 13.25 times; the
 HarfBuzz 2.x packed-line limit is gone), the `=?` mark (+2 glyphs, +44 B) and division by a two-digit divisor (K = 2,
 an exact decimal with a bar or 8 cut digits and `…`; worst growth 59.6 times, where K = 3 gives 68.8 and K = 4 78.0
