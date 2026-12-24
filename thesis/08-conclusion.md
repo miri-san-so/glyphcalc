@@ -1,5 +1,9 @@
 # Chapter 8. Conclusion and open problems
 
+This chapter collects what the thesis showed and what it did not. It lists each result with its status label and
+its evidence, then the negative results of v3, the limits of the artifact and of the tests, and the open problems. It
+ends with the lessons of the project and the final red-team round.
+
 Source convention as in Chapter 1: `[research/NN §x]`, `[Dn]` (DECISION-LOG), `[RTn-m]` (red team),
 `[PLAN §x]`, `[v2 §x]` and `[v3 §x]` (`docs/versions/`). Status labels are those of Chapter 3 and are copied,
 not upgraded. `[[v2: ...]]` marks results that do not exist yet. Numbers are those of the v3.2 release
@@ -27,12 +31,11 @@ which limits, and where they disagree (Section 1.2). The results, each with its 
 | 9 | Fail-closed or abort-exact under every engine limit tested, never unsafe; on HarfBuzz 15.2 and newer, a cut reveal shows pending blocks (▮), never a number that is not the result | ARGUED (Ch. 4 §4.10, over the engine semantics of Ch. 3 §3.5); VERIFIED-EMPIRICALLY. That no atomic reveal exists: ARGUED (Ch. 6 §6.3.4) | release candidate: 4,115 forced aborts in Regular (146 correct, 3,949 no result, 20 partial, 0 wrong) and 4,102 in Strict, plus 139,561 budget-cut shapings on six real HarfBuzz versions, 0 wrong, pending outcomes only on 15.2.0; RT5-B's 481,283 per-op cuts, 0 wrong. Negative controls: the v1 font 790 wrong, the pre-D50 font 5,948 wrong on 15.2.0 [D51; D53; RT5-B]. At D43: 15,626 per font, 0 wrong [v2 §10; D37] | Ch. 4, 5, 6 |
 | 10 | A map of engine limits and disagreements | Findings, each labelled VERIFIED, SOURCED or INFERRED in Chapter 6 | 26-row table [Ch. 6 §6.1] | Ch. 6 |
 | 11 | The specification is silent on the behaviours that the constructions need (same-pass backtrack, context length caps, budget exhaustion, run splitting) | a finding about the standard | [RT3-8; research/04 §3 row 5; research/01 §7] | Ch. 3, 6 |
-
 | 12 | The `+` and `−` engine is proven for every bare line with operands of up to 8 digits, relative to a validated model of HarfBuzz 15.0 | PROVEN under the model, for shapings that complete (trust base in Ch. 3 §3.11) | symbolic simulation over decision diagrams; 7.0 × 10¹⁷ inputs in 77 to 102 CPU-seconds on the W = 8 test build; model checked on 19.7 million final buffers, 0 disagreements; 7 planted defects and the review's 7 mutants refuted; shipped v3.2 Regular proven at n = 8 (192 shapes, 97 s) [D59; research/v3-proof.md; docs/releases/v3.2.md] | Ch. 3 §3.11, Ch. 5 |
 | 13 | Division by up to 3 digits with exact decimals in `GSUB`: the repetend is barred, or 8 digits are cut and `…` shown; `ss02` shows the remainder form | VERIFIED-EMPIRICALLY | `test_div_v2` at K = 3, 150,110 of 150,110 lines in Regular and in Strict; every A / B with A and B in 0..999, plain and `ss02`, 2,000,000 of 2,000,000; RT8 checked about 530,000 division shapings against Fraction, 0 WRONG; worst growth 63.2 times against a 64-times target [D58; D62; D63] | Ch. 4 §4.14 |
-| 14 | The sanitizer subtable count, not growth alone, is the binding resource of the division grid: K = 3 fits only with trims and compaction (1,990 of 2,048 subtables per walk, 8 walks), and K = 4 loses a walk | PROVEN for the growth part (Prop. 8, Ch. 3 §3.12); MEASURED for the subtable counts | 2,157 subtables without compaction, 2,082 at K = 4 with both [research/v3-compact.md §2.2; D62] | Ch. 3 §3.12, Ch. 4 §4.15 |
+| 14 | The sanitizer subtable count, not growth alone, is the binding resource of the division grid: K = 3 fits the 8-walk budget (a design margin, 2,048 subtables; the sanitizer itself fails at 16,384) only with trims and compaction (1,990 subtables), and K = 4 loses a walk | PROVEN for the growth part (Prop. 8, Ch. 3 §3.12); MEASURED for the subtable counts | 2,157 subtables without compaction, 2,082 at K = 4 with both [research/v3-compact.md §2.2; D62] | Ch. 3 §3.12, Ch. 4 §4.15 |
 | 15 | Subtable order is a performance lever: ordering the subtables of mutually exclusive rules by measured frequency makes division 30 to 50% faster on short dividends with identical output | VERIFIED-EMPIRICALLY; the exclusion of every reordered pair is shown by a static check | 12,061 reordered pairs cannot match the same glyphs; about 900,000 intermediate glyph streams and 693,660 cuts per font on five HarfBuzz versions identical to v3.1; `1000/37=` 845 to 495 µs; a 20-digit dividend about 28% faster; RT9 verdict SHIP [D63; research/RT9-order.md] | Ch. 4 §4.16 |
-| 16 | Glyph names in a shipped font are a hazard: repeated post names break PostScript printing (91 of 142 runs wrong) and Apple FontValidator; no names break PDF text from Safari and Firefox (178 mismatches); unique names `uXXXX.<n>` work | MEASURED (PostScript text; the drawn output is simulated) | RT8-N; invariants 4c and 12 and a PostScript test added; Apple FontValidator 0 failures and 0 warnings on all three TTFs [D62; research/RT8-names.md] | Ch. 6, Ch. 7 §7.2.4 |
+| 16 | Glyph names in a shipped font are a hazard: repeated post names break PostScript output (91 of 142 runs wrong) and Apple FontValidator; no names break PDF text from Safari and Firefox (178 mismatches); unique names `uXXXX.<n>` work | MEASURED (PostScript text; the drawn output is simulated) | RT8-N; invariants 4c and 12 and a PostScript test added; Apple FontValidator 0 failures and 0 warnings on all three TTFs [D62; research/RT8-names.md] | Ch. 6, Ch. 7 §7.2.4 |
 
 The multi-board fallback for engines that cap context was built and verified (13 configurations on HarfBuzz and
 CoreText; exhaustive at W = 3 with 3 boards, 2,464,200 cases) and gave a speed gain of only 1.1 to 1.4 times at
@@ -73,8 +76,9 @@ Collected so that the summary cannot be read more strongly than the evidence:
   match to the span of the outer match [research/02 §6; research/04 §1.2]. No D-entry for Windows exists [v2 §11].
 - **No Android test, no test inside TextEdit, Pages or Keynote** (engine-level CoreText tests pass; the apps were
   not tried) [PLAN §6; v2 §11].
-- **Only one Safari version was tested.** The release build passed in real Safari 17.6 (macOS 14.6.1), 86 / 86,
-  and in WebKit (Playwright, 86 / 86) and macOS CoreText; other Safari versions are untested.
+- **Only one Safari version was tested.** The v3.2 release build passed in real Safari, 103 / 103 (the report's
+  user-agent string records Safari 17.6; no report records the macOS version), in WebKit (103 / 103) and in macOS
+  CoreText (3,580 / 3,580); other Safari versions are untested [D63; report: browsers.json].
 - **The independence of the engines is limited.** hb-shape, uharfbuzz, Chrome and Firefox are one engine at
   different versions and wrappers. CoreText is the only independent implementation tested [RT3-11; Ch. 2 §2.1].
 - **No performance comparison against any other way of adding.** No JavaScript or native baseline was measured,
@@ -242,11 +246,11 @@ past the point (PROVEN, elementary: the remainders mod d take at most d values, 
 10 modulo the part of d prime to 10).
 
 **v3.0 (released 2026-12-24, tag `v3.0`, D56 to D61).** The three D46 prototypes were re-built
-on the v2.1 engine, measured, and merged: tiered rods for + and − (a 29-rod short tier; growth 48.25 → 13.25 times; the
-HarfBuzz 2.x packed-line limit is gone), the `=?` mark (+2 glyphs, +44 B) and division by a two-digit divisor (K = 2,
+on the v2.1 engine, measured, and merged: tiered rods for + and − (a 29-rod short tier; growth 48.25 → 13.25 times; all 172
+packed test lines pass on HarfBuzz 2.6.4, against 170 in v2.1), the `=?` mark (+2 glyphs, +44 B) and division by a two-digit divisor (K = 2,
 an exact decimal with a bar or 8 cut digits and `…`; worst growth 59.6 times, where K = 3 gives 68.8 and K = 4 78.0
 against a 64-times target). Chapter 4 §4.14 gives the constructions, Chapter 5 §5.3.1 the figures, and Chapter 5 §5.6.1
-the proof re-run. Real Safari and DirectWrite were not run on it. What stays future work: division by three or more
+the proof re-run. The release candidate's full run with real Safari was ALL GREEN [D61]; DirectWrite was not run. What stays future work: division by three or more
 digits (it needs a restructured grid; at K = 3 the grid exceeds the growth target), precedence, brackets, a proof of
 the long tier at W = 160, and a cheaper MUL_CSA for the O(q N²) cost of products [v2 §12; research/v2-multiply §7].
 The v3.0 statement that division by three digits needs a restructured grid was met in v3.1.

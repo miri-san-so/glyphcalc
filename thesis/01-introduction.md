@@ -1,5 +1,10 @@
 # Chapter 1. Introduction
 
+This chapter states the idea and the research question: what can a deployed text-shaping engine compute? The
+benchmark is a font that does arithmetic while the text is shaped. The chapter explains why arithmetic is a useful
+benchmark, sets the scope of the claims and lists the contributions with their evidence. Section 1.6 says what the
+released v3.2 font does, and Section 1.7 is a reading guide.
+
 Source convention: `[research/NN §x]` is a research file, `[Dn]` a DECISION-LOG entry, `[RTn-m]` a red-team
 objection, `[PLAN §x]` the project plan, `[v1 §x]` and `[v2 §x]` the version documents in `docs/versions/`.
 Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. Numbers are those of the v3.2
@@ -142,10 +147,10 @@ that no later chapter has to be read with a larger claim in mind.
 - **The model is of engines, not of OpenType** [RT3-8].
 - **Not tested on DirectWrite.** No Windows machine has run these fonts. Word and native Windows applications
   are therefore unsupported until tested [research/02 §6; D15; v2 §11].
-- **Safari is one version.** The release evidence is CoreText through a Swift harness (3,163 of 3,163 oracle checks
-  per font; 3,154 of 3,154 glyph streams identical to HarfBuzz), WebKit in Playwright (86 of 86) and real Safari 17.6
-  (macOS 14.6.1) on the release build (86 of 86) [D54; report: coretext-*.json, browsers.json]. Other Safari and macOS
-  versions are untested.
+- **Safari is one version.** The v3.2 release evidence is CoreText through a Swift harness (3,580 of 3,580 oracle
+  checks per font, glyph streams identical to HarfBuzz), WebKit through `WKWebView` (103 of 103) and real Safari on the
+  release build (103 of 103; its user-agent string records Safari 17.6) [D63; report: coretext-*.json, browsers.json].
+  No report records the macOS version. Other Safari and macOS versions are untested.
 - **A wrong answer is possible in one way that cannot be removed.** If a host splits the shaping run inside the
   first number, the font sees a valid-looking suffix and shows a plausible wrong sum. No font can see across a
   style change. The project ships a second font (Strict) that turns such splits into "no result", and states the
@@ -271,14 +276,20 @@ covered glyphs and 11 look-alike points, the written-answer guard, prose equalit
 are in these numbers.
 
 **v3.0 (released 2026-12-24, tag `v3.0`).** On top of v2.1: tiered rods make + and − 3.6
-times cheaper in growth (13.25 times instead of 48.25) and remove the HarfBuzz 2.x packed-line limit; the mark `=?` shows
+times cheaper in growth (13.25 times instead of 48.25) and pass all 172 packed test lines on HarfBuzz 2.6.4 (v2.1: 170) [D56]; the mark `=?` shows
 that an expression was recognised and got no result; ÷ takes a divisor of one or two digits, with the exact decimal (the
 repetend barred) or 8 cut digits and `…` (`1000/37=27.0̅2̅7̅`, `1/97=0.01030927…`); a keycap or VS16 inside an operand makes
 the text inert; the + / − engine is proven for operands up to 8 digits relative to a HarfBuzz 15.0 model. The font has
-4,004 glyphs and 163 lookups (Regular WOFF2 58,100 B). All-green `run_all.sh --parallel` on `8f0acb4`: HarfBuzz
+4,005 glyphs and 163 lookups (Regular WOFF2 58,592 B).¹ All-green `run_all.sh --parallel` on `8f0acb4`: HarfBuzz
 471,949 of 471,949 Regular cases, CoreText 3,580 of 3,580, 378,122 forced-abort shapings on six real versions with 0
-wrong, 20,237 of 20,237 reachable mappings. Real Safari and DirectWrite were not run. Chapter 4 §4.14 describes the
+wrong, 20,237 of 20,237 reachable mappings. The release candidate's full run with real Safari was ALL GREEN [D61];
+DirectWrite was not run. Chapter 4 §4.14 describes the
 mechanisms and Chapter 5 §5.3.1 gives the figures. The tables above describe v2.1.
+
+¹ *Note on sources.* D58 gives 4,004 glyphs, GSUB 303,166 B and WOFF2 58,100 B for v3.0. Those figures were measured on
+an earlier build of the grid branch. This thesis uses the compiled release font's figures from `docs/releases/v3.0.md` and
+`glyphcalc/build/*.stats.json` at the `v3.0` tag: 4,005 glyphs, GSUB 303,168 B, WOFF2 58,592 B (D61: the release WOFF2 is also larger
+than the release candidate's 58,228 B because of the `name` strings).
 
 **v3.1 and v3.2 (released 2026-12-24; D62, D63).** The state of the font that this thesis describes, from
 `docs/releases/v3.2.md`:

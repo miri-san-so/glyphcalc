@@ -14,14 +14,14 @@ Status of the chapters in this folder:
 
 | Chapter | File | Status |
 |---|---|---|
-| 1 Introduction | `01-introduction.md` | drafted; summary, contributions C5 to C9 and the v3.2 state added |
-| 2 Background and prior art | `02-background.md` | drafted; Section 2.6 (formats, sanitizer, budgets, `post` names) added for v3 |
-| 3 Model and theorems | `03-model-and-theorems.md` | drafted; Section 3.11 (the formal proof of + and −) and Section 3.12 (division capacity, Proposition 8) added |
-| 4 Constructions | `04-constructions.md` | drafted to Section 4.11 at v2.0; Sections 4.12 to 4.16 (tiered rods, the `=?` mark, the division grid, compaction, subtable order) are being written by another agent |
-| 5 Implementation and verification | `05-implementation-and-verification.md` | drafted at v2.0 (D54); the formal proof, the red-team history and reproducible builds are being added by another agent; DirectWrite placeholder remains |
-| 6 Engine limits | `06-engine-limits.md` | drafted at v2.0; owned by another agent for v3 |
-| 7 Ethics and dual use | `07-ethics.md` | drafted; Section 7.2.4 (print-path hazard, `=?`, hidden characters) added for v3 |
-| 8 Conclusion and open problems | `08-conclusion.md` | updated to v3.2: results 12 to 16, negative results (Section 8.2.1), open problems 8 and 9, v3.1 and v3.2 paragraphs, red-team round 4 (RT8, RT8-N, RT9) |
+| 1 Introduction | `01-introduction.md` | at v3.2: orientation, summary, contributions C1 to C9, the v3.2 state (Section 1.6); Sections 1.1 to 1.4 and 1.7 keep v2.0 figures where marked |
+| 2 Background and prior art | `02-background.md` | at v3.2: Section 2.6 (formats, sanitizer, budgets, `post` names) added for v3 |
+| 3 Model and theorems | `03-model-and-theorems.md` | at v3.2: Section 3.11 (the formal proof of + and −) and Section 3.12 (division capacity, Proposition 8) |
+| 4 Constructions | `04-constructions.md` | at v3.2: Sections 4.1 to 4.11 at v2.0 (v2.0 release candidate streams); Section 4.3.1 (the pipeline at v3.2) and Sections 4.12 to 4.16 (tiered rods, the `=?` mark, the division grid, compaction, subtable order) on the v3.2 fonts; Sections 4.17 and 4.18 updated |
+| 5 Implementation and verification | `05-implementation-and-verification.md` | at v3.2: results at v3.2 first (Section 5.3.1), v2.0 and v3.0 kept as history; red-team history RT1 to RT9 (Section 5.2.16), reproducible builds (5.2.17), the glyph-ID map (5.2.18), the formal proof (5.6); DirectWrite stated as not run (5.2.13) |
+| 6 Engine limits | `06-engine-limits.md` | at v3.2: Sections 6.1 to 6.10 at v2.0; rows 28 to 35 of the table and Section 6.11 (limits learned in v3.0 to v3.2) added |
+| 7 Ethics and dual use | `07-ethics.md` | at v3.2: Section 7.2.4 (print-path hazard, `=?`, hidden characters) added for v3 |
+| 8 Conclusion and open problems | `08-conclusion.md` | at v3.2: results 12 to 16, negative results (Section 8.2.1), open problems 8 and 9, v3.1 and v3.2 paragraphs, red-team round 4 (RT8, RT8-N, RT9) |
 
 **Assembly.** The full thesis is built by `thesis/build_thesis.py`. It concatenates `00` to `08` into `thesis/build/thesis.md` and
 renders `thesis/build/thesis.html` with a table of contents. Run `python3 thesis/build_thesis.py` (add `--check` to print the
@@ -84,6 +84,10 @@ sizes). `thesis/build/` is not committed.
   distance R+t+2 (Lemma 4.7), signed accumulator and NORMALIZE (Claims 4.8, 4.9), hyphen guard, run-split
   residuals [D52, D53; RT5]. Constructions kept on paper or as fallbacks (theory adder, conveyor, multi-board,
   two-view multiplier, D30 grid) [D28, D30, D32, D33].
+- v3 constructions on the v3.2 fonts: tiered rods for + and − (Section 4.12; D56), the `=?` mark (4.13; D57), division by
+  two and three digits in a raster grid with the trims, and why K = 4 misses the design targets (4.14; D58, D62), GSUB
+  compaction and unique short glyph names (4.15; D62), and subtable order with RT9's static exclusion check and the
+  divisor-sized grid that was not built (4.16; D63).
 
 ## Chapter 5. Implementation and verification (drafted: `05-implementation-and-verification.md`)
 
@@ -107,8 +111,9 @@ sizes). `thesis/build/` is not committed.
 - Formal verification route: decidable equivalence of rational transductions; the product construction is not
   carried out, but + / − is proven by symbolic simulation relative to a HarfBuzz 15.0 model (§5.6.1) [RT3-10;
   research/05 Corollary 2c; research/v3-proof.md].
-- Open placeholders: `[[v2: Windows DirectWrite results]]` (no Windows data exists). Filled for the release
-  candidate: syntax-extension tests, the red-team rounds (RT4 and RT5; D54 adopted and verified), final numbers (D54, verified).
+- No placeholder remains: DirectWrite is stated as not run (Section 5.2.13). v3.2 additions: results at v3.2 (Section 5.3.1),
+  the red-team history RT1 to RT9 (Section 5.2.16), reproducible builds (5.2.17), the glyph-ID map (5.2.18) and the proof
+  re-runs on v3.0, v3.1 and v3.2 (Section 5.6).
 
 ## Chapter 6. Engine limits (drafted: `06-engine-limits.md`)
 
@@ -117,7 +122,10 @@ sizes). `thesis/build/` is not committed.
 - CoreText's 128x growth cap and its other cutoffs.
 - Run-splitting rules per browser, the Arabic double application, Chrome's reshaping of edited text, and
   `morx` disabling GSUB.
-- One summary table: limit, engine, how it fails, defence.
+- One summary table: limit, engine, how it fails, defence (35 rows; rows 28 to 35 are v3).
+- Limits learned in v3.0 to v3.2 (Section 6.11): the 8-walk subtable budget (a design margin under the sanitizer's 16,384) and
+  what it did to K, op budgets at v3, the CoreText cap of 128x and the 64x target, PostScript glyph names and FontValidator,
+  `post` format 3, WebKit layout gaps, HarfBuzz 2.6.4 packed-line windows, per-subtable cost.
 
 ## Chapter 7. Ethics and dual use (drafted: `07-ethics.md`)
 
@@ -137,12 +145,13 @@ sizes). `thesis/build/` is not committed.
 - Future work: long division in a raster grid (conjectured), precedence and brackets (design only)
   [PLAN §4; research/05 §7, §8].
 - v3.0 released 2026-12-24 (D56 to D61): tiered rods (W1 = 20), `=?`, ÷ by two digits (K = 2), the keycap fix and the proof
-  re-run, with RT6/RT7 (ch4 §4.14, ch5 §5.3.1, ch6 §6.3.6, ch8 §8.5 and §8.7).
+  re-run, with RT6/RT7 (ch4 §4.12 to §4.14, ch5 §5.3.3, ch6 §6.3.6, ch8 §8.5 and §8.7).
 - v3.1 (D62): K = 3, trims, compaction, unique glyph names. v3.2 (D63): frequency subtable order, division 30 to 50% faster.
   Negative results: K = 4, the divisor-sized grid, shared names, post format 3, compression limits (Section 8.2.1).
 - Open: DirectWrite; precedence and brackets; the multi-board fallback; a formal proof for × and ÷; the long-tier proof at W = 160.
 - What was not shown, platform limits, limits of the tests, lessons (D32, D37, D38, D42, D51), and the two
-  red-team rounds on the finished fonts (RT4: D48 to D51; RT5: D54, verified; RT6 and RT7 on v3: D60).
+  red-team rounds on the finished fonts (RT4: D48 to D51; RT5: D54, verified; RT6 and RT7 on v3.0: D60; RT8 and RT8-N on v3.1:
+  D62; RT9 on v3.2: D63).
 
 ---
 
@@ -176,11 +185,11 @@ sizes). `thesis/build/` is not committed.
    §3.11, Chapter 5).
 6. **Multi-digit division with exact decimals in GSUB**: divisors of up to 3 digits, the repetend barred, or 8 cut digits and `…`
    (D58, D62; Chapter 4 §4.14).
-7. **The sanitizer subtable budget as the binding resource**: K = 3 fits only with trims and compaction, K = 4 does not
-   (Proposition 8; Chapter 3 §3.12, Chapter 4 §4.15).
+7. **The sanitizer subtable budget as the binding resource**: K = 3 fits the design targets (64x growth, 8 sanitizer walks)
+   only with trims and compaction, K = 4 does not (Proposition 8; Chapter 3 §3.12, Chapter 4 §4.14.7 and §4.15).
 8. **Subtable order as a performance lever**: frequency order gave 30 to 50% faster division with identical output (D63;
    Chapter 4 §4.16).
-9. **The shipped-font hazards of glyph names**: repeated post names break PostScript printing and Apple FontValidator, no names
+9. **The shipped-font hazards of glyph names**: repeated post names break PostScript output and Apple FontValidator, no names
    break PDF text; unique names work (D62, RT8-N; Chapter 6, Chapter 7 §7.2.4).
 
 Not claimed: Turing completeness (it is not), arbitrary-size numbers (every font has a maximum N), speed

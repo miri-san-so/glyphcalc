@@ -127,10 +127,11 @@ RT1 lists mitigations that exist and are rarely deployed [RT1 objection 7]:
 Two parts of the v3 work bear on this chapter. Both are short; neither changes the position of Section 7.2.2.
 
 **A font can mislead a printed document through its glyph names.** In the red team of the planned v3.1 glyph names
-(RT8-N), a font whose hidden glyphs shared post names printed wrongly. Quartz turns each embedded subset into a Type 42
-PostScript font keyed by glyph name, and the last definition of a repeated name wins. With repeated names, `129+871=1000`
-printed as `129+871=` followed by a row of underlined `1`s (91 of 142 PostScript runs wrong), and results vanished or
-turned into `=?` tails in other runs. The same font drew correctly on screen and in PDF text [research/RT8-names.md §0, F1;
+(RT8-N), a font whose hidden glyphs shared post names produced wrong PostScript output. Quartz turns each embedded subset
+into a Type 42 PostScript font keyed by glyph name, and the last definition of a repeated name wins. With repeated names,
+`129+871=1000` would print as `129+871=` followed by a row of underlined `1`s (91 of 142 PostScript runs wrong), and
+results would vanish or turn into `=?` tails in other runs. The PostScript files were generated and measured; what a
+printer would draw was simulated from PostScript's `def` rule, because no PostScript interpreter or printer was used. The same font drew correctly on screen and in PDF text [research/RT8-names.md §0, F1;
 D62]. Apple FontValidator, which Font Book runs on install, also rejected that font [research/RT8-names.md F2].
 
 This bears on the chapter in two ways. First, it is an instance of the deception primitive of Section 7.2.1 that arose by
@@ -217,7 +218,7 @@ design is complete, and it does not claim that browser vendors will adopt it.
 | Deception | Visible marking of computed digits; honest scope; dual-use section; no lying demos; money in system fonts | RT1-7; PLAN §8 |
 | Wrong answers from run splits | Strict font; documented host rules; the default is Regular by the user's choice | RT1-1; D-log |
 | Why the research exists | Question is about what deployed engines compute and where they diverge, a security-relevant topic | RT3-14 |
-| Printed output differs from screen and PDF text | Found by red team (RT8-N, PostScript), fixed with unique glyph names and a PostScript test; a validator should check more than one output path (inference) | RT8-N; D62 |
+| PostScript (print) output differs from screen and PDF text | Found by red team (RT8-N, PostScript text measured, drawing simulated), fixed with unique glyph names and a PostScript test; a validator should check more than one output path (inference) | RT8-N; D62 |
 | A recognised expression with no result | Shown as `=?` since v3.0; visual only, with the limits listed in Section 7.2.4 | D57; D60 |
 | Flagging fonts that insert digits | Proposed in PLAN §8; elaboration here is the thesis's own and untested | PLAN §8 |
 

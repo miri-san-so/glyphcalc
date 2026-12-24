@@ -1,5 +1,11 @@
 # Chapter 4. Constructions
 
+This chapter describes how the font computes. It covers the front end that recognises an expression, the rods for
++ and −, the multiplication grid, one-digit division, the back end that reveals the result, the guards and the
+fail-closed design. Sections 4.12 to 4.16 add the v3 constructions: tiered rods, the `=?` mark, division by two and three
+digits in a raster grid, GSUB compaction and subtable order. Each construction comes with a worked example and its
+measured cost.
+
 Source convention, as in the other chapters: `[research/NN §x]` is a research file, `[Dn]` a DECISION-LOG
 entry, `[RTn-m]` a red-team objection. In this chapter `[v1 §x]` and `[v2 §x]` are `docs/versions/v1.md` and
 `docs/versions/v2.md`, and `[code: f]` is the function `f` in `glyphcalc/src/gsub_program.py`, the generator
@@ -1583,7 +1589,7 @@ Python oracle.
   the very start of a run no longer computes. Residuals documented, not fixed: an uncovered character (CJK, emoji)
   still ends the run (`字 -3+5=` computes), Firefox's unsigned no-break-space split, an 8-letter word look-back,
   and `(2+3) = 5+1=`. The orchestrator's full run on merged main `5d98de4` was ALL GREEN.
-- **Untested:** DirectWrite (Chapter 5 §5.5). Real Safari 17.6 passed on the release build (86 / 86).
+- **Untested:** DirectWrite (Chapter 5 §5.5). Real Safari passed on the v2.0 release build (86 / 86) [D54].
 
 ---
 
@@ -2025,7 +2031,7 @@ then showed `▮▮▮▮▮1`, a misleading number of digits. This added a rule
 block only if its revealed form draws a character.** The sealed marker draws three small squares, which cannot be read as
 a digit or a point [D58; research/v3-div-v2.md §1.4, §1.6].
 
-### 4.14.7 K = 2 to K = 3, the trims, and why K = 4 is impossible
+### 4.14.7 K = 2 to K = 3, the trims, and why K = 4 does not fit
 
 **What limits K.** Two resources: the growth of the line (CoreText skips every later lookup beyond 128 times the input,
 and the design target is 64 times, D29), and the number of GSUB subtables (HarfBuzz's sanitizer keeps 8 walks only up to
@@ -2065,15 +2071,11 @@ the formula says.
 under 64 times but add subtables, and compaction keeps the subtables but not the growth. Section 4.15 describes the
 compaction.
 
-**Why K = 4 is impossible.** Two independent limits fail.
-
-1. *Growth.* The built K = 4 font has 72.4 times growth. The best that was found on paper is 64.8 times (324 glyphs for
-   `1/10=`), if the null slots and quotient rods were also sized to |A| (−38 glyphs). That is still over 64. It is also
-   the only route to K = 4 that was seen, and it needs per-|A| rules, about 20 times the read rules, because QREAD, RREAD
-   and FREAD read these glyphs at constant distances [research/v3-compact.md §2.1; ESTIMATE for the paper figure]. The
-   built figure is 72.4 and the paper figure is 64.8; both are above the target of 64 and below the cap of 128.
-2. *Subtables.* The built K = 4 font has 2,082 subtables, over 2,048, so it loses the eighth sanitizer walk (7 walks)
-   [research/v3-compact.md §2.2; D62]. Four-digit divisors therefore show nothing.
+**Why K = 4 does not fit.** It misses both design targets; Chapter 3 §3.12 derives the bound (Proposition 8). The built
+K = 4 font has 72.4 times growth, and 64.8 times on paper with one more trim (ESTIMATE), against the target of 64; both are
+below CoreText's cap of 128. It has 2,082 subtables, over the 2,048 that keep 8 sanitizer walks (the sanitizer itself
+fails only at 16,384) [research/v3-compact.md §2.1, §2.2; D62]. The project ships neither, so four-digit divisors show
+nothing. K = 4 is therefore excluded by the targets the project set, not by an engine limit.
 
 **The margin at K = 3.** The shipped font has 58 subtables below the limit (1,990 of 2,048, 12.15% of the cap). A
 feature that adds more loses a walk [D62].
@@ -2216,8 +2218,8 @@ v3.1 also changed the glyph names, for size and for tools. Every glyph that the 
 code point it stands for plus a counter (`u0020.1`, `u0031.43`); the part before the dot keeps PDF text extraction working
 (D49 C-1), and every name is unique. This saves about 1.6 KB of WOFF2 against v3.0-style names (RT8-N: 1.4 to 2.1 KB). Two
 cheaper schemes were **rejected after red-teaming**: shared names (every non-cmap glyph `uniXXXX`, repeated; about −4 KB)
-make PostScript output draw the last glyph of a repeated name (`129+871=1000` printed as `129+871=` plus a row of `1`s, 91
-of 142 runs wrong) and make Apple FontValidator reject the font; post format 3 (no names) saves 5.1 to 5.4 KB but breaks PDF
+make PostScript output draw the last glyph of a repeated name (`129+871=1000` would print as `129+871=` plus a row of `1`s, 91
+of 142 runs wrong; the PostScript was measured, the drawing simulated) and make Apple FontValidator reject the font; post format 3 (no names) saves 5.1 to 5.4 KB but breaks PDF
 text from Safari and Firefox (178 mismatches). The build writes a glyph-ID map (`<font>.glyphids.json`, never shipped) that
 the tests read by glyph ID [D62; research/RT8-names.md]. This is also why the streams in this chapter are named from that map.
 
@@ -2370,8 +2372,6 @@ rejected, with the number that rejected them.
 | ÷ by a 2-digit divisor, one transducer pass | O(1) | CONSTRUCTED; not the shipped route | about 5k glyphs and 1 MB of GSUB. The shipped divisor of 2 or 3 digits is the multi-pass grid of Section 4.14 (v3.0, v3.1) | research/06 §5.2; D58 |
 | Long division | 4N + 7 or ≈ 9·W | CONSTRUCTED on paper; **shipped from v3.0 as a raster grid for divisors of 2 and 3 digits** (a constant number of passes: 18 lookups under `rlig` and one display lookup) | the paper version's pass count and time; the shipped grid trades them for glyphs (5K + 14 per phase) | research/06 §5.3; research/05 §7; D58, D62 |
 | SRT division in a raster grid | ≈ 7 to 8 | CONJECTURED | selection table and normalisation of B | research/05 §7 |
-
----
 | Division by 4 digits (K = 4) | – | built as a variant | 72.4 times growth on `1/10=` (target 64), 64.8 times even on paper with every trim; 2,082 subtables (over 2,048) | research/v3-compact.md §2; D62 |
 | Divisor-sized grid, separate K = 2 grid ("sized") | – | built (grid-a) | 2,422 subtables, over 2,048 (6 walks); the shared K = 2 dummy column fits but gains 3 to 4% | research/grid-a.md; D63 |
 | Divisor-sized grid, narrow blocks (grid-b design B) | – | not built | needs about 760 more subtables (about 2,750; ESTIMATE); no ignore flag can hide a column | research/grid-b.md §3; D63 |
@@ -2390,8 +2390,8 @@ rejected, with the number that rejected them.
 | + and − correct for all operands up to W = 169 digits | PROVEN (sketch); VERIFIED-EMPIRICALLY (suites, CoreText) |
 | Lemma 4.5: grid distances N+2, N+1 and 2N+2 | PROVEN |
 | Claim 4.6: carry-save invariant, cell sums at most 99 | PROVEN |
-| × correct for 1 ≤ p, q ≤ N = 20 | PROVEN (sketch); VERIFIED-EMPIRICALLY (exhaustive 3 × 2 digits, all length pairs, 3,000 random, CoreText) |
-| ÷ by one digit correct for A ≤ N | PROVEN (sketch); VERIFIED-EMPIRICALLY |
+| × correct for 1 ≤ p, q ≤ N = 20 | ARGUED on paper (proof sketch; no formal proof, Chapter 3 §3.11 covers only + and −); VERIFIED-EMPIRICALLY (exhaustive 3 × 2 digits, all length pairs, 3,000 random, CoreText) |
+| ÷ by one digit correct for A ≤ N | ARGUED on paper (proof sketch; no formal proof); VERIFIED-EMPIRICALLY |
 | Layout safety: no read leaves its expression | ARGUED per lookup; exercised by multi-expression suites |
 | Column locality: behaviour depends on digit values and local state, not on width | ARGUED; mapping-level reachability in D44 |
 | Fail-closed per expression on HarfBuzz and CoreText | ARGUED; VERIFIED-EMPIRICALLY (80d0e45: 0 WRONG in 15,626 forced aborts per style; release candidate: 0 WRONG in 4,115 and 4,102 uharfbuzz aborts and 139,561 budget-cut shapings on six HarfBuzz versions (141,092 at the pre-D54 RC); controls 790 and 5,948 WRONG) |
@@ -2410,7 +2410,7 @@ rejected, with the number that rejected them.
 | Division by one to three digits is correct for A up to 20 digits, with the 8-digit cut rule | VERIFIED-EMPIRICALLY (`test_div_v2` 150,110 lines per style; every A and B in 0 to 999, 2,000,000; RT8 about 530,000 against `Fraction`) |
 | The first repeated remainder gives the shortest repetend (Section 4.14.5) | PROVEN (arithmetic fact); the font agrees by exhaustive test |
 | A cut decimal never shows a digit without its marker (Section 4.14.6) | ARGUED (research/v3-div-v2.md §4.1); VERIFIED-EMPIRICALLY (0 WRONG in 770,969 K = 2 cuts, 0 in 17,283 K = 3 shapings, 24 engine sweeps) |
-| K = 4 is impossible (72.4 times built; 64.8 times on paper; 2,082 subtables) | MEASURED (built figures); ESTIMATE (the paper figure) |
+| K = 4 misses the design targets (72.4 times built; 64.8 times on paper; 2,082 subtables) | MEASURED (built figures); ESTIMATE (the paper figure) |
 | GSUB compaction changes no shaping | VERIFIED-EMPIRICALLY (911,565 shapings, 0 differences; 182,741 cuts on six engines, 0); not a theorem, and HarfBuzz 15.2's format 2 path is measured, not proven |
 | Reordering subtables inside a group of mutually exclusive rules cannot change a result (Section 4.16.2) | PROVEN (first-match semantics); for the shipped fonts a mechanical check of the premise: 12,061 reordered pairs, 0 conflicts (RT9 H1) |
 | v3.2 divides 30 to 50% faster than v3.1 on short dividends; about 28% on a 20-digit dividend | MEASURED |

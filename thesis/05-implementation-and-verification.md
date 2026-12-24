@@ -548,7 +548,8 @@ division grid; Chapter 6, Section 6.11.1 tells the story.
 
 Chrome 159 and Firefox 151 run headless with throwaway profiles. WebKit is the system engine through a `WKWebView`
 snapshot tool; real Safari runs in one extra window and **was run in the report this chapter reads**
-[report: browsers.json]: real Safari 17.6 (macOS 14.6.1) passed 86 / 86 width rows on the release build.
+[report: browsers.json]: real Safari passed 86 / 86 width rows on the v2.0 release build [D54]. At v3.2 the report records
+the user-agent string `Version/17.6`, so the Safari of that run was 17.6.
 
 **Width checks** (`tests/browser/make_test_page.py`, `run_browsers.py`). The test page has 97 rows (62 at 80d0e45, D43): 81 width rows, 8 "correct or blank" rows, 6 look-only rows and 2 rows of
 check type `width-not-webkit`, counted from `tests/browser/make_test_page.py`. A "width" row
@@ -915,8 +916,8 @@ fonts); the pre-D50 abort control; forced-abort safety (Regular, Strict); its v1
 pairs; HarfBuzz Regular and Strict; the independent outline decoder; browsers (Chrome, Firefox, WebKit, Safari, with screenshots);
 the PDF text layer; and Chrome live typing with its negative control [run_all log]. The font build comes before them and is not one
 of the 22. Engines: uharfbuzz with HarfBuzz 15.0.0 in process, six engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0 in the
-matrix, Chrome 159, Firefox 151, WebKit through `WKWebView`, real Safari 17.6 [reports]. No report records the operating
-system; the machine was the Mac of the earlier runs, macOS 14.6.1 by `sw_vers` at the time of writing. The release fonts
+matrix, Chrome 159, Firefox 151, WebKit through `WKWebView`, real Safari 17.6 (from the user-agent string in browsers.json) [reports]. No report records the operating
+system version; the browsers' user-agent strings give a frozen `Mac OS X 10_15_7`, which is not the real version. The release fonts
 (Version 3.200) were built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical to the committed ones (Section 5.2.17).
 
 | Check | Regular | Strict | Source |
@@ -980,8 +981,8 @@ Earlier releases follow as history. The tables below were not recomputed.
 ### 5.3.2 Results at v2.0 (D54, `5d98de4`)
 
 All counts are for the v2.0 release (main `5d98de4`, D54; reports from the orchestrator's full run of `sh tests/run_all.sh`, ALL GREEN in 2,415 s). "Report" files are
-in `glyphcalc/tests/reports/`. Machine: macOS 14.6.1, uharfbuzz with HarfBuzz 15.0.0 in process, `hb-shape` 14.2.1,
-Chrome 159, Firefox 151, WebKit through `WKWebView` (Safari 17.6 engine). Real Safari 17.6 was run on the release build. Results
+in `glyphcalc/tests/reports/`. Machine: one Mac (the report does not record the macOS version), uharfbuzz with HarfBuzz 15.0.0 in process, `hb-shape` 14.2.1,
+Chrome 159, Firefox 151, WebKit through `WKWebView`. Real Safari was run on the release build (the v2.0 report records no Safari version). Results
 from the 80d0e45 build are labelled. The release fonts (Version 2.000, `SOURCE_DATE_EPOCH=1798000000`) differ from the tested fonts only in the head and name tables.
 
 | Check | Regular | Strict | Source |
@@ -1018,7 +1019,7 @@ from the 80d0e45 build are labelled. The release fonts (Version 2.000, `SOURCE_D
 | Chrome, width rows passed (one test page, not split by font) | 97 / 97 | | browsers.json |
 | Firefox, width rows passed | 95 / 95 | | same |
 | WebKit, width rows passed | 86 / 86 | | same |
-| Real Safari 17.6 (macOS 14.6.1, release build) | 86 / 86 | | same |
+| Real Safari (release build; version not recorded at v2.0) | 86 / 86 | | D54 |
 | PDF text layer, each of Chrome, WebKit, Firefox (5.2.10) | 26 / 26 | 17 / 17 | pdf-text.json |
 | Chrome live typing: genuine cases / control cases failing | 82 pass, 0 genuine failures; 32 control failures (GLUE removed) | | live-typing.json |
 
@@ -1133,7 +1134,7 @@ the chain passes (backtracks up to 175 glyphs) add to the questions (Section 5.2
 
 **2. Safari is one version.** Real Safari 17.6 passed 103 / 103 on the v3.2 release build (86 / 86 at v2.0). The other
 evidence for Apple's engines is WebKit through `WKWebView` (103 / 103) and CoreText (3,580 / 3,580) [report: browsers.json,
-coretext-*.json]. Safari 17.6 is one version, and the host is one macOS (14.6.1 by `sw_vers`; no report records it); newer
+coretext-*.json]. Safari 17.6 is one version, and the host is one macOS, whose version no report records; newer
 CoreText may differ. RT8-k3 ran WebKit 26 through Playwright and found a layout gap that Safari 17.6's rows do not show
 (Chapter 6, Section 6.11.6).
 

@@ -13,7 +13,7 @@ and the text either shows unanswered or shows an intermediate state. That is the
 research result and not only an engineering note.
 
 Engines and versions referred to: HarfBuzz 2.6.4 to 15.2.0 (hb-shape 14.2.1 and uharfbuzz 15.0.0 for most
-tests), Chrome 159, Firefox 151, Safari 17.6 on macOS 14.6.1 and CoreText [research/01 §1; research/02;
+tests), Chrome 159, Firefox 151, Safari 17.6 and CoreText (research/02 records macOS 14.6.1 for its own runs) [research/01 §1; research/02;
 research/03; RT2]. DirectWrite was **not tested**.
 
 ---
@@ -58,7 +58,7 @@ research/03; RT2]. DirectWrite was **not tested**.
 | 32 | `post` format 3 (no names) breaks PDF text copy from Quartz PDFs | Safari and Firefox on macOS | 178 mismatches; WebKit 10 of 31 lines, PDFKit 0 of 31 | Yes | Names kept (Section 6.11.5) | D49 C-1; v3-size; D62 |
 | 33 | WebKit sizes a line from words shaped one at a time | WebKit 26 (Playwright); not shown in the Safari 17.6 rows | Blank space after a result that was computed only in the per-word measure: `12/345= 6` laid out as 20 cells for 9 drawn | Yes | None in the font; cosmetic (Section 6.11.6) | RT8-k3 K5 |
 | 34 | HarfBuzz 2.6.4 output cap shows windows of failing packed-line lengths | HarfBuzz 2.6.4 | Fail-closed blank lines at some counts, correct at others (`12345678901234567890/77=`: 16 of 80 counts) | Yes | Documented; nothing wrong is shown (Section 6.11.7) | RT8-k3 K4, K6; D62 |
-| 35 | **Subtable order changes time, not ops**: ops are charged per glyph and lookup, not per subtable tried | HarfBuzz (op counts checked on six versions) | Division 30 to 50% slower than needed when common cases come late in a lookup | n/a (speed) | Subtables in measured frequency order (v3.2) (Section 6.11.8) | grid-b; RT9; D63 |
+| 35 | **Subtable order changes time, not ops**: ops are charged per glyph and lookup, not per subtable tried | HarfBuzz (op counts checked on six versions) | Division time on short dividends falls by 30 to 50% (v3.1 to v3.2) when the common cases come first in a lookup | n/a (speed) | Subtables in measured frequency order (v3.2) (Section 6.11.8) | grid-b; RT9; D63 |
 
 ---
 
@@ -394,8 +394,8 @@ Where CoreText differs:
   release candidate the same 169 rods hold 160 integer and 8 fraction digits, and the operands are padded to
   F = 8 fraction glyphs first, so `1+1=` peaks at 193 glyphs (48.25×; Strict `=1+1=` 194 glyphs, 38.8×), still
   inside 64× [D52; D53; report: coretext-*.json]. The CoreText checks (3,163 / 3,163 lines per font, glyph
-  streams equal to HarfBuzz on 3,154 / 3,154) ran on macOS CoreText; real Safari 17.6 passed the in-page check on
-  the release build, 86 / 86 (Chapter 5).
+  streams equal to HarfBuzz on 3,154 / 3,154) ran on macOS CoreText; real Safari passed the in-page check on
+  the v2.0 release build, 86 / 86, and on v3.2, 103 / 103 (Chapter 5).
 - **10,240 UTF-16 unit cutoff** for raw CoreText typesetting; Safari and TextKit 1 are unaffected
   [research/02 §0.6].
 - **Space.** Safari breaks context at U+0020 even with `optimizeLegibility`; NBSP keeps it [research/02 §0.3].
@@ -581,15 +581,15 @@ third column. Two studies say no [docs/releases/v3.2.md; D63]:
 
 - grid-a: a separate K = 2 grid next to the K = 3 grid needs 2,422 subtables, over 2,048. 16,384 / 2,422 is 6.76, so six walks and
   not eight (arithmetic mine). A K = 2 dummy column inside the K = 3 grid fits (1,991 subtables) but gains only 3 to 4% for 44 new
-  glyphs and 0.6 KB. The grid-a file is not in this tree; its figures are quoted from D63 and the v3.2 notes.
+  glyphs and 0.6 KB [research/grid-a.md; D63].
 - grid-b: the cascade and the fill pass read at the row stride K + 3, and no ignore flag, mark filtering set or ligature skip can
   hide a column without hiding its value. A Type 8 subtable is one context, so one rule cannot serve two widths. Narrow copies would
-  need about 760 more subtables (ESTIMATE), about 2,750 against the limit of 2,048 [grid-b §0, §1, §3].
+  need about 760 more subtables (ESTIMATE), about 2,750 against the budget of 2,048 [grid-b §0, §1, §3].
 
 The same fixed read distances are why the null slots and the quotient rods stay sized for 20 digits: sizing them to the dividend
 would need about 20 times the read rules [v3-compact §2.1; D62, Deferred]. The consequence for the thesis is a general one. A
 substitution engine with no indexed access pays for every distinct read distance with a separate rule, and the sanitizer budget
-turns that into a hard limit on width, not only a slow build. INFERENCE: the same trade-off would apply to any font construction of
+turns that into a binding budget on width, not only a slow build. INFERENCE: the same trade-off would apply to any font construction of
 this kind on this engine, not only to division.
 
 **Risk.** Any feature that adds more than 58 subtables loses a walk, so the measurement must be re-run on every build
@@ -671,7 +671,7 @@ repeating (about 3,400 glyphs named `uni0020`), which saves 3.7 to 4.2 KB of WOF
 - **F1, WRONG.** A PostScript output (macOS `cupsfilter` or the Quartz PostScript context) turns each embedded subset into a
   Type 42 font whose `/CharStrings` dictionary is keyed by glyph name. With repeated names the dictionary has lines such as
   `/uni0020 10 def /uni0020 22 def`; the last definition wins, and every result, rod or pad glyph draws one glyph. `129+871=1000`
-  printed as `129+871=` plus a row of underlined `1`. 91 of 142 runs were wrong (551 glyphs, 287 overwritten keys on the Regular test
+  would print as `129+871=` plus a row of underlined `1`. 91 of 142 runs were wrong (551 glyphs, 287 overwritten keys on the Regular test
   page) against 0 of 142 for the default font. What a PostScript interpreter would draw is SIMULATED, since no interpreter was
   installed; the PostScript text is MEASURED.
 - **F2, tool reject.** Apple FontValidator 2.7 (the engine behind Font Book's validate and install check; macOS 14.6.1) rejected
@@ -679,7 +679,7 @@ repeating (about 3,400 glyphs named `uni0020`), which saves 3.7 to 4.2 KB of WOF
   0 warnings. Variants with unique names pass.
 
 What the existing suite did not see: PDF text and search were identical between the shared-name font and the default in Chrome,
-WebKit, Firefox, PDFKit, pdfminer, PDFium, pypdf and pdf.js [RT8-names, no-finding list]. A wrong printed result and a rejected
+WebKit, Firefox, PDFKit, pdfminer, PDFium, pypdf and pdf.js [RT8-names, no-finding list]. A wrong PostScript result and a rejected
 install were invisible to `test_pdf_text` at the time.
 
 The OpenType specification (1.9.1, the `post` chapter) lists the allowed characters (A to Z, a to z, 0 to 9, `.` and `_`) and a

@@ -1,5 +1,12 @@
 # Chapter 3. Model and theorems
 
+This chapter fixes a model of a deployed GSUB engine and states what the model can and cannot compute. Under bounded nesting a fixed font
+computes a rational function, so no font adds numbers of every length, and at a fixed width the number of passes is
+bounded below by how far each pass reads. The chapter also gives the constant-offset lemma behind the adder and the
+raster-scan lemma behind the multiplier. Section 3.11 reports the machine proof of + and − (operands up to 8 digits,
+relative to a validated HarfBuzz 15.0 model), and Section 3.12 derives why the division grid takes at most three divisor
+digits under the project's growth target.
+
 Source convention: `[research/05 §x]` is the theory report, which this chapter follows. `[Dn]` and `[RTn-m]`
 are DECISION-LOG entries and red-team objections. The first five status labels are copied from research/05;
 the sixth, ARGUED, is added by the thesis:
