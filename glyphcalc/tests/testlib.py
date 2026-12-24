@@ -136,6 +136,9 @@ class OperandWidths(int):
             value.division = division_form
             value.divisor = int(div_digits)
             value.div_trim = False
+            # v3.3: the grid mode (--div-grid) and whether KDIV_NULLS runs (--copy-null), set by load_display_map.
+            value.div_grid = constants.DIV_GRID_UNIFORM
+            value.null_pass = False
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -1114,6 +1117,11 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
                                payload.get(constants.DISPLAY_KEY_DIV_DIGITS) or 1)
         # v3.1: the grid trims (research/v3-compact.md); maps written before them have no key (no trims).
         widths.div_trim = bool(payload.get(constants.DISPLAY_KEY_DIV_TRIM, False))
+        # v3.3: a K > 1 map names its grid mode only when it is not the default; the null pre-pass shows as a
+        # top-level lookup (coverage_div.py models both).
+        if widths.divisor > 1:
+            widths.div_grid = payload.get(constants.DISPLAY_KEY_DIV_GRID, constants.DEFAULT_DIV_GRID)
+        widths.null_pass = constants.LOOKUP_KDIV_NULLS in payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, ())
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
