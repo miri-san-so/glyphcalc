@@ -852,3 +852,23 @@ v3-rc fonts before the merge (all three styles).
 divisions (§6.4 measured them on the v2.1 engine: 21.9%, and a blank line from 23 to 28 short divisions;
 ESTIMATE: unchanged, since tiers and REVEAL_EQ do not touch a division's buffer except as one more pass each);
 median shaping time of a grid division; real Safari; DirectWrite.
+
+## 12. v3.1: K = 3 is the default (branch `v3.1`, research/v3.1.md)
+
+Built with `--div-digits 3 --div-trim --compact-gsub all` (research/v3-compact.md §1 and §2). MEASURED on the
+shipped fonts (`SOURCE_DATE_EPOCH=1798000000`):
+
+| | v3.0 (K = 2) | v3.1 (K = 3, trims, compaction) |
+|---|---|---|
+| glyphs / lookups / subtables (Regular) | 4,005 / 163 / 2,042 | 4,126 / 164 / 1,990 |
+| GSUB (Regular) | 303,168 B | 317,464 B |
+| WOFF2 Regular / Strict / LCD | 58,592 / 58,912 / 58,888 B | 59,720 / 59,908 / 59,708 B |
+| sanitizer | 8 full walks, 12.46% of the cap | 8 full walks, 12.15% of the cap |
+| worst growth | 59.6× (`1/10=`) | 63.2× (research/v3-compact.md §2; target 64×) |
+
+`test_div_v2` at K = 3 on the shipped Regular and Strict: 150,110 lines each (random 3,000, lengths 180, edges 57,
+overflow 60, multi 300, every-b 1,980, exhaustive 134,200, context 1,980, `ss02` 8,353), 0 failures, 0 aborts.
+Reports: `research/artifacts/v3/div-v2/results/test_div_v2-v3.1-K3-{Regular,Strict}.json`. A four-digit B shows
+nothing (`5/1000=`).
+
+The full suite on the v3.1 fonts: research/v3.1.md §4 (ALL GREEN, 0 SKIPPED, 3,725 s wall).

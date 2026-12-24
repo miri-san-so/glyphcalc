@@ -1,0 +1,64 @@
+Regular uharfbuzz {'lines': 4020, 'outcomes': {'correct': 3575, 'WRONG': 445}, 'qmark_failures': 0, 'computes': 647, 'computes_differs_from_v30_control': 0}
+    {'input': '̀5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '̀ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '̀̀12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '̀112/373=', 'control_v30_computes': False}
+    {'input': '̀=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+    {'input': '́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '́́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '́112/373=', 'control_v30_computes': False}
+    {'input': '́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+Regular 2.6.4 {'lines': 4020, 'outcomes': {'correct': 3575, 'WRONG': 445}, 'qmark_failures': 0, 'computes': 647, 'computes_differs_from_v30_control': 0}
+    {'input': '̀5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '̀ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '̀̀12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '̀112/373=', 'control_v30_computes': False}
+    {'input': '̀=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+    {'input': '́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '́́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '́112/373=', 'control_v30_computes': False}
+    {'input': '́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+Regular 14.2.1 {'lines': 4020, 'outcomes': {'correct': 3575, 'WRONG': 445}, 'qmark_failures': 0, 'computes': 647, 'computes_differs_from_v30_control': 0}
+    {'input': '̀5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '̀ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '̀̀12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '̀112/373=', 'control_v30_computes': False}
+    {'input': '̀=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+    {'input': '́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '́́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '́112/373=', 'control_v30_computes': False}
+    {'input': '́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+Regular 15.2.0 {'lines': 4020, 'outcomes': {'correct': 3575, 'WRONG': 445}, 'qmark_failures': 0, 'computes': 647, 'computes_differs_from_v30_control': 0}
+    {'input': '̀5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '̀ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '̀̀12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '̀112/373=', 'control_v30_computes': False}
+    {'input': '̀=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+    {'input': '́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '55/373=', 'control_v30_computes': False}
+    {'input': '́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '́́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '́112/373=', 'control_v30_computes': False}
+    {'input': '́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '==5/373=', 'control_v30_computes': False}
+Strict uharfbuzz {'lines': 4020, 'outcomes': {'correct': 4014, 'WRONG': 6}, 'qmark_failures': 0, 'computes': 1233, 'computes_differs_from_v30_control': 0}
+    {'input': '≠̸12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '<U+2260≯12/373=', 'control_v30_computes': False}
+    {'input': '=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '=̈́̈́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́̈́1212/373=', 'control_v30_computes': False}
+    {'input': '=1+1=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=1+1=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́==5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+Strict 2.6.4 {'lines': 4020, 'outcomes': {'correct': 4014, 'WRONG': 6}, 'qmark_failures': 0, 'computes': 1233, 'computes_differs_from_v30_control': 0}
+    {'input': '≠̸12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '<U+2260≯12/373=', 'control_v30_computes': False}
+    {'input': '=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '=̈́̈́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́̈́1212/373=', 'control_v30_computes': False}
+    {'input': '=1+1=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=1+1=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́==5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+Strict 14.2.1 {'lines': 4020, 'outcomes': {'correct': 4014, 'WRONG': 6}, 'qmark_failures': 0, 'computes': 1233, 'computes_differs_from_v30_control': 0}
+    {'input': '≠̸12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '<U+2260≯12/373=', 'control_v30_computes': False}
+    {'input': '=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '=̈́̈́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́̈́1212/373=', 'control_v30_computes': False}
+    {'input': '=1+1=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=1+1=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́==5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+Strict 15.2.0 {'lines': 4020, 'outcomes': {'correct': 4014, 'WRONG': 6}, 'qmark_failures': 0, 'computes': 1233, 'computes_differs_from_v30_control': 0}
+    {'input': '≠̸12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '<U+2260≯12/373=', 'control_v30_computes': False}
+    {'input': '=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́ 5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́  5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}
+    {'input': '=̈́̈́12/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́̈́1212/373=', 'control_v30_computes': False}
+    {'input': '=1+1=̈́5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=1+1=̈́55/373=', 'control_v30_computes': False}
+    {'input': '=̈́=5/373=', 'outcome': 'WRONG', 'qmark_failures': 0, 'seen': '=̈́==5/373=⟦0.01340482<U+2026>⟧', 'control_v30_computes': True}

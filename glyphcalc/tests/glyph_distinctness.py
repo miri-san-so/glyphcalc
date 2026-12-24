@@ -191,6 +191,9 @@ def check_font(font_path):
     """
     try:
         font = TTFont(font_path)
+        id_names = constants.load_glyph_id_names(font_path)
+        if id_names is not None:
+            font.setGlyphOrder(list(id_names))
         digit_bitmaps = {digit: rasterise(font, digit) for digit in constants.DIGIT_CHARS}
         closest = []
         for letter in LETTERS:

@@ -1,0 +1,1857 @@
+{
+ "Regular uharfbuzz": {
+  "lines": 2775,
+  "outcomes": {
+   "WRONG": 36,
+   "correct": 2739
+  },
+  "qmark_failures": 0,
+  "computes_k3": 985,
+  "computes_control_k3": 985,
+  "computes_control_v30": 985,
+  "bad": [
+   {
+    "insert": "acute",
+    "input": "́1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   }
+  ],
+  "class_new": []
+ },
+ "Regular 2.6.4": {
+  "lines": 2775,
+  "outcomes": {
+   "WRONG": 86,
+   "correct": 2686,
+   "no_result": 3
+  },
+  "qmark_failures": 0,
+  "computes_k3": 1032,
+  "computes_control_k3": 1032,
+  "computes_control_v30": 1032,
+  "bad": [
+   {
+    "insert": "acute",
+    "input": "́1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "cgj",
+    "input": "1000͏/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000͏/373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1000/͏373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/͏373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1000/3͏73=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/3͏73=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1000/37͏3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/37͏3=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1000/373͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/373͏=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1000<U+FE0F>/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000<U+FE0F>/373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1000/<U+FE0F>373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/<U+FE0F>373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1000/3<U+FE0F>73=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/3<U+FE0F>73=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1000/37<U+FE0F>3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/37<U+FE0F>3=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1000/373<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1000/373<U+FE0F>=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "overline",
+    "input": "̅1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "cgj",
+    "input": "5͏/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5͏/007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "5/͏007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/͏007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "5/0͏07=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/0͏07=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "5/00͏7=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/00͏7=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "5/007͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/007͏=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "5<U+FE0F>/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5<U+FE0F>/007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "5/<U+FE0F>007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/<U+FE0F>007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "5/0<U+FE0F>07=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/0<U+FE0F>07=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "5/00<U+FE0F>7=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/00<U+FE0F>7=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "5/007<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "5/007<U+FE0F>=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "overline",
+    "input": "̅5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "cgj",
+    "input": "12345678901234567890͏/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890͏/123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "12345678901234567890/͏123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/͏123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "12345678901234567890/1͏23=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/1͏23=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "12345678901234567890/12͏3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/12͏3=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "12345678901234567890/123͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/123͏=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "12345678901234567890<U+FE0F>/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890<U+FE0F>/123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "12345678901234567890/<U+FE0F>123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/<U+FE0F>123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "12345678901234567890/1<U+FE0F>23=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/1<U+FE0F>23=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "12345678901234567890/12<U+FE0F>3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/12<U+FE0F>3=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "12345678901234567890/123<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "12345678901234567890/123<U+FE0F>=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "overline",
+    "input": "̅12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "cgj",
+    "input": "1͏/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1͏/998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1/͏998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1/͏998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1/9͏98=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1/9͏98=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1/99͏8=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1/99͏8=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "1/998͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1/998͏=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1<U+FE0F>/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1<U+FE0F>/998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1/<U+FE0F>998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1/<U+FE0F>998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1/9<U+FE0F>98=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1/9<U+FE0F>98=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "1/99<U+FE0F>8=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1/99<U+FE0F>8=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   }
+  ],
+  "class_new": []
+ },
+ "Regular 14.2.1": {
+  "lines": 2775,
+  "outcomes": {
+   "WRONG": 36,
+   "correct": 2739
+  },
+  "qmark_failures": 0,
+  "computes_k3": 985,
+  "computes_control_k3": 985,
+  "computes_control_v30": 985,
+  "bad": [
+   {
+    "insert": "acute",
+    "input": "́1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   }
+  ],
+  "class_new": []
+ },
+ "Regular 15.2.0": {
+  "lines": 2775,
+  "outcomes": {
+   "WRONG": 36,
+   "correct": 2739
+  },
+  "qmark_failures": 0,
+  "computes_k3": 985,
+  "computes_control_k3": 985,
+  "computes_control_v30": 985,
+  "bad": [
+   {
+    "insert": "acute",
+    "input": "́1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲1000/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11000/373=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲5/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "55/007=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲12345678901234567890/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "112345678901234567890/123=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲1/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "11/998=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲100/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "1100/999=",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "acute",
+    "input": "́2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "diaeresis",
+    "input": "̈2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "macron",
+    "input": "̄2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "overline",
+    "input": "̅2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "dot_above",
+    "input": "̇2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   },
+   {
+    "insert": "comb_low_line",
+    "input": "̲2+2= 1000/373=5",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "22+2= 1000/373=5",
+    "control_v30_computes": false
+   }
+  ],
+  "class_new": []
+ },
+ "Strict uharfbuzz": {
+  "lines": 2775,
+  "outcomes": {
+   "correct": 2716,
+   "no_result": 59
+  },
+  "qmark_failures": 0,
+  "computes_k3": 897,
+  "computes_control_k3": 897,
+  "computes_control_v30": 897,
+  "bad": [],
+  "class_new": []
+ },
+ "Strict 2.6.4": {
+  "lines": 2775,
+  "outcomes": {
+   "correct": 2663,
+   "WRONG": 50,
+   "no_result": 62
+  },
+  "qmark_failures": 0,
+  "computes_k3": 944,
+  "computes_control_k3": 944,
+  "computes_control_v30": 944,
+  "bad": [
+   {
+    "insert": "cgj",
+    "input": "=1000͏/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000͏/373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1000/͏373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/͏373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1000/3͏73=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/3͏73=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1000/37͏3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/37͏3=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1000/373͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/373͏=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1000<U+FE0F>/373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000<U+FE0F>/373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1000/<U+FE0F>373=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/<U+FE0F>373=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1000/3<U+FE0F>73=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/3<U+FE0F>73=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1000/37<U+FE0F>3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/37<U+FE0F>3=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1000/373<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1000/373<U+FE0F>=⟦2.68096514<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=5͏/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5͏/007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=5/͏007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/͏007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=5/0͏07=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/0͏07=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=5/00͏7=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/00͏7=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=5/007͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/007͏=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=5<U+FE0F>/007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5<U+FE0F>/007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=5/<U+FE0F>007=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/<U+FE0F>007=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=5/0<U+FE0F>07=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/0<U+FE0F>07=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=5/00<U+FE0F>7=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/00<U+FE0F>7=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=5/007<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=5/007<U+FE0F>=⟦0.7̅1̅4̅2̅8̅5̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=12345678901234567890͏/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890͏/123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=12345678901234567890/͏123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/͏123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=12345678901234567890/1͏23=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/1͏23=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=12345678901234567890/12͏3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/12͏3=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=12345678901234567890/123͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/123͏=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=12345678901234567890<U+FE0F>/123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890<U+FE0F>/123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=12345678901234567890/<U+FE0F>123=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/<U+FE0F>123=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=12345678901234567890/1<U+FE0F>23=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/1<U+FE0F>23=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=12345678901234567890/12<U+FE0F>3=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/12<U+FE0F>3=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=12345678901234567890/123<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=12345678901234567890/123<U+FE0F>=⟦100371373180768844.6̅3̅4̅1̅4̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1͏/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1͏/998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1/͏998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/͏998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1/9͏98=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/9͏98=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1/99͏8=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/99͏8=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=1/998͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/998͏=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1<U+FE0F>/998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1<U+FE0F>/998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1/<U+FE0F>998=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/<U+FE0F>998=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1/9<U+FE0F>98=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/9<U+FE0F>98=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1/99<U+FE0F>8=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/99<U+FE0F>8=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=1/998<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=1/998<U+FE0F>=⟦0.00100200<U+2026>⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=100͏/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100͏/999=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=100/͏999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/͏999=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=100/9͏99=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/9͏99=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=100/99͏9=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/99͏9=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "cgj",
+    "input": "=100/999͏=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/999͏=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=100<U+FE0F>/999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100<U+FE0F>/999=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=100/<U+FE0F>999=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/<U+FE0F>999=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=100/9<U+FE0F>99=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/9<U+FE0F>99=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=100/99<U+FE0F>9=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/99<U+FE0F>9=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   },
+   {
+    "insert": "vs16",
+    "input": "=100/999<U+FE0F>=",
+    "outcome": "WRONG",
+    "qmark_failures": 0,
+    "seen": "=100/999<U+FE0F>=⟦0.1̅0̅0̅⟧",
+    "control_v30_computes": true
+   }
+  ],
+  "class_new": []
+ },
+ "Strict 14.2.1": {
+  "lines": 2775,
+  "outcomes": {
+   "correct": 2716,
+   "no_result": 59
+  },
+  "qmark_failures": 0,
+  "computes_k3": 897,
+  "computes_control_k3": 897,
+  "computes_control_v30": 897,
+  "bad": [],
+  "class_new": []
+ },
+ "Strict 15.2.0": {
+  "lines": 2775,
+  "outcomes": {
+   "correct": 2716,
+   "no_result": 59
+  },
+  "qmark_failures": 0,
+  "computes_k3": 897,
+  "computes_control_k3": 897,
+  "computes_control_v30": 897,
+  "bad": [],
+  "class_new": []
+ }
+}

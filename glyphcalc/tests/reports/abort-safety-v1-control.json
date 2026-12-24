@@ -1,5 +1,5 @@
 {
- "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rcint/glyphcalc/tests/fixtures/v1-control/GlyphCalc-v1-Regular.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/tests/fixtures/v1-control/GlyphCalc-v1-Regular.ttf",
  "label": "v1-control",
  "harfbuzz": "15.0.0",
  "burner_groups": 13,

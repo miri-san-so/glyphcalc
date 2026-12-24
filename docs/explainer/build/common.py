@@ -1,4 +1,5 @@
 """Shared helpers for the explainer data generator (read-only use of the repo)."""
+import json
 import os
 import sys
 
@@ -43,6 +44,7 @@ def truncated_paths(font_path, label):
     try:
         directory = os.path.join(WORK, label)
         os.makedirs(directory, exist_ok=True)
+        id_names = constants.load_glyph_id_names(font_path)
         paths = []
         for count in range(len(LOOKUPS) + 1):
             path = os.path.join(directory, f"first-{count:02d}.ttf")
@@ -55,6 +57,11 @@ def truncated_paths(font_path, label):
                         record.Feature.LookupListIndex = record.Feature.LookupListIndex[:count]
                         record.Feature.LookupCount = count
                 font.save(path)
+            # v3.1 (D62): the shipped fonts carry short `uXXXX.<n>` post names, so each truncated copy needs the
+            # source font's glyph-ID map beside it (truncation keeps every glyph ID).
+            if id_names is not None:
+                with open(constants.glyph_ids_path(path), "w", encoding="utf-8") as map_file:
+                    json.dump({constants.GLYPH_IDS_KEY: id_names}, map_file)
             paths.append(path)
         return paths
     except Exception as error:
@@ -74,7 +81,8 @@ class Shaper:
             with open(path, "rb") as handle:
                 self.face = uharfbuzz.Face(handle.read())
             self.font = uharfbuzz.Font(self.face)
-            self.names = [constants.internal_glyph_name(self.font.glyph_to_string(index))
+            id_names = constants.load_glyph_id_names(path)
+            self.names = [constants.glyph_name_for_id(index, self.font.glyph_to_string(index), id_names)
                           for index in range(self.face.glyph_count)]
         except Exception as error:
             raise RuntimeError(f"Shaper({path}) failed: {error}") from error

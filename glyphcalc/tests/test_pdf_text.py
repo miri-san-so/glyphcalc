@@ -13,6 +13,10 @@ exactly what was typed (never the result, never a lost character):
                       whitespace runs collapse to one space. Compared with the typed line normalized
                       the same way. PDFKit (Quartz.PDFDocument) is cross-checked when available.
 
+PostScript (RT8-N): each Quartz PDF (WebKit, Firefox) is also converted with `cupsfilter -m application/postscript`;
+in every embedded Type 42 font no /CharStrings key may be defined twice (a repeated post name makes the last def
+win) and every Encoding name must resolve to one entry (tests/ps_type42_check.py).
+
 A leg whose browser or tool is missing is SKIPPED LOUDLY; any mismatch exits non-zero.
 
 --qmark-lines (fonts that draw `=?`, v3 item 2.8, D57) adds lines whose '=' draws `=?` (over-limit
@@ -42,6 +46,7 @@ TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TESTS_DIR)
 
 from testlib import constants  # noqa: E402
+import ps_type42_check  # noqa: E402
 
 TYPED_LINES = {
     constants.STYLE_REGULAR: [
@@ -92,6 +97,10 @@ WEBKIT_TIMEOUT_SECONDS = 90
 FIREFOX_CONNECT_ATTEMPTS = 150
 FIREFOX_SETTLE_SECONDS = 0.5
 RETRY_ATTEMPTS = 2
+POSTSCRIPT_ENGINE_LABEL = "PostScript"
+POSTSCRIPT_REPORT_KEY = "postscript"
+POSTSCRIPT_SUMMARY_LINE = ("[pdf-text] {engine} {style} PostScript (cupsfilter): {fonts} fonts, {names} CharStrings names, "
+                           "{encoding_names} Encoding names, {repeated} repeated keys, {unresolved} unresolved")
 # PDFKit returns compatibility-decomposed text (U+2260 as '=' + U+0338, superscript two as '2'), so
 # its cross-check compares both sides in this form. The pdfminer leg checks the ToUnicode text exactly.
 PDFKIT_NORMAL_FORM = "NFKD"
@@ -563,6 +572,38 @@ def check_engine_style(engine, style, pdf_path, report, failures, exact, require
         raise RuntimeError(f"check_engine_style({engine}, {style}) failed: {error}") from error
 
 
+def check_postscript_leg(engine, style, pdf_path, report, failures):
+    """Convert one Quartz PDF to PostScript and fail on repeated /CharStrings keys (RT8-N guard).
+
+    Args:
+        engine: engine name (a Quartz engine: WebKit or Firefox).
+        style: font style.
+        pdf_path: printed PDF.
+        report: report dict (the entry of engine and style is extended).
+        failures: list collecting failure messages.
+    """
+    try:
+        postscript = ps_type42_check.pdf_to_postscript(pdf_path)
+        result = ps_type42_check.check_postscript(postscript)
+        print(POSTSCRIPT_SUMMARY_LINE.format(engine=engine, style=style, **result))
+        for example in result["repeated_examples"]:
+            print(f"    REPEATED KEY {example}")
+        for example in result["unresolved_examples"]:
+            print(f"    UNRESOLVED NAME {example}")
+        if result["fonts"] == 0:
+            failures.append(f"{engine} {style} PostScript: no embedded font found in the cupsfilter output")
+            print(f"    NO FONT BLOCK in the PostScript of {pdf_path}")
+        if result["repeated"]:
+            failures.append(f"{engine} {style} PostScript: {result['repeated']} repeated CharStrings keys "
+                            f"{result['repeated_examples']!r}")
+        if result["unresolved"]:
+            failures.append(f"{engine} {style} PostScript: {result['unresolved']} unresolved Encoding names "
+                            f"{result['unresolved_examples']!r}")
+        report.setdefault(engine, {}).setdefault(style, {})[POSTSCRIPT_REPORT_KEY] = result
+    except Exception as error:
+        raise RuntimeError(f"check_postscript_leg({engine}, {style}) failed: {error}") from error
+
+
 def parse_arguments(argv=None):
     """Parse command-line arguments.
 
@@ -612,6 +653,10 @@ def main(argv=None):
             build_page(style, pages[style], arguments.font_dir)
         report = {}
         failures = []
+        postscript_missing = (None if os.path.exists(ps_type42_check.CUPSFILTER_BINARY)
+                              else f"{ps_type42_check.CUPSFILTER_BINARY} not found")
+        if postscript_missing:
+            print(SKIP_BANNER.format(engine=POSTSCRIPT_ENGINE_LABEL, reason=postscript_missing))
 
         if not os.path.exists(constants.CHROME_BINARY):
             print(SKIP_BANNER.format(engine=constants.PDF_TEXT_ENGINE_CHROME, reason=f"{constants.CHROME_BINARY} not found"))
@@ -632,6 +677,8 @@ def main(argv=None):
                 with_retry(lambda: print_webkit(pages[style], pdf_path), f"WebKit {style}")
                 check_engine_style(constants.PDF_TEXT_ENGINE_WEBKIT, style, pdf_path, report, failures,
                                    exact=False, require_actual_text=False)
+                if not postscript_missing:
+                    check_postscript_leg(constants.PDF_TEXT_ENGINE_WEBKIT, style, pdf_path, report, failures)
 
         try:
             import websockets  # noqa: F401
@@ -656,6 +703,8 @@ def main(argv=None):
             for style, pdf_path in zip(STYLES, pdf_paths):
                 check_engine_style(constants.PDF_TEXT_ENGINE_FIREFOX, style, pdf_path, report, failures,
                                    exact=False, require_actual_text=False)
+                if not postscript_missing:
+                    check_postscript_leg(constants.PDF_TEXT_ENGINE_FIREFOX, style, pdf_path, report, failures)
 
         with open(constants.PDF_TEXT_REPORT_PATH, "w", encoding="utf-8") as handle:
             json.dump({"engines": report, "failures": failures}, handle, ensure_ascii=False, indent=2)

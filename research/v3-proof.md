@@ -772,3 +772,49 @@ stacked:D, the K = 2 division grid and the RT7 F1 inert glyph), with `prove_adds
   uharfbuzz 15.0.0, 0 text mismatches against the Oracle, 0 aborts. Results: `results/validate_shipped-v3.0-qmark-div2_n8.json`.
 - **Scope unchanged:** + / − with operands of up to 8 digits never reach the long tier (EXPAND), so the long tier still
   rests on the small-frame argument of §12. ×, ÷, the grid, text around the expression, aborts and other engines stay tested.
+
+---
+
+## 16. Regression on the v3.1 candidate (K = 3, compacted)
+
+Font: `GlyphCalcK3-Regular.ttf`, built with `--div-digits 3 --div-trim --compact-gsub all` on the v3.0 tag, md5
+`e9b08e719b0e89a2f3dd5e217812dabd` (copied to `build/shipped-v3.1-candidate/`, git-ignored). The shipped v3.1 has the same GSUB;
+only the post glyph names differ. The font has 164 lookups and 1,990 subtables, all behind Extension wrappers (lookup type 7):
+1,822 format 1, 29 class-based format 2 (ChainContext) and 18 format 3 (MEASURED, fontTools count). Commands (from
+`research/artifacts/v3/proof`, `--ttf build/shipped-v3.1-candidate/GlyphCalcK3-Regular.ttf --display .../GlyphCalcK3-Regular.display.json
+--label shipped-v3.1-candidate --frame 160`):
+
+| Check | Shapes | Inputs | Seconds (MEASURED) | Verdict |
+|---|---|---|---|---|
+| `prove_addsub --width 3 --no-overflow` | 27 | 3,696,300 | 1.9 | PROVEN, 0 broken cell partitions, one path per shape |
+| `prove_addsub --width 8 --no-overflow` | 192 | 3.70 × 10^16 | 66.6 (66.3 CPU-s, peak 345 MB) | PROVEN, 0 broken cell partitions, one path per shape |
+| `validate_model --width 3 --trace 2000` | 27 (all exhaustive) | 3,696,300 shaped lines + 2,000 trace lines (96,000 lookup steps) | 297.8 | AGREE: 0 glyph mismatches vs uharfbuzz 15.0.0, 0 oracle mismatches, 0 aborts, 0 trace disagreements |
+| `validate_model --width 8 --max-inputs 1000 --samples 300` | 192 (9 exhaustive) | 61,566 lines | 50.3 | AGREE: 0 / 0 / 0 |
+| `mutation_check --frame 3 --width 2` | 24 | n/a | 15.6 | control PROVEN, all 8 mutants REFUTED (as expected) |
+| `test_path_split.py` | n/a | 1,100 lines | about 5 | passed, 0 mismatches |
+
+- **Model change (none to gsub_model.py).** The existing model already reads Extension wrappers and class-based ChainContext format 2
+  (ClassDef class 0 = every glyph not in the ClassDef, as HarfBuzz `ClassDef::get_class`), so no lookup was skipped. The only code
+  change is `validate_model.py`, which gained `--ttf/--display/--label` (as `prove_addsub.py` already had) to take an external font;
+  the Oracle widths are those of the shipped W = 160 frame.
+- **Reading.** The compacted font passes the same proof and the same model-versus-HarfBuzz agreement as the v3.0 RC (§15), with
+  identical shape counts. The same scope limits as §15 apply (+ / − up to 8 digits only; the long tier, ×, ÷ and other engines
+  rest on other tests). The mutation check runs on the generated W3 frame, not on the candidate font (ESTIMATE of coverage:
+  it tests the checker, which is font-independent).
+- Results: `results/prove_shipped-v3.1-candidate_n3.json`, `_n8.json`, `results/validate_shipped-v3.1-candidate_n3.json`, `_n8.json`
+  (and `.log`), `results/mutation_check_W3-v3.0-qmark-div2_n2.json` (overwritten, same file name as before) and `results/test_path_split_v3.1-candidate.json`.
+
+## 17. Regression on the shipped v3.1 font (orchestrator, 2026-12-24)
+
+Font: the shipped `glyphcalc/fonts/GlyphCalc-Regular.ttf` of v3.1 (md5 `0799ac13d4b31be419d28705d4840e28`, Version 3.100, unique
+`uXXXX.<n>` post names, glyph-ID map `glyphcalc/build/GlyphCalc-Regular.glyphids.json`).
+
+- **Model fix first.** With the `uXXXX.<n>` names the model could not match any glyph to the display map, and `prove_addsub` did not
+  finish (stopped after 10 minutes). `gsub_model.FontModel` now reads the internal names from the glyph-ID map
+  (`constants.load_glyph_id_names`) before any table is decompiled. GSUB refers to glyphs by ID, so this changes nothing the model runs.
+- **n = 8 with the overflow shapes.** `prove_addsub --width 8` (W + 1 overflow shapes included) on a copy of the shipped font with the
+  internal names written back (GSUB bytes identical to the shipped font, checked): **PROVEN**, 240 shapes, 0 broken cell partitions,
+  one path per shape, 1,222 s (1,183 CPU-s, peak 1,354 MB; MEASURED on a loaded machine). The overflow shapes cost 30 to 40 s each.
+- **Directly on the shipped file** (with the model fix): `prove_addsub --width 3 --no-overflow` PROVEN; `validate_model --width 2`
+  AGREE, 36,300 inputs, 0 glyph mismatches against uharfbuzz 15.0.0, 0 Oracle mismatches, 0 aborts (MEASURED).
+- **Reading.** v3.1's compaction and new names leave + and − proven for every operand up to 8 digits, as in v3.0 (§15).

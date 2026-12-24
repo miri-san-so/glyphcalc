@@ -1,0 +1,500 @@
+{
+ "arguments": {
+  "versions": "2.6.4,14.2.1,15.2.0",
+  "styles": "Regular,Strict",
+  "features": ",ss02",
+  "groups": "div3,div3pack",
+  "release": "k3",
+  "dense": "PAD_OPERANDS,PAD,KDIV_COPY,KDIV_EXPAND,KDIV_FILL_B,KDIV_CASCADE,KDIV_QREAD,KDIV_RREAD,KDIV_EQ0,KDIV_EQ1,KDIV_EQ2,KDIV_EQ3,KDIV_EQ4,KDIV_EQ5,KDIV_EQ6,KDIV_EQ7,KDIV_EQ8,KDIV_DECIDE,KDIV_STATUS,KDIV_FREAD,SEAL,REVEAL,REVEAL_EQ",
+  "samples": 12,
+  "cap": 160,
+  "maxlen": true,
+  "stride": 2,
+  "jobs": 1,
+  "split": 2,
+  "out": "maxlen-k3"
+ },
+ "seconds": 184.4,
+ "sweeps": {
+  "2.6.4 Regular plain": {
+   "version": "2.6.4",
+   "style": "Regular",
+   "features": "",
+   "mode": "maxlen",
+   "shapes": 9440,
+   "outcomes": {
+    "correct": 2097,
+    "no_result": 7343,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2900,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 11689,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9440,
+     "no_result_marked": 11689,
+     "result_plain": 2900
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "2.6.4 Regular ss02": {
+   "version": "2.6.4",
+   "style": "Regular",
+   "features": "ss02",
+   "mode": "maxlen",
+   "shapes": 9326,
+   "outcomes": {
+    "correct": 1983,
+    "no_result": 7343,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2729,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 11689,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9326,
+     "no_result_marked": 11689,
+     "result_plain": 2729
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "2.6.4 Strict plain": {
+   "version": "2.6.4",
+   "style": "Strict",
+   "features": "",
+   "mode": "maxlen",
+   "shapes": 9942,
+   "outcomes": {
+    "correct": 2179,
+    "no_result": 7763,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 3117,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 12968,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9942,
+     "no_result_marked": 12968,
+     "result_plain": 3117
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "2.6.4 Strict ss02": {
+   "version": "2.6.4",
+   "style": "Strict",
+   "features": "ss02",
+   "mode": "maxlen",
+   "shapes": 9817,
+   "outcomes": {
+    "correct": 2054,
+    "no_result": 7763,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2913,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 12968,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9817,
+     "no_result_marked": 12968,
+     "result_plain": 2913
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "14.2.1 Regular plain": {
+   "version": "14.2.1",
+   "style": "Regular",
+   "features": "",
+   "mode": "maxlen",
+   "shapes": 9440,
+   "outcomes": {
+    "correct": 1879,
+    "no_result": 7561,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2226,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 12363,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9440,
+     "no_result_marked": 12363,
+     "result_plain": 2226
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "14.2.1 Regular ss02": {
+   "version": "14.2.1",
+   "style": "Regular",
+   "features": "ss02",
+   "mode": "maxlen",
+   "shapes": 9326,
+   "outcomes": {
+    "correct": 1780,
+    "no_result": 7546,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2112,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 12306,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9326,
+     "no_result_marked": 12306,
+     "result_plain": 2112
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "14.2.1 Strict plain": {
+   "version": "14.2.1",
+   "style": "Strict",
+   "features": "",
+   "mode": "maxlen",
+   "shapes": 9942,
+   "outcomes": {
+    "correct": 1945,
+    "no_result": 7997,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2393,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 13692,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9942,
+     "no_result_marked": 13692,
+     "result_plain": 2393
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "14.2.1 Strict ss02": {
+   "version": "14.2.1",
+   "style": "Strict",
+   "features": "ss02",
+   "mode": "maxlen",
+   "shapes": 9817,
+   "outcomes": {
+    "correct": 1841,
+    "no_result": 7976,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2264,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 13617,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9817,
+     "no_result_marked": 13617,
+     "result_plain": 2264
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "15.2.0 Regular plain": {
+   "version": "15.2.0",
+   "style": "Regular",
+   "features": "",
+   "mode": "maxlen",
+   "shapes": 9440,
+   "outcomes": {
+    "correct": 1879,
+    "no_result": 7561,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2226,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 12363,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9440,
+     "no_result_marked": 12363,
+     "result_plain": 2226
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "15.2.0 Regular ss02": {
+   "version": "15.2.0",
+   "style": "Regular",
+   "features": "ss02",
+   "mode": "maxlen",
+   "shapes": 9326,
+   "outcomes": {
+    "correct": 1780,
+    "no_result": 7546,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2112,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 12306,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9326,
+     "no_result_marked": 12306,
+     "result_plain": 2112
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "15.2.0 Strict plain": {
+   "version": "15.2.0",
+   "style": "Strict",
+   "features": "",
+   "mode": "maxlen",
+   "shapes": 9942,
+   "outcomes": {
+    "correct": 1945,
+    "no_result": 7997,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2393,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 13692,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9942,
+     "no_result_marked": 13692,
+     "result_plain": 2393
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  },
+  "15.2.0 Strict ss02": {
+   "version": "15.2.0",
+   "style": "Strict",
+   "features": "ss02",
+   "mode": "maxlen",
+   "shapes": 9817,
+   "outcomes": {
+    "correct": 1841,
+    "no_result": 7976,
+    "partial": 0,
+    "pending": 0,
+    "WRONG": 0
+   },
+   "states": {
+    "result_plain": 2264,
+    "result_marked": 0,
+    "pending_marked": 0,
+    "no_result_marked": 13617,
+    "no_result_unmarked": 0,
+    "unfinished_marked": 0,
+    "unfinished_unmarked": 0,
+    "MISLEADING": 0,
+    "FALSE_MARK": 0
+   },
+   "by_lookup": {
+    "maxlen": {
+     "shapes": 9817,
+     "no_result_marked": 13617,
+     "result_plain": 2264
+    }
+   },
+   "gaps_by_lookup": {},
+   "decoder_disagree": 0,
+   "clean_problems": [],
+   "failures": [],
+   "pending_examples": [],
+   "marked_result_examples": [],
+   "lines": 45,
+   "by_input": {}
+  }
+ }
+}

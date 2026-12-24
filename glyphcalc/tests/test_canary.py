@@ -194,14 +194,15 @@ def outline_render(font_path):
         raise RuntimeError(f"outline_render({font_path}) failed: {error}") from error
 
 
-def in_process_shaper(font_path):
+def in_process_shaper(font_path, id_names=None):
     """Return a batch shape function backed by uharfbuzz (hb_shape_full; aborts raise).
 
     Args:
         font_path: font file path.
+        id_names: the original font's glyph-ID map for a derived copy (v3.1 shared post names), else None.
     """
     try:
-        shaper = testlib.HarfBuzzShaper(font_path)
+        shaper = testlib.HarfBuzzShaper(font_path, id_names)
 
         def shape_all(texts):
             """Shape every text with uharfbuzz."""
@@ -251,13 +252,16 @@ def check_style(style_name, tiers_dir=None):
         failures = []
         tag = f"{style_name}:" if tiers_dir is None else f"{style_name} (tiers):"
         failures += check_path(f"{tag} HarfBuzz TTF", name_decoder(in_process_shaper(paths["ttf"]), display_map), cases)
-        failures += check_path(f"{tag} HarfBuzz WOFF2",
-                               name_decoder(in_process_shaper(decoded_woff2_path(paths["woff2"])), display_map), cases)
+        # The decoded WOFF2 and the OTS output are derived files: decode them through the shipped font's ID map.
+        id_names = constants.load_glyph_id_names(paths["ttf"])
+        failures += check_path(f"{tag} HarfBuzz WOFF2", name_decoder(
+            in_process_shaper(decoded_woff2_path(paths["woff2"]), id_names), display_map), cases)
         cli_scratch = os.path.join(SCRATCH_DIR, f"canary_{style_name}.txt")
         failures += check_path(f"{tag} hb-shape CLI", name_decoder(
             lambda texts: testlib.shape_with_cli(paths["ttf"], texts, cli_scratch), display_map), cases)
         failures += check_path(f"{tag} HarfBuzz after OTS (WOFF2)",
-                               name_decoder(in_process_shaper(ots_sanitized_path(paths["woff2"])), display_map), cases)
+                               name_decoder(in_process_shaper(ots_sanitized_path(paths["woff2"]), id_names),
+                                            display_map), cases)
         failures += check_path(f"{tag} HarfBuzz TTF, outline decoder", outline_render(paths["ttf"]), cases)
         failures += check_path(f"{tag} pyftsubset (defaults), outline", outline_render(pyftsubset_path(paths["ttf"])),
                                cases)

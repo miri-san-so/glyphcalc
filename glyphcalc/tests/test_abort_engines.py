@@ -251,9 +251,13 @@ def truncated_fonts(font_path, label, control=False, display_path=None):
         names = rlig_lookup_names(control, display_path)
         directory = os.path.join(WORK_DIR, label)
         os.makedirs(directory, exist_ok=True)
+        has_id_map = constants.load_glyph_id_names(font_path) is not None
         paths = []
         for lookup_count in range(len(names) + 1):
             font = TTFont(font_path)
+            if has_id_map:
+                # v3.1 shared post names: the probes must print glyph IDs (testlib.nameless_font_copy).
+                testlib.set_post_nameless(font)
             for feature_record in font["GSUB"].table.FeatureList.FeatureRecord:
                 if feature_record.FeatureTag == FEATURE_RLIG:
                     if len(feature_record.Feature.LookupListIndex) != len(names):
@@ -323,15 +327,16 @@ def plan_budgets(costs, lookup_names, samples, full):
         raise RuntimeError(f"plan_budgets failed: {error}") from error
 
 
-def internal_name(glyph_name):
+def internal_name(glyph_name, id_names=None):
     """Return the build (internal) name of a glyph name printed by the probe.
 
     Args:
-        glyph_name: post-table name, e.g. `uni0020.hs3` from a shipped font or `hs3` from an older build.
+        glyph_name: post-table name, e.g. `uni0020.hs3` from a v3.0 font, `hs3` from an older build, or `gid<N>`
+            from a v3.1 font's nameless probe copy.
+        id_names: the font's glyph-ID map (constants.load_glyph_id_names), or None for a font with unique names.
     """
     try:
-        converter = getattr(constants, "internal_glyph_name", None)
-        return converter(glyph_name) if converter else glyph_name
+        return constants.resolve_glyph_name(glyph_name, id_names)
     except Exception as error:
         raise RuntimeError(f"internal_name({glyph_name!r}) failed: {error}") from error
 
@@ -354,6 +359,7 @@ class Judge:
             if remainder_form:
                 self.oracle = test_abort_safety.remainder_form_oracle(self.oracle)
             self.decoder = outline_decoder.OutlineDecoder(font_path)
+            self.id_names = constants.load_glyph_id_names(font_path)
             self.name_to_id = {internal_name(name): glyph_id for glyph_id, name in enumerate(self.decoder.glyph_order)}
             self.has_qmark = testlib.has_qmark(self.display_map)
         except Exception as error:
@@ -385,7 +391,7 @@ class Judge:
             outcome: the shaping's outcome from judge().
         """
         try:
-            internal_names = [internal_name(name) for name in names]
+            internal_names = [internal_name(name, self.id_names) for name in names]
             by_name = test_abort_safety.visible_text(
                 testlib.decode_glyphs(internal_names, clusters, text, self.display_map, mark_qmark=True), False)
             by_outline = self.decoder.decode([self.glyph_id(name) for name in internal_names], clusters, text,
@@ -407,7 +413,7 @@ class Judge:
         try:
             # Shipped fonts name their internal glyphs `uniXXXX.<internal>` (RT4-C C-1); the display map
             # is keyed by the internal names.
-            internal_names = [internal_name(name) for name in names]
+            internal_names = [internal_name(name, self.id_names) for name in names]
             by_name = test_abort_safety.visible_text(
                 testlib.decode_glyphs(internal_names, clusters, text, self.display_map), False)
             by_outline = self.decoder.decode([self.glyph_id(name) for name in internal_names], clusters, text,
@@ -435,6 +441,7 @@ def sweep_font(task):
         lookup_names = rlig_lookup_names(task["control"], display_path)
         fonts = task["prefix_fonts"]
         per_prefix = [run_probe(task["probe"], path, [(text, UNLIMITED) for text in lines], features) for path in fonts]
+        probe_font = task.get("probe_font", task["font"])
         label = task["label"] + (f" {features}" if features else "")
         summary = {"version": task["version"], "font": label, "lines": [], "totals": dict.fromkeys(OUTCOMES, 0),
                    "lookup_hits": {}, "problems": []}
@@ -455,7 +462,7 @@ def sweep_font(task):
             if any(later < earlier for earlier, later in zip(costs, costs[1:])):
                 summary["problems"].append(f"{text[:40]!r}: prefix costs not monotone {costs}")
             plan = plan_budgets(costs, lookup_names, task["samples"], task["full"])
-            shaped = run_probe(task["probe"], task["font"], [(text, budget) for budget, _name in plan], features)
+            shaped = run_probe(task["probe"], probe_font, [(text, budget) for budget, _name in plan], features)
             counts = dict.fromkeys(OUTCOMES, 0)
             hits, examples, mismatches = {}, [], []
             for (budget, name), (_ok, _used, names, clusters) in zip(plan, shaped):
@@ -529,6 +536,8 @@ def make_tasks(arguments):
         prefix_fonts = {label: truncated_fonts(font_path, label, arguments.control,
                                                None if arguments.control else display_path)
                         for label, font_path, display_path, _boundary in fonts}
+        probe_fonts = {label: testlib.nameless_font_copy(font_path, os.path.join(WORK_DIR, label, "probe-full.ttf"))[0]
+                       for label, font_path, _display_path, _boundary in fonts}
         versions = arguments.versions.split(",") if arguments.versions else list(VERSIONS)
         for version in versions:
             if arguments.control and not arguments.versions \
@@ -544,6 +553,7 @@ def make_tasks(arguments):
                     tasks.append({"version": version, "probe": probe, "label": label, "font": font_path,
                                   "display": display_path, "boundary": boundary, "samples": arguments.samples,
                                   "full": arguments.full, "prefix_fonts": prefix_fonts[label],
+                                  "probe_font": probe_fonts[label],
                                   "control": arguments.control, "features": features})
         return tasks, skipped
     except Exception as error:

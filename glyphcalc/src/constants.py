@@ -49,10 +49,15 @@ def font_basename(style_name):
         raise RuntimeError(f"font_basename({style_name}) failed: {error}") from error
 
 
+# v3-size B: a build with shared or no post names writes its internal glyph names by glyph ID here (beside the
+# display map); the harness reads glyph IDs through it.
+GLYPH_IDS_SUFFIX = ".glyphids.json"
+
+
 def font_paths(style_name):
     """Return a dict of every build artefact path of one font style.
 
-    Keys: ttf, woff2, fea, display_map, stats. With GLYPHCALC_TIERS_DIR set: the tiered-rod builds there.
+    Keys: ttf, woff2, fea, display_map, stats, glyph_ids. With GLYPHCALC_TIERS_DIR set: the tiered-rod builds there.
 
     Args:
         style_name: STYLE_REGULAR, STYLE_STRICT or STYLE_LCD.
@@ -61,7 +66,8 @@ def font_paths(style_name):
         if TIERS_DIR is not None:
             stem = os.path.join(TIERS_DIR, f"{FAMILY_NAME}{TIERS_FAMILY_SUFFIX}-{style_name}")
             return {"ttf": stem + ".ttf", "woff2": stem + ".woff2", "fea": stem + ".fea",
-                    "display_map": stem + ".display.json", "stats": stem + ".stats.json"}
+                    "display_map": stem + ".display.json", "stats": stem + ".stats.json",
+                    "glyph_ids": stem + GLYPH_IDS_SUFFIX}
         basename = font_basename(style_name)
         return {
             "ttf": os.path.join(FONTS_DIR, basename + ".ttf"),
@@ -69,6 +75,7 @@ def font_paths(style_name):
             "fea": os.path.join(BUILD_DIR, basename + ".fea"),
             "display_map": os.path.join(BUILD_DIR, basename + ".display.json"),
             "stats": os.path.join(BUILD_DIR, basename + ".stats.json"),
+            "glyph_ids": os.path.join(BUILD_DIR, basename + GLYPH_IDS_SUFFIX),
         }
     except Exception as error:
         raise RuntimeError(f"font_paths({style_name}) failed: {error}") from error
@@ -106,8 +113,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 3.000"
-FONT_VERSION_NUMBER = 3.0
+FONT_VERSION = "Version 3.100"
+FONT_VERSION_NUMBER = 3.1
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -658,7 +665,7 @@ GLYPH_OVERFLOW_MUL = "ovfX"
 # ---------------------------------------------------------------------------
 # v3 item 2.1 (D58 draft, research/v3-div-v2.md): division by a multi-digit divisor
 # ---------------------------------------------------------------------------
-# In the shipped fonts since v3.0 with K = 2 (DEFAULT_DIV_DIGITS); `build_font.py --div-digits 0` builds without it.
+# In the shipped fonts since v3.0 (K = 2), K = 3 since v3.1 (DEFAULT_DIV_DIGITS); `--div-digits 0` builds without it.
 # A / B with A of 1..N digits and B of 2..K digits runs on a grid of Type 8 passes: one phase block
 # of five rows per digit of A (non-restoring trial rows 8B, +-4B, +-2B, +-B and one correction row),
 # the first phase rightmost, so every read is a constant distance (research/v3-research.md §1). A
@@ -666,10 +673,25 @@ GLYPH_OVERFLOW_MUL = "ovfX"
 # long division continues into KDIV_FRACTION_DIGITS fraction phases; the exact decimal (bar over the
 # repetend) when the expansion ends or repeats within them, else the truncated digits and the cut
 # marker `…`. Under ss02 every division shows `quotient r remainder`.
-# The shipped fonts divide by up to K = 2 digits since v3.0 (D58); `build_font.py --div-digits 0` builds
-# one-digit division only (None here), for comparisons.
-DEFAULT_DIV_DIGITS = 2
+# The shipped fonts divide by up to K = 3 digits since v3.1 (K = 2 in v3.0, D58); `build_font.py --div-digits 0`
+# builds one-digit division only (None here), for comparisons.
+DEFAULT_DIV_DIGITS = 3
 NO_DIV_GRID_ARGUMENT = 0
+# v3-compact (research/v3-compact.md): the grid trims of research/v3-div-v2.md §7 (A unpadded for a grid
+# division; no dividend glyph, row 1's c_0 carries the dividend digit). On in the shipped fonts since v3.1.
+DEFAULT_DIV_TRIM = True
+DISPLAY_KEY_DIV_TRIM = "div_trim"
+KDIV_PREFIX_C0_BLANK = "kdvz"           # kdvz{d}: row 1's c_0 holding the dividend digit d (trim)
+KDIV_PREFIX_C0_FILLED = "kdvzf"         # kdvzf{d}_{b}: the same after FILL_B (divisor digit b)
+LOOKUP_KDIV_UNPAD_A = "KDIV_UNPAD_A"    # nested Type 1 (PAD_OPERANDS): aF{v}_{p} -> aV{v} (no padding)
+# v3-compact: post-feaLib GSUB compaction (src/gsub_compact.py). off: the GSUB as feaLib writes it (v3.0);
+# reverse: same-context Type 8 merges only; all (shipped since v3.1): also Type 6 format 3 runs -> format 2.
+COMPACT_OFF = "off"
+COMPACT_REVERSE = "reverse"
+COMPACT_ALL = "all"
+COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_ALL)
+DEFAULT_COMPACT_GSUB = COMPACT_ALL
+DISPLAY_KEY_COMPACT_GSUB = "compact_gsub"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"
 KDIV_MIN_DIVISOR_DIGITS = 2
 KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
@@ -901,7 +923,53 @@ EXPORT_NAME_SEPARATOR = "."
 EXPORT_FILLER_CODE_POINT = 0x20
 TABLE_POST = "post"
 POST_FORMAT_NAMES = 2.0
+# v3-size B: a name-free build (--post-format 3) writes its glyph names (by glyph ID) next to the font.
+POST_FORMAT_NO_NAMES = 3.0
+POST_FORMAT_ARGUMENTS = ("2", "3", "shared", "unique")
+POST_FORMAT_ARGUMENT_NAMES = "2"
+POST_FORMAT_ARGUMENT_NO_NAMES = "3"
+# "shared": post format 2 whose non-cmap glyphs share `uniXXXX` names (one per stood-for character), so
+# Quartz PDFs still get their text while the table holds each name once. Needs the glyph-ID map like 3.
+POST_FORMAT_ARGUMENT_SHARED = "shared"
+# "unique" (v3.1 default, RT8-N research/RT8-names.md): every non-cmap glyph is uXXXX.<n>, the AGL `u` form of the
+# character it stands for and a decimal counter per character (u0020.1, u0031.7). The repeated shared names fail
+# Apple FontValidator ("'post' table usability", the check Font Book runs on install) and break PostScript output
+# (Type 42 CharStrings are keyed by name: the last glyph of a name wins); unique names pass both, and Quartz PDF
+# text still reads the character before the dot. `uXXXX.` never matches EXPORT_NAME_PATTERN, so a tool that
+# skips the glyph-ID map fails loudly instead of reading the counter as a glyph name.
+POST_FORMAT_ARGUMENT_UNIQUE = "unique"
+SHORT_NAME_PREFIX = "u"
+SHORT_NAME_PATTERN = re.compile(r"^u([0-9A-F]{4,6})\.(\d+)$")
+DEFAULT_POST_FORMAT = POST_FORMAT_ARGUMENT_UNIQUE
+# Apple FontValidator (FontValidator 2.7 in ATS.framework: the engine of Font Book's "Validate Font" and of its install
+# check; ftxvalidator's successor, same flags). RT8-N: research/RT8-names.md section 3.
+APPLE_FONT_VALIDATOR = ("/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/"
+                        "Versions/A/Support/FontValidator")
+APPLE_FONT_VALIDATOR_ARGUMENTS = ("-local", "-showWarnings", "-dynamic")
+APPLE_FONT_VALIDATOR_TIMEOUT_SECONDS = 600
+DISPLAY_KEY_POST_FORMAT = "post_format"
+POST_HEADER_BYTES = 32
+POST_FIRST_STRING_INDEX = 258
+GLYPH_ORDER_INVENTORY = "inventory"
+GLYPH_ORDER_ADVANCE = "advance"
+GLYPH_ORDER_ARGUMENTS = (GLYPH_ORDER_INVENTORY, GLYPH_ORDER_ADVANCE)
+GLYPH_IDS_KEY = "glyph_names_by_id"
+# What a tool prints for a glyph that has no name: HarfBuzz and CoreText `gid<N>`, fontTools `glyph<NNNNN>`.
+NAMELESS_GLYPH_PATTERN = re.compile(r"^(?:gid|glyph)0*(\d+)$")
 EXPORT_NAME_PATTERN = re.compile(r"^uni[0-9A-F]{4}\.(.+)$")
+
+
+def short_glyph_name(code_point, counter):
+    """Return the v3.1 post name of a non-cmap glyph: `uXXXX.<n>` (RT8-N).
+
+    Args:
+        code_point: the character a PDF text layer should show for the glyph.
+        counter: 1-based number of the glyph among those standing for the same character.
+    """
+    try:
+        return f"{SHORT_NAME_PREFIX}{code_point:04X}{EXPORT_NAME_SEPARATOR}{counter}"
+    except Exception as error:
+        raise RuntimeError(f"short_glyph_name({code_point}, {counter}) failed: {error}") from error
 
 
 def export_glyph_name(code_point, internal_name):
@@ -931,6 +999,126 @@ def internal_glyph_name(glyph_name):
         return match.group(1) if match else glyph_name
     except Exception as error:
         raise RuntimeError(f"internal_glyph_name({glyph_name!r}) failed: {error}") from error
+
+
+def glyph_ids_path(font_path):
+    """Return the path of the glyph-ID map that sits next to a font (v3-size B).
+
+    Args:
+        font_path: path of a .ttf or .woff2 (or any file whose stem is the font's base name).
+    """
+    try:
+        return os.path.splitext(font_path)[0] + GLYPH_IDS_SUFFIX
+    except Exception as error:
+        raise RuntimeError(f"glyph_ids_path({font_path}) failed: {error}") from error
+
+
+def glyph_ids_candidates(font_path):
+    """Return the places a font's glyph-ID map may be: beside the font, then in build/ under the font's base name
+    (the shipped layout: fonts/GlyphCalc-Regular.ttf and build/GlyphCalc-Regular.glyphids.json).
+
+    Args:
+        font_path: path of a .ttf or .woff2.
+    """
+    try:
+        stem = os.path.splitext(os.path.basename(font_path))[0]
+        candidates = [glyph_ids_path(font_path), os.path.join(BUILD_DIR, stem + GLYPH_IDS_SUFFIX)]
+        if TIERS_DIR is not None:
+            candidates.append(os.path.join(TIERS_DIR, stem + GLYPH_IDS_SUFFIX))
+        return candidates
+    except Exception as error:
+        raise RuntimeError(f"glyph_ids_candidates({font_path}) failed: {error}") from error
+
+
+GLYPH_ID_MAP_CACHE = {}
+
+
+def font_glyph_count(font_path):
+    """Return the number of glyphs of a font file (maxp), to check that a glyph-ID map belongs to it.
+
+    Args:
+        font_path: path of a .ttf or .woff2.
+    """
+    try:
+        from fontTools.ttLib import TTFont
+        font = TTFont(font_path, lazy=True)
+        count = font["maxp"].numGlyphs
+        font.close()
+        return count
+    except Exception as error:
+        raise RuntimeError(f"font_glyph_count({font_path}) failed: {error}") from error
+
+
+def load_glyph_id_names(font_path):
+    """Return the internal glyph names by glyph ID of a font with shared or no post names, or None when it has no
+    map (a font whose post names are unique: v3.0 and older, `--post-format 2` variants).
+
+    The map beside the font wins; a map in build/ under the font's base name is used only if its length is the
+    font's glyph count (so a copy of an older font with the same file name never decodes through it).
+
+    Args:
+        font_path: path of the font.
+    """
+    try:
+        if not isinstance(font_path, (str, os.PathLike)):
+            return None
+        font_path = os.fspath(font_path)
+        if not os.path.exists(font_path):
+            return None
+        cache_key = (os.path.abspath(font_path), os.path.getmtime(font_path))
+        if cache_key in GLYPH_ID_MAP_CACHE:
+            return GLYPH_ID_MAP_CACHE[cache_key]
+        import json
+        names = None
+        for position, map_path in enumerate(glyph_ids_candidates(font_path)):
+            if not os.path.exists(map_path):
+                continue
+            with open(map_path, encoding="utf-8") as map_file:
+                candidate = json.load(map_file)[GLYPH_IDS_KEY]
+            if position == 0 or len(candidate) == font_glyph_count(font_path):
+                names = candidate
+                break
+        GLYPH_ID_MAP_CACHE[cache_key] = names
+        return names
+    except Exception as error:
+        raise RuntimeError(f"load_glyph_id_names({font_path}) failed: {error}") from error
+
+
+def glyph_name_for_id(glyph_id, glyph_name, id_names=None):
+    """Return the internal name of a glyph a tool reported by ID: the ID map wins, else the name it printed.
+
+    A font with shared or no post names (v3-size B) has no unique printed names, so IDs are authoritative.
+
+    Args:
+        glyph_id: glyph ID.
+        glyph_name: the name the tool printed for it (ignored when there is an ID map).
+        id_names: internal names by glyph ID from `load_glyph_id_names`, or None for a font with names.
+    """
+    try:
+        if id_names is not None:
+            return id_names[glyph_id]
+        return internal_glyph_name(glyph_name)
+    except Exception as error:
+        raise RuntimeError(f"glyph_name_for_id({glyph_id}, {glyph_name!r}) failed: {error}") from error
+
+
+def resolve_glyph_name(glyph_name, id_names=None):
+    """Return the internal name of a glyph name printed by a tool, through the ID map when the font has no names.
+
+    Args:
+        glyph_name: name as printed (post name, `gid<N>`, `glyph<NNNNN>`).
+        id_names: internal names by glyph ID from `load_glyph_id_names`, or None for a font with names.
+    """
+    try:
+        if id_names is not None:
+            match = NAMELESS_GLYPH_PATTERN.match(glyph_name)
+            if match:
+                return id_names[int(match.group(1))]
+            if glyph_name == NOTDEF:
+                return glyph_name
+        return internal_glyph_name(glyph_name)
+    except Exception as error:
+        raise RuntimeError(f"resolve_glyph_name({glyph_name!r}) failed: {error}") from error
 
 
 # ---------------------------------------------------------------------------

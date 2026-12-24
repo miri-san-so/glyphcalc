@@ -1,7 +1,7 @@
 {
  "style": "Regular",
  "max_digits": 20,
- "lines": 115050,
+ "lines": 115184,
  "aborted_lines": 0,
  "wrong_lines": 0,
  "wrong_examples": [],
@@ -23,26 +23,26 @@
    "reachable_but_unobserved": []
   },
   "TAG": {
-   "defined_non_identity": 344,
+   "defined_non_identity": 354,
    "identity_mappings": 1,
-   "observed": 344,
+   "observed": 354,
    "fraction": 1.0,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [],
    "unobserved_all": [],
    "unreachable": 0,
-   "reachable_defined": 344,
+   "reachable_defined": 354,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
    "reachable_but_unobserved": []
   },
   "CONFIRM": {
-   "defined_non_identity": 1124,
+   "defined_non_identity": 1156,
    "identity_mappings": 0,
-   "observed": 1070,
-   "fraction": 0.952,
+   "observed": 1101,
+   "fraction": 0.9524,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
@@ -59,33 +59,33 @@
     "kdT0_1 -> kdF0_1",
     "kdT0_1 -> kdFz1",
     "kdT0_2 -> kdF0_2",
-    "kdT0_2 -> kdV0",
-    "kdT0_2 -> kdVz",
+    "kdT0_3 -> kdF0_3",
+    "kdT0_3 -> kdV0",
+    "kdT0_3 -> kdVz",
     "kdT1_1 -> kdF1_1",
-    "kdT1_2 -> kdV1",
+    "kdT1_3 -> kdV1",
     "kdT2_1 -> kdF2_1",
-    "kdT2_2 -> kdV2",
+    "kdT2_3 -> kdV2",
     "kdT3_1 -> kdF3_1",
-    "kdT3_2 -> kdV3",
+    "kdT3_3 -> kdV3",
     "kdT4_1 -> kdF4_1",
-    "kdT4_2 -> kdV4",
+    "kdT4_3 -> kdV4",
     "kdT5_1 -> kdF5_1",
-    "kdT5_2 -> kdV5",
+    "kdT5_3 -> kdV5",
     "kdT6_1 -> kdF6_1",
-    "kdT6_2 -> kdV6",
+    "kdT6_3 -> kdV6",
     "kdT7_1 -> kdF7_1",
-    "kdT7_2 -> kdV7",
+    "kdT7_3 -> kdV7",
     "kdT8_1 -> kdF8_1",
-    "kdT8_2 -> kdV8",
+    "kdT8_3 -> kdV8",
     "kdT9_1 -> kdF9_1",
-    "kdT9_2 -> kdV9",
+    "kdT9_3 -> kdV9",
     "ptT4 -> cp4H",
     "xI4_0 -> cd4H_0",
     "xI4_1 -> cd4H_1",
     "xI4_2 -> cd4H_2",
     "xI4_3 -> cd4H_3",
-    "xI4_4 -> cd4H_4",
-    "xI4_5 -> cd4H_5"
+    "xI4_4 -> cd4H_4"
    ],
    "unobserved_all": [
     "aT0_20 -> aV0",
@@ -101,26 +101,27 @@
     "kdT0_1 -> kdF0_1",
     "kdT0_1 -> kdFz1",
     "kdT0_2 -> kdF0_2",
-    "kdT0_2 -> kdV0",
-    "kdT0_2 -> kdVz",
+    "kdT0_3 -> kdF0_3",
+    "kdT0_3 -> kdV0",
+    "kdT0_3 -> kdVz",
     "kdT1_1 -> kdF1_1",
-    "kdT1_2 -> kdV1",
+    "kdT1_3 -> kdV1",
     "kdT2_1 -> kdF2_1",
-    "kdT2_2 -> kdV2",
+    "kdT2_3 -> kdV2",
     "kdT3_1 -> kdF3_1",
-    "kdT3_2 -> kdV3",
+    "kdT3_3 -> kdV3",
     "kdT4_1 -> kdF4_1",
-    "kdT4_2 -> kdV4",
+    "kdT4_3 -> kdV4",
     "kdT5_1 -> kdF5_1",
-    "kdT5_2 -> kdV5",
+    "kdT5_3 -> kdV5",
     "kdT6_1 -> kdF6_1",
-    "kdT6_2 -> kdV6",
+    "kdT6_3 -> kdV6",
     "kdT7_1 -> kdF7_1",
-    "kdT7_2 -> kdV7",
+    "kdT7_3 -> kdV7",
     "kdT8_1 -> kdF8_1",
-    "kdT8_2 -> kdV8",
+    "kdT8_3 -> kdV8",
     "kdT9_1 -> kdF9_1",
-    "kdT9_2 -> kdV9",
+    "kdT9_3 -> kdV9",
     "ptT4 -> cp4H",
     "xI4_0 -> cd4H_0",
     "xI4_1 -> cd4H_1",
@@ -143,8 +144,8 @@
     "xT4_8 -> cd4H_8",
     "xT4_9 -> cd4H_9"
    ],
-   "unreachable": 54,
-   "reachable_defined": 1070,
+   "unreachable": 55,
+   "reachable_defined": 1101,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -167,58 +168,60 @@
    "reachable_but_unobserved": []
   },
   "PAD_OPERANDS": {
-   "defined_non_identity": 80,
+   "defined_non_identity": 280,
    "identity_mappings": 0,
-   "observed": 80,
+   "observed": 280,
    "fraction": 1.0,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [],
    "unobserved_all": [],
    "unreachable": 0,
-   "reachable_defined": 80,
+   "reachable_defined": 280,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
    "reachable_but_unobserved": []
   },
   "PAD": {
-   "defined_non_identity": 279,
+   "defined_non_identity": 290,
    "identity_mappings": 0,
-   "observed": 267,
-   "fraction": 0.957,
+   "observed": 277,
+   "fraction": 0.9552,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
-    "kdF0_1 -> kdpad,kdV0",
-    "kdF0_2 -> kdV0",
-    "kdF1_1 -> kdpad,kdV1",
-    "kdF2_1 -> kdpad,kdV2",
-    "kdF3_1 -> kdpad,kdV3",
-    "kdF4_1 -> kdpad,kdV4",
-    "kdF5_1 -> kdpad,kdV5",
-    "kdF6_1 -> kdpad,kdV6",
-    "kdF7_1 -> kdpad,kdV7",
-    "kdF8_1 -> kdpad,kdV8",
-    "kdF9_1 -> kdpad,kdV9",
-    "kdFz1 -> kdpad,kdVz"
+    "kdF0_1 -> kdpad,kdpad,kdV0",
+    "kdF0_2 -> kdpad,kdV0",
+    "kdF0_3 -> kdV0",
+    "kdF1_1 -> kdpad,kdpad,kdV1",
+    "kdF2_1 -> kdpad,kdpad,kdV2",
+    "kdF3_1 -> kdpad,kdpad,kdV3",
+    "kdF4_1 -> kdpad,kdpad,kdV4",
+    "kdF5_1 -> kdpad,kdpad,kdV5",
+    "kdF6_1 -> kdpad,kdpad,kdV6",
+    "kdF7_1 -> kdpad,kdpad,kdV7",
+    "kdF8_1 -> kdpad,kdpad,kdV8",
+    "kdF9_1 -> kdpad,kdpad,kdV9",
+    "kdFz1 -> kdpad,kdpad,kdVz"
    ],
    "unobserved_all": [
-    "kdF0_1 -> kdpad,kdV0",
-    "kdF0_2 -> kdV0",
-    "kdF1_1 -> kdpad,kdV1",
-    "kdF2_1 -> kdpad,kdV2",
-    "kdF3_1 -> kdpad,kdV3",
-    "kdF4_1 -> kdpad,kdV4",
-    "kdF5_1 -> kdpad,kdV5",
-    "kdF6_1 -> kdpad,kdV6",
-    "kdF7_1 -> kdpad,kdV7",
-    "kdF8_1 -> kdpad,kdV8",
-    "kdF9_1 -> kdpad,kdV9",
-    "kdFz1 -> kdpad,kdVz"
+    "kdF0_1 -> kdpad,kdpad,kdV0",
+    "kdF0_2 -> kdpad,kdV0",
+    "kdF0_3 -> kdV0",
+    "kdF1_1 -> kdpad,kdpad,kdV1",
+    "kdF2_1 -> kdpad,kdpad,kdV2",
+    "kdF3_1 -> kdpad,kdpad,kdV3",
+    "kdF4_1 -> kdpad,kdpad,kdV4",
+    "kdF5_1 -> kdpad,kdpad,kdV5",
+    "kdF6_1 -> kdpad,kdpad,kdV6",
+    "kdF7_1 -> kdpad,kdpad,kdV7",
+    "kdF8_1 -> kdpad,kdpad,kdV8",
+    "kdF9_1 -> kdpad,kdpad,kdV9",
+    "kdFz1 -> kdpad,kdpad,kdVz"
    ],
-   "unreachable": 12,
-   "reachable_defined": 267,
+   "unreachable": 13,
+   "reachable_defined": 277,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -5479,26 +5482,26 @@
    "reachable_but_unobserved": []
   },
   "KDIV_FILL_B": {
-   "defined_non_identity": 66,
+   "defined_non_identity": 166,
    "identity_mappings": 0,
-   "observed": 66,
+   "observed": 166,
    "fraction": 1.0,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [],
    "unobserved_all": [],
    "unreachable": 0,
-   "reachable_defined": 66,
+   "reachable_defined": 166,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
    "reachable_but_unobserved": []
   },
   "KDIV_CASCADE": {
-   "defined_non_identity": 2302,
+   "defined_non_identity": 2402,
    "identity_mappings": 0,
-   "observed": 1363,
-   "fraction": 0.5921,
+   "observed": 1463,
+   "fraction": 0.6091,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
@@ -6485,7 +6488,7 @@
     "kdvfF_8 -> kdvF9_A1"
    ],
    "unreachable": 939,
-   "reachable_defined": 1363,
+   "reachable_defined": 1463,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -7037,8 +7040,8 @@
   "KDIV_EQ4": {
    "defined_non_identity": 89,
    "identity_mappings": 21,
-   "observed": 22,
-   "fraction": 0.2472,
+   "observed": 23,
+   "fraction": 0.2584,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
@@ -7047,7 +7050,6 @@
     "kdS6 -> kdS4",
     "kdS7 -> kdS4",
     "kdS8 -> kdS4",
-    "kdSn -> kdS4",
     "kdSz -> kdS4",
     "kdvF0_A0 -> kdc0_0",
     "kdvF0_A0 -> kdc0_1",
@@ -7081,7 +7083,8 @@
     "kdvF4_I0 -> kdc4_1",
     "kdvF5_A0 -> kdc5_0",
     "kdvF5_A0 -> kdc5_1",
-    "kdvF5_A1 -> kdc5_0"
+    "kdvF5_A1 -> kdc5_0",
+    "kdvF5_A1 -> kdc5_1"
    ],
    "unobserved_all": [
     "kdS1 -> kdS4",
@@ -7089,7 +7092,6 @@
     "kdS6 -> kdS4",
     "kdS7 -> kdS4",
     "kdS8 -> kdS4",
-    "kdSn -> kdS4",
     "kdSz -> kdS4",
     "kdvF0_A0 -> kdc0_0",
     "kdvF0_A0 -> kdc0_1",
@@ -7152,8 +7154,8 @@
     "kdvF9_I0 -> kdc9_0",
     "kdvF9_I0 -> kdc9_1"
    ],
-   "unreachable": 67,
-   "reachable_defined": 22,
+   "unreachable": 66,
+   "reachable_defined": 23,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -7410,8 +7412,8 @@
   "KDIV_EQ7": {
    "defined_non_identity": 89,
    "identity_mappings": 21,
-   "observed": 21,
-   "fraction": 0.236,
+   "observed": 22,
+   "fraction": 0.2472,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
@@ -7421,7 +7423,6 @@
     "kdS4 -> kdS7",
     "kdS5 -> kdS7",
     "kdS8 -> kdS7",
-    "kdSn -> kdS7",
     "kdSz -> kdS7",
     "kdvF0_A0 -> kdc0_0",
     "kdvF0_A0 -> kdc0_1",
@@ -7454,7 +7455,8 @@
     "kdvF4_I0 -> kdc4_0",
     "kdvF4_I0 -> kdc4_1",
     "kdvF5_A0 -> kdc5_0",
-    "kdvF5_A0 -> kdc5_1"
+    "kdvF5_A0 -> kdc5_1",
+    "kdvF5_A1 -> kdc5_0"
    ],
    "unobserved_all": [
     "kdS1 -> kdS7",
@@ -7463,7 +7465,6 @@
     "kdS4 -> kdS7",
     "kdS5 -> kdS7",
     "kdS8 -> kdS7",
-    "kdSn -> kdS7",
     "kdSz -> kdS7",
     "kdvF0_A0 -> kdc0_0",
     "kdvF0_A0 -> kdc0_1",
@@ -7526,8 +7527,8 @@
     "kdvF9_I0 -> kdc9_0",
     "kdvF9_I0 -> kdc9_1"
    ],
-   "unreachable": 68,
-   "reachable_defined": 21,
+   "unreachable": 67,
+   "reachable_defined": 22,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -7536,15 +7537,14 @@
   "KDIV_EQ8": {
    "defined_non_identity": 89,
    "identity_mappings": 21,
-   "observed": 23,
-   "fraction": 0.2584,
+   "observed": 24,
+   "fraction": 0.2697,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
     "kdS1 -> kdS8",
     "kdS2 -> kdS8",
     "kdS3 -> kdS8",
-    "kdS4 -> kdS8",
     "kdS5 -> kdS8",
     "kdSz -> kdS8",
     "kdvF0_A0 -> kdc0_0",
@@ -7580,13 +7580,13 @@
     "kdvF5_A0 -> kdc5_0",
     "kdvF5_A0 -> kdc5_1",
     "kdvF5_A1 -> kdc5_0",
-    "kdvF5_A1 -> kdc5_1"
+    "kdvF5_A1 -> kdc5_1",
+    "kdvF5_I0 -> kdc5_0"
    ],
    "unobserved_all": [
     "kdS1 -> kdS8",
     "kdS2 -> kdS8",
     "kdS3 -> kdS8",
-    "kdS4 -> kdS8",
     "kdS5 -> kdS8",
     "kdSz -> kdS8",
     "kdvF0_A0 -> kdc0_0",
@@ -7650,8 +7650,8 @@
     "kdvF9_I0 -> kdc9_0",
     "kdvF9_I0 -> kdc9_1"
    ],
-   "unreachable": 66,
-   "reachable_defined": 23,
+   "unreachable": 65,
+   "reachable_defined": 24,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -7660,8 +7660,8 @@
   "KDIV_DECIDE": {
    "defined_non_identity": 33,
    "identity_mappings": 0,
-   "observed": 18,
-   "fraction": 0.5455,
+   "observed": 22,
+   "fraction": 0.6667,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
@@ -7675,11 +7675,7 @@
     "kdvF0_A0 -> kdDev8",
     "kdvF0_A0 -> kdDevZ",
     "kdvF0_A0 -> kdDpost",
-    "kdvF0_A0 -> kdDpre",
-    "kdvF0_A1 -> kdDev4",
-    "kdvF0_A1 -> kdDev7",
-    "kdvF0_I0 -> kdDev4",
-    "kdvF0_I0 -> kdDev7"
+    "kdvF0_A0 -> kdDpre"
    ],
    "unobserved_all": [
     "kdvF0_A0 -> kdDev1",
@@ -7692,14 +7688,10 @@
     "kdvF0_A0 -> kdDev8",
     "kdvF0_A0 -> kdDevZ",
     "kdvF0_A0 -> kdDpost",
-    "kdvF0_A0 -> kdDpre",
-    "kdvF0_A1 -> kdDev4",
-    "kdvF0_A1 -> kdDev7",
-    "kdvF0_I0 -> kdDev4",
-    "kdvF0_I0 -> kdDev7"
+    "kdvF0_A0 -> kdDpre"
    ],
-   "unreachable": 15,
-   "reachable_defined": 18,
+   "unreachable": 11,
+   "reachable_defined": 22,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -8036,13 +8028,12 @@
   "ZEROS": {
    "defined_non_identity": 679,
    "identity_mappings": 0,
-   "observed": 644,
-   "fraction": 0.9485,
+   "observed": 645,
+   "fraction": 0.9499,
    "fired": true,
    "observed_not_in_program_extraction": 0,
    "unobserved_examples": [
     "kdrr0n -> bq",
-    "kdrr0n -> h0",
     "kdrr0z -> hNull",
     "kdrr1n -> bq",
     "kdrr1z -> bq",
@@ -8079,7 +8070,6 @@
    ],
    "unobserved_all": [
     "kdrr0n -> bq",
-    "kdrr0n -> h0",
     "kdrr0z -> hNull",
     "kdrr1n -> bq",
     "kdrr1z -> bq",
@@ -8114,8 +8104,8 @@
     "rs0_0 -> hMinus",
     "rs0_1 -> hMinus"
    ],
-   "unreachable": 35,
-   "reachable_defined": 644,
+   "unreachable": 34,
+   "reachable_defined": 645,
    "reachable_fraction": 1.0,
    "unreachable_claimed_but_observed": [],
    "unreachable_claimed_but_not_defined": [],
@@ -8371,12 +8361,12 @@
   }
  },
  "never_fired": [],
- "overall_defined": 26649,
- "overall_observed": 20237,
- "overall_fraction": 0.7594,
- "overall_unreachable": 6412,
- "overall_reachable_defined": 20237,
- "overall_reachable_observed": 20237,
+ "overall_defined": 27102,
+ "overall_observed": 20696,
+ "overall_fraction": 0.7636,
+ "overall_unreachable": 6406,
+ "overall_reachable_defined": 20696,
+ "overall_reachable_observed": 20696,
  "overall_reachable_fraction": 1.0,
  "reachability_failures": 0,
  "length_pairs_observed": {
@@ -30804,12 +30794,20 @@
     2
    ],
    [
+    1,
+    3
+   ],
+   [
     2,
     1
    ],
    [
     2,
     2
+   ],
+   [
+    2,
+    3
    ],
    [
     3,
@@ -30820,12 +30818,20 @@
     2
    ],
    [
+    3,
+    3
+   ],
+   [
     4,
     1
    ],
    [
     4,
     2
+   ],
+   [
+    4,
+    3
    ],
    [
     5,
@@ -30836,12 +30842,20 @@
     2
    ],
    [
+    5,
+    3
+   ],
+   [
     6,
     1
    ],
    [
     6,
     2
+   ],
+   [
+    6,
+    3
    ],
    [
     7,
@@ -30852,12 +30866,20 @@
     2
    ],
    [
+    7,
+    3
+   ],
+   [
     8,
     1
    ],
    [
     8,
     2
+   ],
+   [
+    8,
+    3
    ],
    [
     9,
@@ -30868,12 +30890,20 @@
     2
    ],
    [
+    9,
+    3
+   ],
+   [
     10,
     1
    ],
    [
     10,
     2
+   ],
+   [
+    10,
+    3
    ],
    [
     11,
@@ -30884,12 +30914,20 @@
     2
    ],
    [
+    11,
+    3
+   ],
+   [
     12,
     1
    ],
    [
     12,
     2
+   ],
+   [
+    12,
+    3
    ],
    [
     13,
@@ -30900,12 +30938,20 @@
     2
    ],
    [
+    13,
+    3
+   ],
+   [
     14,
     1
    ],
    [
     14,
     2
+   ],
+   [
+    14,
+    3
    ],
    [
     15,
@@ -30916,12 +30962,20 @@
     2
    ],
    [
+    15,
+    3
+   ],
+   [
     16,
     1
    ],
    [
     16,
     2
+   ],
+   [
+    16,
+    3
    ],
    [
     17,
@@ -30932,12 +30986,20 @@
     2
    ],
    [
+    17,
+    3
+   ],
+   [
     18,
     1
    ],
    [
     18,
     2
+   ],
+   [
+    18,
+    3
    ],
    [
     19,
@@ -30948,12 +31010,20 @@
     2
    ],
    [
+    19,
+    3
+   ],
+   [
     20,
     1
    ],
    [
     20,
     2
+   ],
+   [
+    20,
+    3
    ]
   ]
  },
@@ -30963,5 +31033,5 @@
   "mul": [],
   "div": []
  },
- "seconds": 192.8
+ "seconds": 2902.6
 }

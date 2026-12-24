@@ -212,6 +212,14 @@ class FontModel:
             self.ttf_path = ttf_path
             self.top_level_names = self.read_top_level_names(display_path)
             font = TTFont(ttf_path)
+            # v3.1 (D62): the shipped fonts carry short `uXXXX.<n>` post names, so the internal names come from
+            # the glyph-ID map beside the font (or in glyphcalc/build). GSUB refers to glyphs by ID, so renaming
+            # the glyph order before any table is decompiled changes nothing the model runs.
+            id_names = constants.load_glyph_id_names(ttf_path)
+            if id_names is not None:
+                if len(id_names) != font["maxp"].numGlyphs:
+                    raise ValueError(f"glyph-ID map has {len(id_names)} names for {font['maxp'].numGlyphs} glyphs")
+                font.setGlyphOrder(list(id_names))
             self.glyph_order = font.getGlyphOrder()
             self.glyph_ids = {name: glyph_id for glyph_id, name in enumerate(self.glyph_order)}
             self.internal_names = [constants.internal_glyph_name(name) for name in self.glyph_order]

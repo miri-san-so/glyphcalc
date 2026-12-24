@@ -174,8 +174,8 @@
             "<NUL><NUL>9<NUL>",
             "<NUL><NUL>×<NUL><NUL>",
             "<NUL>12*<NUL><NUL>",
-            "<NUL><NUL>12*<NUL><NUL>",
-            "<NUL><NUL>4÷4<NUL><NUL>",
+            "<NUL>512*<NUL><NUL>",
+            "<NUL>84÷4<NUL><NUL>",
             "<NUL>17/5<NUL><NUL>",
             "<NUL>22/7<NUL><NUL>",
             "<NUL>\t7<NUL>",
@@ -201,24 +201,25 @@
             "1<NUL>",
             "<NUL><NUL>3<NUL>",
             "sum\t-1.25<NUL>",
-            "<NUL>1000<NUL><NUL>",
-            "<NUL>97<NUL><NUL>",
-            "<NUL>1<NUL><NUL>",
-            "<NUL>17<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL><NUL>7<NUL><NUL>",
+            "1<NUL><NUL>",
+            "17<NUL><NUL>",
             "<NUL><NUL>0.5<NUL>",
-            "<NUL>37<NUL><NUL>",
+            "<NUL><NUL>7<NUL><NUL>",
             "<NUL><NUL>5<NUL>",
-            "<NUL>50<NUL><NUL>",
+            "<NUL><NUL>0<NUL><NUL>",
             "<NUL><NUL>2<NUL>",
             "<NUL><NUL>4<NUL>",
             "<NUL><NUL>3<NUL>",
             "<NUL><NUL>1<NUL>",
             "<NUL><NUL>9.99999999<NUL><NUL>",
-            "<NUL><NUL>4<NUL><NUL>",
-            "<NUL>12<NUL><NUL>",
+            "84<NUL><NUL>",
+            "<NUL><NUL>2<NUL><NUL>",
+            "<NUL>\t5<NUL><NUL>",
             "<NUL>00<NUL><NUL>\tx"
           ],
-          "nul_only_lines": 2397
+          "nul_only_lines": 2516
         }
       },
       "Strict": {
@@ -362,25 +363,21 @@
             "=1.5<NUL>",
             "=-3<NUL>",
             "=1<NUL>",
-            "=<NUL>",
-            "=<NUL>",
-            "=<NUL>",
             "<NUL><NUL>3<NUL>",
             "<NUL><NUL>2<NUL>",
-            "<NUL>1000<NUL><NUL>",
-            "<NUL>1<NUL><NUL>",
-            "<NUL>97<NUL><NUL>",
-            "<NUL>17<NUL><NUL>",
-            "<NUL>50<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "=1<NUL><NUL>",
+            "<NUL><NUL>7<NUL><NUL>",
+            "=17<NUL><NUL>",
+            "<NUL><NUL>0<NUL><NUL>",
             "<NUL><NUL>5<NUL>",
             "<NUL><NUL>2.25<NUL>",
             "<NUL><NUL>4<NUL>",
-            "<NUL>37<NUL><NUL>",
-            "<NUL>\t=<NUL>",
-            "<NUL>1000<NUL><NUL>",
-            "<NUL>37<NUL><NUL>"
+            "<NUL><NUL>7<NUL><NUL>",
+            "<NUL>\t=1000<NUL><NUL>",
+            "<NUL><NUL>7<NUL><NUL>"
           ],
-          "nul_only_lines": 1874
+          "nul_only_lines": 1989
         }
       }
     },
@@ -701,7 +698,16 @@
             "extracted": "84/12=  5/00=  x",
             "ok": true
           }
-        ]
+        ],
+        "postscript": {
+          "fonts": 2,
+          "names": 274,
+          "encoding_names": 249,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
       },
       "Strict": {
         "pdf": "build/pdf_text/Strict-webkit.pdf",
@@ -919,7 +925,16 @@
             "extracted": "=17/50=     =1000/37=",
             "ok": true
           }
-        ]
+        ],
+        "postscript": {
+          "fonts": 2,
+          "names": 229,
+          "encoding_names": 207,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
       }
     },
     "Firefox": {
@@ -1239,7 +1254,16 @@
             "extracted": "84/12=  5/00=  x",
             "ok": true
           }
-        ]
+        ],
+        "postscript": {
+          "fonts": 4,
+          "names": 336,
+          "encoding_names": 299,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
       },
       "Strict": {
         "pdf": "build/pdf_text/Strict-firefox.pdf",
@@ -1457,7 +1481,16 @@
             "extracted": "=17/50=     =1000/37=",
             "ok": true
           }
-        ]
+        ],
+        "postscript": {
+          "fonts": 2,
+          "names": 229,
+          "encoding_names": 207,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
       }
     }
   },

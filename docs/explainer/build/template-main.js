@@ -21,7 +21,7 @@
   const NUMBER_FORMAT = new Intl.NumberFormat("en-US");
 
   const PRESETS = [
-    ["129+871=", ""], ["512*512=", ""], ["1000/37=", "two-digit divisor"], ["1/97=", "cut after 8 digits"], ["22/7=", "repeating digits"],
+    ["129+871=", ""], ["512*512=", ""], ["1000/37=", "two-digit divisor"], ["1000/123=", "three-digit divisor"], ["1/97=", "cut after 8 digits"], ["22/7=", "repeating digits"],
     ["17/5=", ""], ["1.5+2.25=", ""], ["Balance -3+5=", "space before a signed chain"], ["12-4+7=", ""],
     ["2024-12-23=", "left alone"], ["2+2=5", "written answer, left alone"]
   ];
@@ -105,6 +105,7 @@
   const DIVIDE_EXAMPLES = [
     ["17/5=", "ends after one digit"], ["7/8=", "ends after three digits"], ["10/3=", "one digit repeats"],
     ["22/7=", "six digits repeat"], ["1000/37=", "two-digit divisor: three digits repeat"],
+    ["1000/123=", "three-digit divisor: five digits repeat"], ["17/250=", "three-digit divisor: ends"],
     ["17/50=", "two-digit divisor: ends"], ["1/12=", "two digits, then one repeating"], ["84/12=", "no fraction at all"],
     ["1/97=", "no end or repeat within 8 digits: cut"], ["100/07=", "a leading zero in the divisor"],
     ["5/00=", "division by zero"], ["1/123=", "three-digit divisor: left alone"]
@@ -1821,7 +1822,7 @@
   }
 
   /**
-   * Render the phases of the two-digit division grid as a long-division table (decoded from the real stream:
+   * Render the phases of the division grid (K = 3 in v3.1) as a long-division table (decoded from the real stream:
    * build/grid_extra.py). The working number of a phase is the previous remainder times 10 plus the digit it
    * brings down.
    * @returns {void}

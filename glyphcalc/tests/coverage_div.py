@@ -99,16 +99,18 @@ class PhaseResult:
 class GridModel:
     """Cell-level model of the grid arithmetic for one (N, K); see the module docstring."""
 
-    def __init__(self, max_digits, div_digits):
+    def __init__(self, max_digits, div_digits, div_trim=False):
         """Set up the model.
 
         Args:
             max_digits: N.
             div_digits: K.
+            div_trim: the v3.1 grid trims: row 1's c_0 is the glyph kdvzf{d}_{b} that carries the dividend digit d.
         """
         try:
             self.max_digits = int(max_digits)
             self.div_digits = div_digits
+            self.div_trim = div_trim
             self.width = div_digits + 2
             self.window_cache = {}
             self.allowed = set(div_grid.op_carry_tags())
@@ -149,7 +151,12 @@ class GridModel:
                 if (operation, carry_out) not in allowed:
                     raise ValueError(f"carry {carry_out} of {operation} outside the grid's tags (row {kind})")
                 name = div_grid.out_glyph(digit, operation, carry_out, final_row=final_row)
-                mappings.append((div_grid.cell_name(constants.KDIV_PREFIX_FILLED, kind, divisor_digits[column]), name))
+                if self.div_trim and column == 0 and kind == constants.KDIV_ROW_TRIAL_KINDS[0]:
+                    # v3.1 trims: row 1's c_0 carries the dividend digit itself (previous[0]).
+                    source = div_grid.c0_filled(previous[0], divisor_digits[column])
+                else:
+                    source = div_grid.cell_name(constants.KDIV_PREFIX_FILLED, kind, divisor_digits[column])
+                mappings.append((source, name))
                 digits.append(digit)
                 carry_in = carry_out
             return mappings, digits
@@ -528,15 +535,16 @@ def record_slot_one(recorder, model, divisor, divisor_text, prefix_digits, digit
 
 
 @functools.lru_cache(maxsize=4)
-def model_mappings(max_digits, div_digits):
+def model_mappings(max_digits, div_digits, div_trim=False):
     """Return ({lookup name: set of (input, (output,))}, {(lookup, mapping): witness line without prefix}).
 
     Args:
         max_digits: N (int).
         div_digits: K.
+        div_trim: the v3.1 grid trims (row 1's c_0 glyphs).
     """
     try:
-        model = GridModel(max_digits, div_digits)
+        model = GridModel(max_digits, div_digits, div_trim)
         recorder = ModelRecorder()
         record_slots(recorder, max_digits)
         seen = set()
@@ -592,7 +600,7 @@ def grid_lines(max_digits, prefix):
         div_digits = getattr(max_digits, "divisor", 1)
         if div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
             return []
-        _reachable, witnesses = model_mappings(int(max_digits), div_digits)
+        _reachable, witnesses = model_mappings(int(max_digits), div_digits, getattr(max_digits, "div_trim", False))
         lines = sorted(set(witnesses.values())) + structural_lines(max_digits, div_digits)
         return [prefix + line for line in lines]
     except Exception as error:
@@ -658,7 +666,7 @@ def div_claims(max_digits, div_digits, defined):
         defined: {lookup name: set of defined (input, outputs)} from test_coverage.extract_program.
     """
     try:
-        reachable, _witnesses = model_mappings(int(max_digits), div_digits)
+        reachable, _witnesses = model_mappings(int(max_digits), div_digits, getattr(max_digits, "div_trim", False))
         claims = {}
         for lookup in GRID_LOOKUPS_MODELLED:
             real = {mapping for mapping in defined.get(lookup, set()) if mapping[1] != (mapping[0],)}

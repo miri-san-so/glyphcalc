@@ -1,0 +1,302 @@
+{
+ "v30 Regular plain 2.6.4": {
+  "12345678901234567890/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "12345678901234567890/77=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1000/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/100=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/10=": {
+   "first_not_correct": 28,
+   "classes": {
+    "correct": 27,
+    "no_result": 53
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": 2099
+  },
+  "99999999999999999999/999=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/998=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "mixed": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 4
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  }
+ },
+ "v30 Regular ss02 2.6.4": {
+  "12345678901234567890/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "12345678901234567890/77=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1000/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/100=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/10=": {
+   "first_not_correct": 29,
+   "classes": {
+    "correct": 28,
+    "no_result": 52
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": 1971
+  },
+  "99999999999999999999/999=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/998=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "mixed": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 4
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  }
+ },
+ "v30 Strict plain 2.6.4": {
+  "12345678901234567890/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "12345678901234567890/77=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1000/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/100=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/10=": {
+   "first_not_correct": 28,
+   "classes": {
+    "correct": 38,
+    "no_result": 42
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": 2127
+  },
+  "99999999999999999999/999=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/998=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "mixed": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 4
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  }
+ },
+ "v30 Strict ss02 2.6.4": {
+  "12345678901234567890/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "12345678901234567890/77=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1000/373=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/100=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/10=": {
+   "first_not_correct": 29,
+   "classes": {
+    "correct": 42,
+    "no_result": 38
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": 2000
+  },
+  "99999999999999999999/999=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "1/998=": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 80
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  },
+  "mixed": {
+   "first_not_correct": null,
+   "classes": {
+    "correct": 4
+   },
+   "qmark_failures": 0,
+   "glyphs_at_first": null
+  }
+ }
+}

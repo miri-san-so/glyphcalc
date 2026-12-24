@@ -1,5 +1,5 @@
 {
- "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rcint/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+ "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf",
  "style": "Strict",
  "cases": 3580,
  "passed": 3580,
@@ -30,9 +30,9 @@
    "output_glyphs": 86
   },
   "/": {
-   "ratio": 49.83,
+   "ratio": 52.83,
    "input": "=1/97=",
-   "output_glyphs": 299
+   "output_glyphs": 317
   },
   "÷": {
    "ratio": 8.8,
@@ -40,7 +40,7 @@
    "output_glyphs": 44
   }
  },
- "growth_ratio_worst": 49.83,
+ "growth_ratio_worst": 52.83,
  "growth_ratio_limit": 64,
  "coretext_growth_cap": 128,
  "oracle_failures": [],
