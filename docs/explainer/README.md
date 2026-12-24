@@ -24,6 +24,6 @@ An interactive page that explains how GlyphCalc computes. A slider rewrites ever
   - tiered rods: a 29-rod short frame, extended to 169 rods only for numbers over 20 digits (D56)
   - the `=?` mark on a recognised expression without its result, and REVEAL_EQ (D57)
   - two-digit divisors through the long-division grid: an exact decimal with a bar, or 8 digits and `…`; `ss02` gives the remainder form (D58)
-  - the keycap and VS16 fix (RT6)
+  - the keycap and VS16 fix (RT6) and the RT7 F1 inert glyph for hidden default-ignorables
   - + / − proven relative to a validated HarfBuzz 15.0 model (D59; `research/v3-proof.md`)
-- The test figures come from the v3.0 RC run: `run_all.sh --no-safari --parallel`, ALL GREEN, reports commit 40477d4. Safari was not part of that run.
+- The test figures come from the final v3.0 RC run on `v3-rc` (bb803a0): `SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --parallel` with real Safari, ALL GREEN, 0 SKIPPED. The proof figures are from `research/v3-proof.md` §15 (n = 8 on the final Regular) and §14 (n = 3).
