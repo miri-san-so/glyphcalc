@@ -96,16 +96,16 @@
   "colr_result_glyphs": 0,
   "export_named_glyphs": 3432,
   "lookups_wrapped_in_extension": 163,
-  "ttf_bytes": 491608,
-  "woff2_bytes": 58228,
+  "ttf_bytes": 492356,
+  "woff2_bytes": 58592,
   "fea_bytes": 1391549,
-  "seconds_feaLib_compile": 1.2,
-  "seconds_total": 4.01,
+  "seconds_feaLib_compile": 1.26,
+  "seconds_total": 4.27,
   "paths": {
-    "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad50b7b865c54dd05/glyphcalc/fonts/GlyphCalc-Regular.ttf",
-    "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad50b7b865c54dd05/glyphcalc/fonts/GlyphCalc-Regular.woff2",
-    "fea": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad50b7b865c54dd05/glyphcalc/build/GlyphCalc-Regular.fea",
-    "display": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad50b7b865c54dd05/glyphcalc/build/GlyphCalc-Regular.display.json",
-    "stats": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-ad50b7b865c54dd05/glyphcalc/build/GlyphCalc-Regular.stats.json"
+    "ttf": "/private/tmp/claude-501/s/017868631822/scratchpad/rel/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+    "woff2": "/private/tmp/claude-501/s/017868631822/scratchpad/rel/glyphcalc/fonts/GlyphCalc-Regular.woff2",
+    "fea": "/private/tmp/claude-501/s/017868631822/scratchpad/rel/glyphcalc/build/GlyphCalc-Regular.fea",
+    "display": "/private/tmp/claude-501/s/017868631822/scratchpad/rel/glyphcalc/build/GlyphCalc-Regular.display.json",
+    "stats": "/private/tmp/claude-501/s/017868631822/scratchpad/rel/glyphcalc/build/GlyphCalc-Regular.stats.json"
   }
 }
