@@ -1,7 +1,7 @@
 {
  "fonts": [
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf",
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf"
+  "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+  "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf"
  ],
  "versions_requested": [
   "2.6.4",
@@ -23,11 +23,11 @@
  "cases_per_family": 500,
  "limit_percent": 25.0,
  "worst_budget": {
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
+  "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
    "percent": 10.994,
    "version": "2.6.4"
   },
-  "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
+  "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
    "percent": 10.904,
    "version": "2.6.4"
   }
@@ -35,7 +35,7 @@
  "entries": [
   {
    "version": "2.6.4",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
@@ -208,11 +208,11 @@
      }
     ]
    },
-   "seconds": 27.85
+   "seconds": 33.36
   },
   {
    "version": "3.4.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
@@ -366,11 +366,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 28.26
+   "seconds": 33.62
   },
   {
    "version": "8.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
@@ -524,11 +524,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.01
+   "seconds": 33.18
   },
   {
    "version": "11.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
@@ -682,11 +682,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 24.9
+   "seconds": 33.19
   },
   {
    "version": "14.2.1",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
@@ -840,11 +840,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 24.4
+   "seconds": 31.47
   },
   {
    "version": "15.2.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
@@ -998,11 +998,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 25.05
+   "seconds": 32.5
   },
   {
    "version": "2.6.4",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
@@ -1162,11 +1162,11 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs. Strict computes in no right-to-left-script run (D41): 0 WRONG and no result required on every line, the 10 backwards-typed lines included",
     "examples": []
    },
-   "seconds": 23.35
+   "seconds": 32.19
   },
   {
    "version": "3.4.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
@@ -1326,11 +1326,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 23.36
+   "seconds": 32.67
   },
   {
    "version": "8.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
@@ -1490,11 +1490,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 21.99
+   "seconds": 32.98
   },
   {
    "version": "11.0.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
@@ -1654,11 +1654,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 21.88
+   "seconds": 32.92
   },
   {
    "version": "14.2.1",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
@@ -1818,11 +1818,11 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 20.97
+   "seconds": 33.09
   },
   {
    "version": "15.2.0",
-   "font": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
@@ -1982,9 +1982,9 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 21.59
+   "seconds": 34.52
   }
  ],
  "verdict": "PASS",
- "seconds": 145.22
+ "seconds": 199.64
 }

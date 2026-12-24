@@ -10,6 +10,23 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v2.1 | released 2026-12-23 (Version 2.100) | [versions/v2.1.md](versions/v2.1.md) | tag `v2.1` |
 | v3.0 | released 2026-12-24 (Version 3.000) | [versions/v3.md](versions/v3.md) | tag `v3.0` |
 | v3.1 | released 2026-12-24 (Version 3.100) | [versions/v3.md](versions/v3.md) (section v3.1); [releases/v3.1.md](releases/v3.1.md) | tag `v3.1` |
+| v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
+
+---
+
+## v3.1 → v3.2
+
+### Faster division (D63)
+- **Before:** every grid division was about 35% slower than in v3.0 (v3.1, D62). KDIV_CASCADE, about 2/3 of a division's time, tried about 83 failing subtables per cell, because the commonest carry tags (A0, A1, Sm1) and digit (9) came late.
+- **After:** the subtables are ordered by measured frequency inside groups of mutually exclusive rules. The output is identical to v3.1 (glyphs 4,126, lookups 164, subtables 1,990, GSUB 317,464 B, the same op counts); only the order changes.
+- **Speed (MEASURED, uharfbuzz, median):** `1000/37=` 845 → 495 µs (about 41% faster, and faster than v3.0's 620 to 640 µs); `1/97=` 668 → 484 µs; `1000/123=` 835 → 475 µs; `129+871=` 68 → 68 µs.
+- **Size:** WOFF2 Regular 59,720 → 59,832 B (+112), Strict +192, LCD +64; TTF unchanged. Brotli compressing reordered tables.
+- **Not built:** the divisor-sized grid. A separate K = 2 grid needs 2,422 subtables (over 2,048). A K = 2 dummy column in the K = 3 grid fits but gains only 3 to 4% over this change.
+
+### Tests
+- The seven test scripts that hard-coded an old session's scratch folder (`/private/tmp/claude-501/...`) and the explainer build scripts now use one helper, `testlib.scratch_dir(label)`: a per-process folder under `GLYPHCALC_SCRATCH` or the system temp folder, removed when the run ends (a folder you pass in is never deleted). No font change.
+
+Version 3.200. Metadata unchanged. Evidence: D63, `docs/releases/v3.2.md`.
 
 ---
 

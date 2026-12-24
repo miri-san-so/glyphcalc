@@ -85,6 +85,23 @@ def font_paths(style_name):
 # External tools
 # ---------------------------------------------------------------------------
 HB_SHAPE_BINARY = "/opt/homebrew/bin/hb-shape"
+
+# ---------------------------------------------------------------------------
+# Test scratch folders (testlib.scratch_dir)
+# ---------------------------------------------------------------------------
+# GLYPHCALC_SCRATCH, when set, is the parent of every scratch folder; otherwise the system temp folder is.
+SCRATCH_ENVIRONMENT_VARIABLE = "GLYPHCALC_SCRATCH"
+SCRATCH_PREFIX = "glyphcalc"
+# Labels of the scratch folders (one per test script that needs files outside the repo).
+SCRATCH_LABEL_BROWSERS = "browsers"
+SCRATCH_LABEL_TYPING = "typing"
+SCRATCH_LABEL_BUDGET = "budget"
+SCRATCH_LABEL_CANARY = "canary"
+SCRATCH_LABEL_CORETEXT = "coretext"
+SCRATCH_LABEL_HARFBUZZ = "harfbuzz"
+SCRATCH_LABEL_DECODER = "decoder"
+SCRATCH_LABEL_EXPLAINER = "explainer"
+SCRATCH_LABEL_EXPLAINER_SHOTS = "explainer-shots"
 CHROME_BINARY = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 FIREFOX_BINARY = "/Applications/Firefox.app/Contents/MacOS/firefox"
 SWIFT_COMPILER = "/usr/bin/swiftc"
@@ -113,8 +130,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 3.100"
-FONT_VERSION_NUMBER = 3.1
+FONT_VERSION = "Version 3.200"
+FONT_VERSION_NUMBER = 3.2
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -693,6 +710,19 @@ COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_ALL)
 DEFAULT_COMPACT_GSUB = COMPACT_ALL
 DISPLAY_KEY_COMPACT_GSUB = "compact_gsub"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"
+# grid-b (research/grid-b.md, B0): the order of KDIV_CASCADE's subtables inside each group of mutually exclusive
+# rules. v31: as v3.1 (carries -8..8, digits 0..9). frequency: the (operation, carry) tags and the digits most
+# often met first (MEASURED over 300 random divisions, research/grid-b.md §2); the rules of a group are exclusive
+# (disjoint neighbour and digit classes), so the order changes the time per glyph, never the output. Shipped
+# (the default) since v3.2; `--grid-order v31 --variant-name ...` rebuilds the v3.1 order.
+GRID_ORDER_V31 = "v31"
+GRID_ORDER_FREQUENCY = "frequency"
+GRID_ORDER_CHOICES = (GRID_ORDER_V31, GRID_ORDER_FREQUENCY)
+DEFAULT_GRID_ORDER = GRID_ORDER_FREQUENCY
+DISPLAY_KEY_GRID_ORDER = "grid_order"
+KDIV_FREQUENT_TAGS = (("A", 0), ("A", 1), ("S", -1), ("S", 0), ("A", 2), ("S", -2), ("A", 3), ("S", -4),
+                      ("S", -3), ("S", -6), ("S", -5), ("S", -7), ("A", 4), ("S", -8), ("I", 0))
+KDIV_FREQUENT_DIGITS = (9, 0, 8, 6, 2, 4, 7, 1, 5, 3)
 KDIV_MIN_DIVISOR_DIGITS = 2
 KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
 KDIV_ROW_TRIAL_KINDS = ("1", "2", "3", "4")

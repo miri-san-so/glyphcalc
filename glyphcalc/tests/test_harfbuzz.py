@@ -65,7 +65,6 @@ from testlib import constants  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 
 CLI_SAMPLE_SIZE = 2500
-SCRATCH_DIR = "/private/tmp/claude-501/s/953631655332/scratchpad/v1-builder"
 MAX_FAILURES_SHOWN = 8
 CASES_PER_LENGTH_PAIR = 3
 OVERFLOW_SEED = 36
@@ -1339,9 +1338,9 @@ def main(argv=None):
         sample_source = testlib.make_random_source(arguments.seed + 1)
         all_lines = [text for _, lines, _ in suites for text in lines if "\n" not in text and "\t" not in text]
         cli_lines = sample_source.sample(all_lines, min(CLI_SAMPLE_SIZE, len(all_lines)))
-        os.makedirs(SCRATCH_DIR, exist_ok=True)
+        scratch_folder = testlib.scratch_dir(constants.SCRATCH_LABEL_HARFBUZZ)
         # Per process (D-FAST): concurrent runs (run_all.sh --parallel, other checkouts) must not share it.
-        scratch_file = os.path.join(SCRATCH_DIR, f"hb_cli_cases_{arguments.style}-{os.getpid()}.txt")
+        scratch_file = os.path.join(scratch_folder, f"hb_cli_cases_{arguments.style}.txt")
         cli_results = testlib.shape_with_cli(arguments.font, cli_lines, scratch_file)
         if os.path.exists(scratch_file):
             os.remove(scratch_file)

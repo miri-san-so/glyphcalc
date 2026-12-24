@@ -67,8 +67,11 @@ import math
 import os
 import random
 import re
+import atexit
+import shutil
 import subprocess
 import sys
+import tempfile
 import unicodedata
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1555,6 +1558,44 @@ def open_font(font_source, **options):
         return font
     except Exception as error:
         raise RuntimeError(f"open_font({font_source!r}) failed: {error}") from error
+
+def remove_scratch_dir(path, owner_pid):
+    """Delete a scratch folder at interpreter exit, but only in the process that created it.
+
+    Args:
+        path: scratch folder made by scratch_dir.
+        owner_pid: pid of the creating process (a forked worker that exits must not delete its parent's folder).
+    """
+    try:
+        if os.getpid() == owner_pid:
+            shutil.rmtree(path, ignore_errors=True)
+    except Exception:
+        pass
+
+
+def scratch_dir(label, per_process=True):
+    """Create and return a scratch folder for a test script (never the repo, never a hard-coded path).
+
+    The folder is <GLYPHCALC_SCRATCH or the system temp folder>/glyphcalc-<label>[-<pid>]. A per-process folder
+    is removed again at interpreter exit (only the folder this call created, never one the user passed in), so
+    concurrent runs (run_all.sh --parallel, other checkouts) never share files. per_process=False gives a fixed
+    folder that survives the run (generated data meant to be reused) and is never removed.
+
+    Args:
+        label: short name of the script (a constants.SCRATCH_LABEL_* value).
+        per_process: True for a throwaway folder named with this process id.
+    """
+    try:
+        parent = os.environ.get(constants.SCRATCH_ENVIRONMENT_VARIABLE) or tempfile.gettempdir()
+        name = f"{constants.SCRATCH_PREFIX}-{label}" + (f"-{os.getpid()}" if per_process else "")
+        path = os.path.join(parent, name)
+        os.makedirs(path, exist_ok=True)
+        if per_process:
+            atexit.register(remove_scratch_dir, path, os.getpid())
+        return path
+    except Exception as error:
+        raise RuntimeError(f"scratch_dir({label!r}) failed: {error}") from error
+
 
 def shape_with_cli(font_path, lines, scratch_path):
     """Shape many lines with one hb-shape CLI process; return (names, clusters) per line.

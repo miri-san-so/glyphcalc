@@ -13,7 +13,7 @@ An interactive page that explains how GlyphCalc computes. A slider rewrites ever
   - `template-*.html`/`.js` hold the page and all five levels of text. `{{NAME}}` placeholders (lookup counts, glyph count, font version, test totals) are filled by `assemble.py` from the font facts and reports; an unknown name stops the build.
   - `assemble.py` rebuilds `index.html`.
   - `verify*.py` are the Playwright checks.
-- Generated files (truncated fonts, `data.json`, `grid_streams.json`, `division_tables.json`, `explainer-data.json`) go to `EXPLAINER_WORK` (default: a scratch folder outside the repo, see `common.py`). A truncated font is rebuilt whenever it is older than the source font.
+- Generated files (truncated fonts, `data.json`, `grid_streams.json`, `division_tables.json`, `explainer-data.json`) go to `EXPLAINER_WORK` (default: `glyphcalc-explainer` under `GLYPHCALC_SCRATCH` or the system temp folder, see `common.py`; it is kept between runs). A truncated font is rebuilt whenever it is older than the source font.
 - `EXPLAINER_PROBE_DIR` points at the budget-override HarfBuzz probe binaries (default `glyphcalc/tests/hb_versions/build/abort/bin`; a fresh worktree has none, so point it at a checkout that built them).
 - `EXPLAINER_FONT_ROOT` (optional) points `common.py` and `copy_fonts.py` at a folder holding `fonts/` and `build/`, for example a snapshot exported with `git show HEAD:...`. Use it when a build may rewrite `glyphcalc/fonts` in place during the run.
 - After a font change, run `copy_fonts.py`, `gen.py`, `grid_extra.py`, `embed.py` and `assemble.py`, in that order, with a Python that has uharfbuzz and fontTools. Re-running the test suite first refreshes the report figures.

@@ -1738,6 +1738,59 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   use `tempfile`.
 - **Status:** ADOPTED in v3.1 (tag v3.1). User approval 24 Dec 2026.
 
+## D63. v3.2: frequency subtable order (division speed); the divisor-sized grid not built
+- **Source:** branch `grid-b` (research/grid-b.md, "B0"), branch `grid-a` (research/grid-a.md), branch `tests-tempdir`, red team RT9
+  (research/RT9-order.md, branch `rt9-order`). Builds on D62 (K = 3) and D58 (the grid).
+- **Before (v3.1):**
+  - Every grid division is about 35% slower than in v3.0 (D62), because 2-digit divisions run on the 3-digit grid.
+  - KDIV_CASCADE is about 2/3 of a grid division's time. It tried about 83 failing subtables per cell, because the commonest
+    carry tags (A0, A1, Sm1) and the commonest digit (9) came late in the lookup.
+  - The divisor-sized grid (2-digit divisions at v3.0 speed) was deferred (D62).
+  - The test scripts hard-coded an old session's scratch folder.
+- **After:**
+  - **Frequency order (B0).** `build_font.py --grid-order frequency` orders the subtables by measured frequency inside groups of
+    mutually exclusive rules: CASCADE's tags and digits, and FREAD's hidden rule first. The order inside a group cannot change what
+    matches, because the rules in a group exclude each other. Output is identical to v3.1: glyphs 4,126, lookups 164, subtables
+    1,990 (Strict 1,991), GSUB 317,464 B (Strict 320,470 B), the same op counts. Only the order changes.
+  - **Faster division (MEASURED; uharfbuzz, median, interleaved; the orchestrator's run):**
+
+    | line | v3.1 | v3.2 |
+    |---|---|---|
+    | `1000/37=` | 845 µs | 495 µs (about 41% faster; v3.0 was about 620 to 640 µs) |
+    | `1/97=` | 668 µs | 484 µs |
+    | `1000/123=` | 835 µs | 475 µs |
+    | `129+871=` | 68 µs | 68 µs (unchanged) |
+
+    grid-b's table, on a loaded machine: `17/50=` v3.0 642, v3.1 862, v3.2 425 µs; `1/128=` 764 → 507 µs; `999/999=` 997 → 670 µs.
+    The v3.1 slowdown of about 35% is gone: 2-digit divisions are now faster than in v3.0.
+  - **Size (MEASURED).** WOFF2 Regular 59,720 → 59,832 B (+112), Strict 59,908 → 60,100 B (+192), LCD 59,708 → 59,772 B (+64).
+    TTF unchanged (491,696 / 494,740 / 492,264 B). The WOFF2 change is only Brotli compressing the reordered tables.
+  - **Tests.** The harness no longer hard-codes an old scratch path. `testlib.scratch_dir(label, per_process=True)` makes a
+    per-process folder under `$GLYPHCALC_SCRATCH` or the system temp folder and removes only its own folder at exit. The explainer's
+    `WORK` default uses it too.
+  - **Version 3.200**, tag v3.2, 2026-12-24. Metadata unchanged (miri-san-so, OFL 1.1, D61).
+- **Not built: the divisor-sized grid.**
+  - grid-a (research/grid-a.md): a separate K = 2 grid ("sized") needs 2,422 subtables, over the limit of 2,048 (6 sanitizer walks,
+    not 8), so it does not fit. A K = 2 dummy column inside the K = 3 grid ("shared") fits (1,991 subtables) but gains only 3 to 4%
+    over B0, for 44 new glyphs and +0.6 KB.
+  - grid-b (research/grid-b.md): blocks sized to |B| are infeasible. CASCADE and FILL_B read at the row stride, no ignore flag can
+    hide a column, and narrow copies need about 760 more subtables (ESTIMATE).
+- **Evidence:**
+  - grid-b: `test_div_v2` at K = 3, 150,110 / 150,110 in Regular and Strict; every A / B with A, B in 0..999, plain and `ss02`,
+    2,000,000 / 2,000,000; 36,000 shapings glyph-identical to v3.1; forced-abort sample 93,110 cuts, 0 WRONG / MISLEADING /
+    FALSE_MARK; HarfBuzz 2.6.4 packed-line windows unchanged; 14.2.1 worst op share 28.9%, unchanged.
+  - grid-a: exhaustive 1- to 3-digit A by 1- to 3-digit B, 134,200 / 134,200.
+  - Orchestrator: 9,018 shapings (all operators; plain, `ss01`, `ss02`) glyph-identical to v3.1. `+` and `-` PROVEN to n = 8 on the
+    shipped v3.2 Regular (md5 2061052a1086f9bce186dd34211144c9; 192 shapes, 97 s).
+  - Full suite with real Safari: `run_all.sh --parallel` with real Safari ALL GREEN, 0 SKIPPED, 22 steps, 4,099 s wall (2026-12-24, MEASURED; SOURCE_DATE_EPOCH set, fonts byte-identical to the committed ones; Safari 103 / 103)
+  - Red team RT9 on the reordering (research/RT9-order.md): SHIP: 0 WRONG / MISLEADING / FALSE_MARK. A static proof shows all 12,061 reordered subtable pairs (KDIV_CASCADE 11,901, KDIV_FREAD 160) can never match the same glyphs (a planted overlap is caught); about 900,000 intermediate glyph streams are identical to v3.1; 693,660 per-op cuts per font on five HarfBuzz versions are identical to v3.1 field by field; CoreText 3,580 / 3,580; Chrome, Firefox and WebKit identical. Speed: 30 to 50% faster than v3.1 on short dividends; a 20-digit dividend gains about 28% (`12345678901234567890/999=` 2,797 to 2,025 us); no line is slower (all MEASURED)
+- **Risks:** the sanitizer margin is unchanged (58 subtables below 2,048). The order is measured on the current inputs; a grammar
+  change needs the frequencies measured again for speed only. Correctness does not depend on the order, as long as the rules
+  of each reordered group stay mutually exclusive (RT9 checks that statically). Windows (DirectWrite) was not run.
+- **Deferred / next:** the Windows DirectWrite check; the thesis write-up; optional: the COPY null-slot cost (+22 µs); optional:
+  the "shared" K = 2 dummy column (3 to 4% more).
+- **Status:** ADOPTED in v3.2 (tag v3.2).
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
