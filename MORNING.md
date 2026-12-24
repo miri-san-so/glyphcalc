@@ -16,6 +16,17 @@ To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.t
 Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
 To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet). The stylistic set `ss02` shows division as quotient and remainder (`17÷5=3r2`).
 
+## v3.0 release candidate (branch `v3-rc`, 2026-12-24)
+
+v3.0 is a release candidate, pending your review. Release notes: `docs/releases/v3.0.md`. What is new since v2.1:
+- `÷` by a **two-digit** number: `1000/37=` shows `27.0̅2̅7̅`, `17/50=` shows `0.34`, `1/97=` shows `0.01030927…` (the first 8 digits, cut, not rounded). `ss02` shows `1000/37=27r1`. A three-digit divisor shows nothing.
+- `=?` marks an expression that was recognised but got no result.
+- `+` and `−` are cheaper: a short frame of 29 rods unless a number has more than 20 integer digits (growth 13.25x, was 48.25x).
+- A keycap or VS16 inside a number makes the text inert on HarfBuzz and CoreText (not in Chrome and Firefox).
+- Regular: 4,004 glyphs, WOFF2 58,100 B. Tests ALL GREEN (471,949 HarfBuzz cases, 378,122 forced-abort shapings with 0 wrong). Real Safari and Windows are not tested.
+- Open: one pre-existing wrong-number case (hidden TAG and Mongolian selector characters inside a number; the fix is in progress), your decision on dates such as `12/25=` (they now compute as a division), and the README host rules (being corrected).
+The sections below were written for v2 and v2.1; the v3.0 figures above replace the sizes and counts in them.
+
 ## What's ready
 
 | Font | Syntax | Notes |

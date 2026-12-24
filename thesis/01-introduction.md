@@ -215,6 +215,16 @@ of which show a wrong-looking number in Regular; their misread fixes (D54: signe
 covered glyphs and 11 look-alike points, the written-answer guard, prose equality, a pending block crossed by a white X)
 are in these numbers.
 
+**v3.0 (release candidate, `v3-rc`, pending the author's review).** On top of v2.1: tiered rods make + and − 3.6
+times cheaper in growth (13.25 times instead of 48.25) and remove the HarfBuzz 2.x packed-line limit; the mark `=?` shows
+that an expression was recognised and got no result; ÷ takes a divisor of one or two digits, with the exact decimal (the
+repetend barred) or 8 cut digits and `…` (`1000/37=27.0̅2̅7̅`, `1/97=0.01030927…`); a keycap or VS16 inside an operand makes
+the text inert; the + / − engine is proven for operands up to 8 digits relative to a HarfBuzz 15.0 model. The font has
+4,004 glyphs and 163 lookups (Regular WOFF2 58,100 B). All-green `run_all.sh --parallel` on `8f0acb4`: HarfBuzz
+471,949 of 471,949 Regular cases, CoreText 3,580 of 3,580, 378,122 forced-abort shapings on six real versions with 0
+wrong, 20,237 of 20,237 reachable mappings. Real Safari and DirectWrite were not run. Chapter 4 §4.14 describes the
+mechanisms and Chapter 5 §5.3.1 gives the figures. The tables above describe v2.1.
+
 ## 1.7 Reading guide
 
 | Chapter | Contents | Read it if |
