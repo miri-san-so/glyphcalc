@@ -263,7 +263,7 @@ as a difference.
 | RT8's left-context fuzz (`context_rt8`, 3,000 lines, plain and ss02) | Regular 6,000 / Strict 6,000: **equal except 18 / 22, all `.../00=` or `...÷00=`, differing only in zero-advance, inkless glyphs** |
 | `test_div_v2` at K = 3 | **Regular 150,110 / 150,110, Strict 150,110 / 150,110; 0 failures, 0 aborts** |
 | `test_invariants` | **399 / 399** without the sanitizer step after the `@WILD_KNULL` limit update; the full run's sanitizer checks passed (8 walks), and its only 6 failures were `@WILD_KNULL` at 4 ranges against the old limit of 3 (`invariants-full-before-knull-limit.log`) |
-| `test_coverage` | __COVERAGE__ |
+| `test_coverage` | **Regular only** (55 min; Strict stopped for time): 115,184 lines, **0 wrong, 0 aborted**, every (|A|, |B|) length pair covered, every lookup fired; reachable coverage 20,739 / 20,760, and **224 reachability bookkeeping failures** (below). `results/coverage-Regular.json` |
 | forced-abort sweeps (2.6.4 / 3.4.0 / 11.0.0 / 14.2.1 / 15.2.0; Regular and Strict; plain and ss02; 20 sweeps) | **371,608 budget-cut shapings: 0 WRONG / 0 MISLEADING / 0 FALSE_MARK**; pending only on 15.2.0 (as v3.2) |
 | explainer parser (`grid_extra.py`, fixed: it now finds `kd2Op_*` too) | `1000/37=`, `1/97=`, `1/12=` (and `1000/123=`, `17/50=`) read back with the right quotient digits and remainders |
 
@@ -276,3 +276,20 @@ forced-abort corpus (156 lines) has `5/000=` and `007/03=` but no divisor typed 
 a line is not covered by the sweeps (ESTIMATE: it is fail-closed like any grid line, because the `kdEq0` path does
 not read the grid, but this was not run).
 The same difference exists on speed-dummy alone (it comes from the shared grid, not from KDIV_NULLS).
+
+**Open item: `coverage_unreachable.py` does not know the new rules yet.** All 224 failures of the Regular coverage
+run are in its claimed-unreachable lists, none is a wrong or missing result:
+
+- KDIV_COPY, 200 observed but claimed unreachable: `kd2slot{t} -> kd2cp{v}` / `kd2cpL{v}`. The analysis does not
+  model the `kd2` slots (the shared grid), so it lists their digit rules as unreachable; they fire on every
+  2-digit division.
+- KDIV_COPY, 19 reachable but unobserved: `kdslot{t} -> kdnull` for t = 2..20, the fallback. With KDIV_NULLS first,
+  a full shaping never leaves a null slot to KDIV_COPY; only a budget cut between the two passes does. These are
+  unreachable in an uncut shaping (speed-copy's design), so they belong in the unreachable list with that proof.
+- KDIV_NULLS, 2 reachable but unobserved: `kdslot1 -> kdnull`, `kd2slot1 -> kdnull`. Slot 1 always reads A's last
+  digit (|A| >= 1), so it is never null: unreachable, by the same argument as KDIV_COPY's slot-1 padding rule.
+- KDIV_CASCADE, 3 observed but claimed unreachable: `kd2x -> kdvo0_I0`, `kd2x -> kdvo9_I0`, `kd2xF -> kdvF0_I0`, the
+  dummy rules (the analysis says idle-tagged cells cannot appear outside a final row's c_0 path).
+
+The fix is to teach coverage_unreachable.py the `kd2` glyphs and the KDIV_NULLS rules, then re-run test_coverage
+(about 55 minutes per style). Not done here.
