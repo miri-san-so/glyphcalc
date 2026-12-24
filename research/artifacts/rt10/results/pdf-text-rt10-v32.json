@@ -1,0 +1,2129 @@
+{
+  "engines": {
+    "Chrome": {
+      "Regular": {
+        "pdf": "build/pdf_text/Regular-chrome.pdf",
+        "actual_text_spans": 163,
+        "lines": [
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=",
+            "extracted": "3-5=",
+            "ok": true
+          },
+          {
+            "typed": "7−9=",
+            "extracted": "7−9=",
+            "ok": true
+          },
+          {
+            "typed": "6×7=",
+            "extracted": "6×7=",
+            "ok": true
+          },
+          {
+            "typed": "12*34=",
+            "extracted": "12*34=",
+            "ok": true
+          },
+          {
+            "typed": "512*512=",
+            "extracted": "512*512=",
+            "ok": true
+          },
+          {
+            "typed": "84÷4=",
+            "extracted": "84÷4=",
+            "ok": true
+          },
+          {
+            "typed": "17/5=",
+            "extracted": "17/5=",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 7-9= 6×7=",
+            "extracted": "12+30= 7-9= 6×7=",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36= ok",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999+1=",
+            "extracted": "99999999999999999999+1=",
+            "ok": true
+          },
+          {
+            "typed": "2+2= 5",
+            "extracted": "2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "7-9= -2",
+            "extracted": "7-9= -2",
+            "ok": true
+          },
+          {
+            "typed": "1 000+1=",
+            "extracted": "1 000+1=",
+            "ok": true
+          },
+          {
+            "typed": "0x10+1=",
+            "extracted": "0x10+1=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "2+2≠5",
+            "extracted": "2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "€5+3=",
+            "extracted": "€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "10–3+2=",
+            "extracted": "10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=–2",
+            "extracted": "3-5=–2",
+            "ok": true
+          },
+          {
+            "typed": "2²+1=",
+            "extracted": "2²+1=",
+            "ok": true
+          },
+          {
+            "typed": "१3+4=",
+            "extracted": "१3+4=",
+            "ok": true
+          },
+          {
+            "typed": "1.5+2.25=",
+            "extracted": "1.5+2.25=",
+            "ok": true
+          },
+          {
+            "typed": "Balance -3+5=",
+            "extracted": "Balance -3+5=",
+            "ok": true
+          },
+          {
+            "typed": "1-2+3-4=",
+            "extracted": "1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "sum -1.25+0.5−3+9.99999999=",
+            "extracted": "sum -1.25+0.5−3+9.99999999=",
+            "ok": true
+          },
+          {
+            "typed": "3×777777777777777777777= end",
+            "extracted": "3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 5*777777777777777777777= 17/5=",
+            "extracted": "12+30= 5*777777777777777777777= 17/5=",
+            "ok": true
+          },
+          {
+            "typed": "x=? 2+2=5",
+            "extracted": "x=? 2+2=5/3=",
+            "ok": false
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12= 5/00= x",
+            "ok": true
+          },
+          {
+            "typed": "1/12=",
+            "extracted": "1/12=",
+            "ok": true
+          },
+          {
+            "typed": "1000÷37=",
+            "extracted": "1000÷37=",
+            "ok": true
+          },
+          {
+            "typed": "-1000/37=",
+            "extracted": "-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1000/037=",
+            "extracted": "1000/037=",
+            "ok": true
+          },
+          {
+            "typed": "1000/00=",
+            "extracted": "1000/00=",
+            "ok": true
+          },
+          {
+            "typed": "7÷01= 1/99=",
+            "extracted": "7÷01= 1/99=",
+            "ok": true
+          },
+          {
+            "typed": "7/3= 1000/37= 1000/123=",
+            "extracted": "7/3= 1000/37= 1000/123=",
+            "ok": true
+          },
+          {
+            "typed": "99/99= 0/7=",
+            "extracted": "99/99= 0/7=",
+            "ok": true
+          }
+        ],
+        "pdfminer_plain_extract_text_informational": {
+          "lines_with_text": [
+            "<NUL><NUL>×<NUL><NUL>",
+            "<NUL><NUL>9<NUL>",
+            "<NUL>\tok",
+            "<NUL><NUL>871<NUL>",
+            "129<NUL>",
+            "<NUL><NUL>5<NUL>",
+            "3<NUL>",
+            "7<NUL>",
+            "<NUL><NUL>9<NUL>",
+            "<NUL><NUL>×<NUL><NUL>",
+            "<NUL>12*<NUL><NUL>",
+            "<NUL>512*<NUL><NUL>",
+            "<NUL>84÷4<NUL><NUL>",
+            "<NUL>17/5<NUL><NUL>",
+            "<NUL>22/7<NUL><NUL>",
+            "<NUL>\t7<NUL>",
+            "<NUL><NUL>30<NUL>",
+            "12<NUL>",
+            "total\t64<NUL>",
+            "<NUL><NUL>36<NUL>",
+            "99999999999999999999<NUL>",
+            "2+2=\t5",
+            "7-9=\t-2",
+            "1 000+1=",
+            "0x10+1=",
+            "hello\tworld",
+            "2+2≠5",
+            "€5+3=",
+            "10–3+2=",
+            "3-5=–2",
+            "2²+1=",
+            "१3+4=",
+            "1.5<NUL>",
+            "<NUL><NUL>2.25<NUL>",
+            "Balance\t-3<NUL>",
+            "1<NUL>",
+            "<NUL><NUL>3<NUL>",
+            "sum\t-1.25<NUL>",
+            "<NUL><NUL>×<NUL><NUL>",
+            "<NUL><NUL>30<NUL>",
+            "12<NUL>",
+            "x=?\t2+2=5",
+            "<NUL><NUL>0.5<NUL>",
+            "<NUL>5*<NUL><NUL>",
+            "<NUL><NUL>5<NUL>",
+            "<NUL><NUL>3<NUL>",
+            "<NUL><NUL>2<NUL>",
+            "<NUL><NUL>4<NUL>",
+            "<NUL><NUL>1<NUL>",
+            "<NUL><NUL>9.99999999<NUL><NUL>",
+            "<NUL>\tend",
+            "<NUL>17/5<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "<NUL>00<NUL><NUL>\tx",
+            "<NUL><NUL>0<NUL><NUL>",
+            "<NUL>12<NUL><NUL>",
+            "<NUL>\t5<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>97<NUL><NUL>",
+            "1<NUL><NUL>",
+            "17<NUL><NUL>",
+            "84<NUL><NUL>",
+            "1<NUL><NUL>",
+            "<NUL>12<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "-1000/37=",
+            "<NUL>037<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>00<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "7<NUL><NUL>",
+            "<NUL>\t1<NUL><NUL>",
+            "<NUL>01<NUL><NUL>",
+            "<NUL>7/3<NUL><NUL>",
+            "99<NUL><NUL>",
+            "<NUL>99<NUL><NUL>",
+            "<NUL>99<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>0/7<NUL><NUL>",
+            "<NUL>\t1000<NUL><NUL>",
+            "<NUL>123<NUL><NUL>"
+          ],
+          "nul_only_lines": 6759
+        }
+      },
+      "Strict": {
+        "pdf": "build/pdf_text/Strict-chrome.pdf",
+        "actual_text_spans": 134,
+        "lines": [
+          {
+            "typed": "=129+871=",
+            "extracted": "=129+871=",
+            "ok": true
+          },
+          {
+            "typed": "=3-5=",
+            "extracted": "=3-5=",
+            "ok": true
+          },
+          {
+            "typed": "=6×7=",
+            "extracted": "=6×7=",
+            "ok": true
+          },
+          {
+            "typed": "=512*512=",
+            "extracted": "=512*512=",
+            "ok": true
+          },
+          {
+            "typed": "=17/5=",
+            "extracted": "=17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= 7-9=",
+            "extracted": "=12+30= 7-9=",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36= ok",
+            "ok": true
+          },
+          {
+            "typed": "=2+2= 5",
+            "extracted": "=2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "=2+2≠5",
+            "extracted": "=2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "=€5+3=",
+            "extracted": "=€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "=10–3+2=",
+            "extracted": "=10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "=¹+1=",
+            "extracted": "=¹+1=",
+            "ok": true
+          },
+          {
+            "typed": "=1.5+2.25=",
+            "extracted": "=1.5+2.25=",
+            "ok": true
+          },
+          {
+            "typed": "=-3+5=",
+            "extracted": "=-3+5=",
+            "ok": true
+          },
+          {
+            "typed": "=1-2+3-4=",
+            "extracted": "=1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "=3×777777777777777777777= end",
+            "extracted": "=3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= =5*777777777777777777777= =17/5=",
+            "extracted": "=12+30= =5*777777777777777777777= =17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50= =1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/12=",
+            "extracted": "=1/12=",
+            "ok": true
+          },
+          {
+            "typed": "=1000÷37=",
+            "extracted": "=1000÷37=",
+            "ok": true
+          },
+          {
+            "typed": "=-1000/37=",
+            "extracted": "=-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/037=",
+            "extracted": "=1000/037=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/00=",
+            "extracted": "=1000/00=",
+            "ok": true
+          },
+          {
+            "typed": "=7÷01= =1/99=",
+            "extracted": "=7÷01= =1/99=",
+            "ok": true
+          },
+          {
+            "typed": "=7/3= =1000/37= =1000/123=",
+            "extracted": "=7/3= =1000/37= =1000/123=",
+            "ok": true
+          },
+          {
+            "typed": "=99/99= =0/7=",
+            "extracted": "=99/99= =0/7=",
+            "ok": true
+          }
+        ],
+        "pdfminer_plain_extract_text_informational": {
+          "lines_with_text": [
+            "<NUL><NUL>9<NUL>",
+            "<NUL>\t7<NUL>",
+            "<NUL><NUL>36<NUL>",
+            "<NUL>\tok",
+            "<NUL><NUL>871<NUL>",
+            "=129<NUL>",
+            "<NUL><NUL>5<NUL>",
+            "=3<NUL>",
+            "<NUL><NUL>×<NUL><NUL>",
+            "=<NUL>",
+            "<NUL><NUL>12*<NUL><NUL>",
+            "=<NUL>",
+            "<NUL>17/5<NUL><NUL>",
+            "=<NUL>",
+            "<NUL>1/7<NUL><NUL>",
+            "=<NUL>",
+            "=12<NUL>",
+            "<NUL><NUL>30<NUL>",
+            "total\t64<NUL>",
+            "=2+2=\t5",
+            "129+871=",
+            "hello\tworld",
+            "=2+2≠5",
+            "=€5+3=",
+            "=10–3+2=",
+            "=¹+1=",
+            "=1.5<NUL>",
+            "=-3<NUL>",
+            "<NUL><NUL>3<NUL>",
+            "=1<NUL>",
+            "=<NUL>",
+            "=12<NUL>",
+            "<NUL><NUL>30<NUL>",
+            "=1000<NUL><NUL>",
+            "=1<NUL><NUL>",
+            "<NUL>97<NUL><NUL>",
+            "=17<NUL><NUL>",
+            "<NUL>12<NUL><NUL>",
+            "=1<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "=-1000/37=",
+            "<NUL>037<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "<NUL>00<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "=7<NUL><NUL>",
+            "<NUL>01<NUL><NUL>",
+            "=<NUL>",
+            "=99<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "<NUL><NUL>2<NUL>",
+            "<NUL><NUL>×<NUL><NUL>",
+            "<NUL>7/3<NUL><NUL>",
+            "<NUL>\t=1<NUL><NUL>",
+            "<NUL><NUL>0<NUL><NUL>",
+            "<NUL>99<NUL><NUL>",
+            "<NUL><NUL>5<NUL>",
+            "<NUL><NUL>2.25<NUL>",
+            "<NUL><NUL>4<NUL>",
+            "<NUL>\t=<NUL>",
+            "<NUL><NUL>*<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "<NUL>99<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>0/7<NUL><NUL>",
+            "<NUL>\t=<NUL>",
+            "<NUL>\tend",
+            "<NUL>\t=<NUL>",
+            "<NUL>17/5<NUL><NUL>",
+            "<NUL>\t=1000<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "<NUL>\t=1000<NUL><NUL>",
+            "<NUL>123<NUL><NUL>"
+          ],
+          "nul_only_lines": 6227
+        }
+      }
+    },
+    "WebKit": {
+      "Regular": {
+        "pdf": "build/pdf_text/Regular-webkit.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=    ",
+            "ok": true
+          },
+          {
+            "typed": "3-5=",
+            "extracted": "3-5=  ",
+            "ok": true
+          },
+          {
+            "typed": "7−9=",
+            "extracted": "7−9=  ",
+            "ok": true
+          },
+          {
+            "typed": "6×7=",
+            "extracted": "6×7=  ",
+            "ok": true
+          },
+          {
+            "typed": "12*34=",
+            "extracted": "12*34=   ",
+            "ok": true
+          },
+          {
+            "typed": "512*512=",
+            "extracted": "512*512=      ",
+            "ok": true
+          },
+          {
+            "typed": "84÷4=",
+            "extracted": "84÷4=  ",
+            "ok": true
+          },
+          {
+            "typed": "17/5=",
+            "extracted": "17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=        ",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 7-9= 6×7=",
+            "extracted": "12+30=   7-9=   6×7=  ",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999+1=",
+            "extracted": "99999999999999999999+1=                     ",
+            "ok": true
+          },
+          {
+            "typed": "2+2= 5",
+            "extracted": "2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "7-9= -2",
+            "extracted": "7-9= -2",
+            "ok": true
+          },
+          {
+            "typed": "1 000+1=",
+            "extracted": "1 000+1=",
+            "ok": true
+          },
+          {
+            "typed": "0x10+1=",
+            "extracted": "0x10+1=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "2+2≠5",
+            "extracted": "2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "€5+3=",
+            "extracted": "€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "10–3+2=",
+            "extracted": "10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=–2",
+            "extracted": "3-5=–2",
+            "ok": true
+          },
+          {
+            "typed": "2²+1=",
+            "extracted": "2²+1=",
+            "ok": true
+          },
+          {
+            "typed": "१3+4=",
+            "extracted": "१3+4=",
+            "ok": true
+          },
+          {
+            "typed": "1.5+2.25=",
+            "extracted": "1.5+2.25=    ",
+            "ok": true
+          },
+          {
+            "typed": "Balance -3+5=",
+            "extracted": "Balance -3+5= ",
+            "ok": true
+          },
+          {
+            "typed": "1-2+3-4=",
+            "extracted": "1-2+3-4=  ",
+            "ok": true
+          },
+          {
+            "typed": "sum -1.25+0.5−3+9.99999999=",
+            "extracted": "sum -1.25+0.5−3+9.99999999=          ",
+            "ok": true
+          },
+          {
+            "typed": "3×777777777777777777777= end",
+            "extracted": "3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 5*777777777777777777777= 17/5=",
+            "extracted": "12+30=   5*777777777777777777777= 17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "x=? 2+2=5",
+            "extracted": "x=? 2+2=5",
+            "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=    ",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
+          },
+          {
+            "typed": "1/12=",
+            "extracted": "1/12=     ",
+            "ok": true
+          },
+          {
+            "typed": "1000÷37=",
+            "extracted": "1000÷37=      ",
+            "ok": true
+          },
+          {
+            "typed": "-1000/37=",
+            "extracted": "-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1000/037=",
+            "extracted": "1000/037=      ",
+            "ok": true
+          },
+          {
+            "typed": "1000/00=",
+            "extracted": "1000/00= ",
+            "ok": true
+          },
+          {
+            "typed": "7÷01= 1/99=",
+            "extracted": "7÷01=  1/99=    ",
+            "ok": true
+          },
+          {
+            "typed": "7/3= 1000/37= 1000/123=",
+            "extracted": "7/3=    1000/37=       1000/123=       ",
+            "ok": true
+          },
+          {
+            "typed": "99/99= 0/7=",
+            "extracted": "99/99=  0/7= ",
+            "ok": true
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "129+871=",
+            "extracted": " 129+871=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=",
+            "extracted": "3-5=",
+            "ok": true
+          },
+          {
+            "typed": "7−9=",
+            "extracted": "7−9=",
+            "ok": true
+          },
+          {
+            "typed": "6×7=",
+            "extracted": "6×7=",
+            "ok": true
+          },
+          {
+            "typed": "12*34=",
+            "extracted": "12*34=",
+            "ok": true
+          },
+          {
+            "typed": "512*512=",
+            "extracted": "512*512=",
+            "ok": true
+          },
+          {
+            "typed": "84÷4=",
+            "extracted": "84÷4=",
+            "ok": true
+          },
+          {
+            "typed": "17/5=",
+            "extracted": "17/5=",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 7-9= 6×7=",
+            "extracted": "12+30=   7-9=   6×7=",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999+1=",
+            "extracted": "99999999999999999999+1=",
+            "ok": true
+          },
+          {
+            "typed": "2+2= 5",
+            "extracted": "2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "7-9= -2",
+            "extracted": "7-9= -2",
+            "ok": true
+          },
+          {
+            "typed": "1 000+1=",
+            "extracted": "1 000+1=",
+            "ok": true
+          },
+          {
+            "typed": "0x10+1=",
+            "extracted": "0x10+1=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "2+2≠5",
+            "extracted": "2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "€5+3=",
+            "extracted": "€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "10–3+2=",
+            "extracted": "10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=–2",
+            "extracted": "3-5=–2",
+            "ok": true
+          },
+          {
+            "typed": "2²+1=",
+            "extracted": "22+1=",
+            "ok": true
+          },
+          {
+            "typed": "१3+4=",
+            "extracted": "१3+4=",
+            "ok": true
+          },
+          {
+            "typed": "1.5+2.25=",
+            "extracted": "1.5+2.25=",
+            "ok": true
+          },
+          {
+            "typed": "Balance -3+5=",
+            "extracted": "Balance -3+5=",
+            "ok": true
+          },
+          {
+            "typed": "1-2+3-4=",
+            "extracted": "1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "sum -1.25+0.5−3+9.99999999=",
+            "extracted": "sum -1.25+0.5−3+9.99999999=",
+            "ok": true
+          },
+          {
+            "typed": "3×777777777777777777777= end",
+            "extracted": "3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 5*777777777777777777777= 17/5=",
+            "extracted": "12+30=   5*777777777777777777777= 17/5=",
+            "ok": true
+          },
+          {
+            "typed": "x=? 2+2=5",
+            "extracted": "x=? 2+2=5",
+            "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
+          },
+          {
+            "typed": "1/12=",
+            "extracted": "1/12=",
+            "ok": true
+          },
+          {
+            "typed": "1000÷37=",
+            "extracted": "1000÷37=",
+            "ok": true
+          },
+          {
+            "typed": "-1000/37=",
+            "extracted": "-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1000/037=",
+            "extracted": "1000/037=",
+            "ok": true
+          },
+          {
+            "typed": "1000/00=",
+            "extracted": "1000/00=",
+            "ok": true
+          },
+          {
+            "typed": "7÷01= 1/99=",
+            "extracted": "7÷01=  1/99=",
+            "ok": true
+          },
+          {
+            "typed": "7/3= 1000/37= 1000/123=",
+            "extracted": "7/3=    1000/37=",
+            "ok": false
+          },
+          {
+            "typed": "99/99= 0/7=",
+            "extracted": "99/99=  0/7=",
+            "ok": true
+          },
+          {
+            "typed": null,
+            "extracted": [
+              "1000/123="
+            ],
+            "ok": false,
+            "note": "line count 43 != 42"
+          }
+        ],
+        "postscript": {
+          "fonts": 3,
+          "names": 329,
+          "encoding_names": 295,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
+      },
+      "Strict": {
+        "pdf": "build/pdf_text/Strict-webkit.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "=129+871=",
+            "extracted": "=129+871=    ",
+            "ok": true
+          },
+          {
+            "typed": "=3-5=",
+            "extracted": "=3-5=  ",
+            "ok": true
+          },
+          {
+            "typed": "=6×7=",
+            "extracted": "=6×7=  ",
+            "ok": true
+          },
+          {
+            "typed": "=512*512=",
+            "extracted": "=512*512=      ",
+            "ok": true
+          },
+          {
+            "typed": "=17/5=",
+            "extracted": "=17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=        ",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= 7-9=",
+            "extracted": "=12+30=   7-9=  ",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "=2+2= 5",
+            "extracted": "=2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "=2+2≠5",
+            "extracted": "=2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "=€5+3=",
+            "extracted": "=€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "=10–3+2=",
+            "extracted": "=10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "=¹+1=",
+            "extracted": "=¹+1=",
+            "ok": true
+          },
+          {
+            "typed": "=1.5+2.25=",
+            "extracted": "=1.5+2.25=    ",
+            "ok": true
+          },
+          {
+            "typed": "=-3+5=",
+            "extracted": "=-3+5= ",
+            "ok": true
+          },
+          {
+            "typed": "=1-2+3-4=",
+            "extracted": "=1-2+3-4=  ",
+            "ok": true
+          },
+          {
+            "typed": "=3×777777777777777777777= end",
+            "extracted": "=3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= =5*777777777777777777777= =17/5=",
+            "extracted": "=12+30=   =5*777777777777777777777= =17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=     =1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1/12=",
+            "extracted": "=1/12=     ",
+            "ok": true
+          },
+          {
+            "typed": "=1000÷37=",
+            "extracted": "=1000÷37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=-1000/37=",
+            "extracted": "=-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/037=",
+            "extracted": "=1000/037=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/00=",
+            "extracted": "=1000/00= ",
+            "ok": true
+          },
+          {
+            "typed": "=7÷01= =1/99=",
+            "extracted": "=7÷01=  =1/99=    ",
+            "ok": true
+          },
+          {
+            "typed": "=7/3= =1000/37= =1000/123=",
+            "extracted": "=7/3=    =1000/37=       =1000/123=       ",
+            "ok": true
+          },
+          {
+            "typed": "=99/99= =0/7=",
+            "extracted": "=99/99=  =0/7= ",
+            "ok": true
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "=129+871=",
+            "extracted": " =129+871=",
+            "ok": true
+          },
+          {
+            "typed": "=3-5=",
+            "extracted": "=3-5=",
+            "ok": true
+          },
+          {
+            "typed": "=6×7=",
+            "extracted": "=6×7=",
+            "ok": true
+          },
+          {
+            "typed": "=512*512=",
+            "extracted": "=512*512=",
+            "ok": true
+          },
+          {
+            "typed": "=17/5=",
+            "extracted": "=17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= 7-9=",
+            "extracted": "=12+30=   7-9=",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "=2+2= 5",
+            "extracted": "=2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "=2+2≠5",
+            "extracted": "=2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "=€5+3=",
+            "extracted": "=€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "=10–3+2=",
+            "extracted": "=10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "=¹+1=",
+            "extracted": "=1+1=",
+            "ok": true
+          },
+          {
+            "typed": "=1.5+2.25=",
+            "extracted": "=1.5+2.25=",
+            "ok": true
+          },
+          {
+            "typed": "=-3+5=",
+            "extracted": "=-3+5=",
+            "ok": true
+          },
+          {
+            "typed": "=1-2+3-4=",
+            "extracted": "=1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "=3×777777777777777777777= end",
+            "extracted": "=3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= =5*777777777777777777777= =17/5=",
+            "extracted": "=12+30=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=",
+            "ok": false
+          },
+          {
+            "typed": "=1/12=",
+            "extracted": "=1/12=",
+            "ok": true
+          },
+          {
+            "typed": "=1000÷37=",
+            "extracted": "=1000÷37=",
+            "ok": true
+          },
+          {
+            "typed": "=-1000/37=",
+            "extracted": "=-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/037=",
+            "extracted": "=1000/037=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/00=",
+            "extracted": "=1000/00=",
+            "ok": true
+          },
+          {
+            "typed": "=7÷01= =1/99=",
+            "extracted": "=7÷01=  =1/99=",
+            "ok": true
+          },
+          {
+            "typed": "=7/3= =1000/37= =1000/123=",
+            "extracted": "=7/3=    =1000/37=",
+            "ok": false
+          },
+          {
+            "typed": "=99/99= =0/7=",
+            "extracted": "=99/99=  =0/7=",
+            "ok": true
+          },
+          {
+            "typed": null,
+            "extracted": [
+              "=5*777777777777777777777= =17/5=",
+              "  =1000/37=",
+              "=1000/123="
+            ],
+            "ok": false,
+            "note": "line count 34 != 31"
+          }
+        ],
+        "postscript": {
+          "fonts": 3,
+          "names": 299,
+          "encoding_names": 269,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
+      }
+    },
+    "Firefox": {
+      "Regular": {
+        "pdf": "build/pdf_text/Regular-firefox.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=    ",
+            "ok": true
+          },
+          {
+            "typed": "3-5=",
+            "extracted": "3-5=  ",
+            "ok": true
+          },
+          {
+            "typed": "7−9=",
+            "extracted": "7−9=  ",
+            "ok": true
+          },
+          {
+            "typed": "6×7=",
+            "extracted": "6×7=  ",
+            "ok": true
+          },
+          {
+            "typed": "12*34=",
+            "extracted": "12*34=   ",
+            "ok": true
+          },
+          {
+            "typed": "512*512=",
+            "extracted": "512*512=      ",
+            "ok": true
+          },
+          {
+            "typed": "84÷4=",
+            "extracted": "84÷4=  ",
+            "ok": true
+          },
+          {
+            "typed": "17/5=",
+            "extracted": "17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=        ",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 7-9= 6×7=",
+            "extracted": "12+30=   7-9=   6×7=  ",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999+1=",
+            "extracted": "99999999999999999999+1=                     ",
+            "ok": true
+          },
+          {
+            "typed": "2+2= 5",
+            "extracted": "2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "7-9= -2",
+            "extracted": "7-9= -2",
+            "ok": true
+          },
+          {
+            "typed": "1 000+1=",
+            "extracted": "1 000+1=",
+            "ok": true
+          },
+          {
+            "typed": "0x10+1=",
+            "extracted": "0x10+1=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "2+2≠5",
+            "extracted": "2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "€5+3=",
+            "extracted": "€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "10–3+2=",
+            "extracted": "10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=–2",
+            "extracted": "3-5=–2",
+            "ok": true
+          },
+          {
+            "typed": "2²+1=",
+            "extracted": "2²+1=",
+            "ok": true
+          },
+          {
+            "typed": "१3+4=",
+            "extracted": "१3+4=",
+            "ok": true
+          },
+          {
+            "typed": "1.5+2.25=",
+            "extracted": "1.5+2.25=    ",
+            "ok": true
+          },
+          {
+            "typed": "Balance -3+5=",
+            "extracted": "Balance -3+5= ",
+            "ok": true
+          },
+          {
+            "typed": "1-2+3-4=",
+            "extracted": "1-2+3-4=  ",
+            "ok": true
+          },
+          {
+            "typed": "sum -1.25+0.5−3+9.99999999=",
+            "extracted": "sum -1.25+0.5−3+9.99999999=          ",
+            "ok": true
+          },
+          {
+            "typed": "3×777777777777777777777= end",
+            "extracted": "3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 5*777777777777777777777= 17/5=",
+            "extracted": "12+30=   5*777777777777777777777= 17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "x=? 2+2=5",
+            "extracted": "x=? 2+2=5",
+            "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=    ",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
+          },
+          {
+            "typed": "1/12=",
+            "extracted": "1/12=     ",
+            "ok": true
+          },
+          {
+            "typed": "1000÷37=",
+            "extracted": "1000÷37=      ",
+            "ok": true
+          },
+          {
+            "typed": "-1000/37=",
+            "extracted": "-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1000/037=",
+            "extracted": "1000/037=      ",
+            "ok": true
+          },
+          {
+            "typed": "1000/00=",
+            "extracted": "1000/00= ",
+            "ok": true
+          },
+          {
+            "typed": "7÷01= 1/99=",
+            "extracted": "7÷01=  1/99=    ",
+            "ok": true
+          },
+          {
+            "typed": "7/3= 1000/37= 1000/123=",
+            "extracted": "7/3=    1000/37=       1000/123=       ",
+            "ok": true
+          },
+          {
+            "typed": "99/99= 0/7=",
+            "extracted": "99/99=  0/7= ",
+            "ok": true
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=",
+            "extracted": "3-5=",
+            "ok": true
+          },
+          {
+            "typed": "7−9=",
+            "extracted": "7−9=",
+            "ok": true
+          },
+          {
+            "typed": "6×7=",
+            "extracted": "6×7=",
+            "ok": true
+          },
+          {
+            "typed": "12*34=",
+            "extracted": "12*34=",
+            "ok": true
+          },
+          {
+            "typed": "512*512=",
+            "extracted": "512*512=",
+            "ok": true
+          },
+          {
+            "typed": "84÷4=",
+            "extracted": "84÷4=",
+            "ok": true
+          },
+          {
+            "typed": "17/5=",
+            "extracted": "17/5=",
+            "ok": true
+          },
+          {
+            "typed": "22/7=",
+            "extracted": "22/7=",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 7-9= 6×7=",
+            "extracted": "12+30=   7-9=   6×7=",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999+1=",
+            "extracted": "99999999999999999999+1=",
+            "ok": true
+          },
+          {
+            "typed": "2+2= 5",
+            "extracted": "2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "7-9= -2",
+            "extracted": "7-9= -2",
+            "ok": true
+          },
+          {
+            "typed": "1 000+1=",
+            "extracted": "1 000+1=",
+            "ok": true
+          },
+          {
+            "typed": "0x10+1=",
+            "extracted": "0x10+1=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "2+2≠5",
+            "extracted": "2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "€5+3=",
+            "extracted": "€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "10–3+2=",
+            "extracted": "10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "3-5=–2",
+            "extracted": "3-5=–2",
+            "ok": true
+          },
+          {
+            "typed": "2²+1=",
+            "extracted": "22+1=",
+            "ok": true
+          },
+          {
+            "typed": "१3+4=",
+            "extracted": "१3+4=",
+            "ok": true
+          },
+          {
+            "typed": "1.5+2.25=",
+            "extracted": "1.5+2.25=",
+            "ok": true
+          },
+          {
+            "typed": "Balance -3+5=",
+            "extracted": "Balance -3+5=",
+            "ok": true
+          },
+          {
+            "typed": "1-2+3-4=",
+            "extracted": "1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "sum -1.25+0.5−3+9.99999999=",
+            "extracted": "sum -1.25+0.5−3+9.99999999=",
+            "ok": true
+          },
+          {
+            "typed": "3×777777777777777777777= end",
+            "extracted": "3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "12+30= 5*777777777777777777777= 17/5=",
+            "extracted": "12+30=   5*777777777777777777777= 17/5=",
+            "ok": true
+          },
+          {
+            "typed": "x=? 2+2=5",
+            "extracted": "x=? 2+2=5",
+            "ok": true
+          },
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1/97=",
+            "extracted": "1/97=",
+            "ok": true
+          },
+          {
+            "typed": "17/50=",
+            "extracted": "17/50=",
+            "ok": true
+          },
+          {
+            "typed": "84/12= 5/00= x",
+            "extracted": "84/12=  5/00=  x",
+            "ok": true
+          },
+          {
+            "typed": "1/12=",
+            "extracted": "1/12=",
+            "ok": true
+          },
+          {
+            "typed": "1000÷37=",
+            "extracted": "1000÷37=",
+            "ok": true
+          },
+          {
+            "typed": "-1000/37=",
+            "extracted": "-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "1000/037=",
+            "extracted": "1000/037=",
+            "ok": true
+          },
+          {
+            "typed": "1000/00=",
+            "extracted": "1000/00=",
+            "ok": true
+          },
+          {
+            "typed": "7÷01= 1/99=",
+            "extracted": "7÷01=  1/99=",
+            "ok": true
+          },
+          {
+            "typed": "7/3= 1000/37= 1000/123=",
+            "extracted": "7/3=    1000/37=",
+            "ok": false
+          },
+          {
+            "typed": "99/99= 0/7=",
+            "extracted": "99/99=  0/7=",
+            "ok": true
+          },
+          {
+            "typed": null,
+            "extracted": [
+              "1000/123="
+            ],
+            "ok": false,
+            "note": "line count 43 != 42"
+          }
+        ],
+        "postscript": {
+          "fonts": 5,
+          "names": 377,
+          "encoding_names": 328,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
+      },
+      "Strict": {
+        "pdf": "build/pdf_text/Strict-firefox.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "=129+871=",
+            "extracted": "=129+871=    ",
+            "ok": true
+          },
+          {
+            "typed": "=3-5=",
+            "extracted": "=3-5=  ",
+            "ok": true
+          },
+          {
+            "typed": "=6×7=",
+            "extracted": "=6×7=  ",
+            "ok": true
+          },
+          {
+            "typed": "=512*512=",
+            "extracted": "=512*512=      ",
+            "ok": true
+          },
+          {
+            "typed": "=17/5=",
+            "extracted": "=17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=        ",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= 7-9=",
+            "extracted": "=12+30=   7-9=  ",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "=2+2= 5",
+            "extracted": "=2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "=2+2≠5",
+            "extracted": "=2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "=€5+3=",
+            "extracted": "=€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "=10–3+2=",
+            "extracted": "=10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "=¹+1=",
+            "extracted": "=¹+1=",
+            "ok": true
+          },
+          {
+            "typed": "=1.5+2.25=",
+            "extracted": "=1.5+2.25=    ",
+            "ok": true
+          },
+          {
+            "typed": "=-3+5=",
+            "extracted": "=-3+5= ",
+            "ok": true
+          },
+          {
+            "typed": "=1-2+3-4=",
+            "extracted": "=1-2+3-4=  ",
+            "ok": true
+          },
+          {
+            "typed": "=3×777777777777777777777= end",
+            "extracted": "=3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= =5*777777777777777777777= =17/5=",
+            "extracted": "=12+30=   =5*777777777777777777777= =17/5=   ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=           ",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=     =1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1/12=",
+            "extracted": "=1/12=     ",
+            "ok": true
+          },
+          {
+            "typed": "=1000÷37=",
+            "extracted": "=1000÷37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=-1000/37=",
+            "extracted": "=-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/037=",
+            "extracted": "=1000/037=      ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/00=",
+            "extracted": "=1000/00= ",
+            "ok": true
+          },
+          {
+            "typed": "=7÷01= =1/99=",
+            "extracted": "=7÷01=  =1/99=    ",
+            "ok": true
+          },
+          {
+            "typed": "=7/3= =1000/37= =1000/123=",
+            "extracted": "=7/3=    =1000/37=       =1000/123=       ",
+            "ok": true
+          },
+          {
+            "typed": "=99/99= =0/7=",
+            "extracted": "=99/99=  =0/7= ",
+            "ok": true
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "=129+871=",
+            "extracted": "=129+871=",
+            "ok": true
+          },
+          {
+            "typed": "=3-5=",
+            "extracted": "=3-5=",
+            "ok": true
+          },
+          {
+            "typed": "=6×7=",
+            "extracted": "=6×7=",
+            "ok": true
+          },
+          {
+            "typed": "=512*512=",
+            "extracted": "=512*512=",
+            "ok": true
+          },
+          {
+            "typed": "=17/5=",
+            "extracted": "=17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7=",
+            "extracted": "=1/7=",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= 7-9=",
+            "extracted": "=12+30=   7-9=",
+            "ok": true
+          },
+          {
+            "typed": "total 64+36= ok",
+            "extracted": "total 64+36=    ok",
+            "ok": true
+          },
+          {
+            "typed": "=2+2= 5",
+            "extracted": "=2+2= 5",
+            "ok": true
+          },
+          {
+            "typed": "129+871=",
+            "extracted": "129+871=",
+            "ok": true
+          },
+          {
+            "typed": "hello world",
+            "extracted": "hello world",
+            "ok": true
+          },
+          {
+            "typed": "=2+2≠5",
+            "extracted": "=2+2≠5",
+            "ok": true
+          },
+          {
+            "typed": "=€5+3=",
+            "extracted": "=€5+3=",
+            "ok": true
+          },
+          {
+            "typed": "=10–3+2=",
+            "extracted": "=10–3+2=",
+            "ok": true
+          },
+          {
+            "typed": "=¹+1=",
+            "extracted": "=1+1=",
+            "ok": true
+          },
+          {
+            "typed": "=1.5+2.25=",
+            "extracted": "=1.5+2.25=",
+            "ok": true
+          },
+          {
+            "typed": "=-3+5=",
+            "extracted": "=-3+5=",
+            "ok": true
+          },
+          {
+            "typed": "=1-2+3-4=",
+            "extracted": "=1-2+3-4=",
+            "ok": true
+          },
+          {
+            "typed": "=3×777777777777777777777= end",
+            "extracted": "=3×777777777777777777777= end",
+            "ok": true
+          },
+          {
+            "typed": "=12+30= =5*777777777777777777777= =17/5=",
+            "extracted": "=12+30=   =5*777777777777777777777= =17/5=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/97=",
+            "extracted": "=1/97=",
+            "ok": true
+          },
+          {
+            "typed": "=17/50= =1000/37=",
+            "extracted": "=17/50=     =1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1/12=",
+            "extracted": "=1/12=",
+            "ok": true
+          },
+          {
+            "typed": "=1000÷37=",
+            "extracted": "=1000÷37=",
+            "ok": true
+          },
+          {
+            "typed": "=-1000/37=",
+            "extracted": "=-1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/037=",
+            "extracted": "=1000/037=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/00=",
+            "extracted": "=1000/00=",
+            "ok": true
+          },
+          {
+            "typed": "=7÷01= =1/99=",
+            "extracted": "=7÷01=  =1/99=",
+            "ok": true
+          },
+          {
+            "typed": "=7/3= =1000/37= =1000/123=",
+            "extracted": "=7/3=    =1000/37=",
+            "ok": false
+          },
+          {
+            "typed": "=99/99= =0/7=",
+            "extracted": "=99/99=  =0/7=",
+            "ok": true
+          },
+          {
+            "typed": null,
+            "extracted": [
+              "=1000/123="
+            ],
+            "ok": false,
+            "note": "line count 32 != 31"
+          }
+        ],
+        "postscript": {
+          "fonts": 3,
+          "names": 299,
+          "encoding_names": 269,
+          "repeated": 0,
+          "repeated_examples": [],
+          "unresolved": 0,
+          "unresolved_examples": []
+        }
+      }
+    }
+  },
+  "failures": [
+    "Chrome Regular: typed 'x=? 2+2=5' extracted 'x=? 2+2=5/3='",
+    "WebKit Regular PDFKit: typed '7/3= 1000/37= 1000/123=' extracted '7/3=    1000/37='",
+    "WebKit Regular PDFKit: typed None extracted ['1000/123=']",
+    "WebKit Strict PDFKit: typed '=12+30= =5*777777777777777777777= =17/5=' extracted '=12+30='",
+    "WebKit Strict PDFKit: typed '=17/50= =1000/37=' extracted '=17/50='",
+    "WebKit Strict PDFKit: typed '=7/3= =1000/37= =1000/123=' extracted '=7/3=    =1000/37='",
+    "WebKit Strict PDFKit: typed None extracted ['=5*777777777777777777777= =17/5=', '  =1000/37=', '=1000/123=']",
+    "Firefox Regular PDFKit: typed '7/3= 1000/37= 1000/123=' extracted '7/3=    1000/37='",
+    "Firefox Regular PDFKit: typed None extracted ['1000/123=']",
+    "Firefox Strict PDFKit: typed '=7/3= =1000/37= =1000/123=' extracted '=7/3=    =1000/37='",
+    "Firefox Strict PDFKit: typed None extracted ['=1000/123=']"
+  ]
+}

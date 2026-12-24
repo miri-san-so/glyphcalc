@@ -1,0 +1,37 @@
+{
+ "reference": "/private/tmp/claude-501/s/017868631822/scratchpad/rt10/v31order/GlyphCalcGCSharedV31-Regular.ttf",
+ "candidate": "glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "lookups": 166,
+ "findings": [
+  {
+   "index": 129,
+   "type": 8,
+   "subtables": 400,
+   "ignored_glyphs": 0,
+   "status": "reordered",
+   "moved_subtables": 369,
+   "overlapping_pairs_any_order": 90,
+   "pairs": 79800,
+   "inverted": 11901,
+   "disjoint": 11901,
+   "benign": 0,
+   "conflict": 0,
+   "conflicts": []
+  },
+  {
+   "index": 143,
+   "type": 8,
+   "subtables": 171,
+   "ignored_glyphs": 767,
+   "status": "reordered",
+   "moved_subtables": 168,
+   "overlapping_pairs_any_order": 170,
+   "pairs": 14535,
+   "inverted": 160,
+   "disjoint": 160,
+   "benign": 0,
+   "conflict": 0,
+   "conflicts": []
+  }
+ ]
+}
