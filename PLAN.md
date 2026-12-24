@@ -1,6 +1,6 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** v1.0, v2.0, v2.1, v3.0 and v3.1 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62). Red-team rounds RT1 to RT8 are
+**Status:** v1.0, v2.0, v2.1, v3.0, v3.1 and v3.2 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63). Red-team rounds RT1 to RT8 are
 answered and fixed or documented. Next is the divisor-sized grid (2-digit divisions at v3.0 speed). The v2 notes below are history.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
@@ -194,7 +194,10 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
   v3.1 (RELEASED 2026-12-24, tag v3.1, D62)
         |               DONE: 3-digit division (grid trims + GSUB compaction), unique short post glyph names (shared names rejected), RT8
         |
-  next                  divisor-sized grid (2-digit divisions at v3.0 speed); tests: replace the hard-coded old scratch path with tempfile
+  v3.2 (RELEASED 2026-12-24, tag v3.2, D63)
+        |               DONE: frequency subtable order (1000/37= 845 -> 495 us), tests scratch path (testlib.scratch_dir); divisor-sized grid investigated, not built
+        |
+  next                  Windows DirectWrite check; thesis write-up; optional: COPY null-slot cost (+22 us), "shared" K = 2 dummy column (3 to 4%)
   future                precedence, brackets, division by four or more digits (not reachable within 64x), DirectWrite study, multi-board fallback
 ```
 
@@ -364,4 +367,4 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 2. **Done:** RT5, the second red-team round on the fixed build (engines and syntax), fixed in D54, and the orchestrator's full `run_all.sh` re-run on merged main (ALL GREEN, 2,415 s).
 3. **Done:** v2.1, exact decimal division (D55, D55a; the orchestrator's full run, real Safari included, ALL GREEN). **Pending:** the `v2.1` tag; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
 4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
-5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. v3.1 (released 2026-12-24; D62): 3-digit division, unique short glyph names. Next: the divisor-sized grid (2-digit divisions keep v3.0 speed). The tests' hard-coded scratch path is fixed on branch `tests-tempdir` (`testlib.scratch_dir`). Still research: precedence and brackets, division by four or more digits.
+5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. v3.1 (released 2026-12-24; D62): 3-digit division, unique short glyph names. v3.2 (released 2026-12-24; D63): frequency subtable order, division about 41% faster; the tests' scratch path fixed (`testlib.scratch_dir`); the divisor-sized grid not built. Next: the Windows DirectWrite check, the thesis write-up. Still research: precedence and brackets, division by four or more digits.
