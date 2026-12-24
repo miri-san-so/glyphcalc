@@ -112,7 +112,7 @@
   /* Keycap and VS16 (v3.0, RT6): inert covered glyphs, shown live from the undergrad level up with the D54 cases. */
   const GUARD_LIVE_V3 = [
     ["1\u20e3+1=", "keycap on a digit: left alone"], ["1\u20e3000/7=", "keycap inside a number: left alone"],
-    ["1\ufe0f000/7=", "VS16 in a number: inert in the font; Chrome and Firefox take 1\ufe0f from an emoji font (a run split), so 000/7= computes"], ["1\ufe0f\u20e3 2+3=", "keycap bullet, then a space: computes"]
+    ["1\ufe0f000/7=", "VS16 in a number: inert in the font; Chrome and Firefox on macOS draw 1\ufe0f with the emoji font, so 000/7= computes (RT7 F2)"], ["1\ufe0f\u20e3 2+3=", "keycap bullet, then a space: computes"]
   ];
   /* The =? section: live lines; the long one is a 161-digit operand, one over the 160-digit limit of + and −. */
   const QMARK_LONG = `${"9".repeat(161)}+1=`;
