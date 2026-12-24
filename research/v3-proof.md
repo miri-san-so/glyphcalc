@@ -818,3 +818,15 @@ Font: the shipped `glyphcalc/fonts/GlyphCalc-Regular.ttf` of v3.1 (md5 `0799ac13
 - **Directly on the shipped file** (with the model fix): `prove_addsub --width 3 --no-overflow` PROVEN; `validate_model --width 2`
   AGREE, 36,300 inputs, 0 glyph mismatches against uharfbuzz 15.0.0, 0 Oracle mismatches, 0 aborts (MEASURED).
 - **Reading.** v3.1's compaction and new names leave + and − proven for every operand up to 8 digits, as in v3.0 (§15).
+
+## 18. Regression on the shipped v3.2 font (orchestrator, 2026-12-24)
+
+Font: the shipped `glyphcalc/fonts/GlyphCalc-Regular.ttf` of v3.2 (md5 `2061052a1086f9bce186dd34211144c9`, Version 3.200; the
+frequency subtable order of D63, which reorders KDIV_CASCADE and KDIV_FREAD only). Run directly on the shipped file, reading the
+internal names from the glyph-ID map (§17):
+
+- `prove_addsub --width 8 --no-overflow --frame 160 --label shipped-v3.2`: **PROVEN**, 192 shapes, 0 broken cell partitions, one path
+  per shape, 97.5 s (MEASURED, on a machine shared with other agents).
+- **Reading.** D63 touches only division lookups, and the + / − paths never enter them, so this regression is expected to hold. It does:
+  + and − stay proven for every operand up to 8 digits on the v3.2 GSUB. The W + 1 overflow shapes were not re-run for v3.2; they were
+  PROVEN on v3.1 (§17) and the lookups they use are byte-identical in v3.2 (RT9: only lookups 127 and 141 differ from v3.1).

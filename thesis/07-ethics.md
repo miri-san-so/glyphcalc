@@ -122,6 +122,43 @@ RT1 lists mitigations that exist and are rarely deployed [RT1 objection 7]:
 - A Content Security Policy `font-src` directive.
 - Lockdown Mode style blocking of web fonts, which also removes the calculator (Section 7.1.3).
 
+### 7.2.4 What v3 adds: the printed page, and a mark for honesty
+
+Two parts of the v3 work bear on this chapter. Both are short; neither changes the position of Section 7.2.2.
+
+**A font can mislead a printed document through its glyph names.** In the red team of the planned v3.1 glyph names
+(RT8-N), a font whose hidden glyphs shared post names produced wrong PostScript output. Quartz turns each embedded subset
+into a Type 42 PostScript font keyed by glyph name, and the last definition of a repeated name wins. With repeated names,
+`129+871=1000` would print as `129+871=` followed by a row of underlined `1`s (91 of 142 PostScript runs wrong), and
+results would vanish or turn into `=?` tails in other runs. The PostScript files were generated and measured; what a
+printer would draw was simulated from PostScript's `def` rule, because no PostScript interpreter or printer was used. The same font drew correctly on screen and in PDF text [research/RT8-names.md §0, F1;
+D62]. Apple FontValidator, which Font Book runs on install, also rejected that font [research/RT8-names.md F2].
+
+This bears on the chapter in two ways. First, it is an instance of the deception primitive of Section 7.2.1 that arose by
+accident: the text layer and the drawn page disagree, and which one a reader sees depends on the output path (screen,
+PDF, PostScript printer). Nobody intended it. A font built to mislead could aim at the print path on purpose, and a
+reviewer who inspects only the screen or the PDF would not see it. Second, no existing test caught it. `test_pdf_text`
+passed on the faulty font until a PostScript leg was added, and the unique-name fix was checked against the bad font
+[research/RT8-names.md §0; D62]. For the proposal of Section 7.3 the lesson is that a validator should look at the
+drawn result on more than one output path, which this thesis states as an inference and did not test beyond the cases
+above. The shipped fonts use unique names, and the build guards them (invariants 4c and 12 and the PostScript leg)
+[D62].
+
+**The `=?` mark is a design for honesty.** From v3.0 a recognised `=` that got no result draws `=?`, and the mark
+becomes a plain `=` only beside the correct result [D57]. The aim is that a reader can tell "the font computed and
+failed" from "this is not an expression", where v2 showed the same bare `=` for both. It is the same principle as the
+visible marking of computed digits (Section 7.2.2, item 1) applied to failure, and it follows the promise of D51:
+the font shows the correct result, nothing (usually `=?`), or pending blocks, and never a number that is not the
+result [docs/releases/v3.2.md]. Its limits are stated in the sources and matter for honesty: the mark is visual only (copy
+and PDF text read `=`), a bare `=` remains for cuts in the earliest passes and for × and ÷ with an operand over 20 digits,
+on HarfBuzz 15.2 and newer a `=?` can stand next to the correct result, and after a host run split `=?` can stand beside
+a written answer (RT7 F5, FALSE_MARK) [D57; D60]. So the mark reduces one kind of misreading and does not remove it, and
+it does nothing for the accessibility loss of Section 7.1.
+
+**Hidden characters.** RT7 F1 showed that invisible default-ignorable characters inside an expression produced a wrong
+number on every HarfBuzz until the fix of D60. The wrong number looked like an ordinary result. This is a reminder that
+the thing a reader sees can depend on characters the reader cannot see [D60].
+
 ---
 
 ## 7.3 Proposal: renderers and validators flag fonts that insert digit glyphs
@@ -181,6 +218,8 @@ design is complete, and it does not claim that browser vendors will adopt it.
 | Deception | Visible marking of computed digits; honest scope; dual-use section; no lying demos; money in system fonts | RT1-7; PLAN §8 |
 | Wrong answers from run splits | Strict font; documented host rules; the default is Regular by the user's choice | RT1-1; D-log |
 | Why the research exists | Question is about what deployed engines compute and where they diverge, a security-relevant topic | RT3-14 |
+| PostScript (print) output differs from screen and PDF text | Found by red team (RT8-N, PostScript text measured, drawing simulated), fixed with unique glyph names and a PostScript test; a validator should check more than one output path (inference) | RT8-N; D62 |
+| A recognised expression with no result | Shown as `=?` since v3.0; visual only, with the limits listed in Section 7.2.4 | D57; D60 |
 | Flagging fonts that insert digits | Proposed in PLAN §8; elaboration here is the thesis's own and untested | PLAN §8 |
 
 The RT3 steelman for the research question [RT3 §14]: the defensible question is not "can fonts add?" but
@@ -200,3 +239,13 @@ Statements not traced to a research file: the whole of Section 7.3 beyond the si
 proposed policy, and needs the author's confirmation; that the note to browser security teams has not been
 sent is an absence in the sources, not a confirmed fact. The statement "a blind reader hears an unanswered
 question" restates RT1's description of the accessibility tree and was not tested with a screen reader.
+
+Added for v3.2: Section 7.2.4 is new. That the PostScript failure is "an instance of the deception primitive that arose
+by accident" and that a validator should check several output paths are the thesis's own reading of RT8-N and are not in
+the sources. The 91 of 142 figure is RT8-N's count of PostScript runs on the shared-name font; the unique-name font had 0
+of 142 differing. Nothing was tested with a screen reader or on a physical printer; RT8-N's PostScript results are
+`MEASURED` as PostScript text and `SIMULATED` as drawn output, because no PostScript interpreter ran them
+[research/RT8-names.md, findings table].
+
+- *Red-team review (v3.2, 2026-12-24).* Section 7.2.4 now says that the PostScript files were generated and measured and that
+  what a printer would draw was simulated; the table row says the same.

@@ -1,5 +1,12 @@
 # Chapter 3. Model and theorems
 
+This chapter fixes a model of a deployed GSUB engine and states what the model can and cannot compute. Under bounded nesting a fixed font
+computes a rational function, so no font adds numbers of every length, and at a fixed width the number of passes is
+bounded below by how far each pass reads. The chapter also gives the constant-offset lemma behind the adder and the
+raster-scan lemma behind the multiplier. Section 3.11 reports the machine proof of + and − (operands up to 8 digits,
+relative to a validated HarfBuzz 15.0 model), and Section 3.12 derives why the division grid takes at most three divisor
+digits under the project's growth target.
+
 Source convention: `[research/05 §x]` is the theory report, which this chapter follows. `[Dn]` and `[RTn-m]`
 are DECISION-LOG entries and red-team objections. The first five status labels are copied from research/05;
 the sixth, ARGUED, is added by the thesis:
@@ -201,6 +208,11 @@ transducer is decidable in principle, for every input up to N_max. This is a rou
 **Thesis note.** The route in 2c has not been carried out. RT3-10 required either transducer equivalence
 checking or a per-pass invariant argument; PLAN §10 and D34 record exhaustive small-N tests and an
 independent oracle in its place, and a formal argument "goes on the thesis roadmap" [RT3-10 verdict].
+
+**Update for v3.** The product construction of 2c is still not carried out, and Section 3.11 shows that it cannot be
+carried out for the shipped widths. A different formal argument was made for + and − (D59): symbolic simulation of
+the cascade, relative to a validated model of HarfBuzz 15.0. Section 3.11 states what it proves and what it assumes
+[D59; research/v3-proof.md §0, §2].
 
 ### Theorem 3 (depth collapse). PROVEN
 
@@ -607,10 +619,131 @@ by d.
 | Soroban grid multiplier, 7-pass prototype (D30, superseded) | VERIFIED-EMPIRICALLY (exhaustive W ≤ 3; random W ≤ 16) |
 | Shipped grid multiplier, 5 type 8 passes, N = 20 (D43) | VERIFIED-EMPIRICALLY (exhaustive 3 × 2 digits and all length pairs; 3,000 random up to 20 × 20 digits; CoreText) |
 | Proposition 7: recursion adds no power; no O(log N) by hierarchy | PROVEN (within Theorems 1 and 4) |
+| Proof of + and − on a bare line, operands of 1 to 8 digits, relative to the HarfBuzz 15.0 model (Section 3.11); shipped v2.0, v2.1 and v3.2 Regular, and v3.0 and v3.1 Regular at n = 3 and n = 8 | PROVEN under the model M (model validated by testing; shapings that complete) |
+| Division capacity: K ≤ 3 at N = 20 under the 64-times growth target (Proposition 8, Section 3.12) | PROVEN from the measured growth formula; the formula is VERIFIED-EMPIRICALLY |
 | Conjecture 1 (NC¹) | CONJECTURED |
 | Conjecture 2 (multiplication, linear expansion) | CONJECTURED |
 | SRT-grid division in about 7 to 8 passes | CONJECTURED |
 | Escape from the budget by stride at least 256 | CONJECTURED |
+
+---
+
+## 3.11 The formal proof of + and − (D59)
+
+This section connects the theorems above to the one machine-checked result of the project. Source: D59 and
+`research/v3-proof.md`, with the independent review `research/v3-proof-review.md`. The labels PROVEN, MEASURED and
+ARGUED are used as in that report.
+
+**What is proven.** Let F be a shipped font and M the model of HarfBuzz 15.0 GSUB defined in research/v3-proof.md §3.
+For every bare line `A op B =` with op in `+`, `-` and U+2212, with A and B each of 1 to n ASCII digits (n ≤ 8, leading
+zeros allowed), the glyphs that F's `rlig` lookups produce under M read the line followed by exactly
+`str(int(A) op int(B))`. The statement is PROVEN under M, for shapings that complete, as read through the build's
+display map [research/v3-proof.md §0, §1; D59].
+
+**Which fonts.** The report lists proofs for the shipped v2.0 and v2.1 Regular fonts (n = 3 and n = 8; 3.7 × 10¹⁶ lines at
+n = 8) and for test builds with frame W = 3, 4, 5 and 8. The D59 re-runs add the v3.0 Regular font with tiered rods (n = 3
+and n = 8), the v3.1 GSUB at n = 3 and n = 8, and the shipped v3.2 Regular font (md5 2061052a…, n = 8, 192 shapes, 97 s)
+[research/v3-proof.md §1, §12 to §17; docs/releases/v3.0.md, v3.1.md, v3.2.md]. For the tiered fonts the proof
+covers the long tier on small frames. The transfer to W = 160 is ARGUED, not run [D56].
+
+**Method.** Two simpler routes were rejected. Plain enumeration at W = 8 would take about 1.3 million CPU-years at 60 µs
+per shaping. One transducer for the whole cascade (the product construction behind Corollary 2c) needs at least 10^W
+states, by a Myhill–Nerode fooling-set argument, which gives 10¹⁶⁰ at W = 160 [research/v3-proof.md §2]. What was built
+runs every `rlig` lookup once on a buffer whose cells are sets of guarded glyphs, with guards held as ordered decision
+diagrams over the digits, taken column by column from the units digit. Reduced ordered diagrams are canonical, so
+"the displayed text differs from the correct sum" is unsatisfiable exactly when its diagram is the empty node. The proof
+takes 77 to 102 CPU-seconds at W = 8, which covers 7.0 × 10¹⁷ inputs on the test build [research/v3-proof.md §0, §2, §8].
+
+**Trust base.** The result is as strong as these items, in the order of the report's §4:
+
+1. The model M is HarfBuzz. This is MEASURED, not proven. On the v2.0 and v2.1 fonts it agreed glyph for glyph with
+   uharfbuzz 15.0 on 19.7 million final buffers and 218,500 per-lookup snapshots, with 0 disagreements. At W = 8 the
+   check is exhaustive only for |A| + |B| ≤ 5 and sampled above. A divergence at larger widths would need a behaviour
+   that appears only in long buffers. The report names budgets and the 64-glyph input cap and rates this ARGUED.
+2. The decision-diagram package (about 300 lines) is correct. ARGUED; it is also exercised by every validation input.
+3. The display map says what each glyph draws. It was checked against the font's outlines for every glyph that can end a
+   proven line (0 problems; glyf outlines only, not COLR or a browser).
+4. The specification is ordinary integer arithmetic, cross-checked against the oracle on every validated input.
+5. Every assignment is compared. A partition assertion checks that the guards of each final cell are disjoint and cover
+   the path; 0 broken cells in all runs after it was added.
+
+The checker was tested against itself: 7 planted defects (3 in the font, 3 in the engine model, 1 in the specification)
+were all refuted with confirmed counterexamples, and the independent review's 7 further mutants were all refuted. The
+review's verdict is SOUND WITH CAVEATS, with no soundness hole [D59].
+
+**What is not covered** [research/v3-proof.md §7]:
+
+- Operation and length budgets and aborts. The theorem is about a shaping that completes. Fail-closed behaviour under
+  aborts stays a tested property (Chapter 5).
+- Other engines: CoreText, DirectWrite, and HarfBuzz versions other than 15.0.
+- Multiplication and division. The model loads their lookups and the v3.0 re-run shows the grid and `=?` in the model at
+  n = 3, but no theorem about × or ÷ is claimed.
+- Text around the expression and the guards of RT1 to RT5; the Strict and LCD builds; chains beyond the small widths of
+  the report's §6.
+
+**Relation to the earlier theorems.** Theorem 2 says a fixed font computes a rational function. The proof checks a
+particular font against a particular one, on a bounded input set, so it is a statement about the artifact and not a
+new theorem about the model. It uses Lemma 5 only in that the layout of a bare line depends on its shape alone (one path
+through all 23 `rlig` lookups in v2), which the prover establishes as a fact of the font [research/v3-proof.md §2].
+The chapter-level reading: Corollary 2c says verification is possible in principle. D59 shows that it is possible in
+practice for + and − at 8 digits, by a route other than the one 2c names.
+
+---
+
+## 3.12 The division capacity bound
+
+The shipped fonts divide by a divisor of up to K = 3 digits. This section shows why K = 3 is the largest value that fits
+the growth target, and states the derivation so that it can be checked. Source: research/v3-compact.md §2.1, §2.2;
+D58; D62.
+
+**Quantities.** N is the grid width for the dividend (N = 20). K is the number of divisor digits the grid takes. The
+growth of a line is its glyph count after shaping divided by the number of typed characters. CoreText skips every
+later lookup once a stage exceeds 128 times the input length, and the design target is 64 times, which leaves half the
+cap [D29; research/v3-compact.md §0]. The worst growth is that of the shortest line, `1/10=` (5 characters), and it is
+reached by any one-digit dividend over a two-digit divisor [D62, RT8 K8].
+
+**Growth formula.** For the untrimmed grid, the line `1/10=` (|A| = 1) shapes to 3N + 46K + 146 glyphs. The terms, as listed in
+v3-compact §2.1: A padded to N, the operator, (|A| + 8) phase blocks of 5K + 15 glyphs, N − |A| null slots, B padded to
+K, `=`, N quotient rods and 10 decimal rods. Two trims remove (N − |A|) glyphs (A is not padded) and (|A| + 8) glyphs
+(no dividend glyph in any phase), a total of N + 8 that does not depend on |A|. The trimmed count is therefore
+2N + 46K + 138.
+
+**Check against measurement.** At N = 20 and 5 characters:
+
+| K | untrimmed glyphs | growth | measured | trimmed glyphs | growth | measured |
+|---|---|---|---|---|---|---|
+| 2 | 298 | 59.6 | 59.6 | 270 | 54.0 | 54.0 |
+| 3 | 344 | 68.8 | 68.8 | 316 | 63.2 | 63.2 |
+| 4 | 390 | 78.0 | 78.0 | 362 | 72.4 | 72.4 |
+
+The measured figures are from the built fonts [research/v3-compact.md §2.2]. The formula reproduces all six.
+
+**Proposition 8 (capacity of the division grid).** At N = 20, and for the layout of this thesis, a grid division with
+K = 3 fits a growth target of 64 times (at most 320 glyphs for a 5-character line) only with the trims, and K = 4 does
+not fit with any trim built or planned. *Status:* PROVEN from the formula above. The formula itself is
+VERIFIED-EMPIRICALLY (six measured points).
+
+*Derivation.* The target requires 2N + 46K + 138 ≤ 320. With N = 20 this is 46K ≤ 142, so K ≤ 3.09, and K ≤ 3 since K is
+an integer. Without the trims the condition is 46K ≤ 114, so K ≤ 2.48 and K ≤ 2. At K = 3 the trimmed line has 316
+glyphs, 63.2 times. At K = 4 the built trims give 362 glyphs (72.4 times). The one further trim that was only costed on
+paper sizes the null slots and quotient rods to |A| and removes 38 more glyphs, which gives 324 glyphs, 64.8 times, still
+above 320. Its constant read distances (QREAD, RREAD, FREAD) make it need per-length rules, about 20 times the read
+rules [research/v3-compact.md §2.1; D62]. ∎
+
+*Second constraint, independent of growth.* The sanitizer drops the whole GSUB at 16,384 subtables summed over the
+LookupList [research/01 §7.4]. The build checks how many whole copies of the lookup list would fit (the "walks"); the
+shipped fonts keep 8, which needs at most 2,048 subtables. At K = 4 with trims and compaction the font has 2,082
+subtables and loses the eighth walk (7). Without compaction K = 3 has 2,157 and also loses it. Only the trims together
+with the compaction keep K = 3 inside 8 walks (1,990 subtables, 12.15% of the cap) [research/v3-compact.md §2.2; D62].
+This constraint is chosen margin, not a failure threshold: the font would still load at 7 walks. The binding hard limit
+is the sanitizer cap; the 64-times target and the 8-walk margin are design choices [INFERRED from D62; the sources
+call both "target" and "keeps 8 walks"].
+
+*Limits of the statement.* It holds for N = 20, which the multiplier shares (D43). A smaller N would change the
+constant and, by the formula, give back 2 glyphs per digit of N; no such font was built. The proposition is about the
+shaped glyph count at CoreText's per-stage maximum on the shortest line, as the sources measure it. It does not say
+that K = 4 cannot be built under the 128-times cap (362 glyphs is 72.4 times, below 128). It says that K = 4 misses the
+target the project set and the 8-walk margin.
 
 ---
 
@@ -633,4 +766,14 @@ by d.
 
 **Items that need a fuller write-up before submission.** Theorem 1's treatment of nested type 2 lookups;
 the three steps flagged in the thesis note after Theorem 4; the formal-verification route (Corollary 2c).
+
+**Added for v3.2.** Sections 3.11 and 3.12 are new. Section 3.11 follows research/v3-proof.md and D59; the sentence that
+the layout of a bare line is one path is the report's, and the link to Lemma 5 is the thesis's reading (INFERRED). In
+Section 3.12 the formula 2N + 46K + 138 is derived here by subtracting the trims' N + 8 from the report's untrimmed formula;
+the report states the two trims separately and the table of §2.2 confirms the sums. The statement that the 8-walk margin
+is a design choice is an inference.
 References in research/05 are marked "from memory" and need a spot check.
+
+*Red-team review (v3.2, 2026-12-24).* Added an orientation paragraph. In Section 3.12 the growth formula is now stated for
+`1/10=` (|A| = 1), as research/v3-compact.md §2.1 states it; the six table values and the derivation were re-computed and are
+correct. Section 3.11's figures (19.7 million buffers = 15.9 million + 3.76 million; 218,500 snapshots = 161,000 + 57,500) match D59.
