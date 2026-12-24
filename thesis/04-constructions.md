@@ -18,6 +18,11 @@ fonts in `glyphcalc/fonts/` on `main` at 26f049f (D52, D53, after the RT4 fixes 
 uharfbuzz build. Sections 4.3, 4.11 and the guard table of Section 4.9.2 use the release candidate; the
 × and ÷ streams of Sections 4.6.4 and 4.7.2 were re-measured on it and are unchanged.
 
+`[measured v3.2, §4.A]` marks a stream or a count measured the same way on the **released v3.2 fonts**: `glyphcalc/fonts/GlyphCalc-Regular.ttf`
+(Version 3.200) on `main` at 9158fcb (tag `v3.2`), shaped with uharfbuzz 0.57.0 (HarfBuzz 15.0.0), with the glyph names
+read from `glyphcalc/build/GlyphCalc-Regular.glyphids.json` (Section 4.15.5). Sections 4.3.1 and 4.12 to 4.16 use it.
+A number without a mark in those sections comes from the source named beside it.
+
 Status labels are those of Chapter 3:
 
 - **PROVEN**: a proof or a complete proof sketch is given, under the model of Chapter 3.
@@ -37,7 +42,15 @@ Section 4.11 (D52, D53), and added the RT4 fixes (D49 to D51). Its totals, from
 lookups (26 top-level: 23 under `rlig`, plus BEADS under `ss01` and CAPS_LOWER and CAPS_UPPER under the
 small-caps features), 639 subtables, 1,766 rules, GSUB 169,202 bytes, WOFF2 35,416 bytes** (Strict: 642
 subtables, 1,769 rules, GSUB 169,642 bytes, WOFF2 35,448 bytes) [D54; stats; v2 §5]. Section 4.3 gives them
-per lookup.
+per lookup. These are the totals of **v2.0**, confirmed by D54's full run.
+
+**What changed after v2.0.** The released fonts are v3.2 (D56 to D63). Regular has **4,126 glyphs, 164 lookups (54
+top-level), 1,990 subtables, 3,582 rules, GSUB 317,464 bytes, TTF 491,696 bytes and WOFF2 59,832 bytes** (Strict: 1,991
+subtables, 3,585 rules, GSUB 320,470 bytes, WOFF2 60,100 bytes) [stats; docs/releases/v3.2.md]. Section 4.3.1 gives them
+per lookup and by release. Sections 4.5 to 4.11 describe the engine as it was in v2.0 and v2.1. Four things changed in it
+and have their own sections: the + and − frame (4.12), the `=` mark (4.13), division by two and three digits (4.14), and the
+shape of the GSUB itself (4.15, 4.16). Where an earlier section states a number that these sections changed, the earlier
+number belongs to the release named beside it.
 
 ---
 
@@ -70,6 +83,8 @@ Chapter 8 §8.1 summarises the results. Lemma 5 of Chapter 3 is the rod-plus-vie
 for the shipped engine, adds the multiplication grid (a two-dimensional use of the same idea) and the
 remainder transducer for division, and describes the parts that do not compute but are needed for a font that
 works in browsers: the guards, the display back end and the fail-closed reveal.
+
+Since v3.0 the same three tools are used more widely. The short frame of Section 4.12 is the rod tool with a variable length. The division grid of Section 4.14 is the view tool in two dimensions, as the multiplier grid is. Sections 4.15 and 4.16 are not new tools but the way the font's tables are arranged, which decides whether it fits in the engines' limits and how fast it runs.
 
 ---
 
@@ -221,6 +236,80 @@ one-digit multiplier with its 10 nested MB_* lookups, so the total went down fro
 D43) to 97 [v2 §3.3, §5]. After the first red-team round, D49 added CAPS_LOWER and CAPS_UPPER and D51 a
 second REVEAL rule. The syntax extensions (D52, D53) replaced FETCH_B and FETCH_A by PAD_OPERANDS, FETCH_1 to
 FETCH_4 and NORMALIZE: 26 top-level lookups and 135 in all [D53; v2 §5].
+
+### 4.3.1 The pipeline at v3.2
+
+The table above is the v2.0 release candidate. The released v3.2 font (Version 3.200, tag `v3.2`, commit 9158fcb) has **54
+top-level lookups**: 48 under `rlig`, BEADS under `ss01`, three under `ss02` (KDIV_FORM, REMFORM_JOIN, REMFORM_SPLIT), and
+CAPS_LOWER and CAPS_UPPER under the small-caps features. It has 164 lookups in all and 1,990 subtables (Strict 1,991).
+The 48 `rlig` lookups, in order, with the rule counts of `glyphcalc/build/GlyphCalc-Regular.stats.json` and the type, flag
+and subtable counts read from the compiled `GlyphCalc-Regular.ttf` [measured v3.2, §4.A]. The rule and subtable counts
+differ where compaction merged rules (Section 4.15). "Set" is a mark filtering set.
+
+| # | Lookup | Type | Flag | Rules | Subtables | Job |
+|---|---|---|---|---|---|---|
+| 0 | GLUE | 6 | – | 1 | 1 | identity match on every adjacent pair (D26) |
+| 1 | TAG | 8 | – | 90 | 89 | right guard; tag `=`, operands and operators; A and B of × and ÷ (B up to 3 digits) |
+| 2 | CONFIRM | 6 | – | 100 | 24 | left boundary; revert malformed chains; term signs; hyphen guard; × row kinds; the divisor of a grid division |
+| 3 | PAD_OPERANDS | 6 + 2 | – | 56 | 2 | pad each + / − operand to F = 8 fraction glyphs; calls KDIV_UNPAD_A for a grid division |
+| 4 | PAD | 2 | – | 290 | 1 | padding; **the short frame of R1 = 29 rods**; × rows; division slots and rods |
+| 5 | COPY_A | 6 | – | 10 | 10 | one-digit ÷: slot reads its A digit |
+| 6 to 9 | FETCH_1 to FETCH_4 | 8 | IgnoreLigatures | 29 each | 24 each | short tier, distance R1 + t + 2 = 32 to 35; hides operand t |
+| 10 | EXPAND | 2 | – | 1 | 1 | `ovf1` becomes 140 long slots (Section 4.12) |
+| 11 | UNHIDE | 1 | – | 1 | 1 | hidden operands become readable again |
+| 12 to 15 | FETCH_1L to FETCH_4L | 8 | IgnoreLigatures | 25 each | 22 each | long tier, the v2.1 distances R + t + 2 = 172 to 175 |
+| 16 | NORMALIZE | 8 | – | 31 | 16 | signed column sum and carry to digit and carry, both rod families |
+| 17 to 21 | MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_CARRY, MUL_READ | 8 | as in Section 4.6 | 10, 10, 101, 21, 13 | 10, 10, 101, 21, 12 | × grid, unchanged since v2.0 |
+| 22 to 39 | KDIV_COPY to KDIV_FREAD (18 lookups) | 8 (EXPAND: 2) | IgnoreMarks (FILL_B); IgnoreLigatures + set (QREAD to FREAD) | 1,388 | 1,369 | the division grid (Section 4.14) |
+| 40 | LOCAL | 6 | – | 60 | 1 | sign of a chain result; one-digit remainder transducer |
+| 41 | RIPPLE | 8 | – | 14 | 8 | magnitude with borrow |
+| 42 | REMAINDER | 6 + 2 | – | 2 | 1 | one-digit ÷: append `r` and the remainder |
+| 43 | ZEROS | 6 | – | 21 | 7 | leading zeros; minus sign; overflow to `dead`; rods to hidden digits |
+| 44 | SEAL | 6 | IgnoreLigatures | 3 | 1 | **last forward pass**: seal each result from its `=` |
+| 45 | REVEAL | 8 | – | 2 | 2 | uncover sealed glyphs right to left |
+| 46 | REVEAL_EQ | 8 | IgnoreLigatures | 1 | 1 | sealed `=` next to a visible result becomes plain `=` (Section 4.13) |
+| 47 | CLOSURE | 3 | – | 1 | 1 | no-op in shaping |
+
+The table does not give reach, because compaction moved rules into class-based subtables. The stats file gives the longest
+backtrack, 175, and the longest context, 176; since v3.0 both are measured on the compiled rules. Before v3.0 a formula in
+`build_font.py` gave 174 and 175, which is the discrepancy that the author notes of this chapter list [glyphcalc/README.md;
+stats `longest_backtrack`, `longest_context`].
+
+**Growth by release (Regular, from the sources named in the last column).** "Top" is the number of top-level lookups.
+
+| Release | Glyphs | Lookups (top) | Subtables | GSUB bytes | WOFF2 bytes | Source |
+|---|---|---|---|---|---|---|
+| v2.0 (D54 build) | 3,109 | 135 (26) | 639 | 169,202 | 35,416 | D54; stats; v2 §5 |
+| v2.1 | 3,166 | 137 | not stated in the sources read | 170,848 | 36,240 | D56 "before" |
+| v3.0 candidate, tiers + `=?` | 3,409 | 144 (35) | 744 | 189,272 | 39,336 | D58 "before" |
+| v3.0 (tag) | 4,005 | 163 (54) | 2,042 | 303,168 | 58,592 | D62 "before" |
+| v3.1 | 4,126 | 164 (54) | 1,990 | 317,464 | 59,720 | D62 |
+| **v3.2** | **4,126** | **164 (54)** | **1,990** | **317,464** | **59,832** | D63 |
+
+The "v3.0 candidate" row is D58's "before" state, which D58 gives as 3,409 glyphs and 744 subtables. The v3.0 candidate and
+the v3.0 tag differ by the division grid and by name strings; D58 states the grid's cost as +595 glyphs, +19 top-level
+lookups, 744 to 2,042 subtables, +113.9 KB of GSUB and +18.8 KB of WOFF2. A TTF is 491,696 bytes in v3.2 (Regular), 494,740
+(Strict), 492,264 (LCD) [docs/releases/v3.2.md].
+
+**The totals to confirm after D54.** The chapter outline (`thesis/00-outline.md`) listed the release-candidate totals as
+"to confirm after D54". They are confirmed: 3,109 glyphs, 135 lookups (26 top-level), 639 subtables, 1,766
+rules, GSUB 169,202 bytes and WOFF2 35,416 bytes are the D54 build, which the orchestrator's full run on `5d98de4` verified
+(ALL GREEN) [D54; Section 4.11.8]. They are the totals of **v2.0**. This chapter now states v3.2 numbers for everything that
+changed afterwards and marks the older ones with the release. The frame, for the same reason, is stated by release: the
+D36 adder's W + 1 = 170 rods (v1 and the 80d0e45 build, Section 4.5.9), the chain frame of R = W + F + 1 = 169 rods with
+W = 160 integer digits and F = 8 (v2.0 and v2.1, Section 4.11), and from v3.0 a **short frame of R1 = 29 rods** with the
+169-rod frame as the long tier (Section 4.12).
+
+Which lookups act on which operator in v3.2 (derived by reading the pass-by-pass streams of Sections 4.12.5 and 4.14.8
+[measured v3.2, §4.A]; for 1+1 the lookups after UNHIDE only re-hide operands):
+
+| Operator | What runs besides GLUE, TAG, CONFIRM, PAD, ZEROS, SEAL, REVEAL, REVEAL_EQ |
+|---|---|
+| `+`, `−` (chains) | PAD_OPERANDS, FETCH_1 to FETCH_4, [EXPAND], UNHIDE, FETCH_1L to FETCH_4L, NORMALIZE, LOCAL, RIPPLE |
+| `×` | the five MUL passes |
+| `÷` by one digit | COPY_A, LOCAL, REMAINDER |
+| `÷` by 2 or 3 digits | PAD_OPERANDS (KDIV_UNPAD_A), KDIV_COPY to KDIV_FREAD |
+| `÷0` | nothing more: PAD inserts `hErr` instead of slots (Section 4.7.2) |
 
 ---
 
@@ -513,6 +602,10 @@ HarfBuzz 15 suites gave 267,574 / 267,574 lines in Regular, 0 aborts [D43; v2 §
 D36 mechanism. The release candidate's + and − are the chain mechanism of Section 4.11, whose suite numbers
 are in Section 4.11.8 and Chapter 5.
 
+*Update for v3.0.* The 169-rod frame of this section (and of Section 4.11, where R = W + F + 1 = 169 with W = 160) is paid
+only by expressions with an operand of more than 20 integer digits. Every other expression has R1 = 29 rods, and `1+1=` is
+53 glyphs (13.25 times) instead of 193 (Section 4.12).
+
 ---
 
 ## 4.6 Multiplication: the N×N soroban grid (D43)
@@ -719,7 +812,7 @@ number of passes and context C = Θ(N). It says nothing about Conjecture 2, whic
 
 ## 4.7 Division by one digit: the remainder transducer
 
-*Status at v2.1 (D55).* This section describes the remainder transducer, which v1 and v2.0 showed as `17÷5=3r2`. It is still the computing part of v2.1. What changed is the end of the pass: REMAINDER now calls REM_INSERT (Type 2), which writes the point and the exact fraction, repetend barred, in one substitution (the fraction depends only on the divisor and the final remainder, 36 pairs with r ≠ 0), and the stylistic set `ss02` restores `hRem h{r}` with two lookups, REMFORM_JOIN (Type 4) and REMFORM_SPLIT (Type 2), that run on hidden glyphs before SEAL. They must not run later: a Type 4 ligature that touches visible glyphs is not abort-atomic on HarfBuzz 12 and newer (D55a, Chapter 6 §6.3.5; MEASURED, not PROVEN). The worked example below is the v2.0 form; in v2.1 `17÷5=` shows `3.4` and `22÷7=` shows `3.1̅4̅2̅8̅5̅7̅`. The bounded-fraction fact (at most 3 digits before the repeat, a repetend of at most 6) is elementary and PROVEN; the v2.1 measurements are in `docs/versions/v2.1.md` (orchestrator's full run ALL GREEN).
+*Status at v2.1 (D55).* This section describes the remainder transducer, which v1 and v2.0 showed as `17÷5=3r2`. It is still the computing part of v2.1. What changed is the end of the pass: REMAINDER now calls REM_INSERT (Type 2), which writes the point and the exact fraction, repetend barred, in one substitution (the fraction depends only on the divisor and the final remainder, 36 pairs with r ≠ 0), and the stylistic set `ss02` restores `hRem h{r}` with two lookups, REMFORM_JOIN (Type 4) and REMFORM_SPLIT (Type 2), that run on hidden glyphs before SEAL. They must not run later: a Type 4 ligature that touches visible glyphs is not abort-atomic on HarfBuzz 12 and newer (D55a, Chapter 6 §6.3.5; MEASURED, not PROVEN). The worked example below is the v2.0 form; in v2.1 `17÷5=` shows `3.4` and `22÷7=` shows `3.1̅4̅2̅8̅5̅7̅`. The bounded-fraction fact (at most 3 digits before the repeat, a repetend of at most 6) is elementary and PROVEN; the v2.1 measurements are in `docs/versions/v2.1.md` (orchestrator's full run ALL GREEN). *Status at v3.1:* a divisor of two or three digits no longer reaches this path; it is computed by the grid of Section 4.14, and only a one-digit divisor uses the transducer.
 
 ### 4.7.1 Layout and passes
 
@@ -1440,7 +1533,7 @@ D54 is the fix round for these (Section 4.11.9).
 
 **Resources.**
 
-- *Growth.* `1+1=` grows from 4 to 193 glyphs: 2 × (F + 1) = 18 padding glyphs, the sign slot and the top rod,
+- *Growth (v2.0 and v2.1; v3.0 changes it, Section 4.12).* `1+1=` grows from 4 to 193 glyphs: 2 × (F + 1) = 18 padding glyphs, the sign slot and the top rod,
   and R = 169 rods. 48.25× in Regular and 38.8× in Strict (`=1+1=`, 194 glyphs), under CoreText's cap
   [report: coretext-*.json; D53]. M does not change growth; F does [research/v2-syntax §5].
 - *HarfBuzz 2.x output cap.* 48.25× is above the 32× cap of HarfBuzz 2.x, so on 2.x a line of 43 or more packed
@@ -1494,10 +1587,775 @@ Python oracle.
 
 ---
 
-## 4.12 Constructions kept on paper or as fallbacks
+## 4.12 Tiered rods: a short frame for short sums (D56)
+
+Section 4.11 gives every + and − expression a frame of R = W + F + 1 = 169 rods, whatever the size of its operands
+(W = 160 integer digits, F = 8 fraction digits). v3.0 keeps that frame for the rare long operand and gives every
+other expression a short one. This section says why, what the short frame costs, and why W1 = 20.
+The design note is `research/v3-tiers-v2.md`; the decision is D56.
+
+### 4.12.1 The problem: the frame is paid for by every sum
+
+Rod k of a chain reads digit k of operand t at distance R + t + 2 (Lemma 4.7), that is 171 to 174 glyphs back
+[D56]. `1+1=` therefore grows to 193 glyphs, 48.25 times the input. The count is 4 typed glyphs, 2 × (F + 1) = 18
+padding glyphs, the sign slot and the top rod, and 169 rods. Three costs follow [D56; research/v3-tiers-v2.md §0]:
+
+- a line of 50 short sums uses 25.9% of HarfBuzz 14.2.1's operation budget;
+- two packed lines of the test family are blank on HarfBuzz 2.6.4, because they pass the 32 times output cap of
+  HarfBuzz 2.x (D38);
+- CoreText's growth is highest for + and − (48.25 times, against the cap of 128 times).
+
+### 4.12.2 The cost model
+
+*Definition.* The **distance** of a read is how far back a rule looks: for a FETCH rule it is the backtrack, R + t + 2.
+A failed match still walks glyphs, and a rod tries about ten digit rules.
+The design note's own estimate for one FETCH pass is therefore *live rods × rules × distance* [research/v3-tiers-v2.md
+§2.7; research/v3-research.md §2.1: "the cost of a read is its distance"]. Section 4.5.9 gives the same shape for the
+whole expression: O(W²), because each rod's backtrack scans W + 1 positions for each of 10 digit rules [D38; v2 §4].
+
+The model says what to change. The rule count and the number of rods are fixed by the arithmetic. The distance is
+not: it is R + t + 2 only because every expression carries all R rods. If the frame is short when the operands are short,
+the distance is short too. That is the whole idea of D56.
+
+Glyph count of a short sum, with R1 rods in place of R:
+
+    glyphs = typed + 2 × (F + 1) + 2 + R1
+    `1+1=`:  4 + 18 + 2 + 29 = 53      (R = 169 gives 4 + 18 + 2 + 169 = 193)
+
+53 / 4 = 13.25 times, against 48.25 times. The 53 was checked on the shipped font: the glyph stream after PAD has 53
+glyphs [measured v3.2, §4.A].
+
+### 4.12.3 Why W1 = 20
+
+The first-tier width was chosen on the earlier prototype, built on the D43 engine with two operands and no chains
+(`research/v3-research.md` §2.3). It tried W1 = 10, 20 and 40 against the unchanged frame (median microseconds,
+uharfbuzz 15.0, a loaded machine; MEASURED on the prototype, not on the shipped engine):
+
+| line | untiered | W1 = 10 | W1 = 20 | W1 = 40 |
+|---|---|---|---|---|
+| `12+30=` | 80.6 | 10.3 | 14.1 | 23.3 |
+| 20 + 20 digits | 484 | 303 | 83 | 142 |
+| 21 + 21 digits | 490 | 323 | 166 | 148 |
+| 40 + 40 digits | 899 | 719 | 562 | 261 |
+| growth of `1+1=` | 43.5 times | 3.75 | 6.25 | 11.25 |
+
+The reasons given [research/v3-research.md §2.4]:
+
+1. W1 = 20 equals N = 20, the operand width of × and ÷. Ordinary numbers of 11 to 20 digits stay in the fast tier.
+2. W1 = 10 sends those numbers to the slow tier (20 + 20 digits takes 303 µs against 83 µs).
+3. W1 = 40 makes short sums 1.65 times slower than W1 = 20, for a gain only on operands of 21 to 40 digits.
+
+There is no proof that 20 is the optimum. It is the best of the three widths tried, and it is a round number that
+agrees with N. The prototype was not re-run for other widths on the v2.1 engine (the sources report only W1 = 20 there).
+
+### 4.12.4 The design: a short tier, EXPAND, UNHIDE, a long tier
+
+The pipeline of + and − (new lookups in bold) [research/v3-tiers-v2.md §2]:
+
+    TAG CONFIRM PAD_OPERANDS PAD(short) COPY_A
+    FETCH_1 .. FETCH_4       short tier: R1 = 29 rods, read at distance R1 + t + 2 = 32 to 35
+    **EXPAND**               Type 2: ovf1 becomes 140 long slots
+    **UNHIDE**               Type 1: hidden operands become readable
+    **FETCH_1L .. FETCH_4L** long tier: the v2.1 distances R + t + 2 = 172 to 175
+    NORMALIZE  ...  LOCAL  RIPPLE  ZEROS  SEAL  REVEAL
+
+1. **Short tier.** PAD inserts the sign slot, the top rod and R1 = W1 + F + 1 = 29 rods. FETCH_1 to FETCH_4 are the v2.1
+   passes with W1 for W. If the top rod reads a digit, the operand has more than 20 integer digits, and FETCH writes
+   the state `ovf1` ("this expression needs the long tier"). Operand t is hidden as a signed GDEF ligature
+   `hd{t}{P|N}_{v}` (with `hpt{t}` and `hpad{t}`), so that it can be restored.
+2. **EXPAND** (Type 2, top level, one rule): `ovf1` becomes the top rod and 140 long slots. The frame is per
+   expression, not per operand, so one `ovf1` expands the frame for every operand. The low rods move to the right but
+   they are finished. EXPAND makes no nested call, so HarfBuzz 2.x's nested-call budget (D38) is not touched.
+3. **UNHIDE** (Type 1, no lookup flag) turns every hidden operand back into a readable one. It runs in every
+   expression, and each pair of glyphs draws the same, so nothing visible changes.
+4. **FETCH_tL** (Type 8, IgnoreLigatures) reads the long columns at the v2.1 distances and hides operand t again as
+   the v2.1 `dH*`. In a short frame no long glyph exists, so FETCH_tL only re-hides operand t.
+5. **NORMALIZE** takes both rod families as input classes. Rod R1 + 1 (long family) reads the carry of rod R1 (short
+   family) as any rod reads its right neighbour, so a carry crosses the tier boundary unchanged.
+
+*Why UNHIDE exists.* In v2, FETCH_t hides operand t so that FETCH_{t+1} reads at a constant distance. After the short
+tier every operand is hidden, but a long read of operand t needs operands before t hidden and operand t visible. GDEF
+classes belong to glyphs and IgnoreLigatures is all or nothing, so the long tier cannot see one operand among hidden
+ones. The design note lists four rejected alternatives: hidden operands as marks (the operand glyphs would collapse,
+because shaping zeroes the advance of marks), a probe before FETCH_1, interleaving FETCH_t, EXPAND_t and FETCH_tL,
+and sharing the rod family [research/v3-tiers-v2.md §1].
+
+Two invariants change [D56]. The top-level list gains six lookups between FETCH_4 and NORMALIZE. EXPAND and UNHIDE are
+forward and make no nested call, so SEAL is still the last forward pass and the ordering argument of Section 4.10
+holds. The GDEF ligature class gains 88 hidden glyphs. They draw like the typed operand, so a cut between FETCH and
+UNHIDE shows the typed text.
+
+### 4.12.5 Worked example: `1+1=` in the short frame
+
+Streams measured on the shipped v3.2 Regular font, by the method of Appendix 4.A [measured v3.2, §4.A]. Glyph names are
+the internal ones. `x19` means that the glyph repeats 19 times.
+
+| After | Glyphs | Stream |
+|---|---|---|
+| GLUE | 4 | `one plus one equal` |
+| TAG | 4 | `xT2_1 oT1_plus xT1_1 eqAT` |
+| CONFIRM | 4 | `cd2P_1 oV1_plus cd1P_1 eqC` |
+| PAD_OPERANDS | 22 | each operand gets `vpt` (a point) and `pad` x8: `cd2P_1 vpt2 pad2 x8 oV1_plus cd1P_1 vpt1 pad1 x8 eqC` |
+| PAD | 53 | the same, then `sgnSlot stopC slotC x29` |
+| FETCH_1 | 53 | operand 1 hidden (`hd1P_1 hpad1 x9`); `stopX nrX x19 rvp1_L ptrL slotC x8`: rod 1 holds +1 |
+| FETCH_2 | 53 | operand 2 hidden; rod 1 holds `rvp2_L`: the signed column sum is 2 |
+| FETCH_3 | 53 | no third operand: rods marked exhausted (`rvp2_X ptrX nrX ...`) |
+| UNHIDE | 53 | `cd2P_1 pad2 x9 oV1_plus cd1P_1 pad1 x9 eqC ...`: operands readable again |
+| FETCH_1L, FETCH_2L | 53 | no long rods; each only re-hides an operand (`dH1 padH x9`) |
+| NORMALIZE | 53 | all rods but rod 1 are `bq`; rod 1 is `nep2_0` (digit 2, carry 0) |
+| LOCAL, RIPPLE | 53 | `sgp2P` (sign positive), then `rs2_0` |
+| ZEROS | 53 | rod 1 becomes the hidden digit `h2` |
+| SEAL | 53 | `eqDone`; `res2` |
+| REVEAL_EQ | 53 | `eqShown`; `res2` visible: the expression draws `1+1=2` |
+
+The glyph count is 22 after PAD_OPERANDS and 53 after PAD, and it does not change again. The six new lookups cost a
+short expression almost nothing: UNHIDE and FETCH_1L to FETCH_4L only rewrite the operand glyphs.
+
+**The long tier: `100000000000000000000+1=`** (a 21-digit operand and a 1). Measured on the same font [measured v3.2, §4.A]:
+
+| After | Glyphs | What happens |
+|---|---|---|
+| GLUE | 24 | 21 + 1 + 1 + 1 typed glyphs |
+| PAD_OPERANDS | 42 | +18 padding glyphs |
+| PAD | 73 | +31: sign slot, top rod, 29 short rods |
+| FETCH_1 | 73 | operand 1 (`1`) read into rod 1 (`rvp1_L`) |
+| FETCH_2 | 73 | the 21st digit of operand 2 lands on the top rod: `ovf1` in place of `stopC`; the 20 lower digits go into rods |
+| FETCH_3 | 73 | no third operand: rods exhausted (`rv0_X ...`); `ovf1` stays |
+| EXPAND | 213 | `ovf1` becomes `topL` and 140 `vL` slots: 73 − 1 + 141 = 213 |
+| UNHIDE | 213 | operands readable again: `cd2P_1 cd2P_0 ...` |
+| FETCH_1L | 213 | operand 1 has no long digit: long rods `nrXL`; operand 1 re-hidden as `dH` |
+| FETCH_2L | 213 | operand 2's top digit is read by long rod 1: `rvLp1_L`; operand 2 re-hidden |
+| FETCH_3L | 213 | exhausted: `rvLp1_X` |
+| NORMALIZE | 213 | `nep1_0 ne0_0 x19 nep1_0`: digits across the tier boundary |
+| ZEROS, SEAL, REVEAL | 213 | `h1 h0 x19 h1`, then `hs..`, `res1`, then all visible |
+| REVEAL_EQ | 213 | `eqShown`: the line shows `100000000000000000000+1=100000000000000000001` |
+
+The result has 21 digits (1, nineteen 0s, 1); the long tier added 140 glyphs (the 213 against 73), as D56 says.
+
+### 4.12.6 Results
+
+Measured on the v2.1 engine against the tiered engine (uharfbuzz 15.0, interleaved medians) [D56; research/v3-tiers-v2.md §6]:
+
+| Measure | v2.1 | v3.0 (tiers) |
+|---|---|---|
+| `1+1=` glyphs / growth | 193 / 48.25 times | 53 / 13.25 times |
+| `1+1=` time | 253 µs | 58 µs |
+| 4-operand chain | 465 µs | 118 µs |
+| 50 sums on one line | 16.0 ms | 3.6 ms |
+| 160 + 160 digits | 9.0 ms | 7.5 ms |
+| two packed lines blank on HarfBuzz 2.6.4 | 170 / 172 correct | 172 / 172 |
+| operations on 14.2.1 and 15.2.0 | | about 4.7 times lower for short sums, 4% higher for 160 + 160 |
+| worst CoreText growth | + and − | × (21.25 times) |
+
+Cost: +239 glyphs, +6 top-level lookups, +18.4 KB of GSUB (Regular glyphs 3,166 to 3,405, lookups 137 to 143,
+GSUB 170,848 to 189,228 bytes, WOFF2 36,240 to 38,912 bytes) [D56]. The worst sanitizer use on 2.6.4 is 7.90% for the
+tiers alone (v2.1: 8.07%).
+
+Evidence (MEASURED): the tier-boundary suite 2,930 / 2,930; exhaustive and random suites unchanged; CoreText streams
+identical to HarfBuzz; six HarfBuzz versions pass. In RT6-A, 315,863 forced budget cuts gave 0 WRONG and no misread
+caused by the tiers [D56; D60]. The operation budget can cut inside EXPAND or UNHIDE only on HarfBuzz 15.2 and newer
+(0 of 144,364 cuts on 14.2.1); on older versions only the output cap stops there (4,374 such stops, all with no
+result) [D56]. The + / − proof (D59) covers the long tier on small frames; the step to W = 160 is argued, not proven
+[docs/versions/v3.md; Chapter 5 §5.6.1].
+
+*Limit.* Long sums barely improve (160 + 160 digits 9.0 to 7.5 ms): the long tier still costs about O((R − R1) × R). The
+prototype note suggests a third tier (20 / 60 / 169) if long sums matter; it was not built [research/v3-research.md §2.4].
+At W1 = 20, 21 + 21 digits costs about twice 20 + 20 digits in the prototype table above (166 against 83 µs).
+Fraction padding (F + 1 = 9 glyphs per operand) is now the larger part of a short sum's growth (18 of the 53 glyphs
+of `1+1=`); tiering it was not attempted [research/v3-tiers-v2.md §6.6].
+
+---
+
+## 4.13 The `=?` mark: telling "no result" from "not an expression" (D57)
+
+### 4.13.1 Why the bare `=` was ambiguous
+
+Fail-closed means that a cut expression shows its `=` and nothing after it (Section 4.10). A text that is not an
+expression also shows its `=` and nothing after it. So a reader cannot tell "the font gave up" from "the font did not
+see a sum". The same holds for an operand over its limit (a 161-digit operand of +, a 21-digit multiplier): the line
+shows a bare `=` [research/v3-qmark-v2.md §1; D57]. The ambiguity is a property of the design, not a bug. A font that
+computes in GSUB cannot report an error in any other way than by drawing something.
+
+### 4.13.2 The states of an `=`
+
+The `=` passes through these glyphs [research/v3-qmark-v2.md §2]:
+
+| Stage | Glyph | Meaning |
+|---|---|---|
+| typed | `equal` | any `=` |
+| TAG (Type 8) | `eqAT`, `eqDT` (grid division: `kdEqT`) | a candidate: a digit stands to its left and no guard fired |
+| CONFIRM (Type 6) | `eqC` (+ −), `eqX` (×), `eqD0` to `eqD9` (÷ by one digit), `kdEq` (grid division) | **recognised**: the whole expression passed the left-boundary and syntax checks |
+| CONFIRM | `equal` again | the candidate was rejected (left boundary, hyphen guard, written answer) |
+| SEAL | `eqDone` | the last forward pass reached this `=` |
+| REVEAL_EQ | `eqShown` | the result is visible and complete: plain `=` |
+
+The shipped display map lists 16 glyphs that draw `=?`: `eqC`, `eqX`, `eqD0` to `eqD9`, `eqDone`, `kdEq`, `kdEq0` and
+`kdEqR` [glyphcalc/build/GlyphCalc-Regular.display.json, key `qmark_glyphs`; measured v3.2].
+
+### 4.13.3 The construction
+
+1. A recognised `=` draws `=?`: a condensed `=` and a full-height `?` side by side, inside the `=`'s own cell, so the
+   advance is unchanged. The drawing was picked from a contact sheet (design D, "`stacked:D`").
+2. The TAG candidates `eqAT` and `eqDT` stay plain. CONFIRM turns most of them back into `equal` (dates such as
+   `2024-12-23=`, `x1=`). Marking them would put a `?` on text that is not an expression whenever a cut lands in TAG or
+   CONFIRM.
+3. **REVEAL_EQ** (Type 8, IgnoreLigatures, right after REVEAL) has one rule: `rsub eqDone' @VISIBLE_FINAL by eqShown`.
+   With IgnoreLigatures the leading blanks `bq` are skipped, so the glyph it looks at is the leftmost result glyph.
+4. The display text of every `=?` glyph stays `=` (post name `uni003D.*` in v3.0, `u003D.<n>` since v3.1), so copy,
+   paste and PDF text read `=`. The mark is not text.
+5. Cost: +2 glyphs, +1 lookup, +1 rule, +44 bytes of GSUB; no measurable time and no sanitizer change [D57].
+
+*Rejected drawings.* A two-cell drawing (an `=` and an underlined `?`) lost line breaks in Apple PDFKit (26 of 30
+lines). A small `?` above the `=` was a dot at 20 px. The chosen drawing reads as `=?` from 12 px and passes the PDF
+layer, 30 / 30 and PDFKit 30 / 30 [D57].
+
+### 4.13.4 The fail-closed guarantee
+
+*Claim.* A plain `=` never stands next to anything but the complete, correct result. [ARGUED; VERIFIED-EMPIRICALLY]
+
+*Argument* [research/v3-qmark-v2.md §3]. REVEAL_EQ turns `eqDone` into the plain `=` only if the glyph after the blanks
+is a visible result glyph. REVEAL makes a sealed glyph visible only when its right neighbour is visible (D36), starting
+from the END glyph that SEAL wrote. So a visible leftmost result glyph means that every result glyph is visible. SEAL
+writes the END of an expression only after it has sealed every glyph before it, so a visible END means that every
+computing pass finished for that expression (D33, D51). Therefore a plain `=` implies the full, correct result. The
+mark is removed by the same event that shows the result, so no cut can leave a plain `=` beside a partial result.
+
+The cut-point table of the design note gives what one expression shows, by the lookup running at the cut and by engine
+class (at most 11.x: an exhausted budget refuses nested calls; 12.0 to 15.1: the forward pass at the cut stops, later
+forward passes are skipped; 15.2 and newer: every pass stops at the cut glyph). Read against the claim:
+
+- **Plain `=` with blocks or partial digits: impossible** on every engine class.
+- **`=?` with the full correct result: possible** on 15.2 and newer (a cut in REVEAL or REVEAL_EQ). The result is
+  right and the mark only says "unsure".
+- **A bare `=` on a recognised expression: possible** when the cut is in GLUE, TAG or CONFIRM before CONFIRM confirmed
+  the `=`. That is the old behaviour: a gap in the signal, never a wrong number. It is 12 to 13% of the no-result cases
+  [D57].
+- **`=?` on text that is not an expression: impossible.** Only confirmed `=` glyphs draw it, and CONFIRM confirms an `=`
+  only after its leftmost element passed the boundary rule in the same pass.
+
+Other limits stated by D57: a bare `=` also stays for × and ÷ with A over 20 digits (the left boundary of such an A
+cannot be checked, because TAG stops counting at 21 digits, so marking it could mark text that is not an expression);
+and, from RT8 K3, for a divisor of more than 3 digits [D62]. RT7 found one new problem, F5: `=?` beside a written answer
+after a host run split (a false mark; host splits only) [D60].
+
+*Evidence* (MEASURED). 0 misleading marks and 0 false marks in all 24 engine sweeps and both uharfbuzz sweeps of v3.0
+(HarfBuzz 2.6.4 to 15.2.0, both fonts, plain and `ss02`). Every cut in the tiered passes and in NORMALIZE leaves `=?`.
+The proof (D59) models `=?` as `=` plus a mark, so a mark left next to a result breaks it: with REVEAL_EQ removed, 27 of
+27 shapes were refuted [D57].
+
+### 4.13.5 Worked example: `1000/37=`
+
+The `=` through the pipeline, from the stream of Section 4.14.7 [measured v3.2, §4.A]:
+
+| After | The `=` | Right of it |
+|---|---|---|
+| TAG | `kdEqT` (candidate, plain `=`) | nothing yet |
+| CONFIRM | `kdEq` (recognised, draws `=?`) | nothing |
+| PAD | `kdEq` | 20 quotient rods `kdqrod20 ... kdqrod1`, `kdptrod`, 8 `kdfrod`, `kdmkrod` |
+| ZEROS | `kdEq` | hidden digits: `bq` x18 `h2 h7 hPoint hBar0 hBar2 hBar7` and blanks |
+| SEAL | `eqDone` (draws `=?`) | sealed glyphs, then `res` for the last one |
+| REVEAL | `eqDone` | `res2 res7 resPoint resBar0 resBar2 resBar7`: all visible |
+| REVEAL_EQ | `eqShown` (plain `=`) | the same six visible glyphs |
+
+Stopping the lookup list after any pass before REVEAL_EQ gives `=?` beside whatever that pass left, and REVEAL_EQ is the
+only pass that makes it plain.
+
+### 4.13.6 Related fixes from the red-team rounds (D60)
+
+RT6 and RT7 found three places where an expression could be split or misread by characters that no lookup covered
+[D60]:
+
+- **Keycap (RT6-A A2, RT6-B B2).** The uncovered combining keycap U+20E3 inside an operand started a new operand, a WRONG
+  result in Regular. v3.0 covers U+20E3 (as a key frame) and VS16 (no outline, no advance) as inert glyphs, as D54 did for
+  other characters. `1⃣000/7=` and `1️⃣2+3=` now show nothing on HarfBuzz and CoreText. The fix does not reach Chrome and
+  Firefox, which pick an emoji fallback font for the sequence and split the run (RT7 F2).
+- **Hidden default ignorables (RT7 F1).** The code points TAG U+E0020 to E007F, FVS U+180B to 180D and U+180F split an
+  expression inside one HarfBuzz run (WRONG on every HarfBuzz). The 100 code points now map to one inert zero-advance
+  glyph (`hiddenignorable`): 0 new lookups, 0 new subtables. RT7's F1 sweep went from 636 of 2,550 (Regular) and 18 of
+  2,540 (Strict) wrong to 0 on four HarfBuzz versions (research/RT7-fix.md). `2+2=\u180b 5` still shows `2+2=4 5` (a
+  documented limit; closing it needs new subtables).
+- **Host run splits and others** (Firefox, WebKit; HarfBuzz 2.6.4 skipping CGJ and VS16; CoreText over 10,240 UTF-16
+  units) are host behaviour, documented and not fixed (Chapter 6).
+
+---
+
+## 4.14 Division by two and three digits: long division in a raster grid (D58, D62)
+
+Section 4.7 divides by one digit with a remainder transducer, because one pass can carry a remainder from the left to
+the right when the divisor is a single digit. A divisor of two or three digits needs the remainder to be compared with
+a multi-digit number at every step. v3.0 builds that as a grid of Type 8 passes, in the way Section 4.6 builds the
+multiplier. v3.0 handled divisors of two digits (K = 2, D58). v3.1 handles three (K = 3, D62). v3.2 changed only the
+order of subtables (Section 4.16). This section describes the shipped K = 3 grid. The design notes are
+`research/v3-div-v2.md` (K = 2) and `research/v3-compact.md` (K = 3).
+
+### 4.14.1 What the font does
+
+For `A / B =` or `A ÷ B =` with A of 1 to 20 digits and B of two or three typed digits (a leading zero is allowed), the
+font shows the quotient as a decimal [D58; D62]. The display was the author's choice, option (c) of three:
+
+- if the remainder reaches 0, or repeats, within 8 fraction digits, the exact decimal with a bar over the repeating
+  digits: `1000/37=27.0̅2̅7̅`, `17/50=0.34`, `1/12=0.083̅`, `84/12=7`, `1000/123=8.1̅3̅0̅0̅8̅`;
+- otherwise the first 8 fraction digits, cut and not rounded, followed by the cut marker `…`: `1/97=0.01030927…`;
+- `5/00=E` for a zero divisor; a one-digit divisor keeps the D55 path of Section 4.7;
+- with the stylistic set `ss02`, every grid division shows the remainder form: `1000/37=27r1`, `1000/123=8r16`.
+
+A divisor of four digits shows nothing. A divisor longer than three digits (`5/0007=`) shows a bare `=` and not `=?`
+(RT8 K3) [D62]. Dates such as `12/25=` now compute as a division (`0.48`). That is a policy question and not an engine
+error; the user decided to keep it (D60 RT6-B B3, D61).
+
+The terms used below. A **phase** is the part of the line that handles one digit of A. A **block** is the glyphs of one
+phase. A **slot** holds one digit of A before it becomes a block. A **rod** is a result glyph placed after the `=`,
+as in Section 4.5. The **divisor width** K is the number of divisor digits the grid has room for.
+
+### 4.14.2 The construction: non-restoring division in a raster scan
+
+*Long division.* School division takes the digits of A from the left. For each digit it brings the digit down beside
+the remainder, finds how many times B goes in (the quotient digit), and keeps what is left. The grid has one phase for each
+digit of A, and then 8 more phases that bring down a 0 each, to continue into the fraction. Phase j of the fraction gets
+the digit d_j and the remainder r_j from r_(j−1), where r_0 is the integer remainder.
+
+*One phase.* A phase is a **non-restoring** division step with binary trial weights. It has five rows of K + 2
+cells: the rows 8B, ±4B, ±2B, ±B and a correction row, with a head glyph between rows [research/v3-div-v2.md §1.2]. (The
+reading that the weights 8, 4, 2 and 1 reach every digit from 0 to 9 is ours; the source does not say it. It is an
+inference.) Numbers are in ten's complement over K + 2 digits; a number is negative when its top digit is 5 or more;
+carries are signed and lie in [−8, 8]. The quotient digit is the partial sum carried in head 4 of the phase.
+
+*Why it is one pass.* The raster-scan lemma of Chapter 3, which Section 4.6 uses for the multiplier, says that one Type 8 pass can evaluate a
+two-dimensional local recurrence in raster order. Here the recurrence has two parts. A cell takes its carry from its right
+neighbour (distance 1). A row takes its operation from the sign of the row before it, which is the last cell written in
+that row, K + 3 glyphs to the right. So the rows must be laid out row by row. A column-major layout would make the
+distances independent of K, but then the next row's operation would not yet be known [research/grid-b.md §1]. Type 8
+processes the line from right to left, so by the time a cell is computed everything on its right is final (Section 4.1).
+The most significant phase is the rightmost block, so every pass meets the phases in long-division order. The row sign
+makes this a **carry-save** scheme in the sense of Claim 4.6: each cell keeps a digit and a signed carry for the cell on
+its left, and no carry ripples along a row.
+
+*Block size.* A block has 5 rows of K + 2 cells and 4 heads: 5(K + 2) + 4 = **5K + 14 glyphs** after the trims of
+Section 4.14.7. Before the trims it also had a dividend glyph: 5K + 15 [research/v3-div-v2.md §1.2; research/grid-b.md §1].
+At K = 3 a block is 29 glyphs, which is what the measured stream shows (Section 4.14.8).
+
+The line, with A and B of the example's shape (the null slots and the rods are explained below):
+
+    A  op  [frac 8] .. [frac 1] [slot 1] .. [slot |A|]  null .. null  B(K)  =  q_20 .. q_1  pt  f_1 .. f_8  mk
+
+### 4.14.3 The passes
+
+The grid has 18 top-level lookups under `rlig`, one display lookup under `ss02` (D58 counts 19 with it) and one nested
+lookup. Rules and subtables are from the shipped v3.2 Regular font
+(`glyphcalc/build/GlyphCalc-Regular.stats.json`; subtables read from the compiled GSUB) [measured v3.2]. Flags: IL is
+IgnoreLigatures, IM is IgnoreMarks, "set" is a mark filtering set.
+
+| Lookup | Type, flag | Rules | Subtables | Reads | What it does |
+|---|---|---|---|---|---|
+| KDIV_UNPAD_A | 1, nested | – | – | – | called from PAD_OPERANDS: rewrites A's first digit so PAD inserts no padding (trim 1) |
+| KDIV_COPY | 8, none | 221 | 221 | A digit t at distance 2t | slot t reads A digit t; a slot with no digit becomes a null |
+| KDIV_EXPAND | 2 | 20 | 1 | – | each slot becomes its phase block; slot 1 also gets the 8 fraction phases |
+| KDIV_FILL_B | 8, IM | 31 | 31 | B at K; the row to the right at K + 3; the previous phase at K + 2 | every cell gets its divisor digit |
+| **KDIV_CASCADE** | 8, none | 400 | 400 | right neighbour at 1; previous row at K + 3 | every cell and head of every phase, in one pass |
+| KDIV_QREAD | 8, IL + set | 220 | 220 | head 4 of slot p at 2(N − p + 1) | quotient rod p reads its digit |
+| KDIV_RREAD | 8, IL + set | 20 | 20 | slot 1's final row at 2N + K + 2 | remainder rods (`ss02` layout) |
+| KDIV_EQ0 to EQ8 | 8, IL + set | 8, then 34 each | 8, then 34 each | the same column p phases away, p(K + 3) | EQ0: is r_j = 0? EQp: is r_j = r_(j−p)? |
+| KDIV_DECIDE | 8, IL + set | 11 | 11 | previous phase at K + 3 | the first event so far |
+| KDIV_STATUS | 8, IL + set | 14 | 14 | – | digit and status of each fraction phase |
+| KDIV_FREAD | 8, IL + set | 171 | 171 | head 4 of fraction phase k at 2N + 2k + 1 | marker, fraction rods and point rod read their digits |
+| KDIV_FORM | 1, under `ss02` | 1 | 1 | – | turns `kdEq` into `kdEqR`: the remainder form |
+
+Reads that do not depend on K are those of COPY, QREAD and FREAD; the comparison passes depend on K because a phase is
+K + 3 glyphs in their view [research/grid-b.md §1]. The longest division context in the shipped Regular font is 59
+glyphs (stats `longest_div_context`), under HarfBuzz's limit of 64 glyphs (research/v3-div-v2.md §1.5).
+
+**The grid lookups sit between MUL_READ and LOCAL.** They are Type 8 passes, except KDIV_EXPAND (Type 2, context-free) and
+KDIV_FORM (Type 1), so SEAL is still the last forward pass and the argument of Section 4.10 holds for them. The only nested call is KDIV_UNPAD_A. If HarfBuzz 11 or
+older refuses it after an exhausted budget, A stays padded and the old pad rule of COPY still produces the null slots
+(0 WRONG in the sweeps) [D62].
+
+### 4.14.4 CASCADE: carry-save rows
+
+KDIV_CASCADE is the one pass that does the arithmetic. It writes every cell and every head of every phase. A cell's glyph
+carries the new digit and a **carry tag** (the shipped font has 19 groups of operation and carry, for example `A0`, `A1`,
+`Sm1`, `S0`, `I0`). The stream of Section 4.14.8 shows them: `kdvo9_Sm1` is a cell with digit 9 and tag `Sm1`; the
+heads are `kdhd{row}_{digit}_{sign}`. Row 1 of a phase reads the final row of the previous phase at K + 3, which hands the
+remainder from phase to phase. CASCADE has 400 subtables, so it is also the largest lookup; this is why the order of its
+subtables matters (Section 4.16).
+
+### 4.14.5 The decide and status passes: the bar and the cut marker
+
+The display needs to know, for the fraction, whether the decimal ends, whether it repeats and where. Three kinds of pass
+compute this from the remainders, in a **comparison view**: the final-row cells are GDEF marks and the passes use
+IgnoreLigatures with a mark filtering set of those cells, so a phase looks like `[c_(K+1) .. c_0] head4`, K + 3 glyphs
+[research/v3-div-v2.md §1.5].
+
+1. **EQ passes (right to left).** EQ0 tests r_j = 0. EQp, for p = 1 to 8, tests r_j = r_(j−p): each cell compares its
+   digit with the digit in the same column p phases to the right, and with the verdict of its own right neighbour, so the
+   cell c_(K−1) holds "all K digits equal" and the cell c_K records the match. Every rule spells out each glyph between
+   the two phases, with no wildcards, so a phase j < p can never match and no rule can reach another expression.
+2. **DECIDE.** The top cell of each phase reads the one of the previous phase and keeps the **first event**. The state
+   is `pre` (nothing yet), `evZ` (r_j = 0: the decimal ends after d_j), `ev{p}` (r_j = r_(j−p): the repetend is
+   d_(j−p+1) to d_j) or `post` (an event happened earlier).
+3. **STATUS.** Head 4 of fraction phase k becomes the digit d_k with a status: hidden (H) if the phase is after the
+   event, plain (P) if the decimal ended, barred (B) if k lies inside the repetend, and cut (C) for phase 8 if no event
+   happened at all.
+
+*Why the first repeat gives the repetend.* The digits are a function of the remainders, so once r_j = r_(j−p) with all
+earlier remainders different, the digits d_(j−p+1) to d_j repeat for ever. Up to the first event the match is unique, so
+the order of the EQ passes does not matter there [research/v3-div-v2.md §1.5]. This is the elementary property that D55
+uses for one-digit divisors (a bounded pre-period and period). We call the argument PROVEN as an arithmetic fact; the font's
+agreement with it is VERIFIED-EMPIRICALLY (Section 4.14.9).
+
+### 4.14.6 Read-out, the marker and the abort rule
+
+KDIV_QREAD fills the 20 quotient rods from head 4 of each slot. KDIV_FREAD fills the fraction rods and the point rod. The
+**marker rod** reads the status of phase 8 and becomes blank only if that status proves an end (H, P or B); otherwise it
+becomes the cut marker `hCut`. FREAD works from right to left, so the marker is written first. That makes it the last result
+glyph, which is where SEAL puts its END. The abort rule follows [D58]:
+
+> No abort can show a digit of a cut decimal without the marker.
+
+The argument of the design note, in three steps [research/v3-div-v2.md §4.1]. (1) FREAD is Type 8 and writes the marker
+first. On HarfBuzz 12 and newer a cut inside it leaves the later forward passes, SEAL among them, unrun; on 15.2 and newer
+it stops everything. So whenever SEAL runs, the hidden result is complete: `h{q}.. hPoint h{d}.. hCut`. (2) SEAL writes
+the last glyph of the run visible, the END. For a cut decimal that glyph is `hCut`, so the END is the visible `…`. A cut
+SEAL leaves no END. (3) REVEAL ripples right to left from the END, so every visible digit has the marker to its right. An
+exact result never shows the marker: status C exists only for phase 8 when no event was found, and the marker rod is blank
+exactly when phase 8 is H, P or B.
+
+*The empty glyph.* In the `ss02` layout a remainder with leading zeros (`10001/1000=10r1`) needs an empty result glyph
+`hNull`, because blanks would stop REVEAL. The first drawing of its sealed form was a block, and 520 shapings of `1/10=`
+then showed `▮▮▮▮▮1`, a misleading number of digits. This added a rule to the D51 family: **a sealed glyph may draw a
+block only if its revealed form draws a character.** The sealed marker draws three small squares, which cannot be read as
+a digit or a point [D58; research/v3-div-v2.md §1.4, §1.6].
+
+### 4.14.7 K = 2 to K = 3, the trims, and why K = 4 is impossible
+
+**What limits K.** Two resources: the growth of the line (CoreText skips every later lookup beyond 128 times the input,
+and the design target is 64 times, D29), and the number of GSUB subtables (HarfBuzz's sanitizer keeps 8 walks only up to
+2,048 subtables, 16,384 divided by the subtables rounded down; D56; research/v3-compact.md §1.2).
+
+**The growth formula.** The shortest line, `1/10=` (5 characters), has the most growth, because the 8 fraction phases are
+laid out whatever the value of the remainder. Its glyph count before the trims is
+
+    3N + 46K + 146       (N = 20)        K = 2: 298    K = 3: 344    K = 4: 390
+    growth:                               59.6 times    68.8 times    78.0 times
+
+[research/v3-div-v2.md §1.3; research/v3-compact.md §2.1; the build's formula, which "matches uharfbuzz's glyph count
+exactly"]. The grid itself is (|A| + 8) phases of 5K + 14 glyphs (5K + 15 before the trims).
+
+**The trims** (`--div-trim`) take 28 glyphs off `1/10=` [research/v3-compact.md §2.1]:
+
+1. *A is not padded.* A new nested Type 1 lookup, KDIV_UNPAD_A, rewrites A's first digit so that PAD inserts no padding
+   (−19 glyphs for `1/10=`); COPY gets a last context-free rule that gives a slot with no A digit a null.
+2. *No dividend glyph.* Row 1's cell c_0 carries the dividend digit itself (110 new glyphs replace the 10 dividend glyphs),
+   so no phase has a dividend glyph (−(|A| + 8), which is −9 for `1/10=`). The comparison passes ignore ligatures, and the
+   dividend glyphs were ligatures, so none of their distances change.
+
+Net: +100 glyphs and +1 lookup. With the trims the count becomes 3N + 46K + 118, which we checked against the table of the
+design note: K = 2 gives 270 glyphs (54.0 times), K = 3 gives 316 (63.2 times), K = 4 gives 362 (72.4 times). The check is
+ours; the three growth figures are the note's. On the shipped v3.2 font, `1/10=` shapes to 316 glyphs [measured v3.2], as
+the formula says.
+
+| Regular | glyphs | subtables | GSUB bytes | worst growth `1/10=` | sanitizer walks |
+|---|---|---|---|---|---|
+| v3.0, K = 2 (shipped) | 4,005 | 2,042 | 303,168 | 59.6 times | 8 |
+| K = 3, no trims | 4,026 | 2,134 | 313,688 | 68.8 times, over the target | 7 |
+| K = 3, trims, no compaction | 4,126 | 2,157 | 316,738 | 63.2 times | 7 |
+| **K = 3, trims and compaction (v3.1, v3.2)** | **4,126** | **1,990** | **317,464** | **63.2 times** | **8** |
+| K = 4, trims and compaction | 4,147 | 2,082 | 329,638 | 72.4 times | 7 |
+
+[research/v3-compact.md §2.2, MEASURED]. Only the combination of trims and compaction works: the trims bring the growth
+under 64 times but add subtables, and compaction keeps the subtables but not the growth. Section 4.15 describes the
+compaction.
+
+**Why K = 4 is impossible.** Two independent limits fail.
+
+1. *Growth.* The built K = 4 font has 72.4 times growth. The best that was found on paper is 64.8 times (324 glyphs for
+   `1/10=`), if the null slots and quotient rods were also sized to |A| (−38 glyphs). That is still over 64. It is also
+   the only route to K = 4 that was seen, and it needs per-|A| rules, about 20 times the read rules, because QREAD, RREAD
+   and FREAD read these glyphs at constant distances [research/v3-compact.md §2.1; ESTIMATE for the paper figure]. The
+   built figure is 72.4 and the paper figure is 64.8; both are above the target of 64 and below the cap of 128.
+2. *Subtables.* The built K = 4 font has 2,082 subtables, over 2,048, so it loses the eighth sanitizer walk (7 walks)
+   [research/v3-compact.md §2.2; D62]. Four-digit divisors therefore show nothing.
+
+**The margin at K = 3.** The shipped font has 58 subtables below the limit (1,990 of 2,048, 12.15% of the cap). A
+feature that adds more loses a walk [D62].
+
+### 4.14.8 Worked example: `1000/37=`
+
+Streams from the shipped v3.2 Regular font, one row per pass, by the method of Appendix 4.A [measured v3.2, §4.A].
+
+| After | Glyphs | What changed |
+|---|---|---|
+| GLUE | 8 | `one zero zero zero slash three seven equal` |
+| TAG | 8 | `aT1_4 aT0_3 aT0_2 aT0_1 opT_slash kdT3_2 kdT7_1 kdEqT`: A tagged with positions 4 to 1; B (`kdT`) tagged with positions 2 and 1 |
+| CONFIRM | 8 | `aF1_4 aV0 aV0 aV0 kdOp_slash kdF3_2 kdV7 kdEq`: operator confirmed as a grid division; `kdEq` draws `=?` |
+| PAD_OPERANDS | 8 | `aV1 aV0 aV0 aV0 ...`: KDIV_UNPAD_A rewrote A's first digit (no padding will be inserted) |
+| PAD | 59 | A (4), `kdOp_slash`, 20 slots `kdslot1 .. kdslot20`, `kdpad kdV3 kdV7` (B padded to K = 3), `kdEq`, 20 quotient rods, `kdptrod`, 8 `kdfrod`, `kdmkrod` |
+| KDIV_COPY | 59 | slots 1 to 4 read A's digits: `kdcpL0 kdcp0 kdcp0 kdcp1` (slot 1 is the units digit); slots 5 to 20 become `kdnull` |
+| KDIV_EXPAND | 403 | 12 blocks of 29 glyphs (8 fraction phases and 4 slots) replace the 4 slots: 59 − 4 + 12 × 29 = 403 |
+| FILL_B to FREAD | 403 | the length does not change again |
+
+The line grows from 8 to 403 glyphs, 50.4 times (ours; the counts are measured). Reading the blocks after KDIV_STATUS,
+from the right (the most significant phase) to the left. "Final row" is the three remainder cells of a block:
+
+| Block (right to left) | Brings down | Final row | Meaning | Digit and status |
+|---|---|---|---|---|
+| slot 4 | 1 | `001` | 1 = 0 × 37 + 1: q0, r1 | integer |
+| slot 3 | 0 | `010` | 10 = 0 × 37 + 10: q0, r10 | integer |
+| slot 2 | 0 | `026` | 100 = 2 × 37 + 26: q2, r26 | integer |
+| slot 1 | 0 | `001` | 260 = 7 × 37 + 1: q7, r1; `kdptF`: a point follows | integer |
+| fraction 1 | 0 | `010` | 10: d1 = 0, r10 | `kdfd0B`, `kdDpre` |
+| fraction 2 | 0 | `026` | 100: d2 = 2, r26 | `kdfd2B`, `kdDpre` |
+| fraction 3 | 0 | `001` | 260: d3 = 7, r1 = r_0, so `kdDev3` | `kdfd7B` |
+| fractions 4 to 8 | 0 | `026 010 001 026 010` | digits 2 0 7 2 0, after the event | `kdfd..H`, `kdDpost`: hidden |
+
+(The remainders `001 010 026` are read from the stream's cells `kdc0_0 kdc0_0 kdc1_0` and so on; the arithmetic in the
+"Meaning" column is ours and agrees with them.) The event at phase 3 is `ev3`: r_3 = r_0, so the repetend is d_1 d_2 d_3
+= 027, barred. The quotient rods read the heads: `kdqr0` 18 times, `kdqr2`, `kdqr7`. ZEROS then writes the hidden
+result:
+
+    ZEROS     kdEq  bq x18  h2 h7 hPoint hBar0 hBar2 hBar7  bq x6
+    SEAL      eqDone  bq x18  hs2 hs7 hsPoint hsBar0 hsBar2 resBar7  bq x6
+    REVEAL    eqDone  bq x18  res2 res7 resPoint resBar0 resBar2 resBar7  bq x6
+    REVEAL_EQ eqShown bq x18 res2 res7 resPoint resBar0 resBar2 resBar7  bq x6
+
+which draws `27.0̅2̅7̅`. The marker rod is blank (the six `bq` at the end are the marker and the five unused fraction
+rods) because phase 8's status is H: an end was proven. SEAL, which ignores ligatures and so skips the blanks, wrote the END on
+the last glyph that is not blank, `resBar7`. Had the decimal been cut, that glyph would have been the marker `…` (the rule of
+Section 4.14.6).
+
+### 4.14.9 Cost and evidence
+
+*Size* (Regular, MEASURED): K = 2 grid against the same tiered engine without it: +595 glyphs, +19 top-level lookups,
+subtables 744 to 2,042, GSUB +113.9 KB, WOFF2 +18.8 KB [D58]. K = 3 with the trims and compaction against v3.0: glyphs
+4,005 to 4,126, GSUB 303,168 to 317,464 bytes, WOFF2 58,592 to 59,720 bytes (+1,128 including the shorter glyph names of
+Section 4.15) [D62].
+
+*Speed* (uharfbuzz 15.0, median per line). In v3.0 a grid division took 0.6 to 1.7 ms [D58]. By release:
+`1000/37=` 620 to 640 µs in v3.0, 845 µs in v3.1 (K = 3 made every grid division about 35% slower), 495 µs in v3.2
+(Section 4.16). `129+871=` is 68 µs in both [D58; D62; D63].
+
+*Correctness* (MEASURED, K = 3 fonts): `test_div_v2` 150,110 lines per style, 0 failures (exhaustive over |A| up to 3 and
+|B| up to 3, with an independent property check); every A and B in 0 to 999, plain and `ss02`, 2,000,000 of 2,000,000
+(grid-b, on the v3.2 order); CoreText 3,580 of 3,580 with streams equal to HarfBuzz; RT8 checked about 530,000 divisions
+against Python's `Fraction`: 0 WRONG, 0 false marks, 0 misleading [D62; D63; research/grid-b.md §4.2].
+
+*Abort safety.* RT6-B, on the K = 2, 4 and 8 prototype, found 0 WRONG in 770,969 forced budget cuts and 36,732 output-cap
+stops. At K = 3, the forced-abort sweeps gave 0 WRONG of 17,283 shapings (Regular) and 24 engine sweeps with 0 WRONG, 0
+misleading, 0 false marks; pending blocks only on HarfBuzz 15.2.0 [D58; D62].
+
+*Limits.* On HarfBuzz 2.x a line of about 21 to 26 or more short divisions shows nothing (the output cap, D38), and some
+counts of twenty-digit divisions by two or three digits show nothing on 2.6.4 (windows such as 10, 15, 22 to 23). The line
+is blank, never wrong [D62]. On HarfBuzz 14.x a grid division is the heaviest line in the operation budget (28.9% on
+14.2.1 for `00000000000/473=`, with 3.5 times of headroom) [D62; D63]. The bar, the marker and the answer are not text.
+
+---
+
+## 4.15 GSUB compaction (D62)
+
+### 4.15.1 Why it was needed
+
+K = 3 adds subtables, and the sanitizer keeps 8 walks of the GSUB only up to 2,048 of them (Section 4.14.7). In the v3.0
+Regular font 1,783 of 2,042 subtables were Type 8, and a Type 8 subtable holds exactly one rule, so the Type 8 count is the
+rule count [research/v3-compact.md §1.1]. The question was whether the subtables could be merged without changing what
+the font shapes. The answer is yes, with two merges, and the claim is tested by measurement, not by proof.
+
+### 4.15.2 The merges (`--compact-gsub all`)
+
+1. **Type 8 merge.** Two Type 8 subtables with the same backtrack and lookahead coverages and disjoint inputs become one
+   subtable. A rule may move earlier only past subtables whose input coverage does not meet its own, so for every glyph
+   the first subtable that can match is unchanged. Few rules qualify: in COPY, CASCADE, QREAD, FREAD and the EQ passes
+   every rule's context carries information (a digit at a distance), so no two share one.
+2. **Type 6 format 3 to format 2.** feaLib picks the chain-context format with the fewest bytes, not the fewest subtables,
+   so CONFIRM's 100 rules were 100 format 3 subtables. A run of format 3 subtables becomes one class-based format 2
+   subtable when, in each role (backtrack, input, lookahead), the coverages are pairwise equal or disjoint. Every coverage
+   becomes one class, class 0 stays unused, and a glyph is in class c exactly when it was in that coverage, so the rules
+   of one first class keep their order.
+
+Class-based contexts for Type 8 are impossible: Type 8 has only format 1. Turning a Type 8 pass into a forward Type 6 with
+class rules would merge hundreds of rules but would give up the abort-immunity rule of D32 (every pass after the
+insertion is Type 8) and change what every cut shows, so it is not a compaction [research/v3-compact.md §1.2].
+
+*Measured result.* In the v3.2 Regular font, compaction saved 55 subtables by the Type 8 merge and 112 by the format 2
+change (Strict: 55 and 114) [stats `subtables_saved_by_compaction`]. Without it the K = 3 font has 2,157 subtables; with it
+1,990 (2,157 − 55 − 112 = 1,990). In the shipped font CONFIRM has 100 rules in 24 subtables and TAG 90 rules in 89
+[measured v3.2, from the compiled GSUB].
+
+### 4.15.3 Behaviour identity, by measurement
+
+Compaction is not shown by a proof. It is shown to change nothing visible, in four ways [research/v3-compact.md §1.3; D62]:
+
+| Check | Regular | Strict |
+|---|---|---|
+| uharfbuzz 15.0, every line of the suites (exhaustive included), default, `ss01`, `ss02`: glyph IDs, clusters, advances, offsets, success flag and glyph flags | **911,565 shapings, 0 differences** | 911,652, 0 |
+| six engines (2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1, 15.2.0), 24 sweeps: operations used after the first k lookups, and every planned cut (success flag, operations, glyphs, clusters) | 182,741 cuts, 0 cost and 0 cut differences | 194,290, 0 |
+| CoreText: Oracle, streams equal to HarfBuzz | 3,580 of 3,580; 3,571 of 3,571 | same |
+| forced aborts: the report against the shipped one | 0 WRONG; every field identical | same |
+
+The default build with the flags off is byte-identical to v3.0 [D62]. RT8 made 147,530 more comparisons against v3.0, with 0
+unexplained differences.
+
+*Why it holds.* An engine checks a subtable's input coverage before its context, and neither merge changes which context
+is tried for a glyph or how often. HarfBuzz 15.2 walks a format 2 rule set on its own fast path, which charges skipped
+runs by count; on these fonts that costs exactly the same as the format 3 subtables, as the 15.2.0 rows show. That is a
+measurement on this font, not a theorem: a later grammar change must run the comparison again [research/v3-compact.md §1.3;
+D62 Risks].
+
+### 4.15.4 What it does not do
+
+- *It does not shrink the file.* Measured on v3.0 Regular: WOFF2 +660 bytes (+1.1%), GSUB +332 bytes. Brotli compresses the
+  many small similar subtables as well as the fewer large ones. What compaction buys is **subtables**: 2,042 to 1,894 at
+  K = 2 (−148), which is the headroom K = 3 needs. WOFF2 differences under about 1% are noise [research/v3-compact.md §0].
+- *Unwrapping the Extension lookups* (an experiment) saves 7.7 KB of GSUB but only 168 bytes of WOFF2, and the packer must
+  promote 55 of 163 lookups back to Extension. D8 chose all-Extension for safety on CoreText and DirectWrite, which were not
+  tested with a mixed table. Not adopted.
+- *Dropping the identity substitutions* (1,788 of 64,094 mappings) is not behaviour-identical: an identity match stops later
+  subtables for that glyph. They stay.
+
+### 4.15.5 Unique short glyph names (D62)
+
+v3.1 also changed the glyph names, for size and for tools. Every glyph that the cmap does not reach is named `u` plus the
+code point it stands for plus a counter (`u0020.1`, `u0031.43`); the part before the dot keeps PDF text extraction working
+(D49 C-1), and every name is unique. This saves about 1.6 KB of WOFF2 against v3.0-style names (RT8-N: 1.4 to 2.1 KB). Two
+cheaper schemes were **rejected after red-teaming**: shared names (every non-cmap glyph `uniXXXX`, repeated; about −4 KB)
+make PostScript output draw the last glyph of a repeated name (`129+871=1000` printed as `129+871=` plus a row of `1`s, 91
+of 142 runs wrong) and make Apple FontValidator reject the font; post format 3 (no names) saves 5.1 to 5.4 KB but breaks PDF
+text from Safari and Firefox (178 mismatches). The build writes a glyph-ID map (`<font>.glyphids.json`, never shipped) that
+the tests read by glyph ID [D62; research/RT8-names.md]. This is also why the streams in this chapter are named from that map.
+
+---
+
+## 4.16 Subtable order as a performance lever (D63)
+
+v3.2 changed nothing that the font draws, nothing in its size, and no rule. It changed the order of subtables inside two
+lookups, and the division got 30 to 50% faster. This section says why that is safe and where the speed comes from.
+
+### 4.16.1 The observation: 83 failing subtables per cell
+
+KDIV_CASCADE was about two thirds of a grid division's time: 435 µs of 636 µs for `1000/37=` on v3.0, and 573 µs of 859
+µs on v3.1 [research/grid-b.md §2; profile by building one copy of the font for each prefix of the lookup list and
+differencing the medians]. Its rule count had not grown (409 to 400 subtables). The cost was in the order of the subtables.
+
+A lookup tries its subtables in order, and the first that matches a glyph wins (Chapter 3). In CASCADE all the subtables
+of a group share one input coverage, so HarfBuzz's per-subtable digest, which rejects a subtable by its input glyphs, rejects
+none of them. Each failing subtable still costs a walk over its context. The group "rows 2 to 5 and final, c_j" has 190
+subtables, ordered by carry tag (Sm8 to S0, A0 to A8, I0) and then by digit 0 to 9. The measured frequencies, over 300 random
+divisions (72,150 cells), were very uneven:
+
+- carry tags: A0 17,660, A1 16,658, Sm1 14,139, S0 5,666, A2 4,191, ..., I0 615, and A5 to A8 never;
+- digits: 9 19,190, 0 15,168, 8 6,853, ..., 3 3,551.
+
+The commonest tags sat in the middle of a 19-tag list, and the commonest digit, 9, was tried last. A cell tried on average
+**8.3 tag groups of 10 subtables, failing at distance 1, and then 4.9 failing walks of K + 2 glyphs: about 83 failing
+subtables before its own** [research/grid-b.md §0, §2]. In frequency order the averages fall to 2.7 tag groups and 2.9
+failing walks.
+
+### 4.16.2 The change, and the correctness condition
+
+`--grid-order frequency` orders the subtables **inside groups of mutually exclusive rules** [research/grid-b.md §4]:
+
+1. KDIV_CASCADE: carry tags in the order A0, A1, Sm1, S0, A2, Sm2, A3, Sm4, Sm3, Sm6, Sm5, Sm7, A4, Sm8, I0, A5 to A8, and
+   digits in the order 9, 0, 8, 6, 2, 4, 7, 1, 5, 3. The groups keep their order.
+2. KDIV_FREAD: each fraction rod tries its hidden rule first. A rod after the end of an exact decimal then walks one rule
+   instead of 21.
+
+**The condition.** Let S_1 to S_n be the subtables of a group. If for every pair there is a position of the context where
+the two coverages are disjoint, then no glyph sequence matches two of them. Then at most one subtable matches at any
+position, so the first-match rule gives the same answer in every order. If two subtables can match the same glyphs, order
+decides the result, and moving one earlier is a change. This is a one-line argument from the first-match semantics; we
+state it as a lemma and mark it PROVEN under the model of Chapter 3. **Exclusivity is the whole correctness condition.**
+Frequencies decide only speed.
+
+### 4.16.3 The static proof (RT9)
+
+The red team did not trust the argument for the shipped font. RT9 checked the condition mechanically
+[research/RT9-order.md H1]:
+
+- Two lookups differ from v3.1: KDIV_CASCADE and KDIV_FREAD. The other 162 lookups are byte-identical. Each holds the same
+  multiset of subtables, so only the order changed.
+- CASCADE: 400 subtables, 369 moved, 79,800 pairs, of which **11,901** were inverted by the reorder. All 11,901 are disjoint
+  at some backtrack, input or lookahead position. The 90 pairs that do overlap (a row-1 digit rule and its no-lookahead
+  fallback) keep their order.
+- FREAD: 171 subtables, 168 moved, 14,535 pairs, **160** inverted, all disjoint, after removing the 765 glyphs the lookup
+  ignores. The 170 overlapping pairs keep their order.
+- Together 12,061 reordered pairs, 0 conflicts, the same for Regular, Strict and LCD.
+- *Negative control.* Swapping one overlapping CASCADE pair gives 9 conflict pairs; swapping one disjoint pair gives 0. The
+  checker therefore does catch an overlap.
+
+Under first-match semantics this proves that both fonts substitute identically at every position for every input.
+
+### 4.16.4 The dynamic evidence
+
+Beyond the proof [research/RT9-order.md H2 to H5, H9; research/grid-b.md §4.2]:
+
+| Check | Result |
+|---|---|
+| glyph stream after every `rlig` prefix, uharfbuzz (prefixes 25 to 48), Regular and Strict | 299,232 shapes each, 0 differing; a swapped font differs on 111 of 774 configurations |
+| per-op cut sweep, 2.6.4, 3.4.0, 11.0.0, 14.2.1, 15.2.0 | 693,660 cut shapings per font: 0 WRONG, 0 misleading, 0 false marks; the sweep files equal v3.1's field by field |
+| operation counts, five engines, 78 lines | identical (HarfBuzz charges per glyph and lookup, not per failed subtable) |
+| worst operation share on 14.2.1 | 28.908% in v3.1 and in v3.2 |
+| sanitizer | 8 walks, 1,990 subtables, GSUB 317,464 bytes, as in v3.1 |
+| CoreText | 3,580 of 3,580; streams equal to HarfBuzz; worst growth 63.2 times |
+| Chrome, Firefox, WebKit | the same tallies as v3.1 |
+| 2.6.4 packed long divisions, 400 lines | same status and glyph stream; the fail-closed windows do not move |
+
+The sanitizer figure follows from the equal subtable count, which is why a pure reorder cannot cost a walk. The claim that
+the order changes only speed is therefore ARGUED by the lemma, PROVEN for the shipped fonts by H1 (a mechanical check of the
+lemma's premise), and VERIFIED-EMPIRICALLY by H2 to H5.
+
+### 4.16.5 The measured gain
+
+Median per line, uharfbuzz, interleaved runs [D63; docs/releases/v3.2.md]:
+
+| line | v3.1 | v3.2 | note |
+|---|---|---|---|
+| `1000/37=` | 845 µs | 495 µs | about 41% faster; v3.0 about 620 to 640 µs |
+| `1/97=` | 668 µs | 484 µs | |
+| `1000/123=` | 835 µs | 475 µs | |
+| `129+871=` | 68 µs | 68 µs | not a grid line; unchanged |
+
+RT9's own run on a shared machine gave `1000/37=` 1,075 to 628 µs (−41.6%), `17/50=` 894 to 444 (−50.3%), `1000/123=`
+1,129 to 610 (−45.9%), and the controls `1/7=`, `129+871=` and `512*512=` unchanged within 0.1%. A 20-digit dividend
+gains less: `12345678901234567890/999=` 2,797 to 2,025 µs (−27.6%). RT9 corrected grid-b's wording on this point
+("33 to 43% faster") to say that it holds for short dividends only (RT9 O1). The result: 2-digit divisions are now faster than
+in v3.0, and no line is slower. The last claim was checked by a simulation of CASCADE's subtable tries on 3,012 lines, which
+reproduced HarfBuzz's output with 0 mismatches and needed fewer or equal tries on every line [research/RT9-order.md H12].
+
+*A small illustration.* RT9 counted that on the 2,019 grid lines the reordered CASCADE needed 0.78 to 0.92 of v3.1's subtable
+tries, which is the order of magnitude of the 41% (CASCADE is two thirds of the time) [research/RT9-order.md H12; the
+connection between the two figures is our inference].
+
+### 4.16.6 A negative result: the divisor-sized grid (2,422 subtables, over 2,048)
+
+The same observation suggested a different fix: size the grid to the divisor, so that a 2-digit division would not pay for the
+3-digit grid. Two studies say no [D63; docs/releases/v3.2.md].
+
+- **grid-a** built it two ways. A separate K = 2 grid next to the K = 3 grid ("sized") needs **2,422 subtables**, over
+  2,048, so it keeps 6 sanitizer walks, not 8. It does not fit. A K = 2 dummy column inside the K = 3 grid ("shared") fits
+  (1,991 subtables) but gains only 3 to 4% over the reorder, for 44 new glyphs and +0.6 KB.
+- **grid-b** argued that blocks sized to the divisor are infeasible. CASCADE and FILL_B read at the row stride K + 3, and every
+  column of a row is both computed and read: the top cell carries the sign that the head reads, and the next row's same column
+  reads every cell. No ignore flag, mark filtering set or ligature skip can hide a column without hiding the value it carries.
+  A Type 8 subtable has one context, so a wide rule and a narrow rule never match the same sequence and compaction cannot
+  merge them. A narrow copy of the stride-reading passes needs about 760 more subtables (ESTIMATE), about 2,750 in all against
+  the 2,048 limit.
+
+So the speed came from the order and not from a smaller grid. The cost of the order is the risk below.
+
+### 4.16.7 Risks
+
+- The order is measured on the present inputs. A grammar change needs the frequencies measured again, for speed only.
+  Correctness does not depend on the order as long as the rules of each reordered group stay mutually exclusive, and RT9's
+  static check can be run again [D63 Risks].
+- The sanitizer margin is unchanged: 58 subtables below 2,048.
+- Windows DirectWrite was not run [D63; Chapter 5 §5.5].
+
+---
+
+## 4.17 Constructions kept on paper or as fallbacks
 
 These are not in the shipped font. They are listed so that the shipped choices can be compared with them, and
-because some are insurance for engines that behave differently.
+because some are insurance for engines that behave differently. The table was written at 80d0e45 and updated at v3.2:
+two rows say what the division grid of Section 4.14 changed, and the last rows are the ideas that v3.1 and v3.2 tried and
+rejected, with the number that rejected them.
 
 | Construction | Passes | Status | Why not shipped | Source |
 |---|---|---|---|---|
@@ -1509,13 +2367,20 @@ because some are insurance for engines that behave differently.
 | Two-view shift-and-add multiplier | 2W + 2 | built to W = 50; safe limit W ≤ 32 | passes grow with N | D32; research/05 §6.1 |
 | 7-pass soroban grid prototype (D30; forward passes; superseded by the shipped D43 grid) | 7 | VERIFIED in prototype fonts (exhaustive W ≤ 3, random to 16); aborts from about 24 digits on HarfBuzz 12.0 to 15.1, never a wrong digit | 174% of the 2.6.4 budget at N = 16 | D30; research/08 §6.2; research/v2-multiply §3 |
 | Fixed-stride schoolbook M2 | 3N + 5 | VERIFIED (N = 3 to 20) | passes grow with N; about 23 ms at 20 × 20 | research/06 §4.3; D19 |
-| ÷ by a 2-digit divisor, one transducer pass | O(1) | CONSTRUCTED | about 5k glyphs and 1 MB of GSUB | research/06 §5.2 |
-| Long division | 4N + 7 or ≈ 9·W | CONSTRUCTED | pass count and time | research/06 §5.3; research/05 §7 |
+| ÷ by a 2-digit divisor, one transducer pass | O(1) | CONSTRUCTED; not the shipped route | about 5k glyphs and 1 MB of GSUB. The shipped divisor of 2 or 3 digits is the multi-pass grid of Section 4.14 (v3.0, v3.1) | research/06 §5.2; D58 |
+| Long division | 4N + 7 or ≈ 9·W | CONSTRUCTED on paper; **shipped from v3.0 as a raster grid for divisors of 2 and 3 digits** (a constant number of passes: 18 lookups under `rlig` and one display lookup) | the paper version's pass count and time; the shipped grid trades them for glyphs (5K + 14 per phase) | research/06 §5.3; research/05 §7; D58, D62 |
 | SRT division in a raster grid | ≈ 7 to 8 | CONJECTURED | selection table and normalisation of B | research/05 §7 |
 
 ---
+| Division by 4 digits (K = 4) | – | built as a variant | 72.4 times growth on `1/10=` (target 64), 64.8 times even on paper with every trim; 2,082 subtables (over 2,048) | research/v3-compact.md §2; D62 |
+| Divisor-sized grid, separate K = 2 grid ("sized") | – | built (grid-a) | 2,422 subtables, over 2,048 (6 walks); the shared K = 2 dummy column fits but gains 3 to 4% | research/grid-a.md; D63 |
+| Divisor-sized grid, narrow blocks (grid-b design B) | – | not built | needs about 760 more subtables (about 2,750; ESTIMATE); no ignore flag can hide a column | research/grid-b.md §3; D63 |
+| Shared glyph names; post format 3 | – | built (variants) | PostScript output wrong (91 of 142 runs); FontValidator rejects; PDF text from Safari and Firefox breaks (178 mismatches) | research/RT8-names.md; D62 |
+| Unwrapping the Extension lookups | – | experiment | −168 bytes of WOFF2 only; mixed table untested on CoreText and DirectWrite | research/v3-compact.md §1.2 |
+| Class-based contexts for Type 8 | – | impossible | Type 8 has only format 1; a forward Type 6 would give up the abort-immunity rule (D32) | research/v3-compact.md §1.2 |
+| A third rod tier (20 / 60 / 169) | – | not built | suggested for long sums; long sums barely improve with two tiers | research/v3-research.md §2.4 |
 
-## 4.13 Status of the claims in this chapter
+## 4.18 Status of the claims in this chapter
 
 | Claim | Label |
 |---|---|
@@ -1538,95 +2403,18 @@ because some are insurance for engines that behave differently.
 | Claim 4.9: + − chains with decimals and a signed first operand correct, W = 160, F = 8, M = 4 | PROVEN (sketch); VERIFIED-EMPIRICALLY (chain suites, CoreText, six HarfBuzz versions, RT5-A fuzz) |
 | Chain coverage: 13,611 / 13,611 reachable mappings observed; 3,085 unreachable by the column model | model CONSTRUCTED; observation VERIFIED-EMPIRICALLY |
 | Guards of the new syntax (hyphen guard, sign and written-answer guards, sign release) | VERIFIED-EMPIRICALLY on the listed cases; RT5-A and RT5-B misreads fixed in D54; residuals documented (uncovered characters, Firefox unsigned NBSP split, 8-letter look-back) |
-
-## 4.14 v3.0: tiered rods, the `=?` mark and the division grid (D56, D57, D58)
-
-v3.0 (released 2026-12-24, tag `v3.0`, Version 3.000) adds three mechanisms to the v2.1
-engine. Each was built on its own branch, measured on the v2.1 engine, and merged. Figures are MEASURED unless a label
-says otherwise. The design notes are `research/v3-tiers-v2.md`, `research/v3-qmark-v2.md` and `research/v3-div-v2.md`.
-
-### 4.14.1 Tiered rods for + and − (D56)
-
-The v2.1 frame has R = W + F + 1 = 169 rods for every + / − expression, and a FETCH reads at distance R + t + 2, so
-`1+1=` costs 193 glyphs (48.25 times the input). v3.0 gives every expression a short frame of R1 = 29 rods (W1 = 20
-integer digits). The short FETCH_1 to FETCH_4 read at distance 31 to 34 (Lemma 4.7 with R1 for R).
-
-Only an operand with more than 20 integer digits needs the other 140 rods. When a top short rod reads a digit, FETCH
-writes the state `ovf1`. Then three lookups run in this order: EXPAND (Type 2) inserts the 140 slots for that expression
-only; UNHIDE (Type 1) turns the hidden operands back into readable ones; FETCH_1L to FETCH_4L (Type 8, IgnoreLigatures)
-read the long columns at the v2.1 distances. NORMALIZE handles both rod families, so a carry crosses the tier boundary
-unchanged. LOCAL, ZEROS, SEAL and REVEAL are unchanged, and `ovf1` is treated as an overflow state by ZEROS.
-
-Two invariants change. The top-level list gains six lookups between FETCH_4 and NORMALIZE. EXPAND and UNHIDE are forward
-and make no nested call, so SEAL is still the last forward pass and the ordering argument of Section 4.10 holds. The
-GDEF ligature class gains 88 hidden glyphs that remember the operand and the sign (`hd{t}{P|N}_{v}`, `hpt{t}`,
-`hpad{t}`), because the short FETCH must skip the operands already read and UNHIDE must know what to restore. They draw
-like the typed digits, so a cut between FETCH and UNHIDE shows the typed text.
-
-Measured against v2.1: `1+1=` grows 13.25 times (was 48.25) and takes 58 µs (was 253); a line of 50 sums takes 3.6 ms
-(was 16.0); 160 + 160 digits take 7.5 ms (was 9.0). The two packed lines that were blank on HarfBuzz 2.6.4 now show the
-result (172 / 172). The cost is +239 glyphs, +6 top-level lookups and +18.4 KB of GSUB. The worst CoreText growth moves
-from + / − to × (21.25 times). In RT6-A, 315,863 forced budget cuts gave 0 WRONG. The op budget can cut inside EXPAND or
-UNHIDE only on HarfBuzz 15.2 and newer (0 of 144,364 cuts on 14.2.1); on older versions only the output cap stops there
-(4,374 such stops, all no result).
-
-### 4.14.2 The `=?` mark (D57)
-
-In v2.1 a recognised expression with no result shows a bare `=`, the same as text that is not an expression. v3.0 draws
-a recognised `=` as `=?`: a condensed `=` and a full-height `?` side by side, inside the `=`'s own cell (advance
-unchanged). The states are CONFIRM's `eqC`, `eqX`, `eqD0` to `eqD9` and the sealed `eqDone`. One Type 8 lookup,
-REVEAL_EQ, right after REVEAL, turns a sealed `=` that sits next to a visible result glyph into the plain `=`. The mark is
-therefore removed by the same event that shows the result, and no abort can leave a plain `=` next to a partial result.
-The display text stays `=` (post name `uni003D.*`), so copy, paste and PDF text read `=`.
-
-A two-cell drawing (an `=` and an underlined `?`) was rejected because Apple PDFKit lost line breaks around it (26 of 30
-lines); a small `?` above the `=` was a dot at 20 px. The chosen drawing reads as `=?` from 12 px. Cost: +2 glyphs, +1
-lookup, +44 B of GSUB. Measured: 0 plain `=` next to anything but the full, correct result, and 0 `=?` on a non-expression,
-in all 24 engine sweeps and both uharfbuzz sweeps. The limits are stated, not hidden. A bare `=` remains for cuts in
-GLUE, TAG and CONFIRM (the expression is not yet recognised) and for × and ÷ with an operand over 20 digits. On HarfBuzz
-15.2 and newer a `=?` can stand next to the correct result. The mark is not text.
-
-### 4.14.3 Division by a two-digit divisor (D58)
-
-For A of up to 20 digits and B of two typed digits, a grid of Type 8 passes runs the non-restoring long division of the
-v2 multiplier's raster-scan lemma (Section 4.7): the sign of each trial subtraction is the last cell written in a row, so
-the next row, placed to its left, can read it. After the integer phases the grid runs 8 fraction phases with the
-dividend 0. Nineteen top-level lookups (KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_QREAD, KDIV_RREAD,
-KDIV_EQ0 to KDIV_EQ8, KDIV_DECIDE, KDIV_STATUS, KDIV_FREAD, and KDIV_FORM under `ss02`) implement it; the remainder
-comparisons run in a mark-filtered view, so every rule spells out its exact context. A one-digit B keeps the v2.1 path.
-
-The display was the author's choice (option (c) of three): the exact decimal with the repetend barred when the remainder
-repeats or reaches 0 within 8 fraction digits (`1000/37=27.0̅2̅7̅`, `17/50=0.34`), otherwise the first 8 digits, cut and not
-rounded, and the marker `…` (`1/97=0.01030927…`). `ss02` shows the remainder form (`27r1`). The marker is written first,
-so it is the last result glyph and SEAL's end: no abort can show a digit of a cut decimal without it. This adds a rule to
-the D51 family: a sealed glyph may draw a block only if its revealed form draws a character. The first round drew a block
-for an empty glyph, and 520 lines then showed a misleading `▮▮▮▮▮1`.
-
-K = 2 was chosen by measurement: the worst growth (`1/10=`) is 59.6 times at K = 2, 68.8 at K = 3 and 78.0 at K = 4,
-against a target of 64 and a cap of 128. The cost is +595 glyphs, +19 top-level lookups, subtables 744 → 2,042, +113.9 KB
-of GSUB and +18.8 KB of WOFF2 (Regular). Measured: `test_div_v2` 145,943 lines per style, 0 failures (exhaustive over
-|A| up to 3 and |B| up to 2, with an independent property check); CoreText 3,580 of 3,580; RT6-B, on the K = 2, 4 and 8
-prototype, 770,969 forced budget cuts and 36,732 output-cap stops, 0 WRONG. On HarfBuzz 2.x a line of about 23 to 28 or
-more short two-digit divisions shows nothing (the output cap, D38; fail-closed). Dates such as `12/25=` now compute
-as a division, which is a policy question and not an engine error (D60, RT6-B B3).
-
-### 4.14.4 The keycap fix
-
-RT6-A found that the uncovered combining keycap U+20E3 inside an operand starts a new operand. v3.0 covers U+20E3 (as a
-key frame) and VS16 (no outline, no advance) as inert glyphs, in the same way as the glyphs of D54. `1⃣000/7=` and
-`1️⃣2+3=` now show nothing on HarfBuzz and CoreText. The fix does not reach Chrome and Firefox, which pick an emoji
-fallback font for the sequence and split the run (RT7 F2).
-
-### 4.14.5 Status of the v3.0 claims
-
-| Claim | Label |
-|---|---|
-| Short-tier reads are correct for operands up to 20 integer digits; the long tier is correct up to 160 | VERIFIED-EMPIRICALLY (tier-boundary suite 2,930 / 2,930, exhaustive and random suites, CoreText); PROVEN for Regular at n = 3 and n = 8 and on small tiered frames (Chapter 5 §5.6.1) |
-| Growth of + / − is 13.25 times | MEASURED |
-| A plain `=` stands only next to the full, correct result | VERIFIED-EMPIRICALLY (24 engine sweeps, 0 violations); not proven; false on HarfBuzz 15.2 and newer as stated in 4.14.2 |
-| Division by two digits is correct up to 20 digits, with the 8-digit cut rule | VERIFIED-EMPIRICALLY (145,943 lines per style, an independent property check) |
-| K = 3 and K = 4 break the 64-times growth target | MEASURED |
-| Abort safety of the grid and of the tiers | ARGUED (Section 4.10, extended); VERIFIED-EMPIRICALLY (RT6, RT7: 0 WRONG) |
+| Short-tier reads are correct for operands up to 20 integer digits; the long tier is correct up to 160 (v3.0) | VERIFIED-EMPIRICALLY (tier-boundary suite 2,930 / 2,930, exhaustive and random suites, CoreText); PROVEN for Regular at n = 3 and n = 8 and on small tiered frames (Chapter 5 §5.6.1); the step to W = 160 is argued |
+| Growth of + / − is 13.25 times (`1+1=` is 53 glyphs) | MEASURED (shipped v3.2: 53 glyphs after PAD) |
+| A plain `=` stands only next to the full, correct result (4.13.4) | ARGUED; VERIFIED-EMPIRICALLY (24 engine sweeps, 0 violations); not proven; a `=?` can stand next to the correct result on HarfBuzz 15.2 and newer |
+| A bare `=` on a recognised expression is possible only for cuts in GLUE, TAG and CONFIRM, for × and ÷ with A over 20 digits and for a divisor over 3 digits | MEASURED (12 to 13% of no-result cases, D57); documented |
+| Division by one to three digits is correct for A up to 20 digits, with the 8-digit cut rule | VERIFIED-EMPIRICALLY (`test_div_v2` 150,110 lines per style; every A and B in 0 to 999, 2,000,000; RT8 about 530,000 against `Fraction`) |
+| The first repeated remainder gives the shortest repetend (Section 4.14.5) | PROVEN (arithmetic fact); the font agrees by exhaustive test |
+| A cut decimal never shows a digit without its marker (Section 4.14.6) | ARGUED (research/v3-div-v2.md §4.1); VERIFIED-EMPIRICALLY (0 WRONG in 770,969 K = 2 cuts, 0 in 17,283 K = 3 shapings, 24 engine sweeps) |
+| K = 4 is impossible (72.4 times built; 64.8 times on paper; 2,082 subtables) | MEASURED (built figures); ESTIMATE (the paper figure) |
+| GSUB compaction changes no shaping | VERIFIED-EMPIRICALLY (911,565 shapings, 0 differences; 182,741 cuts on six engines, 0); not a theorem, and HarfBuzz 15.2's format 2 path is measured, not proven |
+| Reordering subtables inside a group of mutually exclusive rules cannot change a result (Section 4.16.2) | PROVEN (first-match semantics); for the shipped fonts a mechanical check of the premise: 12,061 reordered pairs, 0 conflicts (RT9 H1) |
+| v3.2 divides 30 to 50% faster than v3.1 on short dividends; about 28% on a 20-digit dividend | MEASURED |
+| Fail-closed of the tiers, `=?` and the grid, on HarfBuzz and CoreText | ARGUED (Section 4.10, extended); VERIFIED-EMPIRICALLY (RT6, RT7, RT8, RT9: 0 WRONG, 0 misleading, 0 false marks) |
 
 ---
 
@@ -1677,6 +2465,18 @@ for cut in range(1, len(full) + 1):
 
 The per-lookup reach in Section 4.3 was read from the compiled font: for every Type 6 and Type 8 subtable under
 `rlig`, the largest `BacktrackGlyphCount`, `InputGlyphCount` and `LookAheadGlyphCount` over its rules.
+
+**v3.2 streams.** The streams of Sections 4.12.5, 4.13.5 and 4.14.8 were produced by the same prefix method on
+`glyphcalc/fonts/GlyphCalc-Regular.ttf` at 9158fcb (Version 3.200), with uharfbuzz 0.57.0. Three differences from the script above.
+The `rlig` list has 48 lookups, in the order of `feature rlig` in `glyphcalc/build/GlyphCalc-Regular.fea` (GLUE, TAG, CONFIRM,
+PAD_OPERANDS, PAD, COPY_A, FETCH_1 to FETCH_4, EXPAND, UNHIDE, FETCH_1L to FETCH_4L, NORMALIZE, the five MUL lookups, the
+eighteen KDIV lookups from KDIV_COPY to KDIV_FREAD, LOCAL, RIPPLE, REMAINDER, ZEROS, SEAL, REVEAL, REVEAL_EQ, CLOSURE). The
+exported glyph names are `uXXXX.<n>`, so the script maps each glyph ID to its internal name through the `glyph_names_by_id`
+list of the build's `GlyphCalc-Regular.glyphids.json` (Section 4.15.5). And a cut after lookup k is checked only for lines
+far inside the budgets of Section 4.10.5. The lines used were `1+1=`, `100000000000000000000+1=`, `1000/37=` and `1/10=`.
+The lookup table of Section 4.3.1 was read from the compiled GSUB with fontTools: type and flag from each lookup, the
+number of subtables from its `SubTable` list (the Extension wrapper looked through), and the rule counts from the build's
+stats file. Glyph counts of Section 4.14.7 (`1/10=` is 316 glyphs) were taken from the same runs.
 
 ---
 
@@ -1758,6 +2558,8 @@ found the residual with spaces (R5-A5: ` 1+1 =2+3=` shows `5` in Strict), open i
 15. *Longest backtrack.* `build/*.stats.json` reports `longest_backtrack` 174 and `longest_context` 175 from its
     formula; the compiled font's longest backtrack is 175 (FETCH_4, R + 4 + 2) [measured RC, §4.A]. Item 2's
     code-side fix (measure, not compute) is still open.
+    *Resolved at v3.0:* the stats file now measures them on the compiled rules and reports 175 and 176 (v3.2 Regular;
+    glyphcalc/README.md; stats).
 16. *WOFF2 size.* D53 and v2 §5 give "about 30.4 KB"; the stats file gives 30,304 B (30.3 KB). This chapter
     uses the byte count. At D54 the Regular WOFF2 is 35,416 B (release build).
 17. *Prototype versus integrated back end.* research/v2-syntax §3.5 describes GDEF marks `trl`, `byd`, `blk` and
@@ -1782,3 +2584,37 @@ found the residual with spaces (R5-A5: ` 1+1 =2+3=` shows `5` in Strict), open i
   an independent read, and Claim 4.9's carry bound and point-column step should be written out in full.
 - Sections 4.2 to 4.10 still give many 80d0e45 numbers and streams (marked as such). Re-measuring every stream
   on the final v2.0 build, after D54, would let the chapter drop the two-build convention.
+
+**Revision for v3.2 (this revision).**
+
+*What was done.* Sections 4.12 to 4.16 are new. The old Section 4.12 (constructions kept on paper) is now 4.17 and the old
+4.13 (status of the claims) is now 4.18; both were extended. The old Section 4.14 (a short v3.0 summary of tiers, `=?` and
+the division grid, with the keycap fix) is replaced by 4.12, 4.13 (which holds the keycap and ignorable fixes in 4.13.6) and
+4.14, and its status table is merged into 4.18. **Other chapters that cite `§4.14` (the outline says "ch4 §4.14" for the v3.0
+material, and Chapter 8 §8.5 and Chapter 5 §5.3.1 are named there) should be re-pointed:** tiers are 4.12, `=?` 4.13, the
+grid 4.14, compaction 4.15, ordering 4.16. Sections 4.5 to 4.11 were not rewritten; they carry notes that point forward.
+
+*Numbers that are inferences or derived, not copied.*
+
+21. *Trimmed growth formula.* 3N + 46K + 118 for `1/10=` after the trims is derived here (3N + 46K + 146 minus the 19 and
+    9 glyphs of the two trims, which D62 and research/v3-compact.md §2.1 give). It reproduces the note's 54.0, 63.2 and
+    72.4 times, and the shipped font's 316 glyphs for `1/10=`.
+22. *50.4 times for `1000/37=`.* The ratio 403 / 8 is computed from the two measured glyph counts.
+23. *The binary trial weights.* The reading that the weights 8, 4, 2, 1 plus a correction row reach every digit from 0 to 9 is
+    ours (Section 4.14.2); the source states only the layout.
+24. *The step from 0.78 to 0.92 of the subtable tries to the 41% gain* (Section 4.16.5) is our connection of two reported
+    figures.
+25. *Rules of the lookup table.* The "Subtables" column of Section 4.3.1 was read from the compiled font, and the grid totals
+    (1,388 rules, 1,369 subtables for the 18 lookups) are sums of per-lookup figures.
+26. *Per-operator lookup list in Section 4.3.1.* Derived from the streams of the three worked examples; the lookups for `×`
+    were not re-run on v3.2.
+
+*Sources that disagree.* D58 says the v3.0 Regular font has 4,004 glyphs and GSUB 303,166 bytes; D62 and the v3.1 notes say
+4,005 and 303,168. This chapter uses D62's figures (the shipped tag). D58 says 19 new top-level lookups for the grid; 18 are
+under `rlig` and the nineteenth, KDIV_FORM, is under `ss02` (Section 4.14.3). The v3.2 notes say "164 lookups (54
+top-level)", which the stats file confirms.
+
+*Claims without a source found.* None are asserted without one. Three are labelled as ours: the explanation of why the
+weights are 8, 4, 2, 1; the statement that W1 = 20 is the best of the three widths tried and not a proven optimum; and the
+paper figure for K = 4 (64.8 times), which the sources call an ESTIMATE. The v2.1 subtable count is not given in the sources
+read and is left blank in the growth table. The prototype timing table of Section 4.12.3 is for the D43 engine, not the shipped one.
