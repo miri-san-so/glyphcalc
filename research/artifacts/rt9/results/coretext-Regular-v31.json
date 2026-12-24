@@ -1,0 +1,57 @@
+{
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rt9/v31root/fonts/GlyphCalc-Regular.ttf",
+ "style": "Regular",
+ "cases": 3580,
+ "passed": 3580,
+ "growth_ratio_per_operator": {
+  "+": {
+   "ratio": 13.25,
+   "input": "1+1=",
+   "output_glyphs": 53
+  },
+  "-": {
+   "ratio": 13.25,
+   "input": "1-2=",
+   "output_glyphs": 53
+  },
+  "−": {
+   "ratio": 13.25,
+   "input": "1−2=",
+   "output_glyphs": 53
+  },
+  "*": {
+   "ratio": 21.25,
+   "input": "1*2=",
+   "output_glyphs": 85
+  },
+  "×": {
+   "ratio": 21.25,
+   "input": "1×2=",
+   "output_glyphs": 85
+  },
+  "/": {
+   "ratio": 63.2,
+   "input": "1/10=",
+   "output_glyphs": 316
+  },
+  "÷": {
+   "ratio": 10.75,
+   "input": "9÷3=",
+   "output_glyphs": 43
+  }
+ },
+ "growth_ratio_worst": 63.2,
+ "growth_ratio_limit": 64,
+ "coretext_growth_cap": 128,
+ "oracle_failures": [],
+ "glyph_streams_compared_with_harfbuzz": 3571,
+ "glyph_streams_identical": 3571,
+ "engine_mismatches": [],
+ "qmark": {
+  "lines": 3580,
+  "marks_expected": 646,
+  "marks_seen": 646,
+  "marks_next_to_result": 0,
+  "mismatches": 0
+ }
+}
