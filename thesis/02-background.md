@@ -245,7 +245,7 @@ Before shaping, HarfBuzz sanitizes each table, and a table that fails is dropped
 - **Subtable count.** The limit is `HB_SANITIZE_MAX_SUBTABLES` = 16,384, summed over the entries of the LookupList. An
   entry that is aliased to another lookup counts again [research/01 §7.4].
 - **Byte budget.** The limit is 64 times the table size in the versions from 2.8, and 8 times in 2.7 and older
-  [research/01 §7.4; Chapter 6 §6.1 row 2].
+  [research/01 §7.4; RT2; DECISION-LOG, red-team round, "Formula (≥ 2.8)"; Chapter 6 §6.1 row 2].
 
 For the v3 work the first limit is the binding resource. The tests express it as "full walks": how many copies of the
 whole lookup list would fit under 16,384. At 2,048 subtables eight copies fit. Eight walks is the project's design
@@ -311,3 +311,8 @@ Statements not traced to a research file:
   re-measured.
 - Citation details for Johnson, Kaplan and Kay, Mohri and Sproat, Chandlee et al. come from RT3 §3, which
   gives links for the last two, and were not independently re-fetched for this chapter.
+
+- *Red-team review (v3.2, 2026-12-24).* Added an orientation paragraph. Section 2.6.2 now says that eight walks is the
+  project's design margin and the 16,384-subtable cap is the hard limit. The byte budget's
+  version boundary ("from 2.8") is sourced in RT2 and the DECISION-LOG's red-team round, not in research/01; the citation
+  now names them.

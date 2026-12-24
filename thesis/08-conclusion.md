@@ -449,3 +449,7 @@ are the truth or only the limit of the constructions found so far.
   the current state.
 - Older figures in Sections 8.1 to 8.3 (D54 numbers: 290,447 cases, 13,611 mappings, 169-rod frames) describe the v2.0 release and
   were not recomputed for v3.2. The v3.2 suite figures are in `docs/releases/v3.2.md`.
+- *Red-team review (v3.2, 2026-12-24).* Added an orientation paragraph; joined the results table, which a blank line had split
+  after row 11; row 14 names the 8 walks as a design margin; "PostScript printing" became "PostScript output"; the v3.0
+  paragraph now says that the release candidate's full run had real Safari (D61) and that all 172 packed lines pass on 2.6.4
+  (not that the 2.x limit is gone); B3 is decided (D61); the Safari bullet in Section 8.3.1 uses the v3.2 figures.

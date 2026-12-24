@@ -2627,3 +2627,12 @@ top-level)", which the stats file confirms.
 weights are 8, 4, 2, 1; the statement that W1 = 20 is the best of the three widths tried and not a proven optimum; and the
 paper figure for K = 4 (64.8 times), which the sources call an ESTIMATE. The v2.1 subtable count is not given in the sources
 read and is left blank in the growth table. The prototype timing table of Section 4.12.3 is for the D43 engine, not the shipped one.
+
+*Red-team review (v3.2, 2026-12-24).* Changes: an orientation paragraph; the fetch distance of the long tier is 172 to 175
+(R + t + 2 with R = 169; stats `longest_backtrack` 175), where D56 writes 171..174; "+595 glyphs" is marked as D58's count
+against 4,004 (the compiled v3.0 tag has 4,005); §4.14.7 says that K = 4 misses the design targets and points to Chapter 3
+§3.12 for the bound instead of repeating it; the 16,384 hard limit is cited [research/01 §7.4]; the × and one-digit ÷ rows of
+Section 4.18 are ARGUED on paper, not PROVEN; RT9's check is stated as a proof of equivalence to v3.1, not of division; the
+PostScript result is stated as measured text and simulated drawing; the §4.17 table no longer splits at a stray rule; the
+pending family is 32 glyphs at v3.2. Still unsourced: "a rod tries about ten digit rules" (§4.12.2; research/v3-tiers-v2.md
+gives only the product live rods × rules × distance).

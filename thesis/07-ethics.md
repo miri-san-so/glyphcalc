@@ -246,3 +246,6 @@ the sources. The 91 of 142 figure is RT8-N's count of PostScript runs on the sha
 of 142 differing. Nothing was tested with a screen reader or on a physical printer; RT8-N's PostScript results are
 `MEASURED` as PostScript text and `SIMULATED` as drawn output, because no PostScript interpreter ran them
 [research/RT8-names.md, findings table].
+
+- *Red-team review (v3.2, 2026-12-24).* Section 7.2.4 now says that the PostScript files were generated and measured and that
+  what a printer would draw was simulated; the table row says the same.

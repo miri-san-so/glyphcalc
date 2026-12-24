@@ -797,3 +797,9 @@ a measurement.
 
 **Rows with an INFERRED basis**: row 24 (which distributions ship 2.7.x), row 25 (Nightly), Safari cells in the
 Section 6.4.1 table marked inferred, and the vertical-text item.
+
+**Red-team review (v3.2, 2026-12-24).** The pending-block count is resolved (32 at v3.2; Section 6.11.2). Safari 17.6 is kept
+only where browsers.json records it (the v3.2 user-agent string); no report records the macOS version, so it is named only
+for research/02's own runs and RT8-N's FontValidator run. "Hard limit on width" became "binding budget" (the 2,048 is a design
+margin). Row 35's effect column now states the measured gain. The PostScript result is "would print"; the drawing was
+simulated.

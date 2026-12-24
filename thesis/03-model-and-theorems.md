@@ -773,3 +773,7 @@ Section 3.12 the formula 2N + 46K + 138 is derived here by subtracting the trims
 the report states the two trims separately and the table of §2.2 confirms the sums. The statement that the 8-walk margin
 is a design choice is an inference.
 References in research/05 are marked "from memory" and need a spot check.
+
+*Red-team review (v3.2, 2026-12-24).* Added an orientation paragraph. In Section 3.12 the growth formula is now stated for
+`1/10=` (|A| = 1), as research/v3-compact.md §2.1 states it; the six table values and the derivation were re-computed and are
+correct. Section 3.11's figures (19.7 million buffers = 15.9 million + 3.76 million; 218,500 snapshots = 161,000 + 57,500) match D59.

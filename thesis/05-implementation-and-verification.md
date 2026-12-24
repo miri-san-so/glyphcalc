@@ -878,7 +878,7 @@ Why. Three alternatives were measured in the v3.1 size study and rejected [resea
 - **Shared names.** Every glyph outside the `cmap` named `uniXXXX`, repeating (about 3,400 glyphs named `uni0020`). WOFF2 is 3.7 to
   4.2 KB smaller. RT8-N found two defects. PostScript output turns each embedded subset into a Type 42 font whose
   `/CharStrings` dictionary is keyed by glyph name; with repeated names the last definition wins, so every result, rod and pad
-  glyph is drawn as one glyph, and `129+871=1000` prints as `129+871=` plus a row of `1`. That was 91 of 142 runs wrong (the
+  glyph is drawn as one glyph, and `129+871=1000` would print as `129+871=` plus a row of `1`. That was 91 of 142 runs wrong (the
   PostScript drawing is simulated, the PostScript text measured). Apple FontValidator, the check that Font Book runs on install,
   rejected the font with `'post' table usability`, exit status 255, and one duplicated name is enough [RT8-names F1, F2].
 - **`post` format 3 (no names).** WOFF2 is 5.1 to 5.4 KB smaller, but PDF text from Safari and Firefox on macOS breaks: 178
