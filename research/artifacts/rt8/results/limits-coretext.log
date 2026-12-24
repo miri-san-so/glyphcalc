@@ -1,0 +1,4 @@
+k3 Regular MISMATCH {'input': ' {10235}1/100=', 'utf16': 10241, 'ct_glyphs': 10241, 'ratio': 1.0, 'ct_equals_hb': False, 'ct_equals_oracle': False, 'ct': ' {10235}1/100='}
+k3 Regular rows 43 ct == oracle 42 max ratio 63.2
+k3 Strict MISMATCH {'input': ' {10235}=1/100=', 'utf16': 10242, 'ct_glyphs': 10242, 'ratio': 1.0, 'ct_equals_hb': False, 'ct_equals_oracle': False, 'ct': ' {10235}=1/100='}
+k3 Strict rows 43 ct == oracle 42 max ratio 52.83

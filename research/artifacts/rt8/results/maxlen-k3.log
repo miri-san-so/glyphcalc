@@ -1,0 +1,37 @@
+14:15:45 2.6.4 Regular plain chunk 4326 shapes
+14:15:55 2.6.4 Regular plain chunk 5114 shapes
+14:16:05 2.6.4 Regular ss02 chunk 4272 shapes
+14:16:13 2.6.4 Regular ss02 chunk 5054 shapes
+14:16:24 2.6.4 Strict plain chunk 4495 shapes
+14:16:34 2.6.4 Strict plain chunk 5447 shapes
+14:16:43 2.6.4 Strict ss02 chunk 4438 shapes
+14:16:50 2.6.4 Strict ss02 chunk 5379 shapes
+14:17:00 14.2.1 Regular plain chunk 4326 shapes
+14:17:07 14.2.1 Regular plain chunk 5114 shapes
+14:17:15 14.2.1 Regular ss02 chunk 4272 shapes
+14:17:21 14.2.1 Regular ss02 chunk 5054 shapes
+14:17:31 14.2.1 Strict plain chunk 4495 shapes
+14:17:38 14.2.1 Strict plain chunk 5447 shapes
+14:17:46 14.2.1 Strict ss02 chunk 4438 shapes
+14:17:52 14.2.1 Strict ss02 chunk 5379 shapes
+14:17:59 15.2.0 Regular plain chunk 4326 shapes
+14:18:04 15.2.0 Regular plain chunk 5114 shapes
+14:18:11 15.2.0 Regular ss02 chunk 4272 shapes
+14:18:16 15.2.0 Regular ss02 chunk 5054 shapes
+14:18:23 15.2.0 Strict plain chunk 4495 shapes
+14:18:28 15.2.0 Strict plain chunk 5447 shapes
+14:18:35 15.2.0 Strict ss02 chunk 4438 shapes
+14:18:39 15.2.0 Strict ss02 chunk 5379 shapes
+2.6.4 Regular plain: shapes 9440 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+2.6.4 Regular ss02: shapes 9326 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+2.6.4 Strict plain: shapes 9942 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+2.6.4 Strict ss02: shapes 9817 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+14.2.1 Regular plain: shapes 9440 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+14.2.1 Regular ss02: shapes 9326 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+14.2.1 Strict plain: shapes 9942 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+14.2.1 Strict ss02: shapes 9817 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+15.2.0 Regular plain: shapes 9440 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+15.2.0 Regular ss02: shapes 9326 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+15.2.0 Strict plain: shapes 9942 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+15.2.0 Strict ss02: shapes 9817 WRONG 0 pending 0 {'MISLEADING': 0, 'FALSE_MARK': 0} gaps 0 decoder_disagree 0 clean_problems 0
+seconds 184.4
