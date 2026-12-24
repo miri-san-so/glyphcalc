@@ -269,6 +269,12 @@ with real Safari is ALL GREEN, 22 steps, 4,099 s; the proof was re-run on the sh
 [docs/releases/v3.2.md]. Still not run: Windows DirectWrite. What is next in the sources: the DirectWrite check, optional
 removal of the COPY null-slot cost (+22 µs) and the shared K = 2 dummy column (3 to 4%) [D63].
 
+**v3.3 (after the thesis snapshot).** Two speed extras were added after the numbers in this chapter were fixed (tag `v3.3`, Version 3.300,
+D64). A null-slot pre-pass (KDIV_NULLS) nulls the unused grid slots in one walk each before KDIV_COPY: MEASURED alone, `1000/37=` 518 to
+490 µs. A K = 2 dummy column lets a 1- or 2-digit divisor run with 4 of 5 CASCADE columns: MEASURED alone, 482 to 459 µs. The output is
+identical to v3.2. Combined speed: {{V33_SPEED_TABLE}}; subtables {{V33_SUBTABLES}} (limit 2,048); Regular WOFF2 {{V33_WOFF2_REGULAR}}
+[docs/releases/v3.3.md; D64]. The figures elsewhere in this chapter are v3.2's.
+
 ## 8.6 Lessons
 
 These are lessons about method, drawn from episodes in the DECISION-LOG. Each names the episode.
