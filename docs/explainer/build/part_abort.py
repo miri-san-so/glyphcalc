@@ -5,9 +5,9 @@ import tempfile
 
 from common import *
 
-PROBE_DIR = os.path.join(REPO, "tests", "hb_versions", "build", "abort", "bin")
 VERSIONS = ["15.2.0", "14.2.1", "11.0.0"]
-LINES = ["129+871=", "512*512=", "129+871= 3-5= 17/5="]
+LINES = ["129+871=", "1000/37=", "512*512=", "129+871= 3-5= 17/5="]
+QMARK_STATES = test_abort_safety.QMARK_STATES
 UNLIMITED = 1 << 30
 DENSE = ("SEAL", "REVEAL")
 MAX_SPARSE = 1500
@@ -107,19 +107,33 @@ def build_abort():
                 clean = test_abort_safety.visible_text(testlib.decode_glyphs(names, clusters, text, display_map), False)
                 if not ok or test_abort_safety.classify(clean, text, oracle) != test_abort_safety.OUTCOME_CORRECT:
                     problems.append(f"{version} {text}: unlimited shaping not correct: {clean!r}")
+                full = test_abort_safety.visible_text(
+                    testlib.decode_glyphs(names, clusters, text, display_map, mark_qmark=True), False)
+                if full != oracle.render(text, mark_qmark=True):
+                    problems.append(f"{version} {text}: unlimited shaping does not match the marked Oracle: {full!r}")
                 if any(later < earlier for earlier, later in zip(costs, costs[1:])):
                     problems.append(f"{version} {text}: non-monotone prefix costs")
                 budgets = plan(costs, total)
                 shaped = run_probe(probe, FONT, [(text, budget) for budget, _name in budgets])
                 counts = dict.fromkeys(OUTCOMES, 0)
+                qmark_counts = dict.fromkeys(QMARK_STATES, 0)
                 runs = []
                 for (budget, lookup), (_ok, _used, got_names, got_clusters) in zip(budgets, shaped):
-                    seen = test_abort_safety.visible_text(
+                    plain = test_abort_safety.visible_text(
                         testlib.decode_glyphs(got_names, got_clusters, text, display_map), False)
-                    outcome = test_abort_safety.classify(seen, text, oracle)
+                    outcome = test_abort_safety.classify(plain, text, oracle)
                     counts[outcome] += 1
+                    # What the reader sees, with every `=?` kept (QMARK_SENTINEL after its '='), and the state of
+                    # each '=' (v3 item 2.8, D57); the outcome class is computed on the text without the marks.
+                    seen = test_abort_safety.visible_text(
+                        testlib.decode_glyphs(got_names, got_clusters, text, display_map, mark_qmark=True), False)
                     if outcome == test_abort_safety.OUTCOME_WRONG:
-                        problems.append(f"!!! WRONG {version} {text!r} budget {budget} {lookup}: {seen!r}")
+                        problems.append(f"!!! WRONG {version} {text!r} budget {budget} {lookup}: {plain!r}")
+                    else:
+                        for key, value in test_abort_safety.qmark_states(seen, text, oracle).items():
+                            qmark_counts[key] += value
+                            if value and key in test_abort_safety.QMARK_FAILURES:
+                                problems.append(f"!!! {key} {version} {text!r} budget {budget} {lookup}: {seen!r}")
                     if runs and (runs[-1]["lookup"], runs[-1]["outcome"], runs[-1]["seen"]) == (lookup, outcome, seen):
                         runs[-1]["to"] = budget
                         runs[-1]["n"] += 1
@@ -127,8 +141,10 @@ def build_abort():
                         runs.append({"from": budget, "to": budget, "lookup": lookup, "outcome": outcome,
                                      "seen": seen, "n": 1})
                 out[version][text] = {"cost": total, "prefix_costs": costs, "budgets_tested": len(budgets),
-                                      "exhaustive": total <= FULL_LIMIT, "totals": counts, "runs": runs}
-                print(version, text, "C", total, "tested", len(budgets), counts, "runs", len(runs), flush=True)
+                                      "exhaustive": total <= FULL_LIMIT, "totals": counts, "qmark": qmark_counts,
+                                      "full": full, "runs": runs}
+                print(version, text, "C", total, "tested", len(budgets), counts,
+                      {key: value for key, value in qmark_counts.items() if value}, "runs", len(runs), flush=True)
         return out, problems
     except Exception as error:
         raise RuntimeError(f"build_abort failed: {error}") from error

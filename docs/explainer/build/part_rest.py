@@ -161,6 +161,38 @@ GLOSSARY = [
     ("res<v>", r"^res\d$", "Visible, underlined result digit v (the last is written by SEAL, the rest by REVEAL).", "result-visible"),
     ("resBar<v> / resDivPt<r>", r"^res(Bar|DivPt)\d$", "Visible underlined result: a repeating digit v with a bar (digit, underline and a zero-advance overbar helper), or the division point (D55).", "result-visible"),
     ("resMinus / resPoint / resRem / resErr", r"^res(Minus|Point|Rem|Err)$", "Visible underlined result minus, point, remainder 'r' or error mark.", "result-visible"),
+    # v3.0: tiered rods (D56)
+    ("hd<t><P|N>_<d> / hpt<t> / hpad<t>", r"^(hd\d[PN]_\d|hpt\d|hpad\d)$", "Short tier (v3.0): digit d, point or padding of operand t already read by FETCH_t, hidden like dH / ptH / padH but per operand and signed, so UNHIDE can make it readable again if the long tier is needed.", "operand-read"),
+    ("ovf1", r"^ovf1$", "Short tier (v3.0): the short frame's top rod read a digit, so this sum needs the long frame; EXPAND replaces it.", "frame"),
+    ("topL / topLX", r"^topLX?$", "Long tier (v3.0): the top rod of the long frame (topLX once exhausted).", "frame"),
+    ("vL", r"^vL$", "Long tier (v3.0): an empty long rod added by EXPAND (140 of them).", "frame"),
+    ("nrXL", r"^nrXL$", "Long tier (v3.0): a long rod no operand reaches.", "rod"),
+    ("rvL<a>_<L|X>", r"^rvL(p\d+|n\d+|0)_[LX]$", "Long tier (v3.0): long rod holding the signed column sum a, as rv but read by FETCH_1L to FETCH_4L.", "rod"),
+    # v3.0: `=?` (D57)
+    ("eqShown", r"^eqShown$", "REVEAL_EQ (v3.0): the plain '=' of a finished, fully revealed result. Until then the '=' of a recognised expression draws =?.", "frame"),
+    # v3.0: the two-digit division grid (D58)
+    ("kdT<d>_<p> / kdF<d>_<p> / kdV<d>", r"^kd(T\d_\d|F\d_\d|Fz\d|V\d|Vz)$", "Division grid (v3.0): divisor digit d at position p from the right, tagged (kdT), confirmed first digit (kdF) or confirmed (kdV).", "typed"),
+    ("kdpad", r"^kdpad$", "Division grid: padding of the divisor up to two digits (counts as 0).", "pad"),
+    ("kdOp_<name>", r"^kdOp_[a-z]+$", "Division grid: the confirmed / or ÷ of a two-digit division.", "typed"),
+    ("kdEqT / kdEq / kdEq0 / kdEqR", r"^kdEq(T|0|R)?$", "Division grid: the '=' tagged, confirmed (kdEq, divisor > 0; draws =?), for a zero divisor (kdEq0) or in the ss02 remainder layout (kdEqR).", "typed"),
+    ("kdslot<t>", r"^kdslot\d+$", "Division grid: slot t after the operator; KDIV_COPY makes it read digit t of the dividend.", "frame"),
+    ("kdcp<d> / kdcpL<d>", r"^kdcpL?\d$", "Division grid: a slot that copied dividend digit d (kdcpL for slot 1, whose block has the final row).", "operand-read"),
+    ("kdnull", r"^kdnull$", "Division grid: a slot that read the dividend's padding: no phase (a GDEF mark).", "blank"),
+    ("kddvd<d>", r"^kddvd\d$", "Division grid: the dividend digit d brought down by this phase (0 in the fraction phases).", "grid"),
+    ("kdvb<row> / kdvbt<row>", r"^kdvbt?[1-5F]$", "Division grid: a blank cell of row 1 to 5 (F: the final row) inserted by KDIV_EXPAND (kdvbt: the top cell).", "grid"),
+    ("kdvf<row>_<b>", r"^kdvf[1-5F]_\d$", "Division grid: a cell that knows its divisor digit b (KDIV_FILL_B).", "grid"),
+    ("kdvo<d>_<op><c> / kdvF<d>_<op><c>", r"^kdv[oF]\d_(S|A|I)m?\d$", "Division grid: a cell after KDIV_CASCADE: digit d, the row's operation (S subtract, A add, I idle) and the carry it passes left (m = minus). kdvF: a final-row cell, which holds the remainder.", "grid"),
+    ("kdhb<r> / kdhd<r>_<q>_<s>", r"^kdh(b\d|d\d_\d+_\d)$", "Division grid: a row head, blank (kdhb) or computed: the partial quotient q after trial row r and the sign s of the row's result (1 negative).", "grid"),
+    ("kdc<d>_<e>", r"^kdc\d_\d$", "Division grid: a remainder cell after the KDIV_EQ passes: digit d, and e = 1 while it equals the earlier remainder under test.", "grid"),
+    ("kdS<state>", r"^kdS(\d|n|z)$", "Division grid: a phase's summary cell: which earlier remainder this one equals (digit p: the one p phases back), z for 0, n for none.", "grid"),
+    ("kdD<state>", r"^kdD(pre|post|evZ|ev\d)$", "Division grid: a phase's decision cell: no event yet (pre), the decimal ends here (evZ), a repetend of p digits starts (ev<p>), or an earlier phase decided (post).", "grid"),
+    ("kdfd<d><status>", r"^kdfd\d[HPBC]$", "Division grid: fraction digit d of a phase with its status: H hidden (after the end), P plain, B barred (repetend), C cut (the 8 digits do not end it: … follows).", "grid"),
+    ("kdpt<I|F>", r"^kdpt[IF]$", "Division grid: slot 1's quotient holder: the result is an integer (I) or has a fraction (F).", "grid"),
+    ("kdqrod<p> / kdqr<d>", r"^kdqr(od\d+|\d)$", "Division grid: quotient rod p, empty (kdqrod) or holding digit d after KDIV_QREAD (kdqr).", "rod"),
+    ("kdptrod / kdfrod<k> / kdmkrod", r"^kd(ptrod|frod\d|mkrod)$", "Division grid: the point rod, fraction rod k and the cut-marker rod after the '='; KDIV_FREAD fills them, marker first.", "frame"),
+    ("kdrTop / kdrrod / kdrr<d><flag>", r"^kdr(Top|rod|r\d[nz])$", "Division grid, ss02 layout: the 'r' rod and the remainder rods (KDIV_RREAD).", "rod"),
+    ("hCut / hsCut / resCut", r"^(h|hs|res)Cut$", "The cut marker … of a decimal that does not end within 8 digits: hidden, sealed (three small squares, not a digit block) and shown. It is written first, so no cut can show the truncated digits without it.", "result-visible"),
+    ("hNull / hsNull / resNull", r"^(h|hs|res)Null$", "Division grid, ss02: an empty result glyph for a leading zero of the remainder after 'r' (draws nothing).", "result-hidden"),
 ]
 
 

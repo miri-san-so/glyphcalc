@@ -20,7 +20,7 @@
 
     <div class="specimen">
       <div class="specimen-meta">
-        <span id="font-label">GlyphCalc Regular 2.100 · woff2 · 36,240 bytes</span>
+        <span id="font-label">{{REGULAR_LABEL}}</span>
         <span>set at the size you see, shaped by your browser</span>
       </div>
       <div class="field-wrap">
@@ -76,14 +76,14 @@
   <section class="sec" id="pipeline" aria-labelledby="pipeline-title">
     <div class="wrap sec-grid wide">
       <div class="text">
-        <h2 id="pipeline-title">Step through the 23 lookups</h2>
+        <h2 id="pipeline-title">Step through the {{RLIG_COUNT}} lookups</h2>
         <div class="text-cols"><div class="level-text" data-text="pipeline"></div><div class="level-text" data-text="pipelineMore"></div></div>
       </div>
       <div class="panel">
         <div class="chips" id="pipe-chips" role="group" aria-label="Example"></div>
         <div class="stepper">
           <button class="btn" type="button" id="pipe-prev" aria-label="Previous lookup">Back</button>
-          <input type="range" id="pipe-step" min="0" max="23" step="1" value="0" aria-label="Number of lookups applied">
+          <input type="range" id="pipe-step" min="0" max="{{RLIG_COUNT}}" step="1" value="0" aria-label="Number of lookups applied">
           <button class="btn" type="button" id="pipe-next" aria-label="Next lookup">Next</button>
           <button class="btn primary play" type="button" id="pipe-play">Play</button>
         </div>
@@ -115,8 +115,12 @@
           <span class="readout" id="rods-readout"></span>
         </div>
         <svg class="rods-svg" id="rods-svg" viewBox="0 0 560 330" role="img" aria-labelledby="rods-desc"><desc id="rods-desc">Five result rods of 129+871=, drawn as soroban rods.</desc></svg>
-        <div class="rods-note"><span>155 more rods to the left: always blank</span><span>point and 8 fraction rods: blank</span></div>
+        <div class="rods-note"><span>{{SHORT_MORE}} more rods to the left in the short frame</span><span>point and 8 fraction rods: blank</span></div>
         <p class="caption level-text" data-text="rodsCaption"></p>
+        <h3 style="margin-top:22px">Short frame, long frame</h3>
+        <div class="level-text" data-text="tiers"></div>
+        <div class="scroll-x"><table class="dt tier-table" id="tier-table"></table></div>
+        <p class="caption level-text" data-text="tiersCaption"></p>
       </div>
     </div>
   </section>
@@ -146,7 +150,7 @@
   <section class="sec" id="divide" aria-labelledby="divide-title">
     <div class="wrap sec-grid">
       <div class="text">
-        <h2 id="divide-title">Dividing, with a bar</h2>
+        <h2 id="divide-title">Dividing: a bar, or a cut</h2>
         <div class="level-text" data-text="divide"></div>
       </div>
       <div class="panel">
@@ -155,6 +159,28 @@
         </div>
         <div class="div-live" id="divide-live"></div>
         <p class="caption level-text" data-text="divideCaption"></p>
+        <h3 style="margin-top:22px">Long division inside the font</h3>
+        <div class="level-text" data-text="longDivision"></div>
+        <div class="chips" id="division-chips" role="group" aria-label="Division"></div>
+        <div class="scroll-x"><div class="drawn division-drawn" id="division-drawn" dir="ltr"></div></div>
+        <div class="scroll-x"><table class="dt division-table" id="division-table"></table></div>
+        <p class="caption"><span id="division-note"></span> <span class="level-text" data-text="longDivisionCaption"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="qmark" aria-labelledby="qmark-title">
+    <div class="wrap sec-grid">
+      <div class="text">
+        <h2 id="qmark-title">No answer? The <code>=</code> says so</h2>
+        <div class="level-text" data-text="qmark"></div>
+      </div>
+      <div class="panel">
+        <div class="live-row qmark-live" id="qmark-live"></div>
+        <h3 style="margin-top:22px">Every <code>=</code> in the forced-abort sweeps</h3>
+        <div class="stack" id="qmark-stack" aria-hidden="true"></div>
+        <div class="keys" id="qmark-keys"></div>
+        <p class="caption"><span id="qmark-lines"></span> <span class="level-text" data-text="qmarkCaption"></span></p>
       </div>
     </div>
   </section>
@@ -228,7 +254,7 @@
         <h3 style="margin-top:26px">Rule coverage</h3>
         <div class="stack" id="proof-coverage" aria-hidden="true"></div>
         <div class="keys" id="proof-coverage-keys"></div>
-        <p class="caption">Sources: <code>glyphcalc/README.md</code> ("Test results"), <code>docs/versions/v2.md</code> §10 and <code>glyphcalc/tests/reports/*.json</code> from the v2.1 verification run (D55: orchestrator run on main da28fda, <code>run_all</code> including real Safari, ALL GREEN; the abort-engine bars are summed from <code>abort-engines.json</code>). The two negative controls are older fonts that must fail, to show the tests can see the bugs they look for.</p>
+        <p class="caption">Sources: every card is read from <code>glyphcalc/tests/reports/*.json</code> on <code>v3-rc</code> (the v3.0 RC run: <code>run_all.sh --no-safari --parallel</code>, ALL GREEN, 0 SKIPPED, reports commit 40477d4) by <code>build/proof_figs.py</code>; the abort-engine bars are summed from <code>abort-engines.json</code>, the uharfbuzz bar from <code>abort-safety-*.json</code>. The two negative controls are older fonts that must fail, to show the tests can see the bugs they look for. The proof (D59) is described in the text; its figures are from <code>research/v3-proof.md</code>.</p>
       </div>
     </div>
   </section>
@@ -250,15 +276,15 @@
         </div>
         <div class="scroll-x"><div class="split-line" id="split-line" dir="ltr"></div></div>
         <p class="caption level-text" data-text="splitCaption"></p>
-        <h3 style="margin-top:24px">Planned and measured next steps</h3>
+        <h3 style="margin-top:24px">Versions</h3>
         <div class="road">
-          <div><span class="st s">in this font</span><span><b>v2.1:</b> exact decimal division by default, with a bar over the repeating digits: <code>10/3=3.3̅</code>, <code>22/7=3.1̅4̅2̅8̅5̅7̅</code>; the remainder form <code>17÷5=3r2</code> moved to <code>ss02</code> (D55).</span></div>
-          <div><span class="st m">measured</span><span><b>v3:</b> division by divisors of up to 4 digits (one Type 8 grid, 5 lookups; 482,332 HarfBuzz cases, 0 wrong).</span></div>
-          <div><span class="st m">measured</span><span><b>v3:</b> tiered rods for <code>+</code> and <code>−</code>: 20 rods unless an operand is longer (<code>12+30=</code> 81 → 14 µs on the pre-chain build).</span></div>
-          <div><span class="st m">measured</span><span><b>v3:</b> a visible <code>=?</code> until a result is revealed (+42 bytes of GSUB).</span></div>
-          <div><span class="st">research</span><span><b>v3:</b> operator precedence and brackets, a formal proof route, a DirectWrite study.</span></div>
+          <div><span class="st">v1.0</span><span><b>v1:</b> <code>+ −</code> up to 20 digits on a fixed padded frame, <code>×</code> by one digit, <code>÷</code> by one digit with a remainder.</span></div>
+          <div><span class="st">v2.0</span><span><b>v2.0:</b> 169 rods for <code>+ −</code> (160 digits, decimals, chains of up to 4), the N×N multiplication grid, fail-closed SEAL and REVEAL with pending blocks, the guards against misreads (D36 to D54).</span></div>
+          <div><span class="st">v2.1</span><span><b>v2.1:</b> exact decimal division with a bar over the repeating digits, <code>22/7=3.1̅4̅2̅8̅5̅7̅</code>; the remainder form under <code>ss02</code> (D55, D55a).</span></div>
+          <div><span class="st s">in this font</span><span><b>v3.0 RC:</b> tiered rods (<code>1+1=</code> 193 → 53 glyphs, D56), the <code>=?</code> mark (D57), two-digit division with a bar or a cut, <code>1000/37=27.0̅2̅7̅</code>, <code>1/97=0.01030927…</code> (D58), the keycap and VS16 fix (RT6), and + / − proven under a validated HarfBuzz 15.0 model (D59).</span></div>
+          <div><span class="st">planned</span><span><b>next:</b> divisors of three or more digits, precedence and brackets, the multi-board fallback, a DirectWrite study.</span></div>
         </div>
-        <p class="caption">Sources: <code>docs/versions/v2.1.md</code>, <code>docs/versions/v3.md</code>, D46 in <code>research/DECISION-LOG.md</code>. Prototype figures were measured separately against an earlier main; no combined build has been tested.</p>
+        <p class="caption">Sources: <code>docs/CHANGELOG.md</code>, <code>docs/versions/v2.md</code>, <code>v2.1.md</code>, <code>v3.md</code> and <code>research/DECISION-LOG.md</code>. v3.0 is a release candidate on branch <code>v3-rc</code>, not tagged.</p>
       </div>
     </div>
   </section>
@@ -266,7 +292,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Every number on this page comes from the GlyphCalc repository: <code>glyphcalc/README.md</code>, <code>docs/versions/v1.md</code>, <code>v2.md</code>, <code>v2.1.md</code>, <code>v3.md</code>, <code>docs/CHANGELOG.md</code>, <code>research/DECISION-LOG.md</code> (D25, D33, D36 to D55a), <code>research/v2-syntax.md</code>, <code>research/v2-multiply.md</code> and the thesis chapters 3, 4 and 6. The glyph streams, the grid, the abort runs and the "older font" column were generated for this page by shaping the shipped <code>GlyphCalc-Regular.ttf</code> (Version 2.100) with uharfbuzz (HarfBuzz 15), with copies of the font cut after k lookups, and with the repository's budget-override builds of HarfBuzz 15.2.0, 14.2.1 and 11.0.0.</p>
-    <p>The live text on this page is set in the real fonts, <code>fonts/GlyphCalc-Regular.woff2</code> and <code>fonts/GlyphCalc-Strict.woff2</code>. They are the v2.1 release fonts (Version 2.100, D55).</p>
+    <p>Every number on this page comes from the GlyphCalc repository on branch <code>v3-rc</code>: the test reports in <code>glyphcalc/tests/reports/</code>, the build statistics in <code>glyphcalc/build/*.stats.json</code>, <code>glyphcalc/README.md</code>, <code>docs/CHANGELOG.md</code>, <code>docs/versions/v1.md</code> to <code>v3.md</code>, <code>research/DECISION-LOG.md</code> (D25, D33, D36 to D59), <code>research/v3-tiers-v2.md</code>, <code>v3-qmark-v2.md</code>, <code>v3-div-v2.md</code>, <code>v3-proof.md</code> and the thesis chapters 3, 4 and 6. The glyph streams, the grids, the long-division tables, the tier comparison, the abort runs and the "older font" column were generated for this page by shaping the shipped <code>GlyphCalc-Regular.ttf</code> (Version {{FONT_VERSION}}) with uharfbuzz (HarfBuzz 15), with copies of the font cut after k lookups, with the v2.1 font from its git tag, and with the repository's budget-override builds of HarfBuzz 15.2.0, 14.2.1 and 11.0.0.</p>
+    <p>The live text on this page is set in the real fonts, <code>fonts/GlyphCalc-Regular.woff2</code> and <code>fonts/GlyphCalc-Strict.woff2</code>: the v3.0 release-candidate fonts (Version {{FONT_VERSION}}).</p>
   </div>
 </footer>

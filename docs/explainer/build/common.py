@@ -2,7 +2,9 @@
 import os
 import sys
 
-REPO = "/Users/miri/Desktop/apps/font-calculator/glyphcalc"
+# The glyphcalc folder of the checkout this file lives in (docs/explainer/build -> ../../../glyphcalc), so the
+# generators always read the code and constants of the same branch as the page.
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "glyphcalc"))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 sys.path.insert(0, os.path.join(REPO, "src"))
 
@@ -13,13 +15,20 @@ import test_abort_safety  # noqa: E402
 import testlib  # noqa: E402
 from testlib import constants  # noqa: E402
 
-WORK = "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-data/work"
+# Scratch folder for generated files (truncated fonts, data.json, grid_streams.json, explainer-data.json).
+WORK = os.environ.get("EXPLAINER_WORK", "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-data/work-v3")
+os.makedirs(WORK, exist_ok=True)
+# The budget-override HarfBuzz probes are build products, not tracked files: a fresh worktree has none, so this
+# can point at another checkout's tests/hb_versions/build/abort/bin.
+PROBE_DIR = os.environ.get("EXPLAINER_PROBE_DIR", os.path.join(REPO, "tests", "hb_versions", "build", "abort", "bin"))
 # EXPLAINER_FONT_ROOT points at a snapshot holding fonts/ and build/ (e.g. exported from git HEAD), so a build
 # that rewrites glyphcalc/fonts in place cannot change the font halfway through a run. Default: the repo.
 FONT_ROOT = os.environ.get("EXPLAINER_FONT_ROOT", REPO)
 FONT = os.path.join(FONT_ROOT, "fonts", "GlyphCalc-Regular.ttf")
 DISPLAY = os.path.join(FONT_ROOT, "build", "GlyphCalc-Regular.display.json")
-LOOKUPS = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in constants.DISPLAY_LOOKUPS]
+# The rlig lookups, in order: the top-level list minus the display-only ones (ss01, ss02, caps; v3 adds KDIV_FORM).
+DISPLAY_ONLY = set(constants.display_lookups(constants.DEFAULT_DIV_DIGITS))
+LOOKUPS = [name for name in constants.TOP_LEVEL_LOOKUPS if name not in DISPLAY_ONLY]
 
 
 def truncated_paths(font_path, label):

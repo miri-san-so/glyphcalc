@@ -245,6 +245,21 @@ section.sec { border-top: 1px solid var(--rule); padding: 56px 0 60px; }
 .k-pending { background: var(--accent); }
 .k-WRONG { background: transparent; }
 .k-unreach { background: repeating-linear-gradient(135deg, var(--faint) 0 3px, var(--panel) 3px 6px); }
+.k-qmark { background: repeating-linear-gradient(90deg, var(--accent) 0 2px, var(--accent-soft) 2px 5px); }
+.qm { display: inline-block; height: 1em; width: 0.6em; vertical-align: -0.2em; fill: currentColor; margin: 0 0.02em; }
+.qmark-live { flex-direction: column; gap: 14px; }
+.qmark-live figure { max-width: 100%; }
+.qmark-scroll .drawn { font-size: 30px; }
+.dt { border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+.dt th { text-align: left; font-weight: 500; color: var(--muted); padding: 6px 12px 8px 0; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+.dt td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.tier-table td, .division-table td { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; padding-right: 10px; }
+.tier-table th, .division-table th { font-size: 13px; }
+.division-table tr.bar td { color: var(--accent); }
+.division-table tr.cut td { color: var(--accent); font-weight: 600; }
+.division-table tr.hid td { color: var(--faint); }
+.division-drawn { font-size: 34px; margin: 10px 0 4px; }
+.div-live figure { overflow-x: auto; }
 .keys { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--muted); margin-top: 8px; }
 .keys i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--rule); }
 .abort-line { font-family: var(--mono); font-size: clamp(17px, 3.2vw, 24px); white-space: pre; word-break: keep-all; padding: 14px 0 6px; }
@@ -288,9 +303,9 @@ section.sec { border-top: 1px solid var(--rule); padding: 56px 0 60px; }
 .road .st.m { background: var(--ink); color: var(--paper); }
 .road .st.p { border-color: var(--accent); color: var(--accent); }
 .road .st.s { border-color: var(--ink); color: var(--ink); background: var(--panel); }
-.div-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px 24px; margin: 14px 0 6px; }
+.div-live { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px 24px; margin: 14px 0 6px; }
 .div-live figure { margin: 0; min-width: 0; }
-.div-live .drawn { font-size: 34px; }
+.div-live .drawn { font-size: 28px; }
 .div-live figcaption { font-size: 13px; color: var(--muted); font-family: var(--mono); }
 footer { border-top: 1px solid var(--rule); padding: 36px 0 60px; font-size: 14px; color: var(--muted); }
 footer p { max-width: 90ch; }
