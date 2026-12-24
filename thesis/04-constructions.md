@@ -2077,7 +2077,7 @@ below CoreText's cap of 128. It has 2,082 subtables, over the 2,048 that keep 8 
 fails only at 16,384) [research/v3-compact.md §2.1, §2.2; D62]. The project ships neither, so four-digit divisors show
 nothing. K = 4 is therefore excluded by the targets the project set, not by an engine limit.
 
-**The margin at K = 3.** The shipped font has 58 subtables below the limit (1,990 of 2,048, 12.15% of the cap). A
+**The margin at K = 3.** The shipped font has 58 subtables below the 8-walk budget (1,990 of 2,048; 12.15% of the sanitizer's cap of 16,384). A
 feature that adds more loses a walk [D62].
 
 ### 4.14.8 Worked example: `1000/37=`
@@ -2338,7 +2338,7 @@ The same observation suggested a different fix: size the grid to the divisor, so
   reads every cell. No ignore flag, mark filtering set or ligature skip can hide a column without hiding the value it carries.
   A Type 8 subtable has one context, so a wide rule and a narrow rule never match the same sequence and compaction cannot
   merge them. A narrow copy of the stride-reading passes needs about 760 more subtables (ESTIMATE), about 2,750 in all against
-  the 2,048 limit.
+  the 2,048 that keep 8 walks.
 
 So the speed came from the order and not from a smaller grid. The cost of the order is the risk below.
 

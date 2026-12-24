@@ -1,5 +1,10 @@
 # Chapter 2. Background and prior art
 
+This chapter gives the background that the later chapters assume. It describes the shaping pipeline, the GSUB
+lookup types the font uses, and how lookup flags and GDEF classes act as "views" of the buffer. It then places the work
+against prior art and says what is not claimed. Section 2.6 adds what the v3 work needed: subtable formats, the HarfBuzz
+sanitizer, the op and length budgets, and glyph names.
+
 Source convention: `[research/NN §x]` is a research file, `[Dn]` a DECISION-LOG entry, `[RTn-m]` a red-team
 objection. Where a statement is general background that the research files do not state, it is marked
 `[background]` and listed in the author notes at the end.
@@ -243,8 +248,9 @@ Before shaping, HarfBuzz sanitizes each table, and a table that fails is dropped
   [research/01 §7.4; Chapter 6 §6.1 row 2].
 
 For the v3 work the first limit is the binding resource. The tests express it as "full walks": how many copies of the
-whole lookup list would fit under 16,384. At 2,048 subtables eight copies fit. The v3.0 font uses 2,042 subtables, the
-v3.2 font 1,990 (Strict 1,991), a margin of 58 under 2,048 [D56; D58; D62; D63]. Section 3.12 uses this limit in the
+whole lookup list would fit under 16,384. At 2,048 subtables eight copies fit. Eight walks is the project's design
+margin; the hard limit is the 16,384 itself. The v3.0 font uses 2,042 subtables, the v3.2 font 1,990 (Strict 1,991), a
+margin of 58 under 2,048 [D56; D58; D62; D63]. Section 3.12 uses this limit in the
 capacity argument.
 
 ### 2.6.3 Operation and length budgets

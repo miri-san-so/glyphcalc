@@ -5,7 +5,7 @@ Source convention: `[research/NN §x]`, `[Dn]` DECISION-LOG entry, `[RTn-m]` red
 those of the v2.0 release candidate (main 26f049f: D43 plus D49 to D53) unless marked "D43" or "80d0e45"; the reports are the
 orchestrator's full re-run on 97d7099, which has the same fonts [D53]. v1 values are quoted as reference points. Section 6.11
 adds the limits learned since v2.0, with the figures of the releases v3.0 to v3.2 (v3.2 is tag `v3.2`, `9158fcb`); the new rows 28
-to 34 of the table in Section 6.1 point to it. Where a v2.0 figure in a table cell is superseded, Section 6.11 says so.
+to 35 of the table in Section 6.1 point to it. Where a v2.0 figure in a table cell is superseded, Section 6.11 says so.
 
 Contribution 4 of the thesis is a map of the real limits of deployed engines and of the places where they
 disagree [PLAN §9 item 4]. This chapter is that map. Most limits fail **silently**: no error, no warning,
@@ -574,7 +574,8 @@ measured two limits at once, the walks and the CoreText growth (Section 6.11.3):
 [research/v3-compact.md §2.1, §3; D62]. Only the two together work: the trims bring the growth down and add 23 subtables;
 compaction removes 148 subtables (2,042 to 1,894 for K = 2: Type 8 merges minus 55, Type 6 format 3 to format 2 minus 93) and
 does not touch growth [v3-compact §1.2, §2.2]. v3-compact calls K = 3 "the largest K that meets both limits (63.2x <= 64x,
-1,990 <= 2,048 subtables, 8 walks)". K = 4 loses the eighth walk and misses 64x [v3-compact §3].
+1,990 <= 2,048 subtables, 8 walks)". K = 4 loses the eighth walk and misses 64x [v3-compact §3]. Chapter 3 §3.12 derives
+the growth bound and Chapter 4 §4.14.7 describes the trims; this section adds only the subtable side.
 
 **The divisor-sized grid, not built (D63).** The aim was a grid sized to the divisor, so that a 2-digit divisor does not pay for a
 third column. Two studies say no [docs/releases/v3.2.md; D63]:
@@ -789,7 +790,8 @@ a measurement.
 
 - Section 6.11 (new at v3.2) has these open source gaps: the family of pending-block glyphs is counted as 13, 14, 30 and 32 in
   different sources; the reason for the "8 walks" budget and for the 64x target is not stated; RT8-k3 K2 and K5 have no recorded
-  disposition; the grid-a report is on a branch not in this tree.
+  disposition. (Red-team review: `research/grid-a.md` is in this tree, and Section 6.11.1 now cites it directly; its 2,422 and
+  1,991 subtables match D63.)
 
 **Rows with an INFERRED basis**: row 24 (which distributions ship 2.7.x), row 25 (Nightly), Safari cells in the
 Section 6.4.1 table marked inferred, and the vertical-text item.

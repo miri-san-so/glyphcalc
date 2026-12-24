@@ -702,7 +702,7 @@ later lookup once a stage exceeds 128 times the input length, and the design tar
 cap [D29; research/v3-compact.md §0]. The worst growth is that of the shortest line, `1/10=` (5 characters), and it is
 reached by any one-digit dividend over a two-digit divisor [D62, RT8 K8].
 
-**Growth formula.** For the untrimmed grid, a line `A/B=` shapes to 3N + 46K + 146 glyphs. The terms, as listed in
+**Growth formula.** For the untrimmed grid, the line `1/10=` (|A| = 1) shapes to 3N + 46K + 146 glyphs. The terms, as listed in
 v3-compact §2.1: A padded to N, the operator, (|A| + 8) phase blocks of 5K + 15 glyphs, N − |A| null slots, B padded to
 K, `=`, N quotient rods and 10 decimal rods. Two trims remove (N − |A|) glyphs (A is not padded) and (|A| + 8) glyphs
 (no dividend glyph in any phase), a total of N + 8 that does not depend on |A|. The trimmed count is therefore

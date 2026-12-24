@@ -29,7 +29,7 @@ which limits, and where they disagree (Section 1.2). The results, each with its 
 | 7 | A theory-track adder with 4 passes, 106 glyphs and 62 subtables, correct to 32,000 digits | correctness PROVEN from Lemma 5; VERIFIED-EMPIRICALLY (3 cases from W = 1,000 up) | `hb-shape` 14.2.1 and uharfbuzz 15.0.0 [research/05 §4.1; D32] | Ch. 3 |
 | 8 | Shipped + and − chains of up to 4 operands with up to 160 integer and 8 fraction digits each and a signed first operand, and an N × N multiplier to 20 × 20 digits, in unmodified HarfBuzz and CoreText | correctness of chains: PROVEN (sketch), Claims 4.8 and 4.9, not independently reviewed; VERIFIED-EMPIRICALLY | release after D54: 290,447 of 290,447 HarfBuzz 15 cases correct and abort-free in Regular (Strict 290,476 of 290,476; orchestrator's full run on merged main `5d98de4` ALL GREEN); CoreText 3,163 of 3,163 per font; six HarfBuzz versions 2.6.4 to 15.2.0 pass (12 / 12); 13,611 of 16,696 mappings observed and the other 3,085 proven unreachable by the column model of `tests/coverage_chain.py`, so reachable coverage is 13,611 / 13,611; the test fails if an "unreachable" mapping is ever observed, and it depends on the default corpus size. At D43 and D44 (two-operand integer adder to 169 digits): 267,574 of 267,574, CoreText 2,402 of 2,402, 9,281 of 9,281 reachable [D43; D44; D54] | Ch. 4, 5 |
 | 9 | Fail-closed or abort-exact under every engine limit tested, never unsafe; on HarfBuzz 15.2 and newer, a cut reveal shows pending blocks (▮), never a number that is not the result | ARGUED (Ch. 4 §4.10, over the engine semantics of Ch. 3 §3.5); VERIFIED-EMPIRICALLY. That no atomic reveal exists: ARGUED (Ch. 6 §6.3.4) | release candidate: 4,115 forced aborts in Regular (146 correct, 3,949 no result, 20 partial, 0 wrong) and 4,102 in Strict, plus 139,561 budget-cut shapings on six real HarfBuzz versions, 0 wrong, pending outcomes only on 15.2.0; RT5-B's 481,283 per-op cuts, 0 wrong. Negative controls: the v1 font 790 wrong, the pre-D50 font 5,948 wrong on 15.2.0 [D51; D53; RT5-B]. At D43: 15,626 per font, 0 wrong [v2 §10; D37] | Ch. 4, 5, 6 |
-| 10 | A map of engine limits and disagreements | Findings, each labelled VERIFIED, SOURCED or INFERRED in Chapter 6 | 26-row table [Ch. 6 §6.1] | Ch. 6 |
+| 10 | A map of engine limits and disagreements | Findings, each labelled VERIFIED, SOURCED or INFERRED in Chapter 6 | 35-row table [Ch. 6 §6.1] | Ch. 6 |
 | 11 | The specification is silent on the behaviours that the constructions need (same-pass backtrack, context length caps, budget exhaustion, run splitting) | a finding about the standard | [RT3-8; research/04 §3 row 5; research/01 §7] | Ch. 3, 6 |
 | 12 | The `+` and `−` engine is proven for every bare line with operands of up to 8 digits, relative to a validated model of HarfBuzz 15.0 | PROVEN under the model, for shapings that complete (trust base in Ch. 3 §3.11) | symbolic simulation over decision diagrams; 7.0 × 10¹⁷ inputs in 77 to 102 CPU-seconds on the W = 8 test build; model checked on 19.7 million final buffers, 0 disagreements; 7 planted defects and the review's 7 mutants refuted; shipped v3.2 Regular proven at n = 8 (192 shapes, 97 s) [D59; research/v3-proof.md; docs/releases/v3.2.md] | Ch. 3 §3.11, Ch. 5 |
 | 13 | Division by up to 3 digits with exact decimals in `GSUB`: the repetend is barred, or 8 digits are cut and `…` shown; `ss02` shows the remainder form | VERIFIED-EMPIRICALLY | `test_div_v2` at K = 3, 150,110 of 150,110 lines in Regular and in Strict; every A / B with A and B in 0..999, plain and `ss02`, 2,000,000 of 2,000,000; RT8 checked about 530,000 division shapings against Fraction, 0 WRONG; worst growth 63.2 times against a 64-times target [D58; D62; D63] | Ch. 4 §4.14 |
@@ -396,7 +396,8 @@ RT7-rc.md; D60]. The new engines held. What the rounds found:
   corrected in v3.0.
 - **RT7 F5, new in v3:** after a host run split, a `=?` can stand beside a written answer (FALSE_MARK). It needs a host
   split and is documented.
-- **Open policy question (RT6-B B3):** dates such as `12/25=` compute as a two-digit division.
+- **Policy question (RT6-B B3), decided in D61:** dates such as `12/25=` compute as a two-digit division (`0.48`);
+  the user kept v2.1's rule.
 
 The lesson repeats the earlier rounds. The arithmetic and the new engines held; the failures were again in what the
 engine treats as part of the expression, and the shared oracle again hid one of them (Section 8.6).
@@ -408,7 +409,7 @@ fractions with a three-digit denominator compute (`1/128= inch`, K1), a divisor 
 the worst growth and the HarfBuzz 2.x line limits changed (K4, K8) [research/RT8-k3.md; D62]. RT8-N rejected the shared glyph
 names that the v3.1 plan had approved (Section 8.2.1; Ch. 7 §7.2.4). RT9 attacked the subtable reorder: a static check that
 all 12,061 reordered pairs are disjoint (a planted overlap is caught), 693,660 per-op cuts per font on five HarfBuzz versions
-identical to v3.1, CoreText 3,580 of 3,580, and the verdict SHIP [research/RT9-order.md; D63]. Both reports show the same
+identical to v3.1, CoreText 3,580 of 3,580, and the verdict SHIP [research/RT9-order.md; D63]. The three reports show the same
 pattern as before: the arithmetic held, and the failures were in the surroundings (names, order, documentation). The
 reproducible builds and the full red-team history are in Chapter 5.
 

@@ -208,7 +208,7 @@ CoreText [RT3 "What survives"]. That is a search result and not a proof of absen
 This is the contribution the red team considered the most robust [RT3 "What survives"]. It covers the sanitizer
 budgets that silently discard the whole `GSUB`, the shaping budgets by HarfBuzz version and the three
 abort-safety classes, CoreText's 128-fold growth cap, run-splitting in each browser, and the silence of the
-specification on backtrack semantics. Chapter 6 gives 26 rows, each with the engine, the failure mode, whether it
+specification on backtrack semantics. Chapter 6 gives 35 rows (rows 27 to 35 added since v2.0), each with the engine, the failure mode, whether it
 is silent, the defence and the source. Chapter 7 treats the consequences for accessibility and deception.
 
 **C5. A formal proof of `+` and `−`** (Chapter 3 §3.11, Chapter 5).
@@ -313,10 +313,10 @@ tables above in this section describe v2.1 or v3.0 where they say so.
 | Chapter | Contents | Read it if |
 |---|---|---|
 | 2 Background and prior art | the shaping pipeline, the lookup types used, GDEF views, each prior work with what is new and what is not | you know fonts but not transducers, or the reverse |
-| 3 Model and theorems | the de-facto model, hypotheses H1 to H7, Theorems 1 to 4, Lemma 5, raster-scan lemma, conjectures, with status labels | you want the claims that are proven |
-| 4 Constructions | position tags and rods, the adder, signs, multiplication grid, division by one digit, abort classes, decimals and chains | you want to know how the font works |
-| 5 Implementation and verification | build toolchain, the two shipped fonts, test strategy, engine matrix, canaries, results | you want to know how much to trust the font |
-| 6 Engine limits | the 26-row table of limits and disagreements, sanitizer, budgets, CoreText, run splitting | you ship fonts or maintain a shaping engine |
+| 3 Model and theorems | the de-facto model, hypotheses H1 to H7, Theorems 1 to 4, Lemma 5, raster-scan lemma, conjectures, with status labels; the proof of + and − (3.11) and the division capacity bound (3.12) | you want the claims that are proven |
+| 4 Constructions | position tags and rods, the adder, signs, multiplication grid, division by one digit, abort classes, decimals and chains; tiered rods, `=?`, the division grid, compaction and subtable order (4.12 to 4.16) | you want to know how the font works |
+| 5 Implementation and verification | build toolchain, the three shipped fonts, test strategy, engine matrix, canaries, red-team history, results at v3.2, the formal proof | you want to know how much to trust the font |
+| 6 Engine limits | the 35-row table of limits and disagreements, sanitizer, budgets, CoreText, run splitting, and the limits learned in v3 (6.11) | you ship fonts or maintain a shaping engine |
 | 7 Ethics and dual use | accessibility, deception, the print-path hazard of glyph names, `=?` as a design for honesty, the proposal that validators flag fonts that insert digits | you evaluate risk |
 | 8 Conclusion and open problems | what was shown and not shown, limits, open problems, lessons | you want the summary or a research topic |
 
