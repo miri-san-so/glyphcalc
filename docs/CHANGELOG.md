@@ -9,6 +9,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v2.0 | released 2026-12-23 (Version 2.000) | [versions/v2.md](versions/v2.md) | tag `v2.0` |
 | v2.1 | released 2026-12-23 (Version 2.100) | [versions/v2.1.md](versions/v2.1.md) | tag `v2.1` |
 | v3.0 | released 2026-12-24 (Version 3.000) | [versions/v3.md](versions/v3.md) | tag `v3.0` |
+| v3.1 | released {{V31_RELEASE_DATE}} (Version 3.100) | [versions/v3.md](versions/v3.md) (section v3.1); [releases/v3.1.md](releases/v3.1.md) | tag `v3.1` |
 
 ---
 
@@ -246,3 +247,47 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 See [versions/v3.md](versions/v3.md): division by three or more digits (K = 3 and 4 break the 64× growth target,
 `research/v3-div-v2.md` §6.3), precedence and brackets, formal verification, and the multi-board fallback. D46
 measured three prototypes for it (tiered rods, `=?`, multi-digit division); all three are in v3.0.
+
+---
+
+## v3.0 → v3.1 (released {{V31_RELEASE_DATE}}, tag `v3.1`; D62)
+
+Figures labelled MEASURED were measured on the v3.1 candidate (`research/v3-compact.md`, `research/v3-size.md`). Figures in
+braces come from the final v3.1 run.
+
+### Division by a three-digit divisor
+- **Before (v3.0):** a divisor of one or two digits. `1000/123=` showed nothing.
+- **After (D62):** a divisor of one to three digits (K = 3). The display is unchanged (D58, option (c)): the exact decimal with
+  the repetend barred, or 8 cut digits and `…`. `1000/123=8.1̅3̅0̅0̅8̅`. `ss02` shows the remainder form (`1000/123=8r16`). A divisor of
+  four digits shows nothing.
+- **How:** two grid trims make the grid fit the 64x growth target at K = 3. A is no longer padded to 20 digits for a grid
+  division (a nested lookup KDIV_UNPAD_A), and no phase carries a dividend glyph (110 glyphs replace 10). K = 3 without the
+  trims grows 68.8x.
+- **Why not 4 digits:** `1/10=` at K = 4 grows 72.4x with the trims built (MEASURED) and 64.8x with every trim on paper. Target 64x.
+
+### GSUB compaction
+- **After:** Type 8 subtables with the same contexts and disjoint inputs are merged, and runs of Type 6 format 3 subtables become
+  one class-based subtable. Regular: 2,042 subtables at K = 2 become 1,894; at K = 3 with the trims, 1,990 (2,157 without
+  compaction), which keeps 8 sanitizer walks (12.15% of the cap).
+- **Behaviour is identical (MEASURED):** 911,565 shapings, 0 differences; the same op costs on 6 HarfBuzz versions (182,741 cuts,
+  0 differences).
+- **It does not make the file smaller.** WOFF2 is +660 B on v3.0 Regular. It frees subtable room for K = 3.
+
+### Smaller WOFF2: shared glyph names
+- **Before:** every non-cmap glyph was named `uniXXXX.<internal name>` (D49).
+- **After:** the same glyphs carry only `uniXXXX`, so the post table stores each name once. About -4 KB of WOFF2 (MEASURED on the
+  release candidate: -3.7 to -4.2 KB). Only `post` changes. PDF text extraction still works on Chrome, Safari, Firefox and
+  PDFKit. Post format 3 (no names) was tried and rejected: it breaks PDF copy from Safari and Firefox on macOS (D49 C-1).
+
+### Cost
+- Every grid division is about 35% slower (MEASURED): `1000/37=` 0.82 → 1.10 ms. This includes 2-digit divisions.
+- The worst op share on HarfBuzz 14.2.1 goes from 22.0% to 28.9%.
+- On HarfBuzz 2.x fewer long divisions fit on one line. They fail closed (blank, never a wrong digit).
+- Worst growth 63.2x (`1/10=`; target 64x, cap 128x).
+- Regular: glyphs 4,005 → {{V31_GLYPHS}}, GSUB 303,168 → {{V31_GSUB_REGULAR}} B, WOFF2 58,592 → {{V31_WOFF2_REGULAR}} B.
+
+### Unchanged
+Version 3.100 and the font metadata (miri-san-so, OFL 1.1, D61). `+`, `−`, `×`, `=?`, chains, decimals and the guards behave as in v3.0.
+
+### Still planned
+A divisor-sized grid, so 2-digit divisions keep v3.0 speed. Precedence, brackets, the multi-board fallback, DirectWrite.

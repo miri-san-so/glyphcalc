@@ -16,6 +16,10 @@ To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.t
 Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
 To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet). The stylistic set `ss02` shows division as quotient and remainder (`17÷5=3r2`).
 
+## v3.1 released (tag `v3.1`, {{V31_RELEASE_DATE}})
+
+v3.1 is released (D62, `docs/releases/v3.1.md`): `÷` by a **three-digit** number (`1000/123=` shows `8.13008` with the repeating digits barred; four digits show nothing), and the web font is about 4 KB smaller than the same grid would be (shared glyph names; Regular WOFF2 {{V31_WOFF2_REGULAR}} B). The cost: every grid division is about 35% slower (`1000/37=` 0.82 → 1.10 ms) and fewer long divisions fit on one line on HarfBuzz 2.x (blank, never wrong). Red team RT8: {{V31_RT8_RESULT}}. Windows is not tested. Next: the divisor-sized grid.
+
 ## v3.0 released (tag `v3.0`, 2026-12-24)
 
 v3.0 is released: you reviewed it, installed it and approved it. It is licensed under the SIL Open Font License 1.1 (copyright 2026 miri-san-so; `OFL.txt`). Release notes: `docs/releases/v3.0.md`. What is new since v2.1:
@@ -25,7 +29,7 @@ v3.0 is released: you reviewed it, installed it and approved it. It is licensed 
 - A keycap or VS16 inside a number makes the text inert on HarfBuzz and CoreText (not in Chrome and Firefox).
 - Regular: 4,005 glyphs, WOFF2 58,592 B. Tests ALL GREEN (471,949 HarfBuzz cases, 378,122 forced-abort shapings with 0 wrong), including real Safari. Windows is not tested.
 - Decided (24 Dec 2026, D61): dates such as `12/25=` compute (`0.48`); `2+2=X 5` (an invisible covered character beside the space before a written answer shows `2+2=4 5`) stays a documented limit; the `=?` drawing D is the shipped one. The hidden-character wrong-number case (RT7 F1) is fixed and the README host rules are corrected.
-- Next: v3.1 (GSUB compaction, smaller fonts, 3-digit division).
+- Next after v3.0 was v3.1 (done, see above).
 The sections below were written for v2 and v2.1; the v3.0 figures above replace the sizes and counts in them.
 
 ## What's ready

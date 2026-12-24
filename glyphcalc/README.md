@@ -16,7 +16,7 @@ yet draws `=?` (one cell), and a plain `=` stands only next to the full, correct
 for the text it is given. A host that splits the text into several shaping runs changes the input itself;
 the "Host rules" below, and the Strict font, exist for that.
 
-This is v3.0 (released 2026-12-24, tag `v3.0`, Version 3.000). What v3.0 changes against v2.1:
+This is v3.1 (released {{V31_RELEASE_DATE}}, tag `v3.1`, Version 3.100): division by a **three-digit** divisor (D62; "Division by three digits" below), grid trims and GSUB compaction to make it fit, and shared post glyph names (about -4 KB of WOFF2). Everything else is v3.0. What v3.0 changed against v2.1:
 tiered rods for `+` and `−` (D56 draft, `research/v3-tiers-v2.md`; "How it works" below), the keycap fix (U+20E3 and
 VS16 are inert covered glyphs, RT6-A A2 / RT6-B B2; it does not reach Chrome and Firefox on macOS, see Known limits),
 HarfBuzz's hidden default-ignorables covered as inert glyphs (RT7 F1, `research/RT7-fix.md`), `=?` for an expression without a result (D57 draft,
@@ -84,6 +84,7 @@ computing the part after the split.
 | `1.5+2.25-0.75=` | `1.5+2.25-0.75=3.00` | decimals and a chain together (checked on the shipped Regular font with HarfBuzz 15) |
 | `12*34=` / `12×34=` | `12×34=408` | multiplication, A and B **1 to 20 digits each** (D43); `512*512=262144`, 20 nines × 20 nines gives all 40 digits |
 | `17/5=` / `17÷5=` | `17÷5=3.4` | division by **one** digit, A up to 20 digits: exact decimal; repeating digits drawn with a bar (`22÷7=3.1̅4̅2̅8̅5̅7̅`); `ss02` shows the remainder form `3r2` (D55) |
+| `1000/123=` / `17/250=` | `1000/123=8.1̅3̅0̅0̅8̅` / `17/250=0.068` | since v3.1, division by **three** digits (D62): the same display as below; `ss02` shows `8r16` |
 | `1000/37=` / `17/50=` | `1000/37=27.0̅2̅7̅` / `17/50=0.34` | since v3.0, division by **two** digits (D58 draft): the exact decimal, repetend barred, when the expansion ends or repeats within 8 fraction digits; `84/12=7` |
 | `1/97=` | `1/97=0.01030927…` | otherwise the first 8 fraction digits, **truncated** (not rounded), and the cut marker `…`; `ss02` shows `0r1` (`1000/37=27r1`) |
 | `7÷0=` | `7÷0=E` | division by zero |
@@ -225,7 +226,7 @@ Every rule below was found by a test. A page or app that follows them gets the b
   drawn by the font and is not part of the text. Screen readers will not read it. Worksheets
   that need the answer in the text should not use GlyphCalc.
 - **Size limits:** `+` and `−` take up to 160 digits before the point, 8 after, 4 operands; `×` takes up to 20 digits in **each** operand (D43);
-  `÷` takes up to 20 digits and a second operand of **one or two** typed digits (since v3.0; `1/123=` and `1000/037=` show
+  `÷` takes up to 20 digits and a second operand of **one to three** typed digits (two since v3.0, three since v3.1; `1/1234=` and `1000/0037=` show
   nothing, `5/00=` shows `E`). A longer operand shows no result. No decimals or sign with `×` and `÷`, no chains of `×` or `÷`, no
   precedence or parentheses (v3, `docs/versions/v3.md`).
 - **Multiplication cost (D43).** On modern HarfBuzz the cost of a product grows as q·N² (q digits in B, N = 20), mostly
@@ -255,8 +256,8 @@ Every rule below was found by a test. A page or app that follows them gets the b
   two-digit divisions are cut (`research/v3-div-v2.md` §3). A grid division grows up to 59.6× (`1/10=`; target 64×, cap
   128×), so on HarfBuzz 2.x a line of about 23 to 28 or more short two-digit divisions shows nothing (the 2.x output cap,
   D38, fail-closed). A division costs 0.6 to 1.7 ms on HarfBuzz 15 and is the heaviest line of the font in HarfBuzz
-  14.x's op budget (about 22% for ten `1/97=` on one line). Dates such as `12/25=` compute (`0.48`; decided for the release, D61). Divisors of three or more
-  digits are not built.
+  14.x's op budget (about 22% for ten `1/97=` on one line). Dates such as `12/25=` compute (`0.48`; decided for the release, D61). Since v3.1 a divisor of three digits works and every grid division is about 35% slower (`1000/37=` 0.82 → 1.10 ms, MEASURED); a line of 10 or more twenty-digit divisions by two or three digits shows nothing on HarfBuzz 2.6.4, and the 14.x worst op share is about 29% (D62). Worst growth 63.2×. Divisors of four or more
+  digits are not built (4 digits grow 72.4×, over the 64× target).
 - **Not tested:** DirectWrite (Windows apps, Office) and Android text stacks. The multiplication grid relies on
   `IgnoreLigatures IgnoreMarks` on Type 8 lookups and a backtrack of 2N+2 = 42 glyphs, and the chain passes on `IgnoreLigatures` with reads up to 175 glyphs away; none is checked there
   yet (D43, D53). The Windows kit (`tests/windows/`) lists `12×34=`, `512*512=`, 20 × 20 digits and decimal and chain lines. Also not tested: live screen readers and Chrome Translate. Google Docs cannot load the font.
@@ -337,7 +338,9 @@ FETCH_1L to FETCH_4L read the long columns 30..170. W = 160 is unchanged. `src/b
 v2.1's). A `÷` with a one-digit B still uses the padded fixed frame of
 `research/06-arithmetic-designs.md` (D19), with A padded to 20 digits.
 
-**Division by two digits (v3.0, D58 draft, `research/v3-div-v2.md`).** A `÷` whose B has two typed digits runs a
+**Division by three digits (v3.1, D62).** The grid of the next paragraph runs with K = 3: each phase block has 5K + 15 glyphs and the trial rows are K + 2 = 5 cells wide. Two trims keep the growth under 64×: a grid division does not pad A to 20 digits (a nested lookup, KDIV_UNPAD_A), and no phase carries a dividend glyph (row 1's first cell carries the digit). GSUB compaction (merged Type 8 subtables, class-based Type 6 contexts) takes the subtables from 2,157 to 1,990 so that 8 sanitizer walks still fit. It changes no shaping (MEASURED: 911,565 shapings, 0 differences). Shared post names: every non-cmap glyph is `uniXXXX` (rods, grid and results `uni0020`).
+
+**Division by two digits (v3.0, D58 draft, `research/v3-div-v2.md`; K = 2 in v3.0, K = 3 since v3.1).** A `÷` whose B has two typed digits runs a
 non-restoring long division on a grid of Type 8 passes. TAG writes the grid's own `=` (`kdEqT`, then `kdEq` after
 CONFIRM, drawn `=?` like every recognised `=`). PAD lays out one phase block per digit of A plus 8 fraction phases,
 each with the trial rows 8B, ±4B, ±2B, ±B and a correction row over K + 2 = 4 ten's-complement cells. A row is
@@ -405,11 +408,11 @@ Size experiments (research/v3-size.md; never the default build): `build_font.py 
 
 | font | glyphs | lookups (top-level) | subtables | rules | GSUB | TTF | WOFF2 |
 |---|---|---|---|---|---|---|---|
-| Regular | 4,005 | 163 (54) | 2,042 | 3,257 | 303,168 B | 492,356 B | 58,592 B |
-| Strict | 4,005 | 163 (54) | 2,045 | 3,260 | 303,626 B | 492,852 B | 58,912 B |
-| LCD | 4,005 (33 COLR) | 163 (54) | 2,042 | 3,257 | 303,168 B | 492,924 B | 58,888 B |
+| Regular | {{V31_GLYPHS}} | {{V31_LOOKUPS}} ({{V31_LOOKUPS_TOP}}) | 1,990 | {{V31_RULES}} | {{V31_GSUB_REGULAR}} B | {{V31_TTF_REGULAR}} B | {{V31_WOFF2_REGULAR}} B |
+| Strict | {{V31_GLYPHS}} | {{V31_LOOKUPS}} ({{V31_LOOKUPS_TOP}}) | {{V31_SUBTABLES_STRICT}} | {{V31_RULES_STRICT}} | {{V31_GSUB_STRICT}} B | {{V31_TTF_STRICT}} B | {{V31_WOFF2_STRICT}} B |
+| LCD | {{V31_GLYPHS}} (33 COLR) | {{V31_LOOKUPS}} ({{V31_LOOKUPS_TOP}}) | 1,990 | {{V31_RULES}} | {{V31_GSUB_LCD}} B | {{V31_TTF_LCD}} B | {{V31_WOFF2_LCD}} B |
 
-(`build/*.stats.json`.) The release sizes are a little larger than the release candidate's (Regular WOFF2 58,228 B) because of the name strings (copyright, license); the shaping tables are byte-identical. The stats file gives longest backtrack 175 and longest context 176, measured on the compiled rules since v3.0 (before, a formula in `build_font.py` gave 174 and 175). The RT7 fix (one glyph for 100 hidden default-ignorables) costs +1 glyph, 0 lookups, 0 subtables, 0 rules, GSUB +2 B and TTF +1,252 B (Strict +1,256 B; the cmap's format 12 needs one group per TAG character); WOFF2 +128 B (Strict +252 B, LCD +472 B). v3.0 before the RT7 fix (tiered rods, keycap fix, `=?`, two-digit division) against v2.1: +838 glyphs, +26 lookups, GSUB +132,318 B, WOFF2 +21,860 B. The division grid alone (against `--div-digits 0`, the same tiered engine with `=?`): +595 glyphs, +19 lookups, subtables 744 → 2,042, GSUB +113,894 B, WOFF2 +18,764 B. `=?` alone (against `--qmark off`, the same tiered engine): +2 glyphs, +1 lookup, +1 rule, GSUB +44 B, TTF +284 B (WOFF2 +424 B in the release build; WOFF2 sizes of the two builds differ by a few hundred bytes with the timestamp, so read that figure loosely). History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB; D55 (+57 glyphs: barred digits, fraction state, 16 pending blocks; +2 lookups) 36.2 KB. Release fonts for v2.1 are Version 2.100; the v3.0 release-candidate fonts are Version 3.000. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
+(`build/*.stats.json`; v3.1 figures. v3.0 was 4,005 glyphs, 163 (54) lookups, 2,042 subtables, GSUB 303,168 B, TTF 492,356 B and WOFF2 58,592 B for Regular. v3.1 adds the K = 3 grid with its trims and compaction (about +2.6 KB of WOFF2, MEASURED on the candidate) and shared post names (about -4 KB). The notes below on v3.0's sizes stay as history.) The v3.0 release sizes are a little larger than the release candidate's (Regular WOFF2 58,228 B) because of the name strings (copyright, license); the shaping tables are byte-identical. The stats file gives longest backtrack 175 and longest context 176, measured on the compiled rules since v3.0 (before, a formula in `build_font.py` gave 174 and 175). The RT7 fix (one glyph for 100 hidden default-ignorables) costs +1 glyph, 0 lookups, 0 subtables, 0 rules, GSUB +2 B and TTF +1,252 B (Strict +1,256 B; the cmap's format 12 needs one group per TAG character); WOFF2 +128 B (Strict +252 B, LCD +472 B). v3.0 before the RT7 fix (tiered rods, keycap fix, `=?`, two-digit division) against v2.1: +838 glyphs, +26 lookups, GSUB +132,318 B, WOFF2 +21,860 B. The division grid alone (against `--div-digits 0`, the same tiered engine with `=?`): +595 glyphs, +19 lookups, subtables 744 → 2,042, GSUB +113,894 B, WOFF2 +18,764 B. `=?` alone (against `--qmark off`, the same tiered engine): +2 glyphs, +1 lookup, +1 rule, GSUB +44 B, TTF +284 B (WOFF2 +424 B in the release build; WOFF2 sizes of the two builds differ by a few hundred bytes with the timestamp, so read that figure loosely). History of Regular: v1 2,074 glyphs and 19.2 KB WOFF2; D43 (grid) 2,239 glyphs, 20.8 KB; D49 (post names, vhea/vmtx) TTF 208,896 B, WOFF2 22.0 KB; D50 (+162 glyphs) 25.4 KB; D51 +1 glyph, +50 B GSUB; D52/D53 (chain passes) 30.3 KB; D54 (+297 glyphs, mostly outlines) 35.4 KB; D55 (+57 glyphs: barred digits, fraction state, 16 pending blocks; +2 lookups) 36.2 KB. Release fonts for v2.1 are Version 2.100; the v3.0 release-candidate fonts are Version 3.000. The release fonts (Version 2.000) are built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical across builds; a build without it varies by about 150 B in WOFF2.
 
 ## Speed
 
