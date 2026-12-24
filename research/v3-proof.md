@@ -759,3 +759,16 @@ The shipped validation compared 96,000 per-lookup snapshots (2,000 lines x 48 lo
 validation on the grid build. Division itself is not in the proof's scope; it is tested (`test_div_v2`, the
 HarfBuzz suites, coverage and the abort sweeps), not proven.
 
+
+## 15. Regression on the final v3.0 RC font (n = 8)
+
+Run by the orchestrator on the final release-candidate Regular font (md5 7c1e3656724d2c67e3afc4678e1700ae: tiers, `=?`
+stacked:D, the K = 2 division grid and the RT7 F1 inert glyph), with `prove_addsub.py --shipped --width 8` and
+`validate_model.py --shipped --width 8 --max-inputs 1000 --samples 300`.
+
+- **Proof (PROVEN):** 192 shapes, 3.70 × 10¹⁶ inputs, one path per shape, 0 broken cell partitions, 72 s (71.5 CPU-s),
+  peak 378 MB. Results: `results/prove_shipped-v3.0-qmark-div2_n8.json`.
+- **Model validation (AGREE, MEASURED):** 61,566 lines over all 192 shapes (9 exhaustive), 0 glyph mismatches against
+  uharfbuzz 15.0.0, 0 text mismatches against the Oracle, 0 aborts. Results: `results/validate_shipped-v3.0-qmark-div2_n8.json`.
+- **Scope unchanged:** + / − with operands of up to 8 digits never reach the long tier (EXPAND), so the long tier still
+  rests on the small-frame argument of §12. ×, ÷, the grid, text around the expression, aborts and other engines stay tested.
