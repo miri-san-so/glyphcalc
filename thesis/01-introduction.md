@@ -2,9 +2,36 @@
 
 Source convention: `[research/NN §x]` is a research file, `[Dn]` a DECISION-LOG entry, `[RTn-m]` a red-team
 objection, `[PLAN §x]` the project plan, `[v1 §x]` and `[v2 §x]` the version documents in `docs/versions/`.
-Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. Numbers are those of the v2.0
-release (`main` 5d98de4: the D43 build plus D49 to D54) unless marked D43, 80d0e45 or RC. The fixes for
-the second red-team round (D54) are in these numbers.
+Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. Numbers are those of the v3.2
+release (tag `v3.2`, `main` 9158fcb, Version 3.200; D54 to D63) unless marked v2.0, v3.0, v3.1, D43, 80d0e45 or RC.
+Sections 1.1 to 1.4 and 1.7 were written at v2.0 and still quote its figures where they say so; Section 1.6 gives the v3.2
+state. `[v3 §x]` is `docs/versions/v3.md`.
+
+---
+
+## Summary
+
+GlyphCalc is an OpenType font that does arithmetic while the text is shaped. Typed as `129+871=`, it draws `1000` after the
+`=`. The answer is drawn and is not in the text. The thesis asks what the shaping engines that ship today (HarfBuzz and
+CoreText) can compute from a font's `GSUB` table alone, within which resource limits, and where they disagree.
+
+The released font, v3.2, adds and subtracts chains of up to four numbers of up to 160 integer and 8 fraction digits, multiplies
+numbers of up to 20 digits, and divides by a divisor of up to three digits. A quotient is an exact decimal with the repeating
+digits barred (`1000/37=27.0̅2̅7̅`), or its first 8 digits cut and a `…`. A recognised `=` that got no result draws `=?`. The
+Regular font has 4,126 glyphs, 164 lookups and 1,990 subtables, and is 59,832 bytes as WOFF2 [docs/releases/v3.2.md; D63].
+
+The thesis claims five kinds of result. First, theorems in a model of the deployed engines, including a lower bound on passes
+against reach (Chapter 3). Second, constructions that give a variable-length typed number a constant distance to its answer
+slot (Chapter 4). Third, a formal proof that `+` and `−` are correct for every bare line with operands of up to 8 digits,
+relative to a model of HarfBuzz 15.0 that was validated against the engine (Chapter 3 §3.11; D59). Fourth, a map of the engine
+limits, of which the sanitizer's count of 16,384 subtables was the binding resource for division (Chapter 6; Chapter 3 §3.12).
+Fifth, a verification method: red-team reports RT1 to RT9, forced-abort sweeps with a negative control, and builds that
+reproduce byte for byte. The measured evidence for v3.2 is in Section 1.6 and Chapter 5. It includes 2,000,000 of 2,000,000
+divisions with A and B in 0 to 999, 134,200 of 134,200 exhaustive 1- to 3-digit divisions, and a full test suite with real
+Safari that is ALL GREEN in 22 steps [docs/releases/v3.2.md].
+
+What it does not claim: arbitrary precision, Turing completeness, speed, or any result on Windows DirectWrite, which was not
+run. The answer is invisible to assistive technology, copy and search (Chapter 7).
 
 ---
 
@@ -179,6 +206,34 @@ abort-safety classes, CoreText's 128-fold growth cap, run-splitting in each brow
 specification on backtrack semantics. Chapter 6 gives 26 rows, each with the engine, the failure mode, whether it
 is silent, the defence and the source. Chapter 7 treats the consequences for accessibility and deception.
 
+**C5. A formal proof of `+` and `−`** (Chapter 3 §3.11, Chapter 5).
+For every bare line `A op B =` with op `+`, `-` or U+2212 and 1 to 8 digits in each operand, the shipped Regular font shows
+exactly `str(int(A) op int(B))`. The proof is relative to a model of HarfBuzz 15.0 that agreed with the engine on 19.7 million
+final buffers, and only for shapings that complete. It covers the v2.0, v2.1 and v3.2 shipped fonts (v3.0 and v3.1 at n = 3 and
+n = 8); the W = 8 test build covers 7.0 × 10¹⁷ inputs in under two CPU-minutes [D59; research/v3-proof.md; docs/releases/v3.2.md].
+Multiplication and division are not proven.
+
+**C6. Multi-digit division with exact decimals in `GSUB`** (Chapter 4 §4.14).
+A non-restoring long division on a grid of reverse-chaining lookups, with a divisor of up to three digits and a dividend of up to
+20, showing the exact decimal with a bar over the repetend, or 8 cut digits and `…`. Exhaustive tests at K = 3: 150,110 lines per
+style and 2,000,000 divisions with A and B in 0 to 999, all correct. Red team RT8 checked about 530,000 divisions against Fraction
+with 0 WRONG [D58; D62; D63; research/RT8-k3.md].
+
+**C7. The sanitizer subtable budget as the binding resource** (Chapter 3 §3.12, Chapter 4 §4.15, Chapter 6).
+The division grid fits growth for K = 3 only with trims, and fits the 8-walk margin of 2,048 subtables only with compaction
+(1,990 subtables); K = 4 fails on both counts (Proposition 8). The result that compaction saves subtables but not bytes is
+measured [research/v3-compact.md; D62].
+
+**C8. Subtable order as a performance lever** (Chapter 4 §4.16).
+Ordering the subtables of mutually exclusive rules by measured frequency made division 30 to 50% faster on short dividends
+(`1000/37=`: 845 to 495 µs) and about 28% faster on a 20-digit dividend, with output identical to v3.1. A static check shows that all
+12,061 reordered pairs cannot match the same glyphs [D63; research/RT9-order.md].
+
+**C9. The shipped-font hazards of glyph names** (Chapter 6, Chapter 7 §7.2.4).
+Repeated post names break PostScript printing (91 of 142 runs wrong) and Apple FontValidator; no names break PDF text from Safari
+and Firefox (178 mismatches). Unique short names `uXXXX.<n>` work and keep about 1.4 to 2.1 KB of a 4 KB saving [D62;
+research/RT8-names.md].
+
 **Methodological contribution (not in PLAN §9).** The verification method is itself a result worth reporting
 (Chapter 5): every font is classified as abort-exact or fail-closed and never unsafe, with forced aborts and a
 negative control that must still report the old font as unsafe (790 wrong of 21,636 aborted shapings in the latest run) [D33; D37;
@@ -225,6 +280,23 @@ the text inert; the + / − engine is proven for operands up to 8 digits relativ
 wrong, 20,237 of 20,237 reachable mappings. Real Safari and DirectWrite were not run. Chapter 4 §4.14 describes the
 mechanisms and Chapter 5 §5.3.1 gives the figures. The tables above describe v2.1.
 
+**v3.1 and v3.2 (released 2026-12-24; D62, D63).** The state of the font that this thesis describes, from
+`docs/releases/v3.2.md`:
+
+| Operation | Example | Limit |
+|---|---|---|
+| Add, subtract | `129+871=` gives `1000`; chains of 2 to 4 operands, a signed first operand | each operand up to 160 integer and 8 fraction digits; tiered rods (v3.0) |
+| Multiply | `12*34=` gives `408` | A and B 1 to 20 digits |
+| Divide | `1000/37=` gives `27.0̅2̅7̅`; `1000/123=` gives `8.1̅3̅0̅0̅8̅`; `ss02` gives `8r16` | A up to 20 digits, B up to 3 digits (K = 3). A decimal that neither ends nor repeats in 8 digits is cut, not rounded, and marked `…` |
+| No result | `=?` | a divisor of 4 or more digits shows nothing, and over 3 digits a bare `=` |
+
+Sizes (Regular): 4,126 glyphs, 164 lookups (54 top-level), 1,990 subtables (Strict 1,991), GSUB 317,464 B, TTF 491,696 B, WOFF2
+59,832 B. Timing (uharfbuzz, medians): `129+871=` 68 µs, `1000/37=` 495 µs, `1/97=` 484 µs, `1000/123=` 475 µs. Worst CoreText
+growth 63.2 times (target 64, cap 128). Verification: `test_div_v2` 150,110 of 150,110 in Regular and Strict; forced aborts, 93,110
+cuts and 0 WRONG / MISLEADING / FALSE_MARK in grid-b's sample; the proof re-run on the shipped Regular (n = 8, 192 shapes, 97 s); the
+full suite `run_all.sh --parallel` with real Safari ALL GREEN, 0 SKIPPED, 22 steps, 4,099 s. Not run: Windows DirectWrite. The
+tables above in this section describe v2.1 or v3.0 where they say so.
+
 ## 1.7 Reading guide
 
 | Chapter | Contents | Read it if |
@@ -234,7 +306,7 @@ mechanisms and Chapter 5 §5.3.1 gives the figures. The tables above describe v2
 | 4 Constructions | position tags and rods, the adder, signs, multiplication grid, division by one digit, abort classes, decimals and chains | you want to know how the font works |
 | 5 Implementation and verification | build toolchain, the two shipped fonts, test strategy, engine matrix, canaries, results | you want to know how much to trust the font |
 | 6 Engine limits | the 26-row table of limits and disagreements, sanitizer, budgets, CoreText, run splitting | you ship fonts or maintain a shaping engine |
-| 7 Ethics and dual use | accessibility, deception, the proposal that validators flag fonts that insert digits | you evaluate risk |
+| 7 Ethics and dual use | accessibility, deception, the print-path hazard of glyph names, `=?` as a design for honesty, the proposal that validators flag fonts that insert digits | you evaluate risk |
 | 8 Conclusion and open problems | what was shown and not shown, limits, open problems, lessons | you want the summary or a research topic |
 
 Two routes through the thesis: a reader interested in the theory reads 2, 3, then the first half of 4 and Section

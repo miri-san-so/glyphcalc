@@ -6,22 +6,26 @@ Scope note. The research question is about the computational model and resource 
 shaping engines, and where those engines disagree. The calculator font is the benchmark workload, not a
 product claim [PLAN §8; RT3-14 in research/DECISION-LOG.md].
 
-Convention. Placeholders of the form `[[v2: ...]]` mark results that do not exist yet; numbers are those of
-the v2.0 release (main 5d98de4, D54 verified) unless marked D43, 80d0e45 or RC. Claims carry a source in brackets: `[research/05 §4.1]` is a research file and
+Convention. Numbers are those of the v3.2 release (tag `v3.2`, main 9158fcb, Version 3.200; D54 to D63) unless marked
+v2.0, v3.0, v3.1, D43, 80d0e45 or RC. Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. Claims carry a source in brackets: `[research/05 §4.1]` is a research file and
 section, `[D29]` is a DECISION-LOG entry, `[RT3-6]` is a red-team objection.
 
 Status of the chapters in this folder:
 
 | Chapter | File | Status |
 |---|---|---|
-| 1 Introduction | `01-introduction.md` | drafted |
-| 2 Background and prior art | `02-background.md` | drafted |
-| 3 Model and theorems | `03-model-and-theorems.md` | drafted |
-| 4 Constructions | `04-constructions.md` | drafted; Sections 4.2 to 4.10 at 80d0e45 with release-candidate notes, Section 4.11 (decimals, signed first operand, chains) at the v2.0 release candidate 26f049f; totals to confirm after D54 |
-| 5 Implementation and verification | `05-implementation-and-verification.md` | drafted (numbers are the v2.0 release, D54 verified; DirectWrite placeholder remains) |
-| 6 Engine limits | `06-engine-limits.md` | drafted |
-| 7 Ethics and dual use | `07-ethics.md` | drafted |
-| 8 Conclusion and open problems | `08-conclusion.md` | drafted (v3.0 released; red-team rounds through RT7 described; D54 and D60 fixes adopted) |
+| 1 Introduction | `01-introduction.md` | drafted; summary, contributions C5 to C9 and the v3.2 state added |
+| 2 Background and prior art | `02-background.md` | drafted; Section 2.6 (formats, sanitizer, budgets, `post` names) added for v3 |
+| 3 Model and theorems | `03-model-and-theorems.md` | drafted; Section 3.11 (the formal proof of + and −) and Section 3.12 (division capacity, Proposition 8) added |
+| 4 Constructions | `04-constructions.md` | drafted to Section 4.11 at v2.0; Sections 4.12 to 4.16 (tiered rods, the `=?` mark, the division grid, compaction, subtable order) are being written by another agent |
+| 5 Implementation and verification | `05-implementation-and-verification.md` | drafted at v2.0 (D54); the formal proof, the red-team history and reproducible builds are being added by another agent; DirectWrite placeholder remains |
+| 6 Engine limits | `06-engine-limits.md` | drafted at v2.0; owned by another agent for v3 |
+| 7 Ethics and dual use | `07-ethics.md` | drafted; Section 7.2.4 (print-path hazard, `=?`, hidden characters) added for v3 |
+| 8 Conclusion and open problems | `08-conclusion.md` | updated to v3.2: results 12 to 16, negative results (Section 8.2.1), open problems 8 and 9, v3.1 and v3.2 paragraphs, red-team round 4 (RT8, RT8-N, RT9) |
+
+**Assembly.** The full thesis is built by `thesis/build_thesis.py`. It concatenates `00` to `08` into `thesis/build/thesis.md` and
+renders `thesis/build/thesis.html` with a table of contents. Run `python3 thesis/build_thesis.py` (add `--check` to print the
+sizes). `thesis/build/` is not committed.
 
 ---
 
@@ -33,12 +37,16 @@ Status of the chapters in this folder:
   resource limits, and where do they disagree? [RT3-14; PLAN §9 item 4]
 - Why arithmetic: it is a benchmark workload that needs carries (a right-to-left dependency) and column
   alignment (a variable-distance dependency) [D1, D2].
+- What v3.2 does: + − × ÷ with divisors of up to 3 digits, exact decimals with a bar, `=?`, the proof of + and −, and the red teams
+  RT1 to RT9 [docs/releases/v3.2.md].
 - Honest scope: width-N, not arbitrary precision; not Turing complete; no speed claim [PLAN §9 "Not claimed"].
 - Contributions, stated in the narrowed form (see the list below), each with a pointer and its evidence.
 - What the artifact does today (capability table), and a reading guide.
 
 ## Chapter 2. Background and prior art
 
+- For v3 (Section 2.6): subtable formats 1, 2 and 3 and Extension lookups, the sanitizer limits, the op budgets, and the
+  `post` table with glyph names in PDF and PostScript text [research/v3-compact.md; research/01 §7; RT8-N].
 - The shaping pipeline: runs, cmap, GSUB stages, lookup order, GPOS, drawing.
 - The GSUB lookup types used (1, 2, 3, 6, 7, 8), lookup flags and GDEF classes as "views".
 - Prior art with honest positioning: Skala 2010, Johnson 1972, Kaplan and Kay 1994, Chandlee et al.,
@@ -53,6 +61,8 @@ Status of the chapters in this folder:
 - Hypotheses: bounded nesting [RT3-6], finite glyph alphabet, one shaping run, no budget exhaustion.
 - Lookup semantics (table of types), views, resource measures.
 - Theorems 1 to 4, Lemma 5, the raster-scan lemma, each with its status label and a proof or sketch.
+- The formal proof of + and −, its trust base and what it does not cover (Section 3.11; D59).
+- The division capacity bound: K ≤ 3 under the 64-times growth target, Proposition 8 (Section 3.12; research/v3-compact.md §2.1).
 - Conjectures and open problems.
 
 ## Chapter 4. Constructions (drafted: `04-constructions.md`)
@@ -128,7 +138,9 @@ Status of the chapters in this folder:
   [PLAN §4; research/05 §7, §8].
 - v3.0 released 2026-12-24 (D56 to D61): tiered rods (W1 = 20), `=?`, ÷ by two digits (K = 2), the keycap fix and the proof
   re-run, with RT6/RT7 (ch4 §4.14, ch5 §5.3.1, ch6 §6.3.6, ch8 §8.5 and §8.7).
-- Future work: ÷ by three or more digits, precedence, brackets, the long-tier proof at W = 160, DirectWrite.
+- v3.1 (D62): K = 3, trims, compaction, unique glyph names. v3.2 (D63): frequency subtable order, division 30 to 50% faster.
+  Negative results: K = 4, the divisor-sized grid, shared names, post format 3, compression limits (Section 8.2.1).
+- Open: DirectWrite; precedence and brackets; the multi-board fallback; a formal proof for × and ÷; the long-tier proof at W = 160.
 - What was not shown, platform limits, limits of the tests, lessons (D32, D37, D38, D42, D51), and the two
   red-team rounds on the finished fonts (RT4: D48 to D51; RT5: D54, verified; RT6 and RT7 on v3: D60).
 
@@ -160,10 +172,21 @@ Status of the chapters in this folder:
    - run-splitting rules in each browser
    - the spec's silence on backtrack semantics.
 
+5. **A formal proof of + and −** for operands of up to 8 digits, relative to a validated model of HarfBuzz 15.0 (D59; Chapter 3
+   §3.11, Chapter 5).
+6. **Multi-digit division with exact decimals in GSUB**: divisors of up to 3 digits, the repetend barred, or 8 cut digits and `…`
+   (D58, D62; Chapter 4 §4.14).
+7. **The sanitizer subtable budget as the binding resource**: K = 3 fits only with trims and compaction, K = 4 does not
+   (Proposition 8; Chapter 3 §3.12, Chapter 4 §4.15).
+8. **Subtable order as a performance lever**: frequency order gave 30 to 50% faster division with identical output (D63;
+   Chapter 4 §4.16).
+9. **The shipped-font hazards of glyph names**: repeated post names break PostScript printing and Apple FontValidator, no names
+   break PDF text; unique names work (D62, RT8-N; Chapter 6, Chapter 7 §7.2.4).
+
 Not claimed: Turing completeness (it is not), arbitrary-size numbers (every font has a maximum N), speed
 (both designs take Θ(N²) time for full-width inputs; constant passes buy robustness inside the limits).
 
-[PLAN §9. Reproduced verbatim except that "128×" is written "128x", "Θ(N²)" is kept, and the bullet "7-pass multiplication" is replaced by the shipped D43 grid, with the 7-pass prototype marked as superseded (Chapter 1 §1.5, C2; Chapter 4 §4.6).]
+[Items 1 to 4: PLAN §9. Items 5 to 9 are added for v3.0 to v3.2 from D59, D62 and D63 and are not in PLAN §9. Items 1 to 4 reproduced verbatim except that "128×" is written "128x", "Θ(N²)" is kept, and the bullet "7-pass multiplication" is replaced by the shipped D43 grid, with the 7-pass prototype marked as superseded (Chapter 1 §1.5, C2; Chapter 4 §4.6).]
 
 Notes for the author on this list:
 

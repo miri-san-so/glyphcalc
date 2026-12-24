@@ -25,3 +25,6 @@ glyphcalc/build/webkit_pdf
 
 # RT4 attack harness scratch (generated fonts and pages)
 research/artifacts/rt4/tmp/
+
+# Assembled thesis (python3 thesis/build_thesis.py)
+thesis/build/

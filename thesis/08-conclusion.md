@@ -2,9 +2,10 @@
 
 Source convention as in Chapter 1: `[research/NN §x]`, `[Dn]` (DECISION-LOG), `[RTn-m]` (red team),
 `[PLAN §x]`, `[v2 §x]` and `[v3 §x]` (`docs/versions/`). Status labels are those of Chapter 3 and are copied,
-not upgraded. `[[v2: ...]]` marks results that do not exist yet. Numbers are those of the v2.0 release
-(main 5d98de4: D43 plus D49 to D54) unless marked D43, 80d0e45 or RC; the second red team's fixes (D54)
-are in them.
+not upgraded. `[[v2: ...]]` marks results that do not exist yet. Numbers are those of the v3.2 release
+(tag `v3.2`, main 9158fcb, Version 3.200; D54 to D63) unless marked v2.0, v3.0, v3.1, D43, 80d0e45 or RC. Where a
+section below still describes an earlier release, it says so. Section references to Chapter 4 follow the new
+numbering: tiered rods 4.12, the `=?` mark 4.13, the division grid 4.14, compaction 4.15, subtable order 4.16.
 
 ---
 
@@ -27,6 +28,12 @@ which limits, and where they disagree (Section 1.2). The results, each with its 
 | 10 | A map of engine limits and disagreements | Findings, each labelled VERIFIED, SOURCED or INFERRED in Chapter 6 | 26-row table [Ch. 6 §6.1] | Ch. 6 |
 | 11 | The specification is silent on the behaviours that the constructions need (same-pass backtrack, context length caps, budget exhaustion, run splitting) | a finding about the standard | [RT3-8; research/04 §3 row 5; research/01 §7] | Ch. 3, 6 |
 
+| 12 | The `+` and `−` engine is proven for every bare line with operands of up to 8 digits, relative to a validated model of HarfBuzz 15.0 | PROVEN under the model, for shapings that complete (trust base in Ch. 3 §3.11) | symbolic simulation over decision diagrams; 7.0 × 10¹⁷ inputs in 77 to 102 CPU-seconds on the W = 8 test build; model checked on 19.7 million final buffers, 0 disagreements; 7 planted defects and the review's 7 mutants refuted; shipped v3.2 Regular proven at n = 8 (192 shapes, 97 s) [D59; research/v3-proof.md; docs/releases/v3.2.md] | Ch. 3 §3.11, Ch. 5 |
+| 13 | Division by up to 3 digits with exact decimals in `GSUB`: the repetend is barred, or 8 digits are cut and `…` shown; `ss02` shows the remainder form | VERIFIED-EMPIRICALLY | `test_div_v2` at K = 3, 150,110 of 150,110 lines in Regular and in Strict; every A / B with A and B in 0..999, plain and `ss02`, 2,000,000 of 2,000,000; RT8 checked about 530,000 division shapings against Fraction, 0 WRONG; worst growth 63.2 times against a 64-times target [D58; D62; D63] | Ch. 4 §4.14 |
+| 14 | The sanitizer subtable count, not growth alone, is the binding resource of the division grid: K = 3 fits only with trims and compaction (1,990 of 2,048 subtables per walk, 8 walks), and K = 4 loses a walk | PROVEN for the growth part (Prop. 8, Ch. 3 §3.12); MEASURED for the subtable counts | 2,157 subtables without compaction, 2,082 at K = 4 with both [research/v3-compact.md §2.2; D62] | Ch. 3 §3.12, Ch. 4 §4.15 |
+| 15 | Subtable order is a performance lever: ordering the subtables of mutually exclusive rules by measured frequency makes division 30 to 50% faster on short dividends with identical output | VERIFIED-EMPIRICALLY; the exclusion of every reordered pair is shown by a static check | 12,061 reordered pairs cannot match the same glyphs; about 900,000 intermediate glyph streams and 693,660 cuts per font on five HarfBuzz versions identical to v3.1; `1000/37=` 845 to 495 µs; a 20-digit dividend about 28% faster; RT9 verdict SHIP [D63; research/RT9-order.md] | Ch. 4 §4.16 |
+| 16 | Glyph names in a shipped font are a hazard: repeated post names break PostScript printing (91 of 142 runs wrong) and Apple FontValidator; no names break PDF text from Safari and Firefox (178 mismatches); unique names `uXXXX.<n>` work | MEASURED (PostScript text; the drawn output is simulated) | RT8-N; invariants 4c and 12 and a PostScript test added; Apple FontValidator 0 failures and 0 warnings on all three TTFs [D62; research/RT8-names.md] | Ch. 6, Ch. 7 §7.2.4 |
+
 The multi-board fallback for engines that cap context was built and verified (13 configurations on HarfBuzz and
 CoreText; exhaustive at W = 3 with 3 boards, 2,464,200 cases) and gave a speed gain of only 1.1 to 1.4 times at
 full width. It is insurance, not a result about the engines tested [D33; research/08 §6A; v3 §2.5].
@@ -34,9 +41,12 @@ full width. It is insurance, not a result about the engines tested [D33; researc
 The statement in the title of the project, "a font that does arithmetic", is true in a bounded sense: for
 operands within the widths of Section 1.6, in the engines and versions tested, the fonts produced the answer or
 no answer on every input in the suites. It is not a statement about all inputs or all hosts. One slice is
-stronger: for + and − on a bare line with operands of up to 8 digits, the shipped v2.0 and v2.1 fonts are PROVEN
-correct for every input, relative to a model of HarfBuzz 15.0 that was validated by testing and for shapings that
-complete [Ch. 5 §5.6.1; research/v3-proof.md; draft D59].
+stronger: for + and − on a bare line with operands of up to 8 digits, the shipped v2.0, v2.1 and v3.2 fonts (and v3.0 and
+v3.1 at n = 3 and n = 8) are PROVEN correct for every input, relative to a model of HarfBuzz 15.0 that was validated by
+testing and for shapings that complete [Ch. 3 §3.11; Ch. 5 §5.6.1; research/v3-proof.md; D59]. The released font also
+divides by up to three digits and the promise of D51 holds for it: an expression shows its correct result, nothing
+(usually `=?`), or pending blocks, never a number that is not its result. That promise is VERIFIED-EMPIRICALLY (RT6 to RT9
+found a few WRONG cases, all fixed or documented as host limits, and none on the released division and reorder work), not proven [docs/releases/v3.2.md].
 
 ## 8.2 What was not shown
 
@@ -51,7 +61,7 @@ Collected so that the summary cannot be read more strongly than the evidence:
 - **No formal verification beyond + and − on a bare line.** Corollary 2c says that equivalence of rational
   transductions is decidable, so verification for all inputs up to N_max is possible in principle. It was done
   only for that slice, up to 8-digit operands, relative to a HarfBuzz 15.0 model and for completed shapings
-  (Ch. 5 §5.6.1); x, ÷, text around the expression, aborts and other engines were not verified [RT3-10;
+  (Ch. 3 §3.11, Ch. 5 §5.6.1); × and ÷, text around the expression, aborts and other engines were not verified [RT3-10;
   research/05 §2; v3 §2.4]. Elsewhere, verification is bounded and statistical: exhaustive for small N (all
   2,464,200 add and subtract cases at W = 3; every 3-digit by 2-digit product), random and structured above that,
   with a rule-coverage report [D31; D43].
@@ -75,6 +85,33 @@ Collected so that the summary cannot be read more strongly than the evidence:
   findings (Section 8.7). D54 fixed the misreads; documented residuals: an uncovered character (CJK, emoji) still
   ends the run (`字 -3+5=` computes), Firefox's unsigned NBSP split (`1\u00a0000.5+1=` shows `1.5` in Regular), an
   8-letter word look-back, and `(2+3) = 5+1=`.
+
+### 8.2.1 Negative results of v3
+
+These are results that say "this does not work", each with its measurement. They are as much part of the contribution as
+the constructions [docs/releases/v3.1.md, v3.2.md; D62; D63].
+
+- **K = 4 does not fit.** Division by four digits is 72.4 times in growth with every trim that was built (MEASURED) and 64.8
+  times with the one further trim costed on paper (ESTIMATE), against a target of 64, and 2,082 subtables lose the eighth
+  sanitizer walk. A divisor of four or more digits shows nothing, and over 3 digits a bare `=` and not `=?` (RT8 K3)
+  (Ch. 3 §3.12).
+- **The divisor-sized grid was not built.** A separate K = 2 grid needs 2,422 subtables, over 2,048 (6 walks, not 8). A K = 2
+  dummy column inside the K = 3 grid fits (1,991 subtables) but gains only 3 to 4% for 44 glyphs and +0.6 KB. Blocks sized to
+  the divisor are infeasible, because CASCADE and FILL_B read at the row stride, no ignore flag can hide a column, and narrow
+  copies need about 760 more subtables (ESTIMATE) [D63; research/grid-a.md and grid-b.md, cited through D63 and
+  docs/releases/v3.2.md].
+- **Shared glyph names were rejected.** They save about 4 KB of WOFF2 and break PostScript output (91 of 142 runs wrong) and
+  Apple FontValidator [RT8-N; D62].
+- **Post format 3 (no names) was rejected.** It saves 5.1 to 5.4 KB of WOFF2 and breaks PDF text from Safari and Firefox
+  (178 mismatches; PDFKit 0 of 31 lines survive) [D62; research/v3-size.md].
+- **Compression limits.** No GSUB rewrite that keeps shaping identical makes the WOFF2 noticeably smaller. The best was
+  −168 B (0.3%, unwrapping Extension lookups, not recommended); subtable merges cost +52 to +828 B because Brotli
+  compresses many similar small subtables about as well as fewer large ones. Compaction pays in subtables, not in bytes:
+  −148 subtables at K = 2 for +660 B. Differences under 1% are noise [research/v3-compact.md §0, §1.2].
+- **Class-based Type 8 does not exist.** Type 8 has only format 1, so its passes cannot be merged by class; turning a Type 8
+  pass into a forward Type 6 would break the abort rule of D32 [research/v3-compact.md §1.2].
+- **No speed claim even after v3.2.** The division is now 30 to 50% faster than in v3.1 and faster than in v3.0 (`1000/37=`
+  about 495 µs against about 620 to 640 µs), which is still the cost of Θ(N²) shaping (Section 8.2) [D63].
 
 ## 8.3 Limits of the artifact and of the evidence
 
@@ -152,22 +189,32 @@ would settle it.
    adder at W = 3, cross-check with `uharfbuzz` on all shapings, and if that is out of reach state the result as
    bounded exhaustive testing [RT3-10; research/05 Corollary 2c; v3 §2.4]. Partly solved for + and −: the product
    construction provably needs ≥ 10^W states, but symbolic simulation per layout proves the adder up to 8-digit
-   operands relative to a validated HarfBuzz 15.0 model (Ch. 5 §5.6.1). Open: x, ÷, context, other engines.
+   operands relative to a validated HarfBuzz 15.0 model, re-run on the shipped v3.2 Regular font (Ch. 3 §3.11,
+   Ch. 5 §5.6.1). Open: a formal proof for × and ÷ (the product digits have no small decision diagram, v3 §2.4), proof
+   with budgets and aborts, with text around the expression, and on other engines.
 6. **Subregular classification.** RT3 lists an exact classification of each lookup type in the subregular
    hierarchy (Chandlee et al.) as a candidate result. A type 6 lookup with backtrack and no lookahead is an
    output strictly local rule. Not attempted [RT3-3; Ch. 2 §2.4].
 7. **Escape from the ops budget by stride.** Spans over 255 are not charged in HarfBuzz 12.0 to 15.1, so a stride
    of at least 256 might avoid the multiplier grid's budget limit. CONJECTURED, engine-version specific
    [research/05 §6.3].
-8. **Write-up debts in the theory** (not open mathematically, open as text): Theorem 1's handling of nested type
+8. **Precedence and brackets.** `2+3*4=` and bracketed expressions are design only. A register per product term and an
+   additive chain over fixed registers is CONSTRUCTED on paper, and brackets of depth up to 2 are a design. Each term
+   multiplies glyph growth, which the division grid already pushes to 63.2 times against the 64-times target, and the
+   sanitizer margin is 58 subtables below 2,048 [research/05 §7, §8; docs/versions/v3.md; D62].
+9. **The multi-board fallback.** Built and verified as insurance for engines that cap context (Section 8.1), and left
+   archived. Whether it is needed depends on the DirectWrite study of problem 4 [D33; research/08 §6A].
+10. **Write-up debts in the theory** (not open mathematically, open as text): Theorem 1's handling of nested type
    2 lookups; the three steps flagged after Theorem 4 (nested lookups add no information beyond the match span;
    lineage order with insertions inside a straddling match; the "+1" in log2(G + 1)); spot-checking of the
    references marked "from memory" [Ch. 3 author notes].
 
 ## 8.5 Future work: the v3 directions
 
-From `docs/versions/v3.md`. Multi-digit division (K = 2), tiered rods and `=?` are in v3.0 (released)
-(below). The items still in the table are not in any font, and every item carries a stated engine-budget risk and a
+From `docs/versions/v3.md`. Multi-digit division (K = 2 in v3.0, K = 3 in v3.1), tiered rods and `=?` are in the
+released fonts (below), and v3.2 reordered the division subtables for speed. The rows of the table below that name K = 2
+are kept as the plan was written; the released state is in the paragraphs after the table. The items still in the table
+are not in any font, and every item carries a stated engine-budget risk and a
 result that would decide it. The first step is a measurement, not a build [v3 §3].
 
 | Item | Idea | Status | The risk named in v3 | What decides it |
@@ -202,6 +249,21 @@ against a 64-times target). Chapter 4 §4.14 gives the constructions, Chapter 5 
 the proof re-run. Real Safari and DirectWrite were not run on it. What stays future work: division by three or more
 digits (it needs a restructured grid; at K = 3 the grid exceeds the growth target), precedence, brackets, a proof of
 the long tier at W = 160, and a cheaper MUL_CSA for the O(q N²) cost of products [v2 §12; research/v2-multiply §7].
+The v3.0 statement that division by three digits needs a restructured grid was met in v3.1.
+
+**v3.1 (released 2026-12-24, tag `v3.1`, D62).** Division takes a divisor of up to three digits (K = 3), with the display
+unchanged. Two trims (A is not padded; no dividend glyph in any phase) bring the worst growth from 68.8 to 63.2 times, and
+GSUB compaction (merged Type 8 subtables, Type 6 format 3 runs turned into format 2) brings the font from 2,157 to 1,990
+subtables, which keeps 8 sanitizer walks. Compaction changes no shaping (911,565 shapings, 0 differences; 182,741 cuts on six
+engines, 0 differences). Every hidden glyph gets a unique short name `uXXXX.<n>`. The cost was division about 35% slower, because
+two-digit divisions run on the three-digit grid [D62; docs/releases/v3.1.md]. Regular WOFF2 is 59,720 B.
+
+**v3.2 (released 2026-12-24, tag `v3.2`, D63).** The subtables of KDIV_CASCADE and KDIV_FREAD are ordered by measured
+frequency inside groups of mutually exclusive rules. The output is identical to v3.1 and the v3.1 slowdown is gone: `1000/37=`
+845 to 495 µs. Fonts are Version 3.200: 4,126 glyphs, 164 lookups, 1,990 subtables, Regular WOFF2 59,832 B. The full suite
+with real Safari is ALL GREEN, 22 steps, 4,099 s; the proof was re-run on the shipped Regular font; RT9 said SHIP
+[docs/releases/v3.2.md]. Still not run: Windows DirectWrite. What is next in the sources: the DirectWrite check, optional
+removal of the COPY null-slot cost (+22 µs) and the shared K = 2 dummy column (3 to 4%) [D63].
 
 ## 8.6 Lessons
 
@@ -335,6 +397,17 @@ RT7-rc.md; D60]. The new engines held. What the rounds found:
 The lesson repeats the earlier rounds. The arithmetic and the new engines held; the failures were again in what the
 engine treats as part of the expression, and the shared oracle again hid one of them (Section 8.6).
 
+**Round 4 (RT8, RT8-N, RT9) on v3.1 and v3.2.** RT8 attacked three-digit division: about 530,000 division shapings checked
+against Fraction (an exhaustive 440,000 of 1- to 2-digit A by 3-digit B among them), 323,198 per-op cuts on 4 engines, 115,575
+output-cap stops and 147,530 compaction comparisons, with 0 WRONG, 0 FALSE_MARK and 0 MISLEADING; its doc findings were that
+fractions with a three-digit denominator compute (`1/128= inch`, K1), a divisor over three digits shows a bare `=` (K3), and
+the worst growth and the HarfBuzz 2.x line limits changed (K4, K8) [research/RT8-k3.md; D62]. RT8-N rejected the shared glyph
+names that the v3.1 plan had approved (Section 8.2.1; Ch. 7 §7.2.4). RT9 attacked the subtable reorder: a static check that
+all 12,061 reordered pairs are disjoint (a planted overlap is caught), 693,660 per-op cuts per font on five HarfBuzz versions
+identical to v3.1, CoreText 3,580 of 3,580, and the verdict SHIP [research/RT9-order.md; D63]. Both reports show the same
+pattern as before: the arithmetic held, and the failures were in the surroundings (names, order, documentation). The
+reproducible builds and the full red-team history are in Chapter 5.
+
 What the first two rounds show together: the arithmetic held under attack in both rounds; the failures were in what
 counts as an expression and in what an engine does after it gives up. Both are places where the specification
 says nothing (Chapter 6 §6.10).
@@ -343,7 +416,7 @@ says nothing (Chapter 6 §6.10).
 
 A font is a fixed cascade of finite-state passes whose reach is bounded only by what the engine lets a rule look
 at. That is enough to add and subtract chains of up to four numbers of up to 160 integer and 8 fraction digits,
-and to multiply numbers of up to 20 digits,
+to multiply numbers of up to 20 digits, and to divide by a number of up to three digits with an exact decimal,
 inside HarfBuzz and CoreText as they ship, and it is provably not enough to add numbers of every length. Between
 those two statements lies the work of this thesis: the model in which the second statement is a theorem, the
 constructions that make the first true, and the list of places where the engines stop, silently, before the
@@ -352,6 +425,22 @@ mathematics does.
 The most durable result may not be the calculator. The engines accept fonts whose behaviour depends on budgets
 that the specification does not mention and that differ by version, and a font can be built to show different
 text from the one that was typed. The calculator makes both facts measurable, and Chapters 6 and 7 record what
-was measured and what follows from it. What remains is to run the same fonts on DirectWrite, to decide whether
-the verification can be made a proof, and to find out whether the two open bounds on addition and multiplication
+was measured and what follows from it. What remains is to run the same fonts on DirectWrite, to extend the proof that now covers + and − to × and ÷, and to find out whether the two open bounds on addition and multiplication
 are the truth or only the limit of the constructions found so far.
+
+---
+
+## Author notes for the v3.2 update
+
+- Rows 12 to 16 of Section 8.1 and Section 8.2.1 compile statements from D59, D62, D63, `docs/releases/v3.1.md`, `v3.2.md`,
+  `research/v3-compact.md`, `research/RT8-names.md` and `research/RT9-order.md`. `research/grid-a.md` and `grid-b.md` are
+  cited by D63 and the v3.2 release notes but are not in this checkout at v3.2; their numbers (2,422 subtables; 3 to 4% for
+  44 glyphs; about 760 subtables) are taken from those two documents' summaries.
+- "Row 13" evidence combines `test_div_v2` (D62, D63) and RT8's Fraction check; the 2,000,000 figure is grid-b's own exhaustive run
+  from the v3.2 notes.
+- The sentence in Section 8.2.1 that K = 4 misses "the target and the 8-walk margin" distinguishes two constraints; the sources
+  list both, and calling the eight walks a margin is an inference (Ch. 3 §3.12).
+- Table rows in Section 8.5 still mention K = 2 and v3.0 status, as the plan was written; the paragraphs after the table are
+  the current state.
+- Older figures in Sections 8.1 to 8.3 (D54 numbers: 290,447 cases, 13,611 mappings, 169-rod frames) describe the v2.0 release and
+  were not recomputed for v3.2. The v3.2 suite figures are in `docs/releases/v3.2.md`.
