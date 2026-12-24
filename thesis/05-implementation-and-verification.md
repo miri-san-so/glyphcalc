@@ -2,7 +2,7 @@
 
 Source convention: `[research/NN §x]` is a research file and section, `[Dn]` a DECISION-LOG entry, `[RTn-m]` a
 red-team objection, `[report: name.json]` a file in `glyphcalc/tests/reports/`, `[stats: name]` a file in
-`glyphcalc/build/`. Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. The D54 totals in Section 5.3 are the orchestrator's verified figures. The constructions
+`glyphcalc/build/`. No `[[...]]` placeholder remains in this chapter: the one result that does not exist, DirectWrite, is stated as not run (Section 5.2.13). The v3.2 totals in Section 5.3 are read from the report files. The constructions
 themselves (what each lookup computes and why) belong to Chapter 4. The engine limits that the tests are built
 around belong to Chapter 6, and this chapter refers to them instead of repeating them.
 
@@ -11,15 +11,21 @@ correctly? The second question is the harder one. A font cannot be run under a d
 that the author does not control, and most of its failure modes are silent (Chapter 6, Section 6.1). So the
 chapter spends more space on the test methodology and on what the tests cannot show than on the build.
 
-Numbers in this chapter are the state of `main` at the v2.0 release candidate (RC, `26f049f`: D49 to D53 applied),
-read from the report files and the build statistics. The reports are the output of the orchestrator's uninterrupted
-full re-run of `run_all.sh --no-safari` on `97d7099` (about 38 minutes, ALL GREEN, 2026-12-23) [D53]. The fonts of
-`97d7099` and of the RC are the same. I did not re-run the suite for this chapter. A number from the earlier D43
-build (main `80d0e45`, fonts built in `70b5a0f`) is marked "(80d0e45, D43)"; an unmarked number is an RC number.
+Numbers in this chapter are those of the **v3.2 release** (tag `v3.2`, commit `9158fcb`, released 2026-12-24) unless
+marked. Sections 5.1 and 5.2 were written at the v2.0 release and describe the generator and the test methods in v2.0
+terms. Where a v3.2 figure exists it is added and labelled "v3.2"; an unlabelled figure in those two sections is a v2.0
+figure (release candidate 26f049f, or D54 where the text says so). Section 5.3 gives the v3.2 results first and keeps
+the v2.0 and v3.0 tables below them as history. The v3.2 reports are the output of one full run, `sh tests/run_all.sh
+--parallel` with real Safari: ALL GREEN, 0 SKIPPED, 22 steps, 4,099 s wall on 8 worker slots, 2026-12-24
+[research/artifacts/v3.2/run_all-parallel-safari.log; docs/releases/v3.2.md]. I did not re-run the suite for this
+chapter. A number from the earlier D43 build (main `80d0e45`, fonts built in `70b5a0f`) is marked "(80d0e45, D43)".
 
-D54, the fixes for the second red-team round, is merged (`5d98de4`) and the figures in this chapter are the D54
-build's, verified by the orchestrator's full run of `sh tests/run_all.sh` (ALL GREEN, 2,415 s, real Safari included).
-D55 (v2.1, decimal division) is planned only; nothing has been built or measured for it.
+The release history since v2.0 is: v2.0 (D54), v2.1 (decimal division, D55), v3.0 (tiered rods, `=?`, division grid with
+a divisor of 1 or 2 digits; D56 to D61), v3.1 (divisors of 3 digits, unique glyph names; D62) and v3.2 (division
+subtables in measured frequency order; D63) [docs/releases/v3.0.md, v3.1.md, v3.2.md]. Chapter 4 describes the
+constructions of each. Section 5.6 reports the formal proof of `+` and `-` and its re-runs on v3.0, v3.1 and v3.2.
+Section 5.2.16 tabulates the red-team rounds RT1 to RT9, Section 5.2.17 the reproducible build and Section 5.2.18 the
+glyph-ID map.
 
 ---
 
@@ -75,7 +81,7 @@ it is a limit on independence, which Section 5.2.3 returns to.
 
 ### 5.1.3 Glyph inventory
 
-The shipped fonts have **3,109 glyphs** [stats: all three fonts] (2,239 at 80d0e45, D43; D50 added 162, D51 one,
+The v2.0 fonts have **3,109 glyphs** [stats: all three fonts] (v3.0: 4,005 [docs/releases/v3.0.md]; v3.2: **4,126** [stats; docs/releases/v3.2.md]; 2,239 at 80d0e45, D43; D50 added 162, D51 one,
 D53 the chain glyphs, and D54 297 inert covered glyphs and look-alike points). The inventory has these groups:
 
 - the visible glyphs: digits, `+ − − * × / ÷ = r E`, printable ASCII, full-width digits, the space and its
@@ -133,6 +139,10 @@ Two lookups exist for the sake of verification and deployment, not computation:
 The display lookups BEADS, CAPS_LOWER and CAPS_UPPER do no arithmetic. CAPS_LOWER and CAPS_UPPER touch letters only,
 so that synthesized small caps cannot split a run and turn `0x10+1=` into a computed `11` [D49, C-2].
 
+**v3.2.** The program has 164 lookups, 54 of them top-level, and `rlig` holds 48 lookups, `ss01` one and `ss02` three
+[stats: GlyphCalc-LCD; docs/releases/v3.2.md]. The list of top-level lookups above is the v2.0 list; the v3 list
+(tiers, `=?`, the division grid) is in Chapter 4.
+
 ### 5.1.5 The three fonts
 
 | Font | Left boundary of an expression | Result drawn as | Special build steps |
@@ -152,6 +162,16 @@ syntax as the default and shipped Strict beside it [RT1-1]. Sizes [stats]:
 | Strict | 3,109 | 135 (26) | 642 | 1,769 | 169,642 | 328,488 | 35,448 |
 | LCD | 3,109 | 135 (26) | 639 | 1,766 | 169,202 | 328,276 | 35,540 |
 | Regular (80d0e45, D43, for comparison) | 2,239 | 97 (20) | 400 | 1,442 | 127,548 | 182,724 | 20,776 |
+| Regular (v3.0, for comparison) | 4,005 | 163 (54) | 2,042 | n/a | 303,168 | 492,356 | 58,592 |
+| Regular (v3.2) | 4,126 | 164 (54) | 1,990 | 3,582 | 317,464 | 491,696 | 59,832 |
+| Strict (v3.2) | 4,126 | 164 (54) | 1,991 | 3,585 | 320,470 | 494,740 | 60,100 |
+| LCD (v3.2) | 4,126 | 164 (54) | 1,990 | 3,582 | 317,464 | 492,264 | 59,772 |
+
+The first three rows are v2.0. The v3.0 and v3.2 rows are from `docs/releases/v3.0.md` and `docs/releases/v3.2.md`, the
+rule counts of v3.2 from D62 and the LCD stats file; a rule count for v3.0 is not in those sources. v3.2 has the same
+glyphs, lookups and GSUB bytes as v3.1 and differs from it only in the order of subtables inside two division lookups
+(Section 5.3.1; D63). At v3.2 the LCD font still shares Regular's GSUB byte for byte (317,464 B) and carries 33 COLR
+result glyphs [stats; run_all log].
 
 Regular and Strict contain no COLR table, because forced-colours mode in Chrome drops colour fonts for digits and
 the expression then splits [RT1-6]. Only Regular and Strict are tested in the main suites. **LCD is covered by
@@ -165,7 +185,8 @@ by a test, and some by neither. The table says which, because the answer matters
 80d0e45 (D43) three rows had no direct test. D45 added `tests/test_invariants.py`, which checks the structural
 invariants with fontTools on all three fonts, from the TTF and from the decoded WOFF2, and runs in `run_all.sh`
 right after OTS. It had 216 checks at D45, 282 after D49 and 288 at the RC, all passing [D45, D49, D51; report:
-invariants.json].
+invariants.json]. It has 390 at the v3.0 release candidate and 399 at v3.1 and v3.2, all passing
+[docs/releases/v3.0.md, v3.1.md; report: invariants.json].
 
 | Invariant | Source | Enforced by | Checked by |
 |---|---|---|---|
@@ -325,6 +346,23 @@ column-local, so a column rule is exercised by small cases and the long-distance
 by the length-pair and maximum-length suites. Chapter 4 gives the column-local argument. This is also the
 motivation for the formal route of Section 5.6.
 
+**v3.2 suites.** The same file now runs 471,988 cases for Regular and 472,033 for Strict, with 0 failures and 0 aborts
+[report: harfbuzz-{Regular,Strict}.json, `total_cases`]. Suites added since v2.0 include `rt5` (110), `rt6` (16) and `rt7`
+(27) for the red-team rounds, `div` (3,000), `div-decimal` (20,920) and `grid-merge` (6) for division; `exhaustive`
+(224,700) and `exhaustive-chain` (10,431) are unchanged. I could not recover the exact decomposition of the totals from the
+reports: the suite entries sum to 305,886 (Regular) and the rest comes from further checks in the same file (the
+remainder form, `bead_display`, the `hb-shape` sample, `feature_variants`) [report: harfbuzz-Regular.json]. A `qmark`
+check compares the `=?` mark with the oracle on 468,958 lines: 2,067 marks expected and 2,067 seen, none next to a
+result [same].
+
+**Division checks outside the run_all reports.** Two division results come from the grid studies, not from a file in
+`glyphcalc/tests/reports/`. `test_div_v2` at K = 3 passes 150,110 / 150,110 in Regular and in Strict (random 3,000,
+lengths 180, edges 57, overflow 60, multi 300, every divisor 1,980, exhaustive 134,200, context 1,980, `ss02` 8,353)
+[research/grid-b.md; docs/releases/v3.2.md]. Every A divided by every B with A and B in 0..999, plain and with `ss02`,
+passes 2,000,000 / 2,000,000 [docs/releases/v3.2.md, grid-b]. The grid-a study's exhaustive check of 1- to 3-digit A by
+1- to 3-digit B passes 134,200 / 134,200 [docs/releases/v3.2.md]. These are exhaustive over the stated 0..999 range; a
+dividend of up to 20 digits is covered by the random, length and context suites, as in Section 5.2.4.
+
 ### 5.2.5 CoreText cross-checks
 
 `tests/test_coretext.py` compiles a Swift program (`tests/coretext/ctbatch.swift`) that shapes all lines in one
@@ -434,6 +472,16 @@ the pre-D50 font on 15.2.0: 5,948 WRONG of 21,164 aborted shapings [report: abor
 fix the same per-op sweep on 15.2.0 gave 5,094 WRONG of 19,801 [D51]. A pending block is not a wrong number, but it is
 not a result either, so it counts as no result.
 
+**v3.2.** The forced-abort sweep on uharfbuzz 15.0 aborts 17,283 shapings in Regular (309 CORRECT, 16,920 NO_RESULT, 54
+PARTIAL, 0 PENDING, 0 WRONG) and 17,301 in Strict (273, 16,962, 66, 0, 0); both fonts are fail-closed
+[report: abort-safety-{Regular,Strict}.json]. With `=?` the classifier also counts MISLEADING (a mark that says no result
+beside a result) and FALSE_MARK (a mark beside a written answer): both are 0 [same, `qmark_states`]. The v1 control is
+still UNSAFE: 26,444 aborted shapings, 1,096 WRONG [report: abort-safety-v1-control.json]. The real-engine sweep runs 24
+sweeps (six versions, each with Regular, Regular `ss02`, Strict, Strict `ss02`) and cuts 382,889 shapings: 0 WRONG,
+0 MISLEADING, 0 FALSE_MARK. Pending blocks appear only on 15.2.0 (37,420 shapings) [report: abort-engines.json; the totals
+are my sums of its per-sweep entries]. The pre-D50 control font on 15.2.0 gives 6,198 WRONG [report:
+abort-engines-control.json]. The `qmark` and `ss02` classes are new since v2.0 (Chapter 4).
+
 ### 5.2.8 The HarfBuzz version matrix
 
 HarfBuzz changed its budgets across versions (Chapter 6, Section 6.3.1), and shipped products use different versions.
@@ -471,6 +519,14 @@ exactly that outcome; a partial or wrong line still fails [D52]. In the RC repor
 correct and 2 blank, in both fonts; every later version has 172 of 172 [report: hb-versions.json]. The accepted limit
 is documented, and the proposed remedy (tiered rods, D46) is v3 work and unbuilt in v2.
 
+**v3.2.** The matrix passes 12 of 12 version-font runs [report: hb-versions.json, verdict PASS]. Each version runs 5,048
+correctness lines in Regular and 5,092 in Strict, and the packed family is 172 / 172 on every version, 2.6.4 included. The
+tiered rods of v3.0 grow a packed `1+1=` 13.25 times (not 48.25), so the two blank lines that v2.0 accepted on 2.6.4
+(`blank_over_hb2_buffer_cap`) are gone [report; D56; Chapter 6, Section 6.3.2]. The worst sanitizer use (Regular, Strict)
+is 10.994% and 10.904% on 2.6.4, 5.88% and 5.843% on 3.4.0, 4.147% and 4.123% on 8.0.0, 11.0.0 and 14.2.1, and 4.158%
+and 4.135% on 15.2.0, against the limit of 25% [same]. On 2.6.4 the Arabic-script family keeps the v2.0 limit: the report
+tolerates 10 backwards-typed lines as WRONG [same; D41].
+
 ### 5.2.9 Sanitizer headroom
 
 `tests/measure_sanitizer_budget.py` measures the margin to the silent whole-GSUB drop in a different way from the
@@ -482,6 +538,11 @@ walks fit (40 at 80d0e45, D43): 621 (Regular) or 624 (Strict) subtables per walk
 of the cap [report: sanitizer_budget.json, sanitizer_budget-Strict.json]. The headroom shrank because the RC has 221 more
 subtables than the 80d0e45 build (D49 to D53). The matrix measures the byte budget on every version
 (Section 5.3). The two together bound both of the limits of Chapter 6, Section 6.2.
+
+**v3.2.** One full walk is 1,990 subtables in Regular and 1,991 in Strict, 12.15% of the cap, and eight walks still fit; the
+margin to the 2,048 that eight walks allow is 58 subtables [report: sanitizer_budget*.json; docs/releases/v3.2.md,
+Known limits]. At v3.0 a walk was 2,042 of 2,048 (Strict 2,045) [docs/releases/v3.0.md]. This margin is what bounded the
+division grid; Chapter 6, Section 6.11.1 tells the story.
 
 ### 5.2.10 Browser checks
 
@@ -526,6 +587,15 @@ macOS) build the layer from post glyph names, which D49 sets to the typed charac
 everything else. The extractor reads `/ActualText`. At the RC all three engines give 26 / 26 lines for Regular and 17 /
 17 for Strict [report: pdf-text.json]. The pre-D49 fonts give 94 mismatches, which is the negative control [D49]. A
 reader that ignores `/ActualText` (pdfminer, pypdf) shows NULs for Chrome PDFs, and no font can change that [D49].
+
+**v3.2.** The test page has 114 rows. Chrome 159 passes 114 / 114, Firefox 151 passes 112 / 112 and WebKit passes 103 / 103; **real
+Safari 17.6 passes 103 / 103** in the same run [report: browsers.json; run_all log]. Rows with a documented limitation
+are reported as known rows and not counted as passes, as before. The test page still sets `word-break: keep-all`. PDF text
+passes 31 / 31 lines in Regular and 21 / 21 in Strict in each of Chrome, WebKit and Firefox, and also through PDFKit; a
+PostScript leg converts the printed PDF with `cupsfilter` and checks that no `/CharStrings` key repeats (0 repeated, 0
+unresolved) [report: pdf-text.json; D62; Section 5.2.18]. Live typing has 0 genuine failures, 46 failures in the
+GLUE-less control, and 12 of 12 failures in the control that deletes the demo page's media rule
+[report: live-typing.json]. I could not recover the count of genuine cases from the report.
 
 ### 5.2.11 Canary, OTS and subsetting
 
@@ -601,6 +671,13 @@ observed (81.52%)**; **3,085 proven unreachable**; reachable coverage **13,611 /
 CONSTRUCTED (an argument with a test that fails if it is contradicted); the observation of every reachable mapping is
 VERIFIED-EMPIRICALLY.
 
+**v3.2.** Coverage defines 27,102 mappings; 20,696 are observed (76.36%) and 6,406 are listed as unreachable, so reachable
+coverage is 20,696 / 20,696 in both fonts, over 115,184 traced lines in Regular and 115,213 in Strict, 0 wrong, 0 aborted,
+`reachability_failures` 0, no length pair missing [report: coverage-{Regular,Strict}.json]. The coverage step is the
+critical path of the full run (3,079 s of 4,099 s) [run_all log]. The v3.0 release notes give 20,237 reachable and 6,412
+unreachable [docs/releases/v3.0.md]; the v3.2 report has the figures above. The unreachability arguments for the division
+grid are CONSTRUCTED in the sense of Section 5.2.12.
+
 ### 5.2.13 Windows and DirectWrite
 
 No DirectWrite result exists. DirectWrite is untested, for the RC as for every earlier build, and no data on it is in
@@ -612,7 +689,7 @@ decimal and chain lines [README]. The multiplication grid needs `IgnoreLigatures
 backtrack of 42 glyphs [D43]. The chain passes FETCH_1 to FETCH_4 need `IgnoreLigatures` on Type 8 lookups with
 backtracks of 172 to 175 glyphs, the longest in the font (Section 5.1.4). None of this has been checked there, and
 the 175-glyph backtracks are one more reason DirectWrite must be tested before any claim is made for Windows
-applications. The results will be a D-entry `[[v2: Windows DirectWrite results]]`.
+applications. **Status at v3.2: DirectWrite has still not been run.** The release notes say so ("Windows DirectWrite was not run"), D63 lists "the Windows DirectWrite check" as the next step, and the red-team rounds RT7, RT8 and RT9 each list DirectWrite as not covered [docs/releases/v3.2.md; D63; RT7-fix; RT8-k3; RT9-order]. The kit has had no results at any release. The thesis makes no claim for DirectWrite or for native Windows applications.
 
 ### 5.2.14 Performance measurements
 
@@ -640,6 +717,15 @@ machine (Section 5.5, item 9). These are measurements, not tests: no assertion d
 D43 are 0.33 ms for `512*512=` and 3.8 ms for 20 by 20 (80d0e45, D43); they were not re-measured for `+` and `−`. The
 performance claim is limited to "inside the limits"; the thesis makes no speed claim (Chapter 1). The cost of the chain
 passes is the price of the decimal and chain syntax [D53].
+
+**v3.2.** In-process medians from the v3.2 run, on a loaded machine and so not comparable with the v2.0 table above: a short
+sum 74.7 µs, a sum of two 20-digit operands 347.3 µs, a short subtraction 95.0 µs, a multiplication 502.0 µs,
+`512*512=` 430.8 µs, a 20-digit by 20-digit product 7,943.3 µs, division by one digit 97.9 µs, `17/5=` 32.8 µs and `22/7=`
+36.2 µs [report: harfbuzz-Regular.json, `median_shaping_microseconds`]. The release-notes timings are interleaved runs and
+more reliable: `1000/37=` 845 µs at v3.1 and 495 µs at v3.2 (about 41% faster; about 620 to 640 µs at v3.0), `1/97=` 668 to 484
+µs, `1000/123=` 835 to 475 µs, and `129+871=` 68 µs in both [docs/releases/v3.2.md, MEASURED]. RT9 repeated the comparison in 301
+interleaved rounds: `1000/37=` 41.6% faster, `17/50=` 50.3%, `999/999=` 33.6%, a 20-digit dividend over 999 27.6%, and the
+controls `1/7=`, `129+871=` and `512*512=` unchanged within 0.1% [RT9-order, H12, O1].
 
 ### 5.2.15 Red-team process
 
@@ -711,14 +797,189 @@ failed when one did not exist; the check now counts matches, and the step ran in
 - **Fixes are D54, merged and verified.** The fixes are on `main` (`rt5a-fix`, `ff9d695`, merged as `5d98de4`) and the
   orchestrator's full run on that commit was ALL GREEN. RT5 attacked the fonts of `97d7099`.
 
-Whether another round follows D54 is not recorded in the log. No red team has run on the D54 fonts, and the thesis
-does not claim one.
+Rounds followed after D54 (RT6 to RT9, Section 5.2.16). The sentence of the v2.0 text, that no red team had run on the D54
+fonts, no longer holds.
+
+### 5.2.16 Red-team methodology and history, RT1 to RT9
+
+**Method.** Each round gives one or more agents a named build and the instruction to break it. The attackers report;
+they do not fix. Reports are on branches (`rt6-tiers`, `rt6-div`, `rt7-rc`, `rt8-k3`, `rt8-names`, `rt9-order`) or in
+`research/`. Each report states a method (what was attacked, which engines, how many shapings), findings with an ID and a
+severity, and what was not covered. The orchestrator then decides each finding in a DECISION-LOG entry: fixed, documented as
+a host rule, or left as is [D60, D62, D63]. The severity words are the reports' own. From RT6 on, the attackers use the
+classes of the abort classifier (WRONG, MISLEADING, FALSE_MARK, MISREAD, COSMETIC, DOC) for what a reader would see.
+Every round from RT4 on used the real engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0 where it forced aborts.
+
+| Round | Target (build) | Method | Findings by severity | Fixes and dispositions |
+|---|---|---|---|---|
+| RT1 | v1 platforms and deployment | browsers, subsetting, notation misreads | run split gives a wrong answer in all three browsers; guard bypasses; forced colours | two fonts (Regular, Strict); `rt1_cases.py` [D18; RT1-1] |
+| RT2 | v1 robustness | six patched HarfBuzz versions | sanitizer budget and glyph order; Arabic double result | version matrix, packed and subsetting tests [RT2] |
+| RT3 | research and method | method review | coverage objection | outline decoder, coverage tracer, no-abort assertion [RT3-9, RT3-10, RT3-12] |
+| RT4 | v2 candidate, main 80d0e45 | misreads (A), engines (B), applications (C) | one WRONG on HarfBuzz 15.2 (F1); PDF text, small caps, vertical text, misreads | D49, D50, D51 [D48] |
+| RT5 | v2 RC, main 97d7099 | misreads of the v2 syntax (A), engines and applications (B) | 7 policy gaps (A1 to A7); 6 findings (B1 to B6); 481,283 per-op cuts, 0 WRONG | D54 |
+| RT6-A | v3-tiers at d1654fc (3,405 glyphs) | 106,256 lines per style against the oracle; 108,732 engine shapings; 315,863 per-op cuts; CoreText, Firefox, WebKit, PDF | 0 WRONG and 0 MISREAD caused by the tiers; A1 run split (WRONG-looking, documented); A2 keycap U+20E3 (WRONG-looking); A3 to A6 COSMETIC; A7 DOC | A2 fixed in v3.0; others documented [RT6-A; D60] |
+| RT6-B | v3-div at c3dc45b (grid K = 2, 4, 8) | 155,000 arithmetic lines; 770,969 per-op cuts; 36,732 `max_len` stops; CoreText; browsers; PDF | 0 WRONG and 0 MISREAD caused by the grid; B1 run split; B2 keycap; B3 dates such as `12/25=` compute (MISREAD, policy); B4 LCD build failed (COSMETIC); B5 K = 8 blank on 2.6.4; B6, B7 COSMETIC; B8 DOC | B2 and B4 fixed; B3 decided to compute (D61); K = 8 not shipped; others documented [RT6-B; D60, D61] |
+| RT7 | v3.0 release candidate, v3-rc at 3eff286 | about 120 hand lines; 104,450 and 104,640 false-mark fuzz lines; about 820,000 forced aborts; about 128,000 `max_len` stops; browsers; PDF | F1 WRONG on every HarfBuzz (hidden TAG and variation-selector characters inside an expression: 636 of 2,550 Regular lines wrong, Strict 18); F2 to F4 WRONG on host splits; F5 FALSE_MARK (new in v3.0, host split only); F6 to F8 MISLEADING; F9, F10 COSMETIC | F1 fixed (D60: 100 code points mapped to one inert glyph; 0 of 2,550 and 0 of 2,540 after); F2 to F10 documented host rules [RT7; RT7-fix] |
+| RT8-k3 | v3.1 candidate: 3-digit divisors, trims, GSUB compaction (4,126 glyphs, 1,990 subtables) | 90,036 arithmetic shapings; 440,000 exhaustive 1- to 2-digit A by 000..999; 323,198 per-op cuts; 115,575 `max_len` stops; CoreText; Chrome, Firefox, WebKit | 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; K1 and K2 MISREAD (3-digit denominators compute); K3 MISLEADING (doc gap); K4 and K6 COSMETIC (HarfBuzz 2.6.4 windows); K5 COSMETIC (WebKit layout); K7, K8 | K1, K3, K4, K6, K8 recorded in D62; K2 and K5: no disposition in the log [RT8-k3; D62] |
+| RT8-N | v3.1 proposal: shared `post` glyph names | PostScript output (`cupsfilter`), Apple FontValidator, six PDF engines | F1 WRONG: 91 of 142 PostScript runs wrong; F2 TOOL-REJECT: FontValidator fails the `post` table; F3, F4 COSMETIC | shared names rejected; unique `uXXXX.<n>` names shipped in v3.1 (D62) [RT8-names] |
+| RT9 | v3.2: frequency subtable order, `grid-b` at 0c43ad1 | static disjointness proof of 12,061 subtable pairs; about 900,000 glyph streams against v3.1; 693,660 per-op cuts per font on five versions; CoreText; three browsers | verdict SHIP: 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; O1 and O2 DOC (speed claims) | O1 adopted in D63 (a 20-digit dividend gains about 28%) [RT9-order; D63] |
+
+Notes on the table.
+
+- The RT6 to RT9 counts are the reports' own; I did not re-run any attack. RT6-A and RT7 give no explicit verdict word. RT9
+  states SHIP. RT8-N states "DON'T SHIP shared names as built; SHIP WITH CHANGES: unique short names" [RT8-names, section 0].
+- RT8-k3 and RT8-N are two reports of the "RT8" round. K4 (HarfBuzz 2.6.4 packed-line windows) and K5 (WebKit word-by-word
+  layout) are findings inside RT8-k3, not separate rounds; Chapter 6, Section 6.11 treats them.
+- Across RT6 to RT9, the only wrong-digit finding that did not need a host run split was RT7 F1, and it predates v3 (the same
+  lines were wrong in v2.1) [RT7; D60]. The other WRONG findings (RT6-A A1, RT6-B B1, RT7 F2 to F4) need a split or an emoji
+  fallback and are documented host rules. This is a statement about what the rounds found, not a proof that none remain.
+- RT8-N found a defect that the whole test suite could not see. `test_pdf_text` showed no difference between the shared-name
+  font and the default [RT8-names, no-finding list]. D62 therefore added a PostScript leg and a FontValidator check to the
+  suite, each verified to fail on the shared-name font (Section 5.2.18).
+- No round has tested DirectWrite (Section 5.2.13). RT9 lists as not run: the exhaustive 0..999 check (the release notes report it from grid-b), the
+  v3.1 Strict forced-abort sweep on the real engines (timed out), LCD shaping and the print paths [RT9-order].
+
+### 5.2.17 Reproducible builds
+
+The release fonts are built with `SOURCE_DATE_EPOCH=1798000000`. fontTools reads that variable and fixes the timestamps in
+the `head` table, so two builds from the same sources give the same bytes [docs/releases/v3.0.md, v3.1.md, v3.2.md;
+glyphcalc/README.md]. The README says that the release fonts "are byte-identical across builds" and that a build without
+the variable "varies by about 150 B in WOFF2"; it still names the fonts "Version 2.000", which is stale (v3.2 is Version
+3.200) [README, build section].
+
+What was checked. At v3.0 and v3.1 the notes record that the six fonts (three styles, TTF and WOFF2) rebuild byte-identically.
+At v3.2, the full run was made with the variable set, and the fonts it built were byte-identical to the committed ones
+[docs/releases/v3.2.md, verification table]. The v3.1 full run was not: it rebuilt without the variable, and only the `head`
+timestamps differed from the committed fonts [docs/releases/v3.1.md; D62].
+
+**A caveat on `run_all.sh`.** The script's build step runs `python3 src/build_font.py` and sets no `SOURCE_DATE_EPOCH` of its
+own, and nothing else in `glyphcalc/src` or `glyphcalc/tests` sets it either (checked by search). So the run rebuilds the
+fonts with whatever the caller exported. Without the variable the tests run on fonts that differ from the committed ones in
+timestamps, and the suite still passes; with it, the rebuild is the committed font. This reading is mine, from the script and
+a search; the README does not state it. The command that reproduces the v3.2 result is therefore
+`SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --parallel` [README, the v3 run command].
+
+The same build is what makes the proof (Section 5.6) address a definite object: the proof's report names the MD5 of the font
+it read (2061052a1086f9bce186dd34211144c9 for v3.2 Regular) [docs/releases/v3.2.md].
+
+### 5.2.18 The glyph-ID map, and why the tests read glyph IDs
+
+Until v3.0 the fonts exported glyph names of the form `uniXXXX.<internal name>`, so that the Quartz PDF text layer, which
+reads the part before the dot, finds the typed character (D49 C-1; Section 5.1.1). That put long internal names in the
+`post` table. v3.1 changed this (D62). The glyphs that the `cmap` reaches and `.notdef` keep their names. Every other glyph gets a
+name `u` + code point + a counter (`u0020.1`, `u0031.43`); the counter makes each name unique. The meaningful internal name
+(`dH3`, `hs7`, a grid cell) lives only in a JSON file the build writes beside the font,
+`glyphcalc/build/GlyphCalc-<style>.glyphids.json`, which maps glyph ID to internal name and is never shipped
+[D62; docs/releases/v3.1.md; `constants.py`, `GLYPH_IDS_SUFFIX`].
+
+Why. Three alternatives were measured in the v3.1 size study and rejected [research/v3-size.md; RT8-names; D62]:
+
+- **Shared names.** Every glyph outside the `cmap` named `uniXXXX`, repeating (about 3,400 glyphs named `uni0020`). WOFF2 is 3.7 to
+  4.2 KB smaller. RT8-N found two defects. PostScript output turns each embedded subset into a Type 42 font whose
+  `/CharStrings` dictionary is keyed by glyph name; with repeated names the last definition wins, so every result, rod and pad
+  glyph is drawn as one glyph, and `129+871=1000` prints as `129+871=` plus a row of `1`. That was 91 of 142 runs wrong (the
+  PostScript drawing is simulated, the PostScript text measured). Apple FontValidator, the check that Font Book runs on install,
+  rejected the font with `'post' table usability`, exit status 255, and one duplicated name is enough [RT8-names F1, F2].
+- **`post` format 3 (no names).** WOFF2 is 5.1 to 5.4 KB smaller, but PDF text from Safari and Firefox on macOS breaks: 178
+  mismatches, WebKit 10 of 31 lines and PDFKit 0 of 31. That is the D49 C-1 defect again [D62; research/v3-size.md].
+- **The v3.0 names.** Correct, but long.
+
+The unique short names save about 1.6 KB of WOFF2 against the v3.0 names [D62]; RT8-N put the saving at 1.4 to 2.1 KB.
+
+Why the tests read glyph IDs. A test that decoded shaped glyphs by name would now read `u0020.2636`, a counter, as if it were
+meaning. The tests therefore read the glyph-ID map: they call `constants.load_glyph_id_names`, decode by glyph ID, and the
+suites that take internal names (forced aborts, the version matrix, the sanitizer canary) use the map [D62; README].
+D62 adds a guard: `uXXXX.<n>` does not match the pattern for exported names, "so a tool that skips the map fails loudly instead
+of reading a counter as a glyph name" [D62]. RT8-N's third finding (F3) is that four repository scripts still read glyph names;
+the log records no disposition for it, and D62's own risk note says tools must use the map. I did not check each script.
+The independent outline decoder (Section 5.2.2) never used names and was not affected.
+
+Guards added by D62 [D62]: `test_invariants` checks that all names are unique and that the part of each hidden name that the
+Adobe Glyph List parses gives the intended PDF text (4c); check 12 runs Apple FontValidator on the three TTFs (0 failures, 0
+warnings at v3.1 [D62]; the v3.2 invariants pass 399 / 399, which presumably includes this check, an inference); `test_pdf_text` has a
+PostScript leg that fails if a `/CharStrings` key repeats. Each guard was run against the shared-name font and fails there. The
+Windows font validator was not run [D62, Risks].
 
 ---
 
 ## 5.3 Results
 
-All counts are for the release (main `5d98de4`, D54; reports from the orchestrator's full run of `sh tests/run_all.sh`, ALL GREEN in 2,415 s). "Report" files are
+### 5.3.1 Results at v3.2
+
+All counts are for the v3.2 release (tag `v3.2`, `9158fcb`), from the reports of one run of `sh tests/run_all.sh --parallel` with
+real Safari: ALL GREEN, 0 SKIPPED, 22 steps, 4,099 s wall on 8 worker slots, 2026-12-24 (the v3.1 run took 3,390 s with
+Safari; the coverage step, 3,079 s, is the critical path) [research/artifacts/v3.2/run_all-parallel-safari.log;
+docs/releases/v3.1.md, v3.2.md]. The 22 steps are: structural invariants; the abort sweep on real HarfBuzz versions; the
+sanitizer budget (Regular and Strict, two steps); the HarfBuzz version matrix; the canary; CoreText (Regular, Strict); OTS (three
+fonts); the pre-D50 abort control; forced-abort safety (Regular, Strict); its v1 control; lookup and rule coverage with length
+pairs; HarfBuzz Regular and Strict; the independent outline decoder; browsers (Chrome, Firefox, WebKit, Safari, with screenshots);
+the PDF text layer; and Chrome live typing with its negative control [run_all log]. The font build comes before them and is not one
+of the 22. Engines: uharfbuzz with HarfBuzz 15.0.0 in process, six engines 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0 in the
+matrix, Chrome 159, Firefox 151, WebKit through `WKWebView`, real Safari 17.6 [reports]. No report records the operating
+system; the machine was the Mac of the earlier runs, macOS 14.6.1 by `sw_vers` at the time of writing. The release fonts
+(Version 3.200) were built with `SOURCE_DATE_EPOCH=1798000000` and are byte-identical to the committed ones (Section 5.2.17).
+
+| Check | Regular | Strict | Source |
+|---|---|---|---|
+| Structural invariants (all three fonts) | 399 / 399 | (same run) | invariants.json |
+| HarfBuzz suites, every shaping abort-free | 471,988 / 471,988 | 472,033 / 472,033 | harfbuzz-{Regular,Strict}.json (`total_cases`) |
+| of which exhaustive 1 to 2 digits (and 3 by 1, 3 by 2); exhaustive chains | 224,700; 10,431 | 224,700; 10,431 | same |
+| of which `div`, `div-decimal`, `grid-merge` | 3,000; 20,920; 6 | same | same |
+| Division at K = 3 (`test_div_v2`) | 150,110 / 150,110 | 150,110 / 150,110 | research/grid-b.md; docs/releases/v3.2.md (not a run_all report) |
+| Every A / B, A and B in 0..999, plain and `ss02` | 2,000,000 / 2,000,000 | | same |
+| `=?` mark against the oracle (`qmark`) | 2,067 expected, 2,067 seen, 0 mismatches | | harfbuzz-Regular.json |
+| CoreText: oracle match; glyph streams equal to HarfBuzz | 3,580 / 3,580; 3,571 / 3,571 | same | coretext-*.json |
+| CoreText worst growth (target 64x, cap 128x) | 63.2x (`1/10=`) | 52.83x (`=1/97=`) | same |
+| Outline decoder, full fonts | 61,252 / 61,252 | 61,289 / 61,289 | outline-decoder.json |
+| Outline decoder, subset copies (pyftsubset, hb-subset) | 226 / 226 each | 226 / 226 each | same |
+| Forced-abort sweep, uharfbuzz 15.0: aborted shapings | 17,283 | 17,301 | abort-safety-*.json |
+| ... CORRECT / NO_RESULT / PARTIAL / PENDING / WRONG | 309 / 16,920 / 54 / 0 / **0** | 273 / 16,962 / 66 / 0 / **0** | same |
+| ... MISLEADING / FALSE_MARK | 0 / 0 | 0 / 0 | same, `qmark_states` |
+| Positive control (v1 font): same sweep | 26,444 aborted, **1,096 WRONG**, UNSAFE | | abort-safety-v1-control.json |
+| Real-engine sweeps: 24 (6 versions x Regular, Regular `ss02`, Strict, Strict `ss02`) | 382,889 cut shapings in all, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK | same | abort-engines.json (my sums) |
+| ... cut shapings per version | 22,180 each on 2.6.4, 3.4.0, 8.0.0, 11.0.0; 129,062 on 14.2.1; 165,107 on 15.2.0 | same | same |
+| ... pending blocks | 37,420, all on 15.2.0 | | same |
+| Negative control: pre-D50 font on 15.2.0 | 6,198 WRONG (1,142 CORRECT, 15,732 NO_RESULT) | | abort-engines-control.json |
+| Coverage: mappings defined; observed; proven unreachable; reachable coverage | 27,102; 20,696 (76.36%); 6,406; 20,696 / 20,696 = 100% | same | coverage-*.json |
+| Coverage: lines traced, wrong, aborted | 115,184, 0, 0 | 115,213, 0, 0 | same |
+| Version matrix: runs passing (6 versions, 2 fonts) | 12 / 12 (verdict PASS) | | hb-versions.json |
+| ... correctness per version; packed lines per version | 5,048 / 5,048; 172 / 172 on every version | 5,092 / 5,092; 172 / 172 | same |
+| ... sanitizer use, worst (2.6.4); 3.4.0; 8.0.0 to 14.2.1; 15.2.0 | 10.994%; 5.88%; 4.147%; 4.158% | 10.904%; 5.843%; 4.123%; 4.135% | same |
+| Sanitizer headroom: subtables per walk; walks that fit | 1,990; 8 (12.15% of the cap) | 1,991; 8 | sanitizer_budget*.json |
+| Chrome 159, width rows passed | 114 / 114 | | browsers.json |
+| Firefox 151, width rows passed | 112 / 112 | | same |
+| WebKit (`WKWebView`), width rows passed | 103 / 103 | | same |
+| Real Safari 17.6, width rows passed | 103 / 103 | | same |
+| PDF text layer, each of Chrome, WebKit, Firefox (and PDFKit) | 31 / 31 | 21 / 21 | pdf-text.json |
+| ... PostScript leg: repeated `/CharStrings` keys; unresolved names | 0; 0 | 0; 0 | same |
+| Chrome live typing: genuine failures; failures of the GLUE-less control | 0; 46 | | live-typing.json |
+| Canary; OTS (three WOFF2 files) | pass; "sanitized successfully" | | run_all log (no report file) |
+| Proof of `+` and `-`, all operands up to 8 digits | PROVEN on the shipped v3.2 Regular (MD5 2061052a...), 192 shapes, 97 s | | docs/releases/v3.2.md; Section 5.6 |
+
+The DirectWrite row is absent on purpose: no data exists (Section 5.2.13).
+
+Notes on reading the table.
+
+- The two division rows that carry the "0..999" claims are the only rows not in a file of `glyphcalc/tests/reports/`. They come
+  from the grid-b study and the release notes. Their counts agree with the release notes of v3.1 and v3.2 [docs/releases/v3.1.md,
+  v3.2.md]. The 2,000,000 are 1,000 x 1,000 pairs, run plain and with `ss02` (my arithmetic; the sources give only the total).
+- The totals of the real-engine sweeps are my sums of the per-sweep entries of `abort-engines.json`. The v3.0 notes give 378,122
+  cut shapings for the earlier build; the v3.2 report sums to 382,889 [docs/releases/v3.0.md].
+- The version-matrix verdict PASS still includes ten Regular lines on HarfBuzz 2.6.4 that are classified WRONG (an expression typed
+  backwards after right-to-left text) as a known limit [D41; Section 5.3.2]. The two blank packed lines of v2.0 no longer occur: the
+  tiered rods of v3.0 keep a packed line inside the 2.x output cap (Section 5.2.8).
+- The coverage figures changed against the v3.0 notes (20,237 reachable and 6,412 unreachable); the v3.2 report has the figures in
+  the table. I take the report.
+- The v3.2 wall time (4,099 s) is longer than v3.1's (3,390 s) because the coverage step on its own is 3,079 s on the critical path
+  [run_all log].
+- The v3.2 release changed no output. RT9 compared about 900,000 glyph streams and 693,660 per-op cuts per font with v3.1 and
+  found no difference (Section 5.2.16).
+
+Earlier releases follow as history. The tables below were not recomputed.
+
+### 5.3.2 Results at v2.0 (D54, `5d98de4`)
+
+All counts are for the v2.0 release (main `5d98de4`, D54; reports from the orchestrator's full run of `sh tests/run_all.sh`, ALL GREEN in 2,415 s). "Report" files are
 in `glyphcalc/tests/reports/`. Machine: macOS 14.6.1, uharfbuzz with HarfBuzz 15.0.0 in process, `hb-shape` 14.2.1,
 Chrome 159, Firefox 151, WebKit through `WKWebView` (Safari 17.6 engine). Real Safari 17.6 was run on the release build. Results
 from the 80d0e45 build are labelled. The release fonts (Version 2.000, `SOURCE_DATE_EPOCH=1798000000`) differ from the tested fonts only in the head and name tables.
@@ -788,7 +1049,7 @@ Notes on reading the table.
   42.2% of its budget, and a maximum growth of 21.9x for multiplication. Those come from sub-agent runs recorded in the
   decision log and `research/v2-multiply.md`. I cite them as D43 values, not as RC values or report values.
 
-### 5.3.1 The v3.0 release candidate (v3-rc at `8f0acb4`)
+### 5.3.3 The v3.0 release candidate (v3-rc at `8f0acb4`)
 
 The figures in this section are from the orchestrator's `sh tests/run_all.sh --no-safari --parallel` on the merged
 `v3-rc`: ALL GREEN, 0 SKIPPED. The parallel run takes about 20 minutes (46 sequentially); the 19 reports are identical in
@@ -868,17 +1129,18 @@ What the evidence does not show. These are ordered roughly by how much a reader 
 (contribution 3) is established for Chrome, Firefox and WebKit on macOS, and for HarfBuzz and CoreText directly. Chrome and
 Firefox on Windows use HarfBuzz, so the Windows browsers are probably covered, and that is an inference. Native Windows apps,
 Word included, are an open question [research/02 §6; D15; Chapter 6, Section 6.1 row 26]. The multiplication grid and
-the chain passes (backtracks up to 175 glyphs) add to the questions (Section 5.2.13). `[[v2: Windows DirectWrite results]]`
+the chain passes (backtracks up to 175 glyphs) add to the questions (Section 5.2.13). **Status at v3.2: DirectWrite has still not been run** (Section 5.2.13).
 
-**2. Safari is one version.** Real Safari 17.6 (macOS 14.6.1) passed 86 / 86 on the release build. The other evidence
-for Apple's engines is WebKit through `WKWebView` (86 / 86) and CoreText (3,163 / 3,163) [report: browsers.json,
-coretext-*.json]. Safari 17.6 on macOS 14.6.1 is one version; newer CoreText may
-differ.
+**2. Safari is one version.** Real Safari 17.6 passed 103 / 103 on the v3.2 release build (86 / 86 at v2.0). The other
+evidence for Apple's engines is WebKit through `WKWebView` (103 / 103) and CoreText (3,580 / 3,580) [report: browsers.json,
+coretext-*.json]. Safari 17.6 is one version, and the host is one macOS (14.6.1 by `sw_vers`; no report records it); newer
+CoreText may differ. RT8-k3 ran WebKit 26 through Playwright and found a layout gap that Safari 17.6's rows do not show
+(Chapter 6, Section 6.11.6).
 
-**3. The browser checks are width checks.** A width row cannot tell digits apart (Section 5.2.10). The page has
-97 rows. Six are look-only (no automatic check). WebKit's counted rows plus its known rows give 89, so two more rows are
+**3. The browser checks are width checks.** A width row cannot tell digits apart (Section 5.2.10). The v2.0 page had
+97 rows. Six were look-only (no automatic check). WebKit's counted rows plus its known rows gave 89, so two more rows were
 not counted there: the two rows of check type `width-not-webkit`, which the page code skips in WebKit
-(97 - 6 - 2 = 89). Live typing is Chrome only. The test page always sets `word-break: keep-all`, so the suite cannot
+(97 - 6 - 2 = 89). The v3.2 page has 114 rows (Section 5.2.10); I did not recount its look-only rows. Live typing is Chrome only. The test page always sets `word-break: keep-all`, so the suite cannot
 see WebKit's per-piece box width after an ASCII `-`, which RT5-B found to be off by several cells for chain lines [RT5-B,
 B3].
 
@@ -951,15 +1213,20 @@ safeguard, not independent replication. No one outside the project has run the s
 
 **13. LCD is lightly tested.** The LCD font is covered by the canary and by `test_invariants.py`, which checks that its
 GSUB, GDEF and cmap are byte-identical to Regular's and that it has the build's COLR layers [D45]. No suite shapes
-with it, and it has no abort sweep. Its 14 COLR result glyphs are not otherwise checked.
+with it, and it has no abort sweep. Its COLR result glyphs (14 at v2.0, 33 at v3.2) are not otherwise checked.
 
-**14. Everything is about the v2.0 release candidate, which is not final.** Decimals, a signed first operand and
-`+ −` chains are built for `+` and `−` only (D52, D53). `×` and `÷` have no decimals, no sign and no chains, and `÷` is by
-one digit only. Decimal division (v2.1, D55) is planned and in progress: nothing is built or measured for it. The RC
-has known open findings from the second red-team round, for example that Firefox draws `5␣-1.5+2=` as `0.5` in Regular
-when the line has a no-break space and no ordinary space (RT5-B B1), and that `(2+3) -3+5=` shows `2` in both fonts
-(RT5-A R5-A1) [RT5-A, RT5-B]. D54 fixes them: it is on `main`, and the counts in this chapter were measured with it. Counts marked
-RC or 80d0e45 are from earlier builds.
+**14. The chapter's method sections describe v2.0, and the counts are v3.2.** Sections 5.1 and 5.2 keep their v2.0 wording and add
+v3.2 paragraphs; where a table of those sections has a v2.0 figure only, the v3.2 figure is in Section 5.3.1. Two policy
+facts from the v2 RC no longer apply: the RT5 findings were fixed in D54, and `÷` is no longer by one digit only (v3.2 divides
+by up to three digits; a longer divisor shows a bare `=`) [docs/releases/v3.1.md; RT8-k3 K3]. Known limits that remain at v3.2:
+host run splits (Chapter 6, Section 6.4), a divisor of four or more digits, a decimal with more than 8 fraction digits cut at
+8, no precedence or brackets, fewer long divisions per line on HarfBuzz 2.x, a worst op share on 14.2.1 of about 29% and a
+sanitizer margin of 58 subtables [docs/releases/v3.2.md, Known limits]. No red team has run on a build after v3.2, and the
+thesis does not claim one.
+
+**15. The proof covers a small part of the font.** Section 5.6: `+` and `-` on a bare line, operands up to 8 digits, relative to a
+model of HarfBuzz 15.0, for shapings that complete. The long-tier rods of the v3 engine are not reached by any proved shape
+at n up to 8 (Section 5.6.2).
 
 ---
 
@@ -1032,24 +1299,110 @@ is proven only on small frames (W = 3 with W1 = 1 and 2), where both tiers work;
 proven. The division grid is in the model at n = 3 for the display and for the absence of a left-over mark, and its
 arithmetic is tested, not proven. Mutation checks (removing REVEAL_EQ refutes 27 of 27 shapes) behave as expected.
 
+### 5.6.2 The proof of + and -: method, validation and regressions (D59)
+
+This section collects what the proof does and does not rest on, and its re-runs on v3.0, v3.1 and v3.2. Labels are those of
+Section 5.6.1. Sources: [research/v3-proof.md, sections cited as P*n*; research/v3-proof-review.md, R*n*; D59].
+
+**What is proven.** For every bare line `A op B =` with `op` one of `+`, `-` and U+2212 and A and B of 1 to n ASCII digits, leading
+zeros allowed, the `rlig` lookups give a line that displays `A op B =` followed by `str(int(A) op int(B))`. The statement is relative
+to (i) a model of HarfBuzz 15.0.0 GSUB application, an interpreter over the compiled tables, (ii) shapings that complete, with no
+budget abort, and (iii) reading the shaped glyphs through the build's display map [P0, P1]. The shipped v2.0 and v2.1 fonts are
+proven for n = 3 (27 shapes, 3.70 x 10⁶ inputs) and n = 8 (192 shapes, 3.70 x 10¹⁶). Test builds of the same generator with
+integer frame W = 3, 4, 5 and 8 are proven for every operand up to W digits (45, 72, 105 and 240 shapes; at W = 8, 7.04 x 10¹⁷
+inputs), and W = 16 for two 16-digit operands (3 shapes, 3.0 x 10³²). On test builds, a line with exactly one operand of W + 1
+digits is proven to be left unchanged [P1].
+
+**Method.** The interpreter (`gsub_model.py`) runs the `rlig` lookups on symbolic input: forward passes of Types 1, 2, 3 and 6, Type 8
+in place from right to left, Extension wrappers, and the lookup flags `IgnoreLigatures` and `IgnoreMarks`. Lookups that `rlig`
+cannot reach are loaded as stubs that raise if applied [P3]. A buffer cell is a map from glyph to a guard, and a guard is a
+reduced, ordered, hash-consed multi-valued decision diagram (MDD, 10-way, about 300 lines of code), so that "unsatisfiable"
+is "the node is FALSE" [P2, P4]. The variables are ordered column by column from the units digit (a0, b0, a1, b1, ...), the order
+of the carry. The largest single-cell diagram has 441 nodes at W = 3, 699 at W = 4, 952 at W = 5, 1,711 at W = 8 and 3,735 at
+W = 16 [P8]. The specification is built as MDDs by ripple carry (or borrow), the final buffer is partitioned by displayed length,
+and in each class a length mismatch and a character mismatch must both be unsatisfiable [P2].
+
+**Path partition.** If a decision changes the length of the output, the symbolic run splits into paths. In every proof run
+there was exactly one path per shape (the layout depends on the shape only). The code that splits paths is exercised only by a
+unit test (`test_path_split.py`, 1,100 lines of 2 or 3 digits, split into 4 and 8 paths, agreeing with uharfbuzz) [P2, R1.9].
+After the review, `prove_shape` also asserts that the guards of the cells of the final buffer are pairwise disjoint and cover
+the path guard; a violation counts as REFUTED. Every run had 0 broken cells [P4.5, P1, R1.4].
+
+**Model validation (MEASURED).** The model is validated against uharfbuzz, not proven. For the v2.0 fonts it agreed on
+15,936,438 final buffers and on 161,000 per-lookup snapshots (7,000 lines times 23 lookups), with 0 disagreements and 0 aborts;
+the v2.1 font added 3,757,866 lines and 57,500 snapshots [P3, P9]. On the W = 3 build 39 of the 45 shapes were checked
+exhaustively, and the 6 overflow shapes of 10⁷ inputs each were sampled (20,002 lines each). The review re-ran the validation
+with a new seed (91919: 10,416,312 lines, 23,000 snapshots) and with an independent checker written from scratch (16,312 lines on
+each of v2.0 and v2.1; when given a wrong oracle it failed on all 16,312), 0 mismatches [R3].
+
+**Mutation checks (MEASURED).** To show that a green proof can turn red, the author planted 7 defects at W = 3, n = 2 (24 shapes):
+3 in the font (NORMALIZE showing digit 6 for a sum of 7; RIPPLE giving 4 for 5; FETCH_2 one glyph too close), 3 in the engine
+model (Type 8 lookahead as a pre-pass; lookup flags ignored; Type 6 backtrack reading the input) and 1 in the specification
+(`+` as A + B + 1). All 7 were refuted with confirmed counterexamples, and the unmutated control was proven. A ninth mutant, in
+the checker (one cell loses a glyph guard), is caught only by the partition assertion [P5]. The review added 7 narrower
+mutants (RIPPLE entry, FETCH_2 entry, NORMALIZE carry into the tens only, ZEROS lookahead short, SEAL 0 to 1, SEAL -7 to -8); all
+were refuted, and on the 18 shapes small enough to enumerate the prover's counterexample counts equalled brute force [R5].
+(The review's table lists six mutant rows and a control, the text says seven: one row is missing from the source.)
+
+**Lower bound (PROVEN).** Any automaton that reads the displayed line left to right and accepts exactly the correct lines
+`A+B=C` with at most W digits per operand needs at least 10^W states (a fooling set of the pairs `A+` and `0=` followed by
+`str(int(A))`; the review corrected the suffix). That is about 10³ states at W = 3, 10⁸ at W = 8 and 10¹⁶⁰ at the shipped W = 160
+[P2, R6 item 6]. Enumeration costs about 60 µs per shaping, about 4 minutes at W = 3 and, by the author's extrapolation, about
+1.3 million CPU-years at W = 8 [P0, P2].
+
+**Review verdict.** SOUND WITH CAVEATS, no soundness hole. Of nine issues, one was medium (the tool could not load the v2.1 font,
+because of a Type 4 lookup under `ss02`) and is fixed with a loader that reads only the reachable lookups; the cell-partition
+invariant was added as an assertion; the path-split code got its unit test; the others were wording [R7, D59].
+
+**Regressions on the later fonts.**
+
+| Release (font) | What was run | Result |
+|---|---|---|
+| v3.0, tiered rods (D56) | n = 3, n = 8 on the shipped release candidate; 29 `rlig` lookups; later 30 with `=?` and 48 with the K = 2 grid | PROVEN. n = 8: 192 shapes, 3.70 x 10¹⁶, 72 s wall; model agrees with uharfbuzz on 3,696,300 shapings and 58,000 to 96,000 per-lookup snapshots, 0 disagreements [P12 to P15] |
+| v3.0, `=?` and grid | the `=?` mark is part of the specification, so a mark left beside a result breaks the property; the division grid is in the model for the display and for the absence of a left-over mark | PROVEN for `+` and `-` at n = 3 and 8; the arithmetic of division is tested, not proven [P13, P14] |
+| v3.0, tiered small frames | W = 3 with W1 = 1 and 2, W = 8 with W1 = 3 and 4 (the long tier is reached by 42/45, 33/45, 213/240 and 192/240 shapes) | PROVEN. The shipped proof at n up to 8 reaches the long tier in 0 of 192 shapes [P12] |
+| v3.1 candidate (K = 3, compaction; 164 lookups, 1,990 subtables) | n = 3 and 8 | PROVEN. n = 8 in 66.6 s; validation 0 disagreements; mutation 8 of 8 refuted; no change to the model [P16] |
+| v3.1, shipped (unique glyph names) | the model could not at first match the new names and the run did not finish in 10 minutes; fixed by reading names from the glyph-ID map. n = 8 with overflow shapes on a copy with internal names restored (same GSUB bytes) | PROVEN, 240 shapes, 1,222 s wall on a loaded machine. On the shipped file itself, n = 3 without overflow is PROVEN [P17] |
+| v3.2, shipped Regular (MD5 2061052a1086f9bce186dd34211144c9) | n = 8 | PROVEN, 192 shapes, 97 s [docs/releases/v3.2.md] |
+
+The research file ends at section 17 (v3.1). The v3.2 line is from the release notes only; the per-lookup validation of v3.2 is not in
+the sources, and the proof file has no v3.2 section. The reordering of D63 touches only the division lookups, and RT9 argues by a different method that it cannot change
+the output (Section 5.2.16).
+
+**ARGUED, not proven.** (a) Model fidelity at long buffers, with the 64-glyph input cap and budgets, is validated by testing [P4.1].
+(b) The step from the small tiered frames to the shipped W = 160 long tier: the frames are different binaries from the same generator
+with only (W, W1) changed [P12, caveat 2]. (c) Behaviour beyond n = 8 on the shipped font, and the overflow shapes at W = 160, are
+tested, not proven [P1, P7]. (d) The cost is polynomial in W in our runs (about W^3.9 CPU for W = 4 to 8), which is a trend, not
+a bound [P8].
+
+**Not covered by the proof.** Multiplication and division (a lower bound for the middle digit of a product is known, Bryant 1991
+[P7]); text around the expression and the guards of RT1 to RT5; chains and decimals beyond small shapes (their shape set was taken
+from the oracle, which is circular [P6, R6 item 8], and they were not re-run after v2.1); budget aborts and fail-closed behaviour;
+other HarfBuzz versions, CoreText and DirectWrite; the Strict and LCD fonts; rendering. These remain the tested properties of
+Sections 5.2 to 5.5.
+
 ---
 
 ## 5.7 Summary
 
 - The generator is Python to feature-file text to feaLib to fontTools post-processing, with every name and limit in one
-  constants module. It produces three fonts, of which Regular and Strict carry the evidence.
+  constants module. At v3.2 it produces three fonts of 4,126 glyphs and 164 lookups; Regular and Strict carry the evidence. The
+  build is reproducible with `SOURCE_DATE_EPOCH` set (Section 5.2.17), and the tests read glyph IDs through a map the build
+  writes (Section 5.2.18).
 - Verification is layered: an independent oracle and hand-written cases, an independent outline decoder, HarfBuzz
   (in-process, CLI, six patched versions), CoreText with glyph-stream comparison, forced aborts with a positive
-  control, browser width checks and a live-typing test with a negative control, coverage tracing, a canary, OTS and
-  subsetting.
-- At the release, the suites report 0 failures and 0 aborts over 290,447 (Regular) and 290,476 (Strict)
-  HarfBuzz cases, 0 wrong answers over 4,115 and 4,102 uharfbuzz forced aborts while the v1 control shows 790, 0 wrong
-  over 139,561 budget-cut shapings on six real HarfBuzz versions (pending blocks only on 15.2.0), and a PASS on the
-  six-version matrix with two documented limits: the Regular backwards lines on HarfBuzz 2.6.4 and the two packed lines
-  over the HarfBuzz 2.x output cap. All 13,611 reachable mappings are observed (3,085 argued unreachable). Two red-team
-  rounds ran on the build; the second round's misread findings are fixed in D54 and verified by the orchestrator's full run.
-- For + and − on a bare line with operands of up to 8 digits, correctness is also PROVEN on the shipped v2.0 and
-  v2.1 fonts, relative to a HarfBuzz 15.0 model validated by testing and for shapings that complete (Section 5.6.1).
-- The evidence does not cover DirectWrite (no data), the 3,085
-  mappings argued unreachable (18.5% of the defined mappings), shared policy between oracle and font, or large-width
-  enumeration. Those are Section 5.5.
+  control, browser width checks with real Safari and a live-typing test with a negative control, PDF text with a PostScript
+  leg, coverage tracing, a canary, OTS and subsetting.
+- At v3.2 the full run (`run_all.sh --parallel`, 22 steps, real Safari) is ALL GREEN. The suites report 0 failures and 0 aborts
+  over 471,988 (Regular) and 472,033 (Strict) HarfBuzz cases, 0 wrong answers over 17,283 and 17,301 uharfbuzz forced aborts while
+  the v1 control shows 1,096, 0 wrong over 382,889 budget-cut shapings in 24 real-engine sweeps (pending blocks only on 15.2.0),
+  a PASS on the six-version matrix with packed lines 172 / 172 on every version, and all 20,696 reachable mappings observed
+  (6,406 argued unreachable). Division at K = 3 passes 150,110 / 150,110, and every A / B with A and B in 0..999 passes
+  2,000,000 / 2,000,000 (grid-b, outside the reports directory).
+- Nine red-team rounds (RT1 to RT9) attacked the builds. From RT6 on, the only wrong-digit finding that needed no host run split
+  was RT7 F1, which predates v3 and is fixed; the others are documented host rules (Section 5.2.16).
+- For + and − on a bare line with operands of up to 8 digits, correctness is PROVEN on the shipped v2.0, v2.1, v3.0, v3.1 and v3.2
+  fonts, relative to a HarfBuzz 15.0 model validated by testing and for shapings that complete (Section 5.6.2).
+- The evidence does not cover DirectWrite (still not run), the 6,406 mappings argued unreachable (23.6% of the 27,102 defined
+  mappings; my arithmetic), shared policy between oracle and font, large-width enumeration, or anything beyond n = 8 in the proof.
+  Those are Section 5.5.
