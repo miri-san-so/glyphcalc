@@ -49,6 +49,7 @@ import bead_glyphs  # noqa: E402
 import constants  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines as outlines  # noqa: E402
+import gsub_compact  # noqa: E402
 import gsub_program  # noqa: E402
 import segment_glyphs  # noqa: E402
 
@@ -91,6 +92,13 @@ def parse_arguments(argv=None):
                             help="divide by a divisor of up to K digits on a Type 8 grid (v3 item 2.1, D58, "
                                  "research/v3-div-v2.md; default %(default)s); 0: one-digit division only. "
                                  "Anything but the default needs --variant-name")
+        parser.add_argument("--div-trim", action="store_true",
+                            help="v3-compact prototype (research/v3-compact.md): a grid division's A is not padded and "
+                                 "no phase has a dividend glyph (row 1's c_0 carries it); needs --variant-name")
+        parser.add_argument("--compact-gsub", default=constants.DEFAULT_COMPACT_GSUB, choices=constants.COMPACT_CHOICES,
+                            help="merge GSUB subtables after feaLib (src/gsub_compact.py, research/v3-compact.md; "
+                                 "default %(default)s): reverse = same-context Type 8 merges, all = also Type 6 "
+                                 "format 3 runs into format 2")
         parser.add_argument("--variant-name", default=None,
                             help="build a variant named GlyphCalc<NAME>-<style> (family 'GlyphCalc NAME') into "
                                  "--output-dir, so it never replaces a shipped font (run_all.sh --tiers-dir: Tiers)")
@@ -404,7 +412,7 @@ def compiled_context_extent(gsub):
         raise RuntimeError(f"compiled_context_extent failed: {error}") from error
 
 
-def div_growth_ratio(max_digits, div_digits, dividend_digits):
+def div_growth_ratio(max_digits, div_digits, dividend_digits, div_trim=False):
     """Return the CoreText growth (glyphs out / characters in) of a grid division with |B| = 2.
 
     Glyphs (display option (c)): A padded to N, the operator, |A| + F phase blocks of 5K+15 glyphs and
@@ -415,11 +423,14 @@ def div_growth_ratio(max_digits, div_digits, dividend_digits):
         max_digits: N.
         div_digits: K.
         dividend_digits: |A|.
+        div_trim: the v3-compact trims: A is not padded (|A| glyphs, not N) and a block has no dividend
+            glyph (5K+14).
     """
     try:
-        block = 5 * div_digits + 15
+        block = 5 * div_digits + 15 - (1 if div_trim else 0)
         fraction = constants.KDIV_FRACTION_DIGITS
-        glyphs = (max_digits + 1 + (dividend_digits + fraction) * block + (max_digits - dividend_digits)
+        a_glyphs = dividend_digits if div_trim else max_digits
+        glyphs = (a_glyphs + 1 + (dividend_digits + fraction) * block + (max_digits - dividend_digits)
                   + div_digits + 1 + max_digits + fraction + 2)
         return round(glyphs / (dividend_digits + 1 + constants.KDIV_MIN_DIVISOR_DIGITS + 1), 2)
     except Exception as error:
@@ -427,7 +438,7 @@ def div_growth_ratio(max_digits, div_digits, dividend_digits):
 
 
 def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None, qmark_style=None,
-                       div_digits=None):
+                       div_digits=None, div_trim=False):
     """Read back the compiled font and return counts and sizes.
 
     Args:
@@ -438,6 +449,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
         tier1_digits: W1 of a tiered build (the default), or None (the single-frame variant).
         qmark_style: the `=?` drawing (one more top-level lookup, REVEAL_EQ), or None (no mark).
         div_digits: K of a grid build (the default, 2), or None (one-digit division only).
+        div_trim: the v3-compact grid trims (growth formula).
     """
     try:
         font = TTFont(font_path)
@@ -456,8 +468,8 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
         # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
         short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
         grid_statistics = {} if div_digits is None else {
-            "growth_ratio_div_shortest": div_growth_ratio(max_digits, div_digits, 1),
-            "growth_ratio_div_widest": div_growth_ratio(max_digits, div_digits, max_digits),
+            "growth_ratio_div_shortest": div_growth_ratio(max_digits, div_digits, 1, div_trim),
+            "growth_ratio_div_widest": div_growth_ratio(max_digits, div_digits, max_digits, div_trim),
             # Glyphs in one grid rule (backtrack + input + lookahead): KDIV_RREAD 2N+K+3, KDIV_FREAD's marker
             # rod 2N+2F+3, KDIV_EQ8 8(K+3)+1 (each in its own filtered view).
             "longest_div_context": max(2 * max_digits + div_digits + 3,
@@ -546,7 +558,8 @@ def style_for(boundary_mode, use_colr):
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
                tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
-               div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None):
+               div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None, div_trim=constants.DEFAULT_DIV_TRIM,
+               compact_gsub=constants.DEFAULT_COMPACT_GSUB):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -562,12 +575,16 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             None for one-digit division only.
         variant_name: None for a shipped-name font (default engine and drawing only), else the variant's
             name: the font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
+        div_trim: the v3-compact grid trims (unpadded A, no dividend glyphs); needs a grid and a variant name.
+        compact_gsub: constants.COMPACT_CHOICES, the subtable merges of gsub_compact (off in the shipped fonts).
     """
     try:
         started = time.perf_counter()
         style_name = style_for(boundary_mode, use_colr)
         if div_digits is not None and div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
+        if div_trim and div_digits is None:
+            raise ValueError("--div-trim needs the division grid (--div-digits 2 or more)")
         if variant_name is None:
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
                 raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
@@ -575,6 +592,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                 raise ValueError("a non-default --qmark needs --variant-name (it never makes a shipped-name font)")
             if div_digits != constants.DEFAULT_DIV_DIGITS:
                 raise ValueError("a non-default --div-digits needs --variant-name (it never makes a shipped-name font)")
+            if div_trim != constants.DEFAULT_DIV_TRIM:
+                raise ValueError("--div-trim needs --variant-name (it never makes a shipped-name font)")
             basename = constants.font_basename(style_name)
             family_base = constants.FAMILY_NAME
         else:
@@ -591,7 +610,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         for path in paths.values():
             os.makedirs(os.path.dirname(path), exist_ok=True)
         glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits, qmark=qmark_style,
-                                                div_digits=div_digits)
+                                                div_digits=div_digits, div_trim=div_trim)
         glyph_order = [spec.name for spec in glyph_specs]
 
         builder = FontBuilder(constants.UNITS_PER_EM, isTTF=True)
@@ -623,12 +642,17 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
         fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, tier1_digits,
-                                                     qmark_style, div_digits)
+                                                     qmark_style, div_digits, div_trim)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
         addOpenTypeFeaturesFromString(builder.font, fea_text, tables=["GSUB", "GDEF"])
         compile_seconds = time.perf_counter() - compile_started
+        compacted = {}
+        if compact_gsub != constants.COMPACT_OFF:
+            kinds = (gsub_compact.MERGE_KINDS if compact_gsub == constants.COMPACT_ALL
+                     else (gsub_compact.MERGE_REVERSE,))
+            compacted = gsub_compact.compact_gsub(builder.font, kinds)
         wrapped_count = wrap_lookups_in_extension(builder.font)
         if boundary_mode == constants.BOUNDARY_STRICT:
             disable_rtl_scripts(builder.font)
@@ -651,6 +675,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         # Every build names its engine and lookup list (the test harness truncates fonts by it).
         display_payload[constants.DISPLAY_KEY_TIER1_DIGITS] = tier1_digits
         display_payload[constants.DISPLAY_KEY_DIV_DIGITS] = div_digits
+        if div_trim:
+            display_payload[constants.DISPLAY_KEY_DIV_TRIM] = True
+        if compact_gsub != constants.COMPACT_OFF:
+            display_payload[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
         display_payload[constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS] = list(constants.top_level_lookups(
             tier1_digits, qmark_style, div_digits))
         if qmark_style:
@@ -662,7 +690,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             json.dump(display_payload, display_file, indent=0, ensure_ascii=False)
 
         stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits, tier1_digits, qmark_style,
-                                   div_digits)
+                                   div_digits, div_trim)
+        if compact_gsub != constants.COMPACT_OFF:
+            stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
+            stats["subtables_saved_by_compaction"] = compacted
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
@@ -702,7 +733,8 @@ def main(argv=None):
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
                                boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
                                tier1_digits=tier1_digits, qmark_style=qmark_style, div_digits=div_digits,
-                               variant_name=arguments.variant_name)
+                               variant_name=arguments.variant_name, div_trim=arguments.div_trim,
+                               compact_gsub=arguments.compact_gsub)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

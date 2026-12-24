@@ -670,6 +670,22 @@ GLYPH_OVERFLOW_MUL = "ovfX"
 # one-digit division only (None here), for comparisons.
 DEFAULT_DIV_DIGITS = 2
 NO_DIV_GRID_ARGUMENT = 0
+# v3-compact (research/v3-compact.md): the grid trims of research/v3-div-v2.md §7 (A unpadded for a grid
+# division; no dividend glyph, row 1's c_0 carries the dividend digit). Off in the shipped fonts.
+DEFAULT_DIV_TRIM = False
+DISPLAY_KEY_DIV_TRIM = "div_trim"
+KDIV_PREFIX_FIRST_UNPADDED = "kdaF"     # kdaF{v}: first A digit of a grid division (PAD adds no padding)
+KDIV_PREFIX_C0_BLANK = "kdvz"           # kdvz{d}: row 1's c_0 holding the dividend digit d (trim)
+KDIV_PREFIX_C0_FILLED = "kdvzf"         # kdvzf{d}_{b}: the same after FILL_B (divisor digit b)
+LOOKUP_KDIV_UNPAD_A = "KDIV_UNPAD_A"    # nested Type 1 (PAD_OPERANDS): aF{v}_{p} -> kdaF{v}
+# v3-compact: post-feaLib GSUB compaction (src/gsub_compact.py). off: the shipped fonts' GSUB as feaLib
+# writes it; reverse: same-context Type 8 merges only; all: also Type 6 format 3 runs -> format 2.
+COMPACT_OFF = "off"
+COMPACT_REVERSE = "reverse"
+COMPACT_ALL = "all"
+COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_ALL)
+DEFAULT_COMPACT_GSUB = COMPACT_OFF
+DISPLAY_KEY_COMPACT_GSUB = "compact_gsub"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"
 KDIV_MIN_DIVISOR_DIGITS = 2
 KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
