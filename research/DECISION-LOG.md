@@ -1641,17 +1641,20 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). Next is v3.1: GSUB compaction, smaller fonts and 3-digit division
   (research branches `v3-compact` and `v3-size`).
 
-## D62. v3.1: 3-digit division (trims and compaction) and shared glyph names
-- **Source:** branches `v3-compact` (research/v3-compact.md, GSUB compaction and K = 3) and `v3-size` (research/v3-size.md,
-  glyph names); the user's approval of 24 Dec 2026; red team RT8 ({{V31_RT8_FILE}}). Builds on D58 (K = 2) and D49 (post names).
+## D62. v3.1: 3-digit division (trims and compaction) and unique short glyph names
+- **Source:** branches `v3-compact` (research/v3-compact.md: GSUB compaction and K = 3) and `v3-size` (research/v3-size.md: glyph
+  names; its "shared names" were rejected, see below), the build notes in research/v3.1.md, the user's approval of 24 Dec 2026,
+  and red teams RT8 (research/RT8-k3.md, 3-digit division) and RT8-N (research/RT8-names.md, glyph names). Builds on D58 (K = 2)
+  and D49 (post names).
 - **Before (v3.0):**
   - Division takes a divisor of one or two digits; `1000/123=` shows nothing. Worst growth 59.6x (`1/10=`, K = 2); at K = 3 the
     same grid is 68.8x, over the 64x target, and its subtables (2,134) lose one of the 8 sanitizer walks.
-  - Every non-cmap glyph is named `uniXXXX.<internal name>` (D49 C-1), about 4 KB of WOFF2.
+  - Every non-cmap glyph is named `uniXXXX.<internal name>` (D49 C-1: Quartz PDFs read the text from the part before the dot).
+    The names cost about 1.4 KB of WOFF2 per style.
 - **After:**
   - **3-digit divisors (K = 3).** Display is unchanged (option (c), D58): the exact decimal with the repetend barred, or 8
-    cut digits and `…`; `ss02` shows `27r1`. `1000/123=8.1̅3̅0̅0̅8̅`. A divisor of four digits shows nothing and a
-    one-digit divisor keeps D55.
+    cut digits and `…`; `ss02` shows `8r16` for `1000/123=` (`27r1` for `1000/37=`). `1000/123=8.1̅3̅0̅0̅8̅` (the repetend is
+    13008). A divisor of four digits shows nothing and a one-digit divisor keeps D55.
   - **Grid trims (`--div-trim`).** (1) A is not padded for a grid division: a new nested Type 1
     lookup KDIV_UNPAD_A rewrites A's first digit so PAD inserts no padding, and KDIV_COPY gets a last context-free rule that
     gives a slot without an A digit a null. (2) No dividend glyph in any phase: row 1's c_0 carries the digit itself (110 new
@@ -1663,54 +1666,76 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     is unchanged. Regular: 2,042 → 1,894 subtables at K = 2; 1,990 at K = 3 with the trims (2,157 without compaction).
   - **Compaction does not shrink the file.** MEASURED on v3.0 Regular: WOFF2 +660 B (+1.1%), GSUB +332 B. It frees subtable
     room, which K = 3 needs; 1,990 of 2,048 subtables keep 8 sanitizer walks (12.15% of the cap), 58 below the limit.
-  - **Shared post glyph names.** `post` stays format 2, but every non-cmap glyph carries only `uniXXXX` (the character it stands
-    for; `uni0020` for rods, grid and results). A post table stores each string once, so the 3,400 repeats cost 2 B each.
-    About -4 KB of WOFF2 (MEASURED on the v3.0 release candidate: -3,728 / -3,844 / -4,204 B for Regular / Strict / LCD).
-    PDF text extraction keeps working (Quartz reads the part of the name before the dot). Every other table is byte-identical.
-  - **Post format 3 (no names) was rejected.** It saves 5.1 to 5.4 KB of WOFF2 but PDF text from Safari and Firefox on macOS
+  - **Unique short glyph names.** cmap glyphs and `.notdef` keep their names; every other glyph is `u` + the code point it
+    stands for + a counter (`u0020.1` ... `u0020.2636`, `u0031.43`). Quartz reads the part before the dot, so PDF text
+    extraction works, and every name is unique. The internal names live in a glyph-ID map
+    (`glyphcalc/build/GlyphCalc-<style>.glyphids.json`, written by the build, never shipped) that every test reads by glyph ID.
+    `uXXXX.` does not match `EXPORT_NAME_PATTERN`, so a tool that skips the map fails loudly instead of reading a counter as a
+    glyph name.
+  - **Rejected: shared post glyph names** (v3-size's B2: every non-cmap glyph `uniXXXX`, repeated; about -4 KB of WOFF2).
+    Red team RT8-N: PostScript output draws the last glyph of a repeated name, so `129+871=1000` printed as `129+871=` plus a row
+    of `1`s (91 of 142 runs wrong), and Apple FontValidator, which Font Book runs on install, rejected the font
+    (`'post' table usability`, exit 255). Shared names are not shipped.
+  - **Rejected: post format 3 (no names).** It saves 5.1 to 5.4 KB of WOFF2 but PDF text from Safari and Firefox on macOS
     breaks (178 mismatches; WebKit 10 / 31 lines survive, PDFKit 0 / 31). It brings back the D49 C-1 bug.
-  - **A glyph-ID map** (`<font>.glyphids.json`, written by the build, never shipped) lets the tests translate glyph IDs to
-    internal names, because the post names no longer carry them.
   - **Version 3.100.** Metadata as in v3.0 (miri-san-so, OFL 1.1, D61).
 - **4 digits are impossible:** `1/10=` at K = 4 is 72.4x with the trims built (MEASURED) and 64.8x with every trim on paper
   (ESTIMATE; target 64x, cap 128x), and 2,082 subtables lose the eighth sanitizer walk.
+- **Guards added:** `test_invariants` 4c (names unique; `fontTools.agl.toUnicode` of every hidden glyph's name is its intended
+  PDF text) and 12 (Apple FontValidator CLI: 0 failures and 0 warnings on the three TTFs); `test_pdf_text` PostScript leg
+  (`cupsfilter` plus `ps_type42_check.py`: no repeated `/CharStrings` key). Each was checked against the shared-name font, which
+  fails it.
 - **Costs (MEASURED on the candidate, uharfbuzz 15.0 and the hbshape builds):**
   - Every grid division is about 35% slower: `1000/37=` 0.82 → 1.10 ms, `1/10=` 0.63 → 0.86 ms, `84/12=` 0.72 → 0.96 ms. A
     2-digit division pays for the 3-digit grid.
   - The worst op share on HarfBuzz 14.2.1 goes from 22.0% to 28.9% (a random 11-digit by 3-digit line; 3.5x headroom left).
     On 2.6.4: 11.3% → 11.6%; on 15.2.0: 2.2% → 3.2%.
   - On HarfBuzz 2.x fewer long divisions fit on one line (max_len, fail-closed: blank, never a wrong digit). Copies before the
-    first blank on 2.6.4: `1/97=` 28 → 26, `1000/37=` 23 → 21, `12345678901234567890/77=` none in 80 → 10.
-  - Worst growth 63.2x (`1/10=`; target 64x). Strict 52.83x.
-  - Size: glyphs 4,005 → {{V31_GLYPHS}}, subtables 2,042 → 1,990, GSUB 303,168 → {{V31_GSUB_REGULAR}} B, WOFF2 (Regular)
-    58,592 → {{V31_WOFF2_REGULAR}} B ({{V31_WOFF2_DELTA_REGULAR}} B; K = 3 and the trims add about +2.6 KB, shared names take
-    about -4 KB).
+    first blank on 2.6.4: `1/97=` 28 → 26, `1000/37=` 23 → 21, `12345678901234567890/77=` none in 80 → 10. RT8 K4: on 2.6.4 long-dividend
+    divisions packed on one line fail closed only at certain counts (windows such as 10, 15, 22 to 23), not from a fixed limit;
+    every other engine computed all 80.
+  - Worst growth 63.2x, reached by any one-digit A over a two-digit B (`9/99=`; RT8 K8: two-digit divisions went from 59.6x to
+    63.2x). Strict 52.83x.
+  - **Size (MEASURED, shipped fonts).** v3.1 is slightly larger than v3.0. Glyphs 4,005 → 4,126, subtables 2,042 → 1,990, GSUB
+    303,168 → 317,464 B (Regular and LCD; Strict 320,470 B). WOFF2: Regular 58,592 → 59,720 B (+1,128), Strict +996 (59,908),
+    LCD +820 (59,708). TTF 491,696 / 494,740 / 492,264 B. Lookups 164 (54 top-level), 3,582 rules (Strict 3,585).
+    The same v3.1 GSUB with v3.0-style names is 61,320 B (written by fontTools, so +-500 B brotli noise): K = 3 with the trims and
+    compaction costs about +2.7 KB, and the unique names save about 1.6 KB (RT8-N: 1.4 to 2.1 KB).
 - **Evidence:**
   - Compaction is behaviour-identical (MEASURED): 911,565 shapings (uharfbuzz 15.0, default, ss01, ss02; glyph IDs, clusters,
     advances, offsets, success flag and glyph flags), 0 differences; Strict 911,652, 0. On six HarfBuzz builds (2.6.4 to
     15.2.0) 182,741 planned cuts, 0 differences in op costs or in what a cut shows (Strict 194,290, 0). The default build
-    with the flags off is byte-identical to v3.0.
-  - Shared names change only `post` (and `head.checkSumAdjustment`): `test_harfbuzz --exhaustive` 471,988 / 471,988 on both
-    names builds, CoreText 3,580 / 3,580, PDF text 31 / 31 and 21 / 21 on Chrome, WebKit, Firefox and PDFKit.
-  - K = 3 candidate (MEASURED): `test_div_v2` 150,110 / 150,110 per style, 0 aborts; forced aborts 17,283 shapings (Regular)
-    and 17,301 (Strict), 0 WRONG; 12 engine sweeps per style, 185,601 and 197,288 cut shapings, 0 WRONG, 0 MISLEADING,
-    0 FALSE_MARK; CoreText 3,580 / 3,580 and growth 63.2x.
-  - Final v3.1 run: `run_all.sh --parallel` {{V31_RUN_ALL_RESULT}}; invariants {{V31_INVARIANTS}}; HarfBuzz
-    {{V31_HB_REGULAR}} / {{V31_HB_STRICT}}; forced aborts {{V31_ABORT_WRONG}} WRONG of {{V31_ABORT_SHAPINGS_REGULAR}}; engine
-    sweeps {{V31_SWEEP_CUTS}} cut shapings, {{V31_SWEEP_WRONG}} WRONG.
-  - Red team RT8: {{V31_RT8_RESULT}}.
-  - Proof (D59 re-run on the v3.1 Regular font): {{V31_PROOF_RESULT}}.
+    with the flags off is byte-identical to v3.0. RT8: 147,530 compaction comparisons against v3.0, 0 unexplained differences.
+  - Final v3.1 run (`research/artifacts/v3.1/`): `run_all.sh --no-safari --parallel` ALL GREEN, 0 SKIPPED, 22 steps, 3,725 s
+    wall; the real-Safari run: {{V31_RUN_ALL_RESULT}}. Invariants 399 / 399; HarfBuzz 471,988 / 472,033, 0 failures; coverage
+    115,184 lines, 0 wrong, reachable 20,696 / 20,696; forced aborts 17,283 / 17,301 shapings, 0 WRONG / MISLEADING / FALSE_MARK;
+    24 engine sweeps, 0 WRONG; sanitizer 8 walks (12.15% of the cap), worst budget 10.99% on 2.6.4; hb-versions 12 / 12;
+    CoreText 3,580 / 3,580, streams identical, worst growth 63.2x Regular and 52.83x Strict; outline decoder 61,252 / 61,289;
+    browsers Chrome 114 / 114, Firefox 112 / 112, WebKit 103 / 103; PDF text 31 / 31 and 21 / 21 on 3 engines plus PDFKit,
+    PostScript 0 repeated keys; live typing 0 genuine failures; OTS passes. `test_div_v2` at K = 3: 150,110 lines per style,
+    0 failures.
+  - Red team RT8 (research/RT8-k3.md): 0 WRONG, 0 FALSE_MARK, 0 MISLEADING drawn. About 530,000 division shapings checked
+    against Fraction, including an exhaustive 1- to 2-digit A by 3-digit B set (440,000); 323,198 per-op cuts on 4 engines;
+    115,575 max_len stops; 147,530 compaction comparisons against v3.0 with 0 unexplained differences. Doc findings applied:
+    - K1: a fraction in prose with a 3-digit denominator now computes (`1/128= inch` → `0.0078125`, `640/480=`), the same
+      policy the user chose for dates without a year (D61). Dates with a year still do not compute (24 forms tested).
+    - K3: a divisor longer than 3 digits (`5/0007=`) shows a bare `=`, not `=?`. It joins the `=?` gaps list in the README.
+    - K4 and K8: see Costs.
+  - RT8-N (research/RT8-names.md): shared names rejected (above); unique names pass FontValidator and the PostScript check.
+  - Proof (D59 re-run): PROVEN at n = 3 and n = 8 on the v3.1 GSUB (§16); re-run on the shipped font by the orchestrator: see §17.
 - **Risks (recorded in research/v3-compact.md §4):**
   - Sanitizer margin: 58 subtables below the limit of 2,048. A feature that adds more loses a walk; re-run
     `measure_sanitizer_budget.py` on every build.
   - Compaction equality on HarfBuzz 15.2 is measured, not proven (the format 2 path charges skipped glyphs through its own
     iterator). Re-run `diff_shaping.py` and `diff_engines.py` after any grammar change or new HarfBuzz.
   - The nested KDIV_UNPAD_A call is a new cut point. A refused call falls back to the padded path (0 WRONG in the sweeps).
-  - Shared post names repeat a name the post spec asks to be unique. No consumer tested minds; Font Book validation and the
-    Windows font validator were not run ({{V31_FONTBOOK_RESULT}}).
-  - Not run: DirectWrite and real Safari on K = 3 until the final run ({{V31_SAFARI_RESULT}}).
+  - Tools that read glyph names from the font must use the glyph-ID map. The Windows font validator was not run
+    (Apple FontValidator: 0 failures, 0 warnings on all three TTFs (invariant 12)).
+  - Not run: DirectWrite. Real Safari: {{V31_SAFARI_RESULT}}.
 - **Deferred:** a divisor-sized grid, so 2-digit divisions keep v3.0 speed. Its constant read distances (QREAD, RREAD, FREAD)
   are why the null slots and quotient rods are still sized to 20; sizing them to the dividend would need per-length rules.
+  Also: the tests hard-code an old scratch path (`/private/tmp/claude-501/s/953631655332/...`, pre-existing since v1); make them
+  use `tempfile`.
 - **Status:** ADOPTED in v3.1 (tag v3.1). User approval 24 Dec 2026.
 
 ## D24. Parallel execution (user request)
@@ -1963,23 +1988,3 @@ packed runs, subset truncation, misread input).
   - the subsetting tests
   - the RT1 misread suite
   - all six HarfBuzz versions.
-
-## D62. v3.1: glyph names `uXXXX.<n>` and a glyph-ID map
-- **Source:** research/v3-size.md (B2, the glyph-ID map), red team RT8-N (research/RT8-names.md, branch `rt8-names`),
-  research/v3.1.md.
-- **Before (v3.0):** every hidden glyph is named `uniXXXX.<internal name>` (D49 C-1: Quartz PDFs read the text from
-  the part before the dot). The names cost about 1.4 KB of WOFF2 per style.
-- **Rejected:** v3-size's shared names (`uni0020` repeated, 4.1 KB smaller). Apple FontValidator, which Font Book
-  runs on install, fails them (`'post' table usability`), and macOS PostScript output draws the last glyph of a
-  repeated name (RT8-N F1: `129+871=1000` prints wrong, 91 of 142 runs). `post` format 3 (no names) breaks PDF text.
-- **After:** cmap glyphs and `.notdef` keep their names; every other glyph is `u` + the code point it stands for + a
-  counter (`u0020.1` … `u0020.2636`, `u0031.43`). The internal names live in `build/GlyphCalc-<style>.glyphids.json`,
-  which every test reads by glyph ID. `uXXXX.` does not match `EXPORT_NAME_PATTERN`, so a tool that skips the map
-  fails loudly instead of reading a counter as a glyph name.
-- **Guards:** `test_invariants` 4c (names unique; `fontTools.agl.toUnicode` of every hidden glyph's name is its
-  intended PDF text) and 12 (Apple FontValidator CLI, 0 failures and 0 warnings on the three TTFs);
-  `test_pdf_text` PostScript leg (`cupsfilter`, no repeated `/CharStrings` key). Each was checked against the
-  shared-name font, which fails it.
-- **Size (MEASURED, Regular WOFF2):** 59,720 B shipped; the same font with v3.0-style names is 61,320 B (written
-  by fontTools, so ±500 B brotli noise), so the names save about 1.6 KB (RT8-N §4: 1.4 to 2.1 KB).
-- **Status:** default of the v3.1 build (branch `v3.1`, not tagged).

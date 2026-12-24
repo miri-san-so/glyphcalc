@@ -16,9 +16,9 @@ To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.t
 Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
 To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet). The stylistic set `ss02` shows division as quotient and remainder (`17÷5=3r2`).
 
-## v3.1 released (tag `v3.1`, {{V31_RELEASE_DATE}})
+## v3.1 released (tag `v3.1`, 2026-12-24)
 
-v3.1 is released (D62, `docs/releases/v3.1.md`): `÷` by a **three-digit** number (`1000/123=` shows `8.13008` with the repeating digits barred; four digits show nothing), and the web font is about 4 KB smaller than the same grid would be (shared glyph names; Regular WOFF2 {{V31_WOFF2_REGULAR}} B). The cost: every grid division is about 35% slower (`1000/37=` 0.82 → 1.10 ms) and fewer long divisions fit on one line on HarfBuzz 2.x (blank, never wrong). Red team RT8: {{V31_RT8_RESULT}}. Windows is not tested. Next: the divisor-sized grid.
+v3.1 is released (D62, `docs/releases/v3.1.md`): `÷` by a **three-digit** number (`1000/123=` shows `8.13008` with the repeating digits barred; four digits show nothing), with unique short glyph names (`uXXXX.<n>`). The font is slightly larger than v3.0 (Regular WOFF2 59,720 B, +1,128 B). Shared names would have been 4 KB smaller, but PostScript output drew wrong results and Apple FontValidator rejected them (RT8-N), so they are not used. The cost: every grid division is about 35% slower (`1000/37=` 0.82 → 1.10 ms) and fewer long divisions fit on one line on HarfBuzz 2.x (blank, never wrong). Red team RT8: 0 WRONG, 0 FALSE_MARK, 0 MISLEADING drawn in about 530,000 division shapings checked against Fraction; shared glyph names rejected (RT8-N). Windows is not tested. Next: the divisor-sized grid. Follow-up: the tests hard-code an old scratch path (pre-existing since v1); make them use `tempfile`.
 
 ## v3.0 released (tag `v3.0`, 2026-12-24)
 

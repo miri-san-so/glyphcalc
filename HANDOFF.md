@@ -2,7 +2,7 @@
 
 You are picking up a PhD-level research project: an OpenType font that does arithmetic during text
 shaping. When you type `129+871=`, the font draws `1000`, using only GSUB substitutions: no JavaScript,
-no apps. v1.0, v2.0, v2.1, v3.0 and v3.1 are tagged and verified (v3.0 on 2026-12-24, D61; v3.1 on {{V31_RELEASE_DATE}}, D62). The next work is the divisor-sized grid (2-digit divisions at v3.0 speed), plus the Windows
+no apps. v1.0, v2.0, v2.1, v3.0 and v3.1 are tagged and verified (v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62). The next work is the divisor-sized grid (2-digit divisions at v3.0 speed), plus the Windows
 (DirectWrite) checks and the thesis-quality write-up.
 
 **Read in this order (about 30 minutes):**
@@ -16,7 +16,7 @@ no apps. v1.0, v2.0, v2.1, v3.0 and v3.1 are tagged and verified (v3.0 on 2026-1
 
 ## 1. Where things stand (2026-12-24)
 
-**v3.0 is released (tag `v3.0`, 2026-12-24, Version 3.000; merged into `main`; the user reviewed and approved it).** The tested engine is the RC at `8f0acb4`; the release adds font metadata and the OFL 1.1 license (D61). **v3.1 is released (tag `v3.1`, {{V31_RELEASE_DATE}}, Version 3.100; D62):** division by a three-digit divisor (grid trims and GSUB compaction; 4 digits are out of reach within 64x), shared post glyph names (about -4 KB of WOFF2), Regular WOFF2 {{V31_WOFF2_REGULAR}} B. Costs: grid divisions about 35% slower, 14.2.1 worst op share 28.9%, fewer long divisions per line on HarfBuzz 2.x. Release notes: `docs/releases/v3.1.md`. Next: the divisor-sized grid.
+**v3.0 is released (tag `v3.0`, 2026-12-24, Version 3.000; merged into `main`; the user reviewed and approved it).** The tested engine is the RC at `8f0acb4`; the release adds font metadata and the OFL 1.1 license (D61). **v3.1 is released (tag `v3.1`, 2026-12-24, Version 3.100; D62):** division by a three-digit divisor (grid trims and GSUB compaction; 4 digits are out of reach within 64x), unique short post glyph names (`uXXXX.<n>`, with a glyph-ID map; shared names were rejected by RT8-N), Regular WOFF2 59,720 B (+1,128 B against v3.0). Costs: grid divisions about 35% slower, 14.2.1 worst op share 28.9%, fewer long divisions per line on HarfBuzz 2.x. Release notes: `docs/releases/v3.1.md`. Next: the divisor-sized grid.
 v3.0 is v2.1 plus: tiered rods for + and − (D56), the `=?` mark (D57), division by a two-digit divisor with the exact
 decimal or 8 cut digits and `…` (D58, K = 2), the keycap and VS16 fix, formal verification of + / − (D59) and
 `run_all.sh --parallel`. Release notes: `docs/releases/v3.0.md`; design: `docs/versions/v3.md` section 0; red teams RT6-A,
@@ -119,7 +119,7 @@ RT6-B and RT7 are D60.
 8. **RT5, the second red-team round on the fixed build.** **DONE: D54** (engines and syntax; fixes merged as `5d98de4`, verified ALL GREEN by the orchestrator's full run, 2,415 s). Log every objection → defense → verdict → plan change as D-entries.
 9. **Release v2.** **DONE:** the orchestrator's full `run_all.sh` re-run on merged main `5d98de4` was ALL GREEN. Release date 2026-12-23, tag `v2.0`.
 10. **v2.1, exact decimal division.** **DONE** (D55, D55a; merged at `da28fda`, Version 2.100): `17/5=3.4`, repetend barred, `ss02` keeps `3r2`. The orchestrator's full `sh tests/run_all.sh` on main, real Safari included, was ALL GREEN (browsers 100/98/89 and Safari 89/89; 24 abort sweeps, 0 WRONG).
-11. **v3.0.** **RELEASED** (tag `v3.0`, 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits, keycap fix, proof re-run, parallel tests, the RT7 F1 fix, the host-rules README, dates compute (B3 decided), real Safari ALL GREEN, OFL 1.1 license. **v3.1 RELEASED** (tag `v3.1`, {{V31_RELEASE_DATE}}; D62): 3-digit division, shared glyph names, red team RT8 ({{V31_RT8_RESULT}}). Next: the divisor-sized grid. Still future: precedence, brackets, division by four or more digits (not reachable within 64x), the long-tier proof at W = 160, the multi-board fallback (D33) and DirectWrite.
+11. **v3.0.** **RELEASED** (tag `v3.0`, 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits, keycap fix, proof re-run, parallel tests, the RT7 F1 fix, the host-rules README, dates compute (B3 decided), real Safari ALL GREEN, OFL 1.1 license. **v3.1 RELEASED** (tag `v3.1`, 2026-12-24; D62): 3-digit division, unique short glyph names, red team RT8 (0 WRONG, 0 FALSE_MARK, 0 MISLEADING drawn in about 530,000 division shapings checked against Fraction; shared glyph names rejected (RT8-N)). Next: the divisor-sized grid, so 2-digit divisions keep v3.0 speed. Follow-up: the tests hard-code an old scratch path (`/private/tmp/claude-501/s/953631655332/...`, pre-existing since v1); make them use `tempfile`. Still future: precedence, brackets, division by four or more digits (not reachable within 64x), the long-tier proof at W = 160, the multi-board fallback (D33) and DirectWrite.
 12. **Write-up.**
    - The thesis chapters (`thesis/`): model and theorems (research/05), constructions (06, 08), engine limits
      (01–03), ethics (PLAN §8).

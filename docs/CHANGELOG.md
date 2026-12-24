@@ -9,7 +9,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v2.0 | released 2026-12-23 (Version 2.000) | [versions/v2.md](versions/v2.md) | tag `v2.0` |
 | v2.1 | released 2026-12-23 (Version 2.100) | [versions/v2.1.md](versions/v2.1.md) | tag `v2.1` |
 | v3.0 | released 2026-12-24 (Version 3.000) | [versions/v3.md](versions/v3.md) | tag `v3.0` |
-| v3.1 | released {{V31_RELEASE_DATE}} (Version 3.100) | [versions/v3.md](versions/v3.md) (section v3.1); [releases/v3.1.md](releases/v3.1.md) | tag `v3.1` |
+| v3.1 | released 2026-12-24 (Version 3.100) | [versions/v3.md](versions/v3.md) (section v3.1); [releases/v3.1.md](releases/v3.1.md) | tag `v3.1` |
 
 ---
 
@@ -250,16 +250,15 @@ measured three prototypes for it (tiered rods, `=?`, multi-digit division); all 
 
 ---
 
-## v3.0 → v3.1 (released {{V31_RELEASE_DATE}}, tag `v3.1`; D62)
+## v3.0 → v3.1 (released 2026-12-24, tag `v3.1`; D62)
 
-Figures labelled MEASURED were measured on the v3.1 candidate (`research/v3-compact.md`, `research/v3-size.md`). Figures in
-braces come from the final v3.1 run.
+Figures labelled MEASURED were measured on the v3.1 candidate (`research/v3-compact.md`, `research/v3-size.md`); sizes are from the shipped fonts.
 
 ### Division by a three-digit divisor
 - **Before (v3.0):** a divisor of one or two digits. `1000/123=` showed nothing.
 - **After (D62):** a divisor of one to three digits (K = 3). The display is unchanged (D58, option (c)): the exact decimal with
   the repetend barred, or 8 cut digits and `…`. `1000/123=8.1̅3̅0̅0̅8̅`. `ss02` shows the remainder form (`1000/123=8r16`). A divisor of
-  four digits shows nothing.
+  four or more digits shows nothing.
 - **How:** two grid trims make the grid fit the 64x growth target at K = 3. A is no longer padded to 20 digits for a grid
   division (a nested lookup KDIV_UNPAD_A), and no phase carries a dividend glyph (110 glyphs replace 10). K = 3 without the
   trims grows 68.8x.
@@ -273,21 +272,33 @@ braces come from the final v3.1 run.
   0 differences).
 - **It does not make the file smaller.** WOFF2 is +660 B on v3.0 Regular. It frees subtable room for K = 3.
 
-### Smaller WOFF2: shared glyph names
+### Unique short glyph names
 - **Before:** every non-cmap glyph was named `uniXXXX.<internal name>` (D49).
-- **After:** the same glyphs carry only `uniXXXX`, so the post table stores each name once. About -4 KB of WOFF2 (MEASURED on the
-  release candidate: -3.7 to -4.2 KB). Only `post` changes. PDF text extraction still works on Chrome, Safari, Firefox and
-  PDFKit. Post format 3 (no names) was tried and rejected: it breaks PDF copy from Safari and Firefox on macOS (D49 C-1).
+- **After:** the same glyphs are named `uXXXX.<n>` (for example `u0020.1`), all unique. They save about 1.6 KB of WOFF2 against
+  v3.0-style names on the same GSUB (MEASURED). PDF text extraction works on Chrome, Safari, Firefox and PDFKit; PostScript output
+  draws the right glyphs. The build writes a glyph-ID map (`glyphcalc/build/GlyphCalc-<style>.glyphids.json`, never shipped)
+  that the tests use.
+- **Rejected:** shared names (`uniXXXX`, repeated; about -4 KB). Red team RT8-N: PostScript output drew wrong or missing results
+  (`129+871=1000` printed as `129+871=` plus a row of `1`s; 91 of 142 runs wrong) and Apple FontValidator rejected the font.
+  Post format 3 (no names) was rejected earlier: it breaks PDF copy from Safari and Firefox on macOS (D49 C-1).
+- **New guards:** invariant 4c (unique names that read as the right PDF text), invariant 12 (Apple FontValidator, 0 failures and
+  0 warnings on all three TTFs), and a PostScript leg in `test_pdf_text`.
+
+### Fractions with a 3-digit denominator
+- `1/128= inch` shows `0.0078125` and `640/480=` computes (RT8 K1), the same policy as dates without a year (D61). Dates with a
+  year still do not compute.
 
 ### Cost
 - Every grid division is about 35% slower (MEASURED): `1000/37=` 0.82 → 1.10 ms. This includes 2-digit divisions.
 - The worst op share on HarfBuzz 14.2.1 goes from 22.0% to 28.9%.
 - On HarfBuzz 2.x fewer long divisions fit on one line. They fail closed (blank, never a wrong digit).
 - Worst growth 63.2x (`1/10=`; target 64x, cap 128x).
-- Regular: glyphs 4,005 → {{V31_GLYPHS}}, GSUB 303,168 → {{V31_GSUB_REGULAR}} B, WOFF2 58,592 → {{V31_WOFF2_REGULAR}} B.
+- Regular: glyphs 4,005 → 4,126, GSUB 303,168 → 317,464 B, WOFF2 58,592 → 59,720 B (+1,128 B). v3.1 is slightly larger than v3.0.
+- A divisor longer than 3 digits (`5/0007=`) shows a bare `=`, not `=?` (RT8 K3).
+- Worst growth 63.2x is reached by any one-digit A over a two-digit B (`9/99=`; RT8 K8).
 
 ### Unchanged
 Version 3.100 and the font metadata (miri-san-so, OFL 1.1, D61). `+`, `−`, `×`, `=?`, chains, decimals and the guards behave as in v3.0.
 
 ### Still planned
-A divisor-sized grid, so 2-digit divisions keep v3.0 speed. Precedence, brackets, the multi-board fallback, DirectWrite.
+A divisor-sized grid, so 2-digit divisions keep v3.0 speed. Precedence, brackets, the multi-board fallback, DirectWrite. Test hygiene: the tests hard-code an old scratch path (pre-existing since v1); make them use `tempfile`.
