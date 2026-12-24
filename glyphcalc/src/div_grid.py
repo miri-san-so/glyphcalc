@@ -1215,7 +1215,39 @@ def cell_outputs(input_kinds, x_value, operation, carry_in):
         raise RuntimeError(f"cell_outputs failed: {error}") from error
 
 
-def emit_cascade(writer, div_digits, div_trim=False):
+def ordered_tags(tags, grid_order):
+    """Return the (operation, carry) tags in the order of their CASCADE subtables.
+
+    Args:
+        tags: the tags of a group of mutually exclusive rules, in v3.1's order.
+        grid_order: constants.GRID_ORDER_CHOICES; frequency puts constants.KDIV_FREQUENT_TAGS first (grid-b B0),
+            the others after them in v3.1's order.
+    """
+    try:
+        if grid_order != constants.GRID_ORDER_FREQUENCY:
+            return list(tags)
+        ranking = {tag: rank for rank, tag in enumerate(constants.KDIV_FREQUENT_TAGS)}
+        unranked = len(ranking)
+        return sorted(tags, key=lambda tag: (ranking.get(tag, unranked), tags.index(tag)))
+    except Exception as error:
+        raise RuntimeError(f"ordered_tags failed: {error}") from error
+
+
+def ordered_digits(grid_order):
+    """Return the digits in the order of their CASCADE subtables (v3.1: 0..9; frequency: most often read first).
+
+    Args:
+        grid_order: constants.GRID_ORDER_CHOICES.
+    """
+    try:
+        if grid_order != constants.GRID_ORDER_FREQUENCY:
+            return list(DIGITS)
+        return list(constants.KDIV_FREQUENT_DIGITS)
+    except Exception as error:
+        raise RuntimeError(f"ordered_digits failed: {error}") from error
+
+
+def emit_cascade(writer, div_digits, div_trim=False, grid_order=constants.DEFAULT_GRID_ORDER):
     """Emit KDIV_CASCADE (Type 8): every row of every phase, and every row head, in one pass.
 
     Type 8 meets the blocks first phase first, the rows of a block in order, and the cells of a row
@@ -1230,9 +1262,12 @@ def emit_cascade(writer, div_digits, div_trim=False):
         div_digits: K.
         div_trim: v3-compact: row 1's c_0 carries its dividend digit (one context-free rule), and row 1's c_j
             reads the previous phase's remainder at K+3 (no dividend glyph between the blocks).
+        grid_order: constants.GRID_ORDER_CHOICES (grid-b B0): the order of the subtables inside each group of
+            mutually exclusive rules (disjoint neighbour tags, disjoint digit classes); the groups keep their order.
     """
     try:
-        sub_tags = [tag for tag in op_carry_tags() if tag[0] == constants.KDIV_OP_SUB]
+        digits = ordered_digits(grid_order)
+        sub_tags = ordered_tags([tag for tag in op_carry_tags() if tag[0] == constants.KDIV_OP_SUB], grid_order)
         kinds_234 = ("2", "3", "4")
         kinds_5f = (constants.KDIV_ROW_CORRECTION, constants.KDIV_ROW_FINAL)
         kinds_2345f = kinds_234 + kinds_5f
@@ -1249,7 +1284,7 @@ def emit_cascade(writer, div_digits, div_trim=False):
         # Row 1, c_j: the previous phase's remainder digit c_{j-1}; the first phase reads 0.
         for operation, carry in sub_tags:
             neighbour = f"@KOPC_{tag_name(operation, carry)}"
-            for value in DIGITS:
+            for value in digits:
                 writer.rule(f"rsub @KVF_ROW1' {neighbour} {shifted} @KDIGF_{value} "
                             f"by {cell_outputs(('1',), value, operation, carry)}")
             writer.rule(f"rsub @KVF_ROW1' {neighbour} by {cell_outputs(('1',), 0, operation, carry)}")
@@ -1258,19 +1293,19 @@ def emit_cascade(writer, div_digits, div_trim=False):
             previous_head = constants.KDIV_HEAD_KINDS[int(kind) - 2]
             for sign in (0, 1):
                 operation = constants.KDIV_OP_ADD if sign else constants.KDIV_OP_SUB
-                for value in DIGITS:
+                for value in digits:
                     writer.rule(f"rsub @KVF_ROW{kind}' @KH{previous_head}_S{sign} {same_row} @KDIG_{value} "
                                 f"by {cell_outputs((kind,), value, operation, 0)}")
         # Row 5 (and the final row), c_0: add B back if row 4 is negative, else idle.
         for sign in (0, 1):
             operation = constants.KDIV_OP_ADD if sign else constants.KDIV_OP_IDLE
-            for value in DIGITS:
+            for value in digits:
                 writer.rule(f"rsub @KVF_5F' @KH4_S{sign} {same_row} @KDIG_{value} "
                             f"by {cell_outputs(kinds_5f, value, operation, 0)}")
         # Rows 2..5 and final, c_j: the right neighbour's (op, carry) and the previous row's digit.
-        for operation, carry in op_carry_tags():
+        for operation, carry in ordered_tags(op_carry_tags(), grid_order):
             neighbour = f"@KOPC_{tag_name(operation, carry)}"
-            for value in DIGITS:
+            for value in digits:
                 writer.rule(f"rsub @KVF_2345F' {neighbour} {same_row} @KDIG_{value} "
                             f"by {cell_outputs(kinds_2345f, value, operation, carry)}")
         # Heads: row r's sign (top digit >= 5) and the partial quotient.
@@ -1544,7 +1579,7 @@ def emit_fread(writer, max_digits):
         raise RuntimeError(f"emit_fread failed: {error}") from error
 
 
-def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False):
+def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False, grid_order=constants.DEFAULT_GRID_ORDER):
     """Emit the grid lookups in execution order (after MUL_READ, before LOCAL).
 
     Args:
@@ -1552,12 +1587,13 @@ def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False):
         max_digits: N.
         div_digits: K.
         div_trim: the v3-compact trims (COPY fallback, EXPAND, FILL_B, CASCADE).
+        grid_order: constants.GRID_ORDER_CHOICES, the order of CASCADE's exclusive subtables (grid-b B0).
     """
     try:
         emit_copy(writer, max_digits, div_trim)
         emit_expand(writer, div_digits, div_trim)
         emit_fill_b(writer, div_digits, div_trim)
-        emit_cascade(writer, div_digits, div_trim)
+        emit_cascade(writer, div_digits, div_trim, grid_order)
         emit_qread(writer, max_digits)
         emit_rread(writer, max_digits, div_digits)
         for shift in range(constants.KDIV_FRACTION_DIGITS + 1):

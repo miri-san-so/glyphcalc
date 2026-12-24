@@ -2100,7 +2100,8 @@ def emit_features(writer, tier1_digits=None, qmark=False, div_digits=None):
 
 def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None,
                  tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark=constants.DEFAULT_QMARK_STYLE,
-                 div_digits=constants.DEFAULT_DIV_DIGITS, div_trim=constants.DEFAULT_DIV_TRIM):
+                 div_digits=constants.DEFAULT_DIV_DIGITS, div_trim=constants.DEFAULT_DIV_TRIM,
+                 grid_order=constants.DEFAULT_GRID_ORDER):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
@@ -2114,6 +2115,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         div_digits: K, maximum digits of a divisor (v3 item 2.1, D58, research/v3-div-v2.md, default 2); None:
             one-digit division only.
         div_trim: the v3-compact grid trims (research/v3-compact.md); needs div_digits.
+        grid_order: constants.GRID_ORDER_CHOICES, the order of KDIV_CASCADE's exclusive subtables (research/grid-b.md).
     """
     try:
         if boundary_mode not in constants.BOUNDARY_MODES:
@@ -2156,7 +2158,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_mul_carry(writer)
         emit_mul_read(writer, max_digits)
         if div_digits:
-            div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_trim)
+            div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_trim, grid_order)
         emit_local(writer)
         emit_ripple(writer)
         emit_remainder(writer)
