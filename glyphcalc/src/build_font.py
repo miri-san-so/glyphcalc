@@ -103,6 +103,10 @@ def parse_arguments(argv=None):
                                  "sized runs a 2-digit divisor on its own K = 2 blocks and passes and a 3-digit divisor "
                                  "on the K = 3 grid; shared runs a 2-digit divisor inside the K = 3 lookups with the top "
                                  "column a dummy (both need --div-digits 3, the trims and --variant-name)")
+        parser.add_argument("--grid-order", default=constants.DEFAULT_GRID_ORDER, choices=constants.GRID_ORDER_CHOICES,
+                            help="the order of KDIV_CASCADE's mutually exclusive subtables (research/grid-b.md, B0; "
+                                 "default %(default)s): frequency tries the most often met carries and digits first. "
+                                 "Anything but the default needs --variant-name")
         parser.add_argument("--compact-gsub", default=constants.DEFAULT_COMPACT_GSUB, choices=constants.COMPACT_CHOICES,
                             help="merge GSUB subtables after feaLib (src/gsub_compact.py, research/v3-compact.md; "
                                  "default %(default)s): reverse = same-context Type 8 merges, all = also Type 6 "
@@ -742,7 +746,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None, div_trim=constants.DEFAULT_DIV_TRIM,
                compact_gsub=constants.DEFAULT_COMPACT_GSUB, post_format=constants.DEFAULT_POST_FORMAT,
                div_grid=constants.DEFAULT_DIV_GRID,
-               glyph_order_mode=constants.GLYPH_ORDER_INVENTORY):
+               glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -767,6 +771,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             write the glyph-ID map.
         div_grid: constants.DIV_GRID_CHOICES; sized (grid-a, research/grid-a.md) runs a 2-digit divisor on K = 2
             blocks and a 3-digit divisor on the K = 3 grid (variant builds only, K = 3 with the trims).
+        grid_order: constants.GRID_ORDER_CHOICES, the order of KDIV_CASCADE's exclusive subtables (research/grid-b.md);
+            anything but the default needs a variant name.
     """
     try:
         started = time.perf_counter()
@@ -792,6 +798,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                 raise ValueError("--no-div-trim needs --variant-name (it never makes a shipped-name font)")
             if compact_gsub != constants.DEFAULT_COMPACT_GSUB:
                 raise ValueError("a non-default --compact-gsub needs --variant-name (it never makes a shipped-name font)")
+            if grid_order != constants.DEFAULT_GRID_ORDER:
+                raise ValueError("a non-default --grid-order needs --variant-name (it never makes a shipped-name font)")
             if post_format != constants.DEFAULT_POST_FORMAT:
                 raise ValueError("a non-default --post-format needs --variant-name (it never makes a shipped-name font)")
             basename = constants.font_basename(style_name)
@@ -846,7 +854,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         builder.font["head"].fontRevision = constants.FONT_VERSION_NUMBER
 
         fea_text, writer = gsub_program.generate_fea(max_digits, boundary_mode, addsub_digits, tier1_digits,
-                                                     qmark_style, div_digits, div_trim)
+                                                     qmark_style, div_digits, div_trim, grid_order)
         with open(paths["fea"], "w", encoding="utf-8") as fea_file:
             fea_file.write(fea_text)
         compile_started = time.perf_counter()
@@ -908,6 +916,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
 
         stats = collect_statistics(paths["ttf"], writer, max_digits, addsub_digits, tier1_digits, qmark_style,
                                    div_digits, div_trim)
+        if grid_order != constants.DEFAULT_GRID_ORDER:
+            stats[constants.DISPLAY_KEY_GRID_ORDER] = grid_order
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
@@ -957,7 +967,7 @@ def main(argv=None):
                                variant_name=arguments.variant_name, div_trim=arguments.div_trim,
                                compact_gsub=arguments.compact_gsub, post_format=arguments.post_format,
                                div_grid=arguments.div_grid,
-                               glyph_order_mode=arguments.glyph_order)
+                               glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

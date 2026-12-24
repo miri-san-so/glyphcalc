@@ -693,6 +693,18 @@ COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_ALL)
 DEFAULT_COMPACT_GSUB = COMPACT_ALL
 DISPLAY_KEY_COMPACT_GSUB = "compact_gsub"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"
+# grid-b (research/grid-b.md, B0): the order of KDIV_CASCADE's subtables inside each group of mutually exclusive
+# rules. v31: as v3.1 (carries -8..8, digits 0..9). frequency: the (operation, carry) tags and the digits most
+# often met first (MEASURED over 300 random divisions, research/grid-b.md §2); the rules of a group are exclusive
+# (disjoint neighbour and digit classes), so the order changes the time per glyph, never the output.
+GRID_ORDER_V31 = "v31"
+GRID_ORDER_FREQUENCY = "frequency"
+GRID_ORDER_CHOICES = (GRID_ORDER_V31, GRID_ORDER_FREQUENCY)
+DEFAULT_GRID_ORDER = GRID_ORDER_V31
+DISPLAY_KEY_GRID_ORDER = "grid_order"
+KDIV_FREQUENT_TAGS = (("A", 0), ("A", 1), ("S", -1), ("S", 0), ("A", 2), ("S", -2), ("A", 3), ("S", -4),
+                      ("S", -3), ("S", -6), ("S", -5), ("S", -7), ("A", 4), ("S", -8), ("I", 0))
+KDIV_FREQUENT_DIGITS = (9, 0, 8, 6, 2, 4, 7, 1, 5, 3)
 KDIV_MIN_DIVISOR_DIGITS = 2
 KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
 KDIV_ROW_TRIAL_KINDS = ("1", "2", "3", "4")
