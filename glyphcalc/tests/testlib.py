@@ -132,6 +132,7 @@ class OperandWidths(int):
             value.chain = int(chain_operands)
             value.division = division_form
             value.divisor = int(div_digits)
+            value.div_trim = False
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -1108,6 +1109,8 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
                                payload.get("fraction_digits", 0), payload.get("chain_operands", 2),
                                payload.get(constants.DIVISION_FORM_KEY, constants.DIVISION_FORM_REMAINDER),
                                payload.get(constants.DISPLAY_KEY_DIV_DIGITS) or 1)
+        # v3.1: the grid trims (research/v3-compact.md); maps written before them have no key (no trims).
+        widths.div_trim = bool(payload.get(constants.DISPLAY_KEY_DIV_TRIM, False))
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error
@@ -1412,11 +1415,13 @@ class ShapingAborted(RuntimeError):
 class HarfBuzzShaper:
     """In-process HarfBuzz shaper (uharfbuzz) for one font file."""
 
-    def __init__(self, font_path):
+    def __init__(self, font_path, id_names=None):
         """Load the font.
 
         Args:
             font_path: path of the TTF.
+            id_names: the glyph-ID map to decode by (a derived copy, e.g. a decoded WOFF2 or OTS output, whose file
+                name does not find the original's map); None looks the map up by the font's path.
         """
         try:
             import uharfbuzz
@@ -1428,7 +1433,8 @@ class HarfBuzzShaper:
             self.face = uharfbuzz.Face(font_bytes)
             self.font = uharfbuzz.Font(self.face)
             # A name-free font (post format 3, v3-size B) is resolved through its glyph-ID map.
-            id_names = constants.load_glyph_id_names(font_path)
+            if id_names is None:
+                id_names = constants.load_glyph_id_names(font_path)
             self.glyph_names = [constants.glyph_name_for_id(glyph_id, self.font.glyph_to_string(glyph_id), id_names)
                                 for glyph_id in range(self.face.glyph_count)]
         except Exception as error:
@@ -1476,6 +1482,51 @@ class HarfBuzzShaper:
             return names, clusters, succeeded
         except Exception as error:
             raise RuntimeError(f"shape_full({text[:60]!r}) failed: {error}") from error
+
+
+def nameless_font_copy(font_path, target_path):
+    """Return (path a C driver should shape, internal names by glyph ID or None) for one font.
+
+    The C drivers (hbshape-*, rt4probe-*) print post names. A v3.1 font shares its post names (`uni0020` for every
+    hidden glyph), so they would be ambiguous: for such a font this writes a copy whose post table is format 3
+    (only `post` differs; shaping never reads it), so the drivers print `gid<N>`, which
+    constants.resolve_glyph_name turns into the internal name through the glyph-ID map. A font with unique names
+    is returned as it is.
+
+    Args:
+        font_path: path of the TTF.
+        target_path: where the copy goes (written only when the font has a glyph-ID map).
+    """
+    try:
+        from fontTools.ttLib import TTFont
+
+        id_names = constants.load_glyph_id_names(font_path)
+        if id_names is None:
+            return font_path, None
+        font = TTFont(font_path)
+        set_post_nameless(font)
+        os.makedirs(os.path.dirname(os.path.abspath(target_path)), exist_ok=True)
+        font.save(target_path)
+        font.close()
+        return target_path, id_names
+    except Exception as error:
+        raise RuntimeError(f"nameless_font_copy({font_path}) failed: {error}") from error
+
+
+def set_post_nameless(font):
+    """Make a loaded font's post table format 3 (no glyph names), in place.
+
+    Args:
+        font: fontTools TTFont.
+    """
+    try:
+        post_table = font[constants.TABLE_POST]
+        post_table.formatType = constants.POST_FORMAT_NO_NAMES
+        post_table.extraNames = []
+        post_table.mapping = {}
+        return font
+    except Exception as error:
+        raise RuntimeError(f"set_post_nameless failed: {error}") from error
 
 
 def open_font(font_source, **options):

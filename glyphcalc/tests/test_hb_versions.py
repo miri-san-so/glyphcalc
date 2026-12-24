@@ -233,6 +233,27 @@ def write_cases_file(path, lines):
         raise RuntimeError(f"write_cases_file failed: {error}") from error
 
 
+DRIVER_FONTS = {}
+
+
+def driver_font(font_path, scratch_dir):
+    """Return (path the driver shapes, glyph-ID map or None): a v3.1 font with shared post names is shaped from a
+    nameless copy (testlib.nameless_font_copy), so the driver prints glyph IDs; one copy per font and process.
+
+    Args:
+        font_path: font TTF.
+        scratch_dir: scratch directory.
+    """
+    try:
+        key = os.path.abspath(font_path)
+        if key not in DRIVER_FONTS:
+            target = os.path.join(scratch_dir, f"nameless-{os.getpid()}-{os.path.basename(font_path)}")
+            DRIVER_FONTS[key] = testlib.nameless_font_copy(font_path, target)
+        return DRIVER_FONTS[key]
+    except Exception as error:
+        raise RuntimeError(f"driver_font({font_path}) failed: {error}") from error
+
+
 def run_driver(version, font_path, lines, scratch_dir, script=None, language=None, environment=None):
     """Shape lines with one version's driver; return (reported version, [(ok flag, names, clusters)], stderr).
 
@@ -248,7 +269,8 @@ def run_driver(version, font_path, lines, scratch_dir, script=None, language=Non
     try:
         cases_path = os.path.join(scratch_dir, f"cases-{version}-{os.getpid()}.txt")
         write_cases_file(cases_path, lines)
-        command = [binary_path(version), font_path, cases_path]
+        shaped_font, id_names = driver_font(font_path, scratch_dir)
+        command = [binary_path(version), shaped_font, cases_path]
         if script:
             command.append(script)
             if language:
@@ -267,7 +289,7 @@ def run_driver(version, font_path, lines, scratch_dir, script=None, language=Non
             names, clusters = [], []
             for item in glyph_text.split(hb_constants.GLYPH_SEPARATOR) if glyph_text else []:
                 glyph_name, _, cluster_text = item.rpartition(hb_constants.CLUSTER_SEPARATOR)
-                names.append(constants.internal_glyph_name(glyph_name))
+                names.append(constants.resolve_glyph_name(glyph_name, id_names))
                 clusters.append(int(cluster_text))
             shaped.append((status == hb_constants.STATUS_OK, names, clusters))
         if len(shaped) != len(lines):

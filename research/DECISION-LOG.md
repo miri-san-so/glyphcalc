@@ -1569,6 +1569,16 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   divisors. The user decided to keep v2.1's rule (D61). K = 3 needs a restructured grid.
 - **Status:** ADOPTED in v3.0 (tag v3.0, 24 Dec 2026). The default of all three fonts with K = 2. Real Safari was run on the
   RC (D61); DirectWrite is not run.
+- **v3.1 (branch `v3.1`, research/v3.1.md, research/v3-compact.md):** K = 3 is the default. A three-digit B computes
+  (`1000/137=` shows 7.29927007 with all eight fraction digits barred, `999/999=1`); a four-digit B shows
+  nothing (`5/1000=`). MEASURED on the shipped Regular with uharfbuzz. The trims (`--div-trim`: A is not padded, row 1 takes the
+  dividend digits directly) and GSUB compaction (`--compact-gsub all`) pay for it.
+  - MEASURED, Regular (v3.0 tag → v3.1): glyphs 4,005 → 4,126; lookups 163 → 164; subtables 2,042 → 1,990; GSUB
+    303,168 → 317,464 B; WOFF2 58,592 → 59,720 B. Sanitizer: 8 full walks (12.15% of the cap). Worst growth 63.2× (target
+    64×, research/v3-compact.md §2).
+  - `test_div_v2` at K = 3 on the shipped fonts: 150,110 lines per style (Regular and Strict), 0 failures, 0 aborts.
+  - K = 2 is still buildable: `--div-digits 2 --no-div-trim --variant-name NAME --output-dir DIR`.
+  - The B3 rule (dates compute) now reaches three-digit divisors too (`1/100=0.01`).
 
 ## D60. RT6 and RT7: red-team rounds on v3
 - **Source:** RT6-A (tiered rods, research/RT6-A-tiers.md, branch `rt6-tiers`), RT6-B (division grid,
@@ -1881,3 +1891,23 @@ packed runs, subset truncation, misread input).
   - the subsetting tests
   - the RT1 misread suite
   - all six HarfBuzz versions.
+
+## D62. v3.1: glyph names `uXXXX.<n>` and a glyph-ID map
+- **Source:** research/v3-size.md (B2, the glyph-ID map), red team RT8-N (research/RT8-names.md, branch `rt8-names`),
+  research/v3.1.md.
+- **Before (v3.0):** every hidden glyph is named `uniXXXX.<internal name>` (D49 C-1: Quartz PDFs read the text from
+  the part before the dot). The names cost about 1.4 KB of WOFF2 per style.
+- **Rejected:** v3-size's shared names (`uni0020` repeated, 4.1 KB smaller). Apple FontValidator, which Font Book
+  runs on install, fails them (`'post' table usability`), and macOS PostScript output draws the last glyph of a
+  repeated name (RT8-N F1: `129+871=1000` prints wrong, 91 of 142 runs). `post` format 3 (no names) breaks PDF text.
+- **After:** cmap glyphs and `.notdef` keep their names; every other glyph is `u` + the code point it stands for + a
+  counter (`u0020.1` … `u0020.2636`, `u0031.43`). The internal names live in `build/GlyphCalc-<style>.glyphids.json`,
+  which every test reads by glyph ID. `uXXXX.` does not match `EXPORT_NAME_PATTERN`, so a tool that skips the map
+  fails loudly instead of reading a counter as a glyph name.
+- **Guards:** `test_invariants` 4c (names unique; `fontTools.agl.toUnicode` of every hidden glyph's name is its
+  intended PDF text) and 12 (Apple FontValidator CLI, 0 failures and 0 warnings on the three TTFs);
+  `test_pdf_text` PostScript leg (`cupsfilter`, no repeated `/CharStrings` key). Each was checked against the
+  shared-name font, which fails it.
+- **Size (MEASURED, Regular WOFF2):** 59,720 B shipped; the same font with v3.0-style names is 61,320 B (written
+  by fontTools, so ±500 B brotli noise), so the names save about 1.6 KB (RT8-N §4: 1.4 to 2.1 KB).
+- **Status:** default of the v3.1 build (branch `v3.1`, not tagged).

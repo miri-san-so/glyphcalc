@@ -104,11 +104,13 @@ def parse_arguments(argv=None):
                                  "format 3 runs into format 2. Anything but the default needs --variant-name")
         parser.add_argument("--post-format", default=constants.DEFAULT_POST_FORMAT,
                             choices=constants.POST_FORMAT_ARGUMENTS,
-                            help="post table (research/v3-size.md; default %(default)s): shared (format 2, one shared "
-                                 "uniXXXX name per stood-for character, the PDF export names without their suffix), "
-                                 "2 (v3.0's unique uniXXXX.<name> names) or 3 (no glyph names). shared and 3 write the "
-                                 "glyph-ID map <font>.glyphids.json beside the display map. Anything but the default "
-                                 "needs --variant-name")
+                            help="post table (research/v3-size.md, research/RT8-names.md; default %(default)s): "
+                                 "unique (format 2, uXXXX.<n>: the stood-for character and a counter, u0020.1, "
+                                 "u0031.7), shared (uniXXXX repeated: smaller, but Apple FontValidator rejects it and "
+                                 "PostScript output draws wrong glyphs; research only), 2 (v3.0's uniXXXX.<name> "
+                                 "names) or 3 (no glyph names). unique, shared and 3 write the glyph-ID map "
+                                 "<font>.glyphids.json beside the display map. Anything but the default needs "
+                                 "--variant-name")
         parser.add_argument("--glyph-order", choices=constants.GLYPH_ORDER_ARGUMENTS,
                             default=constants.GLYPH_ORDER_INVENTORY,
                             help="EXPERIMENT (research/v3-size.md): `advance` puts every glyph with a horizontal "
@@ -318,7 +320,58 @@ def shared_post_table(header, glyph_names):
         raise RuntimeError(f"shared_post_table failed: {error}") from error
 
 
-def apply_shared_names(font_path, glyph_specs, map_path):
+def export_code_points(glyph_specs):
+    """Return {internal name: code point} for every glyph the cmap does not reach: the character a Quartz-made PDF
+    text layer should show for it (a typed character's state glyph: that character; anything else: U+0020).
+
+    Args:
+        glyph_specs: list of GlyphSpec.
+    """
+    try:
+        cmap_glyphs = set(constants.CMAP_ENTRIES.values())
+        code_points = {}
+        for spec in glyph_specs:
+            if spec.name in cmap_glyphs or spec.name == constants.NOTDEF:
+                continue
+            code_point = constants.EXPORT_FILLER_CODE_POINT
+            if (not spec.is_result and len(spec.display) == 1
+                    and ord(spec.display) in constants.CMAP_ENTRIES):
+                code_point = ord(spec.display)
+            code_points[spec.name] = code_point
+        return code_points
+    except Exception as error:
+        raise RuntimeError(f"export_code_points failed: {error}") from error
+
+
+def short_unique_names(glyph_specs):
+    """Return the v3.1 post names by glyph ID (`--post-format unique`, research/RT8-names.md): cmap glyphs and
+    .notdef keep their names; every other glyph is `uXXXX.<n>`, the AGL `u` form of the character it stands for and
+    a decimal counter per character (u0020.1, u0020.2, ..., u0031.1, ...). Every name is distinct: Apple FontValidator
+    rejects a repeated name, and PostScript output (Type 42 CharStrings keyed by name) draws the last glyph of a
+    repeated name. The names carry no internal name, so the harness reads glyph IDs through the glyph-ID map.
+
+    Args:
+        glyph_specs: list of GlyphSpec (the glyph order of the font).
+    """
+    try:
+        code_points = export_code_points(glyph_specs)
+        counters = {}
+        names = []
+        for spec in glyph_specs:
+            if spec.name not in code_points:
+                names.append(spec.name)
+                continue
+            code_point = code_points[spec.name]
+            counters[code_point] = counters.get(code_point, 0) + 1
+            names.append(constants.short_glyph_name(code_point, counters[code_point]))
+        if len(set(names)) != len(names):
+            raise ValueError("a short unique name collides with another glyph's name")
+        return names
+    except Exception as error:
+        raise RuntimeError(f"short_unique_names failed: {error}") from error
+
+
+def apply_shared_names(font_path, glyph_specs, map_path, make_unique=False):
     """Rewrite the saved font's post table with SHARED export names and write its glyph-ID map (v3-size B).
 
     Same names as apply_export_names minus the `.<internal name>` suffix, so a text extractor that reads the
@@ -328,6 +381,7 @@ def apply_shared_names(font_path, glyph_specs, map_path):
         font_path: path of the saved TTF (rewritten in place).
         glyph_specs: list of GlyphSpec (the glyph order of the font).
         map_path: where the glyph-ID map goes (beside the display map).
+        make_unique: True for `--post-format unique` (the shipped v3.1 form): short_unique_names.
     """
     try:
         renames = export_name_map(glyph_specs)
@@ -335,6 +389,8 @@ def apply_shared_names(font_path, glyph_specs, map_path):
         header = font.reader[constants.TABLE_POST][:constants.POST_HEADER_BYTES]
         shared = [renames[spec.name].split(constants.EXPORT_NAME_SEPARATOR)[0]
                   if spec.name in renames else spec.name for spec in glyph_specs]
+        if make_unique:
+            shared = short_unique_names(glyph_specs)
         raw_post = DefaultTable(constants.TABLE_POST)
         raw_post.data = shared_post_table(header, shared)
         font[constants.TABLE_POST] = raw_post
@@ -678,8 +734,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             without a grid; off needs a variant name.
         compact_gsub: constants.COMPACT_CHOICES, the subtable merges of gsub_compact (default all since v3.1).
         glyph_order_mode: GLYPH_ORDER_INVENTORY (default) or GLYPH_ORDER_ADVANCE (experiment, needs output_dir).
-        post_format: "shared" (default since v3.1: shared uniXXXX names), "2" (v3.0's unique PDF export names) or
-            "3" (no glyph names); shared and 3 write the glyph-ID map.
+        post_format: "unique" (default since v3.1: uXXXX.<n>, short_unique_names), "shared" (uniXXXX repeated,
+            research only), "2" (v3.0's uniXXXX.<name> PDF export names) or "3" (no glyph names); all but "2"
+            write the glyph-ID map.
     """
     try:
         started = time.perf_counter()
@@ -772,8 +829,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if post_format == constants.POST_FORMAT_ARGUMENT_NO_NAMES:
             export_named_count = 0
             apply_no_names(paths["ttf"], glyph_specs, paths["glyph_ids"])
-        elif post_format == constants.POST_FORMAT_ARGUMENT_SHARED:
-            export_named_count = apply_shared_names(paths["ttf"], glyph_specs, paths["glyph_ids"])
+        elif post_format in (constants.POST_FORMAT_ARGUMENT_SHARED, constants.POST_FORMAT_ARGUMENT_UNIQUE):
+            export_named_count = apply_shared_names(paths["ttf"], glyph_specs, paths["glyph_ids"],
+                                                    post_format == constants.POST_FORMAT_ARGUMENT_UNIQUE)
         elif os.path.exists(paths["glyph_ids"]):
             # A unique-name build must not leave a stale map behind (the harness would read IDs through it).
             os.remove(paths["glyph_ids"])

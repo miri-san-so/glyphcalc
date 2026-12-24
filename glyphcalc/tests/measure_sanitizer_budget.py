@@ -72,11 +72,29 @@ def aliased_font_bytes(font_path, copies):
         raise RuntimeError(f"aliased_font_bytes(copies={copies}) failed: {error}") from error
 
 
-def canary_computes(font_bytes):
+def canary_glyph_id(font_path):
+    """Return the glyph ID of the canary glyph: through the glyph-ID map when the font has shared or no post names
+    (v3.1), else through the font's own (export) names. The aliased copies keep every glyph ID.
+
+    Args:
+        font_path: path of the TTF.
+    """
+    try:
+        id_names = constants.load_glyph_id_names(font_path)
+        if id_names is None:
+            font = TTFont(font_path)
+            id_names = [constants.internal_glyph_name(name) for name in font.getGlyphOrder()]
+        return id_names.index(CANARY_GLYPH)
+    except Exception as error:
+        raise RuntimeError(f"canary_glyph_id({font_path}) failed: {error}") from error
+
+
+def canary_computes(font_bytes, canary_id):
     """Return True if HarfBuzz (uharfbuzz) still computes the canary with this font.
 
     Args:
         font_bytes: compiled font.
+        canary_id: glyph ID of the canary glyph (canary_glyph_id).
     """
     try:
         import uharfbuzz
@@ -87,24 +105,25 @@ def canary_computes(font_bytes):
         buffer.add_str(CANARY_TEXT)
         buffer.guess_segment_properties()
         uharfbuzz.shape(font, buffer, {})
-        names = [constants.internal_glyph_name(font.glyph_to_string(info.codepoint)) for info in buffer.glyph_infos]
-        return CANARY_GLYPH in names
+        return any(info.codepoint == canary_id for info in buffer.glyph_infos)
     except Exception as error:
         raise RuntimeError(f"canary_computes failed: {error}") from error
 
 
-def canary_computes_cli(font_bytes):
+def canary_computes_cli(font_bytes, canary_id):
     """Return True if the hb-shape CLI (HarfBuzz 14.x) still computes the canary.
 
     Args:
         font_bytes: compiled font.
+        canary_id: glyph ID of the canary glyph (canary_glyph_id); hb-shape prints IDs (--no-glyph-names).
     """
     try:
         with open(SCRATCH_FONT, "wb") as font_file:
             font_file.write(font_bytes)
-        completed = subprocess.run([constants.HB_SHAPE_BINARY, "--no-positions", "--no-clusters",
+        completed = subprocess.run([constants.HB_SHAPE_BINARY, "--no-positions", "--no-clusters", "--no-glyph-names",
                                     SCRATCH_FONT, CANARY_TEXT], capture_output=True, text=True, check=True)
-        return CANARY_GLYPH in completed.stdout
+        shaped_ids = completed.stdout.strip().strip("[]").split("|")
+        return str(canary_id) in shaped_ids
     except Exception as error:
         raise RuntimeError(f"canary_computes_cli failed: {error}") from error
 
@@ -116,17 +135,18 @@ def find_drop_point(font_path):
         font_path: path of the TTF.
     """
     try:
+        canary_id = canary_glyph_id(font_path)
         working_bytes, _ = aliased_font_bytes(font_path, 0)
-        if not canary_computes(working_bytes):
+        if not canary_computes(working_bytes, canary_id):
             raise RuntimeError("the unmodified font does not compute the canary")
         low, high = 0, SEARCH_UPPER_BOUND
         high_bytes, _ = aliased_font_bytes(font_path, high)
-        if canary_computes(high_bytes):
+        if canary_computes(high_bytes, canary_id):
             return None
         while high - low > 1:
             middle = (low + high) // 2
             middle_bytes, _ = aliased_font_bytes(font_path, middle)
-            if canary_computes(middle_bytes):
+            if canary_computes(middle_bytes, canary_id):
                 low = middle
             else:
                 high = middle
@@ -171,7 +191,9 @@ def main(argv=None):
             last_working, _ = aliased_font_bytes(arguments.font, drop_copies - 1)
             first_failing, failing_gsub = aliased_font_bytes(arguments.font, drop_copies)
             report["gsub_bytes_at_drop"] = failing_gsub
-            report["hb_shape_cli_agrees"] = canary_computes_cli(last_working) and not canary_computes_cli(first_failing)
+            canary_id = canary_glyph_id(arguments.font)
+            report["hb_shape_cli_agrees"] = (canary_computes_cli(last_working, canary_id)
+                                             and not canary_computes_cli(first_failing, canary_id))
         os.makedirs(os.path.dirname(arguments.report), exist_ok=True)
         with open(arguments.report, "w", encoding="utf-8") as report_file:
             json.dump(report, report_file, indent=2)

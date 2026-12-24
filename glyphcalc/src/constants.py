@@ -925,14 +925,28 @@ TABLE_POST = "post"
 POST_FORMAT_NAMES = 2.0
 # v3-size B: a name-free build (--post-format 3) writes its glyph names (by glyph ID) next to the font.
 POST_FORMAT_NO_NAMES = 3.0
-POST_FORMAT_ARGUMENTS = ("2", "3", "shared")
+POST_FORMAT_ARGUMENTS = ("2", "3", "shared", "unique")
 POST_FORMAT_ARGUMENT_NAMES = "2"
 POST_FORMAT_ARGUMENT_NO_NAMES = "3"
 # "shared": post format 2 whose non-cmap glyphs share `uniXXXX` names (one per stood-for character), so
 # Quartz PDFs still get their text while the table holds each name once. Needs the glyph-ID map like 3.
 POST_FORMAT_ARGUMENT_SHARED = "shared"
-# v3.1: the shipped fonts carry the shared names (user decision; research/v3-size.md B2).
-DEFAULT_POST_FORMAT = POST_FORMAT_ARGUMENT_SHARED
+# "unique" (v3.1 default, RT8-N research/RT8-names.md): every non-cmap glyph is uXXXX.<n>, the AGL `u` form of the
+# character it stands for and a decimal counter per character (u0020.1, u0031.7). The repeated shared names fail
+# Apple FontValidator ("'post' table usability", the check Font Book runs on install) and break PostScript output
+# (Type 42 CharStrings are keyed by name: the last glyph of a name wins); unique names pass both, and Quartz PDF
+# text still reads the character before the dot. `uXXXX.` never matches EXPORT_NAME_PATTERN, so a tool that
+# skips the glyph-ID map fails loudly instead of reading the counter as a glyph name.
+POST_FORMAT_ARGUMENT_UNIQUE = "unique"
+SHORT_NAME_PREFIX = "u"
+SHORT_NAME_PATTERN = re.compile(r"^u([0-9A-F]{4,6})\.(\d+)$")
+DEFAULT_POST_FORMAT = POST_FORMAT_ARGUMENT_UNIQUE
+# Apple FontValidator (FontValidator 2.7 in ATS.framework: the engine of Font Book's "Validate Font" and of its install
+# check; ftxvalidator's successor, same flags). RT8-N: research/RT8-names.md section 3.
+APPLE_FONT_VALIDATOR = ("/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/"
+                        "Versions/A/Support/FontValidator")
+APPLE_FONT_VALIDATOR_ARGUMENTS = ("-local", "-showWarnings", "-dynamic")
+APPLE_FONT_VALIDATOR_TIMEOUT_SECONDS = 600
 DISPLAY_KEY_POST_FORMAT = "post_format"
 POST_HEADER_BYTES = 32
 POST_FIRST_STRING_INDEX = 258
@@ -943,6 +957,19 @@ GLYPH_IDS_KEY = "glyph_names_by_id"
 # What a tool prints for a glyph that has no name: HarfBuzz and CoreText `gid<N>`, fontTools `glyph<NNNNN>`.
 NAMELESS_GLYPH_PATTERN = re.compile(r"^(?:gid|glyph)0*(\d+)$")
 EXPORT_NAME_PATTERN = re.compile(r"^uni[0-9A-F]{4}\.(.+)$")
+
+
+def short_glyph_name(code_point, counter):
+    """Return the v3.1 post name of a non-cmap glyph: `uXXXX.<n>` (RT8-N).
+
+    Args:
+        code_point: the character a PDF text layer should show for the glyph.
+        counter: 1-based number of the glyph among those standing for the same character.
+    """
+    try:
+        return f"{SHORT_NAME_PREFIX}{code_point:04X}{EXPORT_NAME_SEPARATOR}{counter}"
+    except Exception as error:
+        raise RuntimeError(f"short_glyph_name({code_point}, {counter}) failed: {error}") from error
 
 
 def export_glyph_name(code_point, internal_name):

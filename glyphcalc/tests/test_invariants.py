@@ -204,6 +204,13 @@ KDIV_WILDCARD_MAX_RANGES = {
     "WILD_KRREAD": MAX_DOCUMENTED_RANGES,
     "WILD_KFREAD": MAX_DOCUMENTED_RANGES,
 }
+# v3.1 (the v3-compact trims, research/v3-compact.md): the 100 filled c_0 glyphs (kdvzf{d}_{b}) follow the grid
+# block at the end of the inventory, so FILL_B's two wildcards gain one range each (MEASURED on the v3.1 build: 2
+# and 3). The sanitizer cost is measured directly (measure_sanitizer_budget: 8 walks).
+KDIV_TRIM_WILDCARD_MAX_RANGES = {
+    "WILD_KFILLB": MAX_DOCUMENTED_RANGES,
+    "WILD_KFILLB_B": MAX_DOCUMENTED_RANGES + 1,
+}
 COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAheadCoverage")
 FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
@@ -218,6 +225,8 @@ MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
 KDIV_LIGATURE_NAME_PATTERN = re.compile(
     r"^(kdpad|kdF\d_\d+|kdFz\d+|kdV(\d|z)|kddvd\d|kdhb[1-3]|kdhd[1-3]_\d+_[01]|kdvbt?[1-5]|kdvf[1-5]_\d"
     r"|kdvo\d_(A|I|S|Sm)\d)$")
+# v3.1 trims: row 1's c_0 carries the dividend digit (kdvz{d}, after FILL_B kdvzf{d}_{b}); ligatures like the cells.
+KDIV_TRIM_LIGATURE_NAME_PATTERN = re.compile(r"^(kdvz\d|kdvzf\d_\d)$")
 KDIV_MARK_NAME_PATTERN = re.compile(r"^(kdnull|kdvF\d_[AI]\d|kdc\d_[01]|kdS(\d|n|z)|kdD(ev\d|evZ|pre|post))$")
 GDEF_CLASS_BASE = 1
 GDEF_CLASS_LIGATURE = 2
@@ -426,6 +435,19 @@ def font_div_digits(font):
         return max(positions) if positions else None
     except Exception as error:
         raise RuntimeError(f"font_div_digits failed: {error}") from error
+
+
+def font_div_trim(font):
+    """Return True if a grid font carries the v3-compact trims (row 1's c_0 glyphs kdvz{d} exist), else False.
+
+    Args:
+        font: TTFont.
+    """
+    try:
+        return any(KDIV_TRIM_LIGATURE_NAME_PATTERN.match(constants.internal_glyph_name(name))
+                   for name in font.getGlyphOrder())
+    except Exception as error:
+        raise RuntimeError(f"font_div_trim failed: {error}") from error
 
 
 def pending_glyphs(div_digits):
@@ -893,6 +915,85 @@ def check_advances(results, label, style, font, stats):
         raise RuntimeError(f"check_advances({label}) failed: {error}") from error
 
 
+def check_agl_text(results, label, raw_names, specs):
+    """Check 4c (RT8-N): the post names are unique, and the AGL reading of every name is the glyph's intended PDF text
+    (D49 C-1): a cmap glyph's name reads as its own character or is a name Quartz takes from the cmap; every other
+    glyph's name reads as the character it stands for (U+0020 for rods, grid cells and result digits).
+
+    The AGL reading is fontTools.agl.toUnicode, independent of the build's naming code.
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        raw_names: the post names by glyph ID as stored in the font.
+        specs: GlyphSpec list of the build (the glyph order).
+    """
+    try:
+        from fontTools import agl
+
+        cmap_glyphs = set(constants.CMAP_ENTRIES.values())
+        wrong = []
+        result_texts = []
+        for raw_name, spec in zip(raw_names, specs):
+            if spec.name in cmap_glyphs or spec.name == constants.NOTDEF:
+                continue
+            stands_for = (spec.display if not spec.is_result and len(spec.display) == 1
+                          and ord(spec.display) in constants.CMAP_ENTRIES else chr(constants.EXPORT_FILLER_CODE_POINT))
+            if agl.toUnicode(raw_name) != stands_for:
+                wrong.append((raw_name, spec.name, stands_for))
+            if spec.is_result and agl.toUnicode(raw_name) != chr(constants.EXPORT_FILLER_CODE_POINT):
+                result_texts.append(raw_name)
+        duplicates = len(raw_names) - len(set(raw_names))
+        record(results, label, "4c post names are unique (Apple FontValidator, PostScript Type 42 CharStrings; RT8-N)",
+               duplicates == 0, f"{len(set(raw_names))} distinct names for {len(raw_names)} glyphs")
+        record(results, label, "4c every non-cmap glyph's name AGL-parses to its intended PDF text (D49 C-1); no result "
+               "glyph reads as a character", not wrong and not result_texts,
+               f"mismatches {wrong[:3]}; result glyphs not U+0020 {result_texts[:3]}")
+    except Exception as error:
+        raise RuntimeError(f"check_agl_text({label}) failed: {error}") from error
+
+
+def check_apple_font_validator(results, style):
+    """Check 12 (RT8-N F2): Apple FontValidator (Font Book's validation and install check) reports 0 failures and 0
+    warnings for the style's TTF. Off macOS the validator does not exist: SKIPPED LOUDLY (printed, not recorded); on
+    macOS a missing validator fails.
+
+    Args:
+        results: list collecting results.
+        style: font style.
+    """
+    try:
+        import subprocess
+        import tempfile
+
+        label = f"{style}/ttf"
+        if not os.path.exists(constants.APPLE_FONT_VALIDATOR):
+            if sys.platform == "darwin":
+                record(results, label, "12 Apple FontValidator: 0 failures, 0 warnings", False,
+                       f"validator missing at {constants.APPLE_FONT_VALIDATOR}")
+            else:
+                print(f"!!!!!! SKIPPED [{label}] 12 Apple FontValidator: not macOS !!!!!!")
+            return
+        with tempfile.TemporaryDirectory() as scratch:
+            report_path = os.path.join(scratch, "fontvalidator.json")
+            completed = subprocess.run([constants.APPLE_FONT_VALIDATOR, *constants.APPLE_FONT_VALIDATOR_ARGUMENTS,
+                                        "-report_output", report_path, artefact_paths(style)[SOURCE_TTF]],
+                                       capture_output=True, text=True,
+                                       timeout=constants.APPLE_FONT_VALIDATOR_TIMEOUT_SECONDS)
+            with open(report_path, encoding="utf-8") as report_file:
+                report = json.load(report_file)
+        failures, warnings = [], []
+        for detail in report.get("Details", []):
+            for font_entry in detail.get("validation", {}).get("fonts", []):
+                failures += font_entry.get("failures", [])
+                warnings += font_entry.get("warnings", [])
+        record(results, label, "12 Apple FontValidator: 0 failures, 0 warnings (Font Book's install check; RT8-N F2)",
+               completed.returncode == 0 and not failures and not warnings and report.get("Failures", 1) == 0,
+               f"exit {completed.returncode}, failures {failures}, warnings {warnings}")
+    except Exception as error:
+        raise RuntimeError(f"check_apple_font_validator({style}) failed: {error}") from error
+
+
 def check_export_names(results, label, style, source, stats):
     """Check 4b (C-1): the shipped post-table names tell Quartz-made PDFs the typed text and nothing more.
 
@@ -917,10 +1018,24 @@ def check_export_names(results, label, style, source, stats):
                 return
             expected = {internal: renamed.split(constants.EXPORT_NAME_SEPARATOR)[0]
                         for internal, renamed in build_font.export_name_map(specs).items()}
-            raw_names = [re.sub(r"#\d+$", "", name) for name in TTFont(artefact_paths(style)[source]).getGlyphOrder()]
-            wrong = [(raw, spec.name) for raw, spec in zip(raw_names, specs) if raw != expected.get(spec.name, spec.name)]
-            record(results, label, "4b shared post names: every non-cmap glyph carries its character's uniXXXX name "
-                   "and the glyph-ID map equals the inventory", map_ok and not wrong and len(raw_names) == len(specs),
+            shared_names = [expected.get(spec.name, spec.name) for spec in specs]
+            with open(artefact_paths(style)["display_map"], encoding="utf-8") as display_file:
+                post_form = json.load(display_file).get(constants.DISPLAY_KEY_POST_FORMAT)
+            if post_form == constants.POST_FORMAT_ARGUMENT_UNIQUE:
+                # v3.1 (RT8-N): uXXXX.<n> for every non-cmap glyph, all distinct.
+                expected_names = build_font.short_unique_names(specs)
+                raw_names = TTFont(artefact_paths(style)[source]).getGlyphOrder()
+                title = ("4b unique short post names: every non-cmap glyph is uXXXX.<n> of its character, all "
+                         "distinct, and the glyph-ID map equals the inventory")
+                check_agl_text(results, label, raw_names, specs)
+            else:
+                expected_names = shared_names
+                raw_names = [re.sub(r"#\d+$", "", name) for name in TTFont(artefact_paths(style)[source]).getGlyphOrder()]
+                title = ("4b shared post names: every non-cmap glyph carries its character's uniXXXX name and the "
+                         "glyph-ID map equals the inventory")
+            wrong = [(raw, spec.name) for raw, want, spec in zip(raw_names, expected_names, specs) if raw != want]
+            distinct = post_form != constants.POST_FORMAT_ARGUMENT_UNIQUE or len(set(raw_names)) == len(raw_names)
+            record(results, label, title, map_ok and not wrong and len(raw_names) == len(specs) and distinct,
                    f"{len(specs) - len(wrong)}/{len(specs)} as expected {wrong[:4]}")
             return
         raw_order = TTFont(artefact_paths(style)[source]).getGlyphOrder()
@@ -1040,6 +1155,8 @@ def check_wildcard_ranges(results, label, style, font):
         limits = dict(WILDCARD_MAX_RANGES)
         if font_div_digits(font) is not None:
             limits.update(KDIV_WILDCARD_MAX_RANGES)
+            if font_div_trim(font):
+                limits.update(KDIV_TRIM_WILDCARD_MAX_RANGES)
         for class_name, maximum in limits.items():
             members = set(resolve_class(definitions, class_name))
             unknown = sorted(members - set(glyph_ids))
@@ -1076,8 +1193,9 @@ def check_gdef(results, label, font):
                 ligatures |= set(gsub_program.tier_hidden_glyphs(operand_index)[0])
         marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
         div_digits = font_div_digits(font)
+        div_trim = div_digits is not None and font_div_trim(font)
         if div_digits is not None:
-            ligatures |= set(div_grid.gdef_ligatures(div_digits))
+            ligatures |= set(div_grid.gdef_ligatures(div_digits, div_trim))
             marks |= set(div_grid.gdef_marks())
         bases = set(glyph_order) - ligatures - marks - {constants.NOTDEF}
         record(results, label, "6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets)"
@@ -1092,7 +1210,8 @@ def check_gdef(results, label, font):
                f"component class={len(actual[4])}")
         pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)
                              or (tiered and TIER_LIGATURE_NAME_PATTERN.match(name))
-                             or (div_digits is not None and KDIV_LIGATURE_NAME_PATTERN.match(name))}
+                             or (div_digits is not None and KDIV_LIGATURE_NAME_PATTERN.match(name))
+                             or (div_trim and KDIV_TRIM_LIGATURE_NAME_PATTERN.match(name))}
         pattern_marks = {name for name in glyph_order if MARK_NAME_PATTERN.match(name)
                          or (div_digits is not None and KDIV_MARK_NAME_PATTERN.match(name))}
         record(results, label, "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
@@ -1318,6 +1437,7 @@ def main(argv=None):
         if constants.STYLE_LCD in styles:
             check_lcd_equals_regular(results, fonts)
         for style in styles:
+            check_apple_font_validator(results, style)
             check_shaping_sanity(results, style)
             if not arguments.skip_sanitizer:
                 check_sanitizer(results, style)

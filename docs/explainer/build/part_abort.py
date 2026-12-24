@@ -28,15 +28,43 @@ def case_line(text, max_ops):
         raise RuntimeError(f"case_line failed: {error}") from error
 
 
-def run_probe(probe, font_path, cases):
+PROBE_NAME_MAPS = {}
+
+
+def probe_name_map(font_path):
+    """Return {printed post name: internal name} for a font with a glyph-ID map (v3.1 unique `uXXXX.<n>` names,
+    RT8-N F3), or None for a font whose post names carry the internal name (v3.0 and older). Truncated copies keep
+    the post table, so the map of FONT serves them too.
+
+    Args:
+        font_path: the source TTF (FONT).
+    """
+    try:
+        if font_path not in PROBE_NAME_MAPS:
+            id_names = constants.load_glyph_id_names(font_path)
+            if id_names is None:
+                PROBE_NAME_MAPS[font_path] = None
+            else:
+                printed = TTFont(font_path).getGlyphOrder()
+                if len(set(printed)) != len(printed):
+                    raise ValueError("repeated post names: the probe's names cannot be mapped back")
+                PROBE_NAME_MAPS[font_path] = dict(zip(printed, id_names))
+        return PROBE_NAME_MAPS[font_path]
+    except Exception as error:
+        raise RuntimeError(f"probe_name_map({font_path}) failed: {error}") from error
+
+
+def run_probe(probe, font_path, cases, source_font=None):
     """Return [(ok, ops used, names, clusters)] for (text, max_ops) cases.
 
     Args:
         probe: probe binary path.
         font_path: TTF.
         cases: list of (text, budget).
+        source_font: the font the TTF was cut from (its glyph-ID map decodes the names); None: font_path itself.
     """
     try:
+        name_map = probe_name_map(source_font or font_path)
         with tempfile.NamedTemporaryFile("w", suffix=".txt", dir=WORK, delete=False, encoding="utf-8") as handle:
             handle.write("\n".join(case_line(text, budget) for text, budget in cases) + "\n")
             cases_path = handle.name
@@ -53,7 +81,8 @@ def run_probe(probe, font_path, cases):
             if len(fields) > 4 and fields[4]:
                 for item in fields[4].split("|"):
                     name, cluster = item.rsplit("=", 1)
-                    names.append(constants.internal_glyph_name(name))
+                    names.append(name_map[name] if name_map is not None and name in name_map
+                                 else constants.internal_glyph_name(name))
                     clusters.append(int(cluster))
             results.append((fields[0] == "1", int(fields[1]) - int(fields[2]), names, clusters))
         if len(results) != len(cases):
@@ -101,7 +130,7 @@ def build_abort():
             probe = os.path.join(PROBE_DIR, f"rt4probe-{version}")
             out[version] = {}
             for text in LINES:
-                prefix = [run_probe(probe, path, [(text, UNLIMITED)])[0] for path in paths]
+                prefix = [run_probe(probe, path, [(text, UNLIMITED)], FONT)[0] for path in paths]
                 costs = [item[1] for item in prefix]
                 ok, total, names, clusters = prefix[-1]
                 clean = test_abort_safety.visible_text(testlib.decode_glyphs(names, clusters, text, display_map), False)
