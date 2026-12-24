@@ -33,6 +33,7 @@ Every top-level and nested lookup is wrapped in a Type 7 (Extension) lookup (dec
 import argparse
 import json
 import os
+import struct
 import sys
 import time
 
@@ -41,6 +42,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables.DefaultTable import DefaultTable
 from fontTools.ttLib.tables import otTables
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -91,6 +93,16 @@ def parse_arguments(argv=None):
                             help="divide by a divisor of up to K digits on a Type 8 grid (v3 item 2.1, D58, "
                                  "research/v3-div-v2.md; default %(default)s); 0: one-digit division only. "
                                  "Anything but the default needs --variant-name")
+        parser.add_argument("--post-format", default=constants.POST_FORMAT_ARGUMENT_NAMES,
+                            choices=constants.POST_FORMAT_ARGUMENTS,
+                            help="post table: 2 (default, the shipped PDF export names), 3 (no glyph names) or shared "
+                                 "(format 2, one shared uniXXXX name per stood-for character), research/v3-size.md; "
+                                 "3 and shared write <font>.glyphids.json beside the font and need --output-dir so "
+                                 "they never replace fonts/")
+        parser.add_argument("--glyph-order", choices=constants.GLYPH_ORDER_ARGUMENTS,
+                            default=constants.GLYPH_ORDER_INVENTORY,
+                            help="EXPERIMENT (research/v3-size.md): `advance` puts every glyph with a horizontal "
+                                 "advance first, so hmtx / vmtx need long metrics only for them. Needs --output-dir")
         parser.add_argument("--variant-name", default=None,
                             help="build a variant named GlyphCalc<NAME>-<style> (family 'GlyphCalc NAME') into "
                                  "--output-dir, so it never replaces a shipped font (run_all.sh --tiers-dir: Tiers)")
@@ -240,6 +252,87 @@ def export_name_map(glyph_specs):
         return renames
     except Exception as error:
         raise RuntimeError(f"export_name_map failed: {error}") from error
+
+
+def apply_no_names(font_path, glyph_specs):
+    """Rewrite the saved font's post table as format 3 (no glyph names) and write its glyph-ID map.
+
+    Every other table stays byte-identical to the format 2 build (v3-size B).
+
+    Args:
+        font_path: path of the saved TTF (rewritten in place).
+        glyph_specs: list of GlyphSpec (the glyph order of the font).
+    """
+    try:
+        font = TTFont(font_path)
+        post_table = font[constants.TABLE_POST]
+        post_table.formatType = constants.POST_FORMAT_NO_NAMES
+        post_table.extraNames = []
+        post_table.mapping = {}
+        font.save(font_path)
+        font.close()
+        with open(constants.glyph_ids_path(font_path), "w", encoding="utf-8") as map_file:
+            json.dump({constants.GLYPH_IDS_KEY: [spec.name for spec in glyph_specs]}, map_file, indent=0)
+        return len(glyph_specs)
+    except Exception as error:
+        raise RuntimeError(f"apply_no_names({font_path}) failed: {error}") from error
+
+
+def shared_post_table(header, glyph_names):
+    """Return the bytes of a post format 2 table whose names may repeat (each string is stored once).
+
+    Args:
+        header: the first 32 bytes of the font's post table (version 2.0 header).
+        glyph_names: one name per glyph ID; ".notdef" takes the standard index 0.
+    """
+    try:
+        string_index = {}
+        strings = []
+        indexes = []
+        for glyph_name in glyph_names:
+            if glyph_name == constants.NOTDEF:
+                indexes.append(0)
+                continue
+            if glyph_name not in string_index:
+                string_index[glyph_name] = constants.POST_FIRST_STRING_INDEX + len(strings)
+                strings.append(glyph_name.encode("ascii"))
+            indexes.append(string_index[glyph_name])
+        data = bytearray(header[:constants.POST_HEADER_BYTES])
+        data += struct.pack(">H", len(glyph_names))
+        data += struct.pack(f">{len(indexes)}H", *indexes)
+        for encoded in strings:
+            data += bytes([len(encoded)]) + encoded
+        return bytes(data)
+    except Exception as error:
+        raise RuntimeError(f"shared_post_table failed: {error}") from error
+
+
+def apply_shared_names(font_path, glyph_specs):
+    """Rewrite the saved font's post table with SHARED export names and write its glyph-ID map (v3-size B).
+
+    Same names as apply_export_names minus the `.<internal name>` suffix, so a text extractor that reads the
+    part before the dot sees the same character; every other table stays byte-identical.
+
+    Args:
+        font_path: path of the saved TTF (rewritten in place).
+        glyph_specs: list of GlyphSpec (the glyph order of the font).
+    """
+    try:
+        renames = export_name_map(glyph_specs)
+        font = TTFont(font_path)
+        header = font.reader[constants.TABLE_POST][:constants.POST_HEADER_BYTES]
+        shared = [renames[spec.name].split(constants.EXPORT_NAME_SEPARATOR)[0]
+                  if spec.name in renames else spec.name for spec in glyph_specs]
+        raw_post = DefaultTable(constants.TABLE_POST)
+        raw_post.data = shared_post_table(header, shared)
+        font[constants.TABLE_POST] = raw_post
+        font.save(font_path)
+        font.close()
+        with open(constants.glyph_ids_path(font_path), "w", encoding="utf-8") as map_file:
+            json.dump({constants.GLYPH_IDS_KEY: [spec.name for spec in glyph_specs]}, map_file, indent=0)
+        return len(renames)
+    except Exception as error:
+        raise RuntimeError(f"apply_shared_names({font_path}) failed: {error}") from error
 
 
 def apply_export_names(font_path, glyph_specs):
@@ -546,7 +639,8 @@ def style_for(boundary_mode, use_colr):
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
                tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
-               div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None):
+               div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None,
+               post_format=constants.POST_FORMAT_ARGUMENT_NAMES, glyph_order_mode=constants.GLYPH_ORDER_INVENTORY):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -562,12 +656,17 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             None for one-digit division only.
         variant_name: None for a shipped-name font (default engine and drawing only), else the variant's
             name: the font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
+        glyph_order_mode: GLYPH_ORDER_INVENTORY (default) or GLYPH_ORDER_ADVANCE (experiment, needs output_dir).
+        post_format: "2" (default: PDF export names), "3" (no glyph names) or "shared" (shared uniXXXX names);
+            the last two need output_dir and write the glyph-ID map.
     """
     try:
         started = time.perf_counter()
         style_name = style_for(boundary_mode, use_colr)
         if div_digits is not None and div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
+        if post_format != constants.POST_FORMAT_ARGUMENT_NAMES and output_dir is None:
+            raise ValueError(f"--post-format {post_format} needs --output-dir (it never replaces fonts/)")
         if variant_name is None:
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
                 raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
@@ -592,6 +691,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             os.makedirs(os.path.dirname(path), exist_ok=True)
         glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits, qmark=qmark_style,
                                                 div_digits=div_digits)
+        if glyph_order_mode == constants.GLYPH_ORDER_ADVANCE:
+            if output_dir is None:
+                raise ValueError("--glyph-order advance needs --output-dir (it never replaces fonts/)")
+            glyph_specs = sorted(glyph_specs, key=lambda spec: spec.advance == 0 and spec.name != constants.NOTDEF)
         glyph_order = [spec.name for spec in glyph_specs]
 
         builder = FontBuilder(constants.UNITS_PER_EM, isTTF=True)
@@ -629,7 +732,13 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             disable_rtl_scripts(builder.font)
         colr_layer_count = add_color_layers(builder.font, glyph_specs) if use_colr else 0
         builder.save(paths["ttf"])
-        export_named_count = apply_export_names(paths["ttf"], glyph_specs)
+        if post_format == constants.POST_FORMAT_ARGUMENT_NO_NAMES:
+            export_named_count = 0
+            apply_no_names(paths["ttf"], glyph_specs)
+        elif post_format == constants.POST_FORMAT_ARGUMENT_SHARED:
+            export_named_count = apply_shared_names(paths["ttf"], glyph_specs)
+        else:
+            export_named_count = apply_export_names(paths["ttf"], glyph_specs)
 
         woff2_font = TTFont(paths["ttf"])
         woff2_font.flavor = "woff2"
@@ -697,7 +806,8 @@ def main(argv=None):
             stats = build_font(arguments.max_digits, arguments.output_dir, use_colr=use_colr,
                                boundary_mode=boundary_mode, addsub_digits=arguments.addsub_digits,
                                tier1_digits=tier1_digits, qmark_style=qmark_style, div_digits=div_digits,
-                               variant_name=arguments.variant_name)
+                               variant_name=arguments.variant_name, post_format=arguments.post_format,
+                               glyph_order_mode=arguments.glyph_order)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

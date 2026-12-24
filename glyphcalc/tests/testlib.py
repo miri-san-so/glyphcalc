@@ -1427,7 +1427,9 @@ class HarfBuzzShaper:
                 font_bytes = font_file.read()
             self.face = uharfbuzz.Face(font_bytes)
             self.font = uharfbuzz.Font(self.face)
-            self.glyph_names = [constants.internal_glyph_name(self.font.glyph_to_string(glyph_id))
+            # A name-free font (post format 3, v3-size B) is resolved through its glyph-ID map.
+            id_names = constants.load_glyph_id_names(font_path)
+            self.glyph_names = [constants.glyph_name_for_id(glyph_id, self.font.glyph_to_string(glyph_id), id_names)
                                 for glyph_id in range(self.face.glyph_count)]
         except Exception as error:
             raise RuntimeError(f"HarfBuzzShaper({font_path}) failed: {error}") from error
@@ -1483,14 +1485,21 @@ def open_font(font_source, **options):
     test compares glyph names with the generator's, so the export prefix is removed here, before
     any other table is decompiled with those names.
 
+    A name-free font (post format 3, v3-size B) gets its names from the glyph-ID map next to it.
+
     Args:
         font_source: path or file object of a TTF / WOFF2.
-        options: extra keyword arguments for TTFont.
+        options: extra keyword arguments for TTFont; `id_names` (internal names by glyph ID) is taken out and
+            used for a file object whose map cannot be found beside it.
     """
     try:
         from fontTools.ttLib import TTFont
 
+        id_names = options.pop("id_names", None) or constants.load_glyph_id_names(font_source)
         font = TTFont(font_source, **options)
+        if id_names is not None:
+            font.setGlyphOrder(list(id_names))
+            return font
         font.setGlyphOrder([constants.internal_glyph_name(name) for name in font.getGlyphOrder()])
         return font
     except Exception as error:
@@ -1507,8 +1516,11 @@ def shape_with_cli(font_path, lines, scratch_path):
     try:
         with open(scratch_path, "w", encoding="utf-8") as text_file:
             text_file.write("\n".join(lines) + "\n")
+        id_names = constants.load_glyph_id_names(font_path)
+        # A font with an ID map (shared or no post names, v3-size B) is read by glyph ID, not by name.
+        id_options = ["--no-glyph-names"] if id_names is not None else []
         completed = subprocess.run(
-            [constants.HB_SHAPE_BINARY, "--no-positions", f"--text-file={scratch_path}", font_path],
+            [constants.HB_SHAPE_BINARY, "--no-positions", *id_options, f"--text-file={scratch_path}", font_path],
             capture_output=True, text=True, check=True,
         )
         results = []
@@ -1516,7 +1528,9 @@ def shape_with_cli(font_path, lines, scratch_path):
             names, clusters = [], []
             for item in output_line.strip()[1:-1].split("|"):
                 glyph_name, _, cluster_text = item.rpartition("=")
-                names.append(constants.internal_glyph_name(glyph_name))
+                if id_names is not None and glyph_name.isdigit():
+                    glyph_name = f"gid{glyph_name}"
+                names.append(constants.resolve_glyph_name(glyph_name, id_names))
                 clusters.append(int(cluster_text))
             results.append((names, clusters))
         return results

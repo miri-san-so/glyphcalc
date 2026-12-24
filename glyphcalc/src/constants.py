@@ -892,6 +892,23 @@ EXPORT_NAME_SEPARATOR = "."
 EXPORT_FILLER_CODE_POINT = 0x20
 TABLE_POST = "post"
 POST_FORMAT_NAMES = 2.0
+# v3-size B: a name-free build (--post-format 3) writes its glyph names (by glyph ID) next to the font.
+POST_FORMAT_NO_NAMES = 3.0
+POST_FORMAT_ARGUMENTS = ("2", "3", "shared")
+POST_FORMAT_ARGUMENT_NAMES = "2"
+POST_FORMAT_ARGUMENT_NO_NAMES = "3"
+# "shared": post format 2 whose non-cmap glyphs share `uniXXXX` names (one per stood-for character), so
+# Quartz PDFs still get their text while the table holds each name once. Needs the glyph-ID map like 3.
+POST_FORMAT_ARGUMENT_SHARED = "shared"
+POST_HEADER_BYTES = 32
+POST_FIRST_STRING_INDEX = 258
+GLYPH_ORDER_INVENTORY = "inventory"
+GLYPH_ORDER_ADVANCE = "advance"
+GLYPH_ORDER_ARGUMENTS = (GLYPH_ORDER_INVENTORY, GLYPH_ORDER_ADVANCE)
+GLYPH_IDS_SUFFIX = ".glyphids.json"
+GLYPH_IDS_KEY = "glyph_names_by_id"
+# What a tool prints for a glyph that has no name: HarfBuzz and CoreText `gid<N>`, fontTools `glyph<NNNNN>`.
+NAMELESS_GLYPH_PATTERN = re.compile(r"^(?:gid|glyph)0*(\d+)$")
 EXPORT_NAME_PATTERN = re.compile(r"^uni[0-9A-F]{4}\.(.+)$")
 
 
@@ -922,6 +939,74 @@ def internal_glyph_name(glyph_name):
         return match.group(1) if match else glyph_name
     except Exception as error:
         raise RuntimeError(f"internal_glyph_name({glyph_name!r}) failed: {error}") from error
+
+
+def glyph_ids_path(font_path):
+    """Return the path of the glyph-ID map that sits next to a name-free font (v3-size B).
+
+    Args:
+        font_path: path of a .ttf or .woff2 (or any file whose stem is the font's base name).
+    """
+    try:
+        return os.path.splitext(font_path)[0] + GLYPH_IDS_SUFFIX
+    except Exception as error:
+        raise RuntimeError(f"glyph_ids_path({font_path}) failed: {error}") from error
+
+
+def load_glyph_id_names(font_path):
+    """Return the internal glyph names by glyph ID of a name-free font, or None when it has no map.
+
+    Args:
+        font_path: path of the font (the map is looked up by `glyph_ids_path`).
+    """
+    try:
+        if not isinstance(font_path, (str, bytes, os.PathLike)):
+            return None
+        map_path = glyph_ids_path(font_path)
+        if not os.path.exists(map_path):
+            return None
+        import json
+        with open(map_path, encoding="utf-8") as map_file:
+            return json.load(map_file)[GLYPH_IDS_KEY]
+    except Exception as error:
+        raise RuntimeError(f"load_glyph_id_names({font_path}) failed: {error}") from error
+
+
+def glyph_name_for_id(glyph_id, glyph_name, id_names=None):
+    """Return the internal name of a glyph a tool reported by ID: the ID map wins, else the name it printed.
+
+    A font with shared or no post names (v3-size B) has no unique printed names, so IDs are authoritative.
+
+    Args:
+        glyph_id: glyph ID.
+        glyph_name: the name the tool printed for it (ignored when there is an ID map).
+        id_names: internal names by glyph ID from `load_glyph_id_names`, or None for a font with names.
+    """
+    try:
+        if id_names is not None:
+            return id_names[glyph_id]
+        return internal_glyph_name(glyph_name)
+    except Exception as error:
+        raise RuntimeError(f"glyph_name_for_id({glyph_id}, {glyph_name!r}) failed: {error}") from error
+
+
+def resolve_glyph_name(glyph_name, id_names=None):
+    """Return the internal name of a glyph name printed by a tool, through the ID map when the font has no names.
+
+    Args:
+        glyph_name: name as printed (post name, `gid<N>`, `glyph<NNNNN>`).
+        id_names: internal names by glyph ID from `load_glyph_id_names`, or None for a font with names.
+    """
+    try:
+        if id_names is not None:
+            match = NAMELESS_GLYPH_PATTERN.match(glyph_name)
+            if match:
+                return id_names[int(match.group(1))]
+            if glyph_name == NOTDEF:
+                return glyph_name
+        return internal_glyph_name(glyph_name)
+    except Exception as error:
+        raise RuntimeError(f"resolve_glyph_name({glyph_name!r}) failed: {error}") from error
 
 
 # ---------------------------------------------------------------------------

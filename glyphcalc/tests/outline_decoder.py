@@ -103,7 +103,10 @@ class OutlineDecoder:
         try:
             self.font = TTFont(font_path)
             # Shipped fonts carry PDF export names (`uni0031.aP1`, RT4-C C-1): use the internal ones.
-            self.font.setGlyphOrder([constants.internal_glyph_name(name) for name in self.font.getGlyphOrder()])
+            # A name-free font (post format 3, v3-size B) takes its names from the glyph-ID map beside it.
+            id_names = constants.load_glyph_id_names(font_path)
+            self.font.setGlyphOrder(list(id_names) if id_names is not None
+                                    else [constants.internal_glyph_name(name) for name in self.font.getGlyphOrder()])
             self.glyph_order = self.font.getGlyphOrder()
             self.glyph_set = self.font.getGlyphSet()
             self.advances = self.font["hmtx"]

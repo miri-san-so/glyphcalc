@@ -399,6 +399,8 @@ its read and comparison passes use mark filtering sets (D58 draft).
 
 Post names (D49): every glyph the cmap does not reach is exported as `uniXXXX.<internal name>`. States of a typed character use that character's code point; rods, padding, grid cells and results use U+0020. A drawn result therefore never enters the text layer of a Quartz-made PDF. Shaping never reads glyph names.
 
+Size experiments (research/v3-size.md; never the default build): `build_font.py --output-dir DIR --post-format shared` writes the post names without the `.<internal name>` suffix (WOFF2 -3.7 to -4.2 KB, PDF text unchanged) and `--post-format 3` writes none (PDF text from Quartz breaks). Both write `<font>.glyphids.json` beside the font; the test harness reads it (`constants.load_glyph_id_names`) and decodes by glyph ID.
+
 ## Size
 
 | font | glyphs | lookups (top-level) | subtables | rules | GSUB | TTF | WOFF2 |
