@@ -1,6 +1,6 @@
 {
-  "checks": 390,
-  "passed": 390,
+  "checks": 393,
+  "passed": 393,
   "failed": 0,
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
@@ -9,7 +9,7 @@
       "version": "2.6.4"
     },
     "GlyphCalc-Strict.ttf": {
-      "percent": 10.834,
+      "percent": 10.833,
       "version": "2.6.4"
     }
   },
@@ -3327,16 +3327,34 @@
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
     },
     {
+      "font": "Regular/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "12.50% of the binding limit (GSUB dropped after 8 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
+    },
+    {
       "font": "Strict/ttf",
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
     },
     {
+      "font": "Strict/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "12.50% of the binding limit (GSUB dropped after 8 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
+    },
+    {
       "font": "LCD/ttf",
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "12.50% of the binding limit (GSUB dropped after 8 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
     }
   ],
   "tier1_digits": 20

@@ -86,6 +86,15 @@ SWIFT_COMPILER = "/usr/bin/swiftc"
 # Font metadata and metrics
 # ---------------------------------------------------------------------------
 FAMILY_NAME = "GlyphCalc"
+
+# Font metadata for the name table (user decision, v3.0 release): designer, manufacturer and copyright holder, and the
+# SIL Open Font License 1.1 (no Reserved Font Name). Designer and vendor URLs stay empty while the repository is private.
+FONT_AUTHOR = "miri-san-so"
+FONT_COPYRIGHT = f"Copyright 2026 {FONT_AUTHOR}"
+FONT_DESCRIPTION = "Arithmetic in OpenType GSUB: type 129+871= and the result appears."
+FONT_LICENSE_DESCRIPTION = ("This Font Software is licensed under the SIL Open Font License, Version 1.1. "
+                            "This license is available with a FAQ at: https://openfontlicense.org")
+FONT_LICENSE_URL = "https://openfontlicense.org"
 STYLE_NAME = "Regular"
 TTF_PATH = font_paths(STYLE_REGULAR)["ttf"]
 WOFF2_PATH = font_paths(STYLE_REGULAR)["woff2"]

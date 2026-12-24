@@ -609,7 +609,12 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             "fullName": f"{family_name} {constants.STYLE_NAME}",
             "psName": basename,
             "version": constants.FONT_VERSION,
-            "description": "Arithmetic in OpenType GSUB: type 129+871= and the result appears.",
+            "description": constants.FONT_DESCRIPTION,
+            "copyright": constants.FONT_COPYRIGHT,
+            "manufacturer": constants.FONT_AUTHOR,
+            "designer": constants.FONT_AUTHOR,
+            "licenseDescription": constants.FONT_LICENSE_DESCRIPTION,
+            "licenseInfoURL": constants.FONT_LICENSE_URL,
         })
         builder.setupOS2(sTypoAscender=constants.ASCENT, sTypoDescender=constants.DESCENT, sTypoLineGap=0,
                          usWinAscent=constants.ASCENT, usWinDescent=-constants.DESCENT,
