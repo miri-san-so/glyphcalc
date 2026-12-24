@@ -1791,6 +1791,49 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   the "shared" K = 2 dummy column (3 to 4% more).
 - **Status:** ADOPTED in v3.2 (tag v3.2).
 
+## D64. v3.3: null-slot pre-pass and the K = 2 dummy column (division speed)
+- **Source:** branch `speed-copy` (research/speed-copy.md), branch `speed-dummy` (research/speed-dummy.md, based on grid-a's
+  `--div-grid shared`, research/grid-a.md), branch `v3.3-speed` (the combination). Builds on D63 (frequency order) and D62 (K = 3).
+- **Before (v3.2):**
+  - A grid division's A is not padded (the v3.1 trim), so each slot past |A| is null. KDIV_COPY tried all 11 of its rules on such a
+    slot, each walking back across the slots, the operator and A, before the context-free fallback matched. KDIV_COPY cost
+    35 to 37 us on a short division.
+  - A 1- or 2-digit divisor ran in the K = 3 blocks, so KDIV_CASCADE computed all 5 columns although the top column is empty.
+  - Both were left as optional work in D63.
+- **After:**
+  - **Null-slot pre-pass (speed-copy).** A new top-level lookup KDIV_NULLS runs just before KDIV_COPY. It turns the grid's null
+    slots into `kdnull` in one walk each, through a nested lookup KDIV_NULL_SLOT. KDIV_COPY then meets only slots that read a digit.
+    COPY's fallback stays as the fail-closed net. Output is identical to v3.2.
+  - **K = 2 dummy column (speed-dummy).** A 1- or 2-digit divisor runs in the K = 3 blocks with a dummy top column, so KDIV_CASCADE
+    computes 4 of 5 columns. CONFIRM picks the K = 2 operator by |B|. grid-a measured +44 glyphs and about +0.6 KB of WOFF2.
+  - **Speed (MEASURED alone, uharfbuzz, median, interleaved):**
+
+    | change | line | v3.2 | change alone |
+    |---|---|---|---|
+    | speed-copy | `1000/37=` | 518 us | 490 us (about 5% faster; KDIV_COPY 35 to 37 us becomes KDIV_NULLS about 6 us plus KDIV_COPY about 1 us) |
+    | speed-copy | 20-digit dividend | unchanged | unchanged (it has no null slot) |
+    | speed-dummy | `1000/37=` | 482 us | 459 us (2-digit divisions about 5% faster) |
+
+    Combined (the `v3.3-speed` build): {{V33_SPEED_TABLE}}
+  - **Size.** speed-copy alone: +22 subtables (2,012; Strict 2,013), WOFF2 +508 B Regular. speed-dummy alone: +44 glyphs, about +0.6 KB.
+    Combined: glyphs {{V33_GLYPHS}}, lookups {{V33_LOOKUPS}}, subtables {{V33_SUBTABLES}} (Strict {{V33_SUBTABLES_STRICT}}; the limit is 2,048),
+    WOFF2 Regular {{V33_WOFF2_REGULAR}}, Strict {{V33_WOFF2_STRICT}}, LCD {{V33_WOFF2_LCD}}; TTF Regular {{V33_TTF_REGULAR}}, Strict
+    {{V33_TTF_STRICT}}, LCD {{V33_TTF_LCD}}. Worst growth: {{V33_GROWTH}}.
+  - **Engine limits.** speed-copy alone raises the HarfBuzz 2.6.4 worst op share from 11.6% to 16.6%, and the 14.2.1 share from 28.9% to
+    29.1%. Combined: 2.6.4 {{V33_OPSHARE_264}}, 14.2.1 {{V33_OPSHARE_1421}}.
+  - **Version 3.300**, tag v3.3, 2026-12-24. Metadata unchanged (miri-san-so, OFL 1.1, D61).
+- **Evidence:**
+  - speed-copy: `A/B=` for A, B in 0..999, plain and `ss02`, both styles, 4,000,000 lines equal to v3.2 (research/speed-copy.md).
+  - speed-dummy: verdict SHIP; forced-abort sweeps (20 version by font sweeps) WRONG 0 (research/speed-dummy.md).
+  - Combination: full suite {{V33_RUN_ALL_RESULT}}; red team {{V33_RT10_RESULT}}; exhaustive division check {{V33_EXHAUSTIVE_RESULT}};
+    forced-abort sweep {{V33_ABORT_RESULT}}.
+  - `+` and `-` proof: the + and - lookups are untouched; the proof is re-run on the shipped v3.3 Regular: {{V33_PROOF_RESULT}}.
+- **Risks:** the sanitizer margin shrinks to {{V33_SUBTABLES}} against 2,048 subtables. The 2.6.4 worst op share rises with the new pass
+  (11.6% to 16.6% for speed-copy alone). Correctness does not depend on the pre-pass: the COPY fallback still catches a slot it
+  misses, so a missed slot fails closed. Windows (DirectWrite) was not run.
+- **Deferred / next:** the Windows DirectWrite check; optional: deduplication of the thesis chapter 5 and 6 passages.
+- **Status:** ADOPTED in v3.3 (tag v3.3).
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);
