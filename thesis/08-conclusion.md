@@ -272,7 +272,7 @@ removal of the COPY null-slot cost (+22 µs) and the shared K = 2 dummy column (
 **v3.3 (after the thesis snapshot).** Two speed extras were added after the numbers in this chapter were fixed (tag `v3.3`, Version 3.300,
 D64). A null-slot pre-pass (KDIV_NULLS) nulls the unused grid slots in one walk each before KDIV_COPY: MEASURED alone, `1000/37=` 518 to
 490 µs. A K = 2 dummy column lets a 1- or 2-digit divisor run with 4 of 5 CASCADE columns: MEASURED alone, 482 to 459 µs. The output is
-identical to v3.2. Combined speed: {{V33_SPEED_TABLE}}; subtables {{V33_SUBTABLES}} (limit 2,048); Regular WOFF2 {{V33_WOFF2_REGULAR}}
+identical to v3.2. Combined speed: `1000/37=` 496 → 443 µs (−10.6%), `1/97=` 491 → 442 µs (−10.1%), `17/50=` 348 → 306 µs (−12.0%), `1000/123=` 469 → 447 µs (−4.8%), `999/999=` 559 → 534 µs (−4.4%); `12345678901234567890/999=`, `129+871=` and `512*512=` unchanged within ±0.5% (MEASURED, uharfbuzz, median of 301 interleaved runs against the v3.2 tag); subtables 2,013 (limit 2,048); Regular WOFF2 60,768 B
 [docs/releases/v3.3.md; D64]. The figures elsewhere in this chapter are v3.2's.
 
 ## 8.6 Lessons

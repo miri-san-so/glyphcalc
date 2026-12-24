@@ -18,7 +18,7 @@ To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feat
 
 ## v3.3 released (tag `v3.3`, 2026-12-24)
 
-v3.3 is released (D64, `docs/releases/v3.3.md`). The font draws the same results as v3.2, with two division speed extras. A null-slot pre-pass (KDIV_NULLS) nulls the unused grid slots in one walk each before KDIV_COPY: MEASURED alone, `1000/37=` 518 → 490 µs. A K = 2 dummy column lets a 1- or 2-digit divisor run with 4 of 5 CASCADE columns: MEASURED alone, 482 → 459 µs. Combined speed: {{V33_SPEED_TABLE}}. Regular WOFF2 is {{V33_WOFF2_REGULAR}}; subtables {{V33_SUBTABLES}} (limit 2,048). Windows is not tested. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages.
+v3.3 is released (D64, `docs/releases/v3.3.md`). The font draws the same results as v3.2, with two division speed extras. A null-slot pre-pass (KDIV_NULLS) nulls the unused grid slots in one walk each before KDIV_COPY: MEASURED alone, `1000/37=` 518 → 490 µs. A K = 2 dummy column lets a 1- or 2-digit divisor run with 4 of 5 CASCADE columns: MEASURED alone, 482 → 459 µs. Combined speed: `1000/37=` 496 → 443 µs (−10.6%), `1/97=` 491 → 442 µs (−10.1%), `17/50=` 348 → 306 µs (−12.0%), `1000/123=` 469 → 447 µs (−4.8%), `999/999=` 559 → 534 µs (−4.4%); `12345678901234567890/999=`, `129+871=` and `512*512=` unchanged within ±0.5% (MEASURED, uharfbuzz, median of 301 interleaved runs against the v3.2 tag). Regular WOFF2 is 60,768 B; subtables 2,013 (limit 2,048). Windows is not tested. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages.
 
 ## v3.2 released (tag `v3.2`, 2026-12-24)
 

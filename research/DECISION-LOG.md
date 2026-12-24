@@ -1814,21 +1814,21 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     | speed-copy | 20-digit dividend | unchanged | unchanged (it has no null slot) |
     | speed-dummy | `1000/37=` | 482 us | 459 us (2-digit divisions about 5% faster) |
 
-    Combined (the `v3.3-speed` build): {{V33_SPEED_TABLE}}
+    Combined (the `v3.3-speed` build): `1000/37=` 496 → 443 µs (−10.6%), `1/97=` 491 → 442 µs (−10.1%), `17/50=` 348 → 306 µs (−12.0%), `1000/123=` 469 → 447 µs (−4.8%), `999/999=` 559 → 534 µs (−4.4%); `12345678901234567890/999=`, `129+871=` and `512*512=` unchanged within ±0.5% (MEASURED, uharfbuzz, median of 301 interleaved runs against the v3.2 tag)
   - **Size.** speed-copy alone: +22 subtables (2,012; Strict 2,013), WOFF2 +508 B Regular. speed-dummy alone: +44 glyphs, about +0.6 KB.
-    Combined: glyphs {{V33_GLYPHS}}, lookups {{V33_LOOKUPS}}, subtables {{V33_SUBTABLES}} (Strict {{V33_SUBTABLES_STRICT}}; the limit is 2,048),
-    WOFF2 Regular {{V33_WOFF2_REGULAR}}, Strict {{V33_WOFF2_STRICT}}, LCD {{V33_WOFF2_LCD}}; TTF Regular {{V33_TTF_REGULAR}}, Strict
-    {{V33_TTF_STRICT}}, LCD {{V33_TTF_LCD}}. Worst growth: {{V33_GROWTH}}.
+    Combined: glyphs 4,170, lookups 166 (55 top-level), subtables 2,013 (Strict 2,014; the limit is 2,048),
+    WOFF2 Regular 60,768 B, Strict 60,900 B, LCD 60,820 B; TTF Regular 501,480 B, Strict
+    504,524 B, LCD 502,048 B. Worst growth: 63.2× (unchanged).
   - **Engine limits.** speed-copy alone raises the HarfBuzz 2.6.4 worst op share from 11.6% to 16.6%, and the 14.2.1 share from 28.9% to
-    29.1%. Combined: 2.6.4 {{V33_OPSHARE_264}}, 14.2.1 {{V33_OPSHARE_1421}}.
+    29.1%. Combined: 2.6.4 16.6% (11.6% at v3.2), 14.2.1 29.14% (28.91% at v3.2).
   - **Version 3.300**, tag v3.3, 2026-12-24. Metadata unchanged (miri-san-so, OFL 1.1, D61).
 - **Evidence:**
   - speed-copy: `A/B=` for A, B in 0..999, plain and `ss02`, both styles, 4,000,000 lines equal to v3.2 (research/speed-copy.md).
   - speed-dummy: verdict SHIP; forced-abort sweeps (20 version by font sweeps) WRONG 0 (research/speed-dummy.md).
-  - Combination: full suite {{V33_RUN_ALL_RESULT}}; red team {{V33_RT10_RESULT}}; exhaustive division check {{V33_EXHAUSTIVE_RESULT}};
-    forced-abort sweep {{V33_ABORT_RESULT}}.
-  - `+` and `-` proof: the + and - lookups are untouched; the proof is re-run on the shipped v3.3 Regular: {{V33_PROOF_RESULT}}.
-- **Risks:** the sanitizer margin shrinks to {{V33_SUBTABLES}} against 2,048 subtables. The 2.6.4 worst op share rises with the new pass
+  - Combination: full suite {{V33_RUN_ALL_RESULT}}; red team {{V33_RT10_RESULT}}; exhaustive division check every A/B with A, B in 0..999, plain and ss02: 2,000,000 / 2,000,000 final outputs equal to v3.2 in each of Regular and Strict (MEASURED); an independent visible-output check, 20,484 random, packed and leading-zero lines, 0 differences;
+    forced-abort sweep 371,608 budget cuts over 20 sweeps (HarfBuzz 2.6.4, 3.4.0, 11.0.0, 14.2.1, 15.2.0 × Regular/Strict × plain/ss02), 0 WRONG / MISLEADING / FALSE_MARK (MEASURED).
+  - `+` and `-` proof: the + and - lookups are untouched; the proof is re-run on the shipped v3.3 Regular: PROVEN, width 8 without the overflow shapes, 192 shapes, 0 broken cell partitions, 75 s (Regular md5 76b29464e9bf6e1f9387154fc56d89ab).
+- **Risks:** the sanitizer margin shrinks to 2,013 against 2,048 subtables. The 2.6.4 worst op share rises with the new pass
   (11.6% to 16.6% for speed-copy alone). Correctness does not depend on the pre-pass: the COPY fallback still catches a slot it
   misses, so a missed slot fails closed. Windows (DirectWrite) was not run.
 - **Deferred / next:** the Windows DirectWrite check; optional: deduplication of the thesis chapter 5 and 6 passages.
