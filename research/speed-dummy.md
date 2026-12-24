@@ -258,7 +258,7 @@ as a difference.
 
 | check | result |
 |---|---|
-| every `A/B=` with A, B in 0..999, plain and ss02, final output vs v3.2 | **Regular 2,000,000 / 2,000,000 equal**; Strict __STRICT_EXH__ |
+| every `A/B=` with A, B in 0..999, plain and ss02, final output vs v3.2 | **Regular 2,000,000 / 2,000,000 equal**; **Strict 2,000,000 / 2,000,000 equal** |
 | RT9's corpus (random A of 1..20 digits over B of 1..3 digits, leading zeros, limits, prose, packed lines, RT8's lines) + 1..12 copies of five divisions per line; plain, ss01, ss02 | Regular 6,414 and Strict 6,414 lines: **equal except 27 per style, all with a divisor typed `00`, and those differ only in zero-advance, inkless glyphs** |
 | RT8's left-context fuzz (`context_rt8`, 3,000 lines, plain and ss02) | Regular 6,000 / Strict 6,000: **equal except 18 / 22, all `.../00=` or `...÷00=`, differing only in zero-advance, inkless glyphs** |
 | `test_div_v2` at K = 3 | **Regular 150,110 / 150,110, Strict 150,110 / 150,110; 0 failures, 0 aborts** |
