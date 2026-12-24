@@ -1785,7 +1785,8 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
   - Full suite with real Safari: {{V32_RUN_ALL_RESULT}}
   - Red team RT9 on the reordering (research/RT9-order.md): {{V32_RT9_RESULT}}
 - **Risks:** the sanitizer margin is unchanged (58 subtables below 2,048). The order is measured on the current inputs; a grammar
-  change needs the frequencies measured again. Windows (DirectWrite) was not run.
+  change needs the frequencies measured again for speed only. Correctness does not depend on the order, as long as the rules
+  of each reordered group stay mutually exclusive (RT9 checks that statically). Windows (DirectWrite) was not run.
 - **Deferred / next:** the Windows DirectWrite check; the thesis write-up; optional: the COPY null-slot cost (+22 µs); optional:
   the "shared" K = 2 dummy column (3 to 4% more).
 - **Status:** ADOPTED in v3.2 (tag v3.2).
