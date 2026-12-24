@@ -1,0 +1,119 @@
+{
+ "base": "glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "test": "/private/tmp/claude-501/s/017868631822/scratchpad/c2/GlyphCalcCompact-Regular.ttf",
+ "style": "Regular",
+ "runs": [
+  {
+   "version": "2.6.4",
+   "features": "plain",
+   "lines": 82,
+   "cut_shapings": 7642,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "2.6.4",
+   "features": "ss02",
+   "lines": 37,
+   "cut_shapings": 3060,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "3.4.0",
+   "features": "plain",
+   "lines": 82,
+   "cut_shapings": 7642,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "3.4.0",
+   "features": "ss02",
+   "lines": 37,
+   "cut_shapings": 3060,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "8.0.0",
+   "features": "plain",
+   "lines": 82,
+   "cut_shapings": 7642,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "8.0.0",
+   "features": "ss02",
+   "lines": 37,
+   "cut_shapings": 3060,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "11.0.0",
+   "features": "plain",
+   "lines": 82,
+   "cut_shapings": 7642,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "11.0.0",
+   "features": "ss02",
+   "lines": 37,
+   "cut_shapings": 3060,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "14.2.1",
+   "features": "plain",
+   "lines": 82,
+   "cut_shapings": 43582,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "14.2.1",
+   "features": "ss02",
+   "lines": 37,
+   "cut_shapings": 18216,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "15.2.0",
+   "features": "plain",
+   "lines": 82,
+   "cut_shapings": 54415,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  },
+  {
+   "version": "15.2.0",
+   "features": "ss02",
+   "lines": 37,
+   "cut_shapings": 23720,
+   "cost_differences": 0,
+   "cut_differences": 0,
+   "examples": []
+  }
+ ],
+ "cut_shapings": 182741,
+ "cost_differences": 0,
+ "cut_differences": 0,
+ "seconds": 573.7
+}
