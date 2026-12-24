@@ -1,0 +1,13 @@
+{
+ "font": "GlyphCalc-Regular.ttf",
+ "style": "Regular",
+ "ss02": false,
+ "shard": 0,
+ "shards": 1,
+ "cases": 1000000,
+ "failures": 0,
+ "aborts": 0,
+ "property_checks": 990000,
+ "seconds": 1031.4,
+ "examples": []
+}

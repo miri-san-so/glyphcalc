@@ -1,0 +1,4 @@
+as-is FAILED: build_division_tables failed: division_phases(1000/37=) failed: 
+kd2Op-aware 1000/37= 403 glyphs; digits [0, 0, 2, 7, 0, 2, 7, 0, 2, 7, 0, 2] remainders [1, 10, 26, 1, 10, 26, 1, 10, 26, 1, 10, 26]
+kd2Op-aware 1/97= 316 glyphs; digits [0, 0, 1, 0, 3, 0, 9, 2, 7] remainders [1, 10, 3, 30, 9, 90, 27, 76, 81]
+kd2Op-aware 1/12= 316 glyphs; digits [0, 0, 8, 3, 3, 3, 3, 3, 3] remainders [1, 10, 4, 4, 4, 4, 4, 4, 4]

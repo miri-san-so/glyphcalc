@@ -98,6 +98,12 @@ def parse_arguments(argv=None):
                             help="the grid trims of research/v3-compact.md (default on since v3.1): a grid division's "
                                  "A is not padded and no phase has a dividend glyph (row 1's c_0 carries it). "
                                  "--no-div-trim needs --variant-name")
+        parser.add_argument("--div-grid", default=constants.DEFAULT_DIV_GRID, choices=constants.DIV_GRID_CHOICES,
+                            help="grid-a / speed-dummy (research/grid-a.md, research/speed-dummy.md; default %(default)s): "
+                                 "shared runs a 2-digit divisor inside the K = 3 lookups with the top column a dummy "
+                                 "(K = 3 with the trims; any other grid build falls back to uniform); uniform runs every "
+                                 "grid division on the K grid (v3.2); sized runs a 2-digit divisor on its own K = 2 "
+                                 "blocks and passes. Anything but the default needs --variant-name")
         parser.add_argument("--grid-order", default=constants.DEFAULT_GRID_ORDER, choices=constants.GRID_ORDER_CHOICES,
                             help="the order of KDIV_CASCADE's mutually exclusive subtables (research/grid-b.md, B0; "
                                  "default %(default)s): frequency tries the most often met carries and digits first. "
@@ -594,6 +600,28 @@ def div_growth_ratio(max_digits, div_digits, dividend_digits, div_trim=False):
         raise RuntimeError(f"div_growth_ratio failed: {error}") from error
 
 
+def sized_growth_ratio(max_digits):
+    """Return the worst CoreText growth of a divisor-sized build (grid-a): the larger of a 1-digit A over a 2-digit B
+    (5 characters, K = 2 blocks of 24 glyphs, one spacer per final block) and a 1-digit A over a 3-digit B (6
+    characters, K = 3 blocks of 29 glyphs). Neither B is padded.
+
+    Args:
+        max_digits: N.
+    """
+    try:
+        fraction = constants.KDIV_FRACTION_DIGITS
+        rods = max_digits + fraction + 2
+        ratios = []
+        for b_digits in (constants.KDIV_SMALL_DIGITS, constants.KDIV_SMALL_DIGITS + 1):
+            block = 5 * b_digits + 14
+            spacers = (1 + fraction) if b_digits == constants.KDIV_SMALL_DIGITS else 0
+            glyphs = 1 + 1 + (1 + fraction) * block + spacers + (max_digits - 1) + b_digits + 1 + rods
+            ratios.append(glyphs / (1 + 1 + b_digits + 1))
+        return round(max(ratios), 2)
+    except Exception as error:
+        raise RuntimeError(f"sized_growth_ratio failed: {error}") from error
+
+
 def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None, qmark_style=None,
                        div_digits=None, div_trim=False):
     """Read back the compiled font and return counts and sizes.
@@ -718,6 +746,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
                div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None, div_trim=constants.DEFAULT_DIV_TRIM,
                compact_gsub=constants.DEFAULT_COMPACT_GSUB, post_format=constants.DEFAULT_POST_FORMAT,
+               div_grid=constants.DEFAULT_DIV_GRID,
                glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
@@ -741,6 +770,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         post_format: "unique" (default since v3.1: uXXXX.<n>, short_unique_names), "shared" (uniXXXX repeated,
             research only), "2" (v3.0's uniXXXX.<name> PDF export names) or "3" (no glyph names); all but "2"
             write the glyph-ID map.
+        div_grid: constants.DIV_GRID_CHOICES; shared (the default since speed-dummy, research/speed-dummy.md) runs
+            a 2-digit divisor inside the K = 3 lookups with a dummy top column (K = 3 with the trims, else uniform);
+            uniform is v3.2; sized (grid-a, research/grid-a.md) runs a 2-digit divisor on K = 2 blocks. Anything but
+            the default needs a variant name.
         grid_order: constants.GRID_ORDER_CHOICES, the order of KDIV_CASCADE's exclusive subtables (research/grid-b.md);
             anything but the default needs a variant name.
     """
@@ -751,6 +784,16 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
         if div_digits is None:
             div_trim = False
+        small_grid_ready = div_digits == constants.KDIV_SMALL_DIGITS + 1 and div_trim
+        if div_grid == constants.DIV_GRID_SHARED and not small_grid_ready:
+            # speed-dummy: the default shared grid needs K = 3 with the trims; any other grid build is uniform.
+            div_grid = constants.DIV_GRID_UNIFORM
+        if div_grid != constants.DEFAULT_DIV_GRID and small_grid_ready:
+            if variant_name is None:
+                raise ValueError("a non-default --div-grid needs --variant-name (it never makes a shipped-name font)")
+        if div_grid == constants.DIV_GRID_SIZED and not small_grid_ready:
+            raise ValueError("--div-grid sized needs --div-digits 3 and the trims")
+        constants.KDIV_GRID_STATE["mode"] = div_grid
         if variant_name is None:
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
                 raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
@@ -863,6 +906,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         display_payload[constants.DISPLAY_KEY_DIV_DIGITS] = div_digits
         if div_trim:
             display_payload[constants.DISPLAY_KEY_DIV_TRIM] = True
+        if div_grid != constants.DEFAULT_DIV_GRID:
+            display_payload[constants.DISPLAY_KEY_DIV_GRID] = div_grid
         if compact_gsub != constants.COMPACT_OFF:
             display_payload[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
         display_payload[constants.DISPLAY_KEY_POST_FORMAT] = post_format
@@ -883,6 +928,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
+        if div_grid != constants.DIV_GRID_UNIFORM:
+            stats[constants.DISPLAY_KEY_DIV_GRID] = div_grid
+            if div_grid == constants.DIV_GRID_SIZED:
+                stats["growth_ratio_div_shortest"] = sized_growth_ratio(max_digits)
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
@@ -924,6 +973,7 @@ def main(argv=None):
                                tier1_digits=tier1_digits, qmark_style=qmark_style, div_digits=div_digits,
                                variant_name=arguments.variant_name, div_trim=arguments.div_trim,
                                compact_gsub=arguments.compact_gsub, post_format=arguments.post_format,
+                               div_grid=arguments.div_grid,
                                glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
