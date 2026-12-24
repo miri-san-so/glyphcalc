@@ -17,6 +17,8 @@ cut marker `…`. Under ss02: `quotient r remainder` for every division.
     PAD       B padded to K digits, N slots after the operator; after kdEq the N quotient rods, the
               point rod, F fraction rods and the marker rod; after kdEqR the N quotient rods, the 'r'
               rod and K remainder rods; hErr after kdEq0
+    KDIV_NULLS    speed-copy (--copy-null prepass): Type 6, forward; a slot whose distance-2t glyph is not A's
+                  padding or digit becomes the null slot now (one walk, not KDIV_COPY's eleven)
     KDIV_COPY     Type 8: slot t reads A position t at distance 2t (padding: a null slot, a mark)
     KDIV_EXPAND   Type 2: every copied slot becomes its phase block (5K+15 glyphs); slot 1 also
                   gets the F fraction phases (dividend 0) on its left
@@ -655,7 +657,7 @@ def result_family_entries():
 # ---------------------------------------------------------------------------
 # Classes
 # ---------------------------------------------------------------------------
-def emit_classes(writer, max_digits, div_digits, div_trim=False):
+def emit_classes(writer, max_digits, div_digits, div_trim=False, copy_null=None):
     """Emit the glyph classes of the grid (before the guard classes that list KDT_ALL and KDV_ALL).
 
     Args:
@@ -663,6 +665,7 @@ def emit_classes(writer, max_digits, div_digits, div_trim=False):
         max_digits: N.
         div_digits: K.
         div_trim: the v3-compact trims (row 1's c_0 classes instead of the dividend glyphs; AF_P{p}).
+        copy_null: constants.COPY_NULL_CHOICES (speed-copy); a KDIV_NULLS build also gets WILD_KNULL.
     """
     try:
         positions = range(1, div_digits + 1)
@@ -680,6 +683,11 @@ def emit_classes(writer, max_digits, div_digits, div_trim=False):
         writer.define_class("KDOP", [grid_operator(raw_glyph) for raw_glyph in division_raw_operators()])
         slots = [slot(index) for index in range(1, max_digits + 1)]
         writer.define_class("WILD_KCOPY", [inventory.GLYPH_PAD_A] + inventory.family("aV") + ["@KDOP"] + slots)
+        if uses_null_pass(copy_null, div_trim):
+            # speed-copy: KDIV_COPY's wildcard plus the null slot, which KDIV_NULLS may already have written left
+            # of a slot; KDIV_COPY and KDIV_NULLS then both read the stream as v3.2's KDIV_COPY did.
+            writer.define_class(constants.KDIV_CLASS_WILD_NULL, ["@WILD_KCOPY", constants.KDIV_GLYPH_NULL])
+            writer.define_class(constants.KDIV_CLASS_COPY_SOURCE, [inventory.GLYPH_PAD_A] + inventory.family("aV"))
         # FILL_B.
         row_kinds = constants.KDIV_ROW_KINDS
         c0_blanks = [c0_blank(value) for value in DIGITS] if div_trim else []
@@ -1042,7 +1050,69 @@ def emit_form(writer):
 # ---------------------------------------------------------------------------
 # The grid lookups
 # ---------------------------------------------------------------------------
-def emit_copy(writer, max_digits, div_trim=False):
+def uses_null_pass(copy_null, div_trim):
+    """Return True if a build gets KDIV_NULLS (speed-copy): copy_null is not v32 and the v3-compact trim is on
+    (without the trim A is padded and no slot is ever left for KDIV_COPY's fallback).
+
+    Args:
+        copy_null: constants.COPY_NULL_CHOICES, or None for constants.DEFAULT_COPY_NULL.
+        div_trim: the v3-compact trims.
+    """
+    try:
+        if copy_null is None:
+            copy_null = constants.DEFAULT_COPY_NULL
+        return bool(div_trim) and copy_null != constants.COPY_NULL_V32
+    except Exception as error:
+        raise RuntimeError(f"uses_null_pass({copy_null}) failed: {error}") from error
+
+
+def emit_null_slot_nested(writer, max_digits):
+    """Emit KDIV_NULL_SLOT (nested Type 1, speed-copy): every slot becomes the null slot. Only KDIV_NULLS calls it.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        slots = [slot(index) for index in range(1, max_digits + 1)]
+        writer.begin_lookup(constants.LOOKUP_KDIV_NULL_SLOT)
+        writer.rule(f"sub {glyph_list(slots)} by {constants.KDIV_GLYPH_NULL}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_null_slot_nested failed: {error}") from error
+
+
+def emit_nulls(writer, max_digits, copy_null):
+    """Emit KDIV_NULLS (Type 6, forward, speed-copy): the slots KDIV_COPY would make null become null first.
+
+    Slot t keeps its glyph if KDIV_COPY's own context matches it: A's padding or a digit at distance 2t, every
+    glyph between in KDIV_COPY's wildcard (here WILD_KNULL, which adds the null slot: the pass runs left to right,
+    so a slot left of t may already be null; it was a slot, a wildcard, in KDIV_COPY's view). That is one ignore
+    rule per slot, one walk. Every other slot calls KDIV_NULL_SLOT, which is exactly what KDIV_COPY's fallback
+    would do. A slot this pass leaves (a cut budget, a refused nested call) still meets KDIV_COPY unchanged.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+        copy_null: constants.COPY_NULL_PREPASS, or COPY_NULL_CHAIN (first: a slot right after a null slot becomes
+            null with no walk; in a grid division the slots are consecutive, so slot t-1 null means t-1 > |A|).
+    """
+    try:
+        slots = [slot(index) for index in range(1, max_digits + 1)]
+        writer.begin_lookup(constants.LOOKUP_KDIV_NULLS)
+        if copy_null == constants.COPY_NULL_CHAIN:
+            writer.rule(f"sub {constants.KDIV_GLYPH_NULL} {glyph_list(slots[1:])}' "
+                        f"lookup {constants.LOOKUP_KDIV_NULL_SLOT}")
+        for slot_index in range(1, max_digits + 1):
+            wildcards = repeat_class(constants.KDIV_CLASS_WILD_NULL, 2 * slot_index - 1)
+            writer.rule(f"ignore sub @{constants.KDIV_CLASS_COPY_SOURCE} {wildcards} {slot(slot_index)}'")
+        writer.rule(f"sub {glyph_list(slots)}' lookup {constants.LOOKUP_KDIV_NULL_SLOT}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_nulls failed: {error}") from error
+
+
+def emit_copy(writer, max_digits, div_trim=False, copy_null=None):
     """Emit KDIV_COPY (Type 8): slot t after the operator reads A position t at distance 2t.
 
     A is padded to exactly N digits, so position t is the t-th glyph left of the operator and slot
@@ -1056,15 +1126,25 @@ def emit_copy(writer, max_digits, div_trim=False):
             pad; one context-free fallback (the last subtable) makes every slot no digit rule read a null
             slot. A slot that PAD made always has its A converted (PAD meets A before the operator), so
             only slots t > |A| reach the fallback.
+        copy_null: constants.COPY_NULL_CHOICES (speed-copy). With KDIV_NULLS the wildcard also lists the null
+            slot (WILD_KNULL) and the padding rule of each slot comes after its ten digit rules (the eleven
+            read the same glyph, so they are exclusive; a grid division's A has no padding since the trim).
+            The fallback stays: it is what a slot KDIV_NULLS left (a cut budget) still meets.
     """
     try:
+        null_pass = uses_null_pass(copy_null, div_trim)
+        wild_class = constants.KDIV_CLASS_WILD_NULL if null_pass else "WILD_KCOPY"
         writer.begin_lookup(constants.LOOKUP_KDIV_COPY)
         for slot_index in range(1, max_digits + 1):
-            wildcards = repeat_class("WILD_KCOPY", 2 * slot_index - 1)
+            wildcards = repeat_class(wild_class, 2 * slot_index - 1)
             prefix = constants.KDIV_PREFIX_COPIED_LAST if slot_index == 1 else constants.KDIV_PREFIX_COPIED
-            writer.rule(f"rsub {inventory.GLYPH_PAD_A} {wildcards} {slot(slot_index)}' by {constants.KDIV_GLYPH_NULL}")
+            pad_rule = f"rsub {inventory.GLYPH_PAD_A} {wildcards} {slot(slot_index)}' by {constants.KDIV_GLYPH_NULL}"
+            if not null_pass:
+                writer.rule(pad_rule)
             for value in DIGITS:
                 writer.rule(f"rsub aV{value} {wildcards} {slot(slot_index)}' by {prefix}{value}")
+            if null_pass:
+                writer.rule(pad_rule)
         if div_trim:
             slots = [slot(index) for index in range(1, max_digits + 1)]
             writer.rule(f"rsub {glyph_list(slots)}' by {glyph_list([constants.KDIV_GLYPH_NULL] * max_digits)}")
@@ -1588,7 +1668,8 @@ def emit_fread(writer, max_digits, grid_order=constants.DEFAULT_GRID_ORDER):
         raise RuntimeError(f"emit_fread failed: {error}") from error
 
 
-def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False, grid_order=constants.DEFAULT_GRID_ORDER):
+def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False, grid_order=constants.DEFAULT_GRID_ORDER,
+                      copy_null=None):
     """Emit the grid lookups in execution order (after MUL_READ, before LOCAL).
 
     Args:
@@ -1597,9 +1678,12 @@ def emit_grid_lookups(writer, max_digits, div_digits, div_trim=False, grid_order
         div_digits: K.
         div_trim: the v3-compact trims (COPY fallback, EXPAND, FILL_B, CASCADE).
         grid_order: constants.GRID_ORDER_CHOICES, the order of CASCADE's exclusive subtables (grid-b B0).
+        copy_null: constants.COPY_NULL_CHOICES (speed-copy): KDIV_NULLS before KDIV_COPY unless v32.
     """
     try:
-        emit_copy(writer, max_digits, div_trim)
+        if uses_null_pass(copy_null, div_trim):
+            emit_nulls(writer, max_digits, copy_null or constants.DEFAULT_COPY_NULL)
+        emit_copy(writer, max_digits, div_trim, copy_null)
         emit_expand(writer, div_digits, div_trim)
         emit_fill_b(writer, div_digits, div_trim)
         emit_cascade(writer, div_digits, div_trim, grid_order)

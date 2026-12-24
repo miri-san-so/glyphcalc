@@ -142,6 +142,8 @@ EXPECTED_INNER_TYPES[constants.LOOKUP_REVEAL_EQ] = 8
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.KDIV_GRID_LOOKUPS})
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_EXPAND] = 2
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_FORM] = 1
+# speed-copy (research/speed-copy.md): the forward pass that makes the null slots before KDIV_COPY (no flag).
+EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_NULLS] = 6
 TABLE_VHEA = "vhea"
 TABLE_VMTX = "vmtx"
 VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
@@ -210,6 +212,8 @@ KDIV_WILDCARD_MAX_RANGES = {
 KDIV_TRIM_WILDCARD_MAX_RANGES = {
     "WILD_KFILLB": MAX_DOCUMENTED_RANGES,
     "WILD_KFILLB_B": MAX_DOCUMENTED_RANGES + 1,
+    # speed-copy (research/speed-copy.md): KDIV_COPY's wildcard plus kdnull, a third range (KDIV_NULLS, KDIV_COPY).
+    constants.KDIV_CLASS_WILD_NULL: MAX_DOCUMENTED_RANGES + 1,
 }
 COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAheadCoverage")
 FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
@@ -1157,6 +1161,11 @@ def check_wildcard_ranges(results, label, style, font):
             limits.update(KDIV_WILDCARD_MAX_RANGES)
             if font_div_trim(font):
                 limits.update(KDIV_TRIM_WILDCARD_MAX_RANGES)
+        # speed-copy: KDIV_COPY reads WILD_KNULL (WILD_KCOPY plus kdnull) in a KDIV_NULLS build, else WILD_KCOPY.
+        if constants.KDIV_CLASS_WILD_NULL in definitions:
+            limits.pop("WILD_KCOPY", None)
+        else:
+            limits.pop(constants.KDIV_CLASS_WILD_NULL, None)
         for class_name, maximum in limits.items():
             members = set(resolve_class(definitions, class_name))
             unknown = sorted(members - set(glyph_ids))
