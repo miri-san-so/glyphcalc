@@ -200,6 +200,94 @@ Collected here so that later chapters can refer back [PLAN §9 "Not claimed"; RT
 
 ---
 
+## 2.6 Further background used by the v3 work
+
+The v3 fonts (tiered rods, the division grid, glyph names, compaction and subtable order) rest on five more facts
+about the formats and the engines. Each is sourced; statements that are general knowledge of the formats are marked
+`[background]` and listed in the author notes.
+
+### 2.6.1 Subtable formats and Extension lookups
+
+A lookup holds one or more **subtables**. The engine tries them in order for each glyph position, and the first
+subtable that matches decides the result [research/01 §4; research/v3-compact.md §1.2; D63]. The order is therefore part of the
+semantics whenever two subtables can match the same glyphs. Where the rules of a group exclude each other, order
+cannot change the output, and that is what v3.2 uses (Chapter 4 §4.16).
+
+Three formats matter, as the build meets them [research/v3-compact.md §1.2]:
+
+- **Chained contextual (type 6), format 3.** One subtable per rule, with a coverage table for every position of the
+  backtrack, the input and the lookahead. The feature-file compiler (feaLib) picks the smallest format by bytes, not by
+  subtable count, so a pass of 100 rules can become 100 subtables. CONFIRM is the example in the build.
+- **Chained contextual (type 6), format 2.** Class-based: rules are grouped by the class of their first glyph and the
+  contexts are spelled with classes. A run of format 3 subtables whose coverages are pairwise equal or disjoint can be
+  rewritten as one format 2 subtable without changing which rule matches first.
+- **Reverse chaining (type 8), format 1 only.** Coverage-based and one rule per subtable, so the Type 8 subtable count is
+  the rule count. There is no class-based form, so Type 8 passes cannot be merged by class [research/v3-compact.md §1.1,
+  §1.2].
+
+Types 1 (single) and 2 (multiple) also come in more than one format [background]; the thesis does not depend on which.
+
+**Extension lookups** (type 7) wrap another lookup behind a 32-bit offset so that the 16-bit offsets of the lookup list do
+not overflow. The shipped fonts wrap every lookup (D8). Unwrapping all of them would save about 7.7 KB of GSUB but only
+168 B of WOFF2, and the packer would have to promote 55 of 163 lookups back to Extension, so the project did not do it
+[research/v3-compact.md §1.2].
+
+### 2.6.2 The HarfBuzz sanitizer
+
+Before shaping, HarfBuzz sanitizes each table, and a table that fails is dropped whole, with no error to the page
+[research/01 §7.4; Chapter 6 §6.2]. Two limits matter here.
+
+- **Subtable count.** The limit is `HB_SANITIZE_MAX_SUBTABLES` = 16,384, summed over the entries of the LookupList. An
+  entry that is aliased to another lookup counts again [research/01 §7.4].
+- **Byte budget.** The limit is 64 times the table size in the versions from 2.8, and 8 times in 2.7 and older
+  [research/01 §7.4; Chapter 6 §6.1 row 2].
+
+For the v3 work the first limit is the binding resource. The tests express it as "full walks": how many copies of the
+whole lookup list would fit under 16,384. At 2,048 subtables eight copies fit. The v3.0 font uses 2,042 subtables, the
+v3.2 font 1,990 (Strict 1,991), a margin of 58 under 2,048 [D56; D58; D62; D63]. Section 3.12 uses this limit in the
+capacity argument.
+
+### 2.6.3 Operation and length budgets
+
+The shaping budgets are separate from the sanitizer. From HarfBuzz 12.0, `max_ops` is `max(4096 · len, 65536)`, and from
+15.2 `max(65536 · len, 524288)`, where `len` is the input length before any insertion. A nested call costs 1 plus the span
+of the matched context. `max_len` bounds the output length. Past either budget `buffer->successful` becomes false, every
+later forward lookup does nothing and Type 8 lookups still run in the versions up to 15.1 [research/01 §0 findings G, H,
+§7.1 to §7.3]. Older versions (2.6.x) allow nesting of only 6 levels and a smaller `max_ops` [research/01 §7.1, item 7 of
+its list]. Chapter 3 §3.5 puts these into the model, and Chapter 6 §6.3 treats them in detail. The v3 fonts measure their
+cost as a share of this budget (worst share 28.9% on 14.2.1 for a grid division, D62).
+
+### 2.6.4 The `post` table and glyph names
+
+The OpenType `post` table stores glyph names in format 2, or no names in format 3 [background; research/v3-size.md §B].
+Names matter for text because other software reads them:
+
+- **PDF text.** Apple's Quartz builds the PDF's text mapping from the `cmap` and the `post` names. It reads the part of a
+  name before the first dot, so a hidden glyph named `uni0031.rod` yields the text `1`. Chrome's Skia writes explicit
+  replacement text for multi-glyph clusters instead [D49 C-1, corrected; research/DECISION-LOG.md D62].
+- **PostScript output.** Quartz turns each embedded subset into a Type 42 font whose `/CharStrings` dictionary is keyed by
+  glyph name, and in PostScript the last definition of a repeated key wins [research/RT8-names.md §0, F1]. This is the
+  hazard of Chapter 7 §7.2.4.
+- **Font validation.** Apple FontValidator, which Font Book runs on install, rejects a `post` table with a repeated name
+  (`'post' table usability`) [research/RT8-names.md F2].
+
+Three naming schemes were tried [D62; research/v3-size.md; research/RT8-names.md]: format 3, which saves 5.1 to 5.4 KB of
+WOFF2 and breaks PDF text from Safari and Firefox (178 mismatches); shared names (`uniXXXX` repeated), which save about
+4 KB and break PostScript and the validator; and unique short names `uXXXX.<n>` (for example `u0020.1`), which work and keep
+about 1.4 to 2.1 KB of the saving. The `uXXXX` prefix is the Adobe Glyph List form that Quartz reads as the code point
+[background]. Chapter 5 and Chapter 6 give the verification.
+
+### 2.6.5 What the compiler and the compressor do
+
+Two build-side facts explain several v3 measurements. fontTools writes any two subtables whose bytes are identical once
+and shares them, lookup tables included [research/01 §6, `t5c_sharing.py`]. And WOFF2 is
+Brotli-compressed, so many similar small subtables compress about as well as fewer large ones: merging subtables saved
+subtables but cost +52 to +828 B of WOFF2, and reordering them in v3.2 cost +112 B for the same reason, with the TTF
+unchanged [research/v3-compact.md §0; D63]. Differences under about 500 B in WOFF2 are inside the build's noise
+[D62].
+
+---
+
 ## Author notes for Chapter 2
 
 Statements not traced to a research file:
@@ -211,5 +299,9 @@ Statements not traced to a research file:
   this. Confirmed against `glyphcalc/src/gsub_program.py` (`emit_closure`) and v2 §5 (Type 3 x1).
 - The table of lookup flags names five flags. Their numeric bit values are not given in the research files
   except in passing (0x02, 0x08, 0x10 in research/04 §1.1), so none are quoted.
+- Section 2.6: the existence of formats 1 to 3 beyond those named in the research files, the existence of more than one
+  format for types 1 and 2, the `post` format numbers (2 and 3) and the Adobe Glyph List `u` form are general
+  OpenType knowledge ([background]). The HarfBuzz 2.6.x nesting of 6 and the `max_ops` formulas are copied from research/01 and were not
+  re-measured.
 - Citation details for Johnson, Kaplan and Kay, Mohri and Sproat, Chandlee et al. come from RT3 §3, which
   gives links for the last two, and were not independently re-fetched for this chapter.
