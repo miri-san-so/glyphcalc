@@ -1,0 +1,6 @@
+shared PS: 2 fonts, 4 CharStrings defs overwritten by a same-named def
+shows: default 3, shared 3
+same  {"intended": "The bill was ", "drawn": "The bill was "}
+WRONG {"intended": "129+871=1000", "drawn": "129111111111+871111111111=1111111111111111111111111111111"}
+same  {"intended": " dollars.", "drawn": " dollars."}
+text runs (xS shows) with a different drawn outline: 1 of 3; glyphs: 48
