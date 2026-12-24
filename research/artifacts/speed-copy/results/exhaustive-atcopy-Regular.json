@@ -1,0 +1,15 @@
+{
+ "mode": "exhaustive",
+ "at_copy": true,
+ "style": "Regular",
+ "features": [
+  "plain",
+  "ss02"
+ ],
+ "shard": 0,
+ "shards": 1,
+ "lines_compared": 2000000,
+ "different": 0,
+ "differences": [],
+ "seconds": 189.2
+}

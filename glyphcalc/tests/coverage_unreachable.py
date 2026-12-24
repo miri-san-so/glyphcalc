@@ -31,6 +31,12 @@ Families (lookup: input -> output, why it cannot happen):
   KDIV_*, ZEROS, CONFIRM, PAD, SEAL, REVEAL  (multi-digit division build only, v3 item 2.1): the grid model
                                            and claim families of coverage_div.py; the barred-digit families above
                                            then also count the grid's decimals (every divisor up to K digits)
+  KDIV_COPY  kdslot{t} / kd2slot{t} -> kdnull  (v3.3 null pre-pass) the fail-closed net behind KDIV_NULLS: only a
+                                           budget cut inside KDIV_NULLS, a refused nested call (<= 11.x) or an engine
+                                           that skips the pass leaves a raw slot past A. ABORT-ONLY, not impossible
+  KDIV_NULLS kdslot1 / kd2slot1 -> kdnull  slot 1 reads A's last digit (|A| >= 1), so it is never null
+  (v3.3 shared grid: kd2slot{t} -> kd2cp{v} / kd2cpL{v} and the CASCADE dummies kd2x / kd2xF are model mappings,
+  so they are witnessed, not claimed; coverage_div.record_slots and shared_dummy_mappings)
 """
 
 import os

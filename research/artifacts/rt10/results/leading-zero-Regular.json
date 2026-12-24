@@ -1,0 +1,11 @@
+{
+ "totals": {
+  "lines": 220000,
+  "visible_differences": 0,
+  "hidden_differences": 1998
+ },
+ "hidden_by_divisor": {
+  "00": 1998
+ },
+ "visible": []
+}

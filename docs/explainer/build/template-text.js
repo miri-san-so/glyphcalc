@@ -124,7 +124,7 @@
       "<p>Every test passed. Some tests use broken old versions on purpose, to make sure the tests really notice mistakes.</p>",
       "<p>Abort tests stop the engine on purpose hundreds of thousands of times. On every engine: 0 wrong, and no plain <code>=</code> next to an unfinished answer.</p>",
       "<p>Engines: HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0 (built from source), uharfbuzz 15.0, CoreText via a Swift harness, Chrome, Firefox, WebKit and Safari. Invariants {{INVARIANTS}}.</p>",
-      "<p>Provenance: the figures are read from <code>glyphcalc/tests/reports/*.json</code> on <code>release-v3.2</code>, written by the final v3.2 run, <code>SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --parallel</code> with real Safari: ALL GREEN, 0 SKIPPED. The proof figures are from <code>research/v3-proof.md</code> §0, §12, §14 and §15; the review is <code>research/v3-proof-review.md</code>.</p>"
+      "<p>Provenance: the figures are read from <code>glyphcalc/tests/reports/*.json</code> on <code>release-v3.3</code>, written by the final v3.3 run, <code>SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --parallel</code> with real Safari: ALL GREEN, 0 SKIPPED. The proof figures are from <code>research/v3-proof.md</code> §0, §12, §14 and §15; the review is <code>research/v3-proof-review.md</code>.</p>"
     ],
     limits: [
       "<p>GlyphCalc can't do everything. Very long lines can be too much work. Some programs cut your sum into pieces before the font sees it, and then a piece can look like a different sum. The Strict font would rather show nothing in that case.</p><p>Screen readers can't read the drawn answer, or the question mark: they are only pictures.</p>",

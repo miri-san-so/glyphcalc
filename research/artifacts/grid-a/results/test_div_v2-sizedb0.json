@@ -1,0 +1,33 @@
+{
+ "font": "GlyphCalcGridAB-Regular.ttf",
+ "div_digits": 3,
+ "style": "Regular",
+ "seed": 20261224,
+ "harfbuzz": "15.0.0",
+ "suites": {
+  "every-b": {
+   "cases": 1980,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 1980,
+   "seconds": 2.2,
+   "examples": []
+  },
+  "exhaustive": {
+   "cases": 134200,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 122000,
+   "seconds": 71.6,
+   "examples": []
+  },
+  "ss02": {
+   "cases": 3980,
+   "failures": 0,
+   "aborts": 0,
+   "property_checks": 0,
+   "seconds": 2.96,
+   "examples": []
+  }
+ }
+}

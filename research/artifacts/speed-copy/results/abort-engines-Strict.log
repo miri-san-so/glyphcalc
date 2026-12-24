@@ -1,0 +1,22 @@
+[ 2.6.4          Strict]   8421 budget-cut shapings: correct 73 no_result 7859 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 9150, 'no_result_unmarked': 4001, 'unfinished_marked': 433, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[ 2.6.4     Strict ss02]   3582 budget-cut shapings: correct 0 no_result 3420 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4606, 'no_result_unmarked': 1823, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[ 3.4.0          Strict]   8421 budget-cut shapings: correct 73 no_result 7859 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 9150, 'no_result_unmarked': 4001, 'unfinished_marked': 433, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[ 3.4.0     Strict ss02]   3582 budget-cut shapings: correct 0 no_result 3420 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4606, 'no_result_unmarked': 1823, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[11.0.0          Strict]   8421 budget-cut shapings: correct 73 no_result 7859 partial 489 pending 0 WRONG 0
+      `=?` states {'result_plain': 843, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 9150, 'no_result_unmarked': 4001, 'unfinished_marked': 433, 'unfinished_unmarked': 265, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2393, 'CONFIRM': 1873}
+[11.0.0     Strict ss02]   3582 budget-cut shapings: correct 0 no_result 3420 partial 162 pending 0 WRONG 0
+      `=?` states {'result_plain': 246, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 4606, 'no_result_unmarked': 1823, 'unfinished_marked': 273, 'unfinished_unmarked': 131, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1136, 'CONFIRM': 818}
+[14.2.1          Strict]  47128 budget-cut shapings: correct 7700 no_result 36504 partial 2924 pending 0 WRONG 0
+      `=?` states {'result_plain': 19253, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 54227, 'no_result_unmarked': 7436, 'unfinished_marked': 2985, 'unfinished_unmarked': 408, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2787, 'TAG': 2774, 'CONFIRM': 2283}
+[14.2.1     Strict ss02]  20261 budget-cut shapings: correct 2275 no_result 16893 partial 1093 pending 0 WRONG 0
+      `=?` states {'result_plain': 6824, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 28190, 'no_result_unmarked': 3575, 'unfinished_marked': 1893, 'unfinished_unmarked': 202, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1356, 'TAG': 1369, 'CONFIRM': 1052}
+[15.2.0          Strict]  59538 budget-cut shapings: correct 6539 no_result 37515 partial 150 pending 15334 WRONG 0
+      `=?` states {'result_plain': 6905, 'result_marked': 8725, 'pending_marked': 20212, 'no_result_marked': 60427, 'no_result_unmarked': 7448, 'unfinished_marked': 5141, 'unfinished_unmarked': 411, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 2787, 'TAG': 2774, 'CONFIRM': 2298}
+[15.2.0     Strict ss02]  26360 budget-cut shapings: correct 3037 no_result 19037 partial 0 pending 4286 WRONG 0
+      `=?` states {'result_plain': 3480, 'result_marked': 3765, 'pending_marked': 6578, 'no_result_marked': 33932, 'no_result_unmarked': 3563, 'unfinished_marked': 2999, 'unfinished_unmarked': 203, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 1356, 'TAG': 1369, 'CONFIRM': 1041}
+ABORT ENGINES: 10 version x font sweeps, WRONG 0, pending per version {'2.6.4': 0, '3.4.0': 0, '11.0.0': 0, '14.2.1': 0, '15.2.0': 4286} => PASS
+report -> research/artifacts/speed-copy/results/abort-engines-Strict.json

@@ -1822,7 +1822,7 @@
   }
 
   /**
-   * Render the phases of the division grid (K = 3 in v3.1) as a long-division table (decoded from the real stream:
+   * Render the phases of the division grid (K = 3 in v3.1; v3.3 adds a K = 2 dummy top column, kd2x) as a long-division table (decoded from the real stream:
    * build/grid_extra.py). The working number of a phase is the previous remainder times 10 plus the digit it
    * brings down.
    * @returns {void}

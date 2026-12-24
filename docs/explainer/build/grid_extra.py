@@ -19,6 +19,7 @@ FRACTION_HOLDER = re.compile(r"^kdfd(\d)([HPBC])$")
 POINT_HOLDER = re.compile(r"^kdpt([IF])$")
 QUOTIENT_DIGIT = re.compile(r"^kdqr(\d)$")
 STATUS_WORDS = {"H": "hidden", "P": "shown", "B": "barred", "C": "cut"}
+GRID_OPERATOR_PREFIXES = ("kdOp_", "kd2Op_")
 
 
 def build_grid_streams():
@@ -94,7 +95,9 @@ def division_phases(text, final_names, qread_names):
         qread_names: glyph names after KDIV_QREAD (the quotient rods still hold kdqr digits).
     """
     try:
-        operator = next(index for index, name in enumerate(final_names) if name.startswith("kdOp_"))
+        # v3.3 (shared grid, research/speed-dummy.md): a 2-digit divisor has its own operator glyph, kd2Op_*; its
+        # blocks have the same 29-glyph layout (the top cell is a dummy that CASCADE sets to 0 or 9).
+        operator = next(index for index, name in enumerate(final_names) if name.startswith(GRID_OPERATOR_PREFIXES))
         grid = []
         for name in final_names[operator + 1:]:
             if name == constants.KDIV_GLYPH_NULL or name.startswith(constants.KDIV_PREFIX_B_CONFIRMED) \

@@ -281,7 +281,7 @@ def bad_predecessors(boundary_mode):
 
 
 def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=None, div_digits=None,
-                 div_trim=False):
+                 div_trim=False, copy_null=None):
     """Emit every named glyph class used by the lookups.
 
     Args:
@@ -292,6 +292,7 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=No
         tier1_digits: W1 of the tiered rods (D56), or None (v2's single frame).
         div_digits: K of the multi-digit division grid (v3 item 2.1, D58), or None.
         div_trim: the v3-compact grid trims (research/v3-compact.md).
+        copy_null: constants.COPY_NULL_CHOICES (speed-copy, research/speed-copy.md).
     """
     try:
         mul_ops = operator_raw_glyphs(constants.OPERATOR_MUL)
@@ -352,7 +353,7 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=No
         # v3 item 2.1: the multi-digit division grid (its B tags and digits join the guard classes).
         grid_tags, grid_digits, grid_operators = [], [], []
         if div_digits:
-            div_grid.emit_classes(writer, max_digits, div_digits, div_trim)
+            div_grid.emit_classes(writer, max_digits, div_digits, div_trim, copy_null)
             grid_tags, grid_digits, grid_operators = ["@KDT_ALL"], ["@KDV_ALL"], ["@KDOP"]
 
         # Guard and boundary classes.
@@ -2070,7 +2071,7 @@ def emit_caps(writer):
         raise RuntimeError(f"emit_caps failed: {error}") from error
 
 
-def emit_features(writer, tier1_digits=None, qmark=False, div_digits=None):
+def emit_features(writer, tier1_digits=None, qmark=False, div_digits=None, copy_null=None):
     """Register every computing lookup under rlig only (decision D25), and the display-only
     lookups under their display features only: BEADS under ss01 (D39), CAPS_LOWER under smcp and
     pcap, CAPS_UPPER under c2sc and c2pc (RT4-C C-2).
@@ -2081,11 +2082,12 @@ def emit_features(writer, tier1_digits=None, qmark=False, div_digits=None):
         qmark: truthy (the `=?` drawing) for a `=?` build (REVEAL_EQ joins rlig after REVEAL).
         div_digits: K of the multi-digit division grid (adds its grid lookups, and KDIV_FORM under ss02),
             or None.
+        copy_null: constants.COPY_NULL_CHOICES (speed-copy): KDIV_NULLS joins rlig before KDIV_COPY unless v32.
     """
     try:
         for feature_tag in constants.FEATURE_TAGS:
             writer.line(f"feature {feature_tag} {{")
-            for lookup_name in constants.top_level_lookups(tier1_digits, qmark, div_digits):
+            for lookup_name in constants.top_level_lookups(tier1_digits, qmark, div_digits, copy_null):
                 if lookup_name not in constants.display_lookups(div_digits):
                     writer.line(f"{INDENT}lookup {lookup_name};")
             writer.line(f"}} {feature_tag};")
@@ -2101,7 +2103,7 @@ def emit_features(writer, tier1_digits=None, qmark=False, div_digits=None):
 def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=None,
                  tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark=constants.DEFAULT_QMARK_STYLE,
                  div_digits=constants.DEFAULT_DIV_DIGITS, div_trim=constants.DEFAULT_DIV_TRIM,
-                 grid_order=constants.DEFAULT_GRID_ORDER):
+                 grid_order=constants.DEFAULT_GRID_ORDER, copy_null=constants.DEFAULT_COPY_NULL):
     """Return (feature-file text, FeaWriter) for the whole calculator.
 
     Args:
@@ -2116,10 +2118,14 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
             one-digit division only.
         div_trim: the v3-compact grid trims (research/v3-compact.md); needs div_digits.
         grid_order: constants.GRID_ORDER_CHOICES, the order of KDIV_CASCADE's exclusive subtables (research/grid-b.md).
+        copy_null: constants.COPY_NULL_CHOICES, how the grid's null slots are made (research/speed-copy.md);
+            only a trimmed grid build uses it.
     """
     try:
         if boundary_mode not in constants.BOUNDARY_MODES:
             raise ValueError(f"unknown boundary mode {boundary_mode!r}")
+        if not (div_digits and div_trim):
+            copy_null = constants.COPY_NULL_V32
         if addsub_digits is None:
             addsub_digits = constants.DEFAULT_ADDSUB_DIGITS
         if tier1_digits is not None and not 1 <= tier1_digits < addsub_digits:
@@ -2131,11 +2137,13 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         glyph_order = [spec.name for spec in inventory.build_inventory(max_digits, tier1_digits=tier1_digits,
                                                                        qmark=qmark, div_digits=div_digits,
                                                                        div_trim=div_trim)]
-        emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits, div_digits, div_trim)
+        emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits, div_digits, div_trim, copy_null)
         emit_nested_lookups(writer)
         emit_padding_nested(writer)
         if div_trim:
             div_grid.emit_unpad_nested(writer, max_digits)
+        if div_digits and div_grid.uses_null_pass(copy_null, div_trim):
+            div_grid.emit_null_slot_nested(writer, max_digits)
         emit_glue(writer)
         emit_tag(writer, max_digits, div_digits)
         emit_confirm(writer, max_digits, boundary_mode, div_digits)
@@ -2158,7 +2166,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_mul_carry(writer)
         emit_mul_read(writer, max_digits)
         if div_digits:
-            div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_trim, grid_order)
+            div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_trim, grid_order, copy_null)
         emit_local(writer)
         emit_ripple(writer)
         emit_remainder(writer)
@@ -2172,7 +2180,7 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_caps(writer)
         emit_closure(writer, glyph_order)
         emit_gdef(writer, glyph_order, tier1_digits, div_digits, div_trim)
-        emit_features(writer, tier1_digits, qmark, div_digits)
+        emit_features(writer, tier1_digits, qmark, div_digits, copy_null)
         return writer.text(), writer
     except Exception as error:
         raise RuntimeError(f"generate_fea(N={max_digits}) failed: {error}") from error

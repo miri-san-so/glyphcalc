@@ -1,0 +1,53 @@
+[
+ {
+  "style": "Regular",
+  "lines": 1140,
+  "differences": [],
+  "oracle": {
+   "leading_zero/plain/correct": 30,
+   "leading_zero/ss02/correct": 30,
+   "edge/plain/correct": 22,
+   "edge/ss02/correct": 22,
+   "mixed/plain/correct": 28,
+   "mixed/ss02/correct": 28,
+   "random/plain/correct": 300,
+   "random/ss02/correct": 300
+  },
+  "kd2_names_left": [],
+  "outcome_examples": []
+ },
+ {
+  "style": "Strict",
+  "lines": 2280,
+  "differences": [],
+  "oracle": {
+   "leading_zero/plain/correct": 60,
+   "leading_zero/ss02/correct": 60,
+   "edge/plain/correct": 44,
+   "edge/ss02/correct": 44,
+   "mixed/plain/correct": 56,
+   "mixed/ss02/correct": 56,
+   "random/plain/correct": 600,
+   "random/ss02/correct": 600
+  },
+  "kd2_names_left": [],
+  "outcome_examples": []
+ },
+ {
+  "style": "LCD",
+  "lines": 1140,
+  "differences": [],
+  "oracle": {
+   "leading_zero/plain/correct": 30,
+   "leading_zero/ss02/correct": 30,
+   "edge/plain/correct": 22,
+   "edge/ss02/correct": 22,
+   "mixed/plain/correct": 28,
+   "mixed/ss02/correct": 28,
+   "random/plain/correct": 300,
+   "random/ss02/correct": 300
+  },
+  "kd2_names_left": [],
+  "outcome_examples": []
+ }
+]

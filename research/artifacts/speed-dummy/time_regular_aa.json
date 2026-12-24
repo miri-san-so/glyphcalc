@@ -1,0 +1,85 @@
+{
+ "rounds": 401,
+ "results": {
+  "1000/123=": {
+   "v32": {
+    "median_us": 464.3,
+    "min_us": 451.9,
+    "glyphs": 403,
+    "growth": 44.78
+   },
+   "shared": {
+    "median_us": 472.0,
+    "min_us": 457.3,
+    "glyphs": 403,
+    "growth": 44.78
+   },
+   "v32copy": {
+    "median_us": 466.2,
+    "min_us": 453.5,
+    "glyphs": 403,
+    "growth": 44.78
+   }
+  },
+  "1/128=": {
+   "v32": {
+    "median_us": 437.7,
+    "min_us": 422.2,
+    "glyphs": 316,
+    "growth": 52.67
+   },
+   "shared": {
+    "median_us": 445.7,
+    "min_us": 426.7,
+    "glyphs": 316,
+    "growth": 52.67
+   },
+   "v32copy": {
+    "median_us": 439.6,
+    "min_us": 423.2,
+    "glyphs": 316,
+    "growth": 52.67
+   }
+  },
+  "999/999=": {
+   "v32": {
+    "median_us": 549.3,
+    "min_us": 534.0,
+    "glyphs": 374,
+    "growth": 46.75
+   },
+   "shared": {
+    "median_us": 557.9,
+    "min_us": 542.3,
+    "glyphs": 374,
+    "growth": 46.75
+   },
+   "v32copy": {
+    "median_us": 550.4,
+    "min_us": 534.5,
+    "glyphs": 374,
+    "growth": 46.75
+   }
+  },
+  "1000/37=": {
+   "v32": {
+    "median_us": 489.7,
+    "min_us": 470.9,
+    "glyphs": 403,
+    "growth": 50.38
+   },
+   "shared": {
+    "median_us": 474.1,
+    "min_us": 453.5,
+    "glyphs": 403,
+    "growth": 50.38
+   },
+   "v32copy": {
+    "median_us": 490.7,
+    "min_us": 472.5,
+    "glyphs": 403,
+    "growth": 50.38
+   }
+  }
+ }
+}

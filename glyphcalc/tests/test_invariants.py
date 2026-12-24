@@ -142,6 +142,8 @@ EXPECTED_INNER_TYPES[constants.LOOKUP_REVEAL_EQ] = 8
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.KDIV_GRID_LOOKUPS})
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_EXPAND] = 2
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_FORM] = 1
+# speed-copy (research/speed-copy.md): the forward pass that makes the null slots before KDIV_COPY (no flag).
+EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_NULLS] = 6
 TABLE_VHEA = "vhea"
 TABLE_VMTX = "vmtx"
 VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
@@ -210,7 +212,22 @@ KDIV_WILDCARD_MAX_RANGES = {
 KDIV_TRIM_WILDCARD_MAX_RANGES = {
     "WILD_KFILLB": MAX_DOCUMENTED_RANGES,
     "WILD_KFILLB_B": MAX_DOCUMENTED_RANGES + 1,
+    # speed-copy (research/speed-copy.md): KDIV_COPY's wildcard plus kdnull, a third range (KDIV_NULLS, KDIV_COPY).
+    constants.KDIV_CLASS_WILD_NULL: MAX_DOCUMENTED_RANGES + 1,
 }
+# speed-dummy (research/speed-dummy.md, the shared grid of research/grid-a.md): the dummy top cells (kd2x, kd2xF),
+# then a 2-digit divisor's operators, slots and copied digits (kd2Op_*, kd2slot{t}, kd2cp*) are 44 glyphs at the end
+# of the inventory, after the kdvzf block, so no v3.2 glyph ID moves. The dummies sit right after kdvzf, so FILL_B's
+# wildcard keeps its 2 ranges (with the dummies last, it had 3 and FILL_B cost about 5% more on `999/999=`).
+# COPY's wildcard gains the kd2 operators and slots as a third range (MEASURED: 3). The sanitizer cost is measured
+# directly (check 9: 8 walks, as v3.2).
+# v3.3-speed (shared grid + speed-copy's KDIV_NULLS): WILD_KNULL is WILD_KCOPY's 3 ranges plus kdnull, a fourth
+# (MEASURED: 4). The sanitizer cost is measured directly (check 9).
+KDIV_SHARED_WILDCARD_MAX_RANGES = {
+    "WILD_KCOPY": MAX_DOCUMENTED_RANGES + 1,
+    constants.KDIV_CLASS_WILD_NULL: MAX_DOCUMENTED_RANGES + 2,
+}
+KDIV_SHARED_GLYPH_PATTERN = re.compile(r"^kd2(Op_|slot|cp|x)")
 COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAheadCoverage")
 FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
@@ -227,6 +244,9 @@ KDIV_LIGATURE_NAME_PATTERN = re.compile(
     r"|kdvo\d_(A|I|S|Sm)\d)$")
 # v3.1 trims: row 1's c_0 carries the dividend digit (kdvz{d}, after FILL_B kdvzf{d}_{b}); ligatures like the cells.
 KDIV_TRIM_LIGATURE_NAME_PATTERN = re.compile(r"^(kdvz\d|kdvzf\d_\d)$")
+# speed-dummy (shared grid): a 2-digit divisor's dummy top cells are ligatures like the cells they stand in for;
+# its operator, slots and copied digits stay bases like the K = 3 ones.
+KDIV_SHARED_LIGATURE_NAME_PATTERN = re.compile(r"^(kd2x|kd2xF)$")
 KDIV_MARK_NAME_PATTERN = re.compile(r"^(kdnull|kdvF\d_[AI]\d|kdc\d_[01]|kdS(\d|n|z)|kdD(ev\d|evZ|pre|post))$")
 GDEF_CLASS_BASE = 1
 GDEF_CLASS_LIGATURE = 2
@@ -435,6 +455,19 @@ def font_div_digits(font):
         return max(positions) if positions else None
     except Exception as error:
         raise RuntimeError(f"font_div_digits failed: {error}") from error
+
+
+def font_div_shared(font):
+    """Return True if a grid font runs a 2-digit divisor on the shared grid (speed-dummy: the kd2* glyphs exist).
+
+    Args:
+        font: TTFont.
+    """
+    try:
+        return any(KDIV_SHARED_GLYPH_PATTERN.match(constants.internal_glyph_name(name))
+                   for name in font.getGlyphOrder())
+    except Exception as error:
+        raise RuntimeError(f"font_div_shared failed: {error}") from error
 
 
 def font_div_trim(font):
@@ -1157,6 +1190,13 @@ def check_wildcard_ranges(results, label, style, font):
             limits.update(KDIV_WILDCARD_MAX_RANGES)
             if font_div_trim(font):
                 limits.update(KDIV_TRIM_WILDCARD_MAX_RANGES)
+            if font_div_shared(font):
+                limits.update(KDIV_SHARED_WILDCARD_MAX_RANGES)
+        # speed-copy: KDIV_COPY reads WILD_KNULL (WILD_KCOPY plus kdnull) in a KDIV_NULLS build, else WILD_KCOPY.
+        if constants.KDIV_CLASS_WILD_NULL in definitions:
+            limits.pop("WILD_KCOPY", None)
+        else:
+            limits.pop(constants.KDIV_CLASS_WILD_NULL, None)
         for class_name, maximum in limits.items():
             members = set(resolve_class(definitions, class_name))
             unknown = sorted(members - set(glyph_ids))
@@ -1211,7 +1251,8 @@ def check_gdef(results, label, font):
         pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)
                              or (tiered and TIER_LIGATURE_NAME_PATTERN.match(name))
                              or (div_digits is not None and KDIV_LIGATURE_NAME_PATTERN.match(name))
-                             or (div_trim and KDIV_TRIM_LIGATURE_NAME_PATTERN.match(name))}
+                             or (div_trim and KDIV_TRIM_LIGATURE_NAME_PATTERN.match(name))
+                             or (div_digits is not None and KDIV_SHARED_LIGATURE_NAME_PATTERN.match(name))}
         pattern_marks = {name for name in glyph_order if MARK_NAME_PATTERN.match(name)
                          or (div_digits is not None and KDIV_MARK_NAME_PATTERN.match(name))}
         record(results, label, "6 GDEF ligature and mark classes equal the independent name-pattern derivation",

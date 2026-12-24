@@ -19,7 +19,7 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4126,
+   "glyph_count": 4170,
    "failures": [],
    "failure_count": 0
   },
@@ -28,7 +28,7 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4126,
+   "glyph_count": 4170,
    "failures": [],
    "failure_count": 0
   },
@@ -37,7 +37,7 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4126,
+   "glyph_count": 4170,
    "failures": [],
    "failure_count": 0
   },
@@ -46,14 +46,14 @@
    "skipped": null,
    "cases": 226,
    "passed": 226,
-   "glyph_count": 4126,
+   "glyph_count": 4170,
    "failures": [],
    "failure_count": 0
   }
  },
  "distinctness": {
   "Regular": {
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel33/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -160,7 +160,7 @@
    "barred_failures": []
   },
   "Strict": {
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel33/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "threshold_pixels": 126,
    "closest": [
     {
@@ -267,6 +267,6 @@
    "barred_failures": []
   }
  },
- "seconds": 165.6,
+ "seconds": 84.4,
  "total_failures": 0
 }

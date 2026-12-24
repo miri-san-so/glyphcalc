@@ -16,6 +16,10 @@ To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.t
 Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
 To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet). The stylistic set `ss02` shows division as quotient and remainder (`17÷5=3r2`).
 
+## v3.3 released (tag `v3.3`, 2026-12-25)
+
+v3.3 is released (D64, `docs/releases/v3.3.md`). The font draws the same results as v3.2, with two division speed extras. A null-slot pre-pass (KDIV_NULLS) nulls the unused grid slots in one walk each before KDIV_COPY: MEASURED alone, `1000/37=` 518 → 490 µs. A K = 2 dummy column lets a 1- or 2-digit divisor run with 4 of 5 CASCADE columns: MEASURED alone, 482 → 459 µs. Combined speed: `1000/37=` 496 → 443 µs (−10.6%), `1/97=` 491 → 442 µs (−10.1%), `17/50=` 348 → 306 µs (−12.0%), `1000/123=` 469 → 447 µs (−4.8%), `999/999=` 559 → 534 µs (−4.4%); `12345678901234567890/999=`, `129+871=` and `512*512=` unchanged within ±0.5% (MEASURED, uharfbuzz, median of 301 interleaved runs against the v3.2 tag). Regular WOFF2 is 60,768 B; subtables 2,013 (limit 2,048). Windows is not tested. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages.
+
 ## v3.2 released (tag `v3.2`, 2026-12-24)
 
 v3.2 is released (D63, `docs/releases/v3.2.md`). The font draws the same results as v3.1, but division is faster: the division subtables are ordered by how often they match. `1000/37=` takes 495 µs instead of 845 µs (about 41% faster, and faster than v3.0's 620 to 640 µs); `129+871=` is unchanged. Regular WOFF2 is 59,832 B (+112 B against v3.1). The divisor-sized grid was investigated and not built: a separate grid needs 2,422 subtables, over the 2,048 limit. The tests no longer hard-code an old scratch folder. Windows is not tested. Next: the Windows DirectWrite check and the thesis write-up; optional: the COPY null-slot cost (+22 µs) and a "shared" K = 2 dummy column (3 to 4%).

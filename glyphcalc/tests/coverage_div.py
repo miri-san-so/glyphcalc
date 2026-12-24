@@ -14,7 +14,10 @@ the font generator's rules (only its glyph naming functions are shared):
     runs there too; '=' shows E). So the model visits every phase input there is;
   * the F fraction phases (dividend 0) follow slot 1's final row; EQ0..EQF, DECIDE and STATUS are simulated
     on the comparison view of slot 1 and the fraction phases for every slot-1 result the search reaches;
-  * QREAD, COPY and the ss02 remainder rods (ZEROS) follow from the same search.
+  * QREAD, COPY and the ss02 remainder rods (ZEROS) follow from the same search;
+  * v3.3 shared grid (grid_flags): every B < 100 also runs typed with 2 digits, on the kd2 slots, with each row's
+    top cell a dummy (kd2x, kd2xF) that CASCADE sets from c_K's sign; with the null pre-pass the slots past A
+    become null in KDIV_NULLS, and KDIV_COPY's fallback is claimed as its ABORT-ONLY fail-closed net.
 
 Every mapping the model writes gets one witness line (the dividend prefix of the search, the digit, and a
 trailing digit for a phase that is not the last), so grid_lines drives each of them; every defined mapping of
@@ -49,6 +52,8 @@ HEAD_NAME_SEPARATOR = "_"
 # A typed A that CONFIRM refuses for division (a decimal, D52), so every B tag reverts to its digit.
 REVERT_LEFT = "1.5"
 SLOT_DIVISOR = "37"
+# v3.3 shared grid: a typed 2-digit B (SLOT_DIVISOR) runs on the kd2 slots, so the kd slots need a typed 3-digit B.
+SLOT_DIVISOR_FULL = "137"
 TRAILING_DIGIT = "0"
 LEFT_DIGIT_PATTERN = "31415926535897932384"
 REPEATED_DIVISOR_DIGIT = "7"
@@ -71,6 +76,14 @@ WHY_NULL_NOT_LAST = "hNull is a leading remainder zero after 'r': a nonzero rema
 WHY_CUT_NEVER_SEALED = "hCut is never sealed (see SEAL), so hsCut never occurs"
 WHY_GRID_REHIDE = ("re-hide of a grid result glyph (D50): needs SEAL stopped inside an expression, which only an ops "
                    "abort does; this corpus never aborts (ABORT-ONLY, tests/test_abort_engines.py)")
+# v3.3 (copy_null prepass, research/speed-copy.md section 3): KDIV_NULLS nulls every slot past A before KDIV_COPY
+# runs, so KDIV_COPY's padding fallback is the fail-closed net, claimed like D50's re-hide and D-log's ABORT-ONLY.
+WHY_COPY_NULL_NET = ("fail-closed net (speed-copy): KDIV_NULLS already wrote kdnull into every slot past A, so "
+                     "KDIV_COPY only meets a raw slot there after a budget cut inside KDIV_NULLS, a nested call "
+                     "refused on HarfBuzz <= 11 or an engine that skips the pass; this corpus never aborts "
+                     "(ABORT-ONLY, not impossible: tests/test_abort_engines.py)")
+WHY_NULL_SLOT_ONE = ("slot 1 reads A's last digit and every division has |A| >= 1, so KDIV_NULLS's ignore rule "
+                     "always keeps it: slot 1 is never null (structurally unreachable)")
 
 
 class PhaseResult:
@@ -467,22 +480,37 @@ def division_line(left_text, divisor_text):
         raise RuntimeError(f"division_line failed: {error}") from error
 
 
-def record_slots(recorder, max_digits):
+def record_slots(recorder, max_digits, shared=False, null_pass=False):
     """Record COPY's mappings: slot t reads digit v (A = v and t - 1 more digits), slots past A become null.
+
+    v3.3: in the shared grid a typed 2-digit B gets the kd2 slots (kd2slot{t} -> kd2cp{v} / kd2cpL{v}) and a typed
+    3-digit B the kd slots; with the null pre-pass the slots past A become null in KDIV_NULLS, not in KDIV_COPY.
 
     Args:
         recorder: ModelRecorder.
         max_digits: N.
+        shared: the shared grid (grid_flags).
+        null_pass: KDIV_NULLS runs before KDIV_COPY (grid_flags).
     """
     try:
+        slot_kinds = [(False, SLOT_DIVISOR_FULL if shared else SLOT_DIVISOR)]
+        if shared:
+            slot_kinds.append((True, SLOT_DIVISOR))
+        null_lookup = constants.LOOKUP_KDIV_NULLS if null_pass else constants.LOOKUP_KDIV_COPY
         for slot_index in range(1, max_digits + 1):
             copied = constants.KDIV_PREFIX_COPIED_LAST if slot_index == 1 else constants.KDIV_PREFIX_COPIED
-            for value in DIGITS:
-                recorder.line = division_line(str(value) + LEFT_DIGIT_PATTERN[:slot_index - 1], SLOT_DIVISOR)
-                recorder.record(constants.LOOKUP_KDIV_COPY, div_grid.slot(slot_index), f"{copied}{value}")
+            for small, divisor_text in slot_kinds:
+                slot_glyph = div_grid.slot(slot_index)
+                slot_glyph = div_grid.small_name(slot_glyph) if small else slot_glyph
+                for value in DIGITS:
+                    copied_glyph = f"{copied}{value}"
+                    copied_glyph = div_grid.small_name(copied_glyph) if small else copied_glyph
+                    recorder.line = division_line(str(value) + LEFT_DIGIT_PATTERN[:slot_index - 1], divisor_text)
+                    recorder.record(constants.LOOKUP_KDIV_COPY, slot_glyph, copied_glyph)
+                if slot_index > 1:
+                    recorder.line = division_line(LEFT_DIGIT_PATTERN[:slot_index - 1], divisor_text)
+                    recorder.record(null_lookup, slot_glyph, constants.KDIV_GLYPH_NULL)
             if slot_index > 1:
-                recorder.line = division_line(LEFT_DIGIT_PATTERN[:slot_index - 1], SLOT_DIVISOR)
-                recorder.record(constants.LOOKUP_KDIV_COPY, div_grid.slot(slot_index), constants.KDIV_GLYPH_NULL)
                 recorder.record(constants.LOOKUP_KDIV_QREAD, div_grid.quotient_rod(slot_index),
                                 div_grid.quotient_digit(0))
     except Exception as error:
@@ -535,18 +563,81 @@ def record_slot_one(recorder, model, divisor, divisor_text, prefix_digits, digit
 
 
 @functools.lru_cache(maxsize=4)
-def model_mappings(max_digits, div_digits, div_trim=False):
+def grid_flags(max_digits):
+    """Return (shared, null_pass) of a division build from its display map (testlib.load_display_map).
+
+    shared: the v3.3 shared grid (`--div-grid shared`, K = 3 with the trims): a typed 2-digit B runs the K = 3
+    lookups on kd2 slots with a dummy top cell. null_pass: KDIV_NULLS runs before KDIV_COPY (`--copy-null prepass`).
+
+    Args:
+        max_digits: testlib.OperandWidths of the font.
+    """
+    try:
+        shared = (getattr(max_digits, "div_grid", constants.DIV_GRID_UNIFORM) == constants.DIV_GRID_SHARED
+                  and getattr(max_digits, "div_trim", False)
+                  and getattr(max_digits, "divisor", 1) == constants.KDIV_SMALL_DIGITS + 1)
+        return shared, bool(getattr(max_digits, "null_pass", False))
+    except Exception as error:
+        raise RuntimeError(f"grid_flags failed: {error}") from error
+
+
+@functools.lru_cache(maxsize=None)
+def negative_cells():
+    """Return the cell outputs of CASCADE's @KDIV_NEG class: every non-final out glyph with a digit >= 5."""
+    try:
+        return frozenset(div_grid.out_glyph(digit, operation, carry) for digit in DIGITS
+                         if digit >= constants.KDIV_NEGATIVE_TOP_DIGIT
+                         for operation, carry in div_grid.op_carry_tags())
+    except Exception as error:
+        raise RuntimeError(f"negative_cells failed: {error}") from error
+
+
+def shared_dummy_mappings(mappings, width, final):
+    """Return the dummy mappings of a typed 2-digit B's phase in the shared grid (v3.3, div_grid.shared_phase_block).
+
+    The block is the K = 3 block of the same B (b_2 = 0) with every row's top cell c_{K+1} a dummy: kd2x in a row
+    that is not final, set from c_K's sign (its right neighbour: @KDIV_NEG -> 9, else 0, idle, no carry), and kd2xF
+    in a final row, set to the final zero (r < B < 100). So the model reads c_K from the phase's K = 3 rows.
+
+    Args:
+        mappings: PhaseResult.mappings of the K = 3 phase (trial rows of width cells and a head, then the last row).
+        width: cells per row (K + 2).
+        final: True if the last row is the final row.
+    """
+    try:
+        trial_rows = len(constants.KDIV_ROW_TRIAL_KINDS)
+        if len(mappings) != (trial_rows + 1) * width + trial_rows:
+            raise ValueError(f"{len(mappings)} phase mappings, not {(trial_rows + 1) * width + trial_rows}")
+        dummies = []
+        for row_index in range(trial_rows + 1):
+            row_start = row_index * (width + 1)
+            if final and row_index == trial_rows:
+                dummies.append((constants.KDIV_GLYPH_DUMMY_FINAL,
+                                div_grid.out_glyph(0, IDLE, 0, final_row=True)))
+                continue
+            below_top = mappings[row_start + width - 2][1]
+            top_digit = RADIX - 1 if below_top in negative_cells() else 0
+            dummies.append((constants.KDIV_GLYPH_DUMMY, div_grid.out_glyph(top_digit, IDLE, 0)))
+        return dummies
+    except Exception as error:
+        raise RuntimeError(f"shared_dummy_mappings failed: {error}") from error
+
+
+def model_mappings(max_digits, div_digits, div_trim=False, shared=False, null_pass=False):
     """Return ({lookup name: set of (input, (output,))}, {(lookup, mapping): witness line without prefix}).
 
     Args:
         max_digits: N (int).
         div_digits: K.
         div_trim: the v3.1 grid trims (row 1's c_0 glyphs).
+        shared: the v3.3 shared grid (grid_flags): every B < 100 also runs typed with 2 digits (kd2 slots, dummies).
+        null_pass: KDIV_NULLS writes the null slots (grid_flags).
     """
     try:
         model = GridModel(max_digits, div_digits, div_trim)
         recorder = ModelRecorder()
-        record_slots(recorder, max_digits)
+        record_slots(recorder, max_digits, shared, null_pass)
+        small_limit = RADIX ** constants.KDIV_SMALL_DIGITS if shared else 0
         seen = set()
         for divisor in range(RADIX ** div_digits):
             divisor_text = f"{divisor:0{div_digits}d}"
@@ -560,6 +651,15 @@ def model_mappings(max_digits, div_digits, div_trim=False):
                                                       divisor_text)
                         for glyph, output in result.mappings:
                             recorder.record(constants.LOOKUP_KDIV_CASCADE, glyph, output)
+                        if divisor < small_limit:
+                            # v3.3 shared grid: the same B typed with 2 digits; only the dummies differ.
+                            phase_line = recorder.line
+                            small_text = f"{divisor:0{constants.KDIV_SMALL_DIGITS}d}"
+                            recorder.line = division_line(
+                                prefix_digits + str(digit) + ("" if final else TRAILING_DIGIT), small_text)
+                            for glyph, output in shared_dummy_mappings(result.mappings, model.width, final):
+                                recorder.record(constants.LOOKUP_KDIV_CASCADE, glyph, output)
+                            recorder.line = phase_line
                         if final:
                             record_slot_one(recorder, model, divisor, divisor_text, prefix_digits, digit, result, seen)
         return recorder.reachable, recorder.witnesses
@@ -600,7 +700,8 @@ def grid_lines(max_digits, prefix):
         div_digits = getattr(max_digits, "divisor", 1)
         if div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
             return []
-        _reachable, witnesses = model_mappings(int(max_digits), div_digits, getattr(max_digits, "div_trim", False))
+        _reachable, witnesses = model_mappings(int(max_digits), div_digits, getattr(max_digits, "div_trim", False),
+                                               *grid_flags(max_digits))
         lines = sorted(set(witnesses.values())) + structural_lines(max_digits, div_digits)
         return [prefix + line for line in lines]
     except Exception as error:
@@ -666,7 +767,9 @@ def div_claims(max_digits, div_digits, defined):
         defined: {lookup name: set of defined (input, outputs)} from test_coverage.extract_program.
     """
     try:
-        reachable, _witnesses = model_mappings(int(max_digits), div_digits, getattr(max_digits, "div_trim", False))
+        shared, null_pass = grid_flags(max_digits)
+        reachable, _witnesses = model_mappings(int(max_digits), div_digits, getattr(max_digits, "div_trim", False),
+                                               shared, null_pass)
         claims = {}
         for lookup in GRID_LOOKUPS_MODELLED:
             real = {mapping for mapping in defined.get(lookup, set()) if mapping[1] != (mapping[0],)}
@@ -675,6 +778,18 @@ def div_claims(max_digits, div_digits, defined):
                 raise ValueError(f"model writes {len(outside)} {lookup} mappings the font does not define: "
                                  f"{outside[:3]}")
             claims[lookup] = {mapping: WHY_MODEL for mapping in real - reachable.get(lookup, set())}
+        if null_pass:
+            # v3.3: KDIV_COPY's padding fallback (slot -> kdnull) is the speed-copy fail-closed net (ABORT-ONLY),
+            # and KDIV_NULLS's slot-1 rules are structurally unreachable (slot 1 is never null).
+            copy_claims = claims.get(constants.LOOKUP_KDIV_COPY, {})
+            for mapping in copy_claims:
+                if mapping[1] == (constants.KDIV_GLYPH_NULL,):
+                    copy_claims[mapping] = WHY_COPY_NULL_NET
+            slot_one = div_grid.slot(1)
+            slot_one_names = {slot_one, div_grid.small_name(slot_one)}
+            claims[constants.LOOKUP_KDIV_NULLS] = {
+                mapping: WHY_NULL_SLOT_ONE for mapping in defined.get(constants.LOOKUP_KDIV_NULLS, set())
+                if mapping[0] in slot_one_names and mapping[1] == (constants.KDIV_GLYPH_NULL,)}
         rod_glyphs = set(div_grid.remainder_digits())
         rods_defined = {mapping for mapping in defined.get(constants.LOOKUP_ZEROS, set()) if mapping[0] in rod_glyphs}
         rods_reachable = reachable.get(constants.LOOKUP_ZEROS, set())

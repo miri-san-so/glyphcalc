@@ -1,0 +1,113 @@
+{
+ "mode": "corpus",
+ "style": "Regular",
+ "shard": 0,
+ "shards": 1,
+ "lines_compared": 6414,
+ "different": 27,
+ "different_only_in_zero_advance_inkless_glyphs": 27,
+ "small_operators_identical_to_kdOp": true,
+ "differences": [
+  {
+   "feature": "plain",
+   "line": "1/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "17/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "1000/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "12345678901234567890/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "007/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "999/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "007/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "99/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "plain",
+   "line": "00000000000000000001/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "1/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "17/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "1000/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "12345678901234567890/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "007/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "999/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "007/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "99/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss01",
+   "line": "00000000000000000001/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "1/00=",
+   "only_zero_advance_inkless": true
+  },
+  {
+   "feature": "ss02",
+   "line": "17/00=",
+   "only_zero_advance_inkless": true
+  }
+ ],
+ "seconds": 10.3
+}

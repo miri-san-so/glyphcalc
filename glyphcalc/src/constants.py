@@ -130,8 +130,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 3.200"
-FONT_VERSION_NUMBER = 3.2
+FONT_VERSION = "Version 3.300"
+FONT_VERSION_NUMBER = 3.3
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -723,6 +723,22 @@ DISPLAY_KEY_GRID_ORDER = "grid_order"
 KDIV_FREQUENT_TAGS = (("A", 0), ("A", 1), ("S", -1), ("S", 0), ("A", 2), ("S", -2), ("A", 3), ("S", -4),
                       ("S", -3), ("S", -6), ("S", -5), ("S", -7), ("A", 4), ("S", -8), ("I", 0))
 KDIV_FREQUENT_DIGITS = (9, 0, 8, 6, 2, 4, 7, 1, 5, 3)
+# speed-copy (research/speed-copy.md): how a grid division's null slots (t > |A|, v3-compact trim 1) are made.
+# v32: KDIV_COPY's 11 rules of the slot all fail, each walking back across A, before its context-free fallback
+# (v3.2). prepass: KDIV_NULLS, a forward Type 6 pass right before KDIV_COPY, tests once per slot whether KDIV_COPY
+# would find A's padding or a digit at distance 2t (an ignore rule with KDIV_COPY's own context) and otherwise
+# calls KDIV_NULL_SLOT; KDIV_COPY then meets only the slots that read a digit. chain: prepass, plus a first rule
+# that nulls a slot whose left neighbour the pass has already nulled (no walk at all).
+COPY_NULL_V32 = "v32"
+COPY_NULL_PREPASS = "prepass"
+COPY_NULL_CHAIN = "chain"
+COPY_NULL_CHOICES = (COPY_NULL_V32, COPY_NULL_PREPASS, COPY_NULL_CHAIN)
+DEFAULT_COPY_NULL = COPY_NULL_PREPASS
+DISPLAY_KEY_COPY_NULL = "copy_null"
+LOOKUP_KDIV_NULLS = "KDIV_NULLS"          # top-level Type 6 (copy_null prepass / chain), right before KDIV_COPY
+LOOKUP_KDIV_NULL_SLOT = "KDIV_NULL_SLOT"  # nested Type 1 (KDIV_NULLS): kdslot{t} -> kdnull
+KDIV_CLASS_WILD_NULL = "WILD_KNULL"       # KDIV_COPY's wildcard plus kdnull (KDIV_NULLS and KDIV_COPY)
+KDIV_CLASS_COPY_SOURCE = "KCOPY_SOURCE"   # what a slot can read at distance 2t: A's padding or a digit aV{v}
 KDIV_MIN_DIVISOR_DIGITS = 2
 KDIV_TRIAL_WEIGHTS = (8, 4, 2, 1)
 KDIV_ROW_TRIAL_KINDS = ("1", "2", "3", "4")
@@ -830,10 +846,32 @@ KDIV_GRID_LOOKUPS = (LOOKUP_KDIV_COPY, LOOKUP_KDIV_EXPAND, LOOKUP_KDIV_FILL_B, L
     LOOKUP_KDIV_DECIDE, LOOKUP_KDIV_STATUS, LOOKUP_KDIV_FREAD)
 # Display-only lookups of a grid build (registered under ss02, not rlig).
 KDIV_DISPLAY_LOOKUPS = (LOOKUP_KDIV_FORM,)
+# grid-a (research/grid-a.md): a divisor-sized grid (`--div-grid sized`, variant builds only). A 2-digit
+# divisor runs on K = 2 blocks (5K+14 = 24 glyphs) with its own operator, slot, cell and head-blank family
+# (the `kd2` names); a 3-digit divisor keeps the K = 3 grid of v3.1. The two families share every CASCADE
+# output, so from KDIV_SPACER on (a K = 2 final row gains one zero cell) both look the same to every later pass.
+DIV_GRID_UNIFORM = "uniform"
+DIV_GRID_SIZED = "sized"      # a separate small grid: K = 2 blocks, its own FILL_B rules and KDIV_CASCADE2
+DIV_GRID_SHARED = "shared"    # K = 2 inside the K = 3 lookups: the K = 3 block with its top column a dummy
+DIV_GRID_CHOICES = (DIV_GRID_UNIFORM, DIV_GRID_SIZED, DIV_GRID_SHARED)
+# speed-dummy (research/speed-dummy.md): shared is the default build; uniform rebuilds v3.2's grid
+# (`--div-grid uniform --variant-name ...`).
+DEFAULT_DIV_GRID = DIV_GRID_SHARED
+DISPLAY_KEY_DIV_GRID = "div_grid"
+KDIV_GRID_STATE = {"mode": DEFAULT_DIV_GRID}   # set by build_font before the inventory and the FEA are made
+KDIV_SMALL_DIGITS = 2                          # K of the small grid (|B| = 2)
+KDIV_PREFIX_FAMILY = "kd"                      # every grid glyph name starts with it
+KDIV_PREFIX_SMALL = "kd2"                      # the small grid's copy of a family: kdvb1 -> kd2vb1
+KDIV_GLYPH_SPACER = "kd2sp"                    # leftmost glyph of a small final row (GDEF mark), -> kdvF0_I0
+LOOKUP_KDIV_CASCADE_SMALL = "KDIV_CASCADE2"    # CASCADE of the small grid (marks: kdnull and the final cells)
+LOOKUP_KDIV_SPACER = "KDIV_SPACER"             # Type 1: kd2sp -> a zero final cell (after both CASCADEs)
+KDIV_GLYPH_DUMMY = "kd2x"                      # shared mode: c_{K+1} of a small block's non-final row
+KDIV_GLYPH_DUMMY_FINAL = "kd2xF"               # shared mode: c_{K+1} of a small block's final row
+KDIV_SIZED_LOOKUPS = (LOOKUP_KDIV_CASCADE_SMALL, LOOKUP_KDIV_SPACER)
 LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
 
 
-def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None):
+def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None, copy_null=None):
     """Return the top-level lookup names, in LookupList order, of a build with or without tiers, `=?` and the
     multi-digit division grid.
 
@@ -842,14 +880,24 @@ def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None):
         qmark: truthy (a QMARK_STYLES name) for a `=?` build (v3 item 2.8, D57): REVEAL_EQ follows REVEAL.
         div_digits: K of a grid build (v3 item 2.1, D58): KDIV_FORM follows CONFIRM and the grid passes come
             right before LOCAL; None for one-digit division only.
+        copy_null: COPY_NULL_CHOICES (speed-copy); None means DEFAULT_COPY_NULL. Anything but v32 puts KDIV_NULLS
+            right before KDIV_COPY.
     """
     try:
+        if copy_null is None:
+            copy_null = DEFAULT_COPY_NULL
         names = list(CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS)
         if div_digits is not None:
             form_at = names.index(LOOKUP_CONFIRM) + 1
             names[form_at:form_at] = KDIV_DISPLAY_LOOKUPS
             grid_at = names.index(LOOKUP_LOCAL)
-            names[grid_at:grid_at] = KDIV_GRID_LOOKUPS
+            grid_lookups = list(KDIV_GRID_LOOKUPS)
+            if KDIV_GRID_STATE["mode"] == DIV_GRID_SIZED:
+                cascade_at = grid_lookups.index(LOOKUP_KDIV_CASCADE) + 1
+                grid_lookups[cascade_at:cascade_at] = KDIV_SIZED_LOOKUPS
+            names[grid_at:grid_at] = grid_lookups
+            if copy_null != COPY_NULL_V32:
+                names.insert(names.index(LOOKUP_KDIV_COPY), LOOKUP_KDIV_NULLS)
         if qmark:
             names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
         return tuple(names)

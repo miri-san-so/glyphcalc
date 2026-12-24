@@ -11,6 +11,22 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v3.0 | released 2026-12-24 (Version 3.000) | [versions/v3.md](versions/v3.md) | tag `v3.0` |
 | v3.1 | released 2026-12-24 (Version 3.100) | [versions/v3.md](versions/v3.md) (section v3.1); [releases/v3.1.md](releases/v3.1.md) | tag `v3.1` |
 | v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
+| v3.3 | released 2026-12-25 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
+
+---
+
+## v3.2 → v3.3
+
+### Faster division (D64)
+- **Before:** each null slot of a grid division (a slot past |A|) failed all 11 KDIV_COPY rules before the fallback matched, and a 1- or 2-digit divisor ran all 5 CASCADE columns of the K = 3 blocks.
+- **After, null-slot pre-pass:** a new top-level lookup KDIV_NULLS runs just before KDIV_COPY and turns null slots into `kdnull` in one walk each (a nested KDIV_NULL_SLOT). COPY's fallback stays as the fail-closed net. Output identical to v3.2.
+- **After, K = 2 dummy column:** a 1- or 2-digit divisor runs in the K = 3 blocks with a dummy top column, so KDIV_CASCADE computes 4 of 5 columns. CONFIRM picks the K = 2 operator by |B|.
+- **Speed (MEASURED alone):** pre-pass, `1000/37=` 518 → 490 µs (about 5%), 20-digit dividends unchanged; dummy column, `1000/37=` 482 → 459 µs (about 5%). Combined: `1000/37=` 496 → 443 µs (−10.6%), `1/97=` 491 → 442 µs (−10.1%), `17/50=` 348 → 306 µs (−12.0%), `1000/123=` 469 → 447 µs (−4.8%), `999/999=` 559 → 534 µs (−4.4%); `12345678901234567890/999=`, `129+871=` and `512*512=` unchanged within ±0.5% (MEASURED, uharfbuzz, median of 301 interleaved runs against the v3.2 tag).
+- **Size:** pre-pass alone +22 subtables (2,012 / 2,013), WOFF2 +508 B Regular; dummy column alone +44 glyphs, about +0.6 KB. Combined: 4,170 glyphs, 166 (55 top-level) lookups, 2,013 subtables (Strict 2,014), WOFF2 Regular 60,768 B, Strict 60,900 B, LCD 60,820 B.
+- **Limits:** the 2.6.4 worst op share rises 11.6% → 16.6% (pre-pass alone); 14.2.1 28.9% → 29.1%. Combined: 16.6% (11.6% at v3.2) and 29.14% (28.91% at v3.2).
+- **Unchanged:** the `+` and `-` lookups, the proof scope, metadata and the host rules.
+
+Version 3.300. Metadata unchanged. Evidence: D64, `docs/releases/v3.3.md`.
 
 ---
 
