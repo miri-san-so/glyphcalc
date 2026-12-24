@@ -1,5 +1,10 @@
 # Overnight report: 23–24 December 2026
 
+> **Update, 24 Dec, midday:** you reviewed the RC on macOS and approved it. v3.0 is **released**: tag `v3.0`, merged
+> into `main`, with designer, copyright and the SIL OFL 1.1 license in the fonts (D61). Your decisions: drawing D;
+> `12/25=` computes; `2+2=X 5` stays documented. v3.1 research (smaller fonts, 3-digit division) is on `v3-size` and
+> `v3-compact`.
+
 You asked me to take GlyphCalc to v3 overnight, run agents in parallel, check their work, and not tag v3 without you.
 
 **Short version.** The v3.0 release candidate is on branch `v3-rc` (bb803a0). The full suite passed on it, including real
