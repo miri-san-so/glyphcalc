@@ -286,9 +286,9 @@ Fact check / note: Facts: D57, D51. Pending blocks only on HarfBuzz 15.2 and new
 **Post 23 | Day 12 | morning**
 
 ```text
-made the font 4 KB smaller by sharing glyph names. then printing to postscript drew 129+871= followed by a row of underlined 1s. postscript keys glyphs by name and the last one wins. also apple's font validator rejected the file. went back to unique names
+tried making the font 4 KB smaller by sharing glyph names. red team caught it before release: postscript looks glyphs up by name and the last one wins, so 129+871=1000 would print as 129+871= and a row of 1s. apple's validator rejected it too. reverted
 ```
-Characters: 255
+Characters: 252
 
 Media: Screenshot of the broken print output if you re-create it; otherwise the table in research/RT8-names.md section 1. [check: you may not have the bad PS output on hand; it is described in RT8-N.]
 
@@ -321,9 +321,9 @@ Fact check / note: Facts: D59. Proven to n = 8 for + and -, relative to a valida
 **Post 26 | Day 13 | evening**
 
 ```text
-v3.1 got 3 digit division (1000/123=8.1̅3̅0̅0̅8̅) but every division was about 35% slower. cause was dumb: the rules were tried in the wrong order. each cell tried about 83 failing rules before its own, and the commonest digit, 9, was last
+v3.1 got 3 digit division (1000/123=8.1̅3̅0̅0̅8̅) but the bigger grid made every division about 35% slower. profiling showed the real cost was dumber: each cell tried about 83 failing rules before its own. the commonest digit, 9, was tried last
 ```
-Characters: 239
+Characters: 244
 
 Media: docs/social/media/04-division-bar.png (the 123 line), or a small bar diagram: rule order before/after. Source: research/grid-b.md section 0.
 
