@@ -2048,7 +2048,7 @@ exactly"]. The grid itself is (|A| + 8) phases of 5K + 14 glyphs (5K + 15 before
    so no phase has a dividend glyph (−(|A| + 8), which is −9 for `1/10=`). The comparison passes ignore ligatures, and the
    dividend glyphs were ligatures, so none of their distances change.
 
-Net: +100 glyphs and +1 lookup. With the trims the count becomes 3N + 46K + 118, which we checked against the table of the
+Net: +100 glyphs and +1 lookup. With the trims the count becomes 2N + 46K + 138 (the two trims remove N + 8 glyphs for any |A|: N − |A| padding slots and |A| + 8 dividend glyphs), which we checked against the table of the
 design note: K = 2 gives 270 glyphs (54.0 times), K = 3 gives 316 (63.2 times), K = 4 gives 362 (72.4 times). The check is
 ours; the three growth figures are the note's. On the shipped v3.2 font, `1/10=` shapes to 316 glyphs [measured v3.2], as
 the formula says.
@@ -2596,8 +2596,9 @@ grid 4.14, compaction 4.15, ordering 4.16. Sections 4.5 to 4.11 were not rewritt
 
 *Numbers that are inferences or derived, not copied.*
 
-21. *Trimmed growth formula.* 3N + 46K + 118 for `1/10=` after the trims is derived here (3N + 46K + 146 minus the 19 and
-    9 glyphs of the two trims, which D62 and research/v3-compact.md §2.1 give). It reproduces the note's 54.0, 63.2 and
+21. *Trimmed growth formula.* 2N + 46K + 138 after the trims is derived here: 3N + 46K + 146 minus the N − |A| padding
+    slots and the |A| + 8 dividend glyphs that the two trims remove (D62, research/v3-compact.md §2.1), N + 8 in all for
+    any |A| (19 + 9 for `1/10=` at N = 20). It matches Chapter 3 §3.12. It reproduces the note's 54.0, 63.2 and
     72.4 times, and the shipped font's 316 glyphs for `1/10=`.
 22. *50.4 times for `1000/37=`.* The ratio 403 / 8 is computed from the two measured glyph counts.
 23. *The binary trial weights.* The reading that the weights 8, 4, 2, 1 plus a correction row reach every digit from 0 to 9 is
