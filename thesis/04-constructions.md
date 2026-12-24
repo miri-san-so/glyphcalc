@@ -295,7 +295,7 @@ stats `longest_backtrack`, `longest_context`].
 | **v3.2** | **4,126** | **164 (54)** | **1,990** | **317,464** | **59,832** | D63 |
 
 The "v3.0 candidate" row is D58's "before" state, which D58 gives as 3,409 glyphs and 744 subtables. The v3.0 candidate and
-the v3.0 tag differ by the division grid and by name strings; D58 states the grid's cost as +595 glyphs, +19 top-level
+the v3.0 tag differ by the division grid and by name strings; D58 states the grid's cost as +595 glyphs (to D58's 4,004; the compiled v3.0 tag has 4,005), +19 top-level
 lookups, 744 to 2,042 subtables, +113.9 KB of GSUB and +18.8 KB of WOFF2. A TTF is 491,696 bytes in v3.2 (Regular), 494,740
 (Strict), 492,264 (LCD) [docs/releases/v3.2.md].
 
@@ -1604,8 +1604,8 @@ The design note is `research/v3-tiers-v2.md`; the decision is D56.
 
 ### 4.12.1 The problem: the frame is paid for by every sum
 
-Rod k of a chain reads digit k of operand t at distance R + t + 2 (Lemma 4.7), that is 171 to 174 glyphs back
-[D56]. `1+1=` therefore grows to 193 glyphs, 48.25 times the input. The count is 4 typed glyphs, 2 × (F + 1) = 18
+Rod k of a chain reads digit k of operand t at distance R + t + 2 (Lemma 4.7), that is 172 to 175 glyphs back
+[Lemma 4.7 with R = 169; stats `longest_backtrack` 175; D56 writes 171..174, one less]. `1+1=` therefore grows to 193 glyphs, 48.25 times the input. The count is 4 typed glyphs, 2 × (F + 1) = 18
 padding glyphs, the sign slot and the top rod, and 169 rods. Three costs follow [D56; research/v3-tiers-v2.md §0]:
 
 - a line of 50 short sums uses 25.9% of HarfBuzz 14.2.1's operation budget;
@@ -1763,7 +1763,8 @@ Evidence (MEASURED): the tier-boundary suite 2,930 / 2,930; exhaustive and rando
 identical to HarfBuzz; six HarfBuzz versions pass. In RT6-A, 315,863 forced budget cuts gave 0 WRONG and no misread
 caused by the tiers [D56; D60]. The operation budget can cut inside EXPAND or UNHIDE only on HarfBuzz 15.2 and newer
 (0 of 144,364 cuts on 14.2.1); on older versions only the output cap stops there (4,374 such stops, all with no
-result) [D56]. The + / − proof (D59) covers the long tier on small frames; the step to W = 160 is argued, not proven
+result) [D56]. The + / − proof (D59, relative to a validated HarfBuzz 15.0 model, for shapings that complete) covers the long tier on
+small frames; the step to W = 160 is argued, not proven
 [docs/versions/v3.md; Chapter 5 §5.6.1].
 
 *Limit.* Long sums barely improve (160 + 160 digits 9.0 to 7.5 ms): the long tier still costs about O((R − R1) × R). The
@@ -1793,7 +1794,7 @@ The `=` passes through these glyphs [research/v3-qmark-v2.md §2]:
 | typed | `equal` | any `=` |
 | TAG (Type 8) | `eqAT`, `eqDT` (grid division: `kdEqT`) | a candidate: a digit stands to its left and no guard fired |
 | CONFIRM (Type 6) | `eqC` (+ −), `eqX` (×), `eqD0` to `eqD9` (÷ by one digit), `kdEq` (grid division) | **recognised**: the whole expression passed the left-boundary and syntax checks |
-| CONFIRM | `equal` again | the candidate was rejected (left boundary, hyphen guard, written answer) |
+| CONFIRM | `equal` again | the candidate was rejected (left boundary, hyphen guard, an operand over its limit, a chain of five or more operands) |
 | SEAL | `eqDone` | the last forward pass reached this `=` |
 | REVEAL_EQ | `eqShown` | the result is visible and complete: plain `=` |
 
@@ -1832,7 +1833,7 @@ The cut-point table of the design note gives what one expression shows, by the l
 class (at most 11.x: an exhausted budget refuses nested calls; 12.0 to 15.1: the forward pass at the cut stops, later
 forward passes are skipped; 15.2 and newer: every pass stops at the cut glyph). Read against the claim:
 
-- **Plain `=` with blocks or partial digits: impossible** on every engine class.
+- **Plain `=` with blocks or partial digits: argued impossible** on every engine class (ARGUED, Section 4.18).
 - **`=?` with the full correct result: possible** on 15.2 and newer (a cut in REVEAL or REVEAL_EQ). The result is
   right and the mark only says "unsure".
 - **A bare `=` on a recognised expression: possible** when the cut is in GLUE, TAG or CONFIRM before CONFIRM confirmed
@@ -2037,7 +2038,9 @@ a digit or a point [D58; research/v3-div-v2.md §1.4, §1.6].
 
 **What limits K.** Two resources: the growth of the line (CoreText skips every later lookup beyond 128 times the input,
 and the design target is 64 times, D29), and the number of GSUB subtables (HarfBuzz's sanitizer keeps 8 walks only up to
-2,048 subtables, 16,384 divided by the subtables rounded down; D56; research/v3-compact.md §1.2).
+2,048 subtables, 16,384 divided by the subtables rounded down; D56; research/v3-compact.md §1.2). The hard limit is the
+sanitizer's 16,384 subtables, above which the whole GSUB is dropped [research/01 §7.4]; 8 walks and 64 times are the
+project's design targets.
 
 **The growth formula.** The shortest line, `1/10=` (5 characters), has the most growth, because the 8 fraction phases are
 laid out whatever the value of the remainder. Its glyph count before the trims is
@@ -2128,7 +2131,7 @@ Section 4.14.6).
 
 ### 4.14.9 Cost and evidence
 
-*Size* (Regular, MEASURED): K = 2 grid against the same tiered engine without it: +595 glyphs, +19 top-level lookups,
+*Size* (Regular, MEASURED): K = 2 grid against the same tiered engine without it: +595 glyphs (D58 counts 4,004 after the grid; the compiled v3.0 tag has 4,005), +19 top-level lookups,
 subtables 744 to 2,042, GSUB +113.9 KB, WOFF2 +18.8 KB [D58]. K = 3 with the trims and compaction against v3.0: glyphs
 4,005 to 4,126, GSUB 303,168 to 317,464 bytes, WOFF2 58,592 to 59,720 bytes (+1,128 including the shorter glyph names of
 Section 4.15) [D62].
@@ -2407,7 +2410,7 @@ rejected, with the number that rejected them.
 | Claim 4.9: + − chains with decimals and a signed first operand correct, W = 160, F = 8, M = 4 | PROVEN (sketch); VERIFIED-EMPIRICALLY (chain suites, CoreText, six HarfBuzz versions, RT5-A fuzz) |
 | Chain coverage: 13,611 / 13,611 reachable mappings observed; 3,085 unreachable by the column model | model CONSTRUCTED; observation VERIFIED-EMPIRICALLY |
 | Guards of the new syntax (hyphen guard, sign and written-answer guards, sign release) | VERIFIED-EMPIRICALLY on the listed cases; RT5-A and RT5-B misreads fixed in D54; residuals documented (uncovered characters, Firefox unsigned NBSP split, 8-letter look-back) |
-| Short-tier reads are correct for operands up to 20 integer digits; the long tier is correct up to 160 (v3.0) | VERIFIED-EMPIRICALLY (tier-boundary suite 2,930 / 2,930, exhaustive and random suites, CoreText); PROVEN for Regular at n = 3 and n = 8 and on small tiered frames (Chapter 5 §5.6.1); the step to W = 160 is argued |
+| Short-tier reads are correct for operands up to 20 integer digits; the long tier is correct up to 160 (v3.0) | VERIFIED-EMPIRICALLY (tier-boundary suite 2,930 / 2,930, exhaustive and random suites, CoreText); PROVEN for Regular at n = 3 and n = 8 and on small tiered frames, relative to the validated HarfBuzz 15.0 model and for shapings that complete (Chapter 5 §5.6.1); the step to W = 160 is argued |
 | Growth of + / − is 13.25 times (`1+1=` is 53 glyphs) | MEASURED (shipped v3.2: 53 glyphs after PAD) |
 | A plain `=` stands only next to the full, correct result (4.13.4) | ARGUED; VERIFIED-EMPIRICALLY (24 engine sweeps, 0 violations); not proven; a `=?` can stand next to the correct result on HarfBuzz 15.2 and newer |
 | A bare `=` on a recognised expression is possible only for cuts in GLUE, TAG and CONFIRM, for × and ÷ with A over 20 digits and for a divisor over 3 digits | MEASURED (12 to 13% of no-result cases, D57); documented |
