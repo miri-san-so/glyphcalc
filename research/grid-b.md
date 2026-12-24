@@ -198,7 +198,7 @@ and `17/50=` and nothing off the cut `1/97=`), EQ0..8 76 (75), FILL_B 66 (67), C
 |---|---|
 | `test_div_v2` at K = 3 (random 3,000, lengths 180, edges 57, overflow 60, multi 300, every-b 1,980, exhaustive 134,200, context 1,980, ss02 8,353, with the Fraction property check) | **Regular 150,110 / 150,110, Strict 150,110 / 150,110; 0 failures, 0 aborts** (126,587 / 126,582 Fraction property checks) |
 | every `A/B=` with A, B in 0..999 (`exhaustive_div.py`: the Oracle, plus `fractions.Fraction` and a long-division simulation for every grid division), Regular, plain | **1,000,000 / 1,000,000, 0 failures, 0 aborts** (990,000 Fraction property checks) |
-| the same with ss02 (remainder form against the remainder Oracle) | EXH_SS02 |
+| the same with ss02 (remainder form against the remainder Oracle) | **1,000,000 / 1,000,000, 0 failures, 0 aborts** |
 | glyph-level identity with v3.1 (`identity_check.py`: random lines of 1 to 3 expressions, all operators, A up to 20 digits, B up to 4, text around them; default, ss02, ss01; glyph IDs, clusters, advances) | **Regular 24,000 shapings, Strict 12,000: 0 differences** |
 | `test_invariants` on a shipped-name build of B0 (Regular, Strict, LCD, TTF and WOFF2) | **402 / 402** with the sanitizer (CASCADE order only), **399 / 399** with `--skip-sanitizer` on the final code (FontValidator 0 failures, 0 warnings; post names unique) |
 | forced-abort sample, `test_abort_engines` on rt4probe 2.6.4, 14.2.1 and 15.2.0 (Regular; plain and ss02; 8 budgets per lookup and every budget in SEAL / REVEAL) | **93,110 budget-cut shapings: 0 WRONG, 0 MISLEADING, 0 FALSE_MARK**; pending only on 15.2.0 (as v3.1) |
