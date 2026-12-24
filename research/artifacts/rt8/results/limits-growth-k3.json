@@ -1,0 +1,224 @@
+{
+ "Regular": [
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/99=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/98=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/97=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/96=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/95=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/94=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/93=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/92=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/91=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/90=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/89=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/88=",
+   "ss02": false
+  }
+ ],
+ "Strict": [
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/99=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/98=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/97=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/96=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/95=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/94=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/93=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/92=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/91=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/90=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/89=",
+   "ss02": false
+  },
+  {
+   "ratio": 52.83,
+   "glyphs": 317,
+   "input": "=9/88=",
+   "ss02": false
+  }
+ ],
+ "LCD": [
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/99=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/98=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/97=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/96=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/95=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/94=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/93=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/92=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/91=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/90=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/89=",
+   "ss02": false
+  },
+  {
+   "ratio": 63.2,
+   "glyphs": 316,
+   "input": "9/88=",
+   "ss02": false
+  }
+ ]
+}

@@ -1,0 +1,2440 @@
+{
+  "engines": {
+    "Chrome": {
+      "Regular": {
+        "pdf": "../../../../../../../../../private/tmp/claude-501/s/017868631822/scratchpad/rt8/pdf-k3/Regular-chrome.pdf",
+        "actual_text_spans": 115,
+        "lines": [
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "5/007=",
+            "extracted": "5/007=",
+            "ok": true
+          },
+          {
+            "typed": "5/0007=",
+            "extracted": "5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "5/000=",
+            "extracted": "5/000=",
+            "ok": true
+          },
+          {
+            "typed": "1/256=",
+            "extracted": "1/256=",
+            "ok": true
+          },
+          {
+            "typed": "100/999=",
+            "extracted": "100/999=",
+            "ok": true
+          },
+          {
+            "typed": "1/998=",
+            "extracted": "1/998=",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999/999=",
+            "extracted": "99999999999999999999/999=",
+            "ok": true
+          },
+          {
+            "typed": "12345678901234567890/123=",
+            "extracted": "12345678901234567890/123=",
+            "ok": true
+          },
+          {
+            "typed": "1/7= 1/77= 1/777=",
+            "extracted": "1/7= 1/77= 1/777=",
+            "ok": true
+          },
+          {
+            "typed": "7/100=",
+            "extracted": "7/100=",
+            "ok": true
+          },
+          {
+            "typed": "3/125=",
+            "extracted": "3/125=",
+            "ok": true
+          },
+          {
+            "typed": "12/365=",
+            "extracted": "12/365=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373=",
+            "extracted": "1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=",
+            "extracted": "1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "1 000/373=",
+            "extracted": "1 000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100 0/373=",
+            "extracted": "100 0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3 73=",
+            "extracted": "1000/3 73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373 =",
+            "extracted": "1000/373 =",
+            "ok": true
+          },
+          {
+            "typed": "1​000/373=",
+            "extracted": "1​000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100​0/373=",
+            "extracted": "100​0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3​73=",
+            "extracted": "1000/3​73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373​=",
+            "extracted": "1000/373​=",
+            "ok": true
+          },
+          {
+            "typed": "1­000/373=",
+            "extracted": "1­000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100­0/373=",
+            "extracted": "100­0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3­73=",
+            "extracted": "1000/3­73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373­=",
+            "extracted": "1000/373­=",
+            "ok": true
+          },
+          {
+            "typed": "1‍000/373=",
+            "extracted": "1‍000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100‍0/373=",
+            "extracted": "100‍0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3‍73=",
+            "extracted": "1000/3‍73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373‍=",
+            "extracted": "1000/373‍=",
+            "ok": true
+          },
+          {
+            "typed": "1⁠000/373=",
+            "extracted": "1⁠000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100⁠0/373=",
+            "extracted": "100⁠0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3⁠73=",
+            "extracted": "1000/3⁠73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373⁠=",
+            "extracted": "1000/373⁠=",
+            "ok": true
+          },
+          {
+            "typed": "1️000/373=",
+            "extracted": "1️000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100️0/373=",
+            "extracted": "100️0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3️73=",
+            "extracted": "1000/3️73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373️=",
+            "extracted": "1000/373️=",
+            "ok": true
+          }
+        ],
+        "pdfminer_plain_extract_text_informational": {
+          "lines_with_text": [
+            "1000<NUL><NUL>",
+            "5<NUL><NUL>",
+            "<NUL>007<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "5/0007=",
+            "5<NUL><NUL>",
+            "<NUL>000<NUL><NUL>",
+            "<NUL>256<NUL><NUL>",
+            "1<NUL><NUL>",
+            "100<NUL><NUL>",
+            "<NUL>999<NUL><NUL>",
+            "1<NUL><NUL>",
+            "<NUL>998<NUL><NUL>",
+            "99999999999999999999<NUL><NUL>",
+            "<NUL>999<NUL><NUL>",
+            "12345678901234567890<NUL><NUL>",
+            "<NUL>1/7<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1<NUL><NUL>",
+            "<NUL>77<NUL><NUL>",
+            "<NUL>123<NUL><NUL>",
+            "<NUL>777<NUL><NUL>",
+            "<NUL>\t1<NUL><NUL>",
+            "7<NUL><NUL>",
+            "<NUL>100<NUL><NUL>",
+            "3<NUL><NUL>",
+            "<NUL>125<NUL><NUL>",
+            "12<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>365<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "1 000/373=",
+            "100 0/373=",
+            "1000/3 73=",
+            "1000/373 =",
+            "1\t000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "100\t0<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL>3\t73<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "1\t000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "100\t0<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL>3\t73<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "1\t000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "100\t0/373=",
+            "1000/3\t73=",
+            "1000<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "1\t000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "100\t0<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "1000<NUL><NUL>",
+            "<NUL>3\t73<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "1 000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "100 0<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "1000/3 73=",
+            "1000/373 ="
+          ],
+          "nul_only_lines": 15208
+        }
+      },
+      "Strict": {
+        "pdf": "../../../../../../../../../private/tmp/claude-501/s/017868631822/scratchpad/rt8/pdf-k3/Strict-chrome.pdf",
+        "actual_text_spans": 109,
+        "lines": [
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=5/007=",
+            "extracted": "=5/007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/0007=",
+            "extracted": "=5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/000=",
+            "extracted": "=5/000=",
+            "ok": true
+          },
+          {
+            "typed": "=1/256=",
+            "extracted": "=1/256=",
+            "ok": true
+          },
+          {
+            "typed": "=100/999=",
+            "extracted": "=100/999=",
+            "ok": true
+          },
+          {
+            "typed": "=1/998=",
+            "extracted": "=1/998=",
+            "ok": true
+          },
+          {
+            "typed": "=99999999999999999999/999=",
+            "extracted": "=99999999999999999999/999=",
+            "ok": true
+          },
+          {
+            "typed": "=12345678901234567890/123=",
+            "extracted": "=12345678901234567890/123=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7= =1/77= =1/777=",
+            "extracted": "=1/7= =1/77= =1/777=",
+            "ok": true
+          },
+          {
+            "typed": "=7/100=",
+            "extracted": "=7/100=",
+            "ok": true
+          },
+          {
+            "typed": "=3/125=",
+            "extracted": "=3/125=",
+            "ok": true
+          },
+          {
+            "typed": "=12/365=",
+            "extracted": "=12/365=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373=",
+            "extracted": "=1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=",
+            "extracted": "=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1 000/373=",
+            "extracted": "=1 000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100 0/373=",
+            "extracted": "=100 0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3 73=",
+            "extracted": "=1000/3 73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373 =",
+            "extracted": "=1000/373 =",
+            "ok": true
+          },
+          {
+            "typed": "=1​000/373=",
+            "extracted": "=1​000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100​0/373=",
+            "extracted": "=100​0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3​73=",
+            "extracted": "=1000/3​73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373​=",
+            "extracted": "=1000/373​=",
+            "ok": true
+          },
+          {
+            "typed": "=1­000/373=",
+            "extracted": "=1­000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100­0/373=",
+            "extracted": "=100­0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3­73=",
+            "extracted": "=1000/3­73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373­=",
+            "extracted": "=1000/373­=",
+            "ok": true
+          },
+          {
+            "typed": "=1‍000/373=",
+            "extracted": "=1‍000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100‍0/373=",
+            "extracted": "=100‍0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3‍73=",
+            "extracted": "=1000/3‍73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373‍=",
+            "extracted": "=1000/373‍=",
+            "ok": true
+          },
+          {
+            "typed": "=1⁠000/373=",
+            "extracted": "=1⁠000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100⁠0/373=",
+            "extracted": "=100⁠0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3⁠73=",
+            "extracted": "=1000/3⁠73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373⁠=",
+            "extracted": "=1000/373⁠=",
+            "ok": true
+          },
+          {
+            "typed": "=1️000/373=",
+            "extracted": "=1️000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100️0/373=",
+            "extracted": "=100️0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3️73=",
+            "extracted": "=1000/3️73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373️=",
+            "extracted": "=1000/373️=",
+            "ok": true
+          }
+        ],
+        "pdfminer_plain_extract_text_informational": {
+          "lines_with_text": [
+            "=1000<NUL><NUL>",
+            "=5<NUL><NUL>",
+            "<NUL>007<NUL><NUL>",
+            "<NUL>37<NUL><NUL>",
+            "=5/0007=",
+            "=5<NUL><NUL>",
+            "<NUL>000<NUL><NUL>",
+            "<NUL>256<NUL><NUL>",
+            "=1<NUL><NUL>",
+            "=100<NUL><NUL>",
+            "<NUL>999<NUL><NUL>",
+            "=1<NUL><NUL>",
+            "<NUL>998<NUL><NUL>",
+            "=99999999999999999999<NUL><NUL>",
+            "<NUL>999<NUL><NUL>",
+            "=12345678901234567890<NUL><NUL>",
+            "<NUL>123<NUL><NUL>",
+            "<NUL>1/7<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1<NUL><NUL>",
+            "<NUL>77<NUL><NUL>",
+            "<NUL>\t=1<NUL><NUL>",
+            "<NUL>777<NUL><NUL>",
+            "=<NUL>",
+            "=7<NUL><NUL>",
+            "<NUL>100<NUL><NUL>",
+            "=3<NUL><NUL>",
+            "<NUL>125<NUL><NUL>",
+            "=12<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "<NUL>365<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL><NUL>\t=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "=1 000/373=",
+            "=100 0/373=",
+            "=1000/3 73=",
+            "=1000/373 =",
+            "=1\t000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "=100\t0<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "<NUL>3\t73<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "=1\t000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "=100\t0<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "<NUL>3\t73<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "=1\t000/373=",
+            "=100\t0/373=",
+            "=1000/3\t73=",
+            "=1000<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "=1\t000<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "=100\t0<NUL><NUL>",
+            "<NUL>373<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "=1000<NUL><NUL>",
+            "<NUL>3\t73<NUL><NUL>",
+            "<NUL>373\t<NUL><NUL>",
+            "=1 000/373=",
+            "=100 0/373=",
+            "=1000/3 73=",
+            "=1000/373 ="
+          ],
+          "nul_only_lines": 14208
+        }
+      }
+    },
+    "WebKit": {
+      "Regular": {
+        "pdf": "../../../../../../../../../private/tmp/claude-501/s/017868631822/scratchpad/rt8/pdf-k3/Regular-webkit.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "5/007=",
+            "extracted": "5/007=        ",
+            "ok": true
+          },
+          {
+            "typed": "5/0007=",
+            "extracted": "5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "5/000=",
+            "extracted": "5/000= ",
+            "ok": true
+          },
+          {
+            "typed": "1/256=",
+            "extracted": "1/256=          ",
+            "ok": true
+          },
+          {
+            "typed": "100/999=",
+            "extracted": "100/999=     ",
+            "ok": true
+          },
+          {
+            "typed": "1/998=",
+            "extracted": "1/998=           ",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999/999=",
+            "extracted": "99999999999999999999/999=                      ",
+            "ok": true
+          },
+          {
+            "typed": "12345678901234567890/123=",
+            "extracted": "12345678901234567890/123=                        ",
+            "ok": true
+          },
+          {
+            "typed": "1/7= 1/77= 1/777=",
+            "extracted": "1/7=         1/77=         1/777=        ",
+            "ok": true
+          },
+          {
+            "typed": "7/100=",
+            "extracted": "7/100=    ",
+            "ok": true
+          },
+          {
+            "typed": "3/125=",
+            "extracted": "3/125=     ",
+            "ok": true
+          },
+          {
+            "typed": "12/365=",
+            "extracted": "12/365=           ",
+            "ok": true
+          },
+          {
+            "typed": "1000/373=",
+            "extracted": "1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=",
+            "extracted": "1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "1 000/373=",
+            "extracted": "1 000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100 0/373=",
+            "extracted": "100 0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3 73=",
+            "extracted": "1000/3 73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373 =",
+            "extracted": "1000/373 =",
+            "ok": true
+          },
+          {
+            "typed": "1​000/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "100​0/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3​73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373​=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1­000/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "100­0/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3­73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373­=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1‍000/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "100‍0/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3‍73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373‍=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1⁠000/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "100⁠0/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3⁠73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373⁠=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1️000/373=",
+            "extracted": "1️000/373=",
+            "ok": true
+          },
+          {
+            "typed": "100️0/373=",
+            "extracted": "100️0/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/3️73=",
+            "extracted": "1000/3️73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373️=",
+            "extracted": "1000/373️=",
+            "ok": true
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "1000/37=",
+            "extracted": " 1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "5/007=",
+            "extracted": "5/007=",
+            "ok": true
+          },
+          {
+            "typed": "5/0007=",
+            "extracted": "5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "5/000=",
+            "extracted": "5/000=",
+            "ok": true
+          },
+          {
+            "typed": "1/256=",
+            "extracted": "1/256=",
+            "ok": true
+          },
+          {
+            "typed": "100/999=",
+            "extracted": "100/999=",
+            "ok": true
+          },
+          {
+            "typed": "1/998=",
+            "extracted": "1/998=",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999/999=",
+            "extracted": "99999999999999999999/999=",
+            "ok": true
+          },
+          {
+            "typed": "12345678901234567890/123=",
+            "extracted": "12345678901234567890/123=",
+            "ok": true
+          },
+          {
+            "typed": "1/7= 1/77= 1/777=",
+            "extracted": "1/7= 7/100= 3/125= 12/365= 1000/373= 1000/373= 1 000/373= 100 0/373= 1000/3 73= 1000/373 = 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1️000/373= 100️0/373= 1000/3️73= 1000/373️=",
+            "ok": false
+          },
+          {
+            "typed": "7/100=",
+            "extracted": "1/77=",
+            "ok": false
+          },
+          {
+            "typed": "3/125=",
+            "extracted": "1/777=",
+            "ok": false
+          },
+          {
+            "typed": "12/365=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373=",
+            "extracted": "1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1 000/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "100 0/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/3 73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373 =",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1​000/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "100​0/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/3​73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373​=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1­000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100­0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3­73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373­=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1‍000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100‍0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3‍73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373‍=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1⁠000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100⁠0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3⁠73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373⁠=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1️000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100️0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3️73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373️=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": null,
+            "extracted": [],
+            "ok": false,
+            "note": "line count 21 != 39"
+          }
+        ]
+      },
+      "Strict": {
+        "pdf": "../../../../../../../../../private/tmp/claude-501/s/017868631822/scratchpad/rt8/pdf-k3/Strict-webkit.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=5/007=",
+            "extracted": "=5/007=        ",
+            "ok": true
+          },
+          {
+            "typed": "=5/0007=",
+            "extracted": "=5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/000=",
+            "extracted": "=5/000= ",
+            "ok": true
+          },
+          {
+            "typed": "=1/256=",
+            "extracted": "=1/256=          ",
+            "ok": true
+          },
+          {
+            "typed": "=100/999=",
+            "extracted": "=100/999=     ",
+            "ok": true
+          },
+          {
+            "typed": "=1/998=",
+            "extracted": "=1/998=           ",
+            "ok": true
+          },
+          {
+            "typed": "=99999999999999999999/999=",
+            "extracted": "=99999999999999999999/999=                      ",
+            "ok": true
+          },
+          {
+            "typed": "=12345678901234567890/123=",
+            "extracted": "=12345678901234567890/123=                        ",
+            "ok": true
+          },
+          {
+            "typed": "=1/7= =1/77= =1/777=",
+            "extracted": "=1/7=         =1/77=         =1/777=        ",
+            "ok": true
+          },
+          {
+            "typed": "=7/100=",
+            "extracted": "=7/100=    ",
+            "ok": true
+          },
+          {
+            "typed": "=3/125=",
+            "extracted": "=3/125=     ",
+            "ok": true
+          },
+          {
+            "typed": "=12/365=",
+            "extracted": "=12/365=           ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373=",
+            "extracted": "=1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=",
+            "extracted": "=1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "=1 000/373=",
+            "extracted": "=1 000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100 0/373=",
+            "extracted": "=100 0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3 73=",
+            "extracted": "=1000/3 73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373 =",
+            "extracted": "=1000/373 =",
+            "ok": true
+          },
+          {
+            "typed": "=1​000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100​0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3​73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373​=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1­000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100­0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3­73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373­=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1‍000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100‍0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3‍73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373‍=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1⁠000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100⁠0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3⁠73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373⁠=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1️000/373=",
+            "extracted": "=1️000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100️0/373=",
+            "extracted": "=100️0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3️73=",
+            "extracted": "=1000/3️73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373️=",
+            "extracted": "=1000/373️=",
+            "ok": true
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "=1000/37=",
+            "extracted": " =1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=5/007=",
+            "extracted": "=5/007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/0007=",
+            "extracted": "=5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/000=",
+            "extracted": "=5/000=",
+            "ok": true
+          },
+          {
+            "typed": "=1/256=",
+            "extracted": "=1/256=",
+            "ok": true
+          },
+          {
+            "typed": "=100/999=",
+            "extracted": "=100/999=",
+            "ok": true
+          },
+          {
+            "typed": "=1/998=",
+            "extracted": "=1/998=",
+            "ok": true
+          },
+          {
+            "typed": "=99999999999999999999/999=",
+            "extracted": "=99999999999999999999/999=",
+            "ok": true
+          },
+          {
+            "typed": "=12345678901234567890/123=",
+            "extracted": "=12345678901234567890/123=",
+            "ok": true
+          },
+          {
+            "typed": "=1/7= =1/77= =1/777=",
+            "extracted": "=1/7= =7/100= =3/125= =12/365= =1000/373= =1000/373= =1 000/373= =100 0/373= =1000/3 73= =1000/373 = =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1️000/373= =100️0/373= =1000/3️73= =1000/373️=",
+            "ok": false
+          },
+          {
+            "typed": "=7/100=",
+            "extracted": "=1/77=",
+            "ok": false
+          },
+          {
+            "typed": "=3/125=",
+            "extracted": "=1/777=",
+            "ok": false
+          },
+          {
+            "typed": "=12/365=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373=",
+            "extracted": "=1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1 000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100 0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3 73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373 =",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1​000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100​0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3​73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373​=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1­000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100­0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3­73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373­=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1‍000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100‍0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3‍73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373‍=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1⁠000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100⁠0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3⁠73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373⁠=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1️000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100️0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3️73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373️=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": null,
+            "extracted": [],
+            "ok": false,
+            "note": "line count 21 != 39"
+          }
+        ]
+      }
+    },
+    "Firefox": {
+      "Regular": {
+        "pdf": "../../../../../../../../../private/tmp/claude-501/s/017868631822/scratchpad/rt8/pdf-k3/Regular-firefox.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "5/007=",
+            "extracted": "5/007=        ",
+            "ok": true
+          },
+          {
+            "typed": "5/0007=",
+            "extracted": "5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "5/000=",
+            "extracted": "5/000= ",
+            "ok": true
+          },
+          {
+            "typed": "1/256=",
+            "extracted": "1/256=          ",
+            "ok": true
+          },
+          {
+            "typed": "100/999=",
+            "extracted": "100/999=     ",
+            "ok": true
+          },
+          {
+            "typed": "1/998=",
+            "extracted": "1/998=           ",
+            "ok": true
+          },
+          {
+            "typed": "99999999999999999999/999=",
+            "extracted": "99999999999999999999/999=                      ",
+            "ok": true
+          },
+          {
+            "typed": "12345678901234567890/123=",
+            "extracted": "12345678901234567890/123=                        ",
+            "ok": true
+          },
+          {
+            "typed": "1/7= 1/77= 1/777=",
+            "extracted": "1/7=         1/77=         1/777=        ",
+            "ok": true
+          },
+          {
+            "typed": "7/100=",
+            "extracted": "7/100=    ",
+            "ok": true
+          },
+          {
+            "typed": "3/125=",
+            "extracted": "3/125=     ",
+            "ok": true
+          },
+          {
+            "typed": "12/365=",
+            "extracted": "12/365=           ",
+            "ok": true
+          },
+          {
+            "typed": "1000/373=",
+            "extracted": "1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=",
+            "extracted": "1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=            1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "1 000/373=",
+            "extracted": "1 000/373= ",
+            "ok": true
+          },
+          {
+            "typed": "100 0/373=",
+            "extracted": "100 0/373= ",
+            "ok": true
+          },
+          {
+            "typed": "1000/3 73=",
+            "extracted": "1000/3 73=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373 =",
+            "extracted": "1000/373 =",
+            "ok": true
+          },
+          {
+            "typed": "1​000/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "100​0/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3​73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373​=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1­000/373=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "100­0/373=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3­73=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "1000/373­=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "1‍000/373=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "100‍0/373=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3‍73=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "1000/373‍=",
+            "extracted": "1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "1⁠000/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "100⁠0/373=",
+            "extracted": "1000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "1000/3⁠73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373⁠=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1️000/373=",
+            "extracted": "000/373= ",
+            "ok": false
+          },
+          {
+            "typed": "100️0/373=",
+            "extracted": "1",
+            "ok": false
+          },
+          {
+            "typed": "1000/3️73=",
+            "extracted": "100/373= ",
+            "ok": false
+          },
+          {
+            "typed": "1000/373️=",
+            "extracted": "0",
+            "ok": false
+          },
+          {
+            "typed": null,
+            "extracted": [
+              "1000/73=",
+              "3",
+              "1000/37=",
+              "3"
+            ],
+            "ok": false,
+            "note": "line count 43 != 39"
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "1000/37=",
+            "extracted": "1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "5/007=",
+            "extracted": "5/007=",
+            "ok": true
+          },
+          {
+            "typed": "5/0007=",
+            "extracted": "5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "5/000=",
+            "extracted": "5/000=",
+            "ok": true
+          },
+          {
+            "typed": "1/256=",
+            "extracted": "1/256=",
+            "ok": true
+          },
+          {
+            "typed": "100/999=",
+            "extracted": "100/999=",
+            "ok": true
+          },
+          {
+            "typed": "1/998=",
+            "extracted": "1/998= 99999999999999999999/999= 12345678901234567890/123=",
+            "ok": false
+          },
+          {
+            "typed": "99999999999999999999/999=",
+            "extracted": "1/7= 7/100= 3/125= 12/365= 1000/373= 1000/373= 1 000/373= 100 0/373= 1000/3 73= 1000/373 = 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1 000/373= 100 0/373= 1000/3 73= 1000/373 =",
+            "ok": false
+          },
+          {
+            "typed": "12345678901234567890/123=",
+            "extracted": "1/77=",
+            "ok": false
+          },
+          {
+            "typed": "1/7= 1/77= 1/777=",
+            "extracted": "1/777=",
+            "ok": false
+          },
+          {
+            "typed": "7/100=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "3/125=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "12/365=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373=",
+            "extracted": "1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1 000/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "100 0/373=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/3 73=",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1000/373 =",
+            "extracted": "1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "1​000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100​0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3​73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373​=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1­000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100­0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3­73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373­=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1‍000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100‍0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3‍73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373‍=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1⁠000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100⁠0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3⁠73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373⁠=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1️000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "100️0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/3️73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "1000/373️=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": null,
+            "extracted": [],
+            "ok": false,
+            "note": "line count 19 != 39"
+          }
+        ]
+      },
+      "Strict": {
+        "pdf": "../../../../../../../../../private/tmp/claude-501/s/017868631822/scratchpad/rt8/pdf-k3/Strict-firefox.pdf",
+        "actual_text_spans": 0,
+        "lines": [
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=      ",
+            "ok": true
+          },
+          {
+            "typed": "=5/007=",
+            "extracted": "=5/007=        ",
+            "ok": true
+          },
+          {
+            "typed": "=5/0007=",
+            "extracted": "=5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/000=",
+            "extracted": "=5/000= ",
+            "ok": true
+          },
+          {
+            "typed": "=1/256=",
+            "extracted": "=1/256=          ",
+            "ok": true
+          },
+          {
+            "typed": "=100/999=",
+            "extracted": "=100/999=     ",
+            "ok": true
+          },
+          {
+            "typed": "=1/998=",
+            "extracted": "=1/998=           ",
+            "ok": true
+          },
+          {
+            "typed": "=99999999999999999999/999=",
+            "extracted": "=99999999999999999999/999=                      ",
+            "ok": true
+          },
+          {
+            "typed": "=12345678901234567890/123=",
+            "extracted": "=12345678901234567890/123=                        ",
+            "ok": true
+          },
+          {
+            "typed": "=1/7= =1/77= =1/777=",
+            "extracted": "=1/7=         =1/77=         =1/777=        ",
+            "ok": true
+          },
+          {
+            "typed": "=7/100=",
+            "extracted": "=7/100=    ",
+            "ok": true
+          },
+          {
+            "typed": "=3/125=",
+            "extracted": "=3/125=     ",
+            "ok": true
+          },
+          {
+            "typed": "=12/365=",
+            "extracted": "=12/365=           ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373=",
+            "extracted": "=1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=",
+            "extracted": "=1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=            =1000/373=           ",
+            "ok": true
+          },
+          {
+            "typed": "=1 000/373=",
+            "extracted": "=1 000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=100 0/373=",
+            "extracted": "=100 0/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/3 73=",
+            "extracted": "=1000/3 73=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373 =",
+            "extracted": "=1000/373 =",
+            "ok": true
+          },
+          {
+            "typed": "=1​000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100​0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3​73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373​=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1­000/373=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=100­0/373=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3­73=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373­=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=1‍000/373=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=100‍0/373=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3‍73=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373‍=",
+            "extracted": "=1000/373=           ",
+            "ok": false
+          },
+          {
+            "typed": "=1⁠000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100⁠0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3⁠73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373⁠=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1️000/373=",
+            "extracted": "=000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100️0/373=",
+            "extracted": "1",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3️73=",
+            "extracted": "=100/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373️=",
+            "extracted": "0",
+            "ok": false
+          },
+          {
+            "typed": null,
+            "extracted": [
+              "=1000/73=",
+              "3",
+              "=1000/37=",
+              "3"
+            ],
+            "ok": false,
+            "note": "line count 43 != 39"
+          }
+        ],
+        "pdfkit": [
+          {
+            "typed": "=1000/37=",
+            "extracted": "=1000/37=",
+            "ok": true
+          },
+          {
+            "typed": "=5/007=",
+            "extracted": "=5/007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/0007=",
+            "extracted": "=5/0007=",
+            "ok": true
+          },
+          {
+            "typed": "=5/000=",
+            "extracted": "=5/000=",
+            "ok": true
+          },
+          {
+            "typed": "=1/256=",
+            "extracted": "=1/256=",
+            "ok": true
+          },
+          {
+            "typed": "=100/999=",
+            "extracted": "=100/999=",
+            "ok": true
+          },
+          {
+            "typed": "=1/998=",
+            "extracted": "=1/998= =99999999999999999999/999= =12345678901234567890/123=",
+            "ok": false
+          },
+          {
+            "typed": "=99999999999999999999/999=",
+            "extracted": "=1/7= =7/100= =3/125= =12/365= =1000/373= =1000/373= =1 000/373= =100 0/373= =1000/3 73= =1000/373 = =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1 000/373= =100 0/373= =1000/3 73= =1000/373 =",
+            "ok": false
+          },
+          {
+            "typed": "=12345678901234567890/123=",
+            "extracted": "=1/77=",
+            "ok": false
+          },
+          {
+            "typed": "=1/7= =1/77= =1/777=",
+            "extracted": "=1/777=",
+            "ok": false
+          },
+          {
+            "typed": "=7/100=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=3/125=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=12/365=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373=",
+            "extracted": "=1000/373=",
+            "ok": true
+          },
+          {
+            "typed": "=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1 000/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=100 0/373=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/3 73=",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1000/373 =",
+            "extracted": "=1000/373=",
+            "ok": false
+          },
+          {
+            "typed": "=1​000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100​0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3​73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373​=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1­000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100­0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3­73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373­=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1‍000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100‍0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3‍73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373‍=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1⁠000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100⁠0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3⁠73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373⁠=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1️000/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=100️0/373=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/3️73=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": "=1000/373️=",
+            "extracted": null,
+            "ok": false
+          },
+          {
+            "typed": null,
+            "extracted": [],
+            "ok": false,
+            "note": "line count 19 != 39"
+          }
+        ]
+      }
+    }
+  },
+  "failures": [
+    "WebKit Regular: typed '1\\u200b000/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '100\\u200b0/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '1000/3\\u200b73=' extracted '1000/373='",
+    "WebKit Regular: typed '1000/373\\u200b=' extracted '1000/373='",
+    "WebKit Regular: typed '1\\xad000/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '100\\xad0/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '1000/3\\xad73=' extracted '1000/373='",
+    "WebKit Regular: typed '1000/373\\xad=' extracted '1000/373='",
+    "WebKit Regular: typed '1\\u200d000/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '100\\u200d0/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '1000/3\\u200d73=' extracted '1000/373='",
+    "WebKit Regular: typed '1000/373\\u200d=' extracted '1000/373='",
+    "WebKit Regular: typed '1\\u2060000/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '100\\u20600/373=' extracted '1000/373= '",
+    "WebKit Regular: typed '1000/3\\u206073=' extracted '1000/373='",
+    "WebKit Regular: typed '1000/373\\u2060=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '1/7= 1/77= 1/777=' extracted '1/7= 7/100= 3/125= 12/365= 1000/373= 1000/373= 1 000/373= 100 0/373= 1000/3 73= 1000/373 = 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1️000/373= 100️0/373= 1000/3️73= 1000/373️='",
+    "WebKit Regular PDFKit: typed '7/100=' extracted '1/77='",
+    "WebKit Regular PDFKit: typed '3/125=' extracted '1/777='",
+    "WebKit Regular PDFKit: typed '12/365=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '1\\xa0000/373=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '100\\xa00/373=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '1000/3\\xa073=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '1000/373\\xa0=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '1\\u200b000/373=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '100\\u200b0/373=' extracted '1000/373='",
+    "WebKit Regular PDFKit: typed '1000/3\\u200b73=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/373\\u200b=' extracted None",
+    "WebKit Regular PDFKit: typed '1\\xad000/373=' extracted None",
+    "WebKit Regular PDFKit: typed '100\\xad0/373=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/3\\xad73=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/373\\xad=' extracted None",
+    "WebKit Regular PDFKit: typed '1\\u200d000/373=' extracted None",
+    "WebKit Regular PDFKit: typed '100\\u200d0/373=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/3\\u200d73=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/373\\u200d=' extracted None",
+    "WebKit Regular PDFKit: typed '1\\u2060000/373=' extracted None",
+    "WebKit Regular PDFKit: typed '100\\u20600/373=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/3\\u206073=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/373\\u2060=' extracted None",
+    "WebKit Regular PDFKit: typed '1️000/373=' extracted None",
+    "WebKit Regular PDFKit: typed '100️0/373=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/3️73=' extracted None",
+    "WebKit Regular PDFKit: typed '1000/373️=' extracted None",
+    "WebKit Regular PDFKit: typed None extracted []",
+    "WebKit Strict: typed '=1\\u200b000/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=100\\u200b0/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/3\\u200b73=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/373\\u200b=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1\\xad000/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=100\\xad0/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/3\\xad73=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/373\\xad=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1\\u200d000/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=100\\u200d0/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/3\\u200d73=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/373\\u200d=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1\\u2060000/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=100\\u20600/373=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/3\\u206073=' extracted '=1000/373='",
+    "WebKit Strict: typed '=1000/373\\u2060=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=1/7= =1/77= =1/777=' extracted '=1/7= =7/100= =3/125= =12/365= =1000/373= =1000/373= =1 000/373= =100 0/373= =1000/3 73= =1000/373 = =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1️000/373= =100️0/373= =1000/3️73= =1000/373️='",
+    "WebKit Strict PDFKit: typed '=7/100=' extracted '=1/77='",
+    "WebKit Strict PDFKit: typed '=3/125=' extracted '=1/777='",
+    "WebKit Strict PDFKit: typed '=12/365=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=1\\xa0000/373=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=100\\xa00/373=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=1000/3\\xa073=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=1000/373\\xa0=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=1\\u200b000/373=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=100\\u200b0/373=' extracted '=1000/373='",
+    "WebKit Strict PDFKit: typed '=1000/3\\u200b73=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/373\\u200b=' extracted None",
+    "WebKit Strict PDFKit: typed '=1\\xad000/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=100\\xad0/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/3\\xad73=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/373\\xad=' extracted None",
+    "WebKit Strict PDFKit: typed '=1\\u200d000/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=100\\u200d0/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/3\\u200d73=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/373\\u200d=' extracted None",
+    "WebKit Strict PDFKit: typed '=1\\u2060000/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=100\\u20600/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/3\\u206073=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/373\\u2060=' extracted None",
+    "WebKit Strict PDFKit: typed '=1️000/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=100️0/373=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/3️73=' extracted None",
+    "WebKit Strict PDFKit: typed '=1000/373️=' extracted None",
+    "WebKit Strict PDFKit: typed None extracted []",
+    "Firefox Regular: typed '1\\u200b000/373=' extracted '1000/373= '",
+    "Firefox Regular: typed '100\\u200b0/373=' extracted '1000/373= '",
+    "Firefox Regular: typed '1000/3\\u200b73=' extracted '1000/373='",
+    "Firefox Regular: typed '1000/373\\u200b=' extracted '1000/373='",
+    "Firefox Regular: typed '1\\xad000/373=' extracted '1000/373=           '",
+    "Firefox Regular: typed '100\\xad0/373=' extracted '1000/373=           '",
+    "Firefox Regular: typed '1000/3\\xad73=' extracted '1000/373=           '",
+    "Firefox Regular: typed '1000/373\\xad=' extracted '1000/373=           '",
+    "Firefox Regular: typed '1\\u200d000/373=' extracted '1000/373=           '",
+    "Firefox Regular: typed '100\\u200d0/373=' extracted '1000/373=           '",
+    "Firefox Regular: typed '1000/3\\u200d73=' extracted '1000/373=           '",
+    "Firefox Regular: typed '1000/373\\u200d=' extracted '1000/373=           '",
+    "Firefox Regular: typed '1\\u2060000/373=' extracted '1000/373= '",
+    "Firefox Regular: typed '100\\u20600/373=' extracted '1000/373= '",
+    "Firefox Regular: typed '1000/3\\u206073=' extracted '1000/373='",
+    "Firefox Regular: typed '1000/373\\u2060=' extracted '1000/373='",
+    "Firefox Regular: typed '1️000/373=' extracted '000/373= '",
+    "Firefox Regular: typed '100️0/373=' extracted '1'",
+    "Firefox Regular: typed '1000/3️73=' extracted '100/373= '",
+    "Firefox Regular: typed '1000/373️=' extracted '0'",
+    "Firefox Regular: typed None extracted ['1000/73=', '3', '1000/37=', '3']",
+    "Firefox Regular PDFKit: typed '1/998=' extracted '1/998= 99999999999999999999/999= 12345678901234567890/123='",
+    "Firefox Regular PDFKit: typed '99999999999999999999/999=' extracted '1/7= 7/100= 3/125= 12/365= 1000/373= 1000/373= 1 000/373= 100 0/373= 1000/3 73= 1000/373 = 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1 000/373= 100 0/373= 1000/3 73= 1000/373 ='",
+    "Firefox Regular PDFKit: typed '12345678901234567890/123=' extracted '1/77='",
+    "Firefox Regular PDFKit: typed '1/7= 1/77= 1/777=' extracted '1/777='",
+    "Firefox Regular PDFKit: typed '7/100=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '3/125=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '12/365=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373= 1000/373=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '1\\xa0000/373=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '100\\xa00/373=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '1000/3\\xa073=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '1000/373\\xa0=' extracted '1000/373='",
+    "Firefox Regular PDFKit: typed '1\\u200b000/373=' extracted None",
+    "Firefox Regular PDFKit: typed '100\\u200b0/373=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/3\\u200b73=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/373\\u200b=' extracted None",
+    "Firefox Regular PDFKit: typed '1\\xad000/373=' extracted None",
+    "Firefox Regular PDFKit: typed '100\\xad0/373=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/3\\xad73=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/373\\xad=' extracted None",
+    "Firefox Regular PDFKit: typed '1\\u200d000/373=' extracted None",
+    "Firefox Regular PDFKit: typed '100\\u200d0/373=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/3\\u200d73=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/373\\u200d=' extracted None",
+    "Firefox Regular PDFKit: typed '1\\u2060000/373=' extracted None",
+    "Firefox Regular PDFKit: typed '100\\u20600/373=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/3\\u206073=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/373\\u2060=' extracted None",
+    "Firefox Regular PDFKit: typed '1️000/373=' extracted None",
+    "Firefox Regular PDFKit: typed '100️0/373=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/3️73=' extracted None",
+    "Firefox Regular PDFKit: typed '1000/373️=' extracted None",
+    "Firefox Regular PDFKit: typed None extracted []",
+    "Firefox Strict: typed '=1\\u200b000/373=' extracted '=1000/373='",
+    "Firefox Strict: typed '=100\\u200b0/373=' extracted '=1000/373='",
+    "Firefox Strict: typed '=1000/3\\u200b73=' extracted '=1000/373='",
+    "Firefox Strict: typed '=1000/373\\u200b=' extracted '=1000/373='",
+    "Firefox Strict: typed '=1\\xad000/373=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=100\\xad0/373=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=1000/3\\xad73=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=1000/373\\xad=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=1\\u200d000/373=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=100\\u200d0/373=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=1000/3\\u200d73=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=1000/373\\u200d=' extracted '=1000/373=           '",
+    "Firefox Strict: typed '=1\\u2060000/373=' extracted '=1000/373='",
+    "Firefox Strict: typed '=100\\u20600/373=' extracted '=1000/373='",
+    "Firefox Strict: typed '=1000/3\\u206073=' extracted '=1000/373='",
+    "Firefox Strict: typed '=1000/373\\u2060=' extracted '=1000/373='",
+    "Firefox Strict: typed '=1️000/373=' extracted '=000/373='",
+    "Firefox Strict: typed '=100️0/373=' extracted '1'",
+    "Firefox Strict: typed '=1000/3️73=' extracted '=100/373='",
+    "Firefox Strict: typed '=1000/373️=' extracted '0'",
+    "Firefox Strict: typed None extracted ['=1000/73=', '3', '=1000/37=', '3']",
+    "Firefox Strict PDFKit: typed '=1/998=' extracted '=1/998= =99999999999999999999/999= =12345678901234567890/123='",
+    "Firefox Strict PDFKit: typed '=99999999999999999999/999=' extracted '=1/7= =7/100= =3/125= =12/365= =1000/373= =1000/373= =1 000/373= =100 0/373= =1000/3 73= =1000/373 = =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1 000/373= =100 0/373= =1000/3 73= =1000/373 ='",
+    "Firefox Strict PDFKit: typed '=12345678901234567890/123=' extracted '=1/77='",
+    "Firefox Strict PDFKit: typed '=1/7= =1/77= =1/777=' extracted '=1/777='",
+    "Firefox Strict PDFKit: typed '=7/100=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=3/125=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=12/365=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373= =1000/373=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=1\\xa0000/373=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=100\\xa00/373=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=1000/3\\xa073=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=1000/373\\xa0=' extracted '=1000/373='",
+    "Firefox Strict PDFKit: typed '=1\\u200b000/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=100\\u200b0/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/3\\u200b73=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/373\\u200b=' extracted None",
+    "Firefox Strict PDFKit: typed '=1\\xad000/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=100\\xad0/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/3\\xad73=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/373\\xad=' extracted None",
+    "Firefox Strict PDFKit: typed '=1\\u200d000/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=100\\u200d0/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/3\\u200d73=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/373\\u200d=' extracted None",
+    "Firefox Strict PDFKit: typed '=1\\u2060000/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=100\\u20600/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/3\\u206073=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/373\\u2060=' extracted None",
+    "Firefox Strict PDFKit: typed '=1️000/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=100️0/373=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/3️73=' extracted None",
+    "Firefox Strict PDFKit: typed '=1000/373️=' extracted None",
+    "Firefox Strict PDFKit: typed None extracted []"
+  ]
+}
