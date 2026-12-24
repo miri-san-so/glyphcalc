@@ -1,0 +1,197 @@
+{
+ "repeat": 501,
+ "fonts": {
+  "v30": "/private/tmp/claude-501/s/017868631822/scratchpad/v30/GlyphCalcOld-Regular.ttf",
+  "v31": "/private/tmp/claude-501/s/017868631822/scratchpad/v31/GlyphCalc-Regular.ttf",
+  "B0": "/private/tmp/claude-501/s/017868631822/scratchpad/b0b/GlyphCalcGridB0-Regular.ttf"
+ },
+ "results": {
+  "1000/37=": {
+   "v30": {
+    "median_us": 764.7,
+    "p10_us": 761.0,
+    "glyphs": 370
+   },
+   "v31": {
+    "median_us": 1020.5,
+    "p10_us": 1015.9,
+    "glyphs": 403
+   },
+   "B0": {
+    "median_us": 598.7,
+    "p10_us": 595.0,
+    "glyphs": 403
+   }
+  },
+  "1/97=": {
+   "v30": {
+    "median_us": 593.6,
+    "p10_us": 590.9,
+    "glyphs": 298
+   },
+   "v31": {
+    "median_us": 806.6,
+    "p10_us": 802.5,
+    "glyphs": 316
+   },
+   "B0": {
+    "median_us": 586.7,
+    "p10_us": 582.8,
+    "glyphs": 316
+   }
+  },
+  "17/50=": {
+   "v30": {
+    "median_us": 641.6,
+    "p10_us": 636.5,
+    "glyphs": 322
+   },
+   "v31": {
+    "median_us": 862.3,
+    "p10_us": 855.7,
+    "glyphs": 345
+   },
+   "B0": {
+    "median_us": 424.7,
+    "p10_us": 418.9,
+    "glyphs": 345
+   }
+  },
+  "1000/123=": {
+   "v30": {
+    "median_us": 6.8,
+    "p10_us": 6.7,
+    "glyphs": 9
+   },
+   "v31": {
+    "median_us": 1006.8,
+    "p10_us": 999.5,
+    "glyphs": 403
+   },
+   "B0": {
+    "median_us": 574.6,
+    "p10_us": 567.7,
+    "glyphs": 403
+   }
+  },
+  "1/128=": {
+   "v30": {
+    "median_us": 4.2,
+    "p10_us": 4.0,
+    "glyphs": 6
+   },
+   "v31": {
+    "median_us": 764.3,
+    "p10_us": 759.6,
+    "glyphs": 316
+   },
+   "B0": {
+    "median_us": 506.8,
+    "p10_us": 502.5,
+    "glyphs": 316
+   }
+  },
+  "999/999=": {
+   "v30": {
+    "median_us": 5.8,
+    "p10_us": 5.5,
+    "glyphs": 8
+   },
+   "v31": {
+    "median_us": 996.5,
+    "p10_us": 947.6,
+    "glyphs": 374
+   },
+   "B0": {
+    "median_us": 670.2,
+    "p10_us": 637.2,
+    "glyphs": 374
+   }
+  },
+  "129+871=": {
+   "v30": {
+    "median_us": 83.1,
+    "p10_us": 79.0,
+    "glyphs": 57
+   },
+   "v31": {
+    "median_us": 81.4,
+    "p10_us": 77.3,
+    "glyphs": 57
+   },
+   "B0": {
+    "median_us": 81.3,
+    "p10_us": 77.3,
+    "glyphs": 57
+   }
+  },
+  "512*512=": {
+   "v30": {
+    "median_us": 406.7,
+    "p10_us": 384.7,
+    "glyphs": 129
+   },
+   "v31": {
+    "median_us": 404.6,
+    "p10_us": 384.6,
+    "glyphs": 129
+   },
+   "B0": {
+    "median_us": 404.2,
+    "p10_us": 384.3,
+    "glyphs": 129
+   }
+  },
+  "1/10=": {
+   "v30": {
+    "median_us": 566.0,
+    "p10_us": 561.1,
+    "glyphs": 298
+   },
+   "v31": {
+    "median_us": 759.2,
+    "p10_us": 752.5,
+    "glyphs": 316
+   },
+   "B0": {
+    "median_us": 327.2,
+    "p10_us": 322.1,
+    "glyphs": 316
+   }
+  },
+  "9/99=": {
+   "v30": {
+    "median_us": 633.5,
+    "p10_us": 602.7,
+    "glyphs": 298
+   },
+   "v31": {
+    "median_us": 854.7,
+    "p10_us": 813.7,
+    "glyphs": 316
+   },
+   "B0": {
+    "median_us": 544.3,
+    "p10_us": 518.3,
+    "glyphs": 316
+   }
+  },
+  "1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37= 1000/37=": {
+   "v30": {
+    "median_us": 7169.7,
+    "p10_us": 7093.0,
+    "glyphs": 3709
+   },
+   "v31": {
+    "median_us": 9655.8,
+    "p10_us": 9559.2,
+    "glyphs": 4039
+   },
+   "B0": {
+    "median_us": 5636.3,
+    "p10_us": 5559.8,
+    "glyphs": 4039
+   }
+  }
+ }
+}

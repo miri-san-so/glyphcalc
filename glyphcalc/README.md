@@ -403,6 +403,8 @@ Post names (D49): every glyph the cmap does not reach is exported as `uniXXXX.<i
 
 Size experiments (research/v3-size.md; never the default build): `build_font.py --output-dir DIR --post-format shared` writes the post names without the `.<internal name>` suffix (WOFF2 -3.7 to -4.2 KB, PDF text unchanged) and `--post-format 3` writes none (PDF text from Quartz breaks). Both write `<font>.glyphids.json` beside the font; the test harness reads it (`constants.load_glyph_id_names`) and decodes by glyph ID.
 
+Speed experiment (research/grid-b.md; branch `grid-b`, never the default build): `build_font.py --grid-order frequency --variant-name NAME --output-dir DIR` tries KDIV_CASCADE's carries and digits, and each KDIV_FREAD fraction rod's hidden rule, in order of measured frequency. Every output, op count and the subtable count stay as in v3.1, and grid divisions shape about 25 to 55% faster on HarfBuzz 15 (research/grid-b.md §4.1).
+
 ## Size
 
 | font | glyphs | lookups (top-level) | subtables | rules | GSUB | TTF | WOFF2 |

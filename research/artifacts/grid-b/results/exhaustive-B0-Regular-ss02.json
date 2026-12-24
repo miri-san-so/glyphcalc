@@ -1,0 +1,13 @@
+{
+ "font": "GlyphCalcGridB0-Regular.ttf",
+ "style": "Regular",
+ "ss02": true,
+ "shard": 0,
+ "shards": 1,
+ "cases": 1000000,
+ "failures": 0,
+ "aborts": 0,
+ "property_checks": 0,
+ "seconds": 666.6,
+ "examples": []
+}
