@@ -165,6 +165,11 @@ def font_choice(arguments):
         arguments: parsed arguments.
     """
     try:
+        if arguments.ttf:
+            if not (arguments.display and arguments.label and arguments.frame):
+                raise ValueError("--ttf needs --display, --label and --frame")
+            return (os.path.abspath(arguments.ttf), os.path.abspath(arguments.display), arguments.label,
+                    arguments.frame, testlib.default_widths())
         if arguments.shipped:
             frame = pc.constants.DEFAULT_ADDSUB_DIGITS
             return pc.SHIPPED_TTF_PATH, pc.SHIPPED_DISPLAY_PATH, pc.SHIPPED_LABEL, frame, testlib.default_widths()
@@ -379,6 +384,9 @@ def parse_arguments(argv=None):
         parser.add_argument("--trace", type=int, default=0)
         parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
         parser.add_argument("--workers", type=int, default=2)
+        parser.add_argument("--ttf", help="validate this TTF instead (needs --display, --label and --frame)")
+        parser.add_argument("--display", help="display map (*.display.json) of --ttf")
+        parser.add_argument("--label", help="font label of --ttf in the report and the file name")
         parser.add_argument("--output")
         return parser.parse_args(argv)
     except Exception as error:
@@ -394,7 +402,7 @@ def main(argv=None):
     try:
         arguments = parse_arguments(argv)
         ttf_path, display_path, font_label, frame, widths = font_choice(arguments)
-        overflow_width = None if (arguments.no_overflow or arguments.shipped) else frame
+        overflow_width = None if (arguments.no_overflow or arguments.shipped or arguments.ttf) else frame
         qmark = prove_addsub.display_has_qmark(display_path)
         shapes = spec.slice_shapes(arguments.width, overflow_width, qmark=qmark)
         if arguments.diagonal:
