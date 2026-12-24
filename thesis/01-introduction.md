@@ -29,10 +29,11 @@ The thesis claims five kinds of result. First, theorems in a model of the deploy
 against reach (Chapter 3). Second, constructions that give a variable-length typed number a constant distance to its answer
 slot (Chapter 4). Third, a formal proof that `+` and `−` are correct for every bare line with operands of up to 8 digits,
 relative to a model of HarfBuzz 15.0 that was validated against the engine (Chapter 3 §3.11; D59). Fourth, a map of the engine
-limits, of which the sanitizer's count of 16,384 subtables was the binding resource for division (Chapter 6; Chapter 3 §3.12).
+limits, of which the sanitizer's subtable count was the binding resource for division: the project's budget of 2,048
+subtables (8 walks under the hard cap of 16,384), together with a 64-times growth target (Chapter 6; Chapter 3 §3.12).
 Fifth, a verification method: red-team reports RT1 to RT9, forced-abort sweeps with a negative control, and builds that
-reproduce byte for byte. The measured evidence for v3.2 is in Section 1.6 and Chapter 5. It includes 2,000,000 of 2,000,000
-divisions with A and B in 0 to 999, 134,200 of 134,200 exhaustive 1- to 3-digit divisions, and a full test suite with real
+reproduce byte for byte. The measured evidence for v3.2 is in Section 1.6 and Chapter 5. It includes every A / B with A and B in 0 to 999,
+plain and with `ss02` (2,000,000 of 2,000,000 shapings), 134,200 of 134,200 exhaustive 1- to 3-digit divisions, and a full test suite with real
 Safari that is ALL GREEN in 22 steps [docs/releases/v3.2.md].
 
 What it does not claim: arbitrary precision, Turing completeness, speed, or any result on Windows DirectWrite, which was not
