@@ -102,16 +102,16 @@
   "export_named_glyphs": 3553,
   "lookups_wrapped_in_extension": 164,
   "ttf_bytes": 492264,
-  "woff2_bytes": 59708,
+  "woff2_bytes": 59772,
   "fea_bytes": 1441499,
-  "seconds_feaLib_compile": 1.29,
-  "seconds_total": 4.49,
+  "seconds_feaLib_compile": 1.32,
+  "seconds_total": 4.55,
   "paths": {
-    "ttf": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-LCD.ttf",
-    "woff2": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/fonts/GlyphCalc-LCD.woff2",
-    "fea": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/build/GlyphCalc-LCD.fea",
-    "display": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/build/GlyphCalc-LCD.display.json",
-    "stats": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/build/GlyphCalc-LCD.stats.json",
-    "glyph_ids": "/Users/miri/Desktop/apps/font-calculator/.claude/worktrees/agent-aae5134ba6def435c/glyphcalc/build/GlyphCalc-LCD.glyphids.json"
+    "ttf": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-LCD.ttf",
+    "woff2": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/fonts/GlyphCalc-LCD.woff2",
+    "fea": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/build/GlyphCalc-LCD.fea",
+    "display": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/build/GlyphCalc-LCD.display.json",
+    "stats": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/build/GlyphCalc-LCD.stats.json",
+    "glyph_ids": "/private/tmp/claude-501/s/017868631822/scratchpad/v32/glyphcalc/build/GlyphCalc-LCD.glyphids.json"
   }
 }
