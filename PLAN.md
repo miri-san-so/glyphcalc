@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** v1 is released (tag `v1.0`). v2 is the release candidate on `main` (`97d7099` plus log edits, not tagged): research is complete (8 tracks),
-red-team rounds RT1 to RT4 are answered and fixed (RT5, a second round on the fixed build, is done: D54, verified ALL GREEN on merged main), and the full suite was green in the sub-agent's run recorded in D53.
+**Status:** v1.0, v2.0, v2.1 and v3.0 are released (tags; v3.0 on 2026-12-24, D61). Red-team rounds RT1 to RT7 are
+answered and fixed or documented. Next is v3.1 (GSUB compaction, smaller fonts, 3-digit division). The v2 notes below are history.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**

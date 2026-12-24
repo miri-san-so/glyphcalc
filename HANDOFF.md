@@ -2,7 +2,9 @@
 
 You are picking up a PhD-level research project: an OpenType font that does arithmetic during text
 shaping. When you type `129+871=`, the font draws `1000`, using only GSUB substitutions: no JavaScript,
-no apps. v1 is tagged and verified. v2 is feature-complete on `main` and is the release candidate (see §1 and §3). Your job is to take it to the **final version**: finish the v2 release (the full re-run after D54, tag), the Windows checks and the thesis-quality write-up.
+no apps. v1.0, v2.0, v2.1 and v3.0 are tagged and verified (v3.0 on 2026-12-24, D61). The next work is v3.1: GSUB
+compaction, smaller fonts and 3-digit division (research branches `v3-compact` and `v3-size`), plus the Windows
+(DirectWrite) checks and the thesis-quality write-up.
 
 **Read in this order (about 30 minutes):**
 1. `MORNING.md`: what works today, how to test it in 2 minutes, and the known limits.
@@ -33,7 +35,7 @@ RT6-B and RT7 are D60.
   the v3.0 figures above replace them. The invariants of section 2 still hold, with the tier and grid changes in D56 and D58.
 
 
-- **Repo:** https://github.com/miri-san-so/glyphcalc (private, branch `main`; v2 release candidate at `97d7099` plus log edits, not tagged).
+- **Repo:** https://github.com/miri-san-so/glyphcalc (private, branch `main`; tags `v1.0`, `v2.0`, `v2.1`, `v3.0`).
   - Use the `miri-san-so` gh account.
   - Commit at every checkpoint; push after each.
   - Per-version documents: `docs/versions/v1.md` (tag `v1.0`), `docs/versions/v2.md`, `docs/versions/v3.md`

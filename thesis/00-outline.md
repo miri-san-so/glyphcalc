@@ -21,7 +21,7 @@ Status of the chapters in this folder:
 | 5 Implementation and verification | `05-implementation-and-verification.md` | drafted (numbers are the v2.0 release, D54 verified; DirectWrite placeholder remains) |
 | 6 Engine limits | `06-engine-limits.md` | drafted |
 | 7 Ethics and dual use | `07-ethics.md` | drafted |
-| 8 Conclusion and open problems | `08-conclusion.md` | drafted (release candidate; both red-team rounds described; D54 fixes adopted) |
+| 8 Conclusion and open problems | `08-conclusion.md` | drafted (v3.0 released; red-team rounds through RT7 described; D54 and D60 fixes adopted) |
 
 ---
 
