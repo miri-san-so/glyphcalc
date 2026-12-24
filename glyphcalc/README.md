@@ -498,6 +498,10 @@ Chrome and Firefox in /Applications. For the HarfBuzz version matrix: `sh tests/
 `tests/hb_versions/build/bin/`; `sh tests/hb_versions/build_abort_probes.sh` builds the budget-override probes for the abort sweep on real engines (D51).
 Without them `run_all.sh` prints a loud SKIPPED line for those steps.
 
+Scratch files (decoded fonts, throwaway browser profiles, text batches) go to `glyphcalc-<name>-<pid>` folders under the system
+temp folder, or under `GLYPHCALC_SCRATCH` if you set it (`testlib.scratch_dir`). Each run removes its own folders when it ends,
+and never a folder you passed in through `GLYPHCALC_DECODER_SCRATCH_DIR`, `GLYPHCALC_TYPING_SCRATCH` or `EXPLAINER_WORK`.
+
 ```sh
 python3 src/build_font.py                       # all three fonts -> fonts/, build/*.fea/.json
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]

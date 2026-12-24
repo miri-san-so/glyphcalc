@@ -3,10 +3,15 @@ import json
 import os
 import sys
 
+# The repo's test helpers (scratch_dir) and constants; both import with the standard library only.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "glyphcalc", "tests"))
+import testlib  # noqa: E402
+from testlib import constants  # noqa: E402
+
 from playwright.sync_api import sync_playwright
 
 URL = "http://127.0.0.1:8765/index.html"
-SHOTS = os.environ.get("EXPLAINER_SHOTS", "/private/tmp/claude-501/s/017868631822/scratchpad/explainer-shots")
+SHOTS = os.environ.get("EXPLAINER_SHOTS") or testlib.scratch_dir(constants.SCRATCH_LABEL_EXPLAINER_SHOTS, per_process=False)
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
