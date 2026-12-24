@@ -221,6 +221,13 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 - **Before:** U+20E3 was uncovered, so in Regular it was a valid left boundary (`1⃣000/7=` showed `0`, `12⃣22+1=` showed `23`); VS16 was transparent to HarfBuzz's context matching (`1️000/7=` showed `1000/7`).
 - **After:** both are covered like D54's inert glyphs (the keycap as a key frame, VS16 with no outline and no advance): `1⃣000/7=`, `1⃣+1=`, `1️000/7=` and `1️⃣2+3=` show nothing; a space after a keycap bullet computes (`1️⃣ 2+3=5`). New hand-written suite `rt6` (16 cases).
 
+### Hidden default-ignorables are inert covered glyphs (RT7 F1, `research/RT7-fix.md`)
+- **Before:** HarfBuzz does not skip the Mongolian free variation selectors or the TAG characters in GSUB but draws them with no width. Uncovered, each was an invisible boundary inside one run: `1234\u180b5678+1=` showed `12345678+1=5679` and `2+2=\u180b5` showed `2+2=45`, in both fonts, on every HarfBuzz.
+- **After:** U+180B..U+180D, U+180F and U+E0020..U+E007F map to one glyph with no outline and no advance, inert like VS16: they show nothing. The Oracle's default-ignorable range now includes U+180F (HarfBuzz 15.2). New hand-written suite `rt7` (27 cases).
+- **Cost (Regular):** +1 glyph (4,005), 0 lookups, 0 subtables (2,042; Strict 2,045; 8 sanitizer walks still fit), GSUB +2 B, TTF +1,252 B, WOFF2 +128 B.
+- **Measured:** RT7's F1 sweep 0 WRONG on 2.6.4, 3.4.0, 14.2.1 and 15.2.0 (before 636 Regular, 18 Strict); CoreText no longer splits at any of the 100.
+- **Docs:** the README's host rules and Known limits now carry RT7's measured browser and CoreText tables (F2 to F10): per-host split characters, Strict and written answers after a split, no no-break space after `=` in rule 2, word joiner, keycap fix and emoji fallback, `=?` gaps, right-to-left without isolation.
+
 ### Smaller fixes
 - `build/*.stats.json`: `longest_backtrack` / `longest_context` are measured on the compiled rules (175 / 176), no longer a formula (174 / 175).
 - `test_hb_versions.py`: the Arabic note says exactly what is tolerated on HarfBuzz ≤ 2.7 (Regular: a WRONG only on the 10 backwards-typed lines; Strict: none).
