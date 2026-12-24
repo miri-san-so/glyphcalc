@@ -1,0 +1,64 @@
+[Strict] 115434 lines, 0 wrong, 0 aborted, 4821.8s
+  lookup      defined  observed  fraction  identity  unreach.  reachable
+  GLUE              0         0         -       572         0          -
+  TAG             354       354     1.000         1         0      1.000
+  CONFIRM        1158      1103     0.953         0        55      1.000
+  KDIV_FORM         1         1     1.000         0         0      1.000
+  PAD_OPERANDS      280       280     1.000         0         0      1.000
+  PAD             292       279     0.956         0        13      1.000
+  COPY_A           10        10     1.000         0         0      1.000
+  FETCH_1         119        58     0.487         7        61      1.000
+  FETCH_2         803       435     0.542        43       368      1.000
+  FETCH_3        1487      1140     0.767        79       347      1.000
+  FETCH_4        2171      1813     0.835       115       358      1.000
+  EXPAND            1         1     1.000         0         0      1.000
+  UNHIDE           88        88     1.000         0         0      1.000
+  FETCH_1L        115        44     0.383         4        71      1.000
+  FETCH_2L        799       403     0.504        40       396      1.000
+  FETCH_3L       1483      1106     0.746        76       377      1.000
+  FETCH_4L       2167      1790     0.826       112       377      1.000
+  NORMALIZE      2117      1296     0.612         0       821      1.000
+  MUL_FILL_A0      300       300     1.000         0         0      1.000
+  MUL_FILL_A      300       300     1.000         0         0      1.000
+  MUL_CSA        5700      4350     0.763         0      1350      1.000
+  MUL_CARRY      1100      1100     1.000         0         0      1.000
+  MUL_READ         12        12     1.000         0         0      1.000
+  KDIV_NULLS       40        38     0.950         0         2      1.000
+  KDIV_COPY       440       400     0.909         0        40      1.000
+  KDIV_EXPAND       40        40     1.000         0         0      1.000
+  KDIV_FILL_B      166       166     1.000         0         0      1.000
+  KDIV_CASCADE     2405      1466     0.610         0       939      1.000
+  KDIV_QREAD      200       200     1.000         0         0      1.000
+  KDIV_RREAD       11        11     1.000         0         0      1.000
+  KDIV_EQ0        144        75     0.521        11        69      1.000
+  KDIV_EQ1         89        13     0.146        21        76      1.000
+  KDIV_EQ2         89        22     0.247        21        67      1.000
+  KDIV_EQ3         89        22     0.247        21        67      1.000
+  KDIV_EQ4         89        23     0.258        21        66      1.000
+  KDIV_EQ5         89        22     0.247        21        67      1.000
+  KDIV_EQ6         89        24     0.270        21        65      1.000
+  KDIV_EQ7         89        22     0.247        21        67      1.000
+  KDIV_EQ8         89        24     0.270        21        65      1.000
+  KDIV_DECIDE       33        22     0.667         0        11      1.000
+  KDIV_STATUS       96        64     0.667         0        32      1.000
+  KDIV_FREAD      172       172     1.000         0         0      1.000
+  LOCAL           744       610     0.820         0       134      1.000
+  RIPPLE           86        84     0.977         0         2      1.000
+  REMAINDER       360       360     1.000         0         0      1.000
+  ZEROS           679       645     0.950         0        34      1.000
+  REMFORM_JOIN        8         8     1.000         0         0      1.000
+  REMFORM_SPLIT        8         8     1.000         0         0      1.000
+  SEAL             83        69     0.831         0        14      1.000
+  REVEAL           68        32     0.471         0        36      1.000
+  REVEAL_EQ         1         1     1.000         0         0      1.000
+  BEADS            10        10     1.000         0         0      1.000
+  CAPS_LOWER       26        26     1.000         0         0      1.000
+  CAPS_UPPER        0         0         -        26         0          -
+  CLOSURE           0         0         -         0         0          -
+  overall 20942/27389 = 0.7646
+  reachable coverage 20942/20942 = 1.0 (6447 mappings proven unreachable, 0 reachability failures)
+  length pairs add: 2506 observed, 0 required pairs missing
+  length pairs sub: 2764 observed, 0 required pairs missing
+  length pairs mul: 400 observed, 0 required pairs missing
+  length pairs div: 60 observed, 0 required pairs missing
+  -> /private/tmp/claude-501/s/017868631822/scratchpad/cov33/glyphcalc/tests/reports/coverage-Strict.json

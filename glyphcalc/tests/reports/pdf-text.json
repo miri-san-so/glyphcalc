@@ -335,9 +335,9 @@
         "pdfminer_plain_extract_text_informational": {
           "lines_with_text": [
             "<NUL><NUL>9<NUL>",
+            "<NUL>\tok",
             "<NUL>\t7<NUL>",
             "<NUL><NUL>36<NUL>",
-            "<NUL>\tok",
             "<NUL><NUL>871<NUL>",
             "=129<NUL>",
             "<NUL><NUL>5<NUL>",
@@ -928,8 +928,8 @@
         ],
         "postscript": {
           "fonts": 2,
-          "names": 229,
-          "encoding_names": 207,
+          "names": 231,
+          "encoding_names": 209,
           "repeated": 0,
           "repeated_examples": [],
           "unresolved": 0,
@@ -1257,8 +1257,8 @@
         ],
         "postscript": {
           "fonts": 4,
-          "names": 336,
-          "encoding_names": 299,
+          "names": 339,
+          "encoding_names": 302,
           "repeated": 0,
           "repeated_examples": [],
           "unresolved": 0,
@@ -1484,8 +1484,8 @@
         ],
         "postscript": {
           "fonts": 2,
-          "names": 229,
-          "encoding_names": 207,
+          "names": 231,
+          "encoding_names": 209,
           "repeated": 0,
           "repeated_examples": [],
           "unresolved": 0,
