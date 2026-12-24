@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-24, D64). Red-team rounds RT1 to RT8 are
-answered and fixed or documented. Next is the divisor-sized grid (2-digit divisions at v3.0 speed). The v2 notes below are history.
+**Status:** v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-25, D64). Red-team rounds RT1 to RT10 are
+answered and fixed or documented. Next is the Windows DirectWrite check. The v2 notes below are history.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**
@@ -197,10 +197,12 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
   v3.2 (RELEASED 2026-12-24, tag v3.2, D63)
         |               DONE: frequency subtable order (1000/37= 845 -> 495 us), tests scratch path (testlib.scratch_dir); divisor-sized grid investigated, not built
         |
-  v3.3 (RELEASED 2026-12-24, tag v3.3, D64)
+  v3.3 (RELEASED 2026-12-25, tag v3.3, D64)
         |               DONE: null-slot pre-pass (KDIV_NULLS), K = 2 dummy column; same output, faster division
         |
-  next                  Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages
+  next                  Windows DirectWrite check; speed up test_coverage's division claims (v3.3: about 53 min per style
+                        to rebuild the shared-grid model over 1,000 divisors, MEASURED; cache or memoize it); optional:
+                        deduplication of the thesis chapters 5/6 passages
   future                precedence, brackets, division by four or more digits (not reachable within 64x), DirectWrite study, multi-board fallback
 ```
 

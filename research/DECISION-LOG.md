@@ -1821,7 +1821,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     504,524 B, LCD 502,048 B. Worst growth: 63.2× (unchanged).
   - **Engine limits.** speed-copy alone raises the HarfBuzz 2.6.4 worst op share from 11.6% to 16.6%, and the 14.2.1 share from 28.9% to
     29.1%. Combined: 2.6.4 16.6% (11.6% at v3.2), 14.2.1 29.14% (28.91% at v3.2).
-  - **Version 3.300**, tag v3.3, 2026-12-24. Metadata unchanged (miri-san-so, OFL 1.1, D61).
+  - **Version 3.300**, tag v3.3, 2026-12-25. Metadata unchanged (miri-san-so, OFL 1.1, D61).
 - **Evidence:**
   - speed-copy: `A/B=` for A, B in 0..999, plain and `ss02`, both styles, 4,000,000 lines equal to v3.2 (research/speed-copy.md).
   - speed-dummy: verdict SHIP; forced-abort sweeps (20 version by font sweeps) WRONG 0 (research/speed-dummy.md).

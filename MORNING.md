@@ -16,7 +16,7 @@ To use it anywhere on the Mac, double-click `glyphcalc/fonts/GlyphCalc-Regular.t
 Then try it in TextEdit or Pages, set in GlyphCalc. Keep each expression on one line, with no spaces inside it. Several on a line, separated by spaces, all compute.
 To see the soroban-rod display, turn on the stylistic set `ss01` (CSS `font-feature-settings: "ss01"`; the demo page has no switch for it yet). The stylistic set `ss02` shows division as quotient and remainder (`17÷5=3r2`).
 
-## v3.3 released (tag `v3.3`, 2026-12-24)
+## v3.3 released (tag `v3.3`, 2026-12-25)
 
 v3.3 is released (D64, `docs/releases/v3.3.md`). The font draws the same results as v3.2, with two division speed extras. A null-slot pre-pass (KDIV_NULLS) nulls the unused grid slots in one walk each before KDIV_COPY: MEASURED alone, `1000/37=` 518 → 490 µs. A K = 2 dummy column lets a 1- or 2-digit divisor run with 4 of 5 CASCADE columns: MEASURED alone, 482 → 459 µs. Combined speed: `1000/37=` 496 → 443 µs (−10.6%), `1/97=` 491 → 442 µs (−10.1%), `17/50=` 348 → 306 µs (−12.0%), `1000/123=` 469 → 447 µs (−4.8%), `999/999=` 559 → 534 µs (−4.4%); `12345678901234567890/999=`, `129+871=` and `512*512=` unchanged within ±0.5% (MEASURED, uharfbuzz, median of 301 interleaved runs against the v3.2 tag). Regular WOFF2 is 60,768 B; subtables 2,013 (limit 2,048). Windows is not tested. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages.
 

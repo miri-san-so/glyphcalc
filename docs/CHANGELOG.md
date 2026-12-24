@@ -11,7 +11,7 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v3.0 | released 2026-12-24 (Version 3.000) | [versions/v3.md](versions/v3.md) | tag `v3.0` |
 | v3.1 | released 2026-12-24 (Version 3.100) | [versions/v3.md](versions/v3.md) (section v3.1); [releases/v3.1.md](releases/v3.1.md) | tag `v3.1` |
 | v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
-| v3.3 | released 2026-12-24 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
+| v3.3 | released 2026-12-25 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
 
 ---
 

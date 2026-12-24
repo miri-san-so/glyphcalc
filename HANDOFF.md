@@ -2,7 +2,7 @@
 
 You are picking up a PhD-level research project: an OpenType font that does arithmetic during text
 shaping. When you type `129+871=`, the font draws `1000`, using only GSUB substitutions: no JavaScript,
-no apps. v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are tagged and verified (v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-24, D64). The next work is the Windows
+no apps. v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are tagged and verified (v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-25, D64). The next work is the Windows
 (DirectWrite) checks and the thesis-quality write-up; optional: the COPY null-slot cost (+22 µs) and the "shared" K = 2 dummy column (3 to 4%).
 
 **Read in this order (about 30 minutes):**
