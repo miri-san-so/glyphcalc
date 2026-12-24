@@ -1,3 +1,4 @@
+A 3-day version: twitter-story-3day.md
 # GlyphCalc, 14-day Twitter/X story plan
 
 Draft posting plan for the development story of GlyphCalc, an OpenType font that does arithmetic while text is shaped (`129+871=` shows `1000`, no JavaScript, only font substitution rules).
