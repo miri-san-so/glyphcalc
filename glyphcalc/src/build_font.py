@@ -98,6 +98,10 @@ def parse_arguments(argv=None):
                             help="the grid trims of research/v3-compact.md (default on since v3.1): a grid division's "
                                  "A is not padded and no phase has a dividend glyph (row 1's c_0 carries it). "
                                  "--no-div-trim needs --variant-name")
+        parser.add_argument("--div-grid", default=constants.DEFAULT_DIV_GRID, choices=constants.DIV_GRID_CHOICES,
+                            help="grid-a (research/grid-a.md): uniform (default) runs every grid division on the K grid; "
+                                 "sized runs a 2-digit divisor on K = 2 blocks and a 3-digit divisor on the K = 3 grid "
+                                 "(needs --div-digits 3, the trims and --variant-name)")
         parser.add_argument("--compact-gsub", default=constants.DEFAULT_COMPACT_GSUB, choices=constants.COMPACT_CHOICES,
                             help="merge GSUB subtables after feaLib (src/gsub_compact.py, research/v3-compact.md; "
                                  "default %(default)s): reverse = same-context Type 8 merges, all = also Type 6 "
@@ -590,6 +594,28 @@ def div_growth_ratio(max_digits, div_digits, dividend_digits, div_trim=False):
         raise RuntimeError(f"div_growth_ratio failed: {error}") from error
 
 
+def sized_growth_ratio(max_digits):
+    """Return the worst CoreText growth of a divisor-sized build (grid-a): the larger of a 1-digit A over a 2-digit B
+    (5 characters, K = 2 blocks of 24 glyphs, one spacer per final block) and a 1-digit A over a 3-digit B (6
+    characters, K = 3 blocks of 29 glyphs). Neither B is padded.
+
+    Args:
+        max_digits: N.
+    """
+    try:
+        fraction = constants.KDIV_FRACTION_DIGITS
+        rods = max_digits + fraction + 2
+        ratios = []
+        for b_digits in (constants.KDIV_SMALL_DIGITS, constants.KDIV_SMALL_DIGITS + 1):
+            block = 5 * b_digits + 14
+            spacers = (1 + fraction) if b_digits == constants.KDIV_SMALL_DIGITS else 0
+            glyphs = 1 + 1 + (1 + fraction) * block + spacers + (max_digits - 1) + b_digits + 1 + rods
+            ratios.append(glyphs / (1 + 1 + b_digits + 1))
+        return round(max(ratios), 2)
+    except Exception as error:
+        raise RuntimeError(f"sized_growth_ratio failed: {error}") from error
+
+
 def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digits=None, qmark_style=None,
                        div_digits=None, div_trim=False):
     """Read back the compiled font and return counts and sizes.
@@ -714,6 +740,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
                div_digits=constants.DEFAULT_DIV_DIGITS, variant_name=None, div_trim=constants.DEFAULT_DIV_TRIM,
                compact_gsub=constants.DEFAULT_COMPACT_GSUB, post_format=constants.DEFAULT_POST_FORMAT,
+               div_grid=constants.DEFAULT_DIV_GRID,
                glyph_order_mode=constants.GLYPH_ORDER_INVENTORY):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
@@ -737,6 +764,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         post_format: "unique" (default since v3.1: uXXXX.<n>, short_unique_names), "shared" (uniXXXX repeated,
             research only), "2" (v3.0's uniXXXX.<name> PDF export names) or "3" (no glyph names); all but "2"
             write the glyph-ID map.
+        div_grid: constants.DIV_GRID_CHOICES; sized (grid-a, research/grid-a.md) runs a 2-digit divisor on K = 2
+            blocks and a 3-digit divisor on the K = 3 grid (variant builds only, K = 3 with the trims).
     """
     try:
         started = time.perf_counter()
@@ -745,6 +774,12 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
         if div_digits is None:
             div_trim = False
+        if div_grid == constants.DIV_GRID_SIZED:
+            if variant_name is None:
+                raise ValueError("--div-grid sized needs --variant-name (it never makes a shipped-name font)")
+            if div_digits != constants.KDIV_SMALL_DIGITS + 1 or not div_trim:
+                raise ValueError("--div-grid sized needs --div-digits 3 and the trims")
+        constants.KDIV_GRID_STATE["mode"] = div_grid
         if variant_name is None:
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
                 raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
@@ -855,6 +890,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         display_payload[constants.DISPLAY_KEY_DIV_DIGITS] = div_digits
         if div_trim:
             display_payload[constants.DISPLAY_KEY_DIV_TRIM] = True
+        if div_grid != constants.DEFAULT_DIV_GRID:
+            display_payload[constants.DISPLAY_KEY_DIV_GRID] = div_grid
         if compact_gsub != constants.COMPACT_OFF:
             display_payload[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
         display_payload[constants.DISPLAY_KEY_POST_FORMAT] = post_format
@@ -873,6 +910,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
+        if div_grid == constants.DIV_GRID_SIZED:
+            stats[constants.DISPLAY_KEY_DIV_GRID] = div_grid
+            stats["growth_ratio_div_shortest"] = sized_growth_ratio(max_digits)
         stats.update({
             "style": style_name,
             "boundary": boundary_mode,
@@ -914,6 +954,7 @@ def main(argv=None):
                                tier1_digits=tier1_digits, qmark_style=qmark_style, div_digits=div_digits,
                                variant_name=arguments.variant_name, div_trim=arguments.div_trim,
                                compact_gsub=arguments.compact_gsub, post_format=arguments.post_format,
+                               div_grid=arguments.div_grid,
                                glyph_order_mode=arguments.glyph_order)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")

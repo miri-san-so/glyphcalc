@@ -800,6 +800,23 @@ KDIV_GRID_LOOKUPS = (LOOKUP_KDIV_COPY, LOOKUP_KDIV_EXPAND, LOOKUP_KDIV_FILL_B, L
     LOOKUP_KDIV_DECIDE, LOOKUP_KDIV_STATUS, LOOKUP_KDIV_FREAD)
 # Display-only lookups of a grid build (registered under ss02, not rlig).
 KDIV_DISPLAY_LOOKUPS = (LOOKUP_KDIV_FORM,)
+# grid-a (research/grid-a.md): a divisor-sized grid (`--div-grid sized`, variant builds only). A 2-digit
+# divisor runs on K = 2 blocks (5K+14 = 24 glyphs) with its own operator, slot, cell and head-blank family
+# (the `kd2` names); a 3-digit divisor keeps the K = 3 grid of v3.1. The two families share every CASCADE
+# output, so from KDIV_SPACER on (a K = 2 final row gains one zero cell) both look the same to every later pass.
+DIV_GRID_UNIFORM = "uniform"
+DIV_GRID_SIZED = "sized"
+DIV_GRID_CHOICES = (DIV_GRID_UNIFORM, DIV_GRID_SIZED)
+DEFAULT_DIV_GRID = DIV_GRID_UNIFORM
+DISPLAY_KEY_DIV_GRID = "div_grid"
+KDIV_GRID_STATE = {"mode": DEFAULT_DIV_GRID}   # set by build_font before the inventory and the FEA are made
+KDIV_SMALL_DIGITS = 2                          # K of the small grid (|B| = 2)
+KDIV_PREFIX_FAMILY = "kd"                      # every grid glyph name starts with it
+KDIV_PREFIX_SMALL = "kd2"                      # the small grid's copy of a family: kdvb1 -> kd2vb1
+KDIV_GLYPH_SPACER = "kd2sp"                    # leftmost glyph of a small final row (GDEF mark), -> kdvF0_I0
+LOOKUP_KDIV_CASCADE_SMALL = "KDIV_CASCADE2"    # CASCADE of the small grid (marks: kdnull and the final cells)
+LOOKUP_KDIV_SPACER = "KDIV_SPACER"             # Type 1: kd2sp -> a zero final cell (after both CASCADEs)
+KDIV_SIZED_LOOKUPS = (LOOKUP_KDIV_CASCADE_SMALL, LOOKUP_KDIV_SPACER)
 LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
 
 
@@ -819,7 +836,11 @@ def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None):
             form_at = names.index(LOOKUP_CONFIRM) + 1
             names[form_at:form_at] = KDIV_DISPLAY_LOOKUPS
             grid_at = names.index(LOOKUP_LOCAL)
-            names[grid_at:grid_at] = KDIV_GRID_LOOKUPS
+            grid_lookups = list(KDIV_GRID_LOOKUPS)
+            if KDIV_GRID_STATE["mode"] == DIV_GRID_SIZED:
+                cascade_at = grid_lookups.index(LOOKUP_KDIV_CASCADE) + 1
+                grid_lookups[cascade_at:cascade_at] = KDIV_SIZED_LOOKUPS
+            names[grid_at:grid_at] = grid_lookups
         if qmark:
             names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
         return tuple(names)
