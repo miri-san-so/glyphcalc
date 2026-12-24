@@ -603,9 +603,11 @@ Sections 6.3.1 to 6.3.4 give the budgets and the abort classes. What v3 adds is 
 
 **The promise (D51), unchanged through v3.2.** An expression shows its correct result, nothing (usually `=?`), or pending blocks
 (▮), possibly followed by the true last digits of its result. It never shows a number that is not its result [D51;
-docs/releases/v3.2.md]. The pending blocks are the 14 sealed glyphs of D53 (D51 had 13). Later sources give other counts for the
-family: D55 says "now 30 glyphs" and the README says 30 and 32 in different places [D55; README]. I could not reconcile them; this
-chapter does not cite a count for the v3.2 family.
+docs/releases/v3.2.md]. The pending blocks at v3.2 are **32 glyphs**. The sources' counts are the family at different releases: 13 in D51 (`hs0` to
+`hs9`, `hsMinus`, `hsRem`, `hsErr`), 14 from D53 (`hsPoint`), 30 from D55 (`hsBar1` to `hsBar8`, `hsDivPt1` to `hsDivPt8`) and 32
+from D58 (the sealed barred 0 and 9 of the grid). The README's "30" lists the D55 family and its "32" the shipped one. The count
+of 32 is read from the generator, `test_invariants.pending_glyphs(3)`, run on the v3.2 source [D51; D53; D55; D58; README].
+The grid's cut marker has a sealed form too, but it draws three small squares, not a block, and is not in the 32 [D58].
 
 **Evidence at v3.2.** The real-engine sweeps run 24 sweeps (six versions, each Regular, Regular `ss02`, Strict, Strict `ss02`) and cut
 382,889 shapings, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK. Pending blocks appear only on 15.2.0 (37,420) [report: abort-engines.json,
@@ -788,8 +790,8 @@ a measurement.
   research/03 row 34 says "result lost". RT1-4 measured wrong answers in Chrome for the default textarea wrap.
   Both are possible depending on whether a valid suffix remains.
 
-- Section 6.11 (new at v3.2) has these open source gaps: the family of pending-block glyphs is counted as 13, 14, 30 and 32 in
-  different sources; the reason for the "8 walks" budget and for the 64x target is not stated; RT8-k3 K2 and K5 have no recorded
+- Section 6.11 (new at v3.2) has these open source gaps (the pending-block count, 13, 14, 30 and 32 in different sources, was
+  resolved in the red-team review: they are the counts at D51, D53, D55 and D58, and v3.2 has 32, read from the generator); the reason for the "8 walks" budget and for the 64x target is not stated; RT8-k3 K2 and K5 have no recorded
   disposition. (Red-team review: `research/grid-a.md` is in this tree, and Section 6.11.1 now cites it directly; its 2,422 and
   1,991 subtables match D63.)
 

@@ -464,7 +464,7 @@ op-charging lookup. Each output is decoded twice, from the display map and indep
 must agree. It fails on any WRONG, on any pending block before 15.2, and on any lookup that is not hit [D51;
 `tests/test_abort_engines.py`].
 
-The fix for the D51 finding is that the 14 sealed glyphs draw a pending block and that REVEAL has a second rule that
+The fix for the D51 finding is that the 14 sealed glyphs (32 at v3.2, Chapter 6, Section 6.11.2) draw a pending block and that REVEAL has a second rule that
 re-hides the sealed glyphs of an expression whose SEAL was cut (Chapter 4, Section 4.10). The evidence is in Section
 5.3. In short: 12 sweeps (6 versions times 2 fonts), 139,561 budget-cut shapings (141,092 at the pre-D54 RC), 0 WRONG; pending blocks appear only on
 15.2.0 (10,203 of 27,861 in Regular, 11,277 of 29,107 in Strict) [report: abort-engines.json]. The negative control is

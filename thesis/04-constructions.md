@@ -138,7 +138,9 @@ invariant "every internal glyph is zero-width and blank"]. The release candidate
 purpose by D51: the 14 sealed glyphs `hs0`…`hs9`, `hsMinus`, `hsRem`, `hsErr` and `hsPoint` draw a solid
 underlined block at digit width, so that a reveal cut short on HarfBuzz 15.2 or newer shows blocks and not a
 shorter number (Section 4.10). `test_invariants` holds them as an explicit allow-list of the zero-advance
-invariant [D51; RT5-B B6 for the count of 14].
+invariant [D51; RT5-B B6 for the count of 14]. At v3.2 the family has 32 glyphs: these 14, the 16 sealed decimal-division
+glyphs `hsBar1` to `hsBar8` and `hsDivPt1` to `hsDivPt8` (D55), and the sealed barred 0 and 9 of the grid (D58) [code:
+`test_invariants.pending_glyphs`; glyphcalc/README.md].
 
 In the release candidate the + and − rows of this table (`aP`, `baV`, `bsV`, `stopA`, `slotA`, `bA…`, `s…`,
 `sd…`, `dx…`) no longer exist; the chain families that replace them are listed in Section 4.11.2.
@@ -2282,7 +2284,9 @@ The red team did not trust the argument for the shipped font. RT9 checked the co
 - *Negative control.* Swapping one overlapping CASCADE pair gives 9 conflict pairs; swapping one disjoint pair gives 0. The
   checker therefore does catch an overlap.
 
-Under first-match semantics this proves that both fonts substitute identically at every position for every input.
+Under first-match semantics this proves that both fonts substitute identically at every position for every input. It is a
+proof that v3.2 behaves as v3.1, not a proof that the division is correct; the division's arithmetic stays tested
+(Section 4.14.9).
 
 ### 4.16.4 The dynamic evidence
 
@@ -2322,8 +2326,8 @@ in v3.0, and no line is slower. The last claim was checked by a simulation of CA
 reproduced HarfBuzz's output with 0 mismatches and needed fewer or equal tries on every line [research/RT9-order.md H12].
 
 *A small illustration.* RT9 counted that on the 2,019 grid lines the reordered CASCADE needed 0.78 to 0.92 of v3.1's subtable
-tries, which is the order of magnitude of the 41% (CASCADE is two thirds of the time) [research/RT9-order.md H12; the
-connection between the two figures is our inference].
+tries [research/RT9-order.md H12]. How this relates to the 41% gain is our inference and is loose: the try ratio counts every
+subtable tried, while the time also depends on how far each failing try walks.
 
 ### 4.16.6 A negative result: the divisor-sized grid (2,422 subtables, over 2,048)
 
@@ -2552,7 +2556,8 @@ found the residual with spaces (R5-A5: ` 1+1 =2+3=` shows `5` in Strict), open i
 
 13. *Pending glyph count.* D51 was written with 13 sealed glyphs; since D53 added `hsPoint` there are 14 (RT5-B
     B6). The log's D51 entry now carries that note, but its allow-list sentence still says "13-glyph". Section
-    4.2 uses 14.
+    4.2 uses 14 for v2.0 and 32 for v3.2 (D55 adds 16 sealed decimal glyphs, D58 the sealed barred 0 and 9; counted from
+    `test_invariants.pending_glyphs(3)` in the red-team review).
 14. *Pending count in D53.* D53's evidence gives "pending blocks only on 15.2.0 (11,277)". That is the Strict
     sweep; Regular had 11,273 then and has 10,203 after D54 [report: abort-engines.json]. Section 4.10.3 gives both.
 15. *Longest backtrack.* `build/*.stats.json` reports `longest_backtrack` 174 and `longest_context` 175 from its
