@@ -9,11 +9,13 @@ import argparse
 import concurrent.futures
 import json
 import os
+import tempfile
 import random
 import sys
 
-CHECK_DIR = os.environ.get("RT11_CHECK_DIR", "/private/tmp/claude-501/s/017868631822/scratchpad/mulplan/check")
-SCRATCH = os.environ.get("GLYPHCALC_SCRATCH", "/private/tmp/claude-501/s/017868631822/scratchpad/rt11")
+CHECK_DIR = os.environ.get("RT11_CHECK_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                                  "research", "artifacts", "v3.4", "check"))
+SCRATCH = os.environ.get("GLYPHCALC_SCRATCH", os.path.join(tempfile.gettempdir(), "glyphcalc-rt11"))
 sys.path.insert(0, CHECK_DIR)
 
 import check_abort  # noqa: E402
