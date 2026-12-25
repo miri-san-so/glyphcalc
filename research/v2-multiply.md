@@ -359,6 +359,7 @@ Port onto main (≥ 782f713, D38/D39), not onto 4ebbed3. Most of the prototype i
   - **Possible later fix:** give rows without a previous row (L, U) their own filled-cell kind, so
     their CSA rule matches first. That saves ~100 failed attempts per row-0 cell. Grouping CSA
     rules by low digit would also help.
+  - **Update (v3.4, D65):** neither was built. v3.4 replaces the carry-save rule with a row-ripple rule (the carry comes from the right neighbour in the same row), which removes MUL_CARRY and makes a wrong rule fail at its first glyph (`research/mul-ripple.md`). This file describes the v2.0 five-lookup grid.
 - **2.6.4 leading zeros.** ZEROS still makes one nested call per leading-zero rod (about 2N − (p+q)).
   Knowing structurally that column c ≥ p+q is empty would need a "padding" flag carried through the
   CSA states. That is not worth it at 29–35% use.
