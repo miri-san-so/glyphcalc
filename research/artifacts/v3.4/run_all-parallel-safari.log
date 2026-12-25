@@ -1,0 +1,31 @@
+== build (Regular loose, Strict, LCD)
+{"style": "Regular", "glyph_count": 3970, "lookup_count_total": 165, "subtable_count": 2001, "gsub_bytes": 326302, "ttf_bytes": 497596, "woff2_bytes": 60192, "colr_result_glyphs": 0, "seconds_total": 4.94}
+{"style": "Strict", "glyph_count": 3970, "lookup_count_total": 165, "subtable_count": 2002, "gsub_bytes": 329308, "ttf_bytes": 500636, "woff2_bytes": 60104, "colr_result_glyphs": 0, "seconds_total": 4.83}
+{"style": "LCD", "glyph_count": 3970, "lookup_count_total": 165, "subtable_count": 2001, "gsub_bytes": 326302, "ttf_bytes": 498164, "woff2_bytes": 60228, "colr_result_glyphs": 33, "seconds_total": 4.63}
+-- step seconds: 15
+[     0s] start structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular) (1 slot)
+[     0s] start abort sweep on real HarfBuzz versions (2.6.4 ... 15.2.0; every op of SEAL and REVEAL; D50) (5 slots)
+[     0s] start browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots (1 slot)
+[     9s] passed structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular) (9.3 s)
+[     9s] start canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText) (1 slot)
+[    32s] passed browsers (Chrome, Firefox, WebKit, Safari) and demo screenshots (31.7 s)
+[    32s] start PDF text layer (Chrome, WebKit, Firefox print to PDF) (1 slot)
+[    44s] passed PDF text layer (Chrome, WebKit, Firefox print to PDF) (12.4 s)
+[    44s] start Chrome live typing (CDP) with GLUE-less negative control (1 slot)
+[    66s] passed canary (HarfBuzz, WOFF2, hb-shape, OTS, outline, pyftsubset, hb-subset, CoreText) (56.8 s)
+[    66s] start CoreText Regular (1 slot)
+[    86s] passed CoreText Regular (20.0 s)
+[    86s] start CoreText Strict (1 slot)
+[   102s] passed CoreText Strict (16.3 s)
+[   102s] start OTS sanitizer fonts/GlyphCalc-Regular.woff2 (1 slot)
+[   103s] passed OTS sanitizer fonts/GlyphCalc-Regular.woff2 (0.2 s)
+[   103s] start OTS sanitizer fonts/GlyphCalc-Strict.woff2 (1 slot)
+[   103s] passed OTS sanitizer fonts/GlyphCalc-Strict.woff2 (0.2 s)
+[   103s] start OTS sanitizer fonts/GlyphCalc-LCD.woff2 (1 slot)
+[   103s] passed OTS sanitizer fonts/GlyphCalc-LCD.woff2 (0.2 s)
+[   174s] passed Chrome live typing (CDP) with GLUE-less negative control (129.4 s)
+[  1503s] passed abort sweep on real HarfBuzz versions (2.6.4 ... 15.2.0; every op of SEAL and REVEAL; D50) (1503.0 s)
+[  1503s] start HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic) (2 slots)
+[  1503s] start sanitizer budget Regular (1 slot)
+[  1811s] passed HarfBuzz version matrix (2.6.4 ... 15.2.0: sanitizer budget, correctness, packed lines, Arabic) (307.8 s)
+[stopped by the orchestrator at 13:48: 12 steps passed above. The scheduler's memory guard measured free RAM once at its start (two separate coverage processes were running) and then ran one step at a time, so the 9 steps that had not passed (HarfBuzz exhaustive x2, forced-abort safety x2 and its control, abort sweep negative control, outline decoder, sanitizer budget x2) are run separately in parallel on the same commit: step-*.log in this folder. Coverage: coverage-Regular-separate.log, coverage-Strict-separate.log.]

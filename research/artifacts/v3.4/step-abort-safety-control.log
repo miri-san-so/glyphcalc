@@ -1,0 +1,103 @@
+== python3 tests/test_abort_safety.py --control (started 13:48:30)
+[abort v1-control] 129+871=                                     aborted  601: correct    0 no-result  509 partial    0 pending    0 WRONG   92
+      WRONG with 4002 burners: '129+871=001000'
+      WRONG with 4003 burners: '129+871=0000001000'
+[abort v1-control] 3-5=                                         aborted  601: correct    0 no-result  505 partial    0 pending    0 WRONG   96
+      WRONG with 3999 burners: '3-5=002    '
+      WRONG with 4000 burners: '3-5=0000002    '
+[abort v1-control] 1−2=                                         aborted  601: correct    0 no-result  505 partial    0 pending    0 WRONG   96
+      WRONG with 3999 burners: '1−2=001    '
+      WRONG with 4000 burners: '1−2=0000001    '
+[abort v1-control] 12×9=                                        aborted  601: correct    0 no-result  558 partial    0 pending    0 WRONG   43
+      WRONG with 4052 burners: '12×9=0108   '
+      WRONG with 4053 burners: '12×9=00000108   '
+[abort v1-control] 17/5=                                        aborted  601: correct    0 no-result  557 partial    0 pending    0 WRONG   44
+      WRONG with 4051 burners: '17/5=03r2   '
+      WRONG with 4052 burners: '17/5=000003r2   '
+[abort v1-control] 7÷0=                                         aborted  601: correct    0 no-result  601 partial    0 pending    0 WRONG    0
+[abort v1-control] 1+1=                                         aborted  601: correct    0 no-result  509 partial    0 pending    0 WRONG   92
+      WRONG with 4003 burners: '1+1=0002    '
+      WRONG with 4004 burners: '1+1=00000002    '
+[abort v1-control] 99999999999999999999+99999999999999999999=   aborted  601: correct    1 no-result  584 partial    0 pending    0 WRONG   16
+      WRONG with 2030 burners: '99999999999999999999+99999999999999999999=19999999999999998    '
+      WRONG with 2031 burners: '99999999999999999999+99999999999999999999=19999999999998       '
+[abort v1-control] 99999999999999999999+1=                      aborted  601: correct    1 no-result  570 partial    0 pending    0 WRONG   30
+      WRONG with 2016 burners: '99999999999999999999+1=09999999999999999999 '
+      WRONG with 2017 burners: '99999999999999999999+1=099999999999999999   '
+[abort v1-control] 1-99999999999999999999=                      aborted  601: correct    0 no-result  569 partial    0 pending    0 WRONG   32
+      WRONG with 2014 burners: '1-99999999999999999999=099999999999999999998'
+      WRONG with 2015 burners: '1-99999999999999999999=099999999            '
+[abort v1-control] 10000000000000000000-1=                      aborted  601: correct    0 no-result  569 partial    0 pending    0 WRONG   32
+      WRONG with 2014 burners: '10000000000000000000-1=009999999999999999999'
+      WRONG with 2015 burners: '10000000000000000000-1=010000000            '
+[abort v1-control] 99999999999999999999-10000000000000000000=   aborted  601: correct    0 no-result  584 partial    0 pending    0 WRONG   17
+      WRONG with 2029 burners: '99999999999999999999-10000000000000000000=089                  '
+      WRONG with 2030 burners: '99999999999999999999-10000000000000000000=0                    '
+[abort v1-control] 99999999999999999999*9=                      aborted  601: correct    1 no-result  587 partial    0 pending    0 WRONG   13
+      WRONG with 2033 burners: '99999999999999999999*9=89999999999999991    '
+      WRONG with 2034 burners: '99999999999999999999*9=81                   '
+[abort v1-control] 99999999999999999999×7=                      aborted  601: correct    1 no-result  587 partial    0 pending    0 WRONG   13
+      WRONG with 2033 burners: '99999999999999999999×7=69999999999999993    '
+      WRONG with 2034 burners: '99999999999999999999×7=63                   '
+[abort v1-control] 99999999999999999999/7=                      aborted  601: correct    0 no-result  588 partial    0 pending    0 WRONG   13
+      WRONG with 2033 burners: '99999999999999999999/7=14285714285714285714'
+      WRONG with 2034 burners: '99999999999999999999/7=142857142           '
+[abort v1-control] 10000000000000000000÷9=                      aborted  601: correct    0 no-result  587 partial    0 pending    0 WRONG   14
+      WRONG with 2032 burners: '10000000000000000000÷9=01111111111111111111r1'
+      WRONG with 2033 burners: '10000000000000000000÷9=01111111111111111111'
+[abort v1-control] 12345678901234567890-98765432109876543210=   aborted  601: correct    0 no-result  583 partial    0 pending    0 WRONG   18
+      WRONG with 2028 burners: '12345678901234567890-98765432109876543210=086419753208641975320'
+      WRONG with 2029 burners: '12345678901234567890-98765432109876543210=086                  '
+[abort v1-control] 98765432109876543210/3=                      aborted  601: correct    2 no-result  587 partial    0 pending    0 WRONG   12
+      WRONG with 2034 burners: '98765432109876543210/3=329218107           '
+      WRONG with 2035 burners: '98765432109876543210/3=                    '
+[abort v1-control] 1.5+2.25=                                    aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] -3+5=                                        aborted  601: correct    0 no-result  601 partial    0 pending    0 WRONG    0
+[abort v1-control] 0.5-0.5=                                     aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] -1.25-0.75=                                  aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 10−2−3=                                      aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 1-2+3-4=                                     aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 1+2+3+4=                                     aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 22/7=                                        aborted  601: correct    0 no-result  557 partial    0 pending    0 WRONG   44
+      WRONG with 4051 burners: '22/7=03r1   '
+      WRONG with 4052 burners: '22/7=000003r1   '
+[abort v1-control] 1/7=                                         aborted  601: correct    0 no-result  558 partial    0 pending    0 WRONG   43
+      WRONG with 4052 burners: '1/7=00000r1    '
+      WRONG with 4053 burners: '1/7=000000000r1    '
+[abort v1-control] 10/3=                                        aborted  601: correct    0 no-result  557 partial    0 pending    0 WRONG   44
+      WRONG with 4051 burners: '10/3=03r1   '
+      WRONG with 4052 burners: '10/3=000003r1   '
+[abort v1-control] 1/6=                                         aborted  601: correct    0 no-result  558 partial    0 pending    0 WRONG   43
+      WRONG with 4052 burners: '1/6=00000r1    '
+      WRONG with 4053 burners: '1/6=000000000r1    '
+[abort v1-control] 7/8=                                         aborted  601: correct    0 no-result  558 partial    0 pending    0 WRONG   43
+      WRONG with 4052 burners: '7/8=00000r7    '
+      WRONG with 4053 burners: '7/8=000000000r7    '
+[abort v1-control] 99999999999999999999÷7=                      aborted  601: correct    0 no-result  588 partial    0 pending    0 WRONG   13
+      WRONG with 2033 burners: '99999999999999999999÷7=14285714285714285714'
+      WRONG with 2034 burners: '99999999999999999999÷7=142857142           '
+[abort v1-control] 10000000000000000000/7=                      aborted  601: correct    0 no-result  587 partial    0 pending    0 WRONG   14
+      WRONG with 2032 burners: '10000000000000000000/7=01428571428571428571r3'
+      WRONG with 2033 burners: '10000000000000000000/7=01428571428571428571'
+[abort v1-control] -99999999999999999999.99999999-9999999999999 aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 99999999999999999999.99999999+0.00000001=    aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 129+871= 3-5= 12×9= 17/5=                    aborted  601: correct    0 no-result  514 partial    0 pending    0 WRONG   87
+      WRONG with 1959 burners: '129+871=1000 3-5=-2 12×9=108 17/5=0000000000003r2'
+      WRONG with 1960 burners: '129+871=1000 3-5=-2 12×9=000000108 17/5=00000000000000000003r2'
+[abort v1-control] 22/7= 1/7= 10/3= 7/8= 15/5=                  aborted  601: correct    0 no-result  539 partial    0 pending    0 WRONG   62
+      WRONG with 1984 burners: '22/7=3r1 1/7=0r1 10/3=3r1 7/8=0r7 15/5=00000003'
+      WRONG with 1985 burners: '22/7=3r1 1/7=0r1 10/3=3r1 7/8=000r7 15/5=00000000000000000003'
+[abort v1-control] 99999999999999999999+99999999999999999999= 9 aborted  601: correct    0 no-result  582 partial    0 pending    0 WRONG   19
+      WRONG with 2027 burners: '99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=89999999999999999991  1-99999999999999999999=0                    '
+      WRONG with 2028 burners: '99999999999999999999+99999999999999999999=199999999999999999998 99999999999999999999*9=                      1-99999999999999999999=0                    '
+[abort v1-control] 1.5+2= -3+5= 1-2+3-4= 0.1+0.2=               aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 99999999999999999999×99999999999999999999=   aborted  601: correct    0 no-result  601 partial    0 pending    0 WRONG    0
+[abort v1-control] 1×99999999999999999999=                      aborted  601: correct    0 no-result  601 partial    0 pending    0 WRONG    0
+[abort v1-control] 512*512=                                     aborted  601: correct    0 no-result  601 partial    0 pending    0 WRONG    0
+[abort v1-control] 7777777777×77777777779=                      aborted  601: correct    0 no-result  601 partial    0 pending    0 WRONG    0
+[abort v1-control] 1×999999999999999999999=                     aborted  601: correct  601 no-result    0 partial    0 pending    0 WRONG    0
+[abort v1-control] 3×7= 45×67= 891×234= 5678*9012=              aborted  601: correct    0 no-result  590 partial    0 pending    0 WRONG   11
+      WRONG with 2036 burners: '3×7=0021 45×67= 891×234= 5678*9012='
+      WRONG with 2037 burners: '3×7=00000000000000000021 45×67= 891×234= 5678*9012='
+ABORT SAFETY v1-control: 26444 aborted shapings -> correct 6016, no result 19332, partial 0, pending 0, WRONG 1096 => UNSAFE -> /private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/tests/reports/abort-safety-v1-control.json
+exit 0 (seconds 63, ended 13:49:33)
