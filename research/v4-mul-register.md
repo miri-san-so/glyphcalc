@@ -122,8 +122,8 @@ Strict fonts, MEASURED):
 | Class of any glyph that exists in v4-merge80 | **none** (0 of the 3,307 shared glyphs changes class) |
 | New ligatures (class 2) | `mBd0` .. `mBd9` (10): a used-up B digit, skipped by MUL_LOAD_A and MUL_XB_p (IgnoreLigatures) |
 | New mark (class 3) | `mZ` (1): a register cell above the window, skipped by MUL_LOAD_A and MUL_XB_p (IgnoreMarks) |
-| New base glyphs (class 1) | 3,224: `mBo*`, `mM*`, `mP*`, `mL*`, `mC*`, `mF*`, `mK*`, `mBL`, `mBLT`, `mEND`, `eqXV`, `xr*`, ... |
-| Glyphs not made in register builds | 663 grid glyphs (533 base, 130 marks: the grid's cells, used only by the MUL_* grid lookups); `--mul-grid ripple` still makes them |
+| New base glyphs (class 1) | 3,224: `mP*`, `mL*`, `mC*` 1,000 each, `mM*` and `mK*` 100 each, `mBo*` and `mF*` 10 each, `mBL`, `mBLT`, `mEND`, `eqXV` |
+| Glyphs not made in register builds | 663 grid glyphs: `xfP/Q/R*`, `xsP/Q/R*` (100 each), `xbLb/Lt/Mb/Mt/T/U*` (10 each), `topX`, `rodX`, `ovfX`; 533 base, 130 marks, used only by the grid's MUL_* lookups; `--mul-grid ripple` still makes them |
 | Mark filtering sets | **unchanged** (2 sets, 1 and 72 glyphs, the same glyphs); the register adds no set and uses none |
 | Mark attachment classes | unchanged (none on new glyphs) |
 
