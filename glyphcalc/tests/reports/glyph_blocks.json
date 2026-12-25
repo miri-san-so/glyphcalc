@@ -1,0 +1,76 @@
+{
+ "checks": 14,
+ "failures": 0,
+ "results": [
+  {
+   "check": "1 no M or D glyph: the natural order, unchanged",
+   "status": "PASS",
+   "detail": "5781 glyphs"
+  },
+  {
+   "check": "1 synthetic plan seed 1",
+   "status": "PASS",
+   "detail": "5781 glyphs -> 5787 IDs, 6 fillers, 2 laps, residues {'F': 37, 'D': 27}"
+  },
+  {
+   "check": "1 synthetic plan seed 2",
+   "status": "PASS",
+   "detail": "4404 glyphs -> 4471 IDs, 67 fillers, 2 laps, residues {'F': 28, 'M': 18, 'D': 18}"
+  },
+  {
+   "check": "1 synthetic plan seed 3",
+   "status": "PASS",
+   "detail": "6311 glyphs -> 6416 IDs, 105 fillers, 2 laps, residues {'F': 21, 'M': 9, 'D': 34}"
+  },
+  {
+   "check": "1 synthetic plan seed 4",
+   "status": "PASS",
+   "detail": "4993 glyphs -> 5094 IDs, 101 fillers, 2 laps, residues {'F': 13, 'M': 32, 'D': 19}"
+  },
+  {
+   "check": "1 synthetic plan seed 5",
+   "status": "PASS",
+   "detail": "6257 glyphs -> 6343 IDs, 86 fillers, 2 laps, residues {'F': 27, 'M': 19, 'D': 18}"
+  },
+  {
+   "check": "1 synthetic plan seed 6",
+   "status": "PASS",
+   "detail": "8036 glyphs -> 8127 IDs, 91 fillers, 2 laps, residues {'F': 30, 'M': 24, 'D': 10}"
+  },
+  {
+   "check": "1 synthetic plan seed 7",
+   "status": "PASS",
+   "detail": "5351 glyphs -> 5398 IDs, 47 fillers, 2 laps, residues {'F': 30, 'M': 9, 'D': 25}"
+  },
+  {
+   "check": "1 synthetic plan seed 8",
+   "status": "PASS",
+   "detail": "6610 glyphs -> 6669 IDs, 59 fillers, 2 laps, residues {'F': 35, 'M': 6, 'D': 23}"
+  },
+  {
+   "check": "2 arranged order: HarfBuzz skips the M and D lookups on an F line",
+   "status": "PASS",
+   "detail": "started [0, 1, 2], skipped [1, 2]; 4392 IDs"
+  },
+  {
+   "check": "2 natural order: the aliasing M or D lookup walks the F line (the check can fail)",
+   "status": "PASS",
+   "detail": "started [0, 1, 2], skipped [1]"
+  },
+  {
+   "check": "3 [Regular] no M or D glyph: no layout file and no filler",
+   "status": "PASS",
+   "detail": "3970 glyphs, 0 fillers"
+  },
+  {
+   "check": "3 [Strict] no M or D glyph: no layout file and no filler",
+   "status": "PASS",
+   "detail": "3970 glyphs, 0 fillers"
+  },
+  {
+   "check": "3 [LCD] no M or D glyph: no layout file and no filler",
+   "status": "PASS",
+   "detail": "3970 glyphs, 0 fillers"
+  }
+ ]
+}

@@ -133,6 +133,11 @@ def parse_arguments(argv=None):
                             default=constants.GLYPH_ORDER_INVENTORY,
                             help="EXPERIMENT (research/v3-size.md): `advance` puts every glyph with a horizontal "
                                  "advance first, so hmtx / vmtx need long metrics only for them. Needs --output-dir")
+        parser.add_argument("--glyph-layout", default=constants.DEFAULT_LAYOUT_MODE, choices=constants.LAYOUT_MODES,
+                            help="v4 glyph-ID layout (glyph_blocks.py, research/v4-glyph-blocks.md; default "
+                                 "%(default)s): blocks gives the x register and the division glyphs HarfBuzz digest "
+                                 "residues of their own when a v4 lane tags glyphs (no effect otherwise); natural keeps "
+                                 "the inventory order (a test baseline). natural needs --output-dir")
         parser.add_argument("--mul-grid", default=constants.DEFAULT_MUL_GRID, choices=constants.MUL_GRID_CHOICES,
                             help="how x multiplies (default %(default)s): register is v4's running-total register "
                                  "(research/v4-mul-register.md, D67); ripple is v3.4's row-ripple grid "
@@ -792,6 +797,37 @@ def style_for(boundary_mode, use_colr):
         raise RuntimeError(f"style_for({boundary_mode}) failed: {error}") from error
 
 
+def write_layout(stats_path, glyph_layout, layout_plan):
+    """Write the v4 layout side file (glyph_blocks.py) of a build with M or D glyphs: every tagged glyph's
+    category, and the plan (laps, residues per category, fillers); remove a stale one otherwise.
+
+    Args:
+        stats_path: the build's stats path (the side file goes beside it).
+        glyph_layout: the --glyph-layout mode.
+        layout_plan: glyph_blocks.Plan, or None (natural order).
+    """
+    try:
+        path = constants.layout_path(stats_path)
+        categories = constants.LAYOUT_STATE["categories"]
+        if not categories:
+            if os.path.exists(path):
+                os.remove(path)
+            return None
+        by_category = {}
+        for name, category in sorted(categories.items()):
+            by_category.setdefault(category, []).append(name)
+        payload = {constants.LAYOUT_KEY_MODE: glyph_layout, constants.LAYOUT_KEY_CATEGORIES: by_category}
+        if layout_plan is not None:
+            payload[constants.LAYOUT_KEY_LAPS] = layout_plan.laps
+            payload[constants.LAYOUT_KEY_RESIDUES] = layout_plan.counts
+            payload[constants.LAYOUT_KEY_FILLERS] = layout_plan.fillers
+        with open(path, "w", encoding="utf-8") as layout_file:
+            json.dump(payload, layout_file, indent=1)
+        return path
+    except Exception as error:
+        raise RuntimeError(f"write_layout({stats_path}) failed: {error}") from error
+
+
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
                tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
@@ -800,7 +836,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                div_grid=constants.DEFAULT_DIV_GRID,
                glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER,
                copy_null=constants.DEFAULT_COPY_NULL, mul_grid=constants.DEFAULT_MUL_GRID,
-               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH):
+               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH, glyph_layout=constants.DEFAULT_LAYOUT_MODE):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -831,6 +867,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             anything but the default needs a variant name.
         copy_null: constants.COPY_NULL_CHOICES, how the grid's null slots are made (research/speed-copy.md);
             anything but the default needs a variant name.
+        glyph_layout: constants.LAYOUT_MODES (v4, glyph_blocks.py): blocks (default) arranges the glyph IDs when a
+            v4 lane tags glyphs; natural keeps the inventory order and needs output_dir (a test baseline).
         mul_grid: constants.MUL_GRID_CHOICES, how x multiplies: register (default, v4's running-total register,
             research/v4-mul-register.md), v3.4's ripple grid (research/mul-ripple.md) or v3.3's csa grid; csa needs
             a variant name, ripple does not (constants.MUL_GRID_SHIPPED_NAME: it rebuilds v3.4's fonts byte for
@@ -894,8 +932,12 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                      for key, path in paths.items()}
         for path in paths.values():
             os.makedirs(os.path.dirname(path), exist_ok=True)
+        if glyph_layout != constants.DEFAULT_LAYOUT_MODE and output_dir is None:
+            raise ValueError("--glyph-layout natural needs --output-dir (it never replaces fonts/)")
+        constants.LAYOUT_STATE["mode"] = glyph_layout
         glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits, qmark=qmark_style,
                                                 div_digits=div_digits, div_trim=div_trim)
+        layout_plan = constants.LAYOUT_STATE["plan"]
         if glyph_order_mode == constants.GLYPH_ORDER_ADVANCE:
             if output_dir is None:
                 raise ValueError("--glyph-order advance needs --output-dir (it never replaces fonts/)")
@@ -1016,6 +1058,13 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
+        if layout_plan is not None:
+            # v4 glyph-ID layout (glyph_blocks.py): only a build with M or D glyphs has these keys.
+            stats["layout_laps"] = layout_plan.laps
+            stats["layout_residues"] = layout_plan.counts
+            stats["layout_fillers"] = layout_plan.fillers
+        elif constants.LAYOUT_STATE["categories"]:
+            stats["layout_mode"] = glyph_layout
         if div_grid != constants.DIV_GRID_UNIFORM:
             stats[constants.DISPLAY_KEY_DIV_GRID] = div_grid
             if div_grid == constants.DIV_GRID_SIZED:
@@ -1035,6 +1084,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         })
         with open(paths["stats"], "w", encoding="utf-8") as stats_file:
             json.dump(stats, stats_file, indent=2)
+        write_layout(paths["stats"], glyph_layout, layout_plan)
         return stats
     except Exception as error:
         raise RuntimeError(f"build_font(N={max_digits}) failed: {error}") from error
@@ -1064,7 +1114,7 @@ def main(argv=None):
                                div_grid=arguments.div_grid,
                                glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order,
                                copy_null=arguments.copy_null, mul_grid=arguments.mul_grid,
-                               mul_order_path=arguments.mul_order)
+                               mul_order_path=arguments.mul_order, glyph_layout=arguments.glyph_layout)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))
