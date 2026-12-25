@@ -368,8 +368,9 @@ MUL_SHIFT_p moves A one cell up (and retires the bottom cell as a final digit), 
 MUL_ACC_p adds r + a·b_p + carry in one right-to-left pass; MUL_REG_READ turns the finished row into the result rods and
 marks the `=` done only when every cell is final. 62 top-level lookups (112 in the font, 54 at v3.4) and 274 subtables (the grid's lookups 11 to 15
 below are the `--mul-grid ripple` build's); 6,542 glyphs. The same visible output as v3.4 on every line checked.
-A 20 × 20 product shapes 4.5 times faster (1,460 → 325 µs, MEASURED); `+` and `−` cost about 1% more and grid divisions
-4% to 12% more, because HarfBuzz's glyph digest does not skip the register lookups on a division buffer (D67).
+A 20 × 20 product shapes 4.5 times faster (1,460 → 325 µs, MEASURED). The shared v4 glyph-ID layout (`src/glyph_blocks.py`,
+research/v4-glyph-blocks.md) gives the register's glyphs digest residues of their own, so HarfBuzz skips every register lookup
+on other lines: every non-`×` line times within −5% to +1% of v3.4 (MEASURED; 6,736 glyph IDs with 194 empty fillers).
 test_coverage models the register in `tests/coverage_mul_register.py` (359,466 reachable mappings, 287,908 claimed).
 
 Since v3.0 there are 54 top-level lookups (163 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 54, `lookup_count_total` 163; v2.1 had 28 and 137; v3.4 has 54 and 165, since MUL_CARRY is gone, where v3.3 had 55 and 166). Forty-eight are

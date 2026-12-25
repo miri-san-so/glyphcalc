@@ -163,7 +163,7 @@
    "failures": []
   }
  },
- "seconds_in_process": 51.69,
+ "seconds_in_process": 65.68,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -191,15 +191,15 @@
   "mismatches": 0
  },
  "median_shaping_microseconds": {
-  "add": 291.6,
-  "sub": 77.0,
-  "mul": 106.1,
-  "div": 80.9,
-  "div_17_5": 28.8,
-  "div_22_7": 31.6,
-  "mul_grid": 336.7,
-  "mul_512": 61.8,
-  "short_add": 64.4
+  "add": 347.2,
+  "sub": 94.3,
+  "mul": 129.8,
+  "div": 97.0,
+  "div_17_5": 31.3,
+  "div_22_7": 37.1,
+  "mul_grid": 408.4,
+  "mul_512": 75.2,
+  "short_add": 75.8
  },
  "total_cases": 472033,
  "total_failures": 0,

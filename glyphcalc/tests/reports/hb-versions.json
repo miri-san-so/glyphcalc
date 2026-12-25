@@ -24,11 +24,11 @@
  "limit_percent": 25.0,
  "worst_budget": {
   "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-mul/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
-   "percent": 10.728,
+   "percent": 10.707,
    "version": "2.6.4"
   },
   "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-mul/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
-   "percent": 10.642,
+   "percent": 10.61,
    "version": "2.6.4"
   }
  },
@@ -41,10 +41,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 321570,
-    "budget": 2572560,
-    "used": 275974,
-    "percent": 10.728,
+    "gsub_bytes": 322180,
+    "budget": 2577440,
+    "used": 275973,
+    "percent": 10.707,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -208,7 +208,7 @@
      }
     ]
    },
-   "seconds": 19.37
+   "seconds": 22.61
   },
   {
    "version": "3.4.0",
@@ -218,10 +218,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 321570,
-    "budget": 20580480,
-    "used": 2017004,
-    "percent": 9.801,
+    "gsub_bytes": 322180,
+    "budget": 20619520,
+    "used": 2019568,
+    "percent": 9.794,
     "subtables": 2033,
     "subtable_percent": 12.408,
     "gsub_accepted": true,
@@ -366,7 +366,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 19.69
+   "seconds": 24.2
   },
   {
    "version": "8.0.0",
@@ -376,10 +376,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 321570,
-    "budget": 20580480,
-    "used": 1664461,
-    "percent": 8.088,
+    "gsub_bytes": 322180,
+    "budget": 20619520,
+    "used": 1667031,
+    "percent": 8.085,
     "subtables": 2033,
     "subtable_percent": 12.408,
     "gsub_accepted": true,
@@ -524,7 +524,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 19.53
+   "seconds": 23.2
   },
   {
    "version": "11.0.0",
@@ -534,10 +534,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 321570,
-    "budget": 20580480,
-    "used": 1664461,
-    "percent": 8.088,
+    "gsub_bytes": 322180,
+    "budget": 20619520,
+    "used": 1667031,
+    "percent": 8.085,
     "subtables": 2033,
     "subtable_percent": 12.408,
     "gsub_accepted": true,
@@ -682,7 +682,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 19.03
+   "seconds": 22.87
   },
   {
    "version": "14.2.1",
@@ -692,10 +692,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 321570,
-    "budget": 20580480,
-    "used": 1664461,
-    "percent": 8.088,
+    "gsub_bytes": 322180,
+    "budget": 20619520,
+    "used": 1667031,
+    "percent": 8.085,
     "subtables": 2033,
     "subtable_percent": 12.408,
     "gsub_accepted": true,
@@ -840,7 +840,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 18.89
+   "seconds": 19.66
   },
   {
    "version": "15.2.0",
@@ -850,10 +850,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 321570,
-    "budget": 20580480,
-    "used": 1676616,
-    "percent": 8.147,
+    "gsub_bytes": 322180,
+    "budget": 20619520,
+    "used": 1679186,
+    "percent": 8.144,
     "subtables": 2033,
     "subtable_percent": 12.408,
     "gsub_accepted": true,
@@ -998,7 +998,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 19.13
+   "seconds": 20.28
   },
   {
    "version": "2.6.4",
@@ -1008,10 +1008,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 324552,
-    "budget": 2596416,
-    "used": 276305,
-    "percent": 10.642,
+    "gsub_bytes": 325518,
+    "budget": 2604144,
+    "used": 276303,
+    "percent": 10.61,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -1162,7 +1162,7 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs. Strict computes in no right-to-left-script run (D41): 0 WRONG and no result required on every line, the 10 backwards-typed lines included",
     "examples": []
    },
-   "seconds": 19.35
+   "seconds": 20.09
   },
   {
    "version": "3.4.0",
@@ -1172,10 +1172,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 324552,
-    "budget": 20771328,
-    "used": 2020854,
-    "percent": 9.729,
+    "gsub_bytes": 325518,
+    "budget": 20833152,
+    "used": 2023792,
+    "percent": 9.714,
     "subtables": 2034,
     "subtable_percent": 12.415,
     "gsub_accepted": true,
@@ -1326,7 +1326,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 19.85
+   "seconds": 20.75
   },
   {
    "version": "8.0.0",
@@ -1336,10 +1336,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 324552,
-    "budget": 20771328,
-    "used": 1667565,
-    "percent": 8.028,
+    "gsub_bytes": 325518,
+    "budget": 20833152,
+    "used": 1670515,
+    "percent": 8.019,
     "subtables": 2034,
     "subtable_percent": 12.415,
     "gsub_accepted": true,
@@ -1490,7 +1490,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 19.44
+   "seconds": 20.0
   },
   {
    "version": "11.0.0",
@@ -1500,10 +1500,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 324552,
-    "budget": 20771328,
-    "used": 1667565,
-    "percent": 8.028,
+    "gsub_bytes": 325518,
+    "budget": 20833152,
+    "used": 1670515,
+    "percent": 8.019,
     "subtables": 2034,
     "subtable_percent": 12.415,
     "gsub_accepted": true,
@@ -1654,7 +1654,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 18.96
+   "seconds": 19.98
   },
   {
    "version": "14.2.1",
@@ -1664,10 +1664,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 324552,
-    "budget": 20771328,
-    "used": 1667565,
-    "percent": 8.028,
+    "gsub_bytes": 325518,
+    "budget": 20833152,
+    "used": 1670515,
+    "percent": 8.019,
     "subtables": 2034,
     "subtable_percent": 12.415,
     "gsub_accepted": true,
@@ -1818,7 +1818,7 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 18.96
+   "seconds": 20.19
   },
   {
    "version": "15.2.0",
@@ -1828,10 +1828,10 @@
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 324552,
-    "budget": 20771328,
-    "used": 1679762,
-    "percent": 8.087,
+    "gsub_bytes": 325518,
+    "budget": 20833152,
+    "used": 1682712,
+    "percent": 8.077,
     "subtables": 2034,
     "subtable_percent": 12.415,
     "gsub_accepted": true,
@@ -1982,9 +1982,9 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 20.33
+   "seconds": 20.74
   }
  ],
  "verdict": "PASS",
- "seconds": 232.57
+ "seconds": 254.6
 }

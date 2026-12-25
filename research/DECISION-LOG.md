@@ -2230,13 +2230,20 @@ packed runs, subset truncation, misread input).
   - Speed (uharfbuzz 15.0, median of 301 interleaved runs, host load about 10): 4×4 231 -> 78 µs, 9×9 500 -> 132, 20×20 1,460 -> 325
     (4.5 times faster), 1×20 422 -> 131, 20×1 231 -> 99, `123456789×987654321=` 513 -> 139, `125125*12512521=` 331 -> 102.
   - Op share of `×` (worst line): 2.6.4 38.02% (v3.4 17.03%; the gate was 50%: nested calls count there), 14.2.1 6.90% (v3.4 36.62%).
-  - **Cost on other lines:** `+` and `−` 1 to 2 µs slower (about 1%); grid division 4% to 12% slower (`3/2` 568 -> 637 µs, `20/3`
-    1,637 -> 1,701 µs; `20/1` 70 -> 72 µs). Cause (MEASURED): HarfBuzz skips a lookup only when its glyph digest misses the buffer's;
-    a grid division's buffer is large and varied, so almost every register lookup walks it (`123/45=`: 93 lookups walk the buffer, 34 in
-    v3.4; v4 with the register lookups taken out of `rlig` times exactly like v3.4). Moving the cell glyphs to the end of the glyph order brings division back but makes `+` about
-    10% slower. The digest's shift-6 mask (the 64-ID block number) is set by the front-end glyphs for every block the register
-    uses (proto-div's analysis). This is an interim cost of v4-mul only: the shared v4 glyph-ID layout (`glyph_blocks.py`, branch
-    `v4-layout`, categories F / M / D) is merged next and the lines re-timed against a gate of +3% for every non-`×` line.
+  - **Cost on other lines, before the layout:** `+` and `−` 1 to 2 µs slower (about 1%); grid division 4% to 12% slower (`3/2`
+    568 -> 637 µs). Cause (MEASURED): HarfBuzz skips a lookup only when its glyph digest misses the buffer's, and the register's
+    glyphs shared shift-6 residues ((ID >> 6) & 63) with the front-end glyphs, so 19 register lookups walked every `+` line and 61
+    walked `1000/37=`.
+  - **With the shared glyph-ID layout** (`glyph_blocks.py`, branch `v4-layout`, research/v4-glyph-blocks.md; merged here):
+    - The ×-only glyphs are M, MUL_ACC's 2,000 product cells the sub-category M/P, and the division glyphs D, giving 6,736 IDs
+      (194 fillers) and WOFF2 64,092 B (+692 B).
+    - MEASURED: no register lookup walks any of 16 non-`×` lines. time_ops against the v3.4 release fonts is −5% to +1% on every
+      non-`×` line (`1000/37=` 448 -> 445 µs, `129+871=` 69 -> 69), and the `×` lines are unchanged.
+    - Same output: check4 mul-equal and regression 0 differ, and 48,009 shapings per style identical to `--glyph-layout natural`.
+    - Without M/P, MUL_ACC's per-glyph digest checks made `7*5=` 88 µs against 46 (MEASURED).
+    - Re-run on the layout build (MEASURED): test_invariants 384 / 384 (8 sanitizer walks), test_harfbuzz 471,988 / 472,033
+      all pass, abort safety WRONG 0, cut4 399,693 cuts with 0 WRONG / MISLEADING / FALSE_MARK, hb-versions 12 / 12 (worst
+      10.71%), CoreText 3,580 / 3,580 in both styles; `--mul-grid ripple` is still v4-merge80 byte for byte.
   - GDEF: no existing glyph changes class and no mark filtering set changes; new ligatures `mBd0..9`, new mark `mZ`
     (`research/v4-mul-register.md` §4.1). test_coretext: Regular and Strict 3,580 / 3,580, streams identical to HarfBuzz.
   - test_coverage PASS in both styles: 374,306 / 374,306 reachable mappings observed, 293,005 proven unreachable of 667,311

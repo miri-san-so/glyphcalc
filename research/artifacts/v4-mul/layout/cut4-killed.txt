@@ -1,0 +1,10 @@
+[00:51:22] 20 sweeps, skipped versions [], work /var/folders/0x/1v2gwgr5429_ltw__dq0hfb00000gn/T/cut4-zt6rp1f8
+[00:51:50]   2.6.4 Regular  plain MEASURED   14505 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (28 s)
+[00:52:19]   2.6.4 Regular  ss02  MEASURED   14519 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (29 s)
+[00:52:48]   3.4.0 Regular  plain MEASURED   14505 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (29 s)
+[00:53:17]   3.4.0 Regular  ss02  MEASURED   14519 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (29 s)
+[00:53:46]   8.0.0 Regular  plain MEASURED   14505 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (29 s)
+[00:54:15]   8.0.0 Regular  ss02  MEASURED   14519 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (29 s)
+[00:54:42]  11.0.0 Regular  plain MEASURED   14505 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (27 s)
+[00:55:11]  11.0.0 Regular  ss02  MEASURED   14519 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (29 s)
+[00:57:15]  15.2.0 Regular  plain MEASURED   41245 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 11237 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (125 s)

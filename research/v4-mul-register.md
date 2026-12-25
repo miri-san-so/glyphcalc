@@ -95,6 +95,10 @@ GSUB is 4,280 B smaller. Room under the 2,048 budget: 15 (Strict 14), from 127 /
 
 ## 4. Verification (all MEASURED)
 
+Every row below was re-run on the build with the shared glyph-ID layout (§6.1), except test_coverage, which was not re-run. Its
+rules and output are unchanged: check4 passes, and 48,009 shapings per style match the natural order (INFERRED unchanged).
+Logs: `research/artifacts/v4-mul/layout/`.
+
 | Check | Result |
 |---|---|
 | check4 `mul-equal` (Regular, Strict; plain, ss01, ss02) | 4,164,991 lines, 0 differ from v3.4, 0 wrong (exhaustive 0..999 × 0..999, random 1..20-digit operands, width pairs, overflow, packed, prose, malformed, mixed contexts) |
@@ -102,13 +106,14 @@ GSUB is 4,280 B smaller. Room under the 2,048 budget: 15 (Strict 14), from 127 /
 | test_invariants | 384 / 384 (Format 2, wildcard ranges incl. MRW_LOAD in 1 range, GDEF with `mBd*` ligatures and `mZ` mark, lookup types and flags) |
 | test_harfbuzz `--exhaustive` | Regular 471,988 / 471,988, Strict 472,033 / 472,033, 0 aborts |
 | test_abort_safety | Regular 16,825 aborted shapings, Strict 16,785: WRONG 0, MISLEADING 0, FALSE_MARK 0; every long `×` line hits MUL_LOAD_A, MUL_XB_0 and MUL_ACC_0 (and place 1 for a B of 2+ digits) |
-| cut4 (HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 15.2.0; Regular, Strict; plain, ss02) | 400,849 cuts: 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; pending blocks only on 15.2.0 |
+| cut4 (HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 15.2.0; Regular, Strict; plain, ss02) | 399,693 cuts (400,849 before the layout): 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; pending blocks only on 15.2.0 |
 | measure_sanitizer_budget | 8 full walks, 12.5% (Regular and Strict; subtable cap 12.41% per walk) |
-| test_hb_versions | 12 / 12 (2.6.4 .. 15.2.0, both styles), worst sanitizer budget 10.73% (2.6.4) |
+| test_hb_versions | 12 / 12 (2.6.4 .. 15.2.0, both styles), worst sanitizer budget 10.71% (2.6.4; 10.73% before the layout) |
 | test_coretext (Apple CoreText, macOS 14) | Regular and Strict 3,580 / 3,580 against the oracle, glyph streams identical to HarfBuzz 3,571 / 3,571, `=?` marks 646 / 646 (Strict 246 / 246); worst growth ratio 63.2× Regular, 52.83× Strict (division, unchanged; limit 64×, cap 128×); `1*2=` 85 → 65 glyphs (21.25× → 16.25×) |
 | op share of `×`, worst line (rt4probe, unlimited budget, 800 length-pair lines + packed lines) | 2.6.4 **38.02%** (20 × 20 nines; v3.4 17.03%), 3.4.0 / 8.0.0 / 11.0.0 2.38%, 14.2.1 **6.90%** (six packed `9×9=`; v3.4 36.62%), 15.2.0 0.54% |
 | test_coverage | PASS both styles: 374,306 / 374,306 reachable mappings observed, 293,005 proven unreachable of 667,311 defined, 0 reachability failures, 0 wrong, 0 aborted (Regular 133,992 lines, 5,135 s; Strict 134,021 lines, 4,935 s). The register's share: 359,466 reachable, 287,908 claimed, of 647,374. v3.4: 19,392 / 19,392 of 26,289 on 115,603 lines |
-| `--mul-grid ripple` rebuild | Regular and Strict TTF and FEA identical to v4-merge80 (`cmp`) |
+| `--mul-grid ripple` rebuild | Regular, Strict and LCD TTF, WOFF2 and FEA identical to v4-merge80 19596c7 (`cmp`; no lane, so no layout) |
+| test_glyph_blocks | 17 / 17: the residue partition on the font's IDs, 194 fillers as planned, and the same glyph names and clusters as `--glyph-layout natural` on 16,003 lines × plain, ss01, ss02 (48,009 shapings per style, 0 differ) |
 
 On 2.6.4 to 11.x nested calls count against the budget, and the register makes |A|+2 of them in each SHIFT and |A|+1 in each
 XB, so its worst share there is higher than the grid's (which made none); 38% stays under the prototype's 50% gate. On 12 and
@@ -245,4 +250,7 @@ times cheaper than the grid on long products.
 
 - 15 (Strict 14) subtables of room under 2,048 is thin. The division replacement (D68) is expected to free the KDIV
   subtables (INFERRED from its plan); until it lands, any new subtable needs a matching saving.
-- The register adds 2,572 glyphs and about 3.4 KB of WOFF2.
+- The register adds 2,572 glyphs and about 3.4 KB of WOFF2; the shared layout adds 194 fillers and 0.7 KB (§3, §6.1).
+- The combined v4 font (this register plus D68's serial division on the same layout) is ESTIMATED at about 9,400 glyphs,
+  9,600 to 9,850 IDs in 3 laps and 66.8 to 67.5 KB of WOFF2 (+6.6 to +7.3 KB over v3.4's 60,192 B). It is re-measured when
+  the two lanes are merged; any big D family whose lookups walk with other D glyphs needs a sub-category like M/P.
