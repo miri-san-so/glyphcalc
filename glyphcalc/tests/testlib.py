@@ -1122,6 +1122,11 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
         if widths.divisor > 1:
             widths.div_grid = payload.get(constants.DISPLAY_KEY_DIV_GRID, constants.DEFAULT_DIV_GRID)
         widths.null_pass = constants.LOOKUP_KDIV_NULLS in payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, ())
+        # v3.4 (research/mul-ripple.md): the x grid's cell rule. A map names it only when it is not the default
+        # (ripple); a map written before v3.4 has no key, and its MUL_CARRY lookup marks v3.3's csa grid.
+        lookup_names = payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, ())
+        widths.mul_grid = payload.get(constants.DISPLAY_KEY_MUL_GRID) or (
+            constants.MUL_GRID_CSA if constants.LOOKUP_MUL_CARRY in lookup_names else constants.MUL_GRID_RIPPLE)
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error

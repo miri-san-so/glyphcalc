@@ -354,10 +354,12 @@ at a fixed distance (59 glyphs at most). `ss02` (KDIV_FORM, after CONFIRM) lays 
 
 `×` builds a soroban grid after the `=` (D43, `research/v2-multiply.md`): one row of 21 cells per digit
 of B, each cell holding its B digit and reading one digit of A and the cells of the row before it from fixed
-distances. The five MUL_* lookups add the cells up (carry-save, every cell sum at most 99), ripple the carries along
-the top row and let each of 40 result rods read its column. They are all Type 8 and make no nested calls, so
+distances. Since v3.4 four MUL_* lookups do it (`research/mul-ripple.md`): MUL_CSA adds each cell up from the digit
+of the row below and the carry of its right neighbour in the same row (every cell sum at most 99, so every row is
+resolved in that one pass), and MUL_READ lets each of 40 result rods read its column. v3.3's carry-save grid, with
+MUL_CARRY rippling the top row, is `build_font.py --mul-grid csa --variant-name NAME --output-dir DIR`. They are all Type 8 and make no nested calls, so
 HarfBuzz 2.6.4 to 11.x charge the grid nothing. The B row heads are GDEF ligatures, and the blank
-upper cells and carry-save body cells are GDEF marks, which is what keeps every read at a fixed distance.
+upper cells and the body cells after MUL_CSA are GDEF marks, which is what keeps every read at a fixed distance.
 
 Since v3.0 there are 54 top-level lookups (163 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 54, `lookup_count_total` 163; v2.1 had 28 and 137). Forty-eight are
 registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning those off does nothing, and
@@ -377,8 +379,8 @@ registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning
 | 10 | NORMALIZE | 8 | 31 | `+`, `−`: column sums to a signed digit and a carry |
 | 11 | MUL_FILL_A0 | 8, IgnoreLigatures IgnoreMarks | 10 | `×`: row 0 reads each digit of A at a fixed view distance |
 | 12 | MUL_FILL_A | 8 | 10 | `×`: every other row copies A from the row to its right |
-| 13 | MUL_CSA | 8 | 101 | `×`: carry-save cell sums, each at most 99 |
-| 14 | MUL_CARRY | 8 | 21 | `×`: ripple the carries along the top row |
+| 13 | MUL_CSA | 8 | 110 | `×`: row-ripple cell sums since v3.4 (`research/mul-ripple.md`): digit of the row below + a·b + carry of the right neighbour, each at most 99; the carry is the first glyph tested |
+| 14 | MUL_CARRY | 8 | 21 | `×`: v3.3 and `--mul-grid csa` builds only (ripple the carries along the top row); the shipped fonts have none since v3.4 |
 | 15 | MUL_READ | 8, IgnoreLigatures IgnoreMarks | 13 | `×`: rod c reads column c at distance 2N+2; the top rod reads a cell only on overflow |
 | 15a-15s | KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_QREAD, KDIV_RREAD, KDIV_EQ0 to KDIV_EQ8, KDIV_DECIDE, KDIV_STATUS, KDIV_FREAD | 8 (EXPAND 2); FILL_B IgnoreMarks; QREAD to FREAD IgnoreLigatures + a mark filtering set | 220, 20, 21, 409, 220, 20, 6 + 8 × 23, 11, 14, 171 | v3.0 `÷` by two digits (D58 draft): copy A, expand the phase blocks, fill the B rows, run the long division, read the quotient and the remainder, compare the fraction remainders, decide exact / repeating / cut, write the fraction or the cut marker |
 | 16 | LOCAL | 6 | 60 | `+`, `−`: sign of the result and the overflow flag `ovfC` (D53); `÷`: remainder transducer |
