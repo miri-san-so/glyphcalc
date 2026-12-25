@@ -5,47 +5,47 @@
   {
    "check": "1 no M or D glyph: the natural order, unchanged",
    "status": "PASS",
-   "detail": "5781 glyphs"
+   "detail": "5728 glyphs"
   },
   {
    "check": "1 synthetic plan seed 1",
    "status": "PASS",
-   "detail": "5781 glyphs -> 5787 IDs, 6 fillers, 2 laps, residues {'F': 37, 'D': 27}"
+   "detail": "5728 glyphs -> 5826 IDs, 98 fillers, 2 laps, residues {'F': 30, 'M/P': 6, 'D': 28}"
   },
   {
    "check": "1 synthetic plan seed 2",
    "status": "PASS",
-   "detail": "4404 glyphs -> 4471 IDs, 67 fillers, 2 laps, residues {'F': 28, 'M': 18, 'D': 18}"
+   "detail": "3931 glyphs -> 3996 IDs, 65 fillers, 1 laps, residues {'F': 26, 'M': 11, 'D': 7, 'M/P': 20}"
   },
   {
    "check": "1 synthetic plan seed 3",
    "status": "PASS",
-   "detail": "6311 glyphs -> 6416 IDs, 105 fillers, 2 laps, residues {'F': 21, 'M': 9, 'D': 34}"
+   "detail": "5858 glyphs -> 6155 IDs, 297 fillers, 2 laps, residues {'F': 17, 'M': 2, 'D': 18, 'M/P': 27}"
   },
   {
    "check": "1 synthetic plan seed 4",
    "status": "PASS",
-   "detail": "4993 glyphs -> 5094 IDs, 101 fillers, 2 laps, residues {'F': 13, 'M': 32, 'D': 19}"
+   "detail": "4755 glyphs -> 4847 IDs, 92 fillers, 2 laps, residues {'F': 15, 'M': 27, 'M/P': 9, 'D': 13}"
   },
   {
    "check": "1 synthetic plan seed 5",
    "status": "PASS",
-   "detail": "6257 glyphs -> 6343 IDs, 86 fillers, 2 laps, residues {'F': 27, 'M': 19, 'D': 18}"
+   "detail": "6027 glyphs -> 6087 IDs, 60 fillers, 2 laps, residues {'F': 21, 'M': 17, 'M/P': 12, 'D': 14}"
   },
   {
    "check": "1 synthetic plan seed 6",
    "status": "PASS",
-   "detail": "8036 glyphs -> 8127 IDs, 91 fillers, 2 laps, residues {'F': 30, 'M': 24, 'D': 10}"
+   "detail": "8255 glyphs -> 8478 IDs, 223 fillers, 3 laps, residues {'F': 21, 'M': 22, 'D': 5, 'M/P': 16}"
   },
   {
    "check": "1 synthetic plan seed 7",
    "status": "PASS",
-   "detail": "5351 glyphs -> 5398 IDs, 47 fillers, 2 laps, residues {'F': 30, 'M': 9, 'D': 25}"
+   "detail": "5699 glyphs -> 5762 IDs, 63 fillers, 2 laps, residues {'F': 33, 'M': 11, 'D': 10, 'M/P': 10}"
   },
   {
    "check": "1 synthetic plan seed 8",
    "status": "PASS",
-   "detail": "6610 glyphs -> 6669 IDs, 59 fillers, 2 laps, residues {'F': 35, 'M': 6, 'D': 23}"
+   "detail": "5781 glyphs -> 5910 IDs, 129 fillers, 2 laps, residues {'F': 20, 'M': 6, 'D': 21, 'M/P': 17}"
   },
   {
    "check": "2 arranged order: HarfBuzz skips the M and D lookups on an F line",

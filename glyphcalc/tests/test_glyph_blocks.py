@@ -6,7 +6,7 @@ Usage:
 
 Checks:
   1. Synthetic plans: with no M or D glyph the order is unchanged; otherwise every shift-6 residue
-     ((glyph ID >> 6) & 63, counted modulo 4,096) holds glyphs of one category only, .notdef stays glyph 0,
+     ((glyph ID >> 6) & 63, counted modulo 4,096) holds glyphs of one category (or sub-category, "M/P") only, .notdef stays glyph 0,
      each category keeps its natural order (junction runs excepted), protected spans stay consecutive IDs,
      a junction's two runs are adjacent IDs, and the fillers stay under one block per category and lap.
   2. HarfBuzz digest skips on a synthetic font: three lookups that cover only F, M or D glyphs. Shaping an
@@ -137,7 +137,7 @@ def synthetic_case(seed):
         families = []
         for index in range(rng.randint(20, 40)):
             size = rng.randint(10, 400)
-            category = rng.choice((FRONT, FRONT, MUL, DIV))
+            category = rng.choice((FRONT, FRONT, MUL, DIV, MUL + constants.LAYOUT_SUBCATEGORY_SEPARATOR + "P"))
             family = [f"s{seed}g{index}_{member}" for member in range(size)]
             families.append((category, family))
             names += family
@@ -406,14 +406,14 @@ def check_built_fonts(results, font_dir):
                 continue
             shared = {value: sorted(owners) for value, owners in glyph_blocks.residue_owners(order, categories).items()
                       if len(owners) > 1}
-            counted = {category: sum(1 for name in order if glyph_blocks.category_of(categories, name) == category
-                                     and not glyph_blocks.is_filler(name))
+            counted = {category: sum(1 for name in order if not glyph_blocks.is_filler(name)
+                                     and glyph_blocks.top_category(glyph_blocks.category_of(categories, name)) == category)
                        for category in constants.LAYOUT_CATEGORIES}
             passed = (same_count and not shared and order[0] == constants.NOTDEF
                       and fillers == layout[constants.LAYOUT_KEY_FILLERS] == stats.get("layout_fillers"))
             owners = glyph_blocks.residue_owners(order, categories)
-            residues = {category: sum(1 for value in owners if owners[value] == {category})
-                        for category in constants.LAYOUT_CATEGORIES}
+            labels = sorted({label for value in owners for label in owners[value]})
+            residues = {label: sum(1 for value in owners if owners[value] == {label}) for label in labels}
             record(results, f"3 [{style}] residue partition on the font's glyph IDs", passed,
                    f"{len(order)} IDs, glyphs per category {counted}, residues per category {residues}, "
                    f"{fillers} fillers, {layout[constants.LAYOUT_KEY_LAPS]} laps"

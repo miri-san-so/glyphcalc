@@ -18,6 +18,12 @@ a category's interval when its stream is shorter than the interval, or where a c
 .notdef stays at ID 0 (F comes first). With no M or D glyph the natural order is returned unchanged, so older
 builds stay byte for byte the same.
 
+Sub-categories ("M/P": category M, sub-block P) get residues of their own inside their category's share. The
+lookup-level skip only needs F, M and D apart, but inside a lookup that does walk, HarfBuzz checks every buffer
+glyph against the lookup's digest (and each subtable's) before its coverage search; a 2,000-cell family packed
+into all of M's residues lets every other M glyph pass those checks (v4-mul: 9,777 subtable checks on `7*5=`
+against 968 in the natural order, emulated; 46 -> 88 us MEASURED). A lane splits such a family off.
+
 Junctions keep one wildcard class in a single ID range across a category boundary: the left run ends the left
 category's stream at the end of its interval in the last lap, and the right run starts the right category's
 segment in that lap, so the two runs are adjacent IDs (MUL_LOAD_A's wildcard pad .. eqX, D67).
@@ -82,6 +88,18 @@ def category_of(categories, name):
         return categories.get(name, FRONT)
     except Exception as error:
         raise RuntimeError(f"category_of({name}) failed: {error}") from error
+
+
+def top_category(label):
+    """Return the category of a label: "M" for "M" and for the sub-category "M/P".
+
+    Args:
+        label: a category or sub-category label.
+    """
+    try:
+        return label.split(constants.LAYOUT_SUBCATEGORY_SEPARATOR, 1)[0]
+    except Exception as error:
+        raise RuntimeError(f"top_category({label}) failed: {error}") from error
 
 
 def is_active(names, categories):
@@ -295,7 +313,9 @@ def plan_layout(names, categories, protected=(), junctions=()):
             return None
         present = {category_of(categories, name) for name in names}
         known = [category for category in constants.LAYOUT_CATEGORIES if category in present]
-        known += sorted(present - set(known))
+        known += sorted(present - set(known), key=lambda label: (constants.LAYOUT_CATEGORIES.index(top_category(label))
+                                                                 if top_category(label) in constants.LAYOUT_CATEGORIES
+                                                                 else len(constants.LAYOUT_CATEGORIES), label))
         streams = category_streams(names, categories, known)
         span_of = {}
         for span_id, span in enumerate(protected):

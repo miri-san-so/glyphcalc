@@ -39,6 +39,15 @@ Each lane tags its glyphs: **F** (front end and ordinary, the default), **M** (t
 - With no M or D glyph the natural order is returned unchanged: a v4-merge80 build (and `--mul-grid ripple`
   with the grid division) is byte for byte the same (MEASURED with `cmp`: Regular and Strict TTF and FEA, and the
   Regular WOFF2, against v4-merge80, `SOURCE_DATE_EPOCH=1798000000`).
+- **Sub-categories** (`"M/P"`: category M, sub-block P) get residues of their own inside the category's share
+  (`glyph_blocks.top_category("M/P") == "M"`). F | M | D apart is enough for the lookup-level skip, but inside a
+  lookup that does walk HarfBuzz checks each buffer glyph against the lookup's digest, then each subtable's,
+  before the coverage search. A big family packed into all of a category's residues lets every other glyph of
+  that category pass those checks. On v4-mul, MUL_ACC's 2,000 product cells (`mP*`, `mL*`; 10 subtables)
+  filled all 28 M residues: 9,777 subtable checks of non-covered glyphs on `7*5=` (`mZ` most of them) against
+  968 in the natural order (emulated), and `7*5=` went from 46 to 88 us (MEASURED). Tagging those cells `M/P`
+  brings it back to 935 (emulated) for +120 fillers. A lane should split off any family of more than about
+  one lap's block of residues whose lookups walk with other glyphs of the same category in the buffer.
 - The division glyphs of the one-digit division and of the grid are tagged D whenever the layout is active
   (`glyph_inventory.division_layout_categories`): without that, the ÷ front-end lookups would share residues with
   `+` lines after the reorder (§4).
@@ -52,7 +61,8 @@ plan = glyph_blocks.plan_layout(names, categories, protected, junctions)   # .or
 glyph_blocks.check_partition(order, categories)                             # raises on a shared residue
 ```
 
-- `names`: the inventory's glyph names in natural order; `categories`: `{name: "M" | "D"}` (untagged = `F`);
+- `names`: the inventory's glyph names in natural order; `categories`: `{name: "M" | "D" | "M/<sub>" |
+  "D/<sub>"}` (untagged = `F`);
   `protected`: name tuples (consecutive in `names`); `junctions`: `(left category, left run, right category,
   right run)` with the right category directly after the left in residue order.
 - Lanes plug in through `glyph_inventory.layout_lane_modules()`: a lane module has
@@ -75,4 +85,7 @@ glyph_blocks.check_partition(order, categories)                             # ra
 4. With `--natural-dir`: the same glyph names and clusters as the `--glyph-layout natural` build on a corpus
    (exhaustive 0..39 for each of the seven operators, random lines, chains, decimals, prose), plain, ss01, ss02.
 
-Results: {{RESULTS}}
+Results (MEASURED):
+- v4-layout (no lane): 14 / 14 (checks 1 to 3); Regular, Strict and LCD TTF, WOFF2 and FEA byte for byte
+  v4-merge80's (19596c7, `SOURCE_DATE_EPOCH=1798000000`).
+- v4-mul with the register lane: see research/v4-mul-register.md (the lane, the gate and the timings).
