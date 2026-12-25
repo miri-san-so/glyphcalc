@@ -49,6 +49,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bead_glyphs  # noqa: E402
 import constants  # noqa: E402
+import div_serial  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines as outlines  # noqa: E402
 import gsub_compact  # noqa: E402
@@ -705,7 +706,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
                                                 effective_copy_null(div_digits, div_trim, copy_null))
         # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
         short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
-        grid_statistics = {} if div_digits is None else {
+        grid_statistics = {} if div_digits is None else div_serial.statistics(max_digits) if constants.serial_path() else {
             "growth_ratio_div_shortest": div_growth_ratio(max_digits, div_digits, 1, div_trim),
             "growth_ratio_div_widest": div_growth_ratio(max_digits, div_digits, max_digits, div_trim),
             # Glyphs in one grid rule (backtrack + input + lookahead): KDIV_RREAD 2N+K+3, KDIV_FREAD's marker

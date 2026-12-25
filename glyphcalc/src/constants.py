@@ -864,6 +864,9 @@ DISPLAY_PENDING_CUT = "\u22ef"     # decoded text of the sealed marker (one pend
 # Oracle form of a divisor of 2..K digits (testlib): exact decimal when the expansion ends or repeats
 # within KDIV_FRACTION_DIGITS digits, else those digits truncated plus CHAR_ELLIPSIS.
 DIVISION_FORM_CUT = "cut"
+# v4 serial division (D68, decisions J1, J2, J5): a typed divisor of 4..20 digits shows the exact decimal when it ends
+# within SERIAL_FRACTION_PLACES digits (no bars), else those digits truncated plus CHAR_ELLIPSIS.
+DIVISION_FORM_LONG = "long"
 LOOKUP_KDIV_FORM = "KDIV_FORM"      # ss02 only, between CONFIRM and PAD: kdEq -> kdEqR
 LOOKUP_KDIV_EQ_PREFIX = "KDIV_EQ"   # KDIV_EQ0 (r_j = 0?), KDIV_EQ1 .. KDIV_EQ8 (r_j = r_{j-p}?)
 LOOKUP_KDIV_DECIDE = "KDIV_DECIDE"

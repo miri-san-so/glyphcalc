@@ -1,0 +1,130 @@
+# v4 serial long division (D68): divisors of 2..20 digits on one register
+
+Branch `v4-div`, from `v4-merge80` `19596c7`. v4 work in progress, not merged, not released. Decision D68 in `DECISION-LOG.md`.
+Labels: MEASURED (run on this machine), ESTIMATE (argued), INFERRED (follows from a measurement plus an argument).
+Code: `glyphcalc/src/div_serial.py` (new); small hooks in `gsub_program.py` (`division()`), `glyph_inventory.py` (`division_module()`),
+`constants.py` (`SERIAL_*`, `serial_lookups()`, `top_level_lookups`) and `build_font.py` (`--div-path`).
+
+## What the user decided (J1..J7)
+
+| Typed divisor | Plain | `ss02` |
+|---|---|---|
+| 1 digit | D55, unchanged | D55, unchanged |
+| 2..3 digits | v3.4's display: the exact decimal with the repetend barred when it ends or repeats within 8 digits, else 8 cut digits and the marker | `q r rem` (v3.4) |
+| 4..20 digits | the exact decimal when it ends within 8 fraction digits (`1/1250=0.0008`, no marker); else 8 truncated digits and the cut marker (`1/1234=0.00081037…`, `0.00000000…` when they are all 0); no repetend bars; a remainder of 0 shows the integer | `q r rem` |
+| all zeros, any length up to 20 | E | E |
+| more than 20 (leading zeros count) | nothing | nothing |
+
+A 4..20-digit typed divisor computes by value (`1/0001=1`). The style follows the typed length (`12/012=1` uses the 2..3-digit style).
+`=?` is unchanged.
+
+## The machine
+
+The grid built one row of cells per dividend digit and per trial (K grid). The serial path keeps one long-division register of
+|B| + 1 cells and walks it through 28 places (20 integer, 8 fraction), all inside one cluster after the `=`.
+
+1. **Front end.** TAG tags `=` of `A / B` with b = 2..20 typed digits of B as `kdEqT{b}` (one rule per length; a 21st digit leaves
+   the operator outside every context, so nothing is tagged). CONFIRM confirms B's digits left to right (first digit, zero so far,
+   confirmed) and the `=` as `kdEq{b}`, or `kdEq0` for B = 0 (E). Under `ss02` KDIV_FORM turns `kdEq{b}` into `kdEqR{b}`.
+   PAD_OPERANDS keeps the grid's KDIV_UNPAD_A, so A is not padded. PAD spawns, after the `=`:
+   `kstk0 X x 21 [queue of 28 places] end`, plus marks: the snapshot groups of phases 0..8 (2..3 digits, plain), the point and
+   marker positions (4..20 digits, plain), or the `r` position (`ss02`).
+2. **Loads.** KS_LOADB: raw cell X_k reads divisor digit 21 - k at a fixed distance of 23 glyphs (the operator gives B's leading 0;
+   a cell beyond it reads nothing and KS_DELX deletes it). KS_LOADA: integer queue glyph j reads dividend digit 20 - j. KS_NLOAD makes
+   the register cells. Each register cell is (own divisor digit b_i, its right neighbour's b_{i-1}, value), so every digit of 5B, 2B and B
+   is local (carry-free).
+3. **Walk, per place p = 1..28.** KS_SLIDE{p}: the register moves one glyph right; its top cell becomes quotient slot p, the queue head
+   joins at the bottom. Then four trials, 5B, 2B, 2B, B: KS_RIPPLE{p}_{i} (Type 8) ripples the borrow; KS_COMMIT{p}_{i} adds the
+   weight to the slot and applies the trial when the top cell does not borrow. After place 20 + j (2..3-digit divisors, plain)
+   KS_SNAP{j} copies the remainder r_j into phase j's holders.
+4. **Readout.** KS_LZ and KS_FIN find the remainder's leading zeros and whether it is 0. For 2..3 digits, v3.4's KDIV_EQ0..8 /
+   DECIDE / STATUS logic runs on the snapshots (KS_EQ0..8, KS_DECIDE, KS_STATUS): r_j = 0, r_j = r_{j-s}, first event, the status of
+   each fraction slot. KS_SHOW turns slots, point, marker, `r` and remainder cells into hidden final glyphs. KS_DELM removes the machine.
+5. **Completion proof.** Every one of the 280 gated passes advances the token `kstk` right after the `=`; only KS_DELM, the last pass,
+   removes it, and only at its final value. SEAL seals from the `=` rightwards and is blocked while the token sits there, so a run cut
+   anywhere before KS_DELM seals nothing (fail-closed): the shorter-run question of step A has a structural answer.
+
+## Speed
+
+### Step A gate (prototype, MEASURED unless marked)
+
+| Gate | Need | Result | |
+|---|---|---|---|
+| `1000/37=` all-in | <= 473 us (v3.4 + 10%) | prototype 326 us plain, 308 us `ss02` (v3.4 436 / 422 us in the same run); all-in ESTIMATE 348 us | GO |
+| 2..3-digit lines on HarfBuzz 2.6.4 | <= 80% of the budget | 35.3% plain (`88888888888/109=`, 361 ops), 27.1% `ss02` | GO |
+| Gate 1 correctness | 0 failures | 990,000 exhaustive lines (A 0..999 x B 10..999), 634 edge, 6,000 random: 0 failures | GO |
+| Gate 5 cut-short safety | 0 failures | 36,022 shapings on 6 engines: 0 WRONG / MISLEADING / FALSE_MARK (2,451 PENDING, 15.2 only) | GO |
+
+The planned "run only |A| + 8 places" was measured as a dormant register over the dividend's leading zeros: 435 us against 421 us
+without it (MEASURED). The cost is per glyph and per lookup, not the trial work, so it was dropped. What made the prototype fast:
+the loads read at distance 22 instead of 65 / 86 (the rods are marks, the cells ligatures), a ready queue head (only the head sits in
+SLIDE's cell subtables), no blank rods.
+
+### The HarfBuzz digest and the glyph layout
+
+HarfBuzz skips a lookup when the digest of its coverage misses the digest of the glyphs in the buffer. One part of the digest keys on
+the glyph ID's 64-ID block mod 64 (shift 6). The first production build appended the 3,500 machine glyphs after the shipped ones; they
+filled almost every block number, so no serial pass was ever skipped and every line got slower (`12+34=` 56 -> 182 us; HarfBuzz skipped
+7 of 309 lookups; MEASURED).
+
+The builder now places the machine glyphs (`div_serial.place_entries`) only at IDs whose block number (mod 64) no other glyph uses:
+blocks 51..63 after the shipped glyphs and the same block numbers in the next 4,096-ID periods, plus 2..7, because IDs 128..511 hold only
+cmap glyphs of other scripts (checked by name at build time; a 6,000-line ASCII corpus touched 44 block numbers, none of them, MEASURED).
+The front-end glyphs (B digits, `=` forms, never the first glyph of a serial pass) and then empty zero-advance fillers `ksgap{n}` take
+the IDs in between. Cost: 12,648 glyphs instead of 6,810; TTF 732 KB (v4-merge80 497 KB), WOFF2 72.0 KB (60.0 KB); subtables unchanged.
+`test_invariants` check 2 "serial digest" guards the property structurally (no serial pass starts at a glyph in a block another glyph
+uses). A line with Greek, Cyrillic, Devanagari or other script digits touches blocks 2..7 and loses the skip on that line (slower, not
+wrong).
+
+### Production (MEASURED, uharfbuzz 0.57, median of 151 shapings after 20 warm-up, interleaved)
+
+| Line | v3.4 | v4-div |
+|---|---|---|
+| `1000/37=` plain / `ss02` | 464 / 434 us | 421 / 332 us |
+| `12/34=` plain / `ss02` | 428 / 385 | 413 / 324 |
+| `123/456=` plain / `ss02` | 569 / 508 | 447 / 344 |
+| `1/1234=` plain / `ss02` | (no result) | 348 / 341 |
+| `12345678901234567890/12345678901234567891=` | (no result) | 625 / 567 |
+| `1/7=` | 21.0 | 21.7 |
+| `12+34=` | 55.7 | 56.7 |
+| `123456*789=` | 187.2 | 188.0 |
+| `hello world` | 1.3 | 1.8 |
+
+HarfBuzz skips 287 of the 309 lookups it starts on `12+34=` (MEASURED, message callback).
+
+## Size
+
+| | v4-merge80 | v4-div |
+|---|---|---|
+| Subtables Regular / Strict | 1,921 / 1,922 | **1,609 / 1,610** (cap for the x merge: 1,880 / 1,881) |
+| Lookups | 109 | 370 (315 top level) |
+| Glyphs | 3,970 | 12,648 (3,588 serial, about 5,860 fillers) |
+| TTF Regular | 497,144 | 731,860 |
+| WOFF2 Regular | 59,984 | 71,956 |
+
+Growth (peak glyphs / typed characters): 18.4x at worst (`1/10=`; ESTIMATE from the spawn formula, `div_serial.growth_ratio`,
+in `build/*.stats.json`), against the 64x target.
+
+## The flag
+
+`build_font.py --div-path {serial,grid}`, default `serial`. `--div-path grid` builds v4-merge80's grid: with `SOURCE_DATE_EPOCH=1798000000`
+it rebuilds the v4-merge80 TTF and WOFF2 of all three styles byte for byte (MEASURED). The display map names the path (`div_path`) only
+for a serial build, so a grid build's map is unchanged.
+
+## Verification
+
+(Filled in as the runs finish; all MEASURED.)
+
+- `test_invariants`: 441/441 pass (with `--skip-sanitizer`).
+- `test_harfbuzz --exhaustive`: Regular 471,988/471,988, Strict 472,033/472,033, 0 aborts. The testlib oracle has the 4..20-digit display
+  (`testlib.long_decimal_quotient`) and takes divisors of up to 20 typed digits, so the length-pair suite covers |B| = 1..20.
+
+## Tests changed (no check weakened)
+
+- `testlib.py`: `load_display_map` reads `div_path`; a serial map gives K = 20 and sets `constants.KDIV_PATH_STATE`; the oracle form
+  `DIVISION_FORM_LONG` for 4..20 typed digits.
+- `test_invariants.py`: serial pass types and flags, serial mark filtering sets (`check_serial_views`), the serial GDEF name patterns, the
+  serial long-read range limits (measured), the digest check (`check_serial_digest`), and the font / map agreement on the path (0d).
+- `test_coretext.py`: the growth check takes the HarfBuzz peak too (the serial machine deletes glyphs, so the final count is no longer
+  the peak) and adds the shortest 4- and 20-digit divisions.
+- `test_coverage.py`, `coverage_unreachable.py`, new `coverage_serial.py`: the serial path's coverage model.

@@ -761,6 +761,37 @@ def spawn(mode, width):
         raise RuntimeError(f"spawn({mode}, {width}) failed: {error}") from error
 
 
+def growth_ratio(dividend_digits):
+    """Return the worst growth (peak glyphs / typed characters) of a serial division with a dividend of
+    ``dividend_digits`` digits, over every typed divisor length 2..20 and both forms (plain, ss02). The peak is
+    right after PAD (the walk only rewrites and deletes): the typed line plus the spawn.
+
+    Args:
+        dividend_digits: |A|.
+    """
+    try:
+        worst = 0.0
+        for width in divisor_widths():
+            typed = dividend_digits + 1 + width + 1
+            for mode in (MODE_PLAIN, MODE_REMAINDER):
+                worst = max(worst, (typed + len(spawn(mode, width))) / typed)
+        return round(worst, 2)
+    except Exception as error:
+        raise RuntimeError(f"growth_ratio({dividend_digits}) failed: {error}") from error
+
+
+def statistics(max_digits):
+    """Return the serial path's build statistics: the worst growth of the shortest and the widest dividend.
+
+    Args:
+        max_digits: N.
+    """
+    try:
+        return {"growth_ratio_div_shortest": growth_ratio(1), "growth_ratio_div_widest": growth_ratio(max_digits)}
+    except Exception as error:
+        raise RuntimeError(f"statistics failed: {error}") from error
+
+
 # ---------------------------------------------------------------------------
 # Classes
 # ---------------------------------------------------------------------------

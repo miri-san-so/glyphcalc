@@ -2199,3 +2199,19 @@ packed runs, subset truncation, misread input).
   Same glyph and advance streams as v3.4 on 480,000 shapings (0 differences); invariants, HarfBuzz (both styles), Regular abort safety
   (WRONG 0), sanitizer budget (8 walks, 12.5%) and the six-version matrix all pass. `test_coverage` was not run; its model gives identical top-level mappings.
 - **Status:** v4 work in progress, not merged, not released. The KDIV_QREAD part goes away when v4 removes the division grid.
+
+## D68. v4 serial long division: divisors of 2..20 digits on one register (v4 work in progress)
+- **Source:** branch `v4-div` from `v4-merge80` `19596c7`; `research/v4-div-serial.md`; the user's choices J1..J7 (listed in `research/v4-div-serial.md`);
+  the step A gate on the prototype (GO). Multiplication's rebuild is D67.
+- **Decision:** replace the K grid for typed divisors of 2..20 digits with one long-division register of |B| + 1 cells, 28 places
+  (20 integer, 8 fraction), trials 5B, 2B, 2B, B per place (`glyphcalc/src/div_serial.py`); keep D55's one-digit path. 2..3-digit divisors
+  keep v3.4's display (EQ / DECIDE / STATUS on snapshots of the last nine remainders); 4..20 digits show the exact decimal when it ends
+  within 8 digits, else 8 truncated digits and the cut marker, without bars; a remainder of 0 shows the integer; B = 0 shows E; a 21st
+  divisor digit shows nothing. A completion token right after `=`, advanced by each of the 280 passes and removed only by the last,
+  blocks SEAL until the walk is complete (fail-closed). The "|A| + 8 places only" idea was measured and dropped (slower: 435 against
+  421 us). `build_font.py --div-path {serial,grid}`, default serial; grid rebuilds v4-merge80 byte for byte.
+- **Layout rule:** the machine glyphs sit only in HarfBuzz digest blocks (64-ID block mod 64) that no other glyph uses, with empty
+  fillers in between, so lines without a long division skip every serial pass (before: `12+34=` 56 -> 182 us; after 56.7 us; MEASURED).
+- **Result (MEASURED):** Regular 1,609, Strict 1,610 subtables (cap 1,880 / 1,881); 12,648 glyphs; `1000/37=` 421 us (v3.4 464).
+  Verification in `research/v4-div-serial.md`.
+- **Status:** v4 work in progress, not merged, not released.
