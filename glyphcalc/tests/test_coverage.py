@@ -47,6 +47,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import coverage_div  # noqa: E402
+import coverage_serial  # noqa: E402
 import coverage_reach  # noqa: E402
 import coverage_unreachable  # noqa: E402
 import test_harfbuzz  # noqa: E402
@@ -353,6 +354,10 @@ class LookupObserver:
             self.buffer = None
             self.last_snapshot = None
             self.pending = {}
+            # v4 serial division: SIMPLE deletions (a run of machine glyphs that became nothing, next to the
+            # token that advanced) are attributed glyph by glyph even when the first glyph's own mapping explains
+            # the run's output (see split_observed); False keeps main's and the grid's attribution.
+            self.split_known_first = constants.LOOKUP_SERIAL_DELX in (lookup_names or {}).values()
         except Exception as error:
             raise RuntimeError(f"LookupObserver init failed: {error}") from error
 
@@ -410,7 +415,7 @@ class LookupObserver:
                 return
             before_names = [self.glyph_order[glyph_id] for glyph_id in before_run]
             after_names = tuple(self.glyph_order[glyph_id] for glyph_id in after_run)
-            if (before_names[0], after_names) in defined_mappings:
+            if not self.split_known_first and (before_names[0], after_names) in defined_mappings:
                 return
             pieces = split_run(before_names, after_names, defined_mappings)
             if pieces is None:
@@ -488,7 +493,11 @@ def collect_lines(style, arguments, max_digits, tier1_digits=None):
             collected.extend((suite_name, text) for text in lines)
         collected.extend((SUITE_REACH, text) for text in coverage_reach.reach_lines(
             max_digits, test_harfbuzz.sentinel_prefix(boundary), arguments.seed, tier1_digits))
-        if getattr(max_digits, "divisor", 1) > 1:
+        if getattr(max_digits, "div_path", None) == constants.DIV_PATH_SERIAL:
+            # v4: the serial long-division path (no K grid): its model's witness lines (coverage_serial.py).
+            collected.extend((coverage_serial.SUITE_SERIAL, text) for text in coverage_serial.serial_lines(
+                test_harfbuzz.sentinel_prefix(boundary)))
+        elif getattr(max_digits, "divisor", 1) > 1:
             collected.extend((coverage_div.SUITE_GRID, text) for text in coverage_div.grid_lines(
                 max_digits, test_harfbuzz.sentinel_prefix(boundary)))
         return collected

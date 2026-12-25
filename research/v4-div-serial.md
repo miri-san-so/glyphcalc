@@ -119,6 +119,18 @@ for a serial build, so a grid build's map is unchanged.
 - `test_harfbuzz --exhaustive`: Regular 471,988/471,988, Strict 472,033/472,033, 0 aborts. The testlib oracle has the 4..20-digit display
   (`testlib.long_decimal_quotient`) and takes divisors of up to 20 typed digits, so the length-pair suite covers |B| = 1..20.
 
+## Skip-one (one lookup refused through the message callback; no engine does this, it is a model)
+
+MEASURED with `research/artifacts/v4-div/skip_one.py` on `1000/37=`, `22/70=`, `1/7=`, `1/1234=`, plain and `ss02`, Regular, v3.4 against
+v4-div, every top-level lookup skipped in turn:
+
+- **Same as v3.4:** skipping REVEAL leaves the sealed result as D50 pending blocks; skipping KDIV_FORM under `ss02` shows the plain
+  decimal (`1000/37=27.0̅2̅7̅` instead of `27r1`; also `1/1234=0.00081037…` instead of `0r1` on the new path); D55's one-digit path
+  (REMAINDER, REMFORM_JOIN, REMFORM_SPLIT) is untouched. These are v3.4 behaviours and were not changed, as instructed.
+- **Better than v3.4:** v3.4's grid showed a wrong-looking result when one of KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_FREAD,
+  KDIV_RREAD or one KDIV_EQ pass was skipped (`1000/37=0`, `27`, `27.0̅2̅7̅0̅2̅7̅`). With the serial path, skipping any of the 280 serial passes
+  shows no result (the token never reaches its final value, so SEAL seals nothing).
+
 ## Tests changed (no check weakened)
 
 - `testlib.py`: `load_display_map` reads `div_path`; a serial map gives K = 20 and sets `constants.KDIV_PATH_STATE`; the oracle form
