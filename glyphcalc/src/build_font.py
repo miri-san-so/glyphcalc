@@ -53,6 +53,7 @@ import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines as outlines  # noqa: E402
 import gsub_compact  # noqa: E402
 import gsub_program  # noqa: E402
+import mul_register  # noqa: E402
 import segment_glyphs  # noqa: E402
 
 # Default build: (style, boundary mode, COLR layers).
@@ -133,8 +134,9 @@ def parse_arguments(argv=None):
                             help="EXPERIMENT (research/v3-size.md): `advance` puts every glyph with a horizontal "
                                  "advance first, so hmtx / vmtx need long metrics only for them. Needs --output-dir")
         parser.add_argument("--mul-grid", default=constants.DEFAULT_MUL_GRID, choices=constants.MUL_GRID_CHOICES,
-                            help="the x grid's cell rule (research/mul-ripple.md; default %(default)s): ripple adds the "
-                                 "right neighbour's carry in the same row (no MUL_CARRY); csa is v3.3's carry-save grid. "
+                            help="how x multiplies (default %(default)s): register is v4's running-total register "
+                                 "(research/v4-mul-register.md, D67); ripple is v3.4's row-ripple grid "
+                                 "(research/mul-ripple.md); csa is v3.3's carry-save grid. "
                                  "Anything but the default needs --variant-name")
         parser.add_argument("--mul-order", default=constants.DEFAULT_MUL_ORDER_PATH,
                             help="JSON list of ripple MUL_CSA rule keys, most frequent first (research/mul-ripple.md "
@@ -829,8 +831,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             anything but the default needs a variant name.
         copy_null: constants.COPY_NULL_CHOICES, how the grid's null slots are made (research/speed-copy.md);
             anything but the default needs a variant name.
-        mul_grid: constants.MUL_GRID_CHOICES, the x grid's cell rule (research/mul-ripple.md): ripple (default) or
-            v3.3's csa; anything but the default needs a variant name.
+        mul_grid: constants.MUL_GRID_CHOICES, how x multiplies: register (default, v4's running-total register,
+            research/v4-mul-register.md), v3.4's ripple grid (research/mul-ripple.md) or v3.3's csa grid; anything
+            but the default needs a variant name.
         mul_order_path: JSON list of ripple MUL_CSA rule keys (default constants.DEFAULT_MUL_ORDER_PATH, the shipped
             order), or None for the fixed default order; anything but the default needs a variant name.
     """
@@ -853,6 +856,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         constants.KDIV_GRID_STATE["mode"] = div_grid
         constants.MUL_GRID_STATE["mode"] = mul_grid
         constants.MUL_GRID_STATE["order"] = load_mul_order(mul_order_path)
+        constants.MUL_GRID_STATE["digits"] = max_digits
         if variant_name is None:
             if mul_grid != constants.DEFAULT_MUL_GRID:
                 raise ValueError("a non-default --mul-grid needs --variant-name (it never makes a shipped-name font)")
@@ -932,11 +936,20 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         compile_started = time.perf_counter()
         addOpenTypeFeaturesFromString(builder.font, fea_text, tables=["GSUB", "GDEF"])
         compile_seconds = time.perf_counter() - compile_started
+        top_level_names = constants.top_level_lookups(tier1_digits, qmark_style, div_digits,
+                                                      effective_copy_null(div_digits, div_trim, copy_null))
+        if mul_grid == constants.MUL_GRID_REGISTER:
+            # v4 (D67): fail on a silent format 3 fallback of feaLib in the register's class-context lookups.
+            mul_register.check_compiled(builder.font, top_level_names, max_digits, check_budget=False)
         compacted = {}
         if compact_gsub != constants.COMPACT_OFF:
             kinds = {constants.COMPACT_ALL: gsub_compact.MERGE_KINDS,
                      constants.COMPACT_V3: gsub_compact.MERGE_KINDS_V3}.get(compact_gsub, (gsub_compact.MERGE_REVERSE,))
             compacted = gsub_compact.compact_gsub(builder.font, kinds)
+        mul_subtables = None
+        if mul_grid == constants.MUL_GRID_REGISTER:
+            # v4 (D67): format 2 still, and the x lane inside constants.MULR_SUBTABLE_BUDGET (fails the build).
+            mul_subtables = mul_register.check_compiled(builder.font, top_level_names, max_digits)
         wrapped_count = wrap_lookups_in_extension(builder.font)
         if boundary_mode == constants.BOUNDARY_STRICT:
             disable_rtl_scripts(builder.font)
@@ -995,6 +1008,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if copy_null != constants.DEFAULT_COPY_NULL:
             stats[constants.DISPLAY_KEY_COPY_NULL] = copy_null
         stats[constants.DISPLAY_KEY_MUL_GRID] = mul_grid
+        if mul_subtables is not None:
+            stats[constants.DISPLAY_KEY_MUL_SUBTABLES] = mul_subtables
         if mul_grid == constants.MUL_GRID_RIPPLE:
             stats[constants.DISPLAY_KEY_MUL_ORDER] = gsub_program.ordered_ripple_keys(constants.MUL_GRID_STATE["order"])
         if compact_gsub != constants.COMPACT_OFF:

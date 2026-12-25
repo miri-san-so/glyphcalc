@@ -134,6 +134,7 @@ import bead_glyphs
 import constants
 import div_grid
 import glyph_inventory as inventory
+import mul_register
 
 DIGITS = inventory.DIGIT_VALUES
 NONZERO = inventory.NONZERO_DIGITS
@@ -436,6 +437,8 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=No
 
         # Overflowed expressions: every result state ZEROS may meet after the overflow rod.
         overflow_any = [inventory.GLYPH_OVERFLOW_ROD, constants.GLYPH_OVERFLOW_MUL]
+        if mul_register.is_register():
+            overflow_any.remove(constants.GLYPH_OVERFLOW_MUL)   # v4 (D67): the register has no overflow rod
         if tier1_digits is not None:
             # Tiers: an ovf1 that EXPAND never replaced (research/v3-tiers-v2.md §3, second line of defence).
             overflow_any.append(inventory.GLYPH_TIER1_OVERFLOW)
@@ -443,7 +446,10 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=No
         writer.define_class("DEAD_CASCADE", ["@DIGIT_RES", "@POINT_RESULT", "@XR_ALL"])
 
         # Back end: hidden final glyphs, sealed '=', sealed and visible result (D36 chain).
-        writer.define_class("EQ_SEALABLE", [inventory.GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL, "@EQD"])
+        sealable_equals = [inventory.GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL, "@EQD"]
+        if mul_register.is_register():
+            sealable_equals.insert(2, constants.GLYPH_EQ_MUL_DONE)   # v4 (D67): x's '=' once its register is final
+        writer.define_class("EQ_SEALABLE", sealable_equals)
         hidden_finals, sealed_finals, visible_finals = final_glyph_families(div_digits)
         writer.define_class("HIDDEN_FINAL", hidden_finals)
         writer.define_class("VISIBLE_FINAL", visible_finals)
@@ -454,6 +460,8 @@ def emit_classes(writer, max_digits, boundary_mode, glyph_order, tier1_digits=No
         writer.define_class("SEALED_DIGIT", sealed_finals)
         writer.define_class("LAYOUT_DIV", [PAD_A, "@AV", "@OPV_DIV", "@DV", "@EQD_NONZERO",
                                            SLOT[constants.OPERATOR_DIV], "@DA"])
+        if mul_register.is_register():
+            mul_register.emit_classes(writer, max_digits)   # v4 (D67): the register's classes
     except Exception as error:
         raise RuntimeError(f"emit_classes failed: {error}") from error
 
@@ -727,12 +735,16 @@ def emit_pad(writer, max_digits, addsub_digits, div_digits=None):
                         + [inventory.GLYPH_VALUE_SLOT] * rod_count(addsub_digits))
         writer.rule(f"sub {inventory.GLYPH_EQ_CHAIN} by {inventory.GLYPH_EQ_CHAIN} {rods}")
         div_slots = " ".join([SLOT[constants.OPERATOR_DIV]] * max_digits)
-        for value in DIGITS:
-            for row_kind, row_cells in mul_grid_rows(max_digits, value).items():
-                head = inventory.b_confirmed(row_kind, value)
-                writer.rule(f"sub {head} by {head} {' '.join(row_cells)}")
-        product_rods = " ".join([constants.GLYPH_TOP_ROD_MUL] + [constants.GLYPH_ROD_MUL] * (2 * max_digits))
-        writer.rule(f"sub {constants.GLYPH_EQ_MUL} by {constants.GLYPH_EQ_MUL} {product_rods}")
+        if mul_register.is_register():
+            # v4 (D67): no grid rows; '=' of x gets the register (2N+1 cells and its END).
+            writer.rule(f"sub {constants.GLYPH_EQ_MUL} by {' '.join(mul_register.pad_tail(max_digits))}")
+        else:
+            for value in DIGITS:
+                for row_kind, row_cells in mul_grid_rows(max_digits, value).items():
+                    head = inventory.b_confirmed(row_kind, value)
+                    writer.rule(f"sub {head} by {head} {' '.join(row_cells)}")
+            product_rods = " ".join([constants.GLYPH_TOP_ROD_MUL] + [constants.GLYPH_ROD_MUL] * (2 * max_digits))
+            writer.rule(f"sub {constants.GLYPH_EQ_MUL} by {constants.GLYPH_EQ_MUL} {product_rods}")
         for divisor in NONZERO:
             writer.rule(f"sub eqD{divisor} by eqD{divisor} {div_slots}")
         writer.rule(f"sub eqD0 by eqD0 {inventory.HIDDEN_ERROR}")
@@ -938,12 +950,17 @@ def emit_zeros(writer, div_digits=None):
         # 'dead', which SEAL never seals, so the expression shows no result.
         writer.rule(f"sub @OVERFLOW_ANY' by {inventory.GLYPH_DEAD}")
         writer.rule(f"sub {inventory.GLYPH_DEAD} @DEAD_CASCADE' by {inventory.GLYPH_DEAD}")
+        if mul_register.is_register():
+            for rule_text in mul_register.zeros_rules():   # v4 (D67): an unfinished register's rod digits
+                writer.rule(rule_text)
         writer.rule(f"sub {BLANK} @ZERO_RES' @RN_NONZERO by {inventory.HIDDEN_MINUS}")
         writer.rule(f"sub {BLANK} @ZERO_RES' @ZERO_NEGATIVE @POINT_NEGATIVE by {inventory.HIDDEN_MINUS}")
         writer.rule(f"sub {BLANK} @ZERO_RES' @DIGIT_RES by {BLANK}")
         writer.rule(f"sub {BLANK}' @RN_NONZERO by {inventory.HIDDEN_MINUS}")
         writer.rule(f"sub {BLANK}' @ZERO_NEGATIVE @POINT_NEGATIVE by {inventory.HIDDEN_MINUS}")
-        writer.rule(f"sub {glyph_list([constants.GLYPH_EQ_MUL, BLANK])} {inventory.rod_digit(0)}' @XR_ALL by {BLANK}")
+        # v4 (D67): the register's '=' is eqXV once every cell is final (MUL_REG_READ).
+        mul_equal = constants.GLYPH_EQ_MUL_DONE if mul_register.is_register() else constants.GLYPH_EQ_MUL
+        writer.rule(f"sub {glyph_list([mul_equal, BLANK])} {inventory.rod_digit(0)}' @XR_ALL by {BLANK}")
         writer.rule(f"sub {glyph_list(['@EQD_NONZERO', BLANK])} @Q_ZERO' @Q_ALL by {BLANK}")
         chain_targets = [hidden_digit(value) for _prefix in ("rs", "rn") for value in DIGITS for _borrow in range(2)]
         writer.rule(f"sub @RSN_ANY' by {glyph_list(chain_targets)}")
@@ -1050,6 +1067,10 @@ def emit_mul_classes(writer):
         for row_kind in constants.MUL_ROW_KINDS:
             writer.define_class(f"BX_{row_kind}", inventory.family(f"{constants.MUL_PREFIX_B_CONFIRMED}{row_kind}"))
         writer.define_class("BX_ALL", mul_b_digits())
+        if mul_register.is_register():
+            # v4 (D67): no grid classes; the register's own come from mul_register.emit_classes.
+            writer.define_class("XR_ALL", [inventory.rod_digit(value) for value in DIGITS])
+            return
         writer.define_class("BLANK_A_READ", [inventory.blank_cell(kind, value)
                                              for kind in constants.MUL_BLANKS_READING_A for value in DIGITS])
         writer.define_class("BLANK_ROW_READ", [inventory.blank_cell(kind, value)
@@ -2177,7 +2198,12 @@ def emit_gdef(writer, glyph_order, tier1_digits=None, div_digits=None, div_trim=
         if tier1_digits is not None:
             for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
                 ligatures += tier_hidden_glyphs(operand_index)[0]
-        marks = [constants.GLYPH_COMBINING_MARK] + mul_mark_cells()
+        if mul_register.is_register():
+            # v4 (D67): the B position tags are ligatures and mZ a mark (hidden from LOAD_A's and XB's views).
+            ligatures += mul_register.gdef_ligatures(constants.MUL_GRID_STATE["digits"])
+            marks = [constants.GLYPH_COMBINING_MARK] + mul_register.gdef_marks()
+        else:
+            marks = [constants.GLYPH_COMBINING_MARK] + mul_mark_cells()
         if div_digits:
             ligatures += div_grid.gdef_ligatures(div_digits, div_trim)
             marks += div_grid.gdef_marks()
@@ -2358,12 +2384,15 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
             for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
                 emit_fetch_long(writer, addsub_digits, operand_index)
         emit_normalize(writer, tier1_digits)
-        emit_mul_fill_a0(writer, max_digits)
-        emit_mul_fill_a(writer, max_digits)
-        emit_mul_csa(writer, max_digits)
-        if not is_ripple_grid():
-            emit_mul_carry(writer)   # v3.3's csa grid only: the ripple grid resolves its top row in MUL_CSA
-        emit_mul_read(writer, max_digits)
+        if mul_register.is_register():
+            mul_register.emit_lookups(writer, max_digits)   # v4 (D67): the running-total register
+        else:
+            emit_mul_fill_a0(writer, max_digits)
+            emit_mul_fill_a(writer, max_digits)
+            emit_mul_csa(writer, max_digits)
+            if not is_ripple_grid():
+                emit_mul_carry(writer)   # v3.3's csa grid only: the ripple grid resolves its top row in MUL_CSA
+            emit_mul_read(writer, max_digits)
         if div_digits:
             div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_trim, grid_order, copy_null)
         emit_local(writer)

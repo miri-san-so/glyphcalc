@@ -567,15 +567,19 @@ LOOKUP_MUL_READ = "MUL_READ"
 # neighbour in the same row, which Type 8 has already rewritten (s = digit(j-1, k'+1) + a*b + carry(j, k'-1)),
 # so every row is resolved inside MUL_CSA and MUL_CARRY is gone. csa is v3.3's carry-save grid
 # (s = low(j-1, k'+1) + a*b + high(j-1, k'), then MUL_CARRY on the top row): `--mul-grid csa --variant-name X`.
+# v4 (D67, research/v4-mul-register.md): register (the default) replaces the grid by a running-total register of
+# 2N+1 cells after '=' (mul_register.py); ripple is v3.4's grid (`--mul-grid ripple --variant-name X`).
+MUL_GRID_REGISTER = "register"
 MUL_GRID_RIPPLE = "ripple"
 MUL_GRID_CSA = "csa"
-MUL_GRID_CHOICES = (MUL_GRID_RIPPLE, MUL_GRID_CSA)
-DEFAULT_MUL_GRID = MUL_GRID_RIPPLE
+MUL_GRID_CHOICES = (MUL_GRID_REGISTER, MUL_GRID_RIPPLE, MUL_GRID_CSA)
+DEFAULT_MUL_GRID = MUL_GRID_REGISTER
 DISPLAY_KEY_MUL_GRID = "mul_grid"
 DISPLAY_KEY_MUL_ORDER = "mul_order"
 # Set by build_font before the inventory and the FEA are made: the grid mode, and the MUL_CSA rule keys of a
 # --mul-order file (None: the fixed default order, gsub_program.default_ripple_keys).
-MUL_GRID_STATE = {"mode": DEFAULT_MUL_GRID, "order": None}
+# "digits" is N of the build (the register's lookups depend on it; mul_register.lookup_names).
+MUL_GRID_STATE = {"mode": DEFAULT_MUL_GRID, "order": None, "digits": DEFAULT_MAX_DIGITS}
 # Rule keys of the ripple MUL_CSA subtables (research/mul-ripple.md section 4): full:c{C}:d{D} reads the
 # right neighbour's carry C and the previous row's digit D; row0:c{C} is the fallback of a row with no
 # previous row. Only row0:c{C} after every full:c{C}:d* keeps the program's meaning (exclusivity).
@@ -651,9 +655,67 @@ def forward_lookups(tier1_digits=None):
         tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
     """
     try:
-        return CHAIN_FORWARD_LOOKUPS if tier1_digits is None else TIERED_FORWARD_LOOKUPS
+        names = CHAIN_FORWARD_LOOKUPS if tier1_digits is None else TIERED_FORWARD_LOOKUPS
+        if MUL_GRID_STATE["mode"] == MUL_GRID_REGISTER:
+            # v4 (D67): the register's SHIFT and XB passes are forward passes, between NORMALIZE and LOCAL.
+            local_at = names.index(LOOKUP_LOCAL)
+            names = names[:local_at] + mul_register_forward_lookups() + names[local_at:]
+        return names
     except Exception as error:
         raise RuntimeError(f"forward_lookups({tier1_digits}) failed: {error}") from error
+
+
+def mul_register_places(max_digits=None):
+    """Return the places p = 0 .. N-1 of the register (v4, D67): one per possible digit of B.
+
+    Args:
+        max_digits: N, or None for the build's N (MUL_GRID_STATE["digits"]).
+    """
+    try:
+        return range(MUL_GRID_STATE["digits"] if max_digits is None else max_digits)
+    except Exception as error:
+        raise RuntimeError(f"mul_register_places({max_digits}) failed: {error}") from error
+
+
+def mul_register_place_lookups(place):
+    """Return the top-level lookup names of one register place, in order: (SHIFT_p,) XB_p, ACC_p.
+
+    Args:
+        place: p (place 0 has no SHIFT: the window is where LOAD_A put it).
+    """
+    try:
+        names = [MULR_SHIFT_TEMPLATE.format(place=place)] if place else []
+        return tuple(names + [MULR_XB_TEMPLATE.format(place=place), MULR_ACC_TEMPLATE.format(place=place)])
+    except Exception as error:
+        raise RuntimeError(f"mul_register_place_lookups({place}) failed: {error}") from error
+
+
+def mul_register_lookups(max_digits=None):
+    """Return the register's top-level lookup names in LookupList order (v4, D67).
+
+    Args:
+        max_digits: N, or None for the build's N.
+    """
+    try:
+        names = [LOOKUP_MULR_TAG_B, LOOKUP_MULR_LOAD_A]
+        for place in mul_register_places(max_digits):
+            names += mul_register_place_lookups(place)
+        return tuple(names + [LOOKUP_MULR_READ])
+    except Exception as error:
+        raise RuntimeError(f"mul_register_lookups({max_digits}) failed: {error}") from error
+
+
+def mul_register_forward_lookups(max_digits=None):
+    """Return the register's forward (Type 6) lookup names in order: XB_0, SHIFT_1, XB_1, ...
+
+    Args:
+        max_digits: N, or None for the build's N.
+    """
+    try:
+        return tuple(name for name in mul_register_lookups(max_digits)
+                     if name.startswith((MULR_SHIFT_TEMPLATE.split("{")[0], MULR_XB_TEMPLATE.split("{")[0])))
+    except Exception as error:
+        raise RuntimeError(f"mul_register_forward_lookups({max_digits}) failed: {error}") from error
 
 
 GDEF_CLASS_BASE = "base"
@@ -706,6 +768,36 @@ GLYPH_EQ_MUL = "eqX"            # confirmed '=' of a multiplication
 GLYPH_ROD_MUL = "rodX"          # empty product rod
 GLYPH_TOP_ROD_MUL = "topX"      # rod of column 2N: overflow detector (B longer than N digits)
 GLYPH_OVERFLOW_MUL = "ovfX"
+
+# ---------------------------------------------------------------------------
+# v4 (D67, research/v4-mul-register.md): the running-total register of x (mul_register.py, --mul-grid register)
+# ---------------------------------------------------------------------------
+LOOKUP_MULR_TAG_B = "MUL_TAG_B"             # Type 8: B digits -> position tags mB{p}_{v} (p from '=')
+LOOKUP_MULR_LOAD_A = "MUL_LOAD_A"           # Type 8, grid view: register cells read A (window M, above it Z)
+LOOKUP_MULR_READ = "MUL_REG_READ"           # Type 8: completion chain from END; '=' -> eqXV only when all final
+MULR_SHIFT_TEMPLATE = "MUL_SHIFT_{place}"   # Type 6 F2: a moves one cell up, the bottom cell retires
+MULR_XB_TEMPLATE = "MUL_XB_{place}"         # Type 6 F2, IgnoreMarks: the window reads b_p
+MULR_ACC_TEMPLATE = "MUL_ACC_{place}"       # Type 8: s = r + x*a + carry-in, one subtable per carry-in
+MULR_NESTED_X_TEMPLATE = "MULR_X{value}"        # nested: M -> P (x = value)
+MULR_NESTED_XL_TEMPLATE = "MULR_XL{value}"      # nested: M -> L (x = value, last place)
+MULR_NESTED_SHIFT_TEMPLATE = "MULR_SHIFT{value}"  # nested: C -> M (a = value), Z -> M (a = 0)
+LOOKUP_MULR_RETIRE = "MULR_RETIRE"              # nested: C -> F (final digit)
+MULR_PREFIX_TAG_B = "mB"        # mB{p}_{v}: B digit b_p = v (GDEF ligature, draws v)
+MULR_PREFIX_WINDOW = "mM"       # mM{a}_{r}: window cell waiting for x (a of A, running digit r)
+MULR_PREFIX_PRODUCT = "mP"      # mP{x}_{a}_{r}: window cell with x = b_p
+MULR_PREFIX_LAST = "mL"         # mL{x}_{a}_{r}: the same at B's top place
+MULR_PREFIX_CARRIED = "mC"      # mC{c}_{a}_{d}: after ACC: carry out c, a, digit d
+MULR_PREFIX_FINAL = "mF"        # mF{d}: retired cell, final digit d
+MULR_PREFIX_KEPT = "mK"         # mK{c}_{d}: cell of the top place after ACC (final digit d, carry c kept)
+GLYPH_MULR_ZERO = "mZ"          # zero cell above the window (GDEF mark)
+GLYPH_MULR_BLANK = "mBL"        # unloaded low cell (cells N-1 .. 0)
+GLYPH_MULR_BLANK_TOP = "mBLT"   # unloaded cell N (the window's top cell when |A| = N)
+GLYPH_MULR_END = "mEND"         # closes the register
+GLYPH_EQ_MUL_DONE = "eqXV"      # '=' of x once every register cell is final (MUL_REG_READ); SEAL seals from it
+# Most subtables the x lane may use (SHIFT, XB, ACC, TAG_B, LOAD_A, READ and their nested lookups, after
+# compaction). build_font fails the build above it.
+MULR_SUBTABLE_BUDGET = 310
+DISPLAY_KEY_MUL_SUBTABLES = "mul_subtables"
 
 # ---------------------------------------------------------------------------
 # v3 item 2.1 (D58 draft, research/v3-div-v2.md): division by a multi-digit divisor
@@ -916,6 +1008,10 @@ def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None, copy_null
         if copy_null is None:
             copy_null = DEFAULT_COPY_NULL
         names = list(CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS)
+        if MUL_GRID_STATE["mode"] == MUL_GRID_REGISTER:
+            # v4 (D67): the register's lookups take the grid's place (research/v4-mul-register.md).
+            grid_at = names.index(MUL_GRID_LOOKUPS[0])
+            names[grid_at:grid_at + len(MUL_GRID_LOOKUPS)] = mul_register_lookups()
         if MUL_GRID_STATE["mode"] == MUL_GRID_CSA:
             # v3.3's carry-save grid resolves its top row in MUL_CARRY, right after MUL_CSA (research/mul-ripple.md).
             names.insert(names.index(LOOKUP_MUL_CSA) + 1, LOOKUP_MUL_CARRY)

@@ -1065,31 +1065,47 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         # contiguous range: FILL_A0 = opV_x .. xf*, FILL_A = xf* .. bx*, CSA = bx* .. xs*,
         # READ = xsQ* .. rodX.
         add_operator_confirmed(constants.OPERATOR_MUL)
-        for blank_kind in constants.MUL_BLANKS_READING_A + constants.MUL_BLANKS_READING_ROW:
-            for value in DIGIT_VALUES:
-                add_grid_cell(blank_cell(blank_kind, value))
-        for cell_kind in constants.MUL_CELL_KINDS:
-            for a_value in DIGIT_VALUES:
-                for b_value in DIGIT_VALUES:
-                    add_grid_cell(filled_cell(cell_kind, a_value, b_value))
-        for row_kind in constants.MUL_ROW_KINDS:
-            for value in DIGIT_VALUES:
-                add_digit_state(b_confirmed(row_kind, value), value)
-        for cell_kind in constants.MUL_CELL_KINDS:
-            for low in DIGIT_VALUES:
-                for high in DIGIT_VALUES:
-                    add_grid_cell(sum_cell(cell_kind, low, high))
-        if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_CSA:
-            # v3.3's top row after MUL_CARRY. The ripple grid (v3.4, research/mul-ripple.md) has no MUL_CARRY: its
-            # top row stays in xsP, so these 200 glyphs are not made.
-            for digit in DIGIT_VALUES:
-                for carry in range(2):
+        if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_REGISTER:
+            # v4 (D67, mul_register.py): no grid. mBL and mBLT sit between opV_x and eqX, so LOAD_A's wildcard
+            # (pad .. eqX) is one ID range; CONFIRM still writes the bx row heads, MUL_TAG_B tags them.
+            import mul_register  # mul_register imports this module
+            for name in mul_register.inventory_load_glyphs():
+                add_grid_cell(name)
+            add(constants.GLYPH_EQ_MUL, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+            add(constants.GLYPH_EQ_MUL_DONE, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+            for row_kind in constants.MUL_ROW_KINDS:
+                for value in DIGIT_VALUES:
+                    add_digit_state(b_confirmed(row_kind, value), value)
+            for name, value in mul_register.inventory_tag_glyphs(max_digits):
+                add_digit_state(name, value)
+            for name in mul_register.inventory_cell_glyphs():
+                add_grid_cell(name)
+        else:
+            for blank_kind in constants.MUL_BLANKS_READING_A + constants.MUL_BLANKS_READING_ROW:
+                for value in DIGIT_VALUES:
+                    add_grid_cell(blank_cell(blank_kind, value))
+            for cell_kind in constants.MUL_CELL_KINDS:
+                for a_value in DIGIT_VALUES:
+                    for b_value in DIGIT_VALUES:
+                        add_grid_cell(filled_cell(cell_kind, a_value, b_value))
+            for row_kind in constants.MUL_ROW_KINDS:
+                for value in DIGIT_VALUES:
+                    add_digit_state(b_confirmed(row_kind, value), value)
+            for cell_kind in constants.MUL_CELL_KINDS:
+                for low in DIGIT_VALUES:
                     for high in DIGIT_VALUES:
-                        add_grid_cell(carried_cell(digit, carry, high))
-        add(constants.GLYPH_EQ_MUL, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
-        add_hidden_state(constants.GLYPH_TOP_ROD_MUL)
-        add_hidden_state(constants.GLYPH_ROD_MUL)
-        add_hidden_state(constants.GLYPH_OVERFLOW_MUL)
+                        add_grid_cell(sum_cell(cell_kind, low, high))
+            if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_CSA:
+                # v3.3's top row after MUL_CARRY. The ripple grid (v3.4, research/mul-ripple.md) has no MUL_CARRY: its
+                # top row stays in xsP, so these 200 glyphs are not made.
+                for digit in DIGIT_VALUES:
+                    for carry in range(2):
+                        for high in DIGIT_VALUES:
+                            add_grid_cell(carried_cell(digit, carry, high))
+            add(constants.GLYPH_EQ_MUL, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+            add_hidden_state(constants.GLYPH_TOP_ROD_MUL)
+            add_hidden_state(constants.GLYPH_ROD_MUL)
+            add_hidden_state(constants.GLYPH_OVERFLOW_MUL)
         for value in DIGIT_VALUES:
             add_hidden_state(rod_digit(value))
         for value in DIGIT_VALUES:
@@ -1233,6 +1249,8 @@ def qmark_glyph_names(div_digits=None):
     try:
         names = ([GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL] + [f"eqD{value}" for value in DIGIT_VALUES]
                  + [GLYPH_EQ_DONE])
+        if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_REGISTER:
+            names.append(constants.GLYPH_EQ_MUL_DONE)   # v4 (D67): eqX once the register is final
         if div_digits:
             import div_grid  # div_grid imports this module
             names += div_grid.equal_forms()
