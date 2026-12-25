@@ -1,0 +1,18 @@
+== v3.4 release fonts -> v4-mul + layout (run 1)
+MEASURED 129+871=                           base     69 us  cand     69 us  +0%
+MEASURED 1000/37=                           base    448 us  cand    445 us  -1%
+MEASURED 17/5=                              base     21 us  cand     20 us  -4%
+MEASURED 12345678901234567890-987654321=    base    159 us  cand    161 us  +1%
+MEASURED 1.5+2=                             base     53 us  cand     53 us  +0%
+MEASURED 2+3+4=                             base     57 us  cand     58 us  +1%
+MEASURED 1000/123=                          base    457 us  cand    455 us  -1%
+MEASURED 7*5=                               base    120 us  cand     46 us  -62%
+== run 2
+MEASURED 129+871=                           base     69 us  cand     69 us  +0%
+MEASURED 1000/37=                           base    449 us  cand    445 us  -1%
+MEASURED 17/5=                              base     20 us  cand     19 us  -5%
+MEASURED 12345678901234567890-987654321=    base    155 us  cand    156 us  +1%
+MEASURED 1.5+2=                             base     51 us  cand     51 us  +0%
+MEASURED 2+3+4=                             base     56 us  cand     56 us  +0%
+MEASURED 1000/123=                          base    445 us  cand    441 us  -1%
+MEASURED 7*5=                               base    117 us  cand     45 us  -62%

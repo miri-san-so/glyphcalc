@@ -15,9 +15,9 @@ Labels: **MEASURED** = run on this branch's fonts on this Mac. **PROVED** = argu
 |---|---|
 | What changed | `×` no longer builds a grid of \|B\| rows of N+1 cells. It keeps **one row of 2N+1 cells** after `=` and adds a·b_p·10^p into it place by place (§1). 62 top-level lookups replace the grid's 4. |
 | Same output? | **Yes, on every line checked.** check4 mul-equal 4,164,991 lines and regression 151,350 lines against the v3.4 fonts (Regular and Strict, plain, ss01 and ss02): 0 differ, 0 wrong (MEASURED). |
-| Faster? | **20 × 20: 4.5 times faster** (1,460 → 325 µs); 4 × 4 3.0×, 9 × 9 3.8×, 1 × 20 3.2×, 20 × 1 2.3× (MEASURED, §6). `+` and `−` cost 1 to 2 µs more; grid division 4% to 12% more (§6.1). |
+| Faster? | **20 × 20: 4.5 times faster** (1,460 → 325 µs); 4 × 4 3.0×, 9 × 9 3.8×, 1 × 20 3.2×, 20 × 1 2.3× (MEASURED, §6). With the shared glyph-ID layout (§6.1) every non-`×` line is within −5% to +1% of v3.4 and no register lookup walks it (MEASURED). |
 | Subtables | x lane **274** (budget 310). Regular 1,921 → **2,033**, Strict 1,922 → **2,034** (limit 2,048: still 8 sanitizer walks, 12.5%). |
-| Glyphs | 3,970 → **6,542** (+2,572: the register's cell families, §3). TTF 497,144 → 552,312 B, WOFF2 59,984 → 63,400 B (Regular). |
+| Glyphs | 3,970 → **6,542** (+2,572: the register's cell families, §3) plus 194 layout fillers = 6,736 IDs. TTF 497,144 → 550,928 B, WOFF2 59,984 → 64,092 B (Regular; 63,400 B without the layout). |
 | Fail-closed | test_abort_safety WRONG 0 (both styles); cut4 on five engines: 400,849 cuts, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK (MEASURED, §4). |
 | Old grid | `--mul-grid ripple` rebuilds the v4-merge80 Regular and Strict TTF and FEA **byte for byte** (MEASURED with `cmp`, `SOURCE_DATE_EPOCH=1798000000`). `--mul-grid csa --variant-name X` still builds v3.3's grid. |
 
@@ -83,11 +83,13 @@ MUL_SHIFT_* 19, MUL_REG_READ 1, nested lookups 20 (20 lookups after compaction):
 
 | font | glyphs | lookups / top-level | subtables | GSUB | TTF | WOFF2 |
 |---|---|---|---|---|---|---|
-| Regular | 6,542 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 321,570 B (325,850 B) | 552,312 B (497,144 B) | 63,400 B (59,984 B) |
-| Strict | 6,542 (3,970) | 167 / 112 (109 / 54) | 2,034 (1,922) | 324,552 B (328,832 B) | 555,328 B (500,160 B) | 63,748 B (59,756 B) |
-| LCD | 6,542 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 321,570 B | 552,880 B (497,712 B) | 63,968 B (59,624 B) |
+| Regular | 6,736 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 322,180 B (325,850 B) | 550,928 B (497,144 B) | 64,092 B (59,984 B) |
+| Strict | 6,736 (3,970) | 167 / 112 (109 / 54) | 2,034 (1,922) | 325,518 B (328,832 B) | 554,304 B (500,160 B) | 64,400 B (59,756 B) |
+| LCD | 6,736 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 322,180 B | 551,496 B (497,712 B) | 64,420 B (59,624 B) |
 
-(v4-merge80 in brackets.) The new glyphs are the cell families: `mM` 100, `mP` and `mL` 1,000 each, `mC` 1,000, `mK` 100,
+(v4-merge80 in brackets.) 6,736 = 6,542 glyphs + 194 empty layout fillers (§6.1). `--glyph-layout natural` builds the 6,542-glyph
+order without them (Regular GSUB 321,570 B, TTF 552,312 B, WOFF2 63,400 B; byte for byte v4-mul 0474ca0): the layout costs
+WOFF2 +692 B Regular, +652 B Strict, +452 B LCD, and GSUB +610 B (+966 B Strict). The new glyphs are the cell families: `mM` 100, `mP` and `mL` 1,000 each, `mC` 1,000, `mK` 100,
 `mF` 10, `mBo` / `mBd` 20, plus `mZ`, `mBL`, `mBLT`, `mEND`, `eqXV`; the grid's `xf`, `xs`, `topX`, `rodX` and `ovfX` are not made.
 GSUB is 4,280 B smaller. Room under the 2,048 budget: 15 (Strict 14), from 127 / 126.
 
@@ -184,30 +186,44 @@ so read the columns against each other, not as absolute figures; a first run wit
 The `×` buffer is now 3N + \|B\| + 4 glyphs (A padded to N, the operator, B, `=`, 2N+1 cells and `mEND`: 84 for 20 × 20, from 503).
 "v4-mul" is ahead of the other font on every `×` case, 20 × 20 included (2.0×), where v3.4 was 0.45×.
 
-### 6.1 The cost on other lines
+### 6.1 The cost on other lines, and the shared glyph-ID layout
 
-`+` and `−` are 1 to 2 µs slower (about 1%) and grid divisions 4% to 12% slower (`3/2` +69 µs). The register lookups do not run
-on those lines, but HarfBuzz only skips a lookup without walking the buffer when the lookup's glyph digest misses the
-buffer's digest (`hb-ot-layout.cc`, `hb_ot_map_t::apply`: "skipped lookup ... because no glyph matches"; HarfBuzz 15.2's digest
-is three 64-bit masks of the glyph ID shifted by 4, 0 and 6). MEASURED with the message callback on `123/45=`: v3.4 starts 48
-lookups and skips 14 by digest; v4-mul starts 106 and skips 13, so 93 walk the buffer (34 in v3.4). On `129+871=` v4-mul skips 66
-of 106, every register lookup among them, hence the small cost there.
+**Before the layout (v4-mul 0474ca0, MEASURED):** `+` and `−` were 1 to 2 µs slower and grid divisions 4% to 12% slower. The
+register lookups do not run on those lines, but HarfBuzz skips a lookup without walking the buffer only when the lookup's
+glyph digest misses the buffer's digest (`hb-ot-layout.cc`, `hb_ot_map_t::apply`). The digest is three 64-bit masks of the
+glyph ID shifted by 4, 0 and 6 (`hb-set-digest.hh`). The shift-6 mask keys on the residue (ID >> 6) & 63, which repeats every
+4,096 IDs. The register's `mC` cells at IDs 3,735 .. 4,734 alias IDs 0 .. 639 (digits, `+`, `=`), so 19 register lookups walked
+every `+` line, and 61 of 62 walked `1000/37=`. Controls: without the register lookups in `rlig`, and the ripple build, both
+time like v3.4.
 
-Two controls (MEASURED, same interleaved method, 301 runs): v4-mul with the 62 register lookups taken out of `rlig` times like
-v3.4 (`123/45=` 563.8 against 563.4 µs; `1000/37=` 568.6 against 568.3), and the ripple build (the same glyph set as v3.4) times
-like v3.4 too, so the cost is the extra lookups, not the new glyphs. Moving the register's cell glyphs to the end of the glyph
-order (a fontTools experiment, same shaping output) brings division back (`123/45=` 570.8 µs) but makes `+` about 10% slower
-(`129+871=` 97.1 against 87.7 µs), because every other glyph ID moves.
+**The fix (`glyph_blocks.py`, branch `v4-layout`, research/v4-glyph-blocks.md):** `mul_register.layout_categories` tags the
+×-only glyphs M (confirmed × operators, `mBL mBLT eqX eqXV`, `bx*`, `mBo* mBd*`, every register cell, `xr*`). MUL_ACC's 2,000
+product cells `mP* mL*` are a sub-category `M/P`. The one-digit division and the grid are D. A junction keeps MUL_LOAD_A's
+wildcard (`pad aV* | opV_x mBL mBLT eqX`) one ID range. Result: 6,736 IDs (194 fillers), 2 laps, residues F 16 / M 11 /
+M/P 17 / D 20.
 
-Why the digest misses nothing (proto-div's analysis, MEASURED there; INFERRED here from `hb-set-digest.hh`): the shift-6 mask
-is the 64-ID block number mod 64, and the register's glyphs spread over block numbers that the front-end glyphs of every line
-already set, so no register lookup is ever skipped on a non-`×` line. The serial division of D68 has the same problem.
+Why `M/P` (MEASURED and emulated): with M as one category, the 2,000 cells covered all 28 M residues. Inside each walked
+MUL_ACC (10 subtables, the same coverage), HarfBuzz checks every buffer glyph against the lookup's and each subtable's digest
+before the coverage search. `mZ` and the other register glyphs then passed those checks: 9,777 subtable checks on `7*5=`
+against 968 in the natural order (emulated, `false_pass.py`), and `7*5=` took 88 µs against 46 (MEASURED). With `M/P` it is
+935 (emulated) and 45 µs (MEASURED).
 
-**This is an interim cost of v4-mul only.** The fix is one shared glyph-ID layout for v4, `glyphcalc/src/glyph_blocks.py` on
-branch `v4-layout`: ordinary and front-end glyphs (F), the register (M) and the division machine (D) each get block numbers
-of their own, so ordinary lines skip M and D and `×` lines skip D. v4-mul merges it and tags the register glyphs M, then
-re-runs equal output and the timing. Gate: every non-`×` line within +3% of v3.4 (`1000/37=` and `1000/123=` the key
-cases). Glyph-ID-sensitive results above (speed, sanitizer, byte comparisons) are re-measured after that merge.
+Gate results (MEASURED, uharfbuzz 15.0, 301 interleaved runs, two runs, against the v3.4 release fonts):
+
+| line | v3.4 | v4-mul + layout | change | lookups walked (v3.4) | register lookups walked |
+|---|---|---|---|---|---|
+| `129+871=` | 69 µs | 69 µs | 0% | 22 (21) | 0 |
+| `1000/37=` | 448 | 445 | −1% | 33 (35) | 0 |
+| `17/5=` | 21 | 20 | −4% to −5% | 18 (19) | 0 |
+| 20-digit `−` | 159 | 161 | +1% | 22 (23) | 0 |
+| `1.5+2=` | 53 | 53 | 0% | 22 (23) | 0 |
+| `2+3+4=` | 57 | 58 | 0% to +1% | 22 (22) | 0 |
+| `1000/123=` | 457 | 455 | −1% | 33 (35) | 0 |
+| `7*5=` | 120 | 46 | −62% | 77 (19) | 62 |
+
+The register walks no non-`×` line. The same holds on `3-3=`, `20/3=`, `3/2=`, `123/45=`, a 20-digit `+`, `0.5-0.25=`,
+`1+2+3+4+5=` and `Total 12+5= ok`, each within −3 to +0 lookups of v3.4. Against v4-mul without the layout, ÷ is −12% and `+`
+is −1% to −2%. The `×` lines are unchanged (20 × 20 262 → 263 µs, `4×4=` 45 → 45). Logs: `research/artifacts/v4-mul/layout/`.
 
 ### 6.2 Op share (MEASURED, `research/artifacts/v4-mul/ops4.txt`)
 

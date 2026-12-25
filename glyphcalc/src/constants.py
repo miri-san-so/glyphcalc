@@ -1463,3 +1463,7 @@ def layout_path(stats_path):
         return stats_path[:-len(STATS_SUFFIX)] + LAYOUT_SUFFIX
     except Exception as error:
         raise RuntimeError(f"layout_path({stats_path}) failed: {error}") from error
+
+# v4 x register lane (mul_register.layout_categories): MUL_ACC's product cells mP / mL (2,000) get residues of their
+# own inside M, so the other register glyphs fail MUL_ACC's per-glyph digest checks (research/v4-glyph-blocks.md section 2).
+MULR_LAYOUT_PRODUCT = LAYOUT_CATEGORY_MUL + LAYOUT_SUBCATEGORY_SEPARATOR + "P"

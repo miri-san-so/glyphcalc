@@ -1272,10 +1272,14 @@ def layout_lane_modules():
     """Return the lane modules that tag glyphs for the v4 layout, in a fixed order.
 
     A lane module has layout_categories(names) -> {name: category} and may have layout_junctions(names) and
-    layout_protected(names) (glyph_blocks.plan_layout's arguments). v4-merge80 has no lane: its order is unchanged.
+    layout_protected(names) (glyph_blocks.plan_layout's arguments): the x register (mul_register, D67) in a register
+    build. v4-merge80 has no lane: its order is unchanged.
     """
     try:
         modules = []
+        if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_REGISTER:
+            import mul_register  # v4 x register (D67): its x-only glyphs are M
+            modules.append(mul_register)
         return modules
     except Exception as error:
         raise RuntimeError(f"layout_lane_modules failed: {error}") from error

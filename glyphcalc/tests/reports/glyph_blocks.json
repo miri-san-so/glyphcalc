@@ -1,5 +1,5 @@
 {
- "checks": 14,
+ "checks": 17,
  "failures": 0,
  "results": [
   {
@@ -58,19 +58,34 @@
    "detail": "started [0, 1, 2], skipped [1]"
   },
   {
-   "check": "3 [Regular] no M or D glyph: no layout file and no filler",
+   "check": "3 [Regular] residue partition on the font's glyph IDs",
    "status": "PASS",
-   "detail": "3970 glyphs, 0 fillers"
+   "detail": "6736 IDs, glyphs per category {'F': 2011, 'M': 3288, 'D': 1243}, residues per category {'D': 20, 'F': 16, 'M': 11, 'M/P': 17}, 194 fillers, 2 laps"
   },
   {
-   "check": "3 [Strict] no M or D glyph: no layout file and no filler",
+   "check": "3 [Strict] residue partition on the font's glyph IDs",
    "status": "PASS",
-   "detail": "3970 glyphs, 0 fillers"
+   "detail": "6736 IDs, glyphs per category {'F': 2011, 'M': 3288, 'D': 1243}, residues per category {'D': 20, 'F': 16, 'M': 11, 'M/P': 17}, 194 fillers, 2 laps"
   },
   {
-   "check": "3 [LCD] no M or D glyph: no layout file and no filler",
+   "check": "3 [LCD] residue partition on the font's glyph IDs",
    "status": "PASS",
-   "detail": "3970 glyphs, 0 fillers"
+   "detail": "6736 IDs, glyphs per category {'F': 2011, 'M': 3288, 'D': 1243}, residues per category {'D': 20, 'F': 16, 'M': 11, 'M/P': 17}, 194 fillers, 2 laps"
+  },
+  {
+   "check": "4 [Regular] same glyph names and clusters as --glyph-layout natural",
+   "status": "PASS",
+   "detail": "16003 lines x 3 feature sets = 48009 shapings, 0 differ; glyph orders differ: True"
+  },
+  {
+   "check": "4 [Strict] same glyph names and clusters as --glyph-layout natural",
+   "status": "PASS",
+   "detail": "16003 lines x 3 feature sets = 48009 shapings, 0 differ; glyph orders differ: True"
+  },
+  {
+   "check": "4 [LCD] same glyph names and clusters as --glyph-layout natural",
+   "status": "PASS",
+   "detail": "16003 lines x 3 feature sets = 48009 shapings, 0 differ; glyph orders differ: True"
   }
  ]
 }

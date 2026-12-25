@@ -271,6 +271,59 @@ def inventory_b_glyphs():
         raise RuntimeError(f"inventory_b_glyphs failed: {error}") from error
 
 
+def layout_glyphs():
+    """Return the x-only glyphs the v4 layout puts in category M (glyph_blocks.py): the confirmed x operators,
+    LOAD_A's blanks, eqX and eqXV, the bx row heads, the open and used-up B digits, every register cell and the
+    product rod digits xr*. No other line makes them (MEASURED on 3,017 non-x lines, research/v4-mul-register.md)."""
+    try:
+        names = [inventory.operator_confirmed(raw_glyph) for raw_glyph in constants.OPERATOR_GLYPHS[constants.OPERATOR_MUL]]
+        names += inventory_load_glyphs() + [constants.GLYPH_EQ_MUL, constants.GLYPH_EQ_MUL_DONE]
+        names += [inventory.b_confirmed(row_kind, value) for row_kind in constants.MUL_ROW_KINDS for value in DIGITS]
+        names += [name for name, _value in inventory_b_glyphs()] + inventory_cell_glyphs()
+        names += [inventory.rod_digit(value) for value in DIGITS]
+        return names
+    except Exception as error:
+        raise RuntimeError(f"layout_glyphs failed: {error}") from error
+
+
+def layout_categories(names):
+    """Return {name: M} for the register build's x-only glyphs present in names, with MUL_ACC's product cells in
+    the sub-category M/P (glyph_blocks lane API).
+
+    Args:
+        names: the inventory's glyph names in natural order.
+    """
+    try:
+        present = set(names)
+        categories = {name: constants.LAYOUT_CATEGORY_MUL for name in layout_glyphs() if name in present}
+        for name in family_product() + family_product(last=True):
+            if name in present:
+                categories[name] = constants.MULR_LAYOUT_PRODUCT
+        return categories
+    except Exception as error:
+        raise RuntimeError(f"layout_categories failed: {error}") from error
+
+
+def layout_junctions(names):
+    """Return the junction that keeps MUL_LOAD_A's wildcard (pad aV* | opV_x mBL mBLT eqX) one ID range across the
+    F | M boundary (glyph_blocks lane API).
+
+    Args:
+        names: the inventory's glyph names in natural order.
+    """
+    try:
+        left_run = tuple([inventory.GLYPH_PAD_A] + [f"aV{value}" for value in DIGITS])
+        right_run = tuple([inventory.operator_confirmed(raw_glyph)
+                           for raw_glyph in constants.OPERATOR_GLYPHS[constants.OPERATOR_MUL]]
+                          + inventory_load_glyphs() + [constants.GLYPH_EQ_MUL])
+        start = names.index(left_run[0])
+        if tuple(names[start:start + len(left_run) + len(right_run)]) != left_run + right_run:
+            raise ValueError("MUL_LOAD_A's wildcard is not one run in the natural order")
+        return [(constants.LAYOUT_CATEGORY_FRONT, left_run, constants.LAYOUT_CATEGORY_MUL, right_run)]
+    except Exception as error:
+        raise RuntimeError(f"layout_junctions failed: {error}") from error
+
+
 def gdef_ligatures():
     """Return the register glyphs of the GDEF LIGATURE class: the used-up B digits (the grid view skips them;
     a ligature keeps its advance)."""

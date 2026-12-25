@@ -1,0 +1,68 @@
+[00:39:08] 242 tasks, 3 workers, styles Regular,Strict, old old34, new /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-mul/glyphcalc, doctor None, fake None
+[00:41:05]   20/242 tasks done
+[00:42:57]   40/242 tasks done
+[00:42:57]   60/242 tasks done
+[00:42:57]   80/242 tasks done
+[00:43:02]   100/242 tasks done
+[00:44:05]   120/242 tasks done
+[00:45:52]   140/242 tasks done
+[00:47:35]   160/242 tasks done
+[00:47:45]   180/242 tasks done
+[00:47:49]   200/242 tasks done
+[00:47:54]   220/242 tasks done
+[00:49:15]   240/242 tasks done
+[00:49:18]   242/242 tasks done
+[mul-equal] MEASURED lines 4164991  equal 4164991  differ 0  wrong(new vs oracle) 0  wrong(old vs oracle) 0
+    Regular/plain/exhaustive-mul                  lines  2000000 equal  2000000 differ      0 wrong      0
+    Regular/plain/malformed                       lines       46 equal       46 differ      0 wrong      0
+    Regular/plain/mixed-contexts                  lines     5000 equal     5000 differ      0 wrong      0
+    Regular/plain/overflow                        lines       40 equal       40 differ      0 wrong      0
+    Regular/plain/packed                          lines       27 equal       27 differ      0 wrong      0
+    Regular/plain/prose                           lines       22 equal       22 differ      0 wrong      0
+    Regular/plain/random-mul-1to20                lines    20000 equal    20000 differ      0 wrong      0
+    Regular/plain/width-pairs                     lines     2000 equal     2000 differ      0 wrong      0
+    Regular/ss01/malformed                        lines       46 equal       46 differ      0 wrong      0
+    Regular/ss01/mixed-contexts                   lines     5000 equal     5000 differ      0 wrong      0
+    Regular/ss01/overflow                         lines       40 equal       40 differ      0 wrong      0
+    Regular/ss01/packed                           lines       27 equal       27 differ      0 wrong      0
+    Regular/ss01/prose                            lines       22 equal       22 differ      0 wrong      0
+    Regular/ss01/random-mul-1to20                 lines    20000 equal    20000 differ      0 wrong      0
+    Regular/ss01/width-pairs                      lines     2000 equal     2000 differ      0 wrong      0
+    Regular/ss02/malformed                        lines       46 equal       46 differ      0 wrong      0
+    Regular/ss02/mixed-contexts                   lines     5000 equal     5000 differ      0 wrong      0
+    Regular/ss02/overflow                         lines       40 equal       40 differ      0 wrong      0
+    Regular/ss02/packed                           lines       27 equal       27 differ      0 wrong      0
+    Regular/ss02/prose                            lines       22 equal       22 differ      0 wrong      0
+    Regular/ss02/random-mul-1to20                 lines    20000 equal    20000 differ      0 wrong      0
+    Regular/ss02/width-pairs                      lines     2000 equal     2000 differ      0 wrong      0
+    Strict/plain/exhaustive-mul                   lines  2000000 equal  2000000 differ      0 wrong      0
+    Strict/plain/malformed                        lines       92 equal       92 differ      0 wrong      0
+    Strict/plain/mixed-contexts                   lines     5626 equal     5626 differ      0 wrong      0
+    Strict/plain/overflow                         lines       80 equal       80 differ      0 wrong      0
+    Strict/plain/packed                           lines       27 equal       27 differ      0 wrong      0
+    Strict/plain/prose                            lines       37 equal       37 differ      0 wrong      0
+    Strict/plain/random-mul-1to20                 lines    20000 equal    20000 differ      0 wrong      0
+    Strict/plain/width-pairs                      lines     2000 equal     2000 differ      0 wrong      0
+    Strict/ss01/malformed                         lines       92 equal       92 differ      0 wrong      0
+    Strict/ss01/mixed-contexts                    lines     5626 equal     5626 differ      0 wrong      0
+    Strict/ss01/overflow                          lines       80 equal       80 differ      0 wrong      0
+    Strict/ss01/packed                            lines       27 equal       27 differ      0 wrong      0
+    Strict/ss01/prose                             lines       37 equal       37 differ      0 wrong      0
+    Strict/ss01/random-mul-1to20                  lines    20000 equal    20000 differ      0 wrong      0
+    Strict/ss01/width-pairs                       lines     2000 equal     2000 differ      0 wrong      0
+    Strict/ss02/malformed                         lines       92 equal       92 differ      0 wrong      0
+    Strict/ss02/mixed-contexts                    lines     5626 equal     5626 differ      0 wrong      0
+    Strict/ss02/overflow                          lines       80 equal       80 differ      0 wrong      0
+    Strict/ss02/packed                            lines       27 equal       27 differ      0 wrong      0
+    Strict/ss02/prose                             lines       37 equal       37 differ      0 wrong      0
+    Strict/ss02/random-mul-1to20                  lines    20000 equal    20000 differ      0 wrong      0
+    Strict/ss02/width-pairs                       lines     2000 equal     2000 differ      0 wrong      0
+[regression] MEASURED lines 151350  equal 151350  differ 0  wrong(new vs oracle) 0  wrong(old vs oracle) 0
+    Regular/plain/regression                      lines    25225 equal    25225 differ      0 wrong      0
+    Regular/ss01/regression                       lines    25225 equal    25225 differ      0 wrong      0
+    Regular/ss02/regression                       lines    25225 equal    25225 differ      0 wrong      0
+    Strict/plain/regression                       lines    25225 equal    25225 differ      0 wrong      0
+    Strict/ss01/regression                        lines    25225 equal    25225 differ      0 wrong      0
+    Strict/ss02/regression                        lines    25225 equal    25225 differ      0 wrong      0
+wall 613.6 s, summed worker time 1817.1 s (MEASURED); verdict PASS
+exit 0
