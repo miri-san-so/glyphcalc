@@ -53,9 +53,13 @@ are registered under the rlig feature only (decision D25).
                                (view = IgnoreLigatures IgnoreMarks: B digits and the other rows
                                are hidden)
    7b MUL_FILL_A  Type 8, R->L x: every other row reads a_{k'} from the row to its right (distance N+2)
-   7c MUL_CSA     Type 8, R->L x: carry-save accumulation, least significant row first; a cell
-                               reads low (distance N+1) and high (distance N+2) of the previous row
-   7d MUL_CARRY   Type 8, R->L x: carry ripple along the top row
+   7c MUL_CSA     Type 8, R->L x: row-ripple accumulation, least significant row first (v3.4,
+                               research/mul-ripple.md): a cell reads the carry of its right neighbour
+                               (distance 1, same row, already rewritten) and the digit of the previous
+                               row (distance N+1), and holds its final digit and its carry out. A
+                               `--mul-grid csa` build keeps v3.3's carry-save rule (low at N+1, high at
+                               N+2) and then
+   7d MUL_CARRY   Type 8, R->L x: (csa builds only) carry ripple along the top row
    7e MUL_READ    Type 8, view x: product rod c reads column c at view distance 2N+2 (row tails for
                                the low columns, the top row for the others); the top rod reads a
                                cell only when B has more than N digits (overflow)
@@ -138,6 +142,7 @@ PAD_A = inventory.GLYPH_PAD_A
 BLANK = inventory.GLYPH_BLANK
 MUL = constants.OPERATOR_MUL
 INDENT = "    "
+CLASS_REFERENCE = "@"
 
 
 def glyph_list(names):
@@ -174,6 +179,7 @@ class FeaWriter:
             self.lines = []
             self.rule_counts = {}
             self.current_lookup = None
+            self.classes = {}
         except Exception as error:
             raise RuntimeError(f"FeaWriter init failed: {error}") from error
 
@@ -197,8 +203,26 @@ class FeaWriter:
         """
         try:
             self.lines.append(f"@{class_name} = {glyph_list(members)};")
+            self.classes[class_name] = list(members)
         except Exception as error:
             raise RuntimeError(f"define_class({class_name}) failed: {error}") from error
+
+    def expand_class(self, class_name):
+        """Return the glyph names of a class defined so far, with nested @class references expanded.
+
+        Args:
+            class_name: class name without the @.
+        """
+        try:
+            glyphs = []
+            for member in self.classes[class_name]:
+                if member.startswith(CLASS_REFERENCE):
+                    glyphs.extend(self.expand_class(member[len(CLASS_REFERENCE):]))
+                else:
+                    glyphs.append(member)
+            return glyphs
+        except Exception as error:
+            raise RuntimeError(f"expand_class({class_name}) failed: {error}") from error
 
     def begin_lookup(self, lookup_name):
         """Open a named lookup block.
@@ -1035,10 +1059,12 @@ def emit_mul_classes(writer):
                 for kind in constants.MUL_CELL_KINDS}
         writer.define_class("XS_ALL", sums[constants.MUL_CELL_BODY] + sums[constants.MUL_CELL_TAIL]
                             + sums[constants.MUL_CELL_TOP])
-        writer.define_class("XS_TOP", sums[constants.MUL_CELL_TOP])
-        carried = [inventory.carried_cell(digit, carry, high) for digit in DIGITS for carry in range(2)
-                   for high in DIGITS]
-        writer.define_class("XC_ALL", carried)
+        ripple = is_ripple_grid()
+        if not ripple:
+            writer.define_class("XS_TOP", sums[constants.MUL_CELL_TOP])
+            carried = [inventory.carried_cell(digit, carry, high) for digit in DIGITS for carry in range(2)
+                       for high in DIGITS]
+            writer.define_class("XC_ALL", carried)
         writer.define_class("XR_ALL", [inventory.rod_digit(value) for value in DIGITS])
         confirmed_ops = [inventory.operator_confirmed(glyph) for glyph in mul_ops]
         a_digits = inventory.family("aV")
@@ -1048,9 +1074,11 @@ def emit_mul_classes(writer):
                             + ["@XF_ALL", PAD_A] + a_digits)
         writer.define_class("WILD_FILL_A", ["@XF_ALL", "@BX_ALL"])
         writer.define_class("WILD_CSA", ["@BX_ALL", "@XS_ALL"])
+        # ripple: the top row stays in xsP (no xc family), which is already in the class.
+        top_row_states = [] if ripple else ["@XC_ALL"]
         writer.define_class("WILD_READ", sums[constants.MUL_CELL_TAIL] + sums[constants.MUL_CELL_TOP]
-                            + ["@XC_ALL", constants.GLYPH_EQ_MUL, constants.GLYPH_TOP_ROD_MUL,
-                               constants.GLYPH_ROD_MUL] + confirmed_ops + [PAD_A] + a_digits)
+                            + top_row_states + [constants.GLYPH_EQ_MUL, constants.GLYPH_TOP_ROD_MUL,
+                                                constants.GLYPH_ROD_MUL] + confirmed_ops + [PAD_A] + a_digits)
         non_top_kinds = (constants.MUL_CELL_BODY, constants.MUL_CELL_TAIL)
         for value in DIGITS:
             writer.define_class(f"XF_A{value}", [inventory.filled_cell(kind, value, b_value)
@@ -1062,15 +1090,25 @@ def emit_mul_classes(writer):
             writer.define_class(f"LOW_SRC_{value}", low_sources)
             writer.define_class(f"HIGH_SRC_{value}", [inventory.sum_cell(kind, low, value)
                                                       for kind in non_top_kinds for low in DIGITS])
+            if ripple:
+                # Every ripple cell holds its final digit as low: the tails and the top row read it directly.
+                top_sources = [inventory.sum_cell(constants.MUL_CELL_TOP, value, high) for high in DIGITS]
+            else:
+                top_sources = [inventory.carried_cell(value, carry, high) for carry in range(2) for high in DIGITS]
             writer.define_class(f"READ_SRC_{value}",
                                 [inventory.sum_cell(constants.MUL_CELL_TAIL, value, high) for high in DIGITS]
-                                + [inventory.carried_cell(value, carry, high) for carry in range(2) for high in DIGITS])
-        for carry in range(2):
-            for high in DIGITS:
-                writer.define_class(f"XC_C{carry}_H{high}", [inventory.carried_cell(digit, carry, high)
-                                                            for digit in DIGITS])
+                                + top_sources)
+        if ripple:
+            for carry in DIGITS:
+                writer.define_class(ripple_carry_class(carry), ripple_carry_sources(carry))
+        else:
+            for carry in range(2):
+                for high in DIGITS:
+                    writer.define_class(f"XC_C{carry}_H{high}", [inventory.carried_cell(digit, carry, high)
+                                                                for digit in DIGITS])
         writer.define_class("READ_SRC_ZERO", confirmed_ops + [PAD_A] + a_digits)
-        writer.define_class("READ_SRC_CELL", sums[constants.MUL_CELL_TAIL] + ["@XC_ALL"])
+        writer.define_class("READ_SRC_CELL", sums[constants.MUL_CELL_TAIL]
+                            + (sums[constants.MUL_CELL_TOP] if ripple else ["@XC_ALL"]))
     except Exception as error:
         raise RuntimeError(f"emit_mul_classes failed: {error}") from error
 
@@ -1149,6 +1187,163 @@ def csa_outputs(low_previous, high_previous):
         raise RuntimeError(f"csa_outputs({low_previous}, {high_previous}) failed: {error}") from error
 
 
+def is_ripple_grid():
+    """Return True when this build's MUL_CSA is the v3.4 row-ripple grid (constants.MUL_GRID_STATE)."""
+    try:
+        return constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_RIPPLE
+    except Exception as error:
+        raise RuntimeError(f"is_ripple_grid failed: {error}") from error
+
+
+def ripple_carry_class(carry):
+    """Return the class name (no '@') of the glyphs that pass carry ``carry`` to their left neighbour.
+
+    Args:
+        carry: the carry digit 0..9.
+    """
+    try:
+        return f"{constants.MUL_RIPPLE_CARRY_CLASS_PREFIX}{carry}"
+    except Exception as error:
+        raise RuntimeError(f"ripple_carry_class({carry}) failed: {error}") from error
+
+
+def ripple_carry_sources(carry):
+    """Return the members of the ripple carry class of ``carry``: every MUL_CSA output with that high digit.
+
+    The right neighbour of a tail (k' = 0) is not a cell: the head of the previous row (bx L / M: the
+    previous row of row j >= 1 is never the top row) or the '=' after row 0. Both carry 0 into the tail.
+
+    Args:
+        carry: the carry digit 0..9.
+    """
+    try:
+        members = [inventory.sum_cell(kind, low, carry) for kind in constants.MUL_CELL_KINDS for low in DIGITS]
+        if carry == 0:
+            members += [f"@BX_{constants.MUL_ROW_LOW}", f"@BX_{constants.MUL_ROW_MIDDLE}", constants.GLYPH_EQ_MUL]
+        return members
+    except Exception as error:
+        raise RuntimeError(f"ripple_carry_sources({carry}) failed: {error}") from error
+
+
+def ripple_outputs(digit_previous, carry_in):
+    """Return the ripple MUL_CSA output class for every filled input: s = digit + a*b + carry.
+
+    s <= 9 + 81 + 9 = 99 (research/mul-ripple.md section 2), so (s mod 10, s div 10) is an xs pair: the
+    cell's final digit and its carry out.
+
+    Args:
+        digit_previous: digit of cell (j-1, k'+1) of the previous row (0 if none).
+        carry_in: carry of the right neighbour (j, k'-1) (0 for a tail).
+    """
+    try:
+        outputs = []
+        for _glyph, cell_kind, a_value, b_value in filled_inputs():
+            total = digit_previous + a_value * b_value + carry_in
+            if total >= constants.RADIX * constants.RADIX:
+                raise ValueError(f"cell sum {total} does not fit one carry digit")
+            outputs.append(inventory.sum_cell(cell_kind, total % constants.RADIX, total // constants.RADIX))
+        return glyph_list(outputs)
+    except Exception as error:
+        raise RuntimeError(f"ripple_outputs({digit_previous}, {carry_in}) failed: {error}") from error
+
+
+def default_ripple_keys():
+    """Return the fixed default order of the ripple MUL_CSA rule keys: carry-major, digit-minor, the row0 last."""
+    try:
+        full_keys = [constants.MUL_KEY_FULL_TEMPLATE.format(carry=carry, digit=digit)
+                     for carry in DIGITS for digit in DIGITS]
+        return full_keys + [constants.MUL_KEY_ROW0_TEMPLATE.format(carry=carry) for carry in DIGITS]
+    except Exception as error:
+        raise RuntimeError(f"default_ripple_keys failed: {error}") from error
+
+
+def ordered_ripple_keys(order=None):
+    """Return the ripple MUL_CSA rule keys in subtable order, checked against the exclusivity constraint.
+
+    The listed keys come first in their order, the others follow in the default order. The 100 full keys
+    are pairwise exclusive (check_ripple_exclusivity), so their order is free; row0:c{C} overlaps every
+    full:c{C}:d* and must follow all ten of them.
+
+    Args:
+        order: list of rule keys, most frequent first (a --mul-order file), or None for the default order.
+    """
+    try:
+        defaults = default_ripple_keys()
+        listed = list(order or [])
+        unknown = [key for key in listed if key not in defaults]
+        if unknown:
+            raise ValueError(f"unknown MUL_CSA rule keys {unknown[:5]}")
+        if len(set(listed)) != len(listed):
+            raise ValueError("duplicate MUL_CSA rule keys in the order")
+        keys = listed + [key for key in defaults if key not in listed]
+        position = {key: index for index, key in enumerate(keys)}
+        for carry in DIGITS:
+            fallback = position[constants.MUL_KEY_ROW0_TEMPLATE.format(carry=carry)]
+            last_full = max(position[constants.MUL_KEY_FULL_TEMPLATE.format(carry=carry, digit=digit)]
+                            for digit in DIGITS)
+            if fallback < last_full:
+                raise ValueError(f"row0:c{carry} must follow every full:c{carry}:d* key")
+        return keys
+    except Exception as error:
+        raise RuntimeError(f"ordered_ripple_keys failed: {error}") from error
+
+
+def check_ripple_exclusivity(writer):
+    """Raise unless the ripple carry classes and the previous-row digit classes are pairwise disjoint.
+
+    Two full rules differ in the carry (lookahead position 1) or in the digit (position N+1): with
+    disjoint classes at most one of them can match a cell, so their subtable order cannot change a result.
+
+    Args:
+        writer: FeaWriter (its classes are expanded to glyph names).
+    """
+    try:
+        for prefix in (constants.MUL_RIPPLE_CARRY_CLASS_PREFIX, "LOW_SRC_"):
+            seen = {}
+            for value in DIGITS:
+                for glyph in writer.expand_class(f"{prefix}{value}"):
+                    if glyph in seen:
+                        raise ValueError(f"{glyph} is in {prefix}{seen[glyph]} and {prefix}{value}")
+                    seen[glyph] = value
+    except Exception as error:
+        raise RuntimeError(f"check_ripple_exclusivity failed: {error}") from error
+
+
+def emit_mul_ripple(writer, max_digits):
+    """Emit the ripple MUL_CSA (Type 8, right to left, v3.4, research/mul-ripple.md): row ripple.
+
+    Cell (j, k') of column j + k': s = digit(j-1, k'+1) + a*b + carry(j, k'-1). The carry comes from the
+    right neighbour in the same row, which this Type 8 pass has already rewritten, so it is the FIRST
+    lookahead glyph: a rule with the wrong carry fails after one glyph test. The digit of the previous
+    row (to the right, also rewritten) is N+1 glyphs on, as low was in the csa grid. full:c{C}:d{D} rules
+    (100) cover every row j >= 1; the tail (k' = 0) sees the previous row's head (carry 0), the leftmost
+    cell (k' = N) reads that head (digit 0). row0:c{C} (10, after their full block) cover the row with no
+    previous row: its read lands on '=' or the product rods, which no digit class holds.
+
+    Args:
+        writer: FeaWriter.
+        max_digits: N.
+    """
+    try:
+        check_ripple_exclusivity(writer)
+        wildcards = repeat_class("WILD_CSA", max_digits - 1)
+        between = f" {wildcards}" if wildcards else ""
+        writer.begin_lookup(constants.LOOKUP_MUL_CSA)
+        for key in ordered_ripple_keys(constants.MUL_GRID_STATE["order"]):
+            kind, *values = key.split(constants.MUL_KEY_SEPARATOR)
+            carry_in = int(values[0][1:])
+            carry_class = f"@{ripple_carry_class(carry_in)}"
+            if kind == constants.MUL_KEY_KIND_FULL:
+                digit_previous = int(values[1][1:])
+                writer.rule(f"rsub @XF_ALL' {carry_class}{between} @LOW_SRC_{digit_previous} "
+                            f"by {ripple_outputs(digit_previous, carry_in)}")
+            else:
+                writer.rule(f"rsub @XF_ALL' {carry_class} by {ripple_outputs(0, carry_in)}")
+        writer.end_lookup()
+    except Exception as error:
+        raise RuntimeError(f"emit_mul_ripple failed: {error}") from error
+
+
 def emit_mul_csa(writer, max_digits):
     """Emit MUL_CSA (Type 8, right to left): carry-save accumulation, least significant row first.
 
@@ -1163,6 +1358,9 @@ def emit_mul_csa(writer, max_digits):
         max_digits: N.
     """
     try:
+        if is_ripple_grid():
+            emit_mul_ripple(writer, max_digits)
+            return
         wildcards = repeat_class("WILD_CSA", max_digits)
         writer.begin_lookup(constants.LOOKUP_MUL_CSA)
         for low_previous in DIGITS:
@@ -2163,7 +2361,8 @@ def generate_fea(max_digits, boundary_mode=constants.BOUNDARY_LOOSE, addsub_digi
         emit_mul_fill_a0(writer, max_digits)
         emit_mul_fill_a(writer, max_digits)
         emit_mul_csa(writer, max_digits)
-        emit_mul_carry(writer)
+        if not is_ripple_grid():
+            emit_mul_carry(writer)   # v3.3's csa grid only: the ripple grid resolves its top row in MUL_CSA
         emit_mul_read(writer, max_digits)
         if div_digits:
             div_grid.emit_grid_lookups(writer, max_digits, div_digits, div_trim, grid_order, copy_null)

@@ -1,14 +1,14 @@
 {
- "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel33/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
  "label": "Regular",
  "harfbuzz": "15.0.0",
  "burner_groups": 13,
  "sweep_per_line": 600,
- "aborted_runs_total": 17390,
+ "aborted_runs_total": 17365,
  "outcomes_after_abort": {
-  "correct": 313,
-  "no_result": 17018,
-  "partial": 59,
+  "correct": 304,
+  "no_result": 16999,
+  "partial": 62,
   "pending": 0,
   "WRONG": 0
  },
@@ -26,15 +26,14 @@
   "NORMALIZE": 110,
   "LOCAL": 134,
   "SEAL": 319,
-  "REVEAL": 59,
-  "REVEAL_EQ": 105,
+  "REVEAL": 57,
+  "REVEAL_EQ": 99,
   "burners": 348,
   "FETCH_1L": 192,
   "MUL_FILL_A0": 165,
-  "MUL_CSA": 325,
-  "MUL_CARRY": 19,
-  "MUL_READ": 422,
-  "ZEROS": 378,
+  "MUL_CSA": 326,
+  "MUL_READ": 425,
+  "ZEROS": 379,
   "COPY_A": 554,
   "REMAINDER": 64,
   "RIPPLE": 10,
@@ -43,7 +42,7 @@
   "FETCH_4L": 38,
   "MUL_FILL_A": 320,
   "KDIV_NULLS": 142,
-  "KDIV_COPY": 72,
+  "KDIV_COPY": 70,
   "KDIV_FILL_B": 1248,
   "KDIV_CASCADE": 1274,
   "KDIV_QREAD": 984,
@@ -53,13 +52,13 @@
   "KDIV_EQ3": 983,
   "KDIV_EQ4": 815,
   "KDIV_EQ5": 775,
-  "KDIV_EQ6": 1009,
+  "KDIV_EQ6": 1010,
   "KDIV_EQ7": 465,
-  "KDIV_EQ8": 357,
+  "KDIV_EQ8": 356,
   "KDIV_DECIDE": 244,
   "KDIV_STATUS": 476,
   "KDIV_FREAD": 445,
-  "KDIV_RREAD": 233
+  "KDIV_RREAD": 232
  },
  "long_lines_missing_expected_hits": [],
  "lines": [
@@ -192,7 +191,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -341,7 +339,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -490,7 +487,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -529,22 +525,22 @@
   {
    "input": "12×9=   ",
    "clean_outcome": "correct",
-   "aborted_runs": 82,
+   "aborted_runs": 80,
    "outcomes_after_abort": {
-    "correct": 3,
-    "no_result": 79,
+    "correct": 2,
+    "no_result": 78,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 3494,
+   "largest_abort_free_burners": 3496,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 3,
+    "result_plain": 2,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 74,
+    "no_result_marked": 73,
     "no_result_unmarked": 5,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -567,9 +563,6 @@
      "no_result_marked": 27
     },
     "MUL_CSA": {
-     "no_result_marked": 1
-    },
-    "MUL_CARRY": {
      "no_result_marked": 2
     },
     "MUL_READ": {
@@ -582,7 +575,7 @@
      "no_result_marked": 3
     },
     "REVEAL_EQ": {
-     "result_plain": 3
+     "result_plain": 2
     },
     "burners": {
      "no_result_unmarked": 3
@@ -593,12 +586,11 @@
     "GLUE": 1,
     "TAG": 1,
     "MUL_FILL_A0": 27,
-    "MUL_CSA": 1,
-    "MUL_CARRY": 2,
+    "MUL_CSA": 2,
     "MUL_READ": 32,
     "ZEROS": 9,
     "SEAL": 3,
-    "REVEAL_EQ": 3,
+    "REVEAL_EQ": 2,
     "burners": 3
    },
    "fine_hits": {
@@ -606,7 +598,6 @@
     "TAG": 0,
     "MUL_FILL_A0": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "ZEROS": 0,
     "SEAL": 0,
@@ -633,8 +624,7 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 27,
     "MUL_FILL_A": 0,
-    "MUL_CSA": 1,
-    "MUL_CARRY": 2,
+    "MUL_CSA": 2,
     "MUL_READ": 99,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -661,7 +651,7 @@
     "ZEROS": 9,
     "SEAL": 3,
     "REVEAL": 0,
-    "REVEAL_EQ": 3,
+    "REVEAL_EQ": 2,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -773,7 +763,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -887,7 +876,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -1036,7 +1024,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -1191,7 +1178,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -1369,7 +1355,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -1542,7 +1527,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -1720,7 +1704,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -1888,7 +1871,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -1935,22 +1917,22 @@
   {
    "input": "99999999999999999999*9=",
    "clean_outcome": "correct",
-   "aborted_runs": 67,
+   "aborted_runs": 64,
    "outcomes_after_abort": {
-    "correct": 2,
-    "no_result": 65,
+    "correct": 1,
+    "no_result": 63,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1989,
+   "largest_abort_free_burners": 1990,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 2,
+    "result_plain": 1,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 52,
+    "no_result_marked": 50,
     "no_result_unmarked": 13,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -1979,22 +1961,16 @@
     "MUL_CSA": {
      "no_result_marked": 1
     },
-    "MUL_CARRY": {
-     "no_result_marked": 1
-    },
     "MUL_READ": {
      "no_result_marked": 32
     },
     "ZEROS": {
-     "no_result_marked": 4
+     "no_result_marked": 3
     },
     "SEAL": {
      "no_result_marked": 4
     },
     "REVEAL": {
-     "result_plain": 1
-    },
-    "REVEAL_EQ": {
      "result_plain": 1
     },
     "burners": {
@@ -2008,12 +1984,10 @@
     "CONFIRM": 3,
     "MUL_FILL_A0": 10,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
     "MUL_READ": 32,
-    "ZEROS": 4,
+    "ZEROS": 3,
     "SEAL": 4,
     "REVEAL": 1,
-    "REVEAL_EQ": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -2022,12 +1996,10 @@
     "CONFIRM": 2,
     "MUL_FILL_A0": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
-    "ZEROS": 2,
+    "ZEROS": 0,
     "SEAL": 2,
     "REVEAL": 0,
-    "REVEAL_EQ": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -2051,7 +2023,6 @@
     "MUL_FILL_A0": 10,
     "MUL_FILL_A": 0,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
     "MUL_READ": 37,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -2075,10 +2046,10 @@
     "LOCAL": 0,
     "RIPPLE": 0,
     "REMAINDER": 0,
-    "ZEROS": 2,
+    "ZEROS": 3,
     "SEAL": 2,
     "REVEAL": 1,
-    "REVEAL_EQ": 1,
+    "REVEAL_EQ": 0,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -2098,22 +2069,22 @@
   {
    "input": "99999999999999999999×7=",
    "clean_outcome": "correct",
-   "aborted_runs": 67,
+   "aborted_runs": 64,
    "outcomes_after_abort": {
-    "correct": 2,
-    "no_result": 65,
+    "correct": 1,
+    "no_result": 63,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1989,
+   "largest_abort_free_burners": 1990,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 2,
+    "result_plain": 1,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 52,
+    "no_result_marked": 50,
     "no_result_unmarked": 13,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -2142,22 +2113,16 @@
     "MUL_CSA": {
      "no_result_marked": 1
     },
-    "MUL_CARRY": {
-     "no_result_marked": 1
-    },
     "MUL_READ": {
      "no_result_marked": 32
     },
     "ZEROS": {
-     "no_result_marked": 4
+     "no_result_marked": 3
     },
     "SEAL": {
      "no_result_marked": 4
     },
     "REVEAL": {
-     "result_plain": 1
-    },
-    "REVEAL_EQ": {
      "result_plain": 1
     },
     "burners": {
@@ -2171,12 +2136,10 @@
     "CONFIRM": 3,
     "MUL_FILL_A0": 10,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
     "MUL_READ": 32,
-    "ZEROS": 4,
+    "ZEROS": 3,
     "SEAL": 4,
     "REVEAL": 1,
-    "REVEAL_EQ": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -2185,12 +2148,10 @@
     "CONFIRM": 2,
     "MUL_FILL_A0": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
-    "ZEROS": 2,
+    "ZEROS": 0,
     "SEAL": 2,
     "REVEAL": 0,
-    "REVEAL_EQ": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -2214,7 +2175,6 @@
     "MUL_FILL_A0": 10,
     "MUL_FILL_A": 0,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
     "MUL_READ": 37,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -2238,10 +2198,10 @@
     "LOCAL": 0,
     "RIPPLE": 0,
     "REMAINDER": 0,
-    "ZEROS": 2,
+    "ZEROS": 3,
     "SEAL": 2,
     "REVEAL": 1,
-    "REVEAL_EQ": 1,
+    "REVEAL_EQ": 0,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -2367,7 +2327,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -2520,7 +2479,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -2688,7 +2646,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -2841,7 +2798,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -3009,7 +2965,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -3169,7 +3124,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -3339,7 +3293,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -3499,7 +3452,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -3664,7 +3616,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -3839,7 +3790,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -4009,7 +3959,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -4153,7 +4102,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -4297,7 +4245,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -4436,7 +4383,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -4575,7 +4521,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -4719,7 +4664,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -4864,7 +4808,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -5017,7 +4960,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -5190,7 +5132,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -5358,7 +5299,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -5405,22 +5345,22 @@
   {
    "input": "129+871= 3-5= 12×9= 17/5=",
    "clean_outcome": "correct",
-   "aborted_runs": 126,
+   "aborted_runs": 124,
    "outcomes_after_abort": {
-    "correct": 3,
-    "no_result": 121,
+    "correct": 2,
+    "no_result": 120,
     "partial": 2,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1933,
+   "largest_abort_free_burners": 1934,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 15,
+    "result_plain": 13,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 442,
+    "no_result_marked": 436,
     "no_result_unmarked": 47,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -5471,9 +5411,6 @@
     "MUL_CSA": {
      "no_result_marked": 4
     },
-    "MUL_CARRY": {
-     "no_result_marked": 4
-    },
     "MUL_READ": {
      "no_result_marked": 128
     },
@@ -5481,17 +5418,14 @@
      "no_result_marked": 12
     },
     "REMAINDER": {
-     "no_result_marked": 8
+     "no_result_marked": 4
     },
     "ZEROS": {
-     "no_result_marked": 16
+     "no_result_marked": 20
     },
     "SEAL": {
-     "result_plain": 3,
-     "no_result_marked": 9
-    },
-    "REVEAL": {
-     "result_plain": 4
+     "result_plain": 5,
+     "no_result_marked": 7
     },
     "REVEAL_EQ": {
      "result_plain": 8
@@ -5514,13 +5448,11 @@
     "NORMALIZE": 3,
     "MUL_FILL_A0": 9,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
     "MUL_READ": 32,
     "LOCAL": 3,
-    "REMAINDER": 2,
-    "ZEROS": 4,
+    "REMAINDER": 1,
+    "ZEROS": 5,
     "SEAL": 3,
-    "REVEAL": 1,
     "REVEAL_EQ": 2,
     "burners": 3
    },
@@ -5537,13 +5469,11 @@
     "NORMALIZE": 2,
     "MUL_FILL_A0": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "LOCAL": 2,
     "REMAINDER": 0,
     "ZEROS": 0,
     "SEAL": 0,
-    "REVEAL": 0,
     "REVEAL_EQ": 0,
     "burners": 0
    },
@@ -5568,8 +5498,7 @@
     "MUL_FILL_A0": 9,
     "MUL_FILL_A": 0,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
-    "MUL_READ": 34,
+    "MUL_READ": 35,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
     "KDIV_EXPAND": 0,
@@ -5591,10 +5520,10 @@
     "KDIV_FREAD": 0,
     "LOCAL": 1,
     "RIPPLE": 0,
-    "REMAINDER": 2,
-    "ZEROS": 4,
+    "REMAINDER": 1,
+    "ZEROS": 5,
     "SEAL": 3,
-    "REVEAL": 1,
+    "REVEAL": 0,
     "REVEAL_EQ": 2,
     "CLOSURE": 0,
     "burners": 3
@@ -5732,7 +5661,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -5912,7 +5840,6 @@
     "MUL_FILL_A0": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 10,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -6099,7 +6026,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -6146,22 +6072,22 @@
   {
    "input": "99999999999999999999×99999999999999999999=",
    "clean_outcome": "correct",
-   "aborted_runs": 104,
+   "aborted_runs": 103,
    "outcomes_after_abort": {
     "correct": 1,
-    "no_result": 103,
+    "no_result": 102,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1807,
+   "largest_abort_free_burners": 1812,
    "qmark_clean_ok": true,
    "qmark_states": {
     "result_plain": 1,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 90,
+    "no_result_marked": 89,
     "no_result_unmarked": 13,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -6190,17 +6116,14 @@
     "MUL_CSA": {
      "no_result_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 1
-    },
     "MUL_READ": {
-     "no_result_marked": 18
+     "no_result_marked": 19
     },
     "ZEROS": {
      "no_result_marked": 3
     },
     "SEAL": {
-     "no_result_marked": 4
+     "no_result_marked": 3
     },
     "REVEAL": {
      "result_plain": 1
@@ -6216,10 +6139,9 @@
     "CONFIRM": 3,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
-    "MUL_READ": 18,
+    "MUL_READ": 19,
     "ZEROS": 3,
-    "SEAL": 4,
+    "SEAL": 3,
     "REVEAL": 1,
     "burners": 3
    },
@@ -6229,7 +6151,6 @@
     "CONFIRM": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "ZEROS": 2,
     "SEAL": 2,
@@ -6256,9 +6177,8 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 107,
-    "MUL_CSA": 107,
-    "MUL_CARRY": 1,
-    "MUL_READ": 18,
+    "MUL_CSA": 103,
+    "MUL_READ": 19,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
     "KDIV_EXPAND": 0,
@@ -6282,7 +6202,7 @@
     "RIPPLE": 0,
     "REMAINDER": 0,
     "ZEROS": 1,
-    "SEAL": 2,
+    "SEAL": 1,
     "REVEAL": 1,
     "REVEAL_EQ": 0,
     "CLOSURE": 0,
@@ -6308,22 +6228,22 @@
   {
    "input": "1×99999999999999999999=",
    "clean_outcome": "correct",
-   "aborted_runs": 118,
+   "aborted_runs": 117,
    "outcomes_after_abort": {
     "correct": 1,
-    "no_result": 117,
+    "no_result": 116,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1620,
+   "largest_abort_free_burners": 1629,
    "qmark_clean_ok": true,
    "qmark_states": {
     "result_plain": 1,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 104,
+    "no_result_marked": 103,
     "no_result_unmarked": 13,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -6352,19 +6272,16 @@
     "MUL_CSA": {
      "no_result_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 1
-    },
     "MUL_READ": {
      "no_result_marked": 32
     },
     "ZEROS": {
-     "no_result_marked": 4
-    },
-    "SEAL": {
      "no_result_marked": 3
     },
-    "REVEAL_EQ": {
+    "SEAL": {
+     "no_result_marked": 4
+    },
+    "REVEAL": {
      "result_plain": 1
     },
     "burners": {
@@ -6378,11 +6295,10 @@
     "CONFIRM": 3,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
     "MUL_READ": 32,
-    "ZEROS": 4,
-    "SEAL": 3,
-    "REVEAL_EQ": 1,
+    "ZEROS": 3,
+    "SEAL": 4,
+    "REVEAL": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -6391,11 +6307,10 @@
     "CONFIRM": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
-    "ZEROS": 2,
-    "SEAL": 0,
-    "REVEAL_EQ": 0,
+    "ZEROS": 0,
+    "SEAL": 2,
+    "REVEAL": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -6418,8 +6333,7 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 192,
-    "MUL_CSA": 191,
-    "MUL_CARRY": 1,
+    "MUL_CSA": 183,
     "MUL_READ": 34,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -6443,10 +6357,10 @@
     "LOCAL": 0,
     "RIPPLE": 0,
     "REMAINDER": 0,
-    "ZEROS": 2,
-    "SEAL": 3,
-    "REVEAL": 0,
-    "REVEAL_EQ": 1,
+    "ZEROS": 3,
+    "SEAL": 2,
+    "REVEAL": 1,
+    "REVEAL_EQ": 0,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -6470,22 +6384,22 @@
   {
    "input": "512*512=",
    "clean_outcome": "correct",
-   "aborted_runs": 150,
+   "aborted_runs": 149,
    "outcomes_after_abort": {
     "correct": 3,
-    "no_result": 147,
+    "no_result": 146,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 3245,
+   "largest_abort_free_burners": 3248,
    "qmark_clean_ok": true,
    "qmark_states": {
     "result_plain": 3,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 141,
+    "no_result_marked": 140,
     "no_result_unmarked": 6,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -6517,23 +6431,17 @@
     "MUL_CSA": {
      "no_result_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 2
-    },
     "MUL_READ": {
      "no_result_marked": 32
     },
     "ZEROS": {
-     "no_result_marked": 8
+     "no_result_marked": 9
     },
     "SEAL": {
      "no_result_marked": 3
     },
-    "REVEAL": {
-     "result_plain": 1
-    },
     "REVEAL_EQ": {
-     "result_plain": 2
+     "result_plain": 3
     },
     "burners": {
      "no_result_unmarked": 3
@@ -6547,12 +6455,10 @@
     "MUL_FILL_A0": 32,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 2,
     "MUL_READ": 32,
-    "ZEROS": 8,
+    "ZEROS": 9,
     "SEAL": 3,
-    "REVEAL": 1,
-    "REVEAL_EQ": 2,
+    "REVEAL_EQ": 3,
     "burners": 3
    },
    "fine_hits": {
@@ -6562,11 +6468,9 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "ZEROS": 0,
     "SEAL": 0,
-    "REVEAL": 0,
     "REVEAL_EQ": 0,
     "burners": 0
    },
@@ -6590,9 +6494,8 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 76,
     "MUL_FILL_A": 53,
-    "MUL_CSA": 55,
-    "MUL_CARRY": 2,
-    "MUL_READ": 192,
+    "MUL_CSA": 54,
+    "MUL_READ": 191,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
     "KDIV_EXPAND": 0,
@@ -6615,10 +6518,10 @@
     "LOCAL": 0,
     "RIPPLE": 0,
     "REMAINDER": 0,
-    "ZEROS": 8,
+    "ZEROS": 9,
     "SEAL": 3,
-    "REVEAL": 1,
-    "REVEAL_EQ": 2,
+    "REVEAL": 0,
+    "REVEAL_EQ": 3,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -6630,22 +6533,22 @@
   {
    "input": "7777777777×77777777779=",
    "clean_outcome": "correct",
-   "aborted_runs": 150,
+   "aborted_runs": 149,
    "outcomes_after_abort": {
     "correct": 1,
-    "no_result": 149,
+    "no_result": 148,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1541,
+   "largest_abort_free_burners": 1546,
    "qmark_clean_ok": true,
    "qmark_states": {
     "result_plain": 1,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 136,
+    "no_result_marked": 135,
     "no_result_unmarked": 13,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -6677,19 +6580,16 @@
     "MUL_CSA": {
      "no_result_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 1
-    },
     "MUL_READ": {
      "no_result_marked": 32
     },
     "ZEROS": {
-     "no_result_marked": 4
-    },
-    "SEAL": {
      "no_result_marked": 3
     },
-    "REVEAL_EQ": {
+    "SEAL": {
+     "no_result_marked": 4
+    },
+    "REVEAL": {
      "result_plain": 1
     },
     "burners": {
@@ -6704,11 +6604,10 @@
     "MUL_FILL_A0": 32,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
     "MUL_READ": 32,
-    "ZEROS": 4,
-    "SEAL": 3,
-    "REVEAL_EQ": 1,
+    "ZEROS": 3,
+    "SEAL": 4,
+    "REVEAL": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -6718,11 +6617,10 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
-    "ZEROS": 2,
-    "SEAL": 0,
-    "REVEAL_EQ": 0,
+    "ZEROS": 0,
+    "SEAL": 2,
+    "REVEAL": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -6745,8 +6643,7 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 102,
     "MUL_FILL_A": 101,
-    "MUL_CSA": 101,
-    "MUL_CARRY": 1,
+    "MUL_CSA": 97,
     "MUL_READ": 192,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -6770,10 +6667,10 @@
     "LOCAL": 0,
     "RIPPLE": 0,
     "REMAINDER": 0,
-    "ZEROS": 2,
-    "SEAL": 3,
-    "REVEAL": 0,
-    "REVEAL_EQ": 1,
+    "ZEROS": 3,
+    "SEAL": 2,
+    "REVEAL": 1,
+    "REVEAL_EQ": 0,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -6795,16 +6692,16 @@
   {
    "input": "1×999999999999999999999=",
    "clean_outcome": "correct",
-   "aborted_runs": 112,
+   "aborted_runs": 111,
    "outcomes_after_abort": {
-    "correct": 112,
+    "correct": 111,
     "no_result": 0,
     "partial": 0,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1621,
+   "largest_abort_free_burners": 1630,
    "qmark_clean_ok": true,
    "qmark_states": {
     "result_plain": 0,
@@ -6812,7 +6709,7 @@
     "pending_marked": 0,
     "no_result_marked": 0,
     "no_result_unmarked": 0,
-    "unfinished_marked": 99,
+    "unfinished_marked": 98,
     "unfinished_unmarked": 13,
     "MISLEADING": 0,
     "FALSE_MARK": 0
@@ -6839,9 +6736,6 @@
     "MUL_CSA": {
      "unfinished_marked": 32
     },
-    "MUL_CARRY": {
-     "unfinished_marked": 1
-    },
     "MUL_READ": {
      "unfinished_marked": 32
     },
@@ -6859,7 +6753,6 @@
     "CONFIRM": 3,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
     "MUL_READ": 32,
     "ZEROS": 2,
     "burners": 3
@@ -6870,7 +6763,6 @@
     "CONFIRM": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "ZEROS": 0,
     "burners": 0
@@ -6895,8 +6787,7 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 194,
-    "MUL_CSA": 193,
-    "MUL_CARRY": 1,
+    "MUL_CSA": 185,
     "MUL_READ": 33,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -6945,22 +6836,22 @@
   {
    "input": "3×7= 45×67= 891×234= 5678*9012=",
    "clean_outcome": "correct",
-   "aborted_runs": 160,
+   "aborted_runs": 157,
    "outcomes_after_abort": {
-    "correct": 3,
-    "no_result": 154,
+    "correct": 2,
+    "no_result": 152,
     "partial": 3,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1673,
+   "largest_abort_free_burners": 1677,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 18,
+    "result_plain": 14,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 577,
+    "no_result_marked": 569,
     "no_result_unmarked": 45,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -6993,21 +6884,18 @@
     "MUL_CSA": {
      "no_result_marked": 128
     },
-    "MUL_CARRY": {
-     "no_result_marked": 12
-    },
     "MUL_READ": {
      "no_result_marked": 128
     },
     "ZEROS": {
-     "no_result_marked": 36
+     "no_result_marked": 40
     },
     "SEAL": {
      "result_plain": 6,
      "no_result_marked": 10
     },
     "REVEAL_EQ": {
-     "result_plain": 12
+     "result_plain": 8
     },
     "burners": {
      "no_result_unmarked": 12
@@ -7021,11 +6909,10 @@
     "MUL_FILL_A0": 32,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 3,
     "MUL_READ": 32,
-    "ZEROS": 9,
+    "ZEROS": 10,
     "SEAL": 4,
-    "REVEAL_EQ": 3,
+    "REVEAL_EQ": 2,
     "burners": 3
    },
    "fine_hits": {
@@ -7035,7 +6922,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "ZEROS": 0,
     "SEAL": 0,
@@ -7063,8 +6949,7 @@
     "MUL_FILL_A0": 71,
     "MUL_FILL_A": 46,
     "MUL_CSA": 46,
-    "MUL_CARRY": 3,
-    "MUL_READ": 189,
+    "MUL_READ": 188,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
     "KDIV_EXPAND": 0,
@@ -7087,10 +6972,10 @@
     "LOCAL": 0,
     "RIPPLE": 0,
     "REMAINDER": 0,
-    "ZEROS": 9,
+    "ZEROS": 10,
     "SEAL": 4,
     "REVEAL": 0,
-    "REVEAL_EQ": 3,
+    "REVEAL_EQ": 2,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -7228,7 +7113,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -7396,7 +7280,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -7564,7 +7447,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -7734,7 +7616,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -7844,7 +7725,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -8023,7 +7903,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -8221,7 +8100,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -8419,7 +8297,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -8612,7 +8489,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -8810,7 +8686,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -9003,7 +8878,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -9198,7 +9072,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -9431,7 +9304,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -9640,7 +9512,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -9850,7 +9721,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 0,
@@ -10060,7 +9930,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 9,
     "KDIV_COPY": 8,
@@ -10286,7 +10155,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 9,
     "KDIV_COPY": 8,
@@ -10512,7 +10380,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 9,
     "KDIV_COPY": 8,
@@ -10713,7 +10580,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -10938,7 +10804,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -11153,7 +11018,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -11367,7 +11231,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -11576,7 +11439,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -11786,7 +11648,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 0,
@@ -12000,7 +11861,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -12257,7 +12117,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -12489,7 +12348,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -12602,7 +12460,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -12892,7 +12749,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 4,
     "KDIV_COPY": 4,
@@ -13161,7 +13017,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 3,
@@ -13212,24 +13067,24 @@
   {
    "input": "3×999999999999999999999= 1000/37= 1/97=",
    "clean_outcome": "correct",
-   "aborted_runs": 279,
+   "aborted_runs": 278,
    "outcomes_after_abort": {
-    "correct": 0,
-    "no_result": 276,
+    "correct": 1,
+    "no_result": 274,
     "partial": 3,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1590,
+   "largest_abort_free_burners": 1596,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 3,
+    "result_plain": 5,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 530,
+    "no_result_marked": 526,
     "no_result_unmarked": 25,
-    "unfinished_marked": 267,
+    "unfinished_marked": 266,
     "unfinished_unmarked": 12,
     "MISLEADING": 0,
     "FALSE_MARK": 0
@@ -13263,19 +13118,11 @@
      "no_result_marked": 64,
      "unfinished_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 2,
-     "unfinished_marked": 1
-    },
     "MUL_READ": {
-     "no_result_marked": 40,
-     "unfinished_marked": 20
+     "no_result_marked": 42,
+     "unfinished_marked": 21
     },
     "KDIV_NULLS": {
-     "no_result_marked": 2,
-     "unfinished_marked": 1
-    },
-    "KDIV_COPY": {
      "no_result_marked": 2,
      "unfinished_marked": 1
     },
@@ -13300,24 +13147,24 @@
      "unfinished_marked": 2
     },
     "KDIV_EQ2": {
-     "no_result_marked": 8,
-     "unfinished_marked": 4
+     "no_result_marked": 6,
+     "unfinished_marked": 3
     },
     "KDIV_EQ3": {
-     "no_result_marked": 42,
-     "unfinished_marked": 21
+     "no_result_marked": 44,
+     "unfinished_marked": 22
     },
     "KDIV_EQ4": {
-     "no_result_marked": 8,
-     "unfinished_marked": 4
+     "no_result_marked": 6,
+     "unfinished_marked": 3
     },
     "KDIV_EQ5": {
      "no_result_marked": 4,
      "unfinished_marked": 2
     },
     "KDIV_EQ6": {
-     "no_result_marked": 42,
-     "unfinished_marked": 21
+     "no_result_marked": 44,
+     "unfinished_marked": 22
     },
     "KDIV_EQ7": {
      "no_result_marked": 4,
@@ -13328,8 +13175,8 @@
      "unfinished_marked": 5
     },
     "KDIV_DECIDE": {
-     "no_result_marked": 6,
-     "unfinished_marked": 3
+     "no_result_marked": 4,
+     "unfinished_marked": 2
     },
     "KDIV_STATUS": {
      "no_result_marked": 14,
@@ -13340,13 +13187,17 @@
      "unfinished_marked": 21
     },
     "ZEROS": {
-     "no_result_marked": 6,
-     "unfinished_marked": 3
+     "no_result_marked": 8,
+     "unfinished_marked": 4
     },
     "SEAL": {
      "result_plain": 3,
-     "no_result_marked": 5,
-     "unfinished_marked": 4
+     "no_result_marked": 3,
+     "unfinished_marked": 3
+    },
+    "REVEAL_EQ": {
+     "result_plain": 2,
+     "unfinished_marked": 1
     },
     "burners": {
      "no_result_unmarked": 6,
@@ -13360,27 +13211,26 @@
     "CONFIRM": 3,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
-    "MUL_READ": 20,
+    "MUL_READ": 21,
     "KDIV_NULLS": 1,
-    "KDIV_COPY": 1,
     "KDIV_FILL_B": 29,
     "KDIV_CASCADE": 32,
     "KDIV_QREAD": 16,
     "KDIV_EQ0": 3,
     "KDIV_EQ1": 2,
-    "KDIV_EQ2": 4,
-    "KDIV_EQ3": 21,
-    "KDIV_EQ4": 4,
+    "KDIV_EQ2": 3,
+    "KDIV_EQ3": 22,
+    "KDIV_EQ4": 3,
     "KDIV_EQ5": 2,
-    "KDIV_EQ6": 21,
+    "KDIV_EQ6": 22,
     "KDIV_EQ7": 2,
     "KDIV_EQ8": 5,
-    "KDIV_DECIDE": 3,
+    "KDIV_DECIDE": 2,
     "KDIV_STATUS": 7,
     "KDIV_FREAD": 21,
-    "ZEROS": 3,
-    "SEAL": 4,
+    "ZEROS": 4,
+    "SEAL": 3,
+    "REVEAL_EQ": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -13389,10 +13239,8 @@
     "CONFIRM": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
-    "KDIV_COPY": 0,
     "KDIV_FILL_B": 0,
     "KDIV_CASCADE": 0,
     "KDIV_QREAD": 0,
@@ -13410,6 +13258,7 @@
     "KDIV_FREAD": 0,
     "ZEROS": 0,
     "SEAL": 2,
+    "REVEAL_EQ": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -13432,35 +13281,34 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 121,
-    "MUL_CSA": 121,
-    "MUL_CARRY": 1,
-    "MUL_READ": 20,
+    "MUL_CSA": 116,
+    "MUL_READ": 21,
     "KDIV_NULLS": 1,
-    "KDIV_COPY": 1,
+    "KDIV_COPY": 0,
     "KDIV_EXPAND": 0,
     "KDIV_FILL_B": 29,
-    "KDIV_CASCADE": 43,
+    "KDIV_CASCADE": 44,
     "KDIV_QREAD": 16,
     "KDIV_RREAD": 0,
     "KDIV_EQ0": 3,
     "KDIV_EQ1": 2,
-    "KDIV_EQ2": 4,
-    "KDIV_EQ3": 21,
-    "KDIV_EQ4": 4,
+    "KDIV_EQ2": 3,
+    "KDIV_EQ3": 22,
+    "KDIV_EQ4": 3,
     "KDIV_EQ5": 2,
-    "KDIV_EQ6": 21,
+    "KDIV_EQ6": 22,
     "KDIV_EQ7": 2,
     "KDIV_EQ8": 5,
-    "KDIV_DECIDE": 3,
+    "KDIV_DECIDE": 2,
     "KDIV_STATUS": 7,
     "KDIV_FREAD": 21,
     "LOCAL": 0,
     "RIPPLE": 0,
     "REMAINDER": 0,
-    "ZEROS": 3,
-    "SEAL": 2,
+    "ZEROS": 4,
+    "SEAL": 1,
     "REVEAL": 0,
-    "REVEAL_EQ": 0,
+    "REVEAL_EQ": 1,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -13666,7 +13514,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 4,
     "KDIV_COPY": 0,
@@ -13883,7 +13730,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -14038,7 +13884,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -14186,7 +14031,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -14242,24 +14086,24 @@
   {
    "input": "7-9=(-2) 1.5+2= 5*777777777777777777777= 22/7=",
    "clean_outcome": "correct",
-   "aborted_runs": 124,
+   "aborted_runs": 123,
    "outcomes_after_abort": {
-    "correct": 1,
-    "no_result": 121,
-    "partial": 2,
+    "correct": 0,
+    "no_result": 120,
+    "partial": 3,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1799,
+   "largest_abort_free_burners": 1803,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 4,
+    "result_plain": 3,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 221,
+    "no_result_marked": 220,
     "no_result_unmarked": 23,
-    "unfinished_marked": 112,
+    "unfinished_marked": 111,
     "unfinished_unmarked": 12,
     "MISLEADING": 0,
     "FALSE_MARK": 0
@@ -14313,10 +14157,6 @@
      "no_result_marked": 64,
      "unfinished_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 2,
-     "unfinished_marked": 1
-    },
     "MUL_READ": {
      "no_result_marked": 34,
      "unfinished_marked": 17
@@ -14325,18 +14165,18 @@
      "no_result_marked": 6,
      "unfinished_marked": 3
     },
+    "REMAINDER": {
+     "no_result_marked": 2,
+     "unfinished_marked": 1
+    },
     "ZEROS": {
      "no_result_marked": 8,
      "unfinished_marked": 4
     },
     "SEAL": {
-     "no_result_marked": 4,
-     "unfinished_marked": 3,
-     "result_plain": 2
-    },
-    "REVEAL": {
-     "result_plain": 2,
-     "unfinished_marked": 1
+     "result_plain": 3,
+     "no_result_marked": 3,
+     "unfinished_marked": 3
     },
     "burners": {
      "no_result_unmarked": 6,
@@ -14355,12 +14195,11 @@
     "NORMALIZE": 2,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
     "MUL_READ": 17,
     "LOCAL": 3,
+    "REMAINDER": 1,
     "ZEROS": 4,
     "SEAL": 3,
-    "REVEAL": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -14374,12 +14213,11 @@
     "NORMALIZE": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "LOCAL": 2,
+    "REMAINDER": 0,
     "ZEROS": 2,
     "SEAL": 2,
-    "REVEAL": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -14402,8 +14240,7 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 103,
-    "MUL_CSA": 103,
-    "MUL_CARRY": 1,
+    "MUL_CSA": 99,
     "MUL_READ": 17,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -14426,10 +14263,10 @@
     "KDIV_FREAD": 0,
     "LOCAL": 1,
     "RIPPLE": 0,
-    "REMAINDER": 0,
+    "REMAINDER": 1,
     "ZEROS": 2,
     "SEAL": 1,
-    "REVEAL": 1,
+    "REVEAL": 0,
     "REVEAL_EQ": 0,
     "CLOSURE": 0,
     "burners": 3
@@ -14558,7 +14395,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -14672,7 +14508,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -14817,7 +14652,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -14970,7 +14804,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -15123,7 +14956,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -15275,7 +15107,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -15414,7 +15245,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -15553,7 +15383,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -15692,7 +15521,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -15831,7 +15659,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -15976,7 +15803,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -16129,7 +15955,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -16176,22 +16001,22 @@
   {
    "input": "129+871= 3-5= 12×9= 17/5=",
    "clean_outcome": "correct",
-   "aborted_runs": 126,
+   "aborted_runs": 124,
    "outcomes_after_abort": {
-    "correct": 3,
-    "no_result": 121,
+    "correct": 2,
+    "no_result": 120,
     "partial": 2,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1933,
+   "largest_abort_free_burners": 1934,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 15,
+    "result_plain": 13,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 442,
+    "no_result_marked": 436,
     "no_result_unmarked": 47,
     "unfinished_marked": 0,
     "unfinished_unmarked": 0,
@@ -16242,9 +16067,6 @@
     "MUL_CSA": {
      "no_result_marked": 4
     },
-    "MUL_CARRY": {
-     "no_result_marked": 4
-    },
     "MUL_READ": {
      "no_result_marked": 128
     },
@@ -16252,17 +16074,14 @@
      "no_result_marked": 12
     },
     "REMAINDER": {
-     "no_result_marked": 8
+     "no_result_marked": 4
     },
     "ZEROS": {
-     "no_result_marked": 16
+     "no_result_marked": 20
     },
     "SEAL": {
-     "result_plain": 3,
-     "no_result_marked": 9
-    },
-    "REVEAL": {
-     "result_plain": 4
+     "result_plain": 5,
+     "no_result_marked": 7
     },
     "REVEAL_EQ": {
      "result_plain": 8
@@ -16285,13 +16104,11 @@
     "NORMALIZE": 3,
     "MUL_FILL_A0": 9,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
     "MUL_READ": 32,
     "LOCAL": 3,
-    "REMAINDER": 2,
-    "ZEROS": 4,
+    "REMAINDER": 1,
+    "ZEROS": 5,
     "SEAL": 3,
-    "REVEAL": 1,
     "REVEAL_EQ": 2,
     "burners": 3
    },
@@ -16308,13 +16125,11 @@
     "NORMALIZE": 2,
     "MUL_FILL_A0": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "LOCAL": 2,
     "REMAINDER": 0,
     "ZEROS": 0,
     "SEAL": 0,
-    "REVEAL": 0,
     "REVEAL_EQ": 0,
     "burners": 0
    },
@@ -16339,8 +16154,7 @@
     "MUL_FILL_A0": 9,
     "MUL_FILL_A": 0,
     "MUL_CSA": 1,
-    "MUL_CARRY": 1,
-    "MUL_READ": 34,
+    "MUL_READ": 35,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
     "KDIV_EXPAND": 0,
@@ -16362,10 +16176,10 @@
     "KDIV_FREAD": 0,
     "LOCAL": 1,
     "RIPPLE": 0,
-    "REMAINDER": 2,
-    "ZEROS": 4,
+    "REMAINDER": 1,
+    "ZEROS": 5,
     "SEAL": 3,
-    "REVEAL": 1,
+    "REVEAL": 0,
     "REVEAL_EQ": 2,
     "CLOSURE": 0,
     "burners": 3
@@ -16498,7 +16312,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -16731,7 +16544,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -16940,7 +16752,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -17150,7 +16961,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 0,
@@ -17365,7 +17175,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 9,
     "KDIV_COPY": 8,
@@ -17591,7 +17400,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 9,
     "KDIV_COPY": 8,
@@ -17817,7 +17625,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 9,
     "KDIV_COPY": 8,
@@ -18018,7 +17825,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -18238,7 +18044,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -18458,7 +18263,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -18672,7 +18476,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -18881,7 +18684,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -19091,7 +18893,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 0,
@@ -19300,7 +19101,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -19557,7 +19357,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -19789,7 +19588,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 1,
@@ -19902,7 +19700,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -20187,7 +19984,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 4,
     "KDIV_COPY": 4,
@@ -20461,7 +20257,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 3,
     "KDIV_COPY": 3,
@@ -20512,24 +20307,24 @@
   {
    "input": "3×999999999999999999999= 1000/37= 1/97=",
    "clean_outcome": "correct",
-   "aborted_runs": 267,
+   "aborted_runs": 265,
    "outcomes_after_abort": {
-    "correct": 1,
-    "no_result": 265,
-    "partial": 1,
+    "correct": 0,
+    "no_result": 263,
+    "partial": 2,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1603,
+   "largest_abort_free_burners": 1608,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 3,
+    "result_plain": 2,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 506,
+    "no_result_marked": 503,
     "no_result_unmarked": 25,
-    "unfinished_marked": 255,
+    "unfinished_marked": 253,
     "unfinished_unmarked": 12,
     "MISLEADING": 0,
     "FALSE_MARK": 0
@@ -20563,19 +20358,11 @@
      "no_result_marked": 64,
      "unfinished_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 2,
-     "unfinished_marked": 1
-    },
     "MUL_READ": {
-     "no_result_marked": 40,
-     "unfinished_marked": 20
+     "no_result_marked": 42,
+     "unfinished_marked": 21
     },
     "KDIV_NULLS": {
-     "no_result_marked": 2,
-     "unfinished_marked": 1
-    },
-    "KDIV_COPY": {
      "no_result_marked": 2,
      "unfinished_marked": 1
     },
@@ -20592,8 +20379,8 @@
      "unfinished_marked": 16
     },
     "KDIV_RREAD": {
-     "no_result_marked": 18,
-     "unfinished_marked": 9
+     "no_result_marked": 16,
+     "unfinished_marked": 8
     },
     "KDIV_EQ0": {
      "no_result_marked": 6,
@@ -20604,16 +20391,16 @@
      "unfinished_marked": 2
     },
     "KDIV_EQ2": {
-     "no_result_marked": 6,
-     "unfinished_marked": 3
+     "no_result_marked": 8,
+     "unfinished_marked": 4
     },
     "KDIV_EQ3": {
-     "no_result_marked": 44,
-     "unfinished_marked": 22
+     "no_result_marked": 42,
+     "unfinished_marked": 21
     },
     "KDIV_EQ4": {
-     "no_result_marked": 6,
-     "unfinished_marked": 3
+     "no_result_marked": 8,
+     "unfinished_marked": 4
     },
     "KDIV_EQ5": {
      "no_result_marked": 4,
@@ -20628,12 +20415,12 @@
      "unfinished_marked": 2
     },
     "KDIV_EQ8": {
-     "no_result_marked": 10,
-     "unfinished_marked": 5
+     "no_result_marked": 8,
+     "unfinished_marked": 4
     },
     "KDIV_DECIDE": {
-     "no_result_marked": 4,
-     "unfinished_marked": 2
+     "no_result_marked": 6,
+     "unfinished_marked": 3
     },
     "KDIV_STATUS": {
      "no_result_marked": 14,
@@ -20644,13 +20431,9 @@
      "unfinished_marked": 4
     },
     "SEAL": {
-     "no_result_marked": 5,
-     "unfinished_marked": 3,
-     "result_plain": 1
-    },
-    "REVEAL_EQ": {
      "result_plain": 2,
-     "unfinished_marked": 1
+     "no_result_marked": 4,
+     "unfinished_marked": 3
     },
     "burners": {
      "no_result_unmarked": 6,
@@ -20664,28 +20447,25 @@
     "CONFIRM": 3,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
-    "MUL_READ": 20,
+    "MUL_READ": 21,
     "KDIV_NULLS": 1,
-    "KDIV_COPY": 1,
     "KDIV_FILL_B": 29,
     "KDIV_CASCADE": 32,
     "KDIV_QREAD": 16,
-    "KDIV_RREAD": 9,
+    "KDIV_RREAD": 8,
     "KDIV_EQ0": 3,
     "KDIV_EQ1": 2,
-    "KDIV_EQ2": 3,
-    "KDIV_EQ3": 22,
-    "KDIV_EQ4": 3,
+    "KDIV_EQ2": 4,
+    "KDIV_EQ3": 21,
+    "KDIV_EQ4": 4,
     "KDIV_EQ5": 2,
     "KDIV_EQ6": 22,
     "KDIV_EQ7": 2,
-    "KDIV_EQ8": 5,
-    "KDIV_DECIDE": 2,
+    "KDIV_EQ8": 4,
+    "KDIV_DECIDE": 3,
     "KDIV_STATUS": 7,
     "ZEROS": 4,
     "SEAL": 3,
-    "REVEAL_EQ": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -20694,10 +20474,8 @@
     "CONFIRM": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 0,
-    "KDIV_COPY": 0,
     "KDIV_FILL_B": 0,
     "KDIV_CASCADE": 0,
     "KDIV_QREAD": 0,
@@ -20715,7 +20493,6 @@
     "KDIV_STATUS": 0,
     "ZEROS": 0,
     "SEAL": 2,
-    "REVEAL_EQ": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -20738,26 +20515,25 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 121,
-    "MUL_CSA": 121,
-    "MUL_CARRY": 1,
-    "MUL_READ": 20,
+    "MUL_CSA": 116,
+    "MUL_READ": 21,
     "KDIV_NULLS": 1,
-    "KDIV_COPY": 1,
+    "KDIV_COPY": 0,
     "KDIV_EXPAND": 0,
     "KDIV_FILL_B": 29,
-    "KDIV_CASCADE": 43,
+    "KDIV_CASCADE": 44,
     "KDIV_QREAD": 16,
-    "KDIV_RREAD": 9,
+    "KDIV_RREAD": 8,
     "KDIV_EQ0": 3,
     "KDIV_EQ1": 2,
-    "KDIV_EQ2": 3,
-    "KDIV_EQ3": 22,
-    "KDIV_EQ4": 3,
+    "KDIV_EQ2": 4,
+    "KDIV_EQ3": 21,
+    "KDIV_EQ4": 4,
     "KDIV_EQ5": 2,
     "KDIV_EQ6": 22,
     "KDIV_EQ7": 2,
-    "KDIV_EQ8": 5,
-    "KDIV_DECIDE": 2,
+    "KDIV_EQ8": 4,
+    "KDIV_DECIDE": 3,
     "KDIV_STATUS": 7,
     "KDIV_FREAD": 0,
     "LOCAL": 0,
@@ -20766,7 +20542,7 @@
     "ZEROS": 4,
     "SEAL": 1,
     "REVEAL": 0,
-    "REVEAL_EQ": 1,
+    "REVEAL_EQ": 0,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -20972,7 +20748,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 4,
     "KDIV_COPY": 0,
@@ -21184,7 +20959,6 @@
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "KDIV_NULLS": 2,
     "KDIV_COPY": 0,
@@ -21223,24 +20997,24 @@
   {
    "input": "7-9=(-2) 1.5+2= 5*777777777777777777777= 22/7=",
    "clean_outcome": "correct",
-   "aborted_runs": 124,
+   "aborted_runs": 123,
    "outcomes_after_abort": {
-    "correct": 1,
-    "no_result": 121,
-    "partial": 2,
+    "correct": 0,
+    "no_result": 120,
+    "partial": 3,
     "pending": 0,
     "WRONG": 0
    },
    "wrong_examples": [],
-   "largest_abort_free_burners": 1799,
+   "largest_abort_free_burners": 1803,
    "qmark_clean_ok": true,
    "qmark_states": {
-    "result_plain": 4,
+    "result_plain": 3,
     "result_marked": 0,
     "pending_marked": 0,
-    "no_result_marked": 221,
+    "no_result_marked": 220,
     "no_result_unmarked": 23,
-    "unfinished_marked": 112,
+    "unfinished_marked": 111,
     "unfinished_unmarked": 12,
     "MISLEADING": 0,
     "FALSE_MARK": 0
@@ -21294,10 +21068,6 @@
      "no_result_marked": 64,
      "unfinished_marked": 32
     },
-    "MUL_CARRY": {
-     "no_result_marked": 2,
-     "unfinished_marked": 1
-    },
     "MUL_READ": {
      "no_result_marked": 34,
      "unfinished_marked": 17
@@ -21306,18 +21076,18 @@
      "no_result_marked": 6,
      "unfinished_marked": 3
     },
+    "REMAINDER": {
+     "no_result_marked": 2,
+     "unfinished_marked": 1
+    },
     "ZEROS": {
      "no_result_marked": 8,
      "unfinished_marked": 4
     },
     "SEAL": {
-     "no_result_marked": 4,
-     "unfinished_marked": 3,
-     "result_plain": 2
-    },
-    "REVEAL_EQ": {
-     "result_plain": 2,
-     "unfinished_marked": 1
+     "result_plain": 3,
+     "no_result_marked": 3,
+     "unfinished_marked": 3
     },
     "burners": {
      "no_result_unmarked": 6,
@@ -21336,12 +21106,11 @@
     "NORMALIZE": 2,
     "MUL_FILL_A": 32,
     "MUL_CSA": 32,
-    "MUL_CARRY": 1,
     "MUL_READ": 17,
     "LOCAL": 3,
+    "REMAINDER": 1,
     "ZEROS": 4,
     "SEAL": 3,
-    "REVEAL_EQ": 1,
     "burners": 3
    },
    "fine_hits": {
@@ -21355,12 +21124,11 @@
     "NORMALIZE": 2,
     "MUL_FILL_A": 0,
     "MUL_CSA": 0,
-    "MUL_CARRY": 0,
     "MUL_READ": 0,
     "LOCAL": 2,
+    "REMAINDER": 0,
     "ZEROS": 2,
     "SEAL": 2,
-    "REVEAL_EQ": 0,
     "burners": 0
    },
    "coarse_steps_per_lookup": {
@@ -21383,8 +21151,7 @@
     "NORMALIZE": 0,
     "MUL_FILL_A0": 0,
     "MUL_FILL_A": 103,
-    "MUL_CSA": 103,
-    "MUL_CARRY": 1,
+    "MUL_CSA": 99,
     "MUL_READ": 17,
     "KDIV_NULLS": 0,
     "KDIV_COPY": 0,
@@ -21407,11 +21174,11 @@
     "KDIV_FREAD": 0,
     "LOCAL": 1,
     "RIPPLE": 0,
-    "REMAINDER": 0,
+    "REMAINDER": 1,
     "ZEROS": 2,
     "SEAL": 1,
     "REVEAL": 0,
-    "REVEAL_EQ": 1,
+    "REVEAL_EQ": 0,
     "CLOSURE": 0,
     "burners": 3
    },
@@ -21438,12 +21205,12 @@
   }
  ],
  "qmark_states": {
-  "result_plain": 367,
+  "result_plain": 355,
   "result_marked": 0,
   "pending_marked": 0,
-  "no_result_marked": 26101,
+  "no_result_marked": 26063,
   "no_result_unmarked": 1646,
-  "unfinished_marked": 845,
+  "unfinished_marked": 839,
   "unfinished_unmarked": 61,
   "MISLEADING": 0,
   "FALSE_MARK": 0
@@ -21496,17 +21263,16 @@
    "unfinished_marked": 6
   },
   "SEAL": {
-   "no_result_marked": 402,
-   "result_plain": 98,
-   "unfinished_marked": 13
+   "no_result_marked": 394,
+   "result_plain": 105,
+   "unfinished_marked": 12
   },
   "REVEAL": {
-   "result_plain": 90,
-   "unfinished_marked": 1
+   "result_plain": 81
   },
   "REVEAL_EQ": {
-   "result_plain": 179,
-   "unfinished_marked": 2
+   "result_plain": 169,
+   "unfinished_marked": 1
   },
   "burners": {
    "no_result_unmarked": 495,
@@ -21519,27 +21285,24 @@
    "no_result_marked": 323
   },
   "MUL_CSA": {
-   "no_result_marked": 523,
+   "no_result_marked": 524,
    "unfinished_marked": 160
   },
-  "MUL_CARRY": {
-   "no_result_marked": 37,
-   "unfinished_marked": 5
-  },
   "MUL_READ": {
-   "no_result_marked": 772,
-   "unfinished_marked": 106
+   "no_result_marked": 777,
+   "unfinished_marked": 108
   },
   "ZEROS": {
-   "no_result_marked": 629,
-   "unfinished_marked": 17
+   "no_result_marked": 640,
+   "unfinished_marked": 18
   },
   "COPY_A": {
    "no_result_marked": 936,
    "unfinished_marked": 10
   },
   "REMAINDER": {
-   "no_result_marked": 108
+   "no_result_marked": 104,
+   "unfinished_marked": 2
   },
   "RIPPLE": {
    "no_result_marked": 15
@@ -21562,8 +21325,7 @@
    "unfinished_marked": 2
   },
   "KDIV_COPY": {
-   "no_result_marked": 100,
-   "unfinished_marked": 2
+   "no_result_marked": 96
   },
   "KDIV_FILL_B": {
    "no_result_marked": 1984,
@@ -21602,16 +21364,16 @@
    "unfinished_marked": 4
   },
   "KDIV_EQ6": {
-   "no_result_marked": 1617,
-   "unfinished_marked": 43
+   "no_result_marked": 1619,
+   "unfinished_marked": 44
   },
   "KDIV_EQ7": {
    "no_result_marked": 795,
    "unfinished_marked": 4
   },
   "KDIV_EQ8": {
-   "no_result_marked": 586,
-   "unfinished_marked": 10
+   "no_result_marked": 584,
+   "unfinished_marked": 9
   },
   "KDIV_DECIDE": {
    "no_result_marked": 380,
@@ -21626,8 +21388,8 @@
    "unfinished_marked": 21
   },
   "KDIV_RREAD": {
-   "no_result_marked": 376,
-   "unfinished_marked": 9
+   "no_result_marked": 374,
+   "unfinished_marked": 8
   }
  },
  "qmark_clean_failures": []

@@ -1,0 +1,5 @@
+== python3 tests/test_abort_engines.py --control (started 13:48:30)
+[15.2.0 pre-D50-control]  23072 budget-cut shapings: correct 1142 no_result 15732 partial 0 pending 0 WRONG 6198
+ABORT ENGINES CONTROL: pre-D50 font shows 6198 WRONG shapings on HarfBuzz >= 15.2 (1 sweeps) and 0 before 15.2 (0 sweeps) => detected
+report -> /private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/tests/reports/abort-engines-control.json
+exit 0 (seconds 113, ended 13:50:23)

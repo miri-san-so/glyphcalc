@@ -33,7 +33,7 @@
     GLUE: "hold hands", TAG: "name tags", CONFIRM: "check the start", PAD_OPERANDS: "line up the points",
     PAD: "build the rods", COPY_A: "copy (÷ only)", FETCH_1: "read number 1", FETCH_2: "read number 2",
     FETCH_3: "read number 3", FETCH_4: "read number 4", NORMALIZE: "carry", MUL_FILL_A0: "grid: fill row 0",
-    MUL_FILL_A: "grid: copy rows", MUL_CSA: "grid: add up", MUL_CARRY: "grid: carry", MUL_READ: "grid: read",
+    MUL_FILL_A: "grid: copy rows", MUL_CSA: "grid: add up", MUL_READ: "grid: read",
     LOCAL: "plus or minus", RIPPLE: "settle digits", REMAINDER: "fraction (÷ only)", ZEROS: "tidy zeros",
     SEAL: "seal", REVEAL: "reveal", REVEAL_EQ: "plain =", CLOSURE: "spare",
     EXPAND: "more rods?", UNHIDE: "unhide", FETCH_1L: "long read 1", FETCH_2L: "long read 2", FETCH_3L: "long read 3",
@@ -79,8 +79,7 @@
     { lookup: "PAD", simple: "The table is built. Each row knows only its own digit of the second number.", tech: "PAD inserts the row heads bx*, 21 blank cells per row (B digit baked in), eqX, topX and 40 rods." },
     { lookup: "MUL_FILL_A0", simple: "The first row (next to =) fetches the digits of the first number.", tech: "MUL_FILL_A0: row 0 reads a_k′ at view distance N + 2 (IgnoreLigatures IgnoreMarks)." },
     { lookup: "MUL_FILL_A", simple: "Every other row copies those digits from the row beside it.", tech: "MUL_FILL_A: each row copies A from the already-filled row to its right." },
-    { lookup: "MUL_CSA", simple: "Every cell multiplies and adds what the row before handed over. A small raised digit is the cell's tens.", tech: "MUL_CSA: s = low(j−1, k′+1) + a·b + high(j−1, k′) ≤ 99, stored as (low, high); raised digit = high." },
-    { lookup: "MUL_CARRY", simple: "The top row passes its carries along, right to left. Red digits are final.", tech: "MUL_CARRY: top row digit = low + right neighbour's high + its carry (xc_digit_carry_high)." },
+    { lookup: "MUL_CSA", simple: "Every cell multiplies and adds what the row before handed over, and the note from its right neighbour in the same row. A small raised digit is the carry it passes left. Red digits are final.", tech: "MUL_CSA (v3.4, row ripple): s = digit(j−1, k′+1) + a·b + carry(j, k′−1) ≤ 99, stored as (digit, carry out); the carry is tested first. Raised digit = carry; the top row is already final." },
     { lookup: "MUL_READ", simple: "The answer rods read the bottom of each column: the right end of each lower row, then the top row.", tech: "MUL_READ: rod c reads column c at distance 2N + 2 = 42 in the filtered view (row tails for low columns, top row above)." },
     { lookup: "REVEAL", simple: "Sealed and revealed: the rods are now the drawn answer.", tech: "ZEROS blanks leading zero rods (bq), SEAL and REVEAL draw the digits (res*)." }
   ];
@@ -1278,11 +1277,7 @@
       match = /^xs[RQP]_(\d)_(\d)$/.exec(name);
       if (match) {
         const high = match[2] !== "0" ? `<span class="hi">${match[2]}</span>` : "";
-        return { cls: "on", html: `<span class="v">${high}${match[1]}</span>` };
-      }
-      match = /^xc_(\d)_(\d)_(\d)$/.exec(name);
-      if (match) {
-        return { cls: "on fin", html: `<span class="v">${match[1]}</span>${match[2] !== "0" ? `<span class="s">carry ${match[2]}</span>` : ""}` };
+        return { cls: name.startsWith("xsP") ? "on fin" : "on", html: `<span class="v">${high}${match[1]}</span>` };
       }
       match = /^xr(\d)$/.exec(name);
       if (match) {

@@ -521,12 +521,15 @@ def filled_cell(cell_kind, a_value, b_value):
 
 
 def sum_cell(cell_kind, low, high):
-    """Return the carry-save grid cell (CSA output): low digit and high digit of its column sum.
+    """Return the grid cell after MUL_CSA: low digit and high digit of its sum s (s mod 10, s div 10).
+
+    csa grid (v3.3): a carry-save pair. ripple grid (v3.4, research/mul-ripple.md): the cell's final digit
+    and its carry out into the left neighbour (s <= 99, so the carry is a digit too).
 
     Args:
         cell_kind: CELL_BODY, CELL_TAIL or CELL_TOP.
-        low: column sum mod 10.
-        high: column sum div 10.
+        low: s mod 10.
+        high: s div 10.
     """
     try:
         return f"{constants.MUL_PREFIX_SUM}{cell_kind}_{low}_{high}"
@@ -1076,10 +1079,13 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             for low in DIGIT_VALUES:
                 for high in DIGIT_VALUES:
                     add_grid_cell(sum_cell(cell_kind, low, high))
-        for digit in DIGIT_VALUES:
-            for carry in range(2):
-                for high in DIGIT_VALUES:
-                    add_grid_cell(carried_cell(digit, carry, high))
+        if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_CSA:
+            # v3.3's top row after MUL_CARRY. The ripple grid (v3.4, research/mul-ripple.md) has no MUL_CARRY: its
+            # top row stays in xsP, so these 200 glyphs are not made.
+            for digit in DIGIT_VALUES:
+                for carry in range(2):
+                    for high in DIGIT_VALUES:
+                        add_grid_cell(carried_cell(digit, carry, high))
         add(constants.GLYPH_EQ_MUL, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         add_hidden_state(constants.GLYPH_TOP_ROD_MUL)
         add_hidden_state(constants.GLYPH_ROD_MUL)

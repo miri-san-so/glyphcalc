@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-25, D64). Red-team rounds RT1 to RT10 are
-answered and fixed or documented. Next is the Windows DirectWrite check. The v2 notes below are history.
+**Status:** v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-25, D64); v3.4 (faster long multiplication, D65) has release date 2026-12-25, tag `v3.4` set at release. Red-team rounds RT1 to RT10 are
+answered and fixed or documented; RT11 (v3.4): SHIP (MEASURED): 228,520 operand lines and 160,000 mixed lines with 0 differences from v3.3 and 0 wrong products; 163,258 forced cuts on HarfBuzz 2.6.4 to 15.2.0 with 0 WRONG; worst 14.2.1 op share 36.62%; CoreText passes in both styles (research/artifacts/rt11/report.md). Next is the Windows DirectWrite check. The v2 notes below are history.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**
@@ -200,9 +200,14 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
   v3.3 (RELEASED 2026-12-25, tag v3.3, D64)
         |               DONE: null-slot pre-pass (KDIV_NULLS), K = 2 dummy column; same output, faster division
         |
+  v3.4 (release date 2026-12-25, tag v3.4, D65)
+        |               DONE: row-ripple multiplication (MUL_CARRY removed, four lookups), MUL_CSA rules in frequency order; same output, faster long x
+        |
   next                  Windows DirectWrite check; speed up test_coverage's division claims (v3.3: about 53 min per style
-                        to rebuild the shared-grid model over 1,000 divisors, MEASURED; cache or memoize it); optional:
-                        deduplication of the thesis chapters 5/6 passages
+                        to rebuild the shared-grid model over 1,000 divisors, MEASURED; cache or memoize it); make
+                        run_parallel.py's memory guard re-read free RAM while it schedules (it measures once, at the
+                        start, so a start beside other heavy processes runs one step at a time: v3.3 and v3.4 runs);
+                        optional: deduplication of the thesis chapters 5/6 passages
   future                precedence, brackets, division by four or more digits (not reachable within 64x), DirectWrite study, multi-board fallback
 ```
 
@@ -372,4 +377,4 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 2. **Done:** RT5, the second red-team round on the fixed build (engines and syntax), fixed in D54, and the orchestrator's full `run_all.sh` re-run on merged main (ALL GREEN, 2,415 s).
 3. **Done:** v2.1, exact decimal division (D55, D55a; the orchestrator's full run, real Safari included, ALL GREEN). **Pending:** the `v2.1` tag; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
 4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
-5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. v3.1 (released 2026-12-24; D62): 3-digit division, unique short glyph names. v3.2 (released 2026-12-24; D63): frequency subtable order, division about 41% faster; the tests' scratch path fixed (`testlib.scratch_dir`); the divisor-sized grid not built. v3.3 (released 2026-12-24; D64): null-slot pre-pass and K = 2 dummy column, division speed, same output. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages. Still research: precedence and brackets, division by four or more digits.
+5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. v3.1 (released 2026-12-24; D62): 3-digit division, unique short glyph names. v3.2 (released 2026-12-24; D63): frequency subtable order, division about 41% faster; the tests' scratch path fixed (`testlib.scratch_dir`); the divisor-sized grid not built. v3.3 (released 2026-12-24; D64): null-slot pre-pass and K = 2 dummy column, division speed, same output. v3.4 (release date 2026-12-25; D65): row-ripple multiplication, MUL_CARRY removed, same output, faster long `×`. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages. Still research: precedence and brackets, division by four or more digits.

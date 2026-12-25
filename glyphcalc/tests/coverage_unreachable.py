@@ -14,7 +14,8 @@ Families (lookup: input -> output, why it cannot happen):
   FETCH_t, NORMALIZE, LOCAL                the chain column model of coverage_chain.py (D-CHAIN): rod states
                                            that never exist before a pass, steps no column takes, column
                                            sums with impossible carries, impossible left contexts
-  MUL_CSA  xf{K}_a_b -> xs{K}_lo_hi        carry-in sum lo + hi of a cell can not exceed 9 + a
+  MUL_CSA  xf{K}_a_b -> xs{K}_lo_hi        ripple grid (v3.4, the default): carry-in d + c of a cell can not exceed
+                                           9 + b (9 for a tail, kind Q); csa grid (v3.3): lo + hi can not exceed 9 + a
   RIPPLE   pU -> pRP1 / pRM1               the first non-zero digit right of an undecided point never borrows
   ZEROS    rs0_{b} -> hMinus               a decided-positive column is never followed by a negative one
   ZEROS    pRU1 -> *                       RIPPLE never writes pRU1
@@ -71,6 +72,14 @@ WHY_CONFIRM_LEFTMOST = ("operand M is the leftmost operand of a chain: no operat
                         "hyphen-signed digit or point of operand M ever exists for the continuation rules")
 WHY_CSA = ("high(j,k) <= a_k by induction over the rows (h0 = floor(a*b/10) <= a; h' <= a gives "
            "floor((9 + 9a + a) / 10) = a) and low <= 9, so lo + hi <= 9 + a, while this mapping needs more")
+# v3.4 (research/mul-ripple.md section 2): the ripple grid's cell adds d (previous row's digit) and c (the right
+# neighbour's carry). Replaces WHY_CSA for a ripple build; a `--mul-grid csa` build keeps the v3.3 claims.
+WHY_MUL_RIPPLE = ("carry(j, k') <= b_j by induction along the row (the tail's carry-in is 0; c' <= b gives "
+                  "s' <= 9 + 9b + b, so c = floor(s'/10) <= b) and d <= 9, so d + c <= 9 + b, while this mapping "
+                  "needs more")
+WHY_MUL_RIPPLE_TAIL = ("a tail (k' = 0, kind Q) reads the previous row's head or '=' as its right neighbour: "
+                       "carry-in 0, so d + c = d <= 9, while this mapping needs more")
+MAX_RIPPLE_CARRY_IN = 18
 WHY_RIPPLE_POINT = ("pU means every integer column is zero; the first non-zero column right of the point is decided "
                     "by its own sign, so |digit| - borrow >= 0 and it never borrows (zero columns become rs0_0 or rnz)")
 WHY_ZERO_BORROW = ("sign is decided left to right and stays: a decided-positive column (rs) is never followed by "
@@ -142,6 +151,25 @@ def csa_family():
         return family
     except Exception as error:
         raise RuntimeError(f"csa_family failed: {error}") from error
+
+
+def mul_ripple_family():
+    """Return the ripple MUL_CSA xf{K}_a_b -> xs{K}_lo_hi for every carry-in d + c above 9 + b (9 for a tail)."""
+    try:
+        family = {}
+        for kind in constants.MUL_CELL_KINDS:
+            is_tail = kind == constants.MUL_CELL_TAIL
+            for a_value in range(RADIX):
+                for b_value in range(RADIX):
+                    largest = RADIX - 1 if is_tail else RADIX - 1 + b_value
+                    for carry_in in range(largest + 1, MAX_RIPPLE_CARRY_IN + 1):
+                        total = a_value * b_value + carry_in
+                        family[(FILLED_TEMPLATE.format(kind=kind, a_value=a_value, b_value=b_value),
+                                (SUM_TEMPLATE.format(kind=kind, low=total % RADIX, high=total // RADIX),))] = \
+                            WHY_MUL_RIPPLE_TAIL if is_tail else WHY_MUL_RIPPLE
+        return family
+    except Exception as error:
+        raise RuntimeError(f"mul_ripple_family failed: {error}") from error
 
 
 def ripple_family():
@@ -240,9 +268,12 @@ def unreachable_mappings(max_digits, tier1_digits=None, defined=None):
     try:
         div_digits = getattr(max_digits, "divisor", 1)
         seal, reveal = seal_family(div_digits)
+        # v3.4: the grid mode comes from the display map (testlib.load_display_map); the ripple grid has its own
+        # carry-in bound (research/mul-ripple.md), v3.3's csa grid keeps csa_family.
+        mul_grid = getattr(max_digits, "mul_grid", constants.DEFAULT_MUL_GRID)
         claims = {
             LOOKUP_CONFIRM: confirm_family(int(max_digits)),
-            LOOKUP_MUL_CSA: csa_family(),
+            LOOKUP_MUL_CSA: mul_ripple_family() if mul_grid == constants.MUL_GRID_RIPPLE else csa_family(),
             LOOKUP_RIPPLE: ripple_family(),
             LOOKUP_ZEROS: zeros_family(),
             LOOKUP_SEAL: seal,

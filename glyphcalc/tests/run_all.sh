@@ -10,6 +10,10 @@
 #                                    original order at the end, stops at the first failing step
 #   sh tests/run_all.sh --quick ...  ITERATION ONLY, NOT A RELEASE CHECK: every 10th exhaustive HarfBuzz line, no
 #                                    HarfBuzz version matrix (combine with --parallel)
+#   sh tests/run_all.sh --skip-coverage ...
+#                                    leave out tests/test_coverage.py (about 80 minutes a style since v3.3) because it
+#                                    is run separately, one process per style (--style Regular / --style Strict);
+#                                    prints a SKIPPED banner, so the log says where coverage was checked instead
 #   sh tests/run_all.sh --tiers-dir DIR ...
 #                                    a variant build (research/v3-tiers-v2.md): builds GlyphCalcTiers-{Regular,
 #                                    Strict,LCD} into DIR and runs every step on them; W1 is
@@ -57,6 +61,7 @@ if [ -n "$TIERS_DIR" ]; then
 fi
 PARALLEL=0
 QUICK=0
+SKIP_COVERAGE=0
 QUICK_SAMPLE_EVERY=10
 HARFBUZZ_SAMPLE_ARGS=""
 JOB_SLOTS=""
@@ -67,6 +72,7 @@ for argument do
     --parallel) PARALLEL=1 ;;
     --quick) QUICK=1; HARFBUZZ_SAMPLE_ARGS="--sample-every $QUICK_SAMPLE_EVERY" ;;
     --jobs=*) JOB_SLOTS=${argument#--jobs=} ;;
+    --skip-coverage) SKIP_COVERAGE=1 ;;
     *) set -- "$@" "$argument" ;;
   esac
 done
@@ -130,7 +136,11 @@ for style in $STYLES; do
 done
 step "forced-abort negative control (pre-rework v1 font must be UNSAFE)" 1 python3 tests/test_abort_safety.py --control
 step "independent outline decoder (full fonts, subsets, letter shapes)" 9 python3 tests/test_outline_decoder.py
-step "lookup / rule coverage and (|A|,|B|) length pairs" 12 python3 tests/test_coverage.py
+if [ "$SKIP_COVERAGE" = 1 ]; then
+  note "!!!!!! SKIPPED: --skip-coverage (tests/test_coverage.py run separately, one process per style) !!!!!!"
+else
+  step "lookup / rule coverage and (|A|,|B|) length pairs" 12 python3 tests/test_coverage.py
+fi
 step "sanitizer budget Regular" 16 python3 tests/measure_sanitizer_budget.py
 step "sanitizer budget Strict" 16 python3 tests/measure_sanitizer_budget.py --font "$FONT_STEM-Strict.ttf" \
   --report "$STRICT_BUDGET_REPORT"

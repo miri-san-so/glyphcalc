@@ -125,6 +125,7 @@ EXPECTED_INNER_TYPES = {
     constants.LOOKUP_GLUE: 6, constants.LOOKUP_TAG: 8, constants.LOOKUP_CONFIRM: 6, constants.LOOKUP_PAD: 2,
     constants.LOOKUP_PAD_OPERANDS: 6, constants.LOOKUP_COPY_A: 6, constants.LOOKUP_NORMALIZE: 8,
     constants.LOOKUP_MUL_FILL_A0: 8, constants.LOOKUP_MUL_FILL_A: 8, constants.LOOKUP_MUL_CSA: 8,
+    # MUL_CARRY only exists in a `--mul-grid csa` build (v3.3's grid); the shipped ripple grid has none (v3.4).
     constants.LOOKUP_MUL_CARRY: 8, constants.LOOKUP_MUL_READ: 8, constants.LOOKUP_LOCAL: 6,
     constants.LOOKUP_RIPPLE: 8, constants.LOOKUP_REMAINDER: 6, constants.LOOKUP_ZEROS: 6,
     constants.LOOKUP_SEAL: 6, constants.LOOKUP_REVEAL: 8, constants.LOOKUP_BEADS: 1,

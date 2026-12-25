@@ -104,9 +104,11 @@ CONTROL_DISPLAY = os.path.join(CONTROL_DIR, "GlyphCalc-preD50-Regular.display.js
 CONTROL_LABEL = "pre-D50-control"
 # rlig of the control font, in order: the pipeline before the v2 syntax (D-CHAIN replaced FETCH_B /
 # FETCH_A with PAD_OPERANDS, FETCH_1..FETCH_M and NORMALIZE), so the control keeps its own lookup list.
+# v3.4: the control font has v3.3's carry-save grid (with MUL_CARRY), so it names MUL_GRID_LOOKUPS_CSA, not
+# the ripple grid's MUL_GRID_LOOKUPS (research/mul-ripple.md).
 CONTROL_RLIG_LOOKUPS = (
     constants.LOOKUP_GLUE, constants.LOOKUP_TAG, constants.LOOKUP_CONFIRM, constants.LOOKUP_PAD,
-    constants.LOOKUP_COPY_A, "FETCH_B", "FETCH_A") + constants.MUL_GRID_LOOKUPS + (
+    constants.LOOKUP_COPY_A, "FETCH_B", "FETCH_A") + constants.MUL_GRID_LOOKUPS_CSA + (
     constants.LOOKUP_LOCAL, constants.LOOKUP_RIPPLE, constants.LOOKUP_REMAINDER, constants.LOOKUP_ZEROS,
     constants.LOOKUP_SEAL, constants.LOOKUP_REVEAL, constants.LOOKUP_CLOSURE)
 REPORT_NAME = "abort-engines.json"

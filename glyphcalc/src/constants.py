@@ -130,8 +130,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 3.300"
-FONT_VERSION_NUMBER = 3.3
+FONT_VERSION = "Version 3.400"
+FONT_VERSION_NUMBER = 3.4
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -557,13 +557,41 @@ LOOKUP_CAPS_UPPER = "CAPS_UPPER"
 LOOKUP_REMAINDER_FORM_JOIN = "REMFORM_JOIN"
 LOOKUP_REMAINDER_FORM_SPLIT = "REMFORM_SPLIT"
 CLOSURE_ANCHOR_GLYPH = "zero"
-# The multiplication grid (decision D43, research/v2-multiply.md): five Type 8 lookups.
+# The multiplication grid (decision D43, research/v2-multiply.md): Type 8 lookups only.
 LOOKUP_MUL_FILL_A0 = "MUL_FILL_A0"
 LOOKUP_MUL_FILL_A = "MUL_FILL_A"
 LOOKUP_MUL_CSA = "MUL_CSA"
 LOOKUP_MUL_CARRY = "MUL_CARRY"
 LOOKUP_MUL_READ = "MUL_READ"
-MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKUP_MUL_CARRY, LOOKUP_MUL_READ)
+# v3.4 (research/mul-ripple.md): MUL_CSA's cell rule. ripple (the default) adds the carry of the right
+# neighbour in the same row, which Type 8 has already rewritten (s = digit(j-1, k'+1) + a*b + carry(j, k'-1)),
+# so every row is resolved inside MUL_CSA and MUL_CARRY is gone. csa is v3.3's carry-save grid
+# (s = low(j-1, k'+1) + a*b + high(j-1, k'), then MUL_CARRY on the top row): `--mul-grid csa --variant-name X`.
+MUL_GRID_RIPPLE = "ripple"
+MUL_GRID_CSA = "csa"
+MUL_GRID_CHOICES = (MUL_GRID_RIPPLE, MUL_GRID_CSA)
+DEFAULT_MUL_GRID = MUL_GRID_RIPPLE
+DISPLAY_KEY_MUL_GRID = "mul_grid"
+DISPLAY_KEY_MUL_ORDER = "mul_order"
+# Set by build_font before the inventory and the FEA are made: the grid mode, and the MUL_CSA rule keys of a
+# --mul-order file (None: the fixed default order, gsub_program.default_ripple_keys).
+MUL_GRID_STATE = {"mode": DEFAULT_MUL_GRID, "order": None}
+# Rule keys of the ripple MUL_CSA subtables (research/mul-ripple.md section 4): full:c{C}:d{D} reads the
+# right neighbour's carry C and the previous row's digit D; row0:c{C} is the fallback of a row with no
+# previous row. Only row0:c{C} after every full:c{C}:d* keeps the program's meaning (exclusivity).
+MUL_KEY_FULL_TEMPLATE = "full:c{carry}:d{digit}"
+MUL_KEY_ROW0_TEMPLATE = "row0:c{carry}"
+MUL_KEY_SEPARATOR = ":"
+MUL_KEY_KIND_FULL = "full"
+MUL_KEY_KIND_ROW0 = "row0"
+# Ripple MUL_CSA: class MCARRY_{C} holds every glyph that passes carry C to its left neighbour.
+MUL_RIPPLE_CARRY_CLASS_PREFIX = "MCARRY_"
+# The shipped MUL_CSA order (mul-freq, research/mul-ripple.md section 4): the 110 keys, most often met first, tuned
+# on a 60/25/15 mix of random 1..20-digit, 1..6-digit and 20x20 lines. build_font --mul-order PATH replaces it.
+DEFAULT_MUL_ORDER_PATH = os.path.join(SOURCE_DIR, "mul_order.json")
+# The ripple grid's lookups (shipped) and v3.3's carry-save grid (csa builds and the pre-D50 control font).
+MUL_GRID_LOOKUPS = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKUP_MUL_READ)
+MUL_GRID_LOOKUPS_CSA = (LOOKUP_MUL_FILL_A0, LOOKUP_MUL_FILL_A, LOOKUP_MUL_CSA, LOOKUP_MUL_CARRY, LOOKUP_MUL_READ)
 # The single-frame (v2) pipeline. The shipped fonts are tiered (v3, D56): TOP_LEVEL_LOOKUPS below.
 CHAIN_TOP_LEVEL_LOOKUPS = (
     LOOKUP_GLUE, LOOKUP_TAG, LOOKUP_CONFIRM, LOOKUP_PAD_OPERANDS, LOOKUP_PAD, LOOKUP_COPY_A,
@@ -649,7 +677,7 @@ MUL_ROW_KINDS = (MUL_ROW_LOW, MUL_ROW_MIDDLE, MUL_ROW_TOP, MUL_ROW_SINGLE)
 # Cell kinds after FILL:
 #   R  body cell of a non-top row (its carry-save state is a GDEF mark: hidden from READ)
 #   Q  tail cell (k' = 0) of a non-top row: its low digit is a final product digit
-#   P  cell of the top / single row: resolved by CARRY and read by READ
+#   P  cell of the top / single row: read by READ (resolved by CARRY in a csa build; ripple resolves it in CSA)
 MUL_CELL_BODY = "R"
 MUL_CELL_TAIL = "Q"
 MUL_CELL_TOP = "P"
@@ -672,7 +700,7 @@ MUL_PREFIX_B_CONFIRMED = "bx"   # bx{row kind}{v}: confirmed B digit of x, GDEF 
 MUL_PREFIX_BLANK = "xb"         # xb{blank kind}{b}
 MUL_PREFIX_FILLED = "xf"        # xf{cell kind}_{a}_{b}
 MUL_PREFIX_SUM = "xs"           # xs{cell kind}_{low}_{high}: carry-save pair
-MUL_PREFIX_CARRIED = "xc"       # xc_{digit}_{carry}_{high}: top row after CARRY
+MUL_PREFIX_CARRIED = "xc"       # xc_{digit}_{carry}_{high}: top row after CARRY (csa builds only)
 MUL_PREFIX_ROD_DIGIT = "xr"     # xr{v}: product rod holding digit v (READ)
 GLYPH_EQ_MUL = "eqX"            # confirmed '=' of a multiplication
 GLYPH_ROD_MUL = "rodX"          # empty product rod
@@ -887,6 +915,9 @@ def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None, copy_null
         if copy_null is None:
             copy_null = DEFAULT_COPY_NULL
         names = list(CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS)
+        if MUL_GRID_STATE["mode"] == MUL_GRID_CSA:
+            # v3.3's carry-save grid resolves its top row in MUL_CARRY, right after MUL_CSA (research/mul-ripple.md).
+            names.insert(names.index(LOOKUP_MUL_CSA) + 1, LOOKUP_MUL_CARRY)
         if div_digits is not None:
             form_at = names.index(LOOKUP_CONFIRM) + 1
             names[form_at:form_at] = KDIV_DISPLAY_LOOKUPS

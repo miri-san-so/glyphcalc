@@ -1834,6 +1834,112 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Deferred / next:** the Windows DirectWrite check; optional: deduplication of the thesis chapter 5 and 6 passages.
 - **Status:** ADOPTED in v3.3 (tag v3.3).
 
+## D65. v3.4: row-ripple multiplication with frequency rule order (long `×` faster)
+- **Source:** branch `mul-ripple` (`research/mul-ripple.md`; commits cea82e0 and 7059523, then 1ca6d66 on `release-v3.4` for Version 3.400
+  and `run_all.sh --skip-coverage`). Built on D43 (the soroban grid), D44 (reachable coverage), D51 (fail-closed) and D63 (frequency order).
+  The planning notes of this round (a per-lookup profile of v3.3 `×`, the constraint sheet, the rule-key and frequency study, and a
+  reading of how another arithmetic font multiplies) are session notes and are not in the repo; the figures this entry needs from them are given here.
+- **Before (v3.3):**
+  - `×` was five lookups: MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_CARRY, MUL_READ. MUL_CSA is a carry-save pass: cell (j, k') sums
+    the low digit of cell (j-1, k'+1) at distance N+1, its own a·b, and the high digit of cell (j-1, k') at distance N+2, and stores
+    the pair `xs{K}_{s%10}_{s/10}`. MUL_CARRY then ripples the carries along the top row into `xc_{d}_{c}_{h}`.
+  - **Where the time went (MEASURED, v3.3 Regular, HarfBuzz 15.0 via uharfbuzz 0.57, median of 101 to 111 runs, loaded host, about ±5%):** a
+    20 × 20 product took 3,813 µs, 503 glyphs, and MUL_CSA alone took 3,308 µs (87%). MUL_CSA is 101 subtables, all with the same
+    300-glyph input coverage, so a cell tries them in order until one matches: 48.5 subtables per cell on average, each failing
+    only after walking N = 20 wildcards, so about 970 glyph tests per cell and 407,864 for a 20 × 20 product (about 95% of them
+    wildcard tests that always succeed). The cost grows as q·N² (about 8.8 µs per digit pair for random operands). Short products
+    are dominated by a fixed floor of about 290 µs (`1×1=`): row 0 alone (21 cells that fall through to the fallback rule) cost
+    about 190 µs.
+  - HANDOFF and README carried "a cheaper MUL_CSA is described (D43 section 7), not built". Section 7 lists a row-0 cell kind and grouping the rules by low digit as possible fixes; neither was built.
+- **After (v3.4):**
+  - **Row ripple.** Each cell reads the carry from its right neighbour in the same row instead of the previous row's carry-save
+    pair: s = digit(j-1, k'+1) + a·b + carry(j, k'-1). Type 8 runs right to left, so the right neighbour has already been rewritten by
+    the same pass and holds its final digit and carry. A cell therefore leaves MUL_CSA final, the top row included, and
+    **MUL_CARRY is removed**. The grid, FILL_A0, FILL_A and MUL_READ are unchanged (READ now reads the top row's `xsP` low digit
+    where it read `xc`). `×` is four lookups. No new glyphs: the carry-save family `xs{R,Q,P}_{s%10}_{s/10}` is already (digit, carry); the
+    200 `xc_*` glyphs are no longer made (3,970 glyphs, from 4,170).
+  - **Rule keys (the unit of ordering).** Every MUL_CSA subtable is one Type 8 rule, input `@XF_ALL'`, 300 glyphs:
+    - `full:c{C}:d{D}` (100 rules, C and D in 0..9): `rsub @XF_ALL' @MCARRY_C @WILD_CSA x (N-1) @LOW_SRC_D by s = D + a·b + C`. The carry C is
+      the **first** lookahead glyph (distance 1), the previous row's digit D the last (distance N+1).
+    - `row0:c{C}` (10 rules): `rsub @XF_ALL' @MCARRY_C by s = a·b + C`, for row 0 and a single row, which have no previous row: their read at N+1
+      lands on `eqX`, `topX` or a `rodX`, which no digit class holds, so every `full` rule fails and `row0` applies.
+    - `MCARRY_C` is every `xs*` glyph with high digit C; `MCARRY_0` also holds the row heads and `eqX`, so a tail (k' = 0) always gets
+      carry-in 0 and a row's leftmost cell (k' = N) reads digit 0 from the previous row's head (`LOW_SRC_0` holds the heads).
+  - **Frequency order (D63's trick, applied to the new rules).** `src/mul_order.json` lists all 110 keys, most frequent first,
+    chosen for a 60/25/15 mix of random 1..20-digit lines, 1..6-digit lines and 20 × 20 lines (`--mul-order PATH` builds any other order).
+    `full:c0:d0` is first (41.5% of the mix's cells, mostly from A's zero padding). Only one order constraint exists: `row0:c{C}`
+    must come after all ten `full:c{C}:d*` (it overlaps them), which the builder checks. The 100 `full` keys are mutually exclusive
+    (the classes `MCARRY_0..9` are disjoint, so are `LOW_SRC_0..9`), so their order cannot change an output.
+  - **The old grid stays buildable.** `build_font.py --mul-grid csa --variant-name NAME --output-dir DIR` rebuilds v3.3's `×`
+    **byte for byte** (MEASURED by the builder, Regular and Strict: GSUB, GDEF, cmap, glyf and hmtx tables and the glyph order are
+    identical to the v3.3 fonts of 1614876; the FEA text differs only in the variant's name). `--mul-grid ripple` is the default.
+    MUL_CARRY exists only in a csa build (`constants.MUL_GRID_LOOKUPS_CSA`; the pre-D50 control font of `test_abort_engines` uses it).
+  - **Why s <= 99 and no carry leaves the leftmost cell (PROVED, `research/mul-ripple.md` section 2).** With b the row's multiplier digit, carry(k') <= b by
+    induction (tail carry-in 0; s <= 9 + 9b + b = 10b + 9, so carry <= b). So s <= 99 and the pair is one of the existing `xs*` glyphs
+    (the builder also raises if a sum reaches 100). At k' = N, a = 0 and d = 0, so s = carry-in <= 9 and no carry leaves. Summing the
+    row's cells shows each row adds a·b_j·10^j exactly, so the tails and the top row spell A·B. A Python model of the grid checked s <= 99 and no
+    carry out of the leftmost cell on 80,000 lines.
+  - **Size (MEASURED, `build/*.stats.json` and the shipped files).**
+
+    | font | glyphs | lookups (top-level) | subtables | GSUB | TTF | WOFF2 |
+    |---|---|---|---|---|---|---|
+    | Regular | 3,970 (4,170) | 165 (54) (166 (55)) | 2,001 (2,013) | 326,302 B (325,588 B) | 497,596 B (501,480 B) | 60,192 B (60,768 B) |
+    | Strict | 3,970 | 165 (54) | 2,002 (2,014) | 329,308 B (328,594 B) | 500,636 B (504,524 B) | 60,104 B (60,900 B) |
+    | LCD | 3,970 | 165 (54) | 2,001 (2,013) | 326,302 B | 498,164 B (502,048 B) | 60,228 B (60,820 B) |
+
+    (v3.3 in brackets.) MUL_CSA 101 → 110 subtables, MUL_CARRY's 21 gone: 12 fewer in all, 47 (Strict 46) below the 2,048 budget that keeps
+    8 sanitizer walks (35 at v3.3, Strict 34). WOFF2 −576 B Regular, −796 B Strict, −592 B LCD against v3.3. Worst division growth 63.2× (unchanged); the
+    buffer of a 20 × 20 product is still 503 glyphs. The shipped fonts are Version 3.400 and differ from the verified `mul-ripple`
+    fonts (7059523) only in the `head` and `name` tables; the figures above are the shipped files (`build/*.stats.json`).
+  - **Speed:** MEASURED against the v3.3 tag, uharfbuzz, median of interleaved runs: `7×5=` 290 → 119 µs (−59%), `7391×5026=` 433 → 190 µs (−56%), `739184620×502648193=` 1,004 → 388 µs (−61%), `73918462057391846205×5=` 348 → 187 µs (−46%), `5×73918462057391846205=` 485 → 309 µs (−36%), `125125*12512521=` 616 → 259 µs (−58%); `129+871=` (67 → 66 µs) and `1000/37=` (443 → 447 µs) did not move (MEASURED, uharfbuzz, Regular, median of 301 interleaved runs against the v3.3 tag, research/artifacts/v3.4/speed-v34.json). The 20 × 20 line: 3,804 → 1,210 µs (−68%, 3.1 times faster);
+    `512*512=`: 341 → 154 µs (−55%). Before measuring, the estimates were these (ESTIMATE, not results): the rule-key study counted the checks per
+    cell for the shipped order on simulated workloads (40,000 + 40,000 + 6,000 random expressions, product checked against Python): 97.0 glyph checks per cell for the mix (v3.3: about 970; the naive carry-major order: 107.6),
+    90.9 for random 1..20 × 1..20, 88.0 for 1..6 × 1..6, 136.4 for 20 × 20, and 294.3 for all-nines operands (about 3.3 times fewer than today, where order cannot
+    help); the model assumes time proportional to checks, so it is an upper bound for MUL_CSA only, and the lookups that did not change (FILL_A 364 µs, READ 110 µs, the floor) stay.
+  - **Engine limits:** the grid still makes no nested calls. Worst op share of `×`: 2.6.4 8.50% (8.50% at v3.3), 14.2.1 36.62% on `999×99999999999=` (36.97% at v3.3), `×` lines (MEASURED by the mul checker and by RT11's digit hill climb). Sanitizer: 8 full walks, 12.21% of the 16,384 cap in Regular and 12.22% in Strict (2,001 / 2,002 subtables per walk, research/artifacts/v3.4/).
+  - **Version 3.400**, `SOURCE_DATE_EPOCH=1798000000`, release date 2026-12-25. Metadata unchanged (miri-san-so, OFL 1.1, D61).
+- **Alternatives considered:**
+
+  | Design | Estimate for 20 × 20 (ESTIMATE) | Cost | Verdict |
+  |---|---|---|---|
+  | Keep carry-save; only order the 100 MUL_CSA subtables by match frequency | about 2.2 ms (ESTIMATE from the planning notes, not in the repo: mean subtables tried 46.0 → 23.5, MUL_CSA 3.3 → 1.7 ms) | no glyph or rule change; all-nines operands gain nothing | rejected: ripple makes a wrong rule fail at the first glyph, which order alone cannot do |
+  | Keep carry-save; give row 0 its own cell kind so its CSA rule matches first | saves about 190 µs (about 5% at 20 × 20, about half of `1×1=`'s CSA time) | new glyphs | rejected as the main step: ripple's `row0` rules do the same job |
+  | Row-ripple grid, order by frequency | about 1.0 to 1.2 ms (design estimate); the rule-key study puts MUL_CSA at 7 to 11 times fewer checks | rule change in one lookup, net subtables −12, no new glyphs, no nested calls | **adopted** |
+  | Digit-serial register ported to Type 8 (a time-multiplexed accumulator) | 0.4 to 0.6 ms | about 460 subtables against about 190 available; about 2,000 new states; the old-engine nested-call share would reach about 30% even with adaptive places | rejected: over the 2,048 subtable budget unless `÷` or `±` give up about 270 |
+  | Digit-serial with forward Type 6 Format 2 passes and shared nested lookups | 0.4 to 0.7 ms | 50 to 70 subtables but 3,000 to 10,000 new states and 2 to 3 nested calls per cell per place: 60 to 90% of the HarfBuzz 2.6.4 budget; forward passes are where aborts land mid-pass | rejected: breaks the headroom policy; revisit only with a re-planned budget |
+
+- **Why this one:**
+  - It is a rule-level change to one lookup and removes another. The glyph family, the grid layout, the lookup order, the fail-closed
+    structure and the "no nested calls" property stay as they were.
+  - It leaves the 2,048 budget with more room, not less.
+  - It attacks what the profile found: the failing walks. A rule with the wrong carry fails after **one** glyph test instead of after N + 2.
+  - The two register designs are 2 to 3 times faster again on paper, but they cost the budget (subtables or nested calls) that
+    the other operators already use. They stay as the long-term option, not a v3.4 choice.
+  - D63 already showed that frequency order is safe when the rules are mutually exclusive; here exclusivity is argued from the classes and checked by the builder.
+- **Fail-closed argument (rules of the constraint sheet; same structure as D51):**
+  - **No visible digit before SEAL.** MUL_CSA writes the same zero-width, inkless `xs*` glyphs as v3.3. Nothing after it changed, so SEAL and REVEAL are untouched.
+  - **An unfinished grid is not sealable.** A cell MUL_CSA did not reach stays `xf*`, which is in no `MCARRY_C` or `LOW_SRC_D` class, so its left neighbour
+    and the row above cannot match a `full` rule either. A tail or top cell left as `xf*` is in no READ_SRC class, so its rod stays `rodX`, which ZEROS never finalises.
+  - **When can MUL_CSA be cut?** Only by a HarfBuzz 15.2 or newer abort, which stops SEAL as well. On 12 to 15.1 Type 8 passes run to the end, and on 11 and older the grid makes no nested calls and so is never cut.
+  - **The one new exposure, stated plainly.** As in v3.3, a `row0:c{C}` rule would also fire on a cell whose previous row was not rewritten; that needs a cut inside MUL_CSA, which is the 15.2 case above (no SEAL).
+    Rows j >= 1 match exactly one `full` rule, because every glyph at distance 2..N+1 to the right is an `xs*` or a head.
+  - **Overflow still ends in `dead`.** MUL_READ's top rod reads a grid cell only when B has more than N digits. MEASURED: every one of 4,000 shapings of a line with a 21 to 24-digit operand shows no result.
+  - **Per expression.** No read crosses `=`: a row-0 cell's lookahead stops at `eqX`, which only `MCARRY_0` holds.
+  - **No new Type 4 or multi-glyph Type 2 on visible glyphs, no new growth** (PAD is unchanged), 54 top-level lookups, no nested calls.
+- **Evidence (MEASURED unless marked):**
+  - Builder, `mul-ripple` fonts of 7059523: 4,027,600 lines, 8,055,200 shapings (Regular and Strict, plain and `ss02`): every A, B in 0..999 with `*` and `×` (2,000,000 lines per style), 12,800 random and length-pair lines per style, 1,000 overflow lines per style; 0 wrong decodes, 0 oracle results different from Python's product, 0 visible-signature differences from the v3.3 font of the same style (outline hash, advance and cluster of every glyph with ink or advance); all 4,000 overflow shapings show no result. 3,365 s.
+  - Independent checker (not the builder), visible output against the v3.3 tag: 8,451,518 lines, 0 visible differences, 0 wrong products.
+  - Forced-abort sweeps: 163,258 cut shapings over 20 sweeps (HarfBuzz 2.6.4, 3.4.0, 11.0.0, 14.2.1, 15.2.0 × Regular / Strict × plain / ss02), 0 WRONG / 0 MISLEADING / 0 FALSE_MARK (MEASURED, mul checker, research/artifacts/v3.4/check/); RT11 re-ran the same sweep with identical counts, 0 WRONG; test_abort_safety 17,365 (Regular) and 17,368 (Strict) aborted shapings, 0 WRONG.
+  - Coverage (D44): the claims were rewritten for the ripple rules (`mul_ripple_family`, with the Lemma 1 proof; `csa_family` only for a csa build) and 198 witness pairs reach every reachable ripple mapping (some B have leading zeros, the only way a top-row cell with b = 0 gets a nonzero digit). Regular: PASS (MEASURED): 115,603 lines, 0 wrong, 0 aborted, 0 reachability failures; reachable coverage 19,392 of 19,392 mappings (6,897 proven unreachable, MUL_CSA 3,900 observed and 1,800 unreachable of 5,700), 8,492 s with 3 jobs on the 7059523 fonts (shaping tables identical to 3.400; research/artifacts/v3.4/coverage-Regular-separate.log). Strict: PASS (MEASURED): 115,632 lines, 0 wrong, 0 aborted, 0 reachability failures; reachable coverage 19,392 of 19,392 mappings (6,897 proven unreachable), 8,479 s (research/artifacts/v3.4/coverage-Strict-separate.log).
+  - Full suite: ALL GREEN (MEASURED), all 22 steps, real Safari included: 12 steps passed in one parallel run with `--skip-coverage`; its scheduler then ran one step at a time (the memory guard measures free RAM once, at the start, while the two coverage processes were running), so it was stopped and the other 9 steps ran on their own on the same commit (research/artifacts/v3.4/step-*.log); coverage ran as two separate processes, one per style. Red team RT11: SHIP (MEASURED): 228,520 operand lines and 160,000 mixed lines with 0 differences from v3.3 and 0 wrong products; 163,258 forced cuts on HarfBuzz 2.6.4 to 15.2.0 with 0 WRONG; worst 14.2.1 op share 36.62%; CoreText passes in both styles (research/artifacts/rt11/report.md). `+` and `-` proof: PROVEN, width 8 without the overflow shapes, 192 shapes, 0 broken cell partitions, 128 s (Regular md5 a7b4997d72c16f10bf0e5fe6dbd78d61).
+- **Risks:**
+  - The speed gain is measured on a loaded host and rests on the frequency mix. Orders tuned to a single workload were within 0.7% of the shipped one on every workload, but all-nines operands (about 294 checks per cell) gain least.
+  - The unchanged FILL_A (about 10% of a 20 × 20 product at v3.3) and MUL_READ (fixed 80 to 110 µs) now matter more, since they are the next costs.
+  - Windows (DirectWrite) was not run; the grid still depends on `IgnoreLigatures` and `IgnoreMarks` on Type 8 and long backtracks, as in D43.
+  - The 10 `row0` rules and the 100 `full` rules rely on class disjointness; the builder check (`check_ripple_exclusivity`) is the guard against a future change.
+- **Deferred / next:** the Windows DirectWrite check; the next `×` costs are MUL_FILL_A and MUL_READ; a digit-serial register stays a long-term option if the subtable budget is re-planned; optional: deduplication of the thesis chapter 5 and 6 passages.
+- **Status:** ADOPTED in v3.4 (tag v3.4, 2026-12-25).
+
 ## D24. Parallel execution (user request)
 - The red team (3 agents) and the v1 build started at the same time as the last research agents,
   instead of waiting for the final plan. The red team attacks the evidence base (research/ + prototypes);

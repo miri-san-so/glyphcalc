@@ -5,7 +5,7 @@ import os
 from common import DISPLAY, LOOKUPS, WORK, constants
 from part_pipeline import EXAMPLES as PIPELINE_EXAMPLES
 # Multiplication grid stages shown, by lookup name (the page computes k from DATA.lookups).
-GRID_STAGES = ["PAD", "MUL_FILL_A0", "MUL_FILL_A", "MUL_CSA", "MUL_CARRY", "MUL_READ", "ZEROS", "SEAL", "REVEAL"]
+GRID_STAGES = ["PAD", "MUL_FILL_A0", "MUL_FILL_A", "MUL_CSA", "MUL_READ", "ZEROS", "SEAL", "REVEAL"]
 GALLERY_RT4 = [" 10 - 3+2=", " 2 x 3+4=", " 2+2= –3+5=", "2+2≠5", " 3-5=–2", " 5+3=$9", " 2+2=(5)", "2·3+4=",
                "10–3+2=", "√4+1=", "4′30+1=", "€5+3=", "𝟏29+871=", "१3+4=", " 2+2=⁴", " 2+2= ④"]
 GALLERY_V1 = ["2+2= 5", "1 000+1=", "0x10+1=", "l29+871="]
