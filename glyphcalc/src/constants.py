@@ -916,6 +916,16 @@ SERIAL_TRIAL_WEIGHTS = (5, 2, 2, 1)  # trial subtractions per place: 5B, 2B, 2B,
 SERIAL_SNAPSHOT_DIGITS = 3          # remainder digits kept per phase for the repetend test (B < 1000)
 SERIAL_SNAPSHOT_WIDTHS = (2, 3)     # typed divisor lengths with snapshots (2 holders + a zero cell, 3 holders)
 SERIAL_GROUP_SIZE = 4               # a phase group in the comparison view: decision/summary cell, c2, c1, c0
+# HarfBuzz skips a lookup when its coverage digest misses the buffer's; one digest part keys on the glyph ID's
+# 64-ID block mod 64 (shift 6). The serial machine glyphs sit only in blocks whose number mod 64 no other glyph
+# of the font uses, so a line without a 2..20-digit division skips every serial pass (research/v4-div-serial.md).
+# IDs 128..511 hold only cmap glyphs of other scripts (checked by name at build time): their blocks count as free.
+SERIAL_DIGEST_BLOCK_BITS = 6
+SERIAL_DIGEST_BLOCKS = 64
+SERIAL_DIGEST_TEXT_FIRST_ID = 128
+SERIAL_DIGEST_TEXT_END_ID = 512
+SERIAL_DIGEST_TEXT_NAME_PATTERN = r"^(uni[0-9A-F]{4}|u[0-9A-F]{5})$"
+SERIAL_PREFIX_FILLER = "ksgap"
 # Glyph names of the serial path (the front end reuses the grid's kd names where the meaning is the same).
 SERIAL_PREFIX_B_TAG = "kdT"         # kdT{v}: tagged B digit (no position: the register needs none)
 SERIAL_PREFIX_EQ_TAG = "kdEqT"      # kdEqT{b}: tagged '=' after a typed divisor of b digits

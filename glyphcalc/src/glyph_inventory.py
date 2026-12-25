@@ -1210,7 +1210,13 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             inventory[:] = qmark_inventory(inventory, qmark)
             seen_names.update(spec.name for spec in inventory)
         if div_digits:
-            for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits, div_trim):
+            if constants.serial_path():
+                # D68: the serial machine glyphs go into HarfBuzz digest blocks no other line uses.
+                division_entries = div_grid.inventory_entries(max_digits, div_digits, div_trim,
+                                                              existing_names=[spec.name for spec in inventory])
+            else:
+                division_entries = div_grid.inventory_entries(max_digits, div_digits, div_trim)
+            for name, kind, argument in division_entries:
                 add_grid_entry(name, kind, argument)
             if qmark:
                 marked = set(div_grid.equal_forms())

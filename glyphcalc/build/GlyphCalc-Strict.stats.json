@@ -1,7 +1,7 @@
 {
   "max_digits": 20,
   "addsub_digits": 160,
-  "glyph_count": 6810,
+  "glyph_count": 12648,
   "lookup_count_total": 370,
   "lookup_count_top_level": 315,
   "lookup_types_inside_extension": {
@@ -341,7 +341,7 @@
     "ss01": 1,
     "ss02": 3
   },
-  "gsub_bytes": 383994,
+  "gsub_bytes": 396420,
   "fraction_digits": 8,
   "chain_operands": 4,
   "longest_backtrack": 175,
@@ -476,13 +476,13 @@
   "style": "Strict",
   "boundary": "strict",
   "colr_result_glyphs": 0,
-  "export_named_glyphs": 6237,
+  "export_named_glyphs": 12075,
   "lookups_wrapped_in_extension": 370,
-  "ttf_bytes": 607064,
-  "woff2_bytes": 62844,
-  "fea_bytes": 14448751,
-  "seconds_feaLib_compile": 6.24,
-  "seconds_total": 17.97,
+  "ttf_bytes": 734876,
+  "woff2_bytes": 72660,
+  "fea_bytes": 14677831,
+  "seconds_feaLib_compile": 6.27,
+  "seconds_total": 18.29,
   "paths": {
     "ttf": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-div/glyphcalc/fonts/GlyphCalc-Strict.ttf",
     "woff2": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-div/glyphcalc/fonts/GlyphCalc-Strict.woff2",

@@ -46,6 +46,8 @@ else queue glyph p - b - 1. A mark spawned right after position p stays next to 
 After the walk: kdEq{b} kstk  slot_1 .. slot_28 (with the marks)  remainder cells (b + 1)  ksEnd
 """
 
+import re
+
 import constants
 import div_grid
 import glyph_inventory as inventory
@@ -543,15 +545,83 @@ def machine_glyphs():
 # ---------------------------------------------------------------------------
 # Inventory, final glyphs, GDEF
 # ---------------------------------------------------------------------------
-def inventory_entries(max_digits, div_digits, div_trim=False):
+def digest_block(glyph_id):
+    """Return the HarfBuzz digest block of a glyph ID (its 64-ID block mod 64).
+
+    Args:
+        glyph_id: glyph ID.
+    """
+    try:
+        return (glyph_id >> constants.SERIAL_DIGEST_BLOCK_BITS) % constants.SERIAL_DIGEST_BLOCKS
+    except Exception as error:
+        raise RuntimeError(f"digest_block({glyph_id}) failed: {error}") from error
+
+
+def free_digest_blocks(existing_names):
+    """Return the digest blocks no glyph before the serial block uses (IDs 128..511 count as free when every name
+    there is a cmap glyph of another script: no calculator line makes them).
+
+    Args:
+        existing_names: the glyph names already in the inventory, in ID order.
+    """
+    try:
+        pattern = re.compile(constants.SERIAL_DIGEST_TEXT_NAME_PATTERN)
+        text_ids = range(constants.SERIAL_DIGEST_TEXT_FIRST_ID, min(constants.SERIAL_DIGEST_TEXT_END_ID,
+                                                                     len(existing_names)))
+        text_only = all(pattern.match(existing_names[glyph_id]) for glyph_id in text_ids)
+        used = set()
+        for glyph_id in range(len(existing_names)):
+            if text_only and glyph_id in text_ids:
+                continue
+            used.add(digest_block(glyph_id))
+        return set(range(constants.SERIAL_DIGEST_BLOCKS)) - used
+    except Exception as error:
+        raise RuntimeError(f"free_digest_blocks failed: {error}") from error
+
+
+def place_entries(front, machine, existing_names):
+    """Return the serial entries in glyph order: every machine glyph at an ID in a free digest block; the front-end
+    glyphs (never in a serial pass's coverage) and then empty fillers take the IDs in between.
+
+    Args:
+        front: front-end entries (name, kind, argument).
+        machine: machine entries (name, kind, argument).
+        existing_names: the glyph names already in the inventory, in ID order.
+    """
+    try:
+        free = free_digest_blocks(existing_names)
+        if not free:
+            return front + machine
+        placed = []
+        front_queue = list(front)
+        machine_queue = list(machine)
+        glyph_id = len(existing_names)
+        fillers = 0
+        while machine_queue:
+            if digest_block(glyph_id) in free:
+                placed.append(machine_queue.pop(0))
+            elif front_queue:
+                placed.append(front_queue.pop(0))
+            else:
+                placed.append((f"{constants.SERIAL_PREFIX_FILLER}{fillers}", inventory.GRID_ENTRY_BLANK, None))
+                fillers += 1
+            glyph_id += 1
+        return placed + front_queue
+    except Exception as error:
+        raise RuntimeError(f"place_entries failed: {error}") from error
+
+
+def inventory_entries(max_digits, div_digits, div_trim=False, existing_names=None):
     """Return the serial path's glyphs as (name, kind, argument), in glyph order (div_grid.inventory_entries kinds).
 
-    The block is appended after every shipped glyph, as the grid's was, so no shipped glyph ID moves.
+    The block is appended after every shipped glyph, as the grid's was, so no shipped glyph ID moves. With
+    ``existing_names`` the machine glyphs are placed in free HarfBuzz digest blocks (place_entries).
 
     Args:
         max_digits: N (unused: the register is sized by SERIAL_RAW_CELLS).
         div_digits: K of the grid hook (unused by the serial path).
         div_trim: the grid trims (unused by the serial path).
+        existing_names: the glyph names before the serial block, in ID order, or None for no placement.
     """
     try:
         entries = [(b_tag(value), inventory.GRID_ENTRY_DIGIT, value) for value in DIGITS]
@@ -563,9 +633,11 @@ def inventory_entries(max_digits, div_digits, div_trim=False):
         for raw_glyph in div_grid.division_raw_operators():
             entries.append((div_grid.grid_operator(raw_glyph), inventory.GRID_ENTRY_OPERATOR, raw_glyph))
         entries += [(name, inventory.GRID_ENTRY_EQUAL, None) for name in equal_forms()]
-        entries += [(name, inventory.GRID_ENTRY_BLANK, None) for name in machine_glyphs()]
         entries.append((constants.GLYPH_PENDING_CUT, inventory.GRID_ENTRY_HELPER, None))
-        return entries
+        machine = [(name, inventory.GRID_ENTRY_BLANK, None) for name in machine_glyphs()]
+        if existing_names is None:
+            return entries + machine
+        return place_entries(entries, machine, existing_names)
     except Exception as error:
         raise RuntimeError(f"inventory_entries failed: {error}") from error
 
