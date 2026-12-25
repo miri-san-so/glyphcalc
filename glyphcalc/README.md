@@ -362,6 +362,16 @@ MUL_CARRY rippling the top row, is `build_font.py --mul-grid csa --variant-name 
 HarfBuzz 2.6.4 to 11.x charge the grid nothing. The B row heads are GDEF ligatures, and the blank
 upper cells and the body cells after MUL_CSA are GDEF marks, which is what keeps every read at a fixed distance.
 
+v4 work in progress (D67, `research/v4-mul-register.md`, branch `v4-mul`): the default `×` is a running-total register instead
+of the grid. PAD writes one row of 2N+1 cells after the `=`; MUL_LOAD_A loads A into it and then, for each place p of B,
+MUL_SHIFT_p moves A one cell up (and retires the bottom cell as a final digit), MUL_XB_p hands b_p to the window and
+MUL_ACC_p adds r + a·b_p + carry in one right-to-left pass; MUL_REG_READ turns the finished row into the result rods and
+marks the `=` done only when every cell is final. 62 top-level lookups (112 in the font, 54 at v3.4) and 274 subtables (the grid's lookups 11 to 15
+below are the `--mul-grid ripple` build's); 6,542 glyphs. The same visible output as v3.4 on every line checked.
+A 20 × 20 product shapes 4.5 times faster (1,460 → 325 µs, MEASURED); `+` and `−` cost about 1% more and grid divisions
+4% to 12% more, because HarfBuzz's glyph digest does not skip the register lookups on a division buffer (D67).
+test_coverage models the register in `tests/coverage_mul_register.py` (359,466 reachable mappings, 287,908 claimed).
+
 Since v3.0 there are 54 top-level lookups (163 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 54, `lookup_count_total` 163; v2.1 had 28 and 137; v3.4 has 54 and 165, since MUL_CARRY is gone, where v3.3 had 55 and 166). Forty-eight are
 registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning those off does nothing, and
 `rlig` cannot be turned off by `font-variant-ligatures`). The other six are display-only, each under its own feature (D39, D49, D55, D58): BEADS under `ss01`, KDIV_FORM, REMFORM_JOIN and REMFORM_SPLIT under `ss02`, CAPS_LOWER under `smcp` and `pcap`, CAPS_UPPER under `c2sc` and `c2pc`. Display lookups come from the `constants.DISPLAY_FEATURES` allow-list and are disjoint from `rlig`; `test_invariants` and `test_harfbuzz` assert it. The table lists the `rlig` lookups in the order of `constants.TOP_LEVEL_LOOKUPS`; rules are Regular's `rule_counts_top_level`.
@@ -518,6 +528,7 @@ and never a folder you passed in through `GLYPHCALC_DECODER_SCRATCH_DIR`, `GLYPH
 ```sh
 python3 src/build_font.py                       # all three fonts -> fonts/, build/*.fea/.json
 python3 src/build_font.py --compact-gsub v3 --variant-name V3Layout --output-dir /tmp/v3layout   # v3.4's subtable layout (2,001) instead of v4-merge80's (1,921; research/v4-merge80.md)
+python3 src/build_font.py --mul-grid ripple --output-dir /tmp/ripple   # v3.4's row-ripple × grid instead of v4's register (D67, research/v4-mul-register.md): the v4-merge80 fonts byte for byte
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]
 python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain   # a variant engine (v2 single frame)
 python3 src/build_font.py --qmark off --variant-name Plain --output-dir /tmp/plain        # no `=?` (v2.1's '='; other drawings: --qmark wide|stacked|stacked:A..C)

@@ -2199,3 +2199,43 @@ packed runs, subset truncation, misread input).
   Same glyph and advance streams as v3.4 on 480,000 shapings (0 differences); invariants, HarfBuzz (both styles), Regular abort safety
   (WRONG 0), sanitizer budget (8 walks, 12.5%) and the six-version matrix all pass. `test_coverage` was not run; its model gives identical top-level mappings.
 - **Status:** v4 work in progress, not merged, not released. The KDIV_QREAD part goes away when v4 removes the division grid.
+## D67. v4 C1: a running-total register for `×` (v4 work in progress)
+- **Source:** branch `v4-mul` from `v4-merge80` (19596c7); `research/v4-mul-register.md`; the C1 gate prototype (every gate GO; session
+  notes, not in the repo). Built on D43 (the grid it replaces), D44 (reachable coverage), D51 (fail-closed) and D65 (the carry lemma).
+  Division is replaced separately (D68, branch `v4-div`); D67 does not touch division code.
+- **Before (v3.4 / v4-merge80):** `×` builds a grid of \|B\| rows of N+1 = 21 cells after `=` (MUL_FILL_A0, MUL_FILL_A, MUL_CSA,
+  MUL_READ; 4 top-level lookups, 162 subtables with their helpers by difference). A 20 × 20 product took 1,460 µs and its buffer held 503 glyphs.
+- **Decision:** keep one row of 2N+1 = 41 cells and add a·b_p·10^p into it place by place. MUL_LOAD_A loads A; per place,
+  MUL_SHIFT_p moves A one cell up and retires the bottom cell, MUL_XB_p uses up b_{p-1} and hands b_p to the window, MUL_ACC_p adds
+  s = r + a·x + carry in one Type 8 pass (one subtable per carry-in); MUL_REG_READ turns the finished row into the result rods and marks
+  the `=` done only when every cell is final, so an unfinished register never seals (D33). ZEROS, SEAL and REVEAL are v3.4's with three
+  hooks (`eqXV`, the dead rule for a B of more than N digits, no `ovfX`). Code: `glyphcalc/src/mul_register.py`.
+  - The first build tagged B's digits with their place (MUL_TAG_B, 20 Type 8 subtables): 2,053 / 2,054 subtables, over the 2,048 that
+    keeps 8 sanitizer walks. The shipped design opens B's digits in one Type 1 subtable (MUL_B_OPEN) and lets MUL_XB_p use up b_{p-1}
+    itself (MULR_TAKE_B, merged into XB's subtable), so the open digit next to `eqX` is always b_p.
+  - **Build checks:** `--mul-grid {register,ripple,csa}`, default `register`; every MUL_SHIFT_p / MUL_XB_p subtable must be Type 6 Format 2
+    (a silent Format 3 fallback fails the build); the x lane must stay at most 310 subtables (`MULR_SUBTABLE_BUDGET`).
+  - **Ripple stays buildable under the shipped name** (`constants.MUL_GRID_SHIPPED_NAME`): `--mul-grid ripple` with
+    `SOURCE_DATE_EPOCH=1798000000` rebuilds the v4-merge80 Regular and Strict TTF and FEA byte for byte (MEASURED with `cmp`). `csa` still
+    needs `--variant-name`.
+- **Why s <= 99 (PROVED, D65's lemma):** carry-in c <= x by induction along the window, so s <= 10x + 9. At place 0 every r is 0, so
+  c <= x - 1 and ACC_0 has 9 subtables. The window's top cell starts with a = 0 and r = 0, so no carry leaves the window.
+- **Result (MEASURED):**
+  - Same visible output as v3.4 on every line checked: check4 mul-equal 4,164,991 and regression 151,350 lines (Regular and Strict,
+    plain, ss01, ss02), 0 differ, 0 wrong. test_harfbuzz Regular 471,988 / 471,988, Strict 472,033 / 472,033; test_invariants 384 / 384.
+  - Fail-closed: test_abort_safety WRONG 0 (Regular 16,825 aborted shapings, Strict 16,785; MISLEADING 0, FALSE_MARK 0); cut4 on
+    HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0 and 15.2.0: 400,849 cuts, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK, no pending block before 15.2.
+  - Size: x lane 274 subtables; Regular 1,921 -> 2,033, Strict 1,922 -> 2,034 (8 sanitizer walks, 12.5%; room 15 / 14); 3,970 -> 6,542
+    glyphs; WOFF2 59,984 -> 63,400 B (Regular); GSUB -4,280 B. hb-versions matrix 12 / 12, worst sanitizer budget 10.73% (2.6.4).
+  - Speed (uharfbuzz 15.0, median of 301 interleaved runs, host load about 10): 4×4 231 -> 78 µs, 9×9 500 -> 132, 20×20 1,460 -> 325
+    (4.5 times faster), 1×20 422 -> 131, 20×1 231 -> 99, `123456789×987654321=` 513 -> 139, `125125*12512521=` 331 -> 102.
+  - Op share of `×` (worst line): 2.6.4 38.02% (v3.4 17.03%; the gate was 50%: nested calls count there), 14.2.1 6.90% (v3.4 36.62%).
+  - **Cost on other lines:** `+` and `−` 1 to 2 µs slower (about 1%); grid division 4% to 12% slower (`3/2` 568 -> 637 µs, `20/3`
+    1,637 -> 1,701 µs; `20/1` 70 -> 72 µs). Cause (MEASURED): HarfBuzz skips a lookup only when its glyph digest misses the buffer's;
+    a grid division's buffer is large and varied, so almost every register lookup walks it (`123/45=`: 93 lookups walk the buffer, 34 in
+    v3.4; v4 with the register lookups taken out of `rlig` times exactly like v3.4). Moving the cell glyphs to the end of the glyph order brings division back but makes `+` about
+    10% slower. A glyph-order pass is left for after D68, when division's glyph set is final.
+  - test_coverage PASS in both styles: 374,306 / 374,306 reachable mappings observed, 293,005 proven unreachable of 667,311
+    defined, 0 reachability failures (Regular 133,992 lines, Strict 134,021, 0 wrong). The register's own model
+    (`tests/coverage_mul_register.py`) accounts for 647,374 of those mappings: 359,466 reachable, 287,908 claimed.
+- **Status:** v4 work in progress, not merged, not released.
