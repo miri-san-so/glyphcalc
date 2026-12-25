@@ -28,7 +28,11 @@ Scheduling:
 * Among the steps that can start, the one with the longest estimated remaining lane goes first.
 * Memory guard: the default N is also capped by the available RAM (MEGABYTES_PER_SLOT per slot), and a
   step starts only if its estimated peak (MEMORY_MEGABYTES; per slot for pools) fits in the RAM that the
-  running steps leave free. measure_sanitizer_budget compiles fonts with up to 100 aliased lookup lists
+  running steps leave free. The RAM is NOT read once: MemoryGuard re-reads it every MEMORY_POLL_SECONDS while
+  the scheduler runs, so a suite started beside heavy processes starts more steps as soon as they free memory
+  (and a step that did not fit starts only once MEMORY_HYSTERESIS_MEGABYTES more than it needs are free, so
+  the reading does not make it flap). A step started less than MEMORY_RAMP_SECONDS ago has not reached its
+  peak, so its estimate still counts against the reading. measure_sanitizer_budget compiles fonts with up to 100 aliased lookup lists
   (about 1.5 GB at 50 copies, more at 100), so the two budget steps run together only when there is room.
   A step always starts when nothing else runs (no deadlock on a small machine).
 """
@@ -106,6 +110,12 @@ MEMINFO_PATH = "/proc/meminfo"
 MEMINFO_AVAILABLE_FIELD = "MemAvailable:"
 KILOBYTE = 1024
 LIGHT_RESERVE = RESERVED_CORES
+# Memory guard polling (the RAM is re-read while the scheduler runs): seconds between two readings, the extra MB
+# a step that was refused must see free before it starts (hysteresis), and the seconds a started step is still
+# assumed to be growing towards its estimated peak.
+MEMORY_POLL_SECONDS = 2.0
+MEMORY_HYSTERESIS_MEGABYTES = 400
+MEMORY_RAMP_SECONDS = 30.0
 MIN_SHARD_SLOTS = 2
 
 
@@ -150,6 +160,82 @@ def memory_of(step, granted):
         raise RuntimeError(f"memory_of failed: {error}") from error
 
 
+class MemoryGuard:
+    """Decides whether a step fits in the RAM that is free now; the reading is refreshed while the suite runs.
+
+    The reader is injectable (a fake one drives tests/test_run_parallel_memory.py).
+    """
+
+    def __init__(self, reader=None, clock=None, poll_seconds=MEMORY_POLL_SECONDS,
+                 hysteresis_megabytes=MEMORY_HYSTERESIS_MEGABYTES, ramp_seconds=MEMORY_RAMP_SECONDS):
+        """Create the guard and take the first reading.
+
+        Args:
+            reader: callable returning the available RAM in MB (default: available_megabytes).
+            clock: callable returning seconds (default: time.time).
+            poll_seconds: minimum seconds between two readings.
+            hysteresis_megabytes: extra MB a previously refused step needs before it may start.
+            ramp_seconds: seconds a started step's estimate still counts on top of the reading.
+        """
+        try:
+            self.reader = reader or available_megabytes
+            self.clock = clock or time.time
+            self.poll_seconds = poll_seconds
+            self.hysteresis_megabytes = hysteresis_megabytes
+            self.ramp_seconds = ramp_seconds
+            self.refused = False
+            self.reading = self.reader()
+            self.read_at = self.clock()
+            self.initial = self.reading
+        except Exception as error:
+            raise RuntimeError(f"MemoryGuard init failed: {error}") from error
+
+    def available(self):
+        """Return the last reading, re-reading the RAM first if poll_seconds have passed."""
+        try:
+            now = self.clock()
+            if now - self.read_at >= self.poll_seconds:
+                self.reading = self.reader()
+                self.read_at = now
+            return self.reading
+        except Exception as error:
+            raise RuntimeError(f"MemoryGuard.available failed: {error}") from error
+
+    def free(self, running):
+        """Return the RAM (MB) left for a new step: the reading minus the estimates of steps still ramping up.
+
+        Args:
+            running: the scheduler's running dict (step, process, held); a step records "memory" and "started_at".
+        """
+        try:
+            now = self.clock()
+            ramping = sum(step["memory"] for step, _process, _held in running.values()
+                          if now - step["started_at"] < self.ramp_seconds)
+            return self.available() - ramping
+        except Exception as error:
+            raise RuntimeError(f"MemoryGuard.free failed: {error}") from error
+
+    def admits(self, needed, running):
+        """Return True if a step needing ``needed`` MB may start now. Nothing running: always (no deadlock).
+
+        A refusal is remembered: the next start then needs hysteresis_megabytes more than the step needs.
+
+        Args:
+            needed: the step's estimated peak (MB).
+            running: the scheduler's running dict.
+        """
+        try:
+            if not running:
+                self.refused = False
+                return True
+            margin = self.hysteresis_megabytes if self.refused else 0
+            fits = self.free(running) >= needed + margin
+            self.refused = not fits
+            return fits
+        except Exception as error:
+            raise RuntimeError(f"MemoryGuard.admits failed: {error}") from error
+
+
 def parse_arguments(argv=None):
     """Parse command-line arguments.
 
@@ -161,16 +247,18 @@ def parse_arguments(argv=None):
         parser.add_argument("manifest", help="NUL-separated step records written by run_all.sh")
         parser.add_argument("log_dir", help="directory for one log per step")
         parser.add_argument(JOBS_FLAG, type=int, default=None,
-                            help=f"worker slots for all steps together (default: CPU count - {RESERVED_CORES}, "
-                                 f"capped by available RAM / {MEGABYTES_PER_SLOT} MB)")
+                            help=f"worker slots for all steps together (default: CPU count - {RESERVED_CORES}; "
+                                 f"the memory guard holds steps back while RAM / {MEGABYTES_PER_SLOT} MB is short)")
         arguments = parser.parse_args(argv)
         arguments.memory = available_megabytes()
         if arguments.jobs is None:
             by_cpu = max(1, (os.cpu_count() or 1) - RESERVED_CORES)
             by_memory = max(1, arguments.memory // MEGABYTES_PER_SLOT)
-            arguments.jobs = min(by_cpu, by_memory)
-            print(f"-- parallel: {arguments.jobs} worker slots (CPU allows {by_cpu}, {arguments.memory} MB available "
-                  f"RAM allows {by_memory})", file=sys.stderr, flush=True)
+            # The RAM is re-read while scheduling (MemoryGuard), so it no longer shrinks the slot budget for good.
+            arguments.jobs = by_cpu
+            print(f"-- parallel: {arguments.jobs} worker slots (CPU allows {by_cpu}; {arguments.memory} MB available "
+                  f"RAM now allows {by_memory}, re-read every {MEMORY_POLL_SECONDS:g} s by the memory guard)",
+                  file=sys.stderr, flush=True)
         arguments.jobs = max(1, arguments.jobs)
         return arguments
     except Exception as error:
@@ -358,21 +446,20 @@ def grant_slots(step, free_slots, budget, reserve_running, heavy_blocked):
         raise RuntimeError(f"grant_slots failed: {error}") from error
 
 
-def run_steps(steps, budget, log_dir, memory_megabytes):
+def run_steps(steps, budget, log_dir, guard):
     """Run the steps under the slot budget, memory guard and lane rules; return True if every step passed.
 
     Args:
         steps: from plan_steps.
         budget: total worker slots.
         log_dir: log directory.
-        memory_megabytes: RAM available to the steps (MB).
+        guard: MemoryGuard (re-reads the available RAM while the steps run).
     """
     try:
         started_at = time.time()
         running = {}
         busy_lanes = set()
         free_slots = budget
-        free_memory = memory_megabytes
         failed = False
         pending = list(steps)
         while pending or running:
@@ -384,7 +471,7 @@ def run_steps(steps, budget, log_dir, memory_megabytes):
                         continue
                     reserve_running = sum(1 for _other, _process, held in running.values() if held == 0)
                     granted, held = grant_slots(step, free_slots, budget, reserve_running, heavy_blocked)
-                    if granted and running and memory_of(step, granted) > free_memory:
+                    if granted and not guard.admits(memory_of(step, granted), running):
                         granted = 0
                     if not granted:
                         # The best waiting heavy step keeps its claim: nothing smaller overtakes it on the budget.
@@ -392,11 +479,11 @@ def run_steps(steps, budget, log_dir, memory_megabytes):
                         continue
                     step["granted"] = granted
                     step["start"] = time.time() - started_at
+                    step["started_at"] = time.time()
+                    step["memory"] = memory_of(step, granted)
                     running[step["index"]] = (step, start_step(step, log_dir), held)
                     busy_lanes.add(step["lane"])
                     free_slots -= held
-                    step["memory"] = memory_of(step, granted)
-                    free_memory -= step["memory"]
                     pending.remove(step)
                     print(f"[{step['start']:6.0f}s] start {step['title']} ({granted} slot{'s' if granted > 1 else ''})",
                           file=sys.stderr, flush=True)
@@ -412,7 +499,6 @@ def run_steps(steps, budget, log_dir, memory_megabytes):
                 del running[index]
                 busy_lanes.discard(step["lane"])
                 free_slots += held
-                free_memory += step["memory"]
                 print(f"[{time.time() - started_at:6.0f}s] {step['status']:6s} {step['title']} ({step['seconds']} s)",
                       file=sys.stderr, flush=True)
                 if step["status"] == STATUS_FAILED and not failed:
@@ -506,7 +592,7 @@ def main(argv=None):
         os.makedirs(arguments.log_dir, exist_ok=True)
         records = read_manifest(arguments.manifest)
         steps = plan_steps(records, arguments.jobs)
-        all_passed, wall_seconds = run_steps(steps, arguments.jobs, arguments.log_dir, arguments.memory)
+        all_passed, wall_seconds = run_steps(steps, arguments.jobs, arguments.log_dir, MemoryGuard())
         failed_step = print_results(records, arguments.log_dir)
         print_timings(steps, wall_seconds, arguments.jobs, arguments.log_dir)
         return 0 if all_passed and failed_step is None else 1

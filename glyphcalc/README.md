@@ -530,9 +530,12 @@ sh tests/run_all.sh --no-safari --parallel --quick   # ITERATION ONLY, NOT A REL
 ```
 
 Faster runs. `--parallel` builds first, then `tests/run_parallel.py` runs the independent steps
-concurrently with N worker slots in all (`--jobs=N`). The default is CPU count - 2, capped by the
-available RAM at 400 MB a slot. A step starts only if its estimated memory peak fits in the RAM that the running
-steps leave free. `measure_sanitizer_budget.py` alone peaks above 1.5 GB. Each step's output goes to
+concurrently with N worker slots in all (`--jobs=N`). The default is CPU count - 2. A step starts only if its
+estimated memory peak (400 MB a slot) fits in the free RAM. The memory guard re-reads the free RAM every 2 s
+while it schedules (`MemoryGuard`), so a suite started beside heavy processes runs more steps as soon as they
+free memory. A step that was refused starts only when 400 MB more than it needs are free (hysteresis), and the
+estimate of a step started less than 30 s ago still counts on top of the reading. The first step always starts.
+`tests/test_run_parallel_memory.py` shows this with a fake memory reader. `measure_sanitizer_budget.py` alone peaks above 1.5 GB. Each step's output goes to
 its own log in a temp folder, and at the end the steps are printed in the original order. The first
 failing step stops the run and its full log is printed. Steps that share state run one after the other
 in one lane: everything that launches Chrome, the three OTS steps, the CoreText users, and the
@@ -543,6 +546,9 @@ each with its own uharfbuzz font: the suites, bead sample and ss02 remainder-for
 `test_abort_safety.py`, and the engines of `test_hb_versions.py`. Each of these scripts takes `--jobs N`, and `GLYPHCALC_JOBS`
 sets the default. The default is 1, which is the old in-process loop. Chunks are contiguous and merged
 in order, so the reports match the sequential run's, timing fields aside.
+The division grid model of `test_coverage.py` (`coverage_div.model_mappings`, all 1,000 divisors) is built once per run
+(cached; the witness lines and the unreachable claims share it) and, with `--jobs N`, by N workers over runs of divisors of
+equal cost, merged in order. Timings: `research/v4-infra.md`.
 `python3 tests/compare_reports.py DIR_A DIR_B --logs LOG_A LOG_B` checks that, ignoring timing keys and path
 prefixes. With `--logs` it refuses to compare unless both runs printed ALL GREEN, because a failed run
 leaves stale reports that can compare equal.
@@ -558,7 +564,7 @@ Individual steps (each writes a JSON report to `tests/reports/`):
 `tests/browser/run_browsers.py`, `tests/test_pdf_text.py` (Chrome, WebKit and Firefox print to PDF), `tests/browser/live_typing.py`,
 `tests/test_hb_versions.py`, `tests/test_abort_engines.py [--control]` (abort sweep on the real HarfBuzz 2.6.4 to 15.2.0; needs the probes from `tests/hb_versions/build_abort_probes.sh`).
 `src/build_font.py --max-digits N` builds other widths (N=4 was used to test boundaries densely).
-`tests/test_coverage.py` also checks that every defined mapping is observed or listed (with a reason) in `tests/coverage_unreachable.py`, and that no listed mapping is ever observed; `tests/coverage_reach.py` holds the extra inputs for the rare reachable ones, and `tests/coverage_chain.py` the column model and witness lines for the `+`/`−` chain passes (D53).
+`tests/test_run_parallel_memory.py` is the unit test of the memory guard. `tests/test_coverage.py` also checks that every defined mapping is observed or listed (with a reason) in `tests/coverage_unreachable.py`, and that no listed mapping is ever observed; `tests/coverage_reach.py` holds the extra inputs for the rare reachable ones, and `tests/coverage_chain.py` the column model and witness lines for the `+`/`−` chain passes (D53).
 
 ## Files
 
