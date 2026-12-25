@@ -27,7 +27,9 @@ Reachability (decision D44): every defined mapping must be either observed or li
 coverage_unreachable.py with a proof that no input can make it fire (observed U unreachable == defined).
 A mapping that is listed as unreachable but observed is a bug in the analysis and fails. The
 "reachable coverage" observed / (defined - unreachable) must be 100%. The extra suite "reach"
-(coverage_reach.py) holds the inputs a uniform random corpus almost never produces.
+(coverage_reach.py) holds the inputs a uniform random corpus almost never produces. A register build (v4, D67,
+the default x engine) adds the suite "register": the witness lines of coverage_mul_register.py, which also
+supplies the register lookups' unreachable claims.
 
 Writes tests/reports/coverage-<style>.json (with the complete lists of unobserved, unreachable,
 unreachable-but-observed and reachable-but-unobserved mappings). Exits 1 if a top-level lookup with non-identity
@@ -47,6 +49,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import coverage_div  # noqa: E402
+import coverage_mul_register  # noqa: E402
 import coverage_reach  # noqa: E402
 import coverage_unreachable  # noqa: E402
 import test_harfbuzz  # noqa: E402
@@ -490,6 +493,10 @@ def collect_lines(style, arguments, max_digits, tier1_digits=None):
             max_digits, test_harfbuzz.sentinel_prefix(boundary), arguments.seed, tier1_digits))
         if getattr(max_digits, "divisor", 1) > 1:
             collected.extend((coverage_div.SUITE_GRID, text) for text in coverage_div.grid_lines(
+                max_digits, test_harfbuzz.sentinel_prefix(boundary)))
+        if coverage_mul_register.register_build(max_digits):
+            # v4 (D67): the register's witness lines (every reachable local state of every place).
+            collected.extend((coverage_mul_register.SUITE_REGISTER, text) for text in coverage_mul_register.register_lines(
                 max_digits, test_harfbuzz.sentinel_prefix(boundary)))
         return collected
     except Exception as error:

@@ -1,0 +1,2744 @@
+{
+ "method": "uharfbuzz 0.57.0 (HarfBuzz 15.0.0), no features, interleaved, warm-up 10 shapings per font per line, 301 timed runs per font per line, 5 random pairs per case (seed 35), shaping call only is timed",
+ "runs": 301,
+ "warmup": 10,
+ "pairs": 5,
+ "results": [
+  {
+   "group": "mul",
+   "label": "4x4",
+   "lines": [
+    {
+     "text": "9989×6494=",
+     "input_glyphs": 10,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 284.7079886123538,
+       "min_us": 267.62497145682573,
+       "output_glyphs": 151,
+       "input_glyphs": 10,
+       "growth": 15.1,
+       "visible": "64868566",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 430.0419823266566,
+       "min_us": 404.87496880814433,
+       "output_glyphs": 18,
+       "input_glyphs": 10,
+       "growth": 1.8,
+       "visible": "64868566",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 86.37504652142525,
+       "min_us": 80.99997648969293,
+       "output_glyphs": 68,
+       "input_glyphs": 10,
+       "growth": 6.8,
+       "visible": "64868566",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 86.62499021738768,
+       "min_us": 81.3750084489584,
+       "output_glyphs": 69,
+       "input_glyphs": 11,
+       "growth": 6.2727272727272725,
+       "visible": "64868566",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "3158×6578=",
+     "input_glyphs": 10,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 233.16696751862764,
+       "min_us": 227.66698384657502,
+       "output_glyphs": 151,
+       "input_glyphs": 10,
+       "growth": 15.1,
+       "visible": "20773324",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 384.0409917756915,
+       "min_us": 379.4590011239052,
+       "output_glyphs": 18,
+       "input_glyphs": 10,
+       "growth": 1.8,
+       "visible": "20773324",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 77.79098814353347,
+       "min_us": 76.12502668052912,
+       "output_glyphs": 68,
+       "input_glyphs": 10,
+       "growth": 6.8,
+       "visible": "20773324",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 77.83400360494852,
+       "min_us": 76.6250304877758,
+       "output_glyphs": 69,
+       "input_glyphs": 11,
+       "growth": 6.2727272727272725,
+       "visible": "20773324",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "3523×5684=",
+     "input_glyphs": 10,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 223.79198344424367,
+       "min_us": 218.1660383939743,
+       "output_glyphs": 151,
+       "input_glyphs": 10,
+       "growth": 15.1,
+       "visible": "20024732",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 376.0000108741224,
+       "min_us": 372.9590098373592,
+       "output_glyphs": 18,
+       "input_glyphs": 10,
+       "growth": 1.8,
+       "visible": "20024732",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 76.91601058468223,
+       "min_us": 75.66699059680104,
+       "output_glyphs": 68,
+       "input_glyphs": 10,
+       "growth": 6.8,
+       "visible": "20024732",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 76.95797830820084,
+       "min_us": 75.66600106656551,
+       "output_glyphs": 69,
+       "input_glyphs": 11,
+       "growth": 6.2727272727272725,
+       "visible": "20024732",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "8073×5131=",
+     "input_glyphs": 10,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 231.29198234528303,
+       "min_us": 217.12499437853694,
+       "output_glyphs": 151,
+       "input_glyphs": 10,
+       "growth": 15.1,
+       "visible": "41422563",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 402.08298014476895,
+       "min_us": 383.7500116787851,
+       "output_glyphs": 18,
+       "input_glyphs": 10,
+       "growth": 1.8,
+       "visible": "41422563",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 79.20799544081092,
+       "min_us": 74.37501335516572,
+       "output_glyphs": 68,
+       "input_glyphs": 10,
+       "growth": 6.8,
+       "visible": "41422563",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 79.45799734443426,
+       "min_us": 74.54102160409093,
+       "output_glyphs": 69,
+       "input_glyphs": 11,
+       "growth": 6.2727272727272725,
+       "visible": "41422563",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "2012×9613=",
+     "input_glyphs": 10,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 218.6669735237956,
+       "min_us": 205.91600332409143,
+       "output_glyphs": 151,
+       "input_glyphs": 10,
+       "growth": 15.1,
+       "visible": "19341356",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 386.7080085910857,
+       "min_us": 364.45801379159093,
+       "output_glyphs": 18,
+       "input_glyphs": 10,
+       "growth": 1.8,
+       "visible": "19341356",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 77.3330102674663,
+       "min_us": 72.54100637510419,
+       "output_glyphs": 68,
+       "input_glyphs": 10,
+       "growth": 6.8,
+       "visible": "19341356",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 77.29197386652231,
+       "min_us": 72.45800225064158,
+       "output_glyphs": 69,
+       "input_glyphs": 11,
+       "growth": 6.2727272727272725,
+       "visible": "19341356",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "mul",
+   "label": "9x9",
+   "lines": [
+    {
+     "text": "910565893×958957767=",
+     "input_glyphs": 20,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 547.5829821079969,
+       "min_us": 515.7080013304949,
+       "output_glyphs": 261,
+       "input_glyphs": 20,
+       "growth": 13.05,
+       "visible": "873194235457640931",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 498.87498607859015,
+       "min_us": 468.9999623224139,
+       "output_glyphs": 38,
+       "input_glyphs": 20,
+       "growth": 1.9,
+       "visible": "873194235457640931",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 144.49999434873462,
+       "min_us": 135.29096031561494,
+       "output_glyphs": 73,
+       "input_glyphs": 20,
+       "growth": 3.65,
+       "visible": "873194235457640931",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 143.9159968867898,
+       "min_us": 134.9169760942459,
+       "output_glyphs": 74,
+       "input_glyphs": 21,
+       "growth": 3.5238095238095237,
+       "visible": "873194235457640931",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "394325756×801043572=",
+     "input_glyphs": 20,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 461.7079976014793,
+       "min_us": 443.9579788595438,
+       "output_glyphs": 261,
+       "input_glyphs": 20,
+       "growth": 13.05,
+       "visible": "315872112117840432",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 456.9169832393527,
+       "min_us": 444.9999541975558,
+       "output_glyphs": 38,
+       "input_glyphs": 20,
+       "growth": 1.9,
+       "visible": "315872112117840432",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 130.0419680774212,
+       "min_us": 124.58302080631256,
+       "output_glyphs": 73,
+       "input_glyphs": 20,
+       "growth": 3.65,
+       "visible": "315872112117840432",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 130.2079763263464,
+       "min_us": 124.12498472258449,
+       "output_glyphs": 74,
+       "input_glyphs": 21,
+       "growth": 3.5238095238095237,
+       "visible": "315872112117840432",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "493657174×964804787=",
+     "input_glyphs": 20,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 535.5830071493983,
+       "min_us": 504.83300583437085,
+       "output_glyphs": 261,
+       "input_glyphs": 20,
+       "growth": 13.05,
+       "visible": "476282804612091938",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 487.2909630648792,
+       "min_us": 459.4170022755861,
+       "output_glyphs": 38,
+       "input_glyphs": 20,
+       "growth": 1.9,
+       "visible": "476282804612091938",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 141.70800568535924,
+       "min_us": 133.0830273218453,
+       "output_glyphs": 73,
+       "input_glyphs": 20,
+       "growth": 3.65,
+       "visible": "476282804612091938",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 141.20899140834808,
+       "min_us": 132.91701907292008,
+       "output_glyphs": 74,
+       "input_glyphs": 21,
+       "growth": 3.5238095238095237,
+       "visible": "476282804612091938",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "870242797×728457503=",
+     "input_glyphs": 20,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 499.58296585828066,
+       "min_us": 486.082979477942,
+       "output_glyphs": 261,
+       "input_glyphs": 20,
+       "growth": 13.05,
+       "visible": "633934894906355891",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 465.54196160286665,
+       "min_us": 457.499991171062,
+       "output_glyphs": 38,
+       "input_glyphs": 20,
+       "growth": 1.9,
+       "visible": "633934894906355891",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 131.58295769244432,
+       "min_us": 127.79200915247202,
+       "output_glyphs": 73,
+       "input_glyphs": 20,
+       "growth": 3.65,
+       "visible": "633934894906355891",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 131.08301209285855,
+       "min_us": 127.79200915247202,
+       "output_glyphs": 74,
+       "input_glyphs": 21,
+       "growth": 3.5238095238095237,
+       "visible": "633934894906355891",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "905701374×203844671=",
+     "input_glyphs": 20,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 468.41701259836555,
+       "min_us": 443.2499990798533,
+       "output_glyphs": 261,
+       "input_glyphs": 20,
+       "growth": 13.05,
+       "visible": "184622398607277954",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 472.1670411527157,
+       "min_us": 449.1249565035105,
+       "output_glyphs": 38,
+       "input_glyphs": 20,
+       "growth": 1.9,
+       "visible": "184622398607277954",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 132.4170152656734,
+       "min_us": 123.91700875014067,
+       "output_glyphs": 73,
+       "input_glyphs": 20,
+       "growth": 3.65,
+       "visible": "184622398607277954",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 131.8749855272472,
+       "min_us": 123.5419767908752,
+       "output_glyphs": 74,
+       "input_glyphs": 21,
+       "growth": 3.5238095238095237,
+       "visible": "184622398607277954",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "mul",
+   "label": "20x20",
+   "lines": [
+    {
+     "text": "10208004817381715209×56029741697806640423=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1361.9170058518648,
+       "min_us": 1278.7080486305058,
+       "output_glyphs": 503,
+       "input_glyphs": 42,
+       "growth": 11.976190476190476,
+       "visible": "571951873167863348334965194181653293407",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 651.3749831356108,
+       "min_us": 611.6250297054648,
+       "output_glyphs": 81,
+       "input_glyphs": 42,
+       "growth": 1.9285714285714286,
+       "visible": "571951873167863348334965194181653293407",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 323.6670163460076,
+       "min_us": 303.4590044990182,
+       "output_glyphs": 84,
+       "input_glyphs": 42,
+       "growth": 2.0,
+       "visible": "571951873167863348334965194181653293407",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 319.79201594367623,
+       "min_us": 300.29198387637734,
+       "output_glyphs": 85,
+       "input_glyphs": 43,
+       "growth": 1.9767441860465116,
+       "visible": "571951873167863348334965194181653293407",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "47358703795287435162×19152777805498567830=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1572.792010847479,
+       "min_us": 1473.3330463059247,
+       "output_glyphs": 503,
+       "input_glyphs": 42,
+       "growth": 11.976190476190476,
+       "visible": "907050730947561977948959400184984038460",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 674.6660219505429,
+       "min_us": 630.1249959506094,
+       "output_glyphs": 81,
+       "input_glyphs": 42,
+       "growth": 1.9285714285714286,
+       "visible": "907050730947561977948959400184984038460",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 349.58403557538986,
+       "min_us": 326.45801547914743,
+       "output_glyphs": 84,
+       "input_glyphs": 42,
+       "growth": 2.0,
+       "visible": "907050730947561977948959400184984038460",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 345.3330136835575,
+       "min_us": 323.08301888406277,
+       "output_glyphs": 85,
+       "input_glyphs": 43,
+       "growth": 1.9767441860465116,
+       "visible": "907050730947561977948959400184984038460",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "29897794231983556573×86814873152731294255=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1670.6250025890768,
+       "min_us": 1567.250001244247,
+       "output_glyphs": 503,
+       "input_glyphs": 42,
+       "growth": 11.976190476190476,
+       "visible": "2595573213796113810393832540272302388115",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 694.7499932721257,
+       "min_us": 652.2090407088399,
+       "output_glyphs": 82,
+       "input_glyphs": 42,
+       "growth": 1.9523809523809523,
+       "visible": "2595573213796113810393832540272302388115",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 350.7499932311475,
+       "min_us": 328.91600858420134,
+       "output_glyphs": 84,
+       "input_glyphs": 42,
+       "growth": 2.0,
+       "visible": "2595573213796113810393832540272302388115",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 347.2910029813647,
+       "min_us": 325.37500374019146,
+       "output_glyphs": 85,
+       "input_glyphs": 43,
+       "growth": 1.9767441860465116,
+       "visible": "2595573213796113810393832540272302388115",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "48425659857134254450×20635415005088634138=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1459.833001717925,
+       "min_us": 1369.7500107809901,
+       "output_glyphs": 503,
+       "input_glyphs": 42,
+       "growth": 11.976190476190476,
+       "visible": "999283588047226517195536320043448414100",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 648.4590121544898,
+       "min_us": 609.54102082178,
+       "output_glyphs": 81,
+       "input_glyphs": 42,
+       "growth": 1.9285714285714286,
+       "visible": "999283588047226517195536320043448414100",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 324.62499802932143,
+       "min_us": 302.6249469257891,
+       "output_glyphs": 84,
+       "input_glyphs": 42,
+       "growth": 2.0,
+       "visible": "999283588047226517195536320043448414100",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 320.9999995306134,
+       "min_us": 299.74995413795114,
+       "output_glyphs": 85,
+       "input_glyphs": 43,
+       "growth": 1.9767441860465116,
+       "visible": "999283588047226517195536320043448414100",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "45222600049441135750×71297913142018894630=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1269.790984224528,
+       "min_us": 1191.584044136107,
+       "output_glyphs": 503,
+       "input_glyphs": 42,
+       "growth": 11.976190476190476,
+       "visible": "3224277010381313466640903198466776022500",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 629.2090401984751,
+       "min_us": 590.5419820919633,
+       "output_glyphs": 82,
+       "input_glyphs": 42,
+       "growth": 1.9523809523809523,
+       "visible": "3224277010381313466640903198466776022500",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 320.6669935025275,
+       "min_us": 300.45799212530255,
+       "output_glyphs": 84,
+       "input_glyphs": 42,
+       "growth": 2.0,
+       "visible": "3224277010381313466640903198466776022500",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 317.54199881106615,
+       "min_us": 297.6669929921627,
+       "output_glyphs": 85,
+       "input_glyphs": 43,
+       "growth": 1.9767441860465116,
+       "visible": "3224277010381313466640903198466776022500",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "mul",
+   "label": "1x20",
+   "lines": [
+    {
+     "text": "7×93072939712395694776=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 422.2919815219939,
+       "min_us": 395.7090084441006,
+       "output_glyphs": 503,
+       "input_glyphs": 23,
+       "growth": 21.869565217391305,
+       "visible": "651510577986769863432",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 427.6670515537262,
+       "min_us": 401.417026296258,
+       "output_glyphs": 44,
+       "input_glyphs": 23,
+       "growth": 1.9130434782608696,
+       "visible": "651510577986769863432",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 131.4579858444631,
+       "min_us": 122.95902706682682,
+       "output_glyphs": 84,
+       "input_glyphs": 23,
+       "growth": 3.652173913043478,
+       "visible": "651510577986769863432",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 131.33400352671742,
+       "min_us": 123.20798123255372,
+       "output_glyphs": 85,
+       "input_glyphs": 24,
+       "growth": 3.5416666666666665,
+       "visible": "651510577986769863432",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "1×59265688678707217829=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 372.70900793373585,
+       "min_us": 345.54104786366224,
+       "output_glyphs": 503,
+       "input_glyphs": 23,
+       "growth": 21.869565217391305,
+       "visible": "59265688678707217829",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 416.6250000707805,
+       "min_us": 391.91701216623187,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "59265688678707217829",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 126.91697338595986,
+       "min_us": 118.95899660885334,
+       "output_glyphs": 84,
+       "input_glyphs": 23,
+       "growth": 3.652173913043478,
+       "visible": "59265688678707217829",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 126.91703159362078,
+       "min_us": 119.12500485777855,
+       "output_glyphs": 85,
+       "input_glyphs": 24,
+       "growth": 3.5416666666666665,
+       "visible": "59265688678707217829",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "9×11805218359053791954=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 424.8339682817459,
+       "min_us": 398.5419753007591,
+       "output_glyphs": 503,
+       "input_glyphs": 23,
+       "growth": 21.869565217391305,
+       "visible": "106246965231484127586",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 423.29198913648725,
+       "min_us": 397.41600630804896,
+       "output_glyphs": 44,
+       "input_glyphs": 23,
+       "growth": 1.9130434782608696,
+       "visible": "106246965231484127586",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 131.12497981637716,
+       "min_us": 122.66699923202395,
+       "output_glyphs": 84,
+       "input_glyphs": 23,
+       "growth": 3.652173913043478,
+       "visible": "106246965231484127586",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 131.12497981637716,
+       "min_us": 122.4580337293446,
+       "output_glyphs": 85,
+       "input_glyphs": 24,
+       "growth": 3.5416666666666665,
+       "visible": "106246965231484127586",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "7×44184755741338563937=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 420.0419643893838,
+       "min_us": 393.1670216843486,
+       "output_glyphs": 503,
+       "input_glyphs": 23,
+       "growth": 21.869565217391305,
+       "visible": "309293290189369947559",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 425.74998224154115,
+       "min_us": 399.29203921929,
+       "output_glyphs": 44,
+       "input_glyphs": 23,
+       "growth": 1.9130434782608696,
+       "visible": "309293290189369947559",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 131.12503802403808,
+       "min_us": 122.83399701118469,
+       "output_glyphs": 84,
+       "input_glyphs": 23,
+       "growth": 3.652173913043478,
+       "visible": "309293290189369947559",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 130.95804024487734,
+       "min_us": 122.20896314829588,
+       "output_glyphs": 85,
+       "input_glyphs": 24,
+       "growth": 3.5416666666666665,
+       "visible": "309293290189369947559",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "8×22558268596009600779=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 422.9999613016844,
+       "min_us": 394.7080112993717,
+       "output_glyphs": 503,
+       "input_glyphs": 23,
+       "growth": 21.869565217391305,
+       "visible": "180466148768076806232",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 431.70800199732184,
+       "min_us": 404.91699473932385,
+       "output_glyphs": 44,
+       "input_glyphs": 23,
+       "growth": 1.9130434782608696,
+       "visible": "180466148768076806232",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 131.41700765118003,
+       "min_us": 122.50000145286322,
+       "output_glyphs": 84,
+       "input_glyphs": 23,
+       "growth": 3.652173913043478,
+       "visible": "180466148768076806232",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 131.3749817200005,
+       "min_us": 123.12497710809112,
+       "output_glyphs": 85,
+       "input_glyphs": 24,
+       "growth": 3.5416666666666665,
+       "visible": "180466148768076806232",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "mul",
+   "label": "20x1",
+   "lines": [
+    {
+     "text": "32490890788874159461×3=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 241.41703033819795,
+       "min_us": 227.08304459229112,
+       "output_glyphs": 85,
+       "input_glyphs": 23,
+       "growth": 3.6956521739130435,
+       "visible": "97472672366622478383",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 535.4169989004731,
+       "min_us": 503.50005039945245,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "97472672366622478383",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 101.45804844796658,
+       "min_us": 94.95799895375967,
+       "output_glyphs": 65,
+       "input_glyphs": 23,
+       "growth": 2.8260869565217392,
+       "visible": "97472672366622478383",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 101.6249880194664,
+       "min_us": 95.33303091302514,
+       "output_glyphs": 66,
+       "input_glyphs": 24,
+       "growth": 2.75,
+       "visible": "97472672366622478383",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "11744180738868457144×3=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 223.83296163752675,
+       "min_us": 210.04199516028166,
+       "output_glyphs": 85,
+       "input_glyphs": 23,
+       "growth": 3.6956521739130435,
+       "visible": "35232542216605371432",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 500.04199147224426,
+       "min_us": 469.66603258624673,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "35232542216605371432",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 98.87496707960963,
+       "min_us": 92.54197357222438,
+       "output_glyphs": 65,
+       "input_glyphs": 23,
+       "growth": 2.8260869565217392,
+       "visible": "35232542216605371432",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 98.99999713525176,
+       "min_us": 92.54197357222438,
+       "output_glyphs": 66,
+       "input_glyphs": 24,
+       "growth": 2.75,
+       "visible": "35232542216605371432",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "92741498836089348021×1=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 230.83295673131943,
+       "min_us": 216.8749924749136,
+       "output_glyphs": 85,
+       "input_glyphs": 23,
+       "growth": 3.6956521739130435,
+       "visible": "92741498836089348021",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 522.1670144237578,
+       "min_us": 490.70798559114337,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "92741498836089348021",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 98.04201545193791,
+       "min_us": 91.79202606901526,
+       "output_glyphs": 65,
+       "input_glyphs": 23,
+       "growth": 2.8260869565217392,
+       "visible": "92741498836089348021",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 98.33299554884434,
+       "min_us": 92.00000204145908,
+       "output_glyphs": 66,
+       "input_glyphs": 24,
+       "growth": 2.75,
+       "visible": "92741498836089348021",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "92381716193622141502×3=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 228.62496552988887,
+       "min_us": 214.58399714902043,
+       "output_glyphs": 85,
+       "input_glyphs": 23,
+       "growth": 3.6956521739130435,
+       "visible": "277145148580866424506",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 477.2079992108047,
+       "min_us": 449.1249565035105,
+       "output_glyphs": 44,
+       "input_glyphs": 23,
+       "growth": 1.9130434782608696,
+       "visible": "277145148580866424506",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 94.33302329853177,
+       "min_us": 88.24997348710895,
+       "output_glyphs": 65,
+       "input_glyphs": 23,
+       "growth": 2.8260869565217392,
+       "visible": "277145148580866424506",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 94.4999628700316,
+       "min_us": 88.20800576359034,
+       "output_glyphs": 66,
+       "input_glyphs": 24,
+       "growth": 2.75,
+       "visible": "277145148580866424506",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "97670648800750794511×5=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 241.50003446266055,
+       "min_us": 226.62500850856304,
+       "output_glyphs": 85,
+       "input_glyphs": 23,
+       "growth": 3.6956521739130435,
+       "visible": "488353244003753972555",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 532.8330444172025,
+       "min_us": 500.62499940395355,
+       "output_glyphs": 44,
+       "input_glyphs": 23,
+       "growth": 1.9130434782608696,
+       "visible": "488353244003753972555",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 100.50000855699182,
+       "min_us": 93.74995715916157,
+       "output_glyphs": 65,
+       "input_glyphs": 23,
+       "growth": 2.8260869565217392,
+       "visible": "488353244003753972555",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 100.3750367090106,
+       "min_us": 93.99995906278491,
+       "output_glyphs": 66,
+       "input_glyphs": 24,
+       "growth": 2.75,
+       "visible": "488353244003753972555",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "mul",
+   "label": "123456789x987654321",
+   "lines": [
+    {
+     "text": "123456789×987654321=",
+     "input_glyphs": 20,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 512.500002514571,
+       "min_us": 479.9169837497175,
+       "output_glyphs": 261,
+       "input_glyphs": 20,
+       "growth": 13.05,
+       "visible": "121932631112635269",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 482.16700088232756,
+       "min_us": 452.7500132098794,
+       "output_glyphs": 38,
+       "input_glyphs": 20,
+       "growth": 1.9,
+       "visible": "121932631112635269",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 138.75000877305865,
+       "min_us": 129.4999965466559,
+       "output_glyphs": 73,
+       "input_glyphs": 20,
+       "growth": 3.65,
+       "visible": "121932631112635269",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 138.37497681379318,
+       "min_us": 129.04201867058873,
+       "output_glyphs": 74,
+       "input_glyphs": 21,
+       "growth": 3.5238095238095237,
+       "visible": "121932631112635269",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "mul",
+   "label": "125125*12512521",
+   "lines": [
+    {
+     "text": "125125*12512521=",
+     "input_glyphs": 16,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 331.0830215923488,
+       "min_us": 310.2089976891875,
+       "output_glyphs": 239,
+       "input_glyphs": 16,
+       "growth": 14.9375,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 416.24996811151505,
+       "min_us": 391.4170083589852,
+       "output_glyphs": 29,
+       "input_glyphs": 16,
+       "growth": 1.8125,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 102.12499182671309,
+       "min_us": 95.7080046646297,
+       "output_glyphs": 72,
+       "input_glyphs": 16,
+       "growth": 4.5,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 102.16597001999617,
+       "min_us": 95.75003059580922,
+       "output_glyphs": 73,
+       "input_glyphs": 17,
+       "growth": 4.294117647058823,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "mul",
+   "label": "125125x12512521",
+   "lines": [
+    {
+     "text": "125125×12512521=",
+     "input_glyphs": 16,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 331.0419851914048,
+       "min_us": 309.5419961027801,
+       "output_glyphs": 239,
+       "input_glyphs": 16,
+       "growth": 14.9375,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 415.8330266363919,
+       "min_us": 390.4170007444918,
+       "output_glyphs": 29,
+       "input_glyphs": 16,
+       "growth": 1.8125,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 102.20799595117569,
+       "min_us": 95.74997238814831,
+       "output_glyphs": 72,
+       "input_glyphs": 16,
+       "growth": 4.5,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 102.04198770225048,
+       "min_us": 95.58402234688401,
+       "output_glyphs": 73,
+       "input_glyphs": 17,
+       "growth": 4.294117647058823,
+       "visible": "1565629190125",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "addsub",
+   "label": "3+3",
+   "lines": [
+    {
+     "text": "659+552=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 88.29199941828847,
+       "min_us": 82.91698759421706,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1211",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 329.00000223889947,
+       "min_us": 308.9999663643539,
+       "output_glyphs": 12,
+       "input_glyphs": 8,
+       "growth": 1.5,
+       "visible": "1211",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 90.2090105228126,
+       "min_us": 84.75000504404306,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1211",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 91.70797420665622,
+       "min_us": 86.00001456215978,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "1211",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "857+505=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 87.958003859967,
+       "min_us": 82.5420138426125,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1362",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 336.957979016006,
+       "min_us": 316.707999445498,
+       "output_glyphs": 12,
+       "input_glyphs": 8,
+       "growth": 1.5,
+       "visible": "1362",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 89.70801718533039,
+       "min_us": 84.25000123679638,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1362",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 91.12496627494693,
+       "min_us": 85.5830148793757,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "1362",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "930+154=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 85.37498069927096,
+       "min_us": 80.08303120732307,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1084",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 333.79095839336514,
+       "min_us": 313.7500025331974,
+       "output_glyphs": 12,
+       "input_glyphs": 8,
+       "growth": 1.5,
+       "visible": "1084",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 87.08401583135128,
+       "min_us": 81.58298442140222,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1084",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 88.66697316989303,
+       "min_us": 82.99999171867967,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "1084",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "813+499=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 88.75003550201654,
+       "min_us": 83.24999362230301,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1312",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 322.87504291161895,
+       "min_us": 303.708016872406,
+       "output_glyphs": 12,
+       "input_glyphs": 8,
+       "growth": 1.5,
+       "visible": "1312",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 90.49999061971903,
+       "min_us": 85.0410433486104,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1312",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 91.87497198581696,
+       "min_us": 86.2499582581222,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "1312",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "945+634=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 88.33402534946799,
+       "min_us": 82.79201574623585,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1579",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 327.29102531448007,
+       "min_us": 307.41700902581215,
+       "output_glyphs": 12,
+       "input_glyphs": 8,
+       "growth": 1.5,
+       "visible": "1579",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 90.12495866045356,
+       "min_us": 84.50000314041972,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "1579",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 91.4999982342124,
+       "min_us": 85.79198038205504,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "1579",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "addsub",
+   "label": "3-3",
+   "lines": [
+    {
+     "text": "853-733=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 78.66701344028115,
+       "min_us": 73.79200542345643,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "120",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 341.2499791011214,
+       "min_us": 320.8750276826322,
+       "output_glyphs": 11,
+       "input_glyphs": 8,
+       "growth": 1.375,
+       "visible": "120",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 80.45794675126672,
+       "min_us": 75.4169886931777,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "120",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 81.95801638066769,
+       "min_us": 76.66699821129441,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "120",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "382-652=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 78.29198148101568,
+       "min_us": 73.62500764429569,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "-270",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 245.75000861659646,
+       "min_us": 230.4590307176113,
+       "output_glyphs": 12,
+       "input_glyphs": 8,
+       "growth": 1.5,
+       "visible": "-270",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 79.83396062627435,
+       "min_us": 75.08398266509175,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "-270",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 81.16697426885366,
+       "min_us": 76.45797450095415,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "-270",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "617-273=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 78.62498750910163,
+       "min_us": 73.62500764429569,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "344",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 336.1669951118529,
+       "min_us": 315.624987706542,
+       "output_glyphs": 11,
+       "input_glyphs": 8,
+       "growth": 1.375,
+       "visible": "344",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 80.2499707788229,
+       "min_us": 75.33299503847957,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "344",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 81.50003850460052,
+       "min_us": 76.37497037649155,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "344",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "451-720=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 78.41701153665781,
+       "min_us": 73.62500764429569,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "-269",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 239.62499108165503,
+       "min_us": 225.04199296236038,
+       "output_glyphs": 12,
+       "input_glyphs": 8,
+       "growth": 1.5,
+       "visible": "-269",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 80.08297299966216,
+       "min_us": 75.24999091401696,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "-269",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 81.3750084489584,
+       "min_us": 76.50000043213367,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "-269",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "595-396=",
+     "input_glyphs": 8,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 77.9160181991756,
+       "min_us": 73.24997568503022,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "199",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 335.0000479258597,
+       "min_us": 315.33295987173915,
+       "output_glyphs": 11,
+       "input_glyphs": 8,
+       "growth": 1.375,
+       "visible": "199",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 79.50002327561378,
+       "min_us": 74.74998710677028,
+       "output_glyphs": 57,
+       "input_glyphs": 8,
+       "growth": 7.125,
+       "visible": "199",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 80.91697236523032,
+       "min_us": 76.1249684728682,
+       "output_glyphs": 58,
+       "input_glyphs": 9,
+       "growth": 6.444444444444445,
+       "visible": "199",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "addsub",
+   "label": "20+20",
+   "lines": [
+    {
+     "text": "85362277525768975239+62422828765221397685=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 299.66700822114944,
+       "min_us": 282.08299772813916,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "147785106290990372924",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 336.16600558161736,
+       "min_us": 316.1249915137887,
+       "output_glyphs": 63,
+       "input_glyphs": 42,
+       "growth": 1.5,
+       "visible": "147785106290990372924",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 302.4170291610062,
+       "min_us": 284.6660208888352,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "147785106290990372924",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 303.1250089406967,
+       "min_us": 285.45898385345936,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "147785106290990372924",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "65407723424749551255+30349223427406548887=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 290.20803049206734,
+       "min_us": 272.99998328089714,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "95756946852156100142",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 353.2920381985605,
+       "min_us": 332.37499883398414,
+       "output_glyphs": 62,
+       "input_glyphs": 42,
+       "growth": 1.4761904761904763,
+       "visible": "95756946852156100142",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 293.1660274043679,
+       "min_us": 275.7079782895744,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "95756946852156100142",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 293.75002486631274,
+       "min_us": 276.4579840004444,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "95756946852156100142",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "38360465423506369629+18403929423759825147=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 292.00001154094934,
+       "min_us": 274.79202253744006,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "56764394847266194776",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 357.87501838058233,
+       "min_us": 336.58300526440144,
+       "output_glyphs": 62,
+       "input_glyphs": 42,
+       "growth": 1.4761904761904763,
+       "visible": "56764394847266194776",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 295.16598442569375,
+       "min_us": 277.87499129772186,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "56764394847266194776",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 295.62501003965735,
+       "min_us": 278.2499650493264,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "56764394847266194776",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "15626101569624670187+54496865814027390531=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 288.37501304224133,
+       "min_us": 272.7499813772738,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "70122967383652060718",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 341.7499829083681,
+       "min_us": 324.3330284021795,
+       "output_glyphs": 62,
+       "input_glyphs": 42,
+       "growth": 1.4761904761904763,
+       "visible": "70122967383652060718",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 287.4170313589275,
+       "min_us": 275.0830026343465,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "70122967383652060718",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 288.2910193875432,
+       "min_us": 275.83399787545204,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "70122967383652060718",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "87094301674960359341+55995057141290871191=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 291.54098592698574,
+       "min_us": 274.58398835733533,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "143089358816251230532",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 367.33399610966444,
+       "min_us": 345.7919810898602,
+       "output_glyphs": 63,
+       "input_glyphs": 42,
+       "growth": 1.5,
+       "visible": "143089358816251230532",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 294.0840204246342,
+       "min_us": 276.8750418908894,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "143089358816251230532",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 294.83396792784333,
+       "min_us": 277.54204347729683,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "143089358816251230532",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "addsub",
+   "label": "20-20",
+   "lines": [
+    {
+     "text": "96905737953640099453-45754668086641386940=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 231.8330225534737,
+       "min_us": 218.29101024195552,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "51151069866998712513",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 405.95897007733583,
+       "min_us": 382.37503031268716,
+       "output_glyphs": 62,
+       "input_glyphs": 42,
+       "growth": 1.4761904761904763,
+       "visible": "51151069866998712513",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 234.87495491281152,
+       "min_us": 221.0829989053309,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "51151069866998712513",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 235.50004698336124,
+       "min_us": 221.7079745605588,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "51151069866998712513",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "35812009634537276569-41852579939104780456=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 230.20803928375244,
+       "min_us": 216.62499057129025,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "-6040570304567503887",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 335.9579714015126,
+       "min_us": 316.2500215694308,
+       "output_glyphs": 62,
+       "input_glyphs": 42,
+       "growth": 1.4761904761904763,
+       "visible": "-6040570304567503887",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 232.83297196030617,
+       "min_us": 219.00003775954247,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "-6040570304567503887",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 233.5000317543745,
+       "min_us": 219.70801753923297,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "-6040570304567503887",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "82831516429218723508-42450853546946193095=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 229.58300542086363,
+       "min_us": 216.08296083286405,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "40380662882272530413",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 376.41701055690646,
+       "min_us": 354.20904168859124,
+       "output_glyphs": 62,
+       "input_glyphs": 42,
+       "growth": 1.4761904761904763,
+       "visible": "40380662882272530413",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 232.66603238880634,
+       "min_us": 218.58297986909747,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "40380662882272530413",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 232.9580020159483,
+       "min_us": 219.1669773310423,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "40380662882272530413",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "83089281166297396763-99330668777172954730=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 232.91702382266521,
+       "min_us": 218.66598399356008,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "-16241387610875557967",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 346.2500171735883,
+       "min_us": 325.6250056438148,
+       "output_glyphs": 63,
+       "input_glyphs": 42,
+       "growth": 1.5,
+       "visible": "-16241387610875557967",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 235.70802295580506,
+       "min_us": 221.1249666288495,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "-16241387610875557967",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 236.3750245422125,
+       "min_us": 221.79202642291784,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "-16241387610875557967",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "50599108272226039010-16742964638497541559=",
+     "input_glyphs": 42,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 210.291997063905,
+       "min_us": 206.33300300687551,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "33856143633728497451",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 345.7909915596247,
+       "min_us": 339.499965775758,
+       "output_glyphs": 62,
+       "input_glyphs": 42,
+       "growth": 1.4761904761904763,
+       "visible": "33856143633728497451",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 213.99999968707561,
+       "min_us": 208.70898151770234,
+       "output_glyphs": 91,
+       "input_glyphs": 42,
+       "growth": 2.1666666666666665,
+       "visible": "33856143633728497451",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 213.8750278390944,
+       "min_us": 209.41701950505376,
+       "output_glyphs": 92,
+       "input_glyphs": 43,
+       "growth": 2.13953488372093,
+       "visible": "33856143633728497451",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "div",
+   "label": "20/1",
+   "lines": [
+    {
+     "text": "13131279530495458288/8=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 73.49997758865356,
+       "min_us": 68.4160040691495,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "1641409941311932286",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 805.7499653659761,
+       "min_us": 757.9170051030815,
+       "output_glyphs": 42,
+       "input_glyphs": 23,
+       "growth": 1.826086956521739,
+       "visible": "1641409941311932286",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 75.83299884572625,
+       "min_us": 70.66695252433419,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "1641409941311932286",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 75.91699250042439,
+       "min_us": 71.12498860806227,
+       "output_glyphs": 44,
+       "input_glyphs": 24,
+       "growth": 1.8333333333333333,
+       "visible": "1641409941311932286",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "12224933467342586952/7=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 72.37499812617898,
+       "min_us": 67.08304863423109,
+       "output_glyphs": 50,
+       "input_glyphs": 23,
+       "growth": 2.1739130434782608,
+       "visible": "1746419066763226707.4̅2̅8̅5̅7̅1̅",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 821.0000232793391,
+       "min_us": 773.124978877604,
+       "output_glyphs": 45,
+       "input_glyphs": 23,
+       "growth": 1.9565217391304348,
+       "visible": "1746419066763226707 r3",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 74.3749551475048,
+       "min_us": 69.00000153109431,
+       "output_glyphs": 50,
+       "input_glyphs": 23,
+       "growth": 2.1739130434782608,
+       "visible": "1746419066763226707.4̅2̅8̅5̅7̅1̅",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 74.4159915484488,
+       "min_us": 69.45902714505792,
+       "output_glyphs": 51,
+       "input_glyphs": 24,
+       "growth": 2.125,
+       "visible": "1746419066763226707.4̅2̅8̅5̅7̅1̅",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "25630124518585186425/7=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 70.00000914558768,
+       "min_us": 65.08297519758344,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "3661446359797883775",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 884.7909630276263,
+       "min_us": 832.4170485138893,
+       "output_glyphs": 42,
+       "input_glyphs": 23,
+       "growth": 1.826086956521739,
+       "visible": "3661446359797883775",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 71.79100066423416,
+       "min_us": 67.1250163577497,
+       "output_glyphs": 43,
+       "input_glyphs": 23,
+       "growth": 1.8695652173913044,
+       "visible": "3661446359797883775",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 72.0410025678575,
+       "min_us": 67.29201413691044,
+       "output_glyphs": 44,
+       "input_glyphs": 24,
+       "growth": 1.8333333333333333,
+       "visible": "3661446359797883775",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "47322107060555434629/5=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 63.33395140245557,
+       "min_us": 58.7090034969151,
+       "output_glyphs": 45,
+       "input_glyphs": 23,
+       "growth": 1.9565217391304348,
+       "visible": "9464421412111086925.8",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 797.9170186445117,
+       "min_us": 751.1669537052512,
+       "output_glyphs": 45,
+       "input_glyphs": 23,
+       "growth": 1.9565217391304348,
+       "visible": "9464421412111086925 r4",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 64.8329732939601,
+       "min_us": 60.49999501556158,
+       "output_glyphs": 45,
+       "input_glyphs": 23,
+       "growth": 1.9565217391304348,
+       "visible": "9464421412111086925.8",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 65.08396472781897,
+       "min_us": 60.999998822808266,
+       "output_glyphs": 46,
+       "input_glyphs": 24,
+       "growth": 1.9166666666666667,
+       "visible": "9464421412111086925.8",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "19032486044199538119/5=",
+     "input_glyphs": 23,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 66.4170365780592,
+       "min_us": 61.95798050612211,
+       "output_glyphs": 45,
+       "input_glyphs": 23,
+       "growth": 1.9565217391304348,
+       "visible": "3806497208839907623.8",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 860.9579526819289,
+       "min_us": 810.458033811301,
+       "output_glyphs": 45,
+       "input_glyphs": 23,
+       "growth": 1.9565217391304348,
+       "visible": "3806497208839907623 r4",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 67.87502206861973,
+       "min_us": 63.542043790221214,
+       "output_glyphs": 45,
+       "input_glyphs": 23,
+       "growth": 1.9565217391304348,
+       "visible": "3806497208839907623.8",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 68.45901953056455,
+       "min_us": 64.12499351426959,
+       "output_glyphs": 46,
+       "input_glyphs": 24,
+       "growth": 1.9166666666666667,
+       "visible": "3806497208839907623.8",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "div",
+   "label": "20/3",
+   "lines": [
+    {
+     "text": "71418243583975515787/508=",
+     "input_glyphs": 25,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1562.4170191586018,
+       "min_us": 1469.8750455863774,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "140587093669243141.31299212…",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 828.874995931983,
+       "min_us": 779.4999983161688,
+       "output_glyphs": 48,
+       "input_glyphs": 25,
+       "growth": 1.92,
+       "visible": "140587093669243141 r159",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 1626.9999905489385,
+       "min_us": 1526.0420041158795,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "140587093669243141.31299212…",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 1625.250035431236,
+       "min_us": 1529.2500029318035,
+       "output_glyphs": 868,
+       "input_glyphs": 26,
+       "growth": 33.38461538461539,
+       "visible": "140587093669243141.31299212…",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "84321750425763740831/675=",
+     "input_glyphs": 25,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1654.6669648960233,
+       "min_us": 1558.0409672111273,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "124921111741872208.638̅5̅1̅",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 786.3339851610363,
+       "min_us": 739.3339765258133,
+       "output_glyphs": 48,
+       "input_glyphs": 25,
+       "growth": 1.92,
+       "visible": "124921111741872208 r431",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 1719.1669903695583,
+       "min_us": 1610.749983228743,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "124921111741872208.638̅5̅1̅",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 1716.9169732369483,
+       "min_us": 1614.1670057550073,
+       "output_glyphs": 868,
+       "input_glyphs": 26,
+       "growth": 33.38461538461539,
+       "visible": "124921111741872208.638̅5̅1̅",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "49684067677214268361/626=",
+     "input_glyphs": 25,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1643.8339953310788,
+       "min_us": 1550.4169859923422,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "79367520251141003.77156549…",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 780.5000059306622,
+       "min_us": 734.2080352827907,
+       "output_glyphs": 47,
+       "input_glyphs": 25,
+       "growth": 1.88,
+       "visible": "79367520251141003 r483",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 1710.5420120060444,
+       "min_us": 1610.3340312838554,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "79367520251141003.77156549…",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 1707.2910559363663,
+       "min_us": 1608.6249961517751,
+       "output_glyphs": 868,
+       "input_glyphs": 26,
+       "growth": 33.38461538461539,
+       "visible": "79367520251141003.77156549…",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "21083608834272225302/319=",
+     "input_glyphs": 25,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1558.0419567413628,
+       "min_us": 1463.9169676229358,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "66092817662295377.12225705…",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 850.3749850206077,
+       "min_us": 798.9169680513442,
+       "output_glyphs": 46,
+       "input_glyphs": 25,
+       "growth": 1.84,
+       "visible": "66092817662295377 r39",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 1620.3750274144113,
+       "min_us": 1523.541985079646,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "66092817662295377.12225705…",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 1620.9580353461206,
+       "min_us": 1523.790997453034,
+       "output_glyphs": 868,
+       "input_glyphs": 26,
+       "growth": 33.38461538461539,
+       "visible": "66092817662295377.12225705…",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "71782295461147997077/872=",
+     "input_glyphs": 25,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 1636.5839983336627,
+       "min_us": 1537.624979391694,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "82319146171041281.05160550…",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 796.99995694682,
+       "min_us": 748.7499970011413,
+       "output_glyphs": 46,
+       "input_glyphs": 25,
+       "growth": 1.84,
+       "visible": "82319146171041281 r45",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 1700.8750000968575,
+       "min_us": 1600.0000177882612,
+       "output_glyphs": 867,
+       "input_glyphs": 25,
+       "growth": 34.68,
+       "visible": "82319146171041281.05160550…",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 1702.0829836837947,
+       "min_us": 1598.374976310879,
+       "output_glyphs": 868,
+       "input_glyphs": 26,
+       "growth": 33.38461538461539,
+       "visible": "82319146171041281.05160550…",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "group": "div",
+   "label": "3/2",
+   "lines": [
+    {
+     "text": "534/19=",
+     "input_glyphs": 7,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 589.1249747946858,
+       "min_us": 554.167025256902,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "28.10526315…",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 610.8330562710762,
+       "min_us": 574.0829510614276,
+       "output_glyphs": 12,
+       "input_glyphs": 7,
+       "growth": 1.7142857142857142,
+       "visible": "28 r2",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 658.0000044777989,
+       "min_us": 619.2909786477685,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "28.10526315…",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 656.5420189872384,
+       "min_us": 617.6659953780472,
+       "output_glyphs": 375,
+       "input_glyphs": 8,
+       "growth": 46.875,
+       "visible": "28.10526315…",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "162/25=",
+     "input_glyphs": 7,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 452.7500132098794,
+       "min_us": 425.4999803379178,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "6.48",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 595.5839878879488,
+       "min_us": 560.4579928331077,
+       "output_glyphs": 12,
+       "input_glyphs": 7,
+       "growth": 1.7142857142857142,
+       "visible": "6 r12",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 522.0830207690597,
+       "min_us": 490.8330156467855,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "6.48",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 520.1249732635915,
+       "min_us": 489.5000020042062,
+       "output_glyphs": 375,
+       "input_glyphs": 8,
+       "growth": 46.875,
+       "visible": "6.48",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "633/82=",
+     "input_glyphs": 7,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 603.1669909134507,
+       "min_us": 567.3749838024378,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "7.71̅9̅5̅1̅2̅",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 601.8329877406359,
+       "min_us": 566.2500043399632,
+       "output_glyphs": 12,
+       "input_glyphs": 7,
+       "growth": 1.7142857142857142,
+       "visible": "7 r59",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 673.0000022798777,
+       "min_us": 632.7080191113055,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "7.71̅9̅5̅1̅2̅",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 671.9160010106862,
+       "min_us": 632.2080153040588,
+       "output_glyphs": 375,
+       "input_glyphs": 8,
+       "growth": 46.875,
+       "visible": "7.71̅9̅5̅1̅2̅",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "470/18=",
+     "input_glyphs": 7,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 543.624977581203,
+       "min_us": 509.91703756153584,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "26.1̅",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 612.833013292402,
+       "min_us": 575.6249884143472,
+       "output_glyphs": 12,
+       "input_glyphs": 7,
+       "growth": 1.7142857142857142,
+       "visible": "26 r2",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 612.8749810159206,
+       "min_us": 575.500016566366,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "26.1̅",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 611.4999996498227,
+       "min_us": 574.1670029237866,
+       "output_glyphs": 375,
+       "input_glyphs": 8,
+       "growth": 46.875,
+       "visible": "26.1̅",
+       "verdict": "OK"
+      }
+     }
+    },
+    {
+     "text": "146/35=",
+     "input_glyphs": 7,
+     "fonts": {
+      "v3.4-Regular": {
+       "median_us": 568.2500195689499,
+       "min_us": 532.9999839887023,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "4.17̅1̅4̅2̅8̅5̅",
+       "verdict": "OK"
+      },
+      "theirs": {
+       "median_us": 593.9999828115106,
+       "min_us": 558.7089690379798,
+       "output_glyphs": 11,
+       "input_glyphs": 7,
+       "growth": 1.5714285714285714,
+       "visible": "4 r6",
+       "verdict": "OK"
+      },
+      "v4mul-Regular": {
+       "median_us": 637.2079951688647,
+       "min_us": 597.541977185756,
+       "output_glyphs": 374,
+       "input_glyphs": 7,
+       "growth": 53.42857142857143,
+       "visible": "4.17̅1̅4̅2̅8̅5̅",
+       "verdict": "OK"
+      },
+      "v4mul-Strict": {
+       "median_us": 635.3749777190387,
+       "min_us": 595.9999980404973,
+       "output_glyphs": 375,
+       "input_glyphs": 8,
+       "growth": 46.875,
+       "visible": "4.17̅1̅4̅2̅8̅5̅",
+       "verdict": "OK"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

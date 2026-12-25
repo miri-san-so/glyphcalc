@@ -14,8 +14,12 @@ Families (lookup: input -> output, why it cannot happen):
   FETCH_t, NORMALIZE, LOCAL                the chain column model of coverage_chain.py (D-CHAIN): rod states
                                            that never exist before a pass, steps no column takes, column
                                            sums with impossible carries, impossible left contexts
-  MUL_CSA  xf{K}_a_b -> xs{K}_lo_hi        ripple grid (v3.4, the default): carry-in d + c of a cell can not exceed
+  MUL_CSA  xf{K}_a_b -> xs{K}_lo_hi        ripple grid (v3.4): carry-in d + c of a cell can not exceed
                                            9 + b (9 for a tail, kind Q); csa grid (v3.3): lo + hi can not exceed 9 + a
+  MUL_XB_p, MUL_ACC_p, MUL_SHIFT_p         register (v4, D67, the default): the model of coverage_mul_register.py: at
+                                           place 0 every running digit is 0 and a carry-in is at most x - 1; at place
+                                           p >= 1 a carry-in is at most x; MUL_SHIFT_p's cells come from the exhaustive
+                                           searches of places 0 and 1 and, from place 2 on, the arithmetic bound
   RIPPLE   pU -> pRP1 / pRM1               the first non-zero digit right of an undecided point never borrows
   ZEROS    rs0_{b} -> hMinus               a decided-positive column is never followed by a negative one
   ZEROS    pRU1 -> *                       RIPPLE never writes pRU1
@@ -49,6 +53,7 @@ import testlib  # noqa: E402  (puts src/ on the path; decimal_quotient for the D
 import constants  # noqa: E402
 import coverage_chain  # noqa: E402
 import coverage_div  # noqa: E402
+import coverage_mul_register  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 
 LOOKUP_CONFIRM = constants.LOOKUP_CONFIRM
@@ -269,16 +274,20 @@ def unreachable_mappings(max_digits, tier1_digits=None, defined=None):
         div_digits = getattr(max_digits, "divisor", 1)
         seal, reveal = seal_family(div_digits)
         # v3.4: the grid mode comes from the display map (testlib.load_display_map); the ripple grid has its own
-        # carry-in bound (research/mul-ripple.md), v3.3's csa grid keeps csa_family.
+        # carry-in bound (research/mul-ripple.md), v3.3's csa grid keeps csa_family, v4's register its model.
         mul_grid = getattr(max_digits, "mul_grid", constants.DEFAULT_MUL_GRID)
         claims = {
             LOOKUP_CONFIRM: confirm_family(int(max_digits)),
-            LOOKUP_MUL_CSA: mul_ripple_family() if mul_grid == constants.MUL_GRID_RIPPLE else csa_family(),
             LOOKUP_RIPPLE: ripple_family(),
             LOOKUP_ZEROS: zeros_family(),
             LOOKUP_SEAL: seal,
             LOOKUP_REVEAL: reveal,
         }
+        if mul_grid == constants.MUL_GRID_REGISTER:
+            # v4 (D67): the register has no MUL_CSA; its claims come from coverage_mul_register's model.
+            claims.update(coverage_mul_register.register_claims(int(max_digits)))
+        else:
+            claims[LOOKUP_MUL_CSA] = mul_ripple_family() if mul_grid == constants.MUL_GRID_RIPPLE else csa_family()
         claims.update(coverage_chain.chain_claims(tier1_digits))
         if tier1_digits is not None:
             claims[LOOKUP_ZEROS][(inventory.GLYPH_TIER1_OVERFLOW, (GLYPH_DEAD,))] = WHY_TIER1_OVERFLOW_DEAD

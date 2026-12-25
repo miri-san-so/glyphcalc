@@ -1,0 +1,18 @@
+20:52  up 5 days, 7 mins, 5 users, load averages: 10.42 8.76 7.37
+MEASURED 4x4                    v3.4-Regular     221.7  theirs     383.3  v4mul-Regular      78.0  v4mul-Strict      77.5 (1s)
+MEASURED 9x9                    v3.4-Regular     491.1  theirs     462.6  v4mul-Regular     133.3  v4mul-Strict     130.5 (1s)
+MEASURED 20x20                  v3.4-Regular    1384.3  theirs     617.4  v4mul-Regular     306.6  v4mul-Strict     302.4 (3s)
+MEASURED 1x20                   v3.4-Regular     397.5  theirs     402.1  v4mul-Regular     125.4  v4mul-Strict     124.9 (4s)
+MEASURED 20x1                   v3.4-Regular     218.3  theirs     494.5  v4mul-Regular      94.0  v4mul-Strict      93.8 (4s)
+MEASURED 123456789x987654321    v3.4-Regular     485.3  theirs     457.0  v4mul-Regular     133.8  v4mul-Strict     131.7 (5s)
+MEASURED 125125*12512521        v3.4-Regular     314.1  theirs     395.3  v4mul-Regular      99.5  v4mul-Strict      98.9 (5s)
+MEASURED 125125x12512521        v3.4-Regular     313.9  theirs     394.2  v4mul-Regular      99.0  v4mul-Strict      97.6 (5s)
+MEASURED 3+3                    v3.4-Regular      83.2  theirs     310.9  v4mul-Regular      84.9  v4mul-Strict      86.3 (5s)
+MEASURED 3-3                    v3.4-Regular      73.9  theirs     316.3  v4mul-Regular      75.3  v4mul-Strict      77.0 (5s)
+MEASURED 20+20                  v3.4-Regular     275.5  theirs     333.6  v4mul-Regular     278.2  v4mul-Strict     278.5 (6s)
+MEASURED 20-20                  v3.4-Regular     219.0  theirs     341.3  v4mul-Regular     221.7  v4mul-Strict     222.2 (7s)
+MEASURED 20/1                   v3.4-Regular      66.4  theirs     778.0  v4mul-Regular      69.6  v4mul-Strict      69.3 (8s)
+MEASURED 20/3                   v3.4-Regular    1548.3  theirs     757.9  v4mul-Regular    1617.0  v4mul-Strict    1612.2 (11s)
+MEASURED 3/2                    v3.4-Regular     536.8  theirs     570.0  v4mul-Regular     602.9  v4mul-Strict     599.8 (13s)
+exit 0
+20:52  up 5 days, 7 mins, 5 users, load averages: 10.44 8.82 7.41

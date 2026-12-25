@@ -527,7 +527,8 @@ def simulate_line(left_text, right_text, max_digits):
 
     A direct cell-by-cell simulation (cells 0 .. 2N, cell 0 next to mEND): MUL_LOAD_A, then per place SHIFT, XB and
     ACC, then MUL_REG_READ's completion chain. A B of more than N digits has no top place within the N places (the
-    window never writes mL); an A of more than N digits is no x expression (CONFIRM), so nothing is written.
+    window never writes mL); an A of more than N digits is no x expression (CONFIRM), so nothing is written. After
+    B's top place p = |B| - 1, MUL_XB_{p+1} still uses up b_p (MULR_TAKE_B); the window has no mC left to shift.
 
     Args:
         left_text: A's digits.
@@ -551,13 +552,16 @@ def simulate_line(left_text, right_text, max_digits):
             elif index == len(a_digits):
                 cells[index] = ("M", 0, 0)
             written.add((load, source, (cell_glyph(cells[index]),)))
-        for place in range(min(width, len(b_digits))):
+        for place in range(min(width, len(b_digits) + 1)):
             if place:
                 shift_cells(cells, place, written)
             last = place == len(b_digits) - 1
             xb_name = constants.MULR_XB_TEMPLATE.format(place=place)
             if place:
+                # TAKE_B only needs the open digit next to eqX: it also uses up B's top digit at place |B|.
                 written.add((xb_name,) + take_b_mapping(b_digits[place - 1]))
+            if place == len(b_digits):
+                break
             x_value = b_digits[place]
             for index in range(cell_count):
                 if cells[index][0] == "M":
@@ -814,7 +818,7 @@ def cover_place(place, kind, targets, rng, max_digits):
                     break
                 pairs_tried = [(low_digit, x_value) for low_digit in DIGITS for x_value in DIGITS]
             if not best[2]:
-                raise ValueError(f"place {place} {kind}: {sum(map(len, targets.values()))} states no walk reaches")
+                best = path_witness(place, targets)
             for family, state in best[2]:
                 targets[family].discard(state)
             right = best[1] if kind == KIND_LAST else UPPER_B_DIGIT + best[1]
@@ -822,6 +826,47 @@ def cover_place(place, kind, targets, rng, max_digits):
         return pairs
     except Exception as error:
         raise RuntimeError(f"cover_place({place}, {kind}) failed: {error}") from error
+
+
+def path_witness(place, targets):
+    """Return (A, B' digits, hits) of a shortest digit path to one uncovered state the greedy walks missed.
+
+    A breadth-first search of the place's automaton (every b_0 and x) with parent links; the path's digits are A.
+
+    Args:
+        place: 0 or 1.
+        targets: {family: uncovered states} (read only).
+    """
+    try:
+        if place == 0:
+            starts = [((0, 0, None), (x_value,)) for x_value in DIGITS]
+            step = place_zero_step
+        else:
+            starts = [((0, 0, 0, None, None), (low_digit, x_value)) for low_digit in DIGITS for x_value in DIGITS]
+            step = place_one_step
+        for start, arguments in starts:
+            parents = {start: None}
+            queue = deque([start])
+            while queue:
+                state = queue.popleft()
+                for a_digit in DIGITS:
+                    new_state, acc_state, moved = step(state, a_digit, *arguments)
+                    moves = ([(FAMILY_ACC, acc_state)] if acc_state is not None else []) + \
+                        ([moved] if moved is not None else [])
+                    hits = {move for move in moves if move[1] in targets[move[0]]}
+                    if hits or new_state not in parents:
+                        digits, cursor = [a_digit], state
+                        while parents[cursor] is not None:
+                            cursor, digit = parents[cursor]
+                            digits.append(digit)
+                        if hits:
+                            right = str(arguments[0]) if place == 0 else f"{arguments[1]}{arguments[0]}"
+                            return digits_text(list(reversed(digits))), right, hits
+                        parents[new_state] = (state, a_digit)
+                        queue.append(new_state)
+        raise ValueError(f"place {place}: {sum(map(len, targets.values()))} states no digit path reaches")
+    except Exception as error:
+        raise RuntimeError(f"path_witness({place}) failed: {error}") from error
 
 
 def place_targets(place, kind):
