@@ -12,6 +12,24 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v3.1 | released 2026-12-24 (Version 3.100) | [versions/v3.md](versions/v3.md) (section v3.1); [releases/v3.1.md](releases/v3.1.md) | tag `v3.1` |
 | v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
 | v3.3 | released 2026-12-25 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
+| v3.4 | release date 2026-12-25 (Version 3.400) | [versions/v3.md](versions/v3.md) (section v3.4); [releases/v3.4.md](releases/v3.4.md) | tag `v3.4` |
+
+---
+
+## v3.3 → v3.4
+
+### Faster long multiplication (D65)
+- **Before:** `×` was five lookups. MUL_CSA added each grid cell up as a carry-save pair from the previous row (101 subtables, 48.5 tried per cell on average, each failing only after walking 20 wildcards: about 970 glyph tests per cell), and MUL_CARRY rippled the carries along the top row. MUL_CSA took 3,308 µs of a 3,813 µs 20 × 20 product (MEASURED, v3.3 Regular, HarfBuzz 15.0).
+- **After, row ripple:** each cell reads the carry from its right neighbour in the same row, which the right-to-left Type 8 pass has already rewritten (s = digit of the row below + a·b + carry). Every cell is final after MUL_CSA, so MUL_CARRY is removed: `×` is four lookups. The carry is the first glyph a rule tests, so a wrong rule fails after one test. Rule keys `full:c{C}:d{D}` (100) and `row0:c{C}` (10). Every cell sum is at most 99 (PROVED, `research/mul-ripple.md`).
+- **After, frequency order:** the 110 rules are ordered by measured frequency (`src/mul_order.json`). The `full` rules are mutually exclusive, so order cannot change an output; `row0:c{C}` must follow the ten `full:c{C}:d*`, and the builder checks it.
+- **Output identical to v3.3:** 4,027,600 lines (builder) and 8,451,518 lines (independent checker): 0 visible differences from v3.3, 0 wrong products (MEASURED). `build_font.py --mul-grid csa` rebuilds v3.3's grid byte for byte (MEASURED).
+- **Speed (MEASURED against the v3.3 tag):** {{V34_SPEED_TABLE}}. 20 × 20: {{V34_SPEED_20x20}}; `512*512=`: {{V34_SPEED_512}}.
+- **Size:** 3,970 glyphs (the 200 `xc_*` glyphs are gone, no new ones), 165 (54 top-level) lookups, 2,001 subtables (Strict 2,002; 12 fewer, 47 below the 2,048 budget), WOFF2 Regular 60,192 B (-576 B), Strict 60,104 B (-796 B), LCD 60,228 B (-592 B); TTF 497,596 B / 500,636 B / 498,164 B.
+- **Limits:** the grid still makes no nested calls. Worst op share of `×`: {{V34_OPSHARE}}.
+- **Tests:** coverage claims for the ripple rules (`mul_ripple_family`, with its proof) and 198 witness pairs; `run_all.sh --skip-coverage` for when coverage runs as separate per-style processes.
+- **Unchanged:** division, `+` and `-`, the proof scope, metadata and the host rules.
+
+Version 3.400. Metadata unchanged. Evidence: D65, `docs/releases/v3.4.md`.
 
 ---
 
