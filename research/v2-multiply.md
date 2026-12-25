@@ -1,5 +1,9 @@
 # v2 multiplication: the LSB-first Type 8 soroban grid (N×N)
 
+> **v3.4 update (`research/mul-ripple.md`):** MUL_CSA now ripples the carry along each row (s = digit of the row
+> below + a·b + carry of the right neighbour), so MUL_CARRY and the `xc` family are gone from the shipped fonts. The
+> carry-save grid described here is still built by `build_font.py --mul-grid csa --variant-name NAME`.
+
 Track: HANDOFF §3 item 3, "soroban grid N×N, N ≤ 16; measure cost per expression".
 Prototype: `research/artifacts/v2-mul/`. It is a separate generator that imports `glyphcalc/src` and
 changes nothing there. It is based on commit 4ebbed3 (v2 adder D36, abort test D37), and all its
