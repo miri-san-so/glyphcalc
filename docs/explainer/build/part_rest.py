@@ -144,8 +144,7 @@ GLOSSARY = [
     ("bx<K><v>", r"^bx[LMTU]\d$", "Multiplication: confirmed B digit v heading a grid row of kind K (L low, M middle, T top, U single).", "grid"),
     ("xb<kind><b>", r"^xb(Lb|Lt|Mb|Mt|T|U)\d$", "Multiplication: blank grid cell inserted by PAD with multiplier digit b baked in.", "grid"),
     ("xf<R|Q|P>_<a>_<b>", r"^xf[RQP]_\d_\d$", "Multiplication: filled cell that knows A digit a and B digit b (R body, Q tail, P top row).", "grid"),
-    ("xs<R|Q|P>_<low>_<high>", r"^xs[RQP]_\d_\d$", "Multiplication: carry-save cell holding a column sum as low and high digits.", "grid"),
-    ("xc_<d>_<c>_<h>", r"^xc_\d_\d_\d$", "Multiplication: top-row cell after CARRY: final digit d, carry out c, own high digit h.", "grid"),
+    ("xs<R|Q|P>_<low>_<high>", r"^xs[RQP]_\d_\d$", "Multiplication: a cell after MUL_CSA (v3.4): its final digit (low) and the carry it passed to the cell on its left (high). The top row ends as xsP cells.", "grid"),
     ("eqX", r"^eqX$", "Multiplication: the '=' that starts the product rods.", "frame"),
     ("topX", r"^topX$", "Multiplication: top rod, reads a cell only on overflow (B longer than 20 digits).", "frame"),
     ("rodX", r"^rodX$", "Multiplication: an empty product rod.", "frame"),
@@ -183,7 +182,6 @@ GLOSSARY = [
     ("kd2x / kd2xF", r"^kd2xF?$", "Division grid (v3.3): the dummy top cell of a row in a two-digit division (kd2xF in the final row); CASCADE sets it to 0 or 9 from the sign of the cell below.", "grid"),
     ("kdvz<d> / kdvzf<d>_<b>", r"^kdvz(f\d_\d|\d)$", "Division grid: row 1's c_0 cell holding the dividend digit d (kdvz), and the same after KDIV_FILL_B knows the divisor digit b (kdvzf).", "grid"),
     ("kdnull", r"^kdnull$", "Division grid: a slot that read the dividend's padding: no phase (a GDEF mark).", "blank"),
-    ("kddvd<d>", r"^kddvd\d$", "Division grid: the dividend digit d brought down by this phase (0 in the fraction phases).", "grid"),
     ("kdvb<row> / kdvbt<row>", r"^kdvbt?[1-5F]$", "Division grid: a blank cell of row 1 to 5 (F: the final row) inserted by KDIV_EXPAND (kdvbt: the top cell).", "grid"),
     ("kdvf<row>_<b>", r"^kdvf[1-5F]_\d$", "Division grid: a cell that knows its divisor digit b (KDIV_FILL_B).", "grid"),
     ("kdvo<d>_<op><c> / kdvF<d>_<op><c>", r"^kdv[oF]\d_(S|A|I)m?\d$", "Division grid: a cell after KDIV_CASCADE: digit d, the row's operation (S subtract, A add, I idle) and the carry it passes left (m = minus). kdvF: a final-row cell, which holds the remainder.", "grid"),
@@ -228,10 +226,9 @@ CELL_PATTERNS = [
     (re.compile(r"^bx([LMTU])(\d)$"), lambda m: {"role": "row head (confirmed B digit)", "row_kind": m[1], "b_digit": int(m[2])}),
     (re.compile(r"^xb(Lb|Lt|Mb|Mt|T|U)(\d)$"), lambda m: {"role": "blank cell", "blank_kind": m[1], "b_digit": int(m[2])}),
     (re.compile(r"^xf([RQP])_(\d)_(\d)$"), lambda m: {"role": "filled cell", "cell_kind": m[1], "a_digit": int(m[2]), "b_digit": int(m[3])}),
-    (re.compile(r"^xs([RQP])_(\d)_(\d)$"), lambda m: {"role": "carry-save sum", "cell_kind": m[1], "low": int(m[2]), "high": int(m[3]), "sum": int(m[3]) * 10 + int(m[2])}),
-    (re.compile(r"^xc_(\d)_(\d)_(\d)$"), lambda m: {"role": "carried top-row cell", "digit": int(m[1]), "carry_out": int(m[2]), "own_high": int(m[3])}),
+    (re.compile(r"^xs([RQP])_(\d)_(\d)$"), lambda m: {"role": "row-ripple cell (digit and carry out)", "cell_kind": m[1], "low": int(m[2]), "high": int(m[3]), "sum": int(m[3]) * 10 + int(m[2])}),
 ]
-GRID_STAGES = ["PAD", "MUL_FILL_A0", "MUL_FILL_A", "MUL_CSA", "MUL_CARRY", "MUL_READ", "ZEROS", "REVEAL"]
+GRID_STAGES = ["PAD", "MUL_FILL_A0", "MUL_FILL_A", "MUL_CSA", "MUL_READ", "ZEROS", "REVEAL"]
 CELLS_PER_ROW = 21
 
 
