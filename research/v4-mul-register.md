@@ -103,6 +103,7 @@ GSUB is 4,280 B smaller. Room under the 2,048 budget: 15 (Strict 14), from 127 /
 | cut4 (HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 15.2.0; Regular, Strict; plain, ss02) | 400,849 cuts: 0 WRONG, 0 MISLEADING, 0 FALSE_MARK; pending blocks only on 15.2.0 |
 | measure_sanitizer_budget | 8 full walks, 12.5% (Regular and Strict; subtable cap 12.41% per walk) |
 | test_hb_versions | 12 / 12 (2.6.4 .. 15.2.0, both styles), worst sanitizer budget 10.73% (2.6.4) |
+| test_coretext (Apple CoreText, macOS 14) | Regular and Strict 3,580 / 3,580 against the oracle, glyph streams identical to HarfBuzz 3,571 / 3,571, `=?` marks 646 / 646 (Strict 246 / 246); worst growth ratio 63.2× Regular, 52.83× Strict (division, unchanged; limit 64×, cap 128×); `1*2=` 85 → 65 glyphs (21.25× → 16.25×) |
 | op share of `×`, worst line (rt4probe, unlimited budget, 800 length-pair lines + packed lines) | 2.6.4 **38.02%** (20 × 20 nines; v3.4 17.03%), 3.4.0 / 8.0.0 / 11.0.0 2.38%, 14.2.1 **6.90%** (six packed `9×9=`; v3.4 36.62%), 15.2.0 0.54% |
 | test_coverage | PASS both styles: 374,306 / 374,306 reachable mappings observed, 293,005 proven unreachable of 667,311 defined, 0 reachability failures, 0 wrong, 0 aborted (Regular 133,992 lines, 5,135 s; Strict 134,021 lines, 4,935 s). The register's share: 359,466 reachable, 287,908 claimed, of 647,374. v3.4: 19,392 / 19,392 of 26,289 on 115,603 lines |
 | `--mul-grid ripple` rebuild | Regular and Strict TTF and FEA identical to v4-merge80 (`cmp`) |
@@ -110,6 +111,24 @@ GSUB is 4,280 B smaller. Room under the 2,048 budget: 15 (Strict 14), from 127 /
 On 2.6.4 to 11.x nested calls count against the budget, and the register makes |A|+2 of them in each SHIFT and |A|+1 in each
 XB, so its worst share there is higher than the grid's (which made none); 38% stays under the prototype's 50% gate. On 12 and
 later the register is far cheaper than the grid.
+
+### 4.1 GDEF changes
+
+Compared by source glyph name, v4-merge80 against v4-mul (`build/*.glyphids.json` and the GDEF table of the Regular and
+Strict fonts, MEASURED):
+
+| GDEF item | Change |
+|---|---|
+| Class of any glyph that exists in v4-merge80 | **none** (0 of the 3,307 shared glyphs changes class) |
+| New ligatures (class 2) | `mBd0` .. `mBd9` (10): a used-up B digit, skipped by MUL_LOAD_A and MUL_XB_p (IgnoreLigatures) |
+| New mark (class 3) | `mZ` (1): a register cell above the window, skipped by MUL_LOAD_A and MUL_XB_p (IgnoreMarks) |
+| New base glyphs (class 1) | 3,224: `mBo*`, `mM*`, `mP*`, `mL*`, `mC*`, `mF*`, `mK*`, `mBL`, `mBLT`, `mEND`, `eqXV`, `xr*`, ... |
+| Glyphs not made in register builds | 663 grid glyphs (533 base, 130 marks: the grid's cells, used only by the MUL_* grid lookups); `--mul-grid ripple` still makes them |
+| Mark filtering sets | **unchanged** (2 sets, 1 and 72 glyphs, the same glyphs); the register adds no set and uses none |
+| Mark attachment classes | unchanged (none on new glyphs) |
+
+Class counts: base 3,201 → 5,892, ligature 565 → 575, mark 203 → 74. Shared IgnoreMarks / IgnoreLigatures lookups only
+see `mZ` and `mBd*` on `×` lines after the confirmed `=`, where check4 found the visible output unchanged.
 
 ## 5. Coverage model (`tests/coverage_mul_register.py`)
 
@@ -178,8 +197,17 @@ Two controls (MEASURED, same interleaved method, 301 runs): v4-mul with the 62 r
 v3.4 (`123/45=` 563.8 against 563.4 µs; `1000/37=` 568.6 against 568.3), and the ripple build (the same glyph set as v3.4) times
 like v3.4 too, so the cost is the extra lookups, not the new glyphs. Moving the register's cell glyphs to the end of the glyph
 order (a fontTools experiment, same shaping output) brings division back (`123/45=` 570.8 µs) but makes `+` about 10% slower
-(`129+871=` 97.1 against 87.7 µs), because every other glyph ID moves. The digest layout differs between HarfBuzz versions, and D68
-replaces division's glyphs and lookups, so the glyph-order pass is left until division's glyph set is final.
+(`129+871=` 97.1 against 87.7 µs), because every other glyph ID moves.
+
+Why the digest misses nothing (proto-div's analysis, MEASURED there; INFERRED here from `hb-set-digest.hh`): the shift-6 mask
+is the 64-ID block number mod 64, and the register's glyphs spread over block numbers that the front-end glyphs of every line
+already set, so no register lookup is ever skipped on a non-`×` line. The serial division of D68 has the same problem.
+
+**This is an interim cost of v4-mul only.** The fix is one shared glyph-ID layout for v4, `glyphcalc/src/glyph_blocks.py` on
+branch `v4-layout`: ordinary and front-end glyphs (F), the register (M) and the division machine (D) each get block numbers
+of their own, so ordinary lines skip M and D and `×` lines skip D. v4-mul merges it and tags the register glyphs M, then
+re-runs equal output and the timing. Gate: every non-`×` line within +3% of v3.4 (`1000/37=` and `1000/123=` the key
+cases). Glyph-ID-sensitive results above (speed, sanitizer, byte comparisons) are re-measured after that merge.
 
 ### 6.2 Op share (MEASURED, `research/artifacts/v4-mul/ops4.txt`)
 

@@ -1,5 +1,5 @@
 {
- "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-mul/glyphcalc/fonts/GlyphCalc-Regular.ttf",
  "style": "Regular",
  "cases": 3580,
  "passed": 3580,
@@ -20,14 +20,14 @@
    "output_glyphs": 53
   },
   "*": {
-   "ratio": 21.25,
+   "ratio": 16.25,
    "input": "1*2=",
-   "output_glyphs": 85
+   "output_glyphs": 65
   },
   "×": {
-   "ratio": 21.25,
+   "ratio": 16.25,
    "input": "1×2=",
-   "output_glyphs": 85
+   "output_glyphs": 65
   },
   "/": {
    "ratio": 63.2,

@@ -2234,7 +2234,11 @@ packed runs, subset truncation, misread input).
     1,637 -> 1,701 µs; `20/1` 70 -> 72 µs). Cause (MEASURED): HarfBuzz skips a lookup only when its glyph digest misses the buffer's;
     a grid division's buffer is large and varied, so almost every register lookup walks it (`123/45=`: 93 lookups walk the buffer, 34 in
     v3.4; v4 with the register lookups taken out of `rlig` times exactly like v3.4). Moving the cell glyphs to the end of the glyph order brings division back but makes `+` about
-    10% slower. A glyph-order pass is left for after D68, when division's glyph set is final.
+    10% slower. The digest's shift-6 mask (the 64-ID block number) is set by the front-end glyphs for every block the register
+    uses (proto-div's analysis). This is an interim cost of v4-mul only: the shared v4 glyph-ID layout (`glyph_blocks.py`, branch
+    `v4-layout`, categories F / M / D) is merged next and the lines re-timed against a gate of +3% for every non-`×` line.
+  - GDEF: no existing glyph changes class and no mark filtering set changes; new ligatures `mBd0..9`, new mark `mZ`
+    (`research/v4-mul-register.md` §4.1). test_coretext: Regular and Strict 3,580 / 3,580, streams identical to HarfBuzz.
   - test_coverage PASS in both styles: 374,306 / 374,306 reachable mappings observed, 293,005 proven unreachable of 667,311
     defined, 0 reachability failures (Regular 133,992 lines, Strict 134,021, 0 wrong). The register's own model
     (`tests/coverage_mul_register.py`) accounts for 647,374 of those mappings: 359,466 reachable, 287,908 claimed.

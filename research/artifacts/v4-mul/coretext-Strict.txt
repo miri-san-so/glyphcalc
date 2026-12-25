@@ -1,0 +1,11 @@
+[CoreText qmark] `=?` checks: {'lines': 3580, 'marks_expected': 246, 'marks_seen': 246, 'marks_next_to_result': 0, 'mismatches': 0}
+[CoreText Strict] oracle 3580/3580; glyph streams identical to HarfBuzz 3571/3571; worst growth ratio 52.83x (limit 64x, cap 128x)
+    growth '*': '=1*2=' -> 66 glyphs = 13.2x
+    growth '+': '=1+1=' -> 54 glyphs = 10.8x
+    growth '-': '=1-2=' -> 54 glyphs = 10.8x
+    growth '/': '=1/97=' -> 317 glyphs = 52.83x
+    growth '×': '=1×2=' -> 66 glyphs = 13.2x
+    growth '÷': '=9÷3=' -> 44 glyphs = 8.8x
+    growth '−': '=1−2=' -> 54 glyphs = 10.8x
+python3 tests/test_coretext.py --style Strict  13.16s user 0.17s system 97% cpu 13.698 total
+exit 0
