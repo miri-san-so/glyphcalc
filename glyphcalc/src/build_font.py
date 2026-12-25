@@ -130,6 +130,14 @@ def parse_arguments(argv=None):
                             default=constants.GLYPH_ORDER_INVENTORY,
                             help="EXPERIMENT (research/v3-size.md): `advance` puts every glyph with a horizontal "
                                  "advance first, so hmtx / vmtx need long metrics only for them. Needs --output-dir")
+        parser.add_argument("--mul-grid", default=constants.DEFAULT_MUL_GRID, choices=constants.MUL_GRID_CHOICES,
+                            help="the x grid's cell rule (research/mul-ripple.md; default %(default)s): ripple adds the "
+                                 "right neighbour's carry in the same row (no MUL_CARRY); csa is v3.3's carry-save grid. "
+                                 "Anything but the default needs --variant-name")
+        parser.add_argument("--mul-order", default=constants.DEFAULT_MUL_ORDER_PATH,
+                            help="JSON list of ripple MUL_CSA rule keys, most frequent first (research/mul-ripple.md "
+                                 "section 4; default the shipped src/mul_order.json). Keys not listed follow in the "
+                                 "fixed order. Anything but the default needs --variant-name")
         parser.add_argument("--variant-name", default=None,
                             help="build a variant named GlyphCalc<NAME>-<style> (family 'GlyphCalc NAME') into "
                                  "--output-dir, so it never replaces a shipped font (run_all.sh --tiers-dir: Tiers)")
@@ -627,6 +635,25 @@ def sized_growth_ratio(max_digits):
         raise RuntimeError(f"sized_growth_ratio failed: {error}") from error
 
 
+def load_mul_order(order_path):
+    """Return the ripple MUL_CSA rule keys of an order file (a JSON list of strings), or None without a file.
+
+    Args:
+        order_path: path of the JSON file, or None (the fixed default order).
+    """
+    try:
+        if order_path is None:
+            return None
+        with open(order_path, encoding="utf-8") as order_file:
+            keys = json.load(order_file)
+        if not isinstance(keys, list) or not all(isinstance(key, str) for key in keys):
+            raise ValueError(f"{order_path} is not a JSON list of rule keys")
+        gsub_program.ordered_ripple_keys(keys)   # unknown keys, duplicates and the row0 constraint fail here
+        return keys
+    except Exception as error:
+        raise RuntimeError(f"load_mul_order({order_path}) failed: {error}") from error
+
+
 def effective_copy_null(div_digits, div_trim, copy_null):
     """Return the copy_null a build really uses: v32 without a trimmed grid (speed-copy needs the trim).
 
@@ -768,7 +795,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                compact_gsub=constants.DEFAULT_COMPACT_GSUB, post_format=constants.DEFAULT_POST_FORMAT,
                div_grid=constants.DEFAULT_DIV_GRID,
                glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER,
-               copy_null=constants.DEFAULT_COPY_NULL):
+               copy_null=constants.DEFAULT_COPY_NULL, mul_grid=constants.DEFAULT_MUL_GRID,
+               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -799,6 +827,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             anything but the default needs a variant name.
         copy_null: constants.COPY_NULL_CHOICES, how the grid's null slots are made (research/speed-copy.md);
             anything but the default needs a variant name.
+        mul_grid: constants.MUL_GRID_CHOICES, the x grid's cell rule (research/mul-ripple.md): ripple (default) or
+            v3.3's csa; anything but the default needs a variant name.
+        mul_order_path: JSON list of ripple MUL_CSA rule keys (default constants.DEFAULT_MUL_ORDER_PATH, the shipped
+            order), or None for the fixed default order; anything but the default needs a variant name.
     """
     try:
         started = time.perf_counter()
@@ -817,7 +849,13 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if div_grid == constants.DIV_GRID_SIZED and not small_grid_ready:
             raise ValueError("--div-grid sized needs --div-digits 3 and the trims")
         constants.KDIV_GRID_STATE["mode"] = div_grid
+        constants.MUL_GRID_STATE["mode"] = mul_grid
+        constants.MUL_GRID_STATE["order"] = load_mul_order(mul_order_path)
         if variant_name is None:
+            if mul_grid != constants.DEFAULT_MUL_GRID:
+                raise ValueError("a non-default --mul-grid needs --variant-name (it never makes a shipped-name font)")
+            if mul_order_path != constants.DEFAULT_MUL_ORDER_PATH:
+                raise ValueError("a non-default --mul-order needs --variant-name (it never makes a shipped-name font)")
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
                 raise ValueError("a non-default --tier1-digits needs --variant-name (it never makes a shipped-name font)")
             if qmark_style != constants.DEFAULT_QMARK_STYLE:
@@ -933,6 +971,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             display_payload[constants.DISPLAY_KEY_DIV_TRIM] = True
         if div_grid != constants.DEFAULT_DIV_GRID:
             display_payload[constants.DISPLAY_KEY_DIV_GRID] = div_grid
+        if mul_grid != constants.DEFAULT_MUL_GRID:
+            display_payload[constants.DISPLAY_KEY_MUL_GRID] = mul_grid
         if compact_gsub != constants.COMPACT_OFF:
             display_payload[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
         display_payload[constants.DISPLAY_KEY_POST_FORMAT] = post_format
@@ -952,6 +992,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             stats[constants.DISPLAY_KEY_GRID_ORDER] = grid_order
         if copy_null != constants.DEFAULT_COPY_NULL:
             stats[constants.DISPLAY_KEY_COPY_NULL] = copy_null
+        stats[constants.DISPLAY_KEY_MUL_GRID] = mul_grid
+        if mul_grid == constants.MUL_GRID_RIPPLE:
+            stats[constants.DISPLAY_KEY_MUL_ORDER] = gsub_program.ordered_ripple_keys(constants.MUL_GRID_STATE["order"])
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
@@ -1002,7 +1045,8 @@ def main(argv=None):
                                compact_gsub=arguments.compact_gsub, post_format=arguments.post_format,
                                div_grid=arguments.div_grid,
                                glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order,
-                               copy_null=arguments.copy_null)
+                               copy_null=arguments.copy_null, mul_grid=arguments.mul_grid,
+                               mul_order_path=arguments.mul_order)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))
