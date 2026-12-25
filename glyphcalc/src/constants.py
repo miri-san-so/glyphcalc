@@ -1314,3 +1314,49 @@ DISPLAY_KEY_QMARK_CELLS = "qmark_cells"
 QMARK_SENTINEL = "\ue000"
 # The shipped fonts' top-level lookups (tiered, `=?` and the division grid since v3.0).
 TOP_LEVEL_LOOKUPS = top_level_lookups(DEFAULT_TIER1_DIGITS, DEFAULT_QMARK_STYLE, DEFAULT_DIV_DIGITS)
+
+# ---------------------------------------------------------------------------
+# v4 shared glyph-ID layout (glyph_blocks.py, research/v4-glyph-blocks.md; v4 work in progress)
+# ---------------------------------------------------------------------------
+# HarfBuzz skips a lookup without walking the buffer when one of three digest filters of its coverage misses the
+# buffer's; the shift-6 filter keys on (glyph ID >> 6) & 63, the glyph's 64-ID block modulo 64, which repeats every
+# 4,096 IDs. glyph_blocks gives each category of glyphs residues of its own, so a line of one category never sets
+# a residue another category's lookups need.
+LAYOUT_CATEGORY_FRONT = "F"   # front end and ordinary glyphs (the default)
+LAYOUT_CATEGORY_MUL = "M"     # the v4 x register (mul_register.py), its row heads and its '=' (D67)
+LAYOUT_CATEGORY_DIV = "D"     # division glyphs: the one-digit division and the grid, or the v4 serial machine (D68)
+LAYOUT_CATEGORIES = (LAYOUT_CATEGORY_FRONT, LAYOUT_CATEGORY_MUL, LAYOUT_CATEGORY_DIV)
+LAYOUT_BLOCK_BITS = 6
+LAYOUT_BLOCK_SIZE = 1 << LAYOUT_BLOCK_BITS     # 64 IDs per digest block
+LAYOUT_RESIDUES = 64                           # the shift-6 filter's mask bits
+LAYOUT_LAP = LAYOUT_BLOCK_SIZE * LAYOUT_RESIDUES  # 4,096 IDs: the residue pattern repeats after one lap
+LAYOUT_MAX_LAPS = 6
+LAYOUT_FILLER_PREFIX = "gbf"  # gbf{n}: an empty, zero-width filler glyph that keeps a block's residue
+LAYOUT_MODE_BLOCKS = "blocks"     # build_font --glyph-layout: the v4 residue layout (the default)
+LAYOUT_MODE_NATURAL = "natural"   # the inventory's own order (a test baseline: same output, other glyph IDs)
+LAYOUT_MODES = (LAYOUT_MODE_BLOCKS, LAYOUT_MODE_NATURAL)
+DEFAULT_LAYOUT_MODE = LAYOUT_MODE_BLOCKS
+# Set by build_font before the inventory is made; layout_inventory records the categories and the plan of the
+# last inventory it arranged (test_glyph_blocks reads them).
+LAYOUT_STATE = {"mode": DEFAULT_LAYOUT_MODE, "categories": {}, "plan": None}
+LAYOUT_SUFFIX = ".layout.json"    # beside the stats of a build with M or D glyphs: categories and the plan
+LAYOUT_KEY_CATEGORIES = "categories"
+LAYOUT_KEY_LAPS = "laps"
+LAYOUT_KEY_RESIDUES = "residues"
+LAYOUT_KEY_FILLERS = "fillers"
+LAYOUT_KEY_MODE = "mode"
+STATS_SUFFIX = ".stats.json"
+
+
+def layout_path(stats_path):
+    """Return the layout side file of a build (beside its stats file).
+
+    Args:
+        stats_path: the build's <font>.stats.json.
+    """
+    try:
+        if not stats_path.endswith(STATS_SUFFIX):
+            raise ValueError(f"not a stats path: {stats_path}")
+        return stats_path[:-len(STATS_SUFFIX)] + LAYOUT_SUFFIX
+    except Exception as error:
+        raise RuntimeError(f"layout_path({stats_path}) failed: {error}") from error

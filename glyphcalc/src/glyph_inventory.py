@@ -917,6 +917,8 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
     try:
         inventory = []
         seen_names = set()
+        # v4 (glyph_blocks.py): inventory positions of the spans the glyph-ID layout must keep together.
+        layout_marks = {}
 
         def add(name, display, component, advance=constants.ADVANCE_WIDTH, is_result=False):
             """Append one GlyphSpec, refusing duplicate names."""
@@ -1032,6 +1034,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         #   [operand 1: cd1* cp1* pad1 vpt1] .. [operand M]  [pad aV*] [opV_x .. x grid ..] [/ ..]
         # so that FETCH_t = frame + operators 1..t-1 (one range) + operand t (one range), the x
         # views end with [pad aV*] next to opV_x, and LAYOUT_DIV stays two ranges.
+        layout_marks[LAYOUT_MARK_FRAME] = len(inventory)
         add(GLYPH_EQ_CHAIN, constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
         for name in (GLYPH_SIGN_SLOT, GLYPH_STOP_ROD, GLYPH_STOP_EXHAUSTED, GLYPH_OVERFLOW_ROD,
                      GLYPH_VALUE_SLOT, GLYPH_NEVER_EXHAUSTED, GLYPH_POINT_LIVE, GLYPH_POINT_EXHAUSTED):
@@ -1058,9 +1061,11 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                 add_raw_like(confirmed_point(operand_index, term_sign), constants.GLYPH_PERIOD)
             add_blank(pad_glyph(operand_index))
             add_blank(virtual_point(operand_index))
+        layout_marks[LAYOUT_MARK_PAD] = len(inventory)
         add(GLYPH_PAD_A, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
         for value in DIGIT_VALUES:
             add_digit_state(f"aV{value}", value)
+        layout_marks[LAYOUT_MARK_PAD_END] = len(inventory)
         # Multiplication grid block (research/v2-multiply.md). Order keeps every grid wildcard one
         # contiguous range: FILL_A0 = opV_x .. xf*, FILL_A = xf* .. bx*, CSA = bx* .. xs*,
         # READ = xsQ* .. rodX.
@@ -1092,6 +1097,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         add_hidden_state(constants.GLYPH_OVERFLOW_MUL)
         for value in DIGIT_VALUES:
             add_hidden_state(rod_digit(value))
+        layout_marks[LAYOUT_MARK_DIV_ONE] = len(inventory)
         for value in DIGIT_VALUES:
             add_digit_state(f"dV{value}", value)
         add_operator_confirmed(constants.OPERATOR_DIV)
@@ -1101,6 +1107,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         for value in DIGIT_VALUES:
             add_hidden_state(f"da{value}")
         add("eqD0", constants.CHAR_EQUAL, constants.GLYPH_EQUAL)
+        layout_marks[LAYOUT_MARK_DIV_ONE_END] = len(inventory)
         add(GLYPH_BLANK, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
 
         # + - chains after FETCH (D-CHAIN): operand glyphs already read (GDEF ligatures that keep
@@ -1139,10 +1146,12 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                 add_hidden_state(f"rn{value}_{borrow}")
 
         # Division by one digit: quotient states and result decorations.
+        layout_marks[LAYOUT_MARK_QUOTIENT] = len(inventory)
         for divisor in NONZERO_DIGITS:
             for remainder in range(divisor):
                 for digit in DIGIT_VALUES:
                     add_hidden_state(quotient_glyph(divisor, remainder, digit))
+        layout_marks[LAYOUT_MARK_QUOTIENT_END] = len(inventory)
 
         def add_grid_entry(name, kind, argument):
             """Append one glyph of the multi-digit division grid (div_grid entry kinds)."""
@@ -1180,6 +1189,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
 
         # Back end: hidden final result (contiguous IDs next to each other so that the REVEAL
         # wildcard class is one range), the sealed '=', and the visible underlined result.
+        layout_marks[LAYOUT_MARK_BACK] = len(inventory)
         for hidden_name in HIDDEN_TO_VISIBLE:
             add_hidden_state(hidden_name)
         for entry in result_extras.get(HIDDEN_PREFIX, ()):
@@ -1196,6 +1206,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
                 is_result=True)
         for entry in result_extras.get(VISIBLE_PREFIX, ()):
             add_grid_entry(*entry)
+        layout_marks[LAYOUT_MARK_BACK_END] = len(inventory)
         # ss01 soroban rods (D39): raw outlines from bead_glyphs, shown in place of result digits.
         for value in DIGIT_VALUES:
             add(bead_glyphs.bead_glyph_name(value), str(value), None, is_result=True)
@@ -1210,14 +1221,144 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             inventory[:] = qmark_inventory(inventory, qmark)
             seen_names.update(spec.name for spec in inventory)
         if div_digits:
+            layout_marks[LAYOUT_MARK_GRID] = len(inventory)
             for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits, div_trim):
                 add_grid_entry(name, kind, argument)
             if qmark:
                 marked = set(div_grid.equal_forms())
                 inventory[:] = [qmark_spec(spec, qmark) if spec.name in marked else spec for spec in inventory]
+        # v4: one shared glyph-ID layout after every lane has added its glyphs (glyph_blocks.py); unchanged
+        # when no lane tags a glyph M or D.
+        inventory[:] = layout_inventory(inventory, layout_marks)
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
+
+
+# ---------------------------------------------------------------------------
+# v4 shared glyph-ID layout (glyph_blocks.py, research/v4-glyph-blocks.md)
+# ---------------------------------------------------------------------------
+LAYOUT_MARK_FRAME = "frame"              # eqC .. the last operand of the + - chain (the WILD_t ranges)
+LAYOUT_MARK_PAD = "pad"                  # pad aV0..aV9: LAYOUT_DIV's first range, MUL_LOAD_A's wildcard head
+LAYOUT_MARK_PAD_END = "pad_end"
+LAYOUT_MARK_DIV_ONE = "div_one"          # dV* opV_slash opV_divide eqD1..9 slotD da* eqD0: LAYOUT_DIV's second range
+LAYOUT_MARK_DIV_ONE_END = "div_one_end"
+LAYOUT_MARK_QUOTIENT = "quotient"        # the one-digit division's quotient states q{d}_{r}_{v}
+LAYOUT_MARK_QUOTIENT_END = "quotient_end"
+LAYOUT_MARK_BACK = "back"                # hidden final .. visible final (HIDDEN_FINAL, SEALED_DIGIT, VISIBLE_FINAL)
+LAYOUT_MARK_BACK_END = "back_end"
+LAYOUT_MARK_GRID = "grid"                # the multi-digit division grid, appended last
+LAYOUT_SPANS = ((LAYOUT_MARK_FRAME, LAYOUT_MARK_PAD), (LAYOUT_MARK_PAD, LAYOUT_MARK_PAD_END),
+                (LAYOUT_MARK_DIV_ONE, LAYOUT_MARK_DIV_ONE_END), (LAYOUT_MARK_BACK, LAYOUT_MARK_BACK_END))
+
+
+def layout_lane_modules():
+    """Return the lane modules that tag glyphs for the v4 layout, in a fixed order.
+
+    A lane module has layout_categories(names) -> {name: category} and may have layout_junctions(names) and
+    layout_protected(names) (glyph_blocks.plan_layout's arguments). v4-merge80 has no lane: its order is unchanged.
+    """
+    try:
+        modules = []
+        return modules
+    except Exception as error:
+        raise RuntimeError(f"layout_lane_modules failed: {error}") from error
+
+
+def division_layout_categories(names, marks):
+    """Return {name: D} for the division glyphs of the inventory: the TAG and confirmed forms of a one-digit
+    divisor, the one-digit division block, its quotient states and the multi-digit grid (when built).
+
+    Args:
+        names: glyph names in natural order.
+        marks: build_inventory's layout marks.
+    """
+    try:
+        division = constants.LAYOUT_CATEGORY_DIV
+        tagged = {}
+        for value in DIGIT_VALUES:
+            tagged[f"dT{value}"] = division
+        for raw_glyph in constants.OPERATOR_GLYPHS[constants.OPERATOR_DIV]:
+            tagged[operator_tag(raw_glyph)] = division
+        sections = [(LAYOUT_MARK_DIV_ONE, LAYOUT_MARK_DIV_ONE_END), (LAYOUT_MARK_QUOTIENT, LAYOUT_MARK_QUOTIENT_END)]
+        for start_mark, end_mark in sections:
+            for name in names[marks[start_mark]:marks[end_mark]]:
+                tagged[name] = division
+        if LAYOUT_MARK_GRID in marks:
+            for name in names[marks[LAYOUT_MARK_GRID]:]:
+                tagged[name] = division
+        present = set(names)
+        return {name: category for name, category in tagged.items() if name in present}
+    except Exception as error:
+        raise RuntimeError(f"division_layout_categories failed: {error}") from error
+
+
+def layout_protected(names, marks):
+    """Return the name spans no layout cut may split: the + - frame, pad aV*, the one-digit division block, the
+    back end and the grid block.
+
+    Args:
+        names: glyph names in natural order.
+        marks: build_inventory's layout marks.
+    """
+    try:
+        spans = [tuple(names[marks[start]:marks[end]]) for start, end in LAYOUT_SPANS if start in marks and end in marks]
+        if LAYOUT_MARK_GRID in marks:
+            spans.append(tuple(names[marks[LAYOUT_MARK_GRID]:]))
+        return [span for span in spans if span]
+    except Exception as error:
+        raise RuntimeError(f"layout_protected failed: {error}") from error
+
+
+def layout_inventory(inventory, marks):
+    """Return the inventory in the v4 layout's glyph order (glyph_blocks.arrange), fillers included; the same
+    list when no lane tags a glyph M or D.
+
+    Args:
+        inventory: GlyphSpec list in natural order.
+        marks: build_inventory's layout marks.
+    """
+    try:
+        import glyph_blocks  # v4 only
+        names = [spec.name for spec in inventory]
+        lanes = layout_lane_modules()
+        categories = {}
+        junctions = []
+        protected = layout_protected(names, marks)
+        for module in lanes:
+            categories.update(module.layout_categories(names))
+            if hasattr(module, "layout_junctions"):
+                junctions += module.layout_junctions(names)
+            if hasattr(module, "layout_protected"):
+                protected += module.layout_protected(names)
+        constants.LAYOUT_STATE["categories"] = {}
+        constants.LAYOUT_STATE["plan"] = None
+        if not glyph_blocks.is_active(names, categories):
+            return inventory
+        division = division_layout_categories(names, marks)
+        categories = dict(division, **categories)
+        constants.LAYOUT_STATE["categories"] = categories
+        if constants.LAYOUT_STATE["mode"] == constants.LAYOUT_MODE_NATURAL:
+            return inventory
+        plan = glyph_blocks.plan_layout(names, categories, protected=protected, junctions=junctions)
+        constants.LAYOUT_STATE["plan"] = plan
+        order = plan.order
+        by_name = {spec.name: spec for spec in inventory}
+        return [by_name[name] if name in by_name else layout_filler_spec(name) for name in order]
+    except Exception as error:
+        raise RuntimeError(f"layout_inventory failed: {error}") from error
+
+
+def layout_filler_spec(name):
+    """Return the GlyphSpec of a layout filler: empty, zero advance, never drawn.
+
+    Args:
+        name: the filler's name (glyph_blocks.filler_name).
+    """
+    try:
+        return GlyphSpec(name, constants.DISPLAY_EMPTY, "", advance=constants.ZERO_WIDTH)
+    except Exception as error:
+        raise RuntimeError(f"layout_filler_spec({name}) failed: {error}") from error
 
 
 def qmark_glyph_names(div_digits=None):

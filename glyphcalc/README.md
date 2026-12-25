@@ -519,6 +519,7 @@ and never a folder you passed in through `GLYPHCALC_DECODER_SCRATCH_DIR`, `GLYPH
 python3 src/build_font.py                       # all three fonts -> fonts/, build/*.fea/.json
 python3 src/build_font.py --compact-gsub v3 --variant-name V3Layout --output-dir /tmp/v3layout   # v3.4's subtable layout (2,001) instead of v4-merge80's (1,921; research/v4-merge80.md)
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]
+python3 src/build_font.py --glyph-layout natural --output-dir /tmp/natural   # v4 (research/v4-glyph-blocks.md): the inventory's own glyph order instead of the digest-residue layout (a test baseline; no effect on a build without v4 lanes)
 python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain   # a variant engine (v2 single frame)
 python3 src/build_font.py --qmark off --variant-name Plain --output-dir /tmp/plain        # no `=?` (v2.1's '='; other drawings: --qmark wide|stacked|stacked:A..C)
 python3 src/build_font.py --div-digits 0 --variant-name OneDigitDiv --output-dir /tmp/onediv  # no division grid (one-digit divisors only)
@@ -576,6 +577,7 @@ tests/testlib.py           oracle (Oracle class), decoder, HarfBuzz helpers
 tests/rt1_cases.py         the 151 red-team (RT1) inputs with expected lines for both fonts
 tests/rt4_cases.py         the 185 RT4 misread inputs (D50), run by test_harfbuzz, test_hb_versions and test_coretext
 tests/test_invariants.py   structural invariants (features, order, tables, advances, ID ranges, GDEF, RTL, LCD == Regular)
+tests/test_glyph_blocks.py  v4 glyph-ID layout: residue partition, HarfBuzz digest skips on a synthetic font, same output as --glyph-layout natural
 tests/test_abort_engines.py  per-op abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (D51), with the pre-D50 control
 tests/test_pdf_text.py     PDF text layer: Chrome, WebKit and Firefox print to PDF
 tests/glyph_distinctness.py  every letter/digit pair differs by a full stroke (outlines only; D50)
