@@ -1175,7 +1175,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         # shipped ones (one ID range per family for SEAL and REVEAL); a default build has none.
         result_extras = {}
         if div_digits:
-            import div_grid  # only a grid build needs it (div_grid imports this module)
+            div_grid = division_module()  # only a division build needs it (it imports this module)
             result_extras = div_grid.result_family_entries()
 
         # Back end: hidden final result (contiguous IDs next to each other so that the REVEAL
@@ -1220,6 +1220,18 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
 
 
+def division_module():
+    """Return the division module of the build (imported here, because both import this module): div_serial for
+    the v4 serial path (D68, the default), div_grid for `--div-path grid`."""
+    try:
+        if constants.serial_path():
+            import div_serial
+            return div_serial
+        import div_grid
+        return div_grid
+    except Exception as error:
+        raise RuntimeError(f"division_module failed: {error}") from error
+
 def qmark_glyph_names(div_digits=None):
     """Return the '=' states that draw `=?` in a qmark build (v3 item 2.8): the ones CONFIRM writes for a
     recognised expression (eqC, eqX, eqD0..eqD9) and the sealed eqDone. TAG's candidates eqAT / eqDT stay
@@ -1234,8 +1246,7 @@ def qmark_glyph_names(div_digits=None):
         names = ([GLYPH_EQ_CHAIN, constants.GLYPH_EQ_MUL] + [f"eqD{value}" for value in DIGIT_VALUES]
                  + [GLYPH_EQ_DONE])
         if div_digits:
-            import div_grid  # div_grid imports this module
-            names += div_grid.equal_forms()
+            names += division_module().equal_forms()
         return names
     except Exception as error:
         raise RuntimeError(f"qmark_glyph_names failed: {error}") from error

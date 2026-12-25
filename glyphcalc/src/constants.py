@@ -897,6 +897,116 @@ LOOKUP_KDIV_SPACER = "KDIV_SPACER"             # Type 1: kd2sp -> a zero final c
 KDIV_GLYPH_DUMMY = "kd2x"                      # shared mode: c_{K+1} of a small block's non-final row
 KDIV_GLYPH_DUMMY_FINAL = "kd2xF"               # shared mode: c_{K+1} of a small block's final row
 KDIV_SIZED_LOOKUPS = (LOOKUP_KDIV_CASCADE_SMALL, LOOKUP_KDIV_SPACER)
+# v4 serial long division (research/v4-div-serial.md, D68, v4 work in progress): `--div-path serial` (the default)
+# replaces the K grid with one long-division register that walks 28 places (20 integer, 8 fraction) for every
+# typed divisor of 2..20 digits; `--div-path grid` rebuilds v4-merge80's K = 3 grid byte for byte.
+DIV_PATH_SERIAL = "serial"
+DIV_PATH_GRID = "grid"
+DIV_PATH_CHOICES = (DIV_PATH_SERIAL, DIV_PATH_GRID)
+DEFAULT_DIV_PATH = DIV_PATH_SERIAL
+DISPLAY_KEY_DIV_PATH = "div_path"
+KDIV_PATH_STATE = {"path": DEFAULT_DIV_PATH}   # set by build_font before the inventory and the FEA are made
+SERIAL_MAX_DIVISOR_DIGITS = 20      # typed divisor digits (leading zeros count); more shows nothing (J4)
+SERIAL_SHORT_DIVISOR_DIGITS = 3     # typed 2..3 digits: v3.4's display with repetend bars; 4..20: no bars (J2)
+SERIAL_INTEGER_PLACES = 20          # one place per dividend digit position
+SERIAL_FRACTION_PLACES = 8          # = KDIV_FRACTION_DIGITS
+SERIAL_PLACES = SERIAL_INTEGER_PLACES + SERIAL_FRACTION_PLACES
+SERIAL_RAW_CELLS = SERIAL_MAX_DIVISOR_DIGITS + 1   # the register: B's digits and one leading zero
+SERIAL_TRIAL_WEIGHTS = (5, 2, 2, 1)  # trial subtractions per place: 5B, 2B, 2B, B (digit = sum of the passes)
+SERIAL_SNAPSHOT_DIGITS = 3          # remainder digits kept per phase for the repetend test (B < 1000)
+SERIAL_SNAPSHOT_WIDTHS = (2, 3)     # typed divisor lengths with snapshots (2 holders + a zero cell, 3 holders)
+SERIAL_GROUP_SIZE = 4               # a phase group in the comparison view: decision/summary cell, c2, c1, c0
+# Glyph names of the serial path (the front end reuses the grid's kd names where the meaning is the same).
+SERIAL_PREFIX_B_TAG = "kdT"         # kdT{v}: tagged B digit (no position: the register needs none)
+SERIAL_PREFIX_EQ_TAG = "kdEqT"      # kdEqT{b}: tagged '=' after a typed divisor of b digits
+SERIAL_PREFIX_EQ = "kdEq"           # kdEq{b}: confirmed '=' (plain), b typed divisor digits
+SERIAL_PREFIX_EQ_REMAINDER = "kdEqR"  # kdEqR{b}: confirmed '=' under ss02
+SERIAL_GLYPH_RAW_CELL = "ksX"       # a raw register cell (PAD); it reads its divisor digit in KS_LOADB
+SERIAL_PREFIX_LOADED_B = "ksxb"     # ksxb{d}: a raw cell that read divisor digit d
+SERIAL_PREFIX_CELL = "ksc"          # ksc{b}{n}{r}: register cell (own divisor digit, right neighbour's, value)
+SERIAL_PREFIX_TRIAL = "kst"         # kst{k}{b}{n}{r}: a cell during a trial subtraction (k: borrow in)
+SERIAL_GLYPH_SLOT = "ksQ"           # queue glyph of an integer place (A's digit not loaded yet, or 0)
+SERIAL_GLYPH_ZERO_SLOT = "ksZ"      # queue glyph of a place that brings a 0 (fraction places; ss02's lead)
+SERIAL_PREFIX_LOADED_A = "ksqv"     # ksqv{d}: a queue glyph that read dividend digit d (1..9)
+SERIAL_READY_SUFFIX = "R"           # the queue head: the only queue glyph SLIDE's cell rules take
+SERIAL_PREFIX_QUOTIENT = "ksqs"     # ksqs{d}{seen}: quotient slot (digit, a nonzero digit to its left)
+SERIAL_GLYPH_REM_UNSEEN = "ksrU"    # remainder cell, 0 with only zeros to its left
+SERIAL_PREFIX_REM_SEEN = "ksrS"     # ksrS{d}: remainder cell at or after the first nonzero digit
+SERIAL_GLYPH_REM_ZERO = "ksrZ"      # remainder cell of a zero remainder (plain 4..20 digits: SHOW's exact test)
+SERIAL_GLYPH_END = "ksEnd"          # right end of a plain serial division
+SERIAL_GLYPH_END_ZERO = "ksEndZ"    # ... after KS_FIN: the remainder is 0
+SERIAL_GLYPH_END_NONZERO = "ksEndN"  # ... after KS_FIN: the remainder is not 0
+SERIAL_GLYPH_END_REMAINDER = "ksEndR"  # right end of an ss02 serial division
+SERIAL_GLYPH_END_REMAINDER_ZERO = "ksEndRZ"
+SERIAL_GLYPH_END_REMAINDER_NONZERO = "ksEndRN"
+SERIAL_PREFIX_TOKEN = "kstk"        # kstk{n}: completion token, right after '='; every gated pass advances it
+SERIAL_PREFIX_HOLDER = "kshd"       # kshd{w}_{j}_{t}: snapshot holder, divisor width w, phase j, remainder digit t
+SERIAL_GLYPH_SUMMARY_BLANK = "kdSb"  # a phase's summary cell before KS_EQ0
+SERIAL_GLYPH_POINT = "ksP"          # plain 4..20 digits: the point position (a mark after place 20)
+SERIAL_GLYPH_MARKER = "ksM"         # plain 4..20 digits: the marker position (a mark after place 28)
+SERIAL_GLYPH_R = "ksR"              # ss02: the 'r' position (a mark after place 28)
+SERIAL_GLYPH_EXACT = "ksMx"         # SHOW: the marker of an exact decimal (no marker shown)
+SERIAL_GLYPH_STRIPPED = "ksfz"      # SHOW: a trailing fraction zero of an exact decimal (not shown)
+SERIAL_PREFIX_FRACTION = "ksf"      # ksf{d}: a shown fraction digit of a 4..20-digit divisor (KS_DELM: h{d})
+SERIAL_GLYPH_NO_POINT = "kspb"      # SHOW: the point position of an integer result (a blank ligature)
+SERIAL_GLYPH_NO_R = "kspr"          # SHOW: the 'r' position of a zero remainder (a blank ligature)
+SERIAL_CLASS_PREFIX = "KS_"         # every serial glyph class name starts with it
+# Lookups of the serial path (top level: KS_LOADB .. KS_DELM, every one a gated pass; the rest nested).
+LOOKUP_SERIAL_LOADB = "KS_LOADB"
+LOOKUP_SERIAL_LOADA = "KS_LOADA"
+LOOKUP_SERIAL_DELX = "KS_DELX"
+LOOKUP_SERIAL_NLOAD = "KS_NLOAD"
+LOOKUP_SERIAL_SLIDE = "KS_SLIDE"     # KS_SLIDE{p}
+LOOKUP_SERIAL_RIPPLE = "KS_RIPPLE"   # KS_RIPPLE{p}_{i}
+LOOKUP_SERIAL_COMMIT = "KS_COMMIT"   # KS_COMMIT{p}_{i}
+LOOKUP_SERIAL_SNAP = "KS_SNAP"       # KS_SNAP{j}, after place 20 + j
+LOOKUP_SERIAL_LZ = "KS_LZ"
+LOOKUP_SERIAL_FIN = "KS_FIN"
+LOOKUP_SERIAL_EQ = "KS_EQ"           # KS_EQ0 .. KS_EQ8
+LOOKUP_SERIAL_DECIDE = "KS_DECIDE"
+LOOKUP_SERIAL_STATUS = "KS_STATUS"
+LOOKUP_SERIAL_SHOW = "KS_SHOW"
+LOOKUP_SERIAL_DELM = "KS_DELM"
+LOOKUP_SERIAL_ADVANCE = "KS_ADVANCE"   # nested: token n -> n + 1
+LOOKUP_SERIAL_INC = "KS_INC"           # nested KS_INC{w}: quotient slot + w
+LOOKUP_SERIAL_APPLY = "KS_APPLY"       # nested KS_APPLY{w}: a trial cell commits (r - w B digit - borrow)
+LOOKUP_SERIAL_FILL = "KS_FILL"         # nested KS_FILL{v}: a holder takes the value v
+LOOKUP_SERIAL_LZ_UNSEEN = "KS_LZU"     # nested: remainder cell, only zeros to its left so far
+LOOKUP_SERIAL_LZ_SEEN = "KS_LZS"       # nested: remainder cell after a nonzero digit
+LOOKUP_SERIAL_FIN_ZERO = "KS_FINZ"     # nested: end -> remainder 0
+LOOKUP_SERIAL_FIN_NONZERO = "KS_FINN"  # nested: end -> remainder not 0
+LOOKUP_SERIAL_TO_POST = "KS_TOPOST"    # nested: summary -> decision post
+LOOKUP_SERIAL_TO_DECISION = "KS_TODEC"  # nested: summary -> its own decision (pre, evZ, ev{p})
+
+
+def serial_lookups():
+    """Return the top-level lookups of the serial division path in execution order (every one is a gated pass:
+    it advances the completion token, and KS_DELM, the last, removes the token only at its final value)."""
+    try:
+        names = [LOOKUP_SERIAL_LOADB, LOOKUP_SERIAL_LOADA, LOOKUP_SERIAL_DELX, LOOKUP_SERIAL_NLOAD]
+        for place in range(1, SERIAL_PLACES + 1):
+            names.append(f"{LOOKUP_SERIAL_SLIDE}{place}")
+            for trial_index in range(len(SERIAL_TRIAL_WEIGHTS)):
+                names.append(f"{LOOKUP_SERIAL_RIPPLE}{place}_{trial_index}")
+                names.append(f"{LOOKUP_SERIAL_COMMIT}{place}_{trial_index}")
+            if place >= SERIAL_INTEGER_PLACES:
+                names.append(f"{LOOKUP_SERIAL_SNAP}{place - SERIAL_INTEGER_PLACES}")
+        names += [LOOKUP_SERIAL_LZ, LOOKUP_SERIAL_FIN]
+        names += [f"{LOOKUP_SERIAL_EQ}{shift}" for shift in range(SERIAL_FRACTION_PLACES + 1)]
+        names += [LOOKUP_SERIAL_DECIDE, LOOKUP_SERIAL_STATUS, LOOKUP_SERIAL_SHOW, LOOKUP_SERIAL_DELM]
+        return tuple(names)
+    except Exception as error:
+        raise RuntimeError(f"serial_lookups failed: {error}") from error
+
+
+def serial_path():
+    """Return True when the build uses the serial division path (KDIV_PATH_STATE)."""
+    try:
+        return KDIV_PATH_STATE["path"] == DIV_PATH_SERIAL
+    except Exception as error:
+        raise RuntimeError(f"serial_path failed: {error}") from error
+
+
 LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
 
 
@@ -923,6 +1033,12 @@ def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None, copy_null
             form_at = names.index(LOOKUP_CONFIRM) + 1
             names[form_at:form_at] = KDIV_DISPLAY_LOOKUPS
             grid_at = names.index(LOOKUP_LOCAL)
+            if serial_path():
+                # v4 serial division (D68): its passes replace the grid's, at the same place.
+                names[grid_at:grid_at] = serial_lookups()
+                if qmark:
+                    names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
+                return tuple(names)
             grid_lookups = list(KDIV_GRID_LOOKUPS)
             if KDIV_GRID_STATE["mode"] == DIV_GRID_SIZED:
                 cascade_at = grid_lookups.index(LOOKUP_KDIV_CASCADE) + 1

@@ -98,6 +98,10 @@ def parse_arguments(argv=None):
                             help="the grid trims of research/v3-compact.md (default on since v3.1): a grid division's "
                                  "A is not padded and no phase has a dividend glyph (row 1's c_0 carries it). "
                                  "--no-div-trim needs --variant-name")
+        parser.add_argument("--div-path", default=constants.DEFAULT_DIV_PATH, choices=constants.DIV_PATH_CHOICES,
+                            help="v4 division (research/v4-div-serial.md, D68; default %(default)s): serial runs every "
+                                 "divisor of 2..20 typed digits on one long-division register; grid builds v4-merge80's "
+                                 "K grid (2..3 digits) byte for byte")
         parser.add_argument("--div-grid", default=constants.DEFAULT_DIV_GRID, choices=constants.DIV_GRID_CHOICES,
                             help="grid-a / speed-dummy (research/grid-a.md, research/speed-dummy.md; default %(default)s): "
                                  "shared runs a 2-digit divisor inside the K = 3 lookups with the top column a dummy "
@@ -798,7 +802,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                div_grid=constants.DEFAULT_DIV_GRID,
                glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER,
                copy_null=constants.DEFAULT_COPY_NULL, mul_grid=constants.DEFAULT_MUL_GRID,
-               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH):
+               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH, div_path=constants.DEFAULT_DIV_PATH):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -833,9 +837,13 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             v3.3's csa; anything but the default needs a variant name.
         mul_order_path: JSON list of ripple MUL_CSA rule keys (default constants.DEFAULT_MUL_ORDER_PATH, the shipped
             order), or None for the fixed default order; anything but the default needs a variant name.
+        div_path: constants.DIV_PATH_CHOICES (D68): serial (default, v4) or grid (v4-merge80's K grid, byte for byte).
     """
     try:
         started = time.perf_counter()
+        if div_path not in constants.DIV_PATH_CHOICES:
+            raise ValueError(f"unknown --div-path {div_path!r}")
+        constants.KDIV_PATH_STATE["path"] = div_path
         style_name = style_for(boundary_mode, use_colr)
         if div_digits is not None and div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
@@ -973,6 +981,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             display_payload[constants.DISPLAY_KEY_DIV_TRIM] = True
         if div_grid != constants.DEFAULT_DIV_GRID:
             display_payload[constants.DISPLAY_KEY_DIV_GRID] = div_grid
+        if div_digits and div_path == constants.DIV_PATH_SERIAL:
+            display_payload[constants.DISPLAY_KEY_DIV_PATH] = div_path
         if mul_grid != constants.DEFAULT_MUL_GRID:
             display_payload[constants.DISPLAY_KEY_MUL_GRID] = mul_grid
         if compact_gsub != constants.COMPACT_OFF:
@@ -1048,7 +1058,7 @@ def main(argv=None):
                                div_grid=arguments.div_grid,
                                glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order,
                                copy_null=arguments.copy_null, mul_grid=arguments.mul_grid,
-                               mul_order_path=arguments.mul_order)
+                               mul_order_path=arguments.mul_order, div_path=arguments.div_path)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))
