@@ -42,16 +42,16 @@ sanitizer percentage, the end-to-end tests) or not at all:
      `uniXXXX.<internal name>` in the shipped post table, XXXX = the typed character for a state
      glyph of a typed character and U+0020 for everything else; no result glyph names a digit.
   5. Wildcard glyph-ID ranges (RT2): every class used as a repeated wildcard in a long
-     fixed-distance read (WILD_1..WILD_M of FETCH_t, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ) and the
-     REVEAL/SEAL classes is resolved from the generated build/<font>.fea, mapped to glyph IDs of the
+     fixed-distance read (WILD_1..WILD_M of FETCH_t, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ of a grid
+     build; MRW_LOAD, MUL_LOAD_A's wildcard, of a register build, D67) and the REVEAL/SEAL classes is resolved from the generated build/<font>.fea, mapped to glyph IDs of the
      built font, and counted in maximal runs of consecutive IDs. The documented design is "one or
      two contiguous ID ranges" (research/v2-multiply.md; glyph_inventory layout comments). The same
      glyph set must also exist as a coverage table in the compiled GSUB (that is what the HarfBuzz
      sanitizer walks), and its range count is taken from the font itself.
   6. GDEF (D38, D43, v2 syntax): the ligature class is exactly the read chain operands (dH*, ptH, padH),
-     bq and the bx* row heads; the
+     bq and the bx* row heads (a register build, D67: and the used-up B digits mBd*); the
      mark class is exactly the combining-mark glyph and the grid's blank upper cells and carry-save
-     body cells; everything else except .notdef is base. Compared with the generator's sets and with
+     body cells (a register build: the register's zero cell mZ); everything else except .notdef is base. Compared with the generator's sets and with
      an independent name-pattern derivation.
   7. Strict (D41): an empty ScriptRecord (no features, no required feature, no language systems)
      for every constants.RTL_SCRIPT_TAGS; Regular and LCD have none of those script tags.
@@ -92,6 +92,7 @@ import build_font  # noqa: E402
 import div_grid  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import gsub_program  # noqa: E402
+import mul_register  # noqa: E402
 import measure_sanitizer_budget as sanitizer_budget  # noqa: E402
 
 from fontTools.ttLib import TTFont  # noqa: E402
@@ -138,6 +139,11 @@ EXPECTED_INNER_TYPES.update({constants.LOOKUP_EXPAND: 2, constants.LOOKUP_UNHIDE
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_LONG_PASSES})
 # `=?` builds (v3 item 2.8, D57; the default since v3.0, not a `--qmark off` build).
 EXPECTED_INNER_TYPES[constants.LOOKUP_REVEAL_EQ] = 8
+# Register builds (v4, D67, research/v4-mul-register.md): LOAD_A, ACC_p and READ are Type 8, B_OPEN Type 1,
+# SHIFT_p and XB_p Type 6 (format 2, checked by the builder).
+EXPECTED_INNER_TYPES.update({name: 8 for name in constants.mul_register_lookups(constants.DEFAULT_MAX_DIGITS)})
+EXPECTED_INNER_TYPES.update({name: 6 for name in constants.mul_register_forward_lookups(constants.DEFAULT_MAX_DIGITS)})
+EXPECTED_INNER_TYPES[constants.LOOKUP_MULR_B_OPEN] = 1
 # Multi-digit division builds only (main's fonts have none of these lookups): every grid pass is Type 8
 # except the context-free EXPAND; KDIV_FORM (ss02) is Type 1.
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.KDIV_GRID_LOOKUPS})
@@ -159,6 +165,10 @@ EXPECTED_LOOKUP_FLAGS = {
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_PASSES})
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_LONG_PASSES})
 EXPECTED_LOOKUP_FLAGS[constants.LOOKUP_REVEAL_EQ] = FLAG_IGNORE_LIGATURES   # `=?` builds (skips bq)
+# Register builds (D67): LOAD_A and every XB_p use the grid view (B's ligatures and mZ hidden).
+EXPECTED_LOOKUP_FLAGS[constants.LOOKUP_MULR_LOAD_A] = FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS
+EXPECTED_LOOKUP_FLAGS.update({constants.MULR_XB_TEMPLATE.format(place=place): FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS
+                              for place in constants.mul_register_places(constants.DEFAULT_MAX_DIGITS)})
 # Multi-digit division builds only: FILL_B hides the null slots (marks); the read and comparison views hide
 # the ligatures and show only the marks of their mark filtering set (research/v3-div-v2.md section 1.5).
 FLAG_USE_MARK_FILTERING_SET = 0x0010
@@ -197,6 +207,10 @@ WILDCARD_MAX_RANGES = {
     "SEALED_DIGIT": 1,
     "VISIBLE_FINAL": 1,
 }
+# The grid's wildcards (D43) exist in a ripple or csa build only; a register build (D67) has one long read,
+# MUL_LOAD_A's wildcard (pad, aV*, opV_x, mBL, mBLT, eqX), laid out as one range (glyph_inventory).
+GRID_WILDCARDS = ("WILD_FILL_A0", "WILD_FILL_A", "WILD_CSA", "WILD_READ")
+REGISTER_WILDCARD_MAX_RANGES = {mul_register.CLASS_LOAD_WILD: 1}
 # Multi-digit division builds only: the grid's long reads (measured at K = 2: 1 or 2 ranges each).
 KDIV_WILDCARD_MAX_RANGES = {
     "WILD_KCOPY": MAX_DOCUMENTED_RANGES,
@@ -233,10 +247,10 @@ COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAh
 FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
 # Independent name-pattern derivation of the GDEF classes (see glyph_inventory naming functions).
-LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d)$")
+LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d|mBd\d)$")
 # Tiered builds only: the short tier's per-operand hidden operands (glyph_inventory tier_hidden_*).
 TIER_LIGATURE_NAME_PATTERN = re.compile(r"^(hd\d[PN]_\d|hpt\d|hpad\d)$")
-MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
+MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d|mZ)$")
 # Multi-digit division builds only (independent of div_grid's GDEF functions): B digits and padding, the
 # cells, heads and dividends of rows 1..4 are ligatures; the null slot, the final-row cells and the
 # comparison states are marks; head 4 (the quotient holder) and the final-row blanks stay bases.
@@ -377,6 +391,10 @@ def configure_tiers(build_dir):
             TIERS_BUILD[KEY_TIER1_DIGITS] = json.load(stats_file).get(constants.DISPLAY_KEY_TIER1_DIGITS)
         TIERS_BUILD[KEY_QMARK_STYLE] = build_qmark_style(styles[0])
         TIERS_BUILD[KEY_DIV_DIGITS] = build_div_digits(styles[0])
+        # v4 (D67): the x engine (register, ripple or csa) and N of the fonts under test name their lookups.
+        widths, _display = testlib.load_display_map(artefact_paths(styles[0])["display_map"])
+        constants.MUL_GRID_STATE["mode"] = widths.mul_grid
+        constants.MUL_GRID_STATE["digits"] = int(widths)
         return styles
     except Exception as error:
         raise RuntimeError(f"configure_tiers({build_dir}) failed: {error}") from error
@@ -1187,6 +1205,10 @@ def check_wildcard_ranges(results, label, style, font):
         coverages = coverage_glyph_sets(font)
         glyph_ids = {name: glyph_id for glyph_id, name in enumerate(font.getGlyphOrder())}
         limits = dict(WILDCARD_MAX_RANGES)
+        if mul_register.is_register():
+            for class_name in GRID_WILDCARDS:
+                limits.pop(class_name)
+            limits.update(REGISTER_WILDCARD_MAX_RANGES)
         if font_div_digits(font) is not None:
             limits.update(KDIV_WILDCARD_MAX_RANGES)
             if font_div_trim(font):
@@ -1232,7 +1254,12 @@ def check_gdef(results, label, font):
         if tiered:
             for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
                 ligatures |= set(gsub_program.tier_hidden_glyphs(operand_index)[0])
-        marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
+        if mul_register.is_register():
+            # v4 (D67): the used-up B digits are ligatures, mZ is the register's only mark.
+            ligatures |= set(mul_register.gdef_ligatures())
+            marks = {constants.GLYPH_COMBINING_MARK} | set(mul_register.gdef_marks())
+        else:
+            marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
         div_digits = font_div_digits(font)
         div_trim = div_digits is not None and font_div_trim(font)
         if div_digits is not None:
@@ -1240,10 +1267,13 @@ def check_gdef(results, label, font):
             marks |= set(div_grid.gdef_marks())
         bases = set(glyph_order) - ligatures - marks - {constants.NOTDEF}
         record(results, label, "6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets)"
-               + (" + the short tier's hd{t}*, hpt{t}, hpad{t}" if tiered else ""),
+               + (" + the short tier's hd{t}*, hpt{t}, hpad{t}" if tiered else "")
+               + (" + the used-up B digits mBd*" if mul_register.is_register() else ""),
                actual[GDEF_CLASS_LIGATURE] == ligatures,
                f"font {len(actual[GDEF_CLASS_LIGATURE])} glyphs, expected {len(ligatures)}")
-        record(results, label, "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
+        record(results, label, "6 GDEF mark class = combiningmark and "
+               + ("the register's zero cell mZ" if mul_register.is_register()
+                  else "the grid's blank upper / carry-save body cells"),
                actual[GDEF_CLASS_MARK] == marks, f"font {len(actual[GDEF_CLASS_MARK])} glyphs, expected {len(marks)}")
         record(results, label, "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
                actual[GDEF_CLASS_BASE] == bases and actual[0] == {constants.NOTDEF} and not actual[4],

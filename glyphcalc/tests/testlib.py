@@ -1123,10 +1123,16 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
             widths.div_grid = payload.get(constants.DISPLAY_KEY_DIV_GRID, constants.DEFAULT_DIV_GRID)
         widths.null_pass = constants.LOOKUP_KDIV_NULLS in payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, ())
         # v3.4 (research/mul-ripple.md): the x grid's cell rule. A map names it only when it is not the default
-        # (ripple); a map written before v3.4 has no key, and its MUL_CARRY lookup marks v3.3's csa grid.
+        # (v4: register, D67); a map without the key is a register map when it has MUL_LOAD_A, else it was
+        # written before v4: ripple, or v3.3's csa grid when it has MUL_CARRY.
         lookup_names = payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, ())
-        widths.mul_grid = payload.get(constants.DISPLAY_KEY_MUL_GRID) or (
-            constants.MUL_GRID_CSA if constants.LOOKUP_MUL_CARRY in lookup_names else constants.MUL_GRID_RIPPLE)
+        if constants.LOOKUP_MULR_LOAD_A in lookup_names:
+            default_grid = constants.MUL_GRID_REGISTER
+        elif constants.LOOKUP_MUL_CARRY in lookup_names:
+            default_grid = constants.MUL_GRID_CSA
+        else:
+            default_grid = constants.MUL_GRID_RIPPLE
+        widths.mul_grid = payload.get(constants.DISPLAY_KEY_MUL_GRID) or default_grid
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error

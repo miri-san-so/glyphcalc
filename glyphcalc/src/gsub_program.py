@@ -2199,8 +2199,8 @@ def emit_gdef(writer, glyph_order, tier1_digits=None, div_digits=None, div_trim=
             for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
                 ligatures += tier_hidden_glyphs(operand_index)[0]
         if mul_register.is_register():
-            # v4 (D67): the B position tags are ligatures and mZ a mark (hidden from LOAD_A's and XB's views).
-            ligatures += mul_register.gdef_ligatures(constants.MUL_GRID_STATE["digits"])
+            # v4 (D67): the used-up B digits are ligatures and mZ a mark (the grid views skip both).
+            ligatures += mul_register.gdef_ligatures()
             marks = [constants.GLYPH_COMBINING_MARK] + mul_register.gdef_marks()
         else:
             marks = [constants.GLYPH_COMBINING_MARK] + mul_mark_cells()

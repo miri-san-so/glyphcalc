@@ -574,6 +574,9 @@ MUL_GRID_RIPPLE = "ripple"
 MUL_GRID_CSA = "csa"
 MUL_GRID_CHOICES = (MUL_GRID_REGISTER, MUL_GRID_RIPPLE, MUL_GRID_CSA)
 DEFAULT_MUL_GRID = MUL_GRID_REGISTER
+# v4 (D67): the engines a shipped-name build may use; ripple stays so that `--mul-grid ripple` rebuilds
+# the v3.4 / v4-merge80 fonts byte for byte (csa still needs --variant-name).
+MUL_GRID_SHIPPED_NAME = (MUL_GRID_REGISTER, MUL_GRID_RIPPLE)
 DISPLAY_KEY_MUL_GRID = "mul_grid"
 DISPLAY_KEY_MUL_ORDER = "mul_order"
 # Set by build_font before the inventory and the FEA are made: the grid mode, and the MUL_CSA rule keys of a
@@ -697,7 +700,7 @@ def mul_register_lookups(max_digits=None):
         max_digits: N, or None for the build's N.
     """
     try:
-        names = [LOOKUP_MULR_TAG_B, LOOKUP_MULR_LOAD_A]
+        names = [LOOKUP_MULR_LOAD_A, LOOKUP_MULR_B_OPEN]
         for place in mul_register_places(max_digits):
             names += mul_register_place_lookups(place)
         return tuple(names + [LOOKUP_MULR_READ])
@@ -706,14 +709,15 @@ def mul_register_lookups(max_digits=None):
 
 
 def mul_register_forward_lookups(max_digits=None):
-    """Return the register's forward (Type 6) lookup names in order: XB_0, SHIFT_1, XB_1, ...
+    """Return the register's forward (Type 1 / 6) lookup names in order: B_OPEN, XB_0, SHIFT_1, XB_1, ...
 
     Args:
         max_digits: N, or None for the build's N.
     """
     try:
         return tuple(name for name in mul_register_lookups(max_digits)
-                     if name.startswith((MULR_SHIFT_TEMPLATE.split("{")[0], MULR_XB_TEMPLATE.split("{")[0])))
+                     if name == LOOKUP_MULR_B_OPEN
+                     or name.startswith((MULR_SHIFT_TEMPLATE.split("{")[0], MULR_XB_TEMPLATE.split("{")[0])))
     except Exception as error:
         raise RuntimeError(f"mul_register_forward_lookups({max_digits}) failed: {error}") from error
 
@@ -772,17 +776,19 @@ GLYPH_OVERFLOW_MUL = "ovfX"
 # ---------------------------------------------------------------------------
 # v4 (D67, research/v4-mul-register.md): the running-total register of x (mul_register.py, --mul-grid register)
 # ---------------------------------------------------------------------------
-LOOKUP_MULR_TAG_B = "MUL_TAG_B"             # Type 8: B digits -> position tags mB{p}_{v} (p from '=')
 LOOKUP_MULR_LOAD_A = "MUL_LOAD_A"           # Type 8, grid view: register cells read A (window M, above it Z)
+LOOKUP_MULR_B_OPEN = "MUL_B_OPEN"           # Type 1: the B digits (ligatures for LOAD_A) -> base mBo{v}
 LOOKUP_MULR_READ = "MUL_REG_READ"           # Type 8: completion chain from END; '=' -> eqXV only when all final
 MULR_SHIFT_TEMPLATE = "MUL_SHIFT_{place}"   # Type 6 F2: a moves one cell up, the bottom cell retires
-MULR_XB_TEMPLATE = "MUL_XB_{place}"         # Type 6 F2, IgnoreMarks: the window reads b_p
+MULR_XB_TEMPLATE = "MUL_XB_{place}"         # Type 6 F2, grid view: takes b_{p-1} out, the window reads b_p
 MULR_ACC_TEMPLATE = "MUL_ACC_{place}"       # Type 8: s = r + x*a + carry-in, one subtable per carry-in
 MULR_NESTED_X_TEMPLATE = "MULR_X{value}"        # nested: M -> P (x = value)
 MULR_NESTED_XL_TEMPLATE = "MULR_XL{value}"      # nested: M -> L (x = value, last place)
 MULR_NESTED_SHIFT_TEMPLATE = "MULR_SHIFT{value}"  # nested: C -> M (a = value), Z -> M (a = 0)
 LOOKUP_MULR_RETIRE = "MULR_RETIRE"              # nested: C -> F (final digit)
-MULR_PREFIX_TAG_B = "mB"        # mB{p}_{v}: B digit b_p = v (GDEF ligature, draws v)
+LOOKUP_MULR_TAKE_B = "MULR_TAKE_B"              # nested: mBo{v} -> mBd{v} (b_{p-1} is used up)
+MULR_PREFIX_B_OPEN = "mBo"      # mBo{v}: B digit not used yet (GDEF base, draws v)
+MULR_PREFIX_B_DONE = "mBd"      # mBd{v}: B digit already used (GDEF ligature, draws v)
 MULR_PREFIX_WINDOW = "mM"       # mM{a}_{r}: window cell waiting for x (a of A, running digit r)
 MULR_PREFIX_PRODUCT = "mP"      # mP{x}_{a}_{r}: window cell with x = b_p
 MULR_PREFIX_LAST = "mL"         # mL{x}_{a}_{r}: the same at B's top place
@@ -794,7 +800,7 @@ GLYPH_MULR_BLANK = "mBL"        # unloaded low cell (cells N-1 .. 0)
 GLYPH_MULR_BLANK_TOP = "mBLT"   # unloaded cell N (the window's top cell when |A| = N)
 GLYPH_MULR_END = "mEND"         # closes the register
 GLYPH_EQ_MUL_DONE = "eqXV"      # '=' of x once every register cell is final (MUL_REG_READ); SEAL seals from it
-# Most subtables the x lane may use (SHIFT, XB, ACC, TAG_B, LOAD_A, READ and their nested lookups, after
+# Most subtables the x lane may use (LOAD_A, B_OPEN, SHIFT, XB, ACC, READ and their nested lookups, after
 # compaction). build_font fails the build above it.
 MULR_SUBTABLE_BUDGET = 310
 DISPLAY_KEY_MUL_SUBTABLES = "mul_subtables"

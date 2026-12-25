@@ -1067,7 +1067,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         add_operator_confirmed(constants.OPERATOR_MUL)
         if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_REGISTER:
             # v4 (D67, mul_register.py): no grid. mBL and mBLT sit between opV_x and eqX, so LOAD_A's wildcard
-            # (pad .. eqX) is one ID range; CONFIRM still writes the bx row heads, MUL_TAG_B tags them.
+            # (pad .. eqX) is one ID range; CONFIRM still writes the bx row heads, MUL_B_OPEN opens them.
             import mul_register  # mul_register imports this module
             for name in mul_register.inventory_load_glyphs():
                 add_grid_cell(name)
@@ -1076,7 +1076,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             for row_kind in constants.MUL_ROW_KINDS:
                 for value in DIGIT_VALUES:
                     add_digit_state(b_confirmed(row_kind, value), value)
-            for name, value in mul_register.inventory_tag_glyphs(max_digits):
+            for name, value in mul_register.inventory_b_glyphs():
                 add_digit_state(name, value)
             for name in mul_register.inventory_cell_glyphs():
                 add_grid_cell(name)

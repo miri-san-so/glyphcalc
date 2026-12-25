@@ -8,27 +8,30 @@ keeps ONE row of 2N+1 cells after '=' and adds a*b_p*10^p into it place by place
 
 Pipeline (top-level lookups, in LookupList order, between NORMALIZE and the division grid):
 
-    MUL_TAG_B   Type 8: the confirmed B digits bx* become position tags mB{p}_{v}, p counted from '='
-                (GDEF ligatures that draw v). A 21st digit keeps no tag, so its expression never finishes.
-    MUL_LOAD_A  Type 8, IgnoreLigatures IgnoreMarks (B tags and mZ hidden): cell k < N reads a_k at view
-                distance N+3 (mM{a}_0); the cell just above A's top digit (a pad cell, or mBLT when |A| = N)
-                becomes the window's top cell mM0_0; the cells above it become mZ.
+    MUL_LOAD_A  Type 8, IgnoreLigatures IgnoreMarks (CONFIRM's B digits bx* are ligatures, mZ a mark): cell
+                k < N reads a_k at view distance N+3 (mM{a}_0); the cell just above A's top digit (a pad cell,
+                or mBLT when |A| = N) becomes the window's top cell mM0_0; the cells above it become mZ.
+    MUL_B_OPEN  Type 1: every bx* becomes mBo{v} (a base glyph that draws v), so the grid view sees B.
     per place p = 0 .. N-1:
       MUL_SHIFT_p Type 6 F2 (p >= 1): a window cell mC takes a from its right neighbour (a moves one cell
                 up); the window's bottom cell (right neighbour mF or mEND) retires to mF{d}; the mZ just
                 above the window becomes its new top cell.
-      MUL_XB_p  Type 6 F2, IgnoreMarks: the window's top cell (the first cell after '=' in this view)
-                reads b_p from its tag; when OP stands left of b_p, p is B's top place and the window
-                writes the last-place family mL; every other window cell copies x from its left neighbour.
+      MUL_XB_p  Type 6 F2, IgnoreLigatures IgnoreMarks (left to right): for p >= 1 the open B digit next to
+                eqX (b_{p-1}) is used up first (mBo -> mBd, a ligature, so the view skips it); then the
+                window's top cell (the first cell after eqX in this view) reads the open digit next to eqX,
+                b_p, and writes the last-place family mL when OP stands left of it (B's top place); every
+                other window cell copies x from its left neighbour. Once B is used up nothing matches.
       MUL_ACC_p Type 8, one subtable per carry-in: s = r + x*a + carry-in (s <= 99, as carry <= x);
-                mP -> mC{carry}_{a}_{digit}, mL -> mK{carry}_{digit} (final).
+                mP -> mC{carry}_{a}_{digit}, mL -> mK{carry}_{digit} (final). At p = 0 every r is 0, so a
+                carry is at most 8 and ACC_0 has no carry-in 9 subtable.
     MUL_REG_READ Type 8: the completion chain. From mEND leftwards, mF / mK / mZ become the product rod
                 digits xr{d} only next to mEND or an xr; eqX becomes eqXV only next to an xr, i.e. only
                 when every cell of the expression is final.
 
 ZEROS, SEAL and REVEAL are v3.4's: ZEROS blanks the leading zeros after eqXV (2N+1 rod digits, as v3.4's
 top rod and 2N product rods), SEAL seals from eqX / eqXV. An unfinished register leaves a non-sealable cell
-right of '=', so SEAL never starts there (D33).
+right of '=', so SEAL never starts there (D33). A B of more than N digits still has an open digit left of
+b_{N-1} at the last place, so its window never writes mL and the expression shows no result (as v3.4's top rod).
 """
 
 import constants
@@ -36,9 +39,8 @@ import glyph_inventory as inventory
 
 DIGITS = range(constants.RADIX)
 INDENT = "    "
-CLASS_ANY_TAG = "MRB_ANY_{place}"       # every tag of place p (OP for p = N: B's top neighbour)
-CLASS_TAG_VALUE = "MRB_{place}_{value}"  # the tag b_p = v
-CLASS_TAGS_BELOW = "MRB_BELOW_{place}"   # every tag of the places 0 .. p-1
+CLASS_B_OPEN = "MRB_OPEN"               # every open B digit mBo*
+CLASS_B_VALUE = "MRB_{value}"            # the open B digit of value v
 CLASS_PRODUCT_X = "MRPX_{value}"         # mP{x}_*
 CLASS_LAST_X = "MRLX_{value}"            # mL{x}_*
 CLASS_RIGHT_A = "MRRA_{value}"           # mC*_{a}_*: a right neighbour holding a = value
@@ -89,17 +91,28 @@ def repeat(element, count):
         raise RuntimeError(f"repeat({element}) failed: {error}") from error
 
 
-def tag_b(place, value):
-    """Return the position tag of B digit b_p = value.
+def open_b(value):
+    """Return the open (not yet used) B digit glyph of value ``value``.
 
     Args:
-        place: p, counted from '=' (0 = B's last digit).
         value: digit 0..9.
     """
     try:
-        return f"{constants.MULR_PREFIX_TAG_B}{place}_{value}"
+        return f"{constants.MULR_PREFIX_B_OPEN}{value}"
     except Exception as error:
-        raise RuntimeError(f"tag_b({place}, {value}) failed: {error}") from error
+        raise RuntimeError(f"open_b({value}) failed: {error}") from error
+
+
+def done_b(value):
+    """Return the used-up B digit glyph of value ``value``.
+
+    Args:
+        value: digit 0..9.
+    """
+    try:
+        return f"{constants.MULR_PREFIX_B_DONE}{value}"
+    except Exception as error:
+        raise RuntimeError(f"done_b({value}) failed: {error}") from error
 
 
 def window_cell(a_value, running):
@@ -233,18 +246,6 @@ def family_kept():
         raise RuntimeError(f"family_kept failed: {error}") from error
 
 
-def family_tags(max_digits):
-    """Return every B position tag, place-major.
-
-    Args:
-        max_digits: N.
-    """
-    try:
-        return [tag_b(place, value) for place in range(max_digits) for value in DIGITS]
-    except Exception as error:
-        raise RuntimeError(f"family_tags failed: {error}") from error
-
-
 def inventory_load_glyphs():
     """Return the register glyphs that sit in LOAD_A's wildcard range (between opV_x and eqX): mBL, mBLT."""
     try:
@@ -262,26 +263,19 @@ def inventory_cell_glyphs():
         raise RuntimeError(f"inventory_cell_glyphs failed: {error}") from error
 
 
-def inventory_tag_glyphs(max_digits):
-    """Return [(tag glyph, digit it draws)] of every B position tag.
-
-    Args:
-        max_digits: N.
-    """
+def inventory_b_glyphs():
+    """Return [(glyph, digit it draws)] of the open and the used-up B digits (open first)."""
     try:
-        return [(tag_b(place, value), value) for place in range(max_digits) for value in DIGITS]
+        return [(open_b(value), value) for value in DIGITS] + [(done_b(value), value) for value in DIGITS]
     except Exception as error:
-        raise RuntimeError(f"inventory_tag_glyphs failed: {error}") from error
+        raise RuntimeError(f"inventory_b_glyphs failed: {error}") from error
 
 
-def gdef_ligatures(max_digits):
-    """Return the register glyphs of the GDEF LIGATURE class: the B tags (hidden from LOAD_A's view).
-
-    Args:
-        max_digits: N.
-    """
+def gdef_ligatures():
+    """Return the register glyphs of the GDEF LIGATURE class: the used-up B digits (the grid view skips them;
+    a ligature keeps its advance)."""
     try:
-        return family_tags(max_digits)
+        return [done_b(value) for value in DIGITS]
     except Exception as error:
         raise RuntimeError(f"gdef_ligatures failed: {error}") from error
 
@@ -313,7 +307,7 @@ def emit_classes(writer, max_digits):
 
     Args:
         writer: gsub_program.FeaWriter.
-        max_digits: N.
+        max_digits: N (unused: no class depends on it; kept for the caller's signature).
     """
     try:
         a_digits = inventory.family("aV")
@@ -339,13 +333,9 @@ def emit_classes(writer, max_digits):
             if value == 0:
                 carry_sources += [f"@{CLASS_FINAL_END}"]
             writer.define_class(CLASS_CARRY_IN.format(carry=value), carry_sources)
-        for place in range(max_digits):
-            writer.define_class(CLASS_ANY_TAG.format(place=place), [tag_b(place, value) for value in DIGITS])
-            for value in DIGITS:
-                writer.define_class(CLASS_TAG_VALUE.format(place=place, value=value), [tag_b(place, value)])
-            if place:
-                writer.define_class(CLASS_TAGS_BELOW.format(place=place),
-                                    [tag_b(below, value) for below in range(place) for value in DIGITS])
+        writer.define_class(CLASS_B_OPEN, [open_b(value) for value in DIGITS])
+        for value in DIGITS:
+            writer.define_class(CLASS_B_VALUE.format(value=value), [open_b(value)])
     except Exception as error:
         raise RuntimeError(f"emit_classes failed: {error}") from error
 
@@ -383,36 +373,36 @@ def emit_nested(writer):
                 for digit in DIGITS:
                     writer.rule(f"sub {carried_cell(carry, a_value, digit)} by {final_cell(digit)}")
         writer.end_lookup()
+        writer.begin_lookup(constants.LOOKUP_MULR_TAKE_B)
+        for value in DIGITS:
+            writer.rule(f"sub {open_b(value)} by {done_b(value)}")
+        writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_nested failed: {error}") from error
 
 
-def emit_tag_b(writer, max_digits):
-    """Emit MUL_TAG_B (Type 8, right to left): b_0 is the B digit before eqX, b_p the one before b_{p-1}.
-
-    Type 8 lookahead sees the tag this pass has just written, so the tags ripple from '=' in one pass.
+def emit_b_open(writer):
+    """Emit MUL_B_OPEN (Type 1, after LOAD_A): CONFIRM's B digits bx* (ligatures, so LOAD_A's view skips B)
+    become the base glyphs mBo{v}, which the grid view of XB sees. Both draw the digit.
 
     Args:
         writer: gsub_program.FeaWriter.
-        max_digits: N.
     """
     try:
         kinds = len(constants.MUL_ROW_KINDS)
-        writer.begin_lookup(constants.LOOKUP_MULR_TAG_B)
-        for place in range(max_digits):
-            right = constants.GLYPH_EQ_MUL if place == 0 else f"@{CLASS_ANY_TAG.format(place=place - 1)}"
-            targets = [tag_b(place, value) for _kind in range(kinds) for value in DIGITS]
-            writer.rule(f"rsub @{CLASS_B_CONFIRMED}' {right} by {glyph_list(targets)}")
+        targets = [open_b(value) for _kind in range(kinds) for value in DIGITS]
+        writer.begin_lookup(constants.LOOKUP_MULR_B_OPEN)
+        writer.rule(f"sub @{CLASS_B_CONFIRMED} by {glyph_list(targets)}")
         writer.end_lookup()
     except Exception as error:
-        raise RuntimeError(f"emit_tag_b failed: {error}") from error
+        raise RuntimeError(f"emit_b_open failed: {error}") from error
 
 
 def emit_load_a(writer, max_digits):
     """Emit MUL_LOAD_A (Type 8, IgnoreLigatures IgnoreMarks): the register reads A.
 
-    View of one x expression: pad x (N-|A|), a_{|A|-1} .. a_0, OP, eqX, mBLT, mBL x N (the B tags are
-    ligatures, the mZ cells marks). Cell k < N then reads a_k at distance N+3.
+    View of one x expression: pad x (N-|A|), a_{|A|-1} .. a_0, OP, eqX, mBLT, mBL x N (CONFIRM's B digits
+    are ligatures, the mZ cells marks). Cell k < N then reads a_k at distance N+3.
 
     Args:
         writer: gsub_program.FeaWriter.
@@ -463,21 +453,26 @@ def emit_shift(writer, place):
         raise RuntimeError(f"emit_shift({place}) failed: {error}") from error
 
 
-def emit_xb(writer, place, max_digits):
-    """Emit MUL_XB_p (Type 6 format 2, IgnoreMarks, left to right): the window reads x = b_p.
+def emit_xb(writer, place):
+    """Emit MUL_XB_p (Type 6 format 2, IgnoreLigatures IgnoreMarks, left to right): the window reads x = b_p.
 
-    Backtrack sees the cells this pass has already rewritten, so x runs down the window from its top cell.
+    In this view the used-up B digits (ligatures) and the mZ cells (marks) are skipped, so the open digit
+    next to eqX is the lowest one not used yet. For p >= 1 that is b_{p-1}, used at place p-1: the pass
+    reaches it before the window (it is left of eqX) and uses it up, so the window's top cell then reads
+    b_p. Backtrack sees the cells this pass has already rewritten, so x runs down the window from its top
+    cell. In each input class the rules are tried in order: the last-place rule (OP left of the digit) comes
+    before the plain one.
 
     Args:
         writer: gsub_program.FeaWriter.
         place: p.
-        max_digits: N.
     """
     try:
-        below = repeat(f"@{CLASS_TAGS_BELOW.format(place=place)}", place)
-        tail = f"{below} {constants.GLYPH_EQ_MUL}".strip()
+        equal = constants.GLYPH_EQ_MUL
         writer.begin_lookup(constants.MULR_XB_TEMPLATE.format(place=place))
-        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_IGNORE_MARKS};")
+        writer.line(f"{INDENT}lookupflag {constants.LOOKUP_FLAG_GRID_VIEW};")
+        if place:
+            writer.rule(f"sub @{CLASS_B_OPEN}' lookup {constants.LOOKUP_MULR_TAKE_B} {equal}")
         for value in DIGITS:
             writer.rule(f"sub @{CLASS_PRODUCT_X.format(value=value)} @{CLASS_WINDOW}' "
                         f"lookup {constants.MULR_NESTED_X_TEMPLATE.format(value=value)}")
@@ -485,16 +480,27 @@ def emit_xb(writer, place, max_digits):
             writer.rule(f"sub @{CLASS_LAST_X.format(value=value)} @{CLASS_WINDOW}' "
                         f"lookup {constants.MULR_NESTED_XL_TEMPLATE.format(value=value)}")
         for value in DIGITS:
-            writer.rule(f"sub @{CLASS_OPERATOR} @{CLASS_TAG_VALUE.format(place=place, value=value)} {tail} "
+            writer.rule(f"sub @{CLASS_OPERATOR} @{CLASS_B_VALUE.format(value=value)} {equal} "
                         f"@{CLASS_WINDOW}' lookup {constants.MULR_NESTED_XL_TEMPLATE.format(value=value)}")
-        if place < max_digits - 1:
-            for value in DIGITS:
-                writer.rule(f"sub @{CLASS_ANY_TAG.format(place=place + 1)} "
-                            f"@{CLASS_TAG_VALUE.format(place=place, value=value)} {tail} "
-                            f"@{CLASS_WINDOW}' lookup {constants.MULR_NESTED_X_TEMPLATE.format(value=value)}")
+        for value in DIGITS:
+            writer.rule(f"sub @{CLASS_B_VALUE.format(value=value)} {equal} "
+                        f"@{CLASS_WINDOW}' lookup {constants.MULR_NESTED_X_TEMPLATE.format(value=value)}")
         writer.end_lookup()
     except Exception as error:
         raise RuntimeError(f"emit_xb({place}) failed: {error}") from error
+
+
+def carry_ins(place):
+    """Return the carry-ins ACC_p needs a subtable for: 0..9, but 0..8 at p = 0 (every r is 0 there, so
+    s = x*a + c <= 81 + 8 and no carry exceeds 8, by induction from the bottom cell's 0).
+
+    Args:
+        place: p.
+    """
+    try:
+        return range(constants.RADIX - 1) if place == 0 else DIGITS
+    except Exception as error:
+        raise RuntimeError(f"carry_ins({place}) failed: {error}") from error
 
 
 def emit_acc(writer, place):
@@ -506,7 +512,7 @@ def emit_acc(writer, place):
     """
     try:
         writer.begin_lookup(constants.MULR_ACC_TEMPLATE.format(place=place))
-        for carry_in in DIGITS:
+        for carry_in in carry_ins(place):
             inputs, outputs = [], []
             for x_value in DIGITS:
                 for a_value in DIGITS:
@@ -571,12 +577,12 @@ def emit_lookups(writer, max_digits):
     """
     try:
         emit_nested(writer)
-        emit_tag_b(writer, max_digits)
         emit_load_a(writer, max_digits)
+        emit_b_open(writer)
         for place in constants.mul_register_places(max_digits):
             if place:
                 emit_shift(writer, place)
-            emit_xb(writer, place, max_digits)
+            emit_xb(writer, place)
             emit_acc(writer, place)
         emit_read(writer)
     except Exception as error:
@@ -591,7 +597,7 @@ def nested_lookup_names():
             names += [constants.MULR_NESTED_X_TEMPLATE.format(value=value),
                       constants.MULR_NESTED_XL_TEMPLATE.format(value=value),
                       constants.MULR_NESTED_SHIFT_TEMPLATE.format(value=value)]
-        return names + [constants.LOOKUP_MULR_RETIRE]
+        return names + [constants.LOOKUP_MULR_RETIRE, constants.LOOKUP_MULR_TAKE_B]
     except Exception as error:
         raise RuntimeError(f"nested_lookup_names failed: {error}") from error
 
@@ -648,7 +654,7 @@ def called_lookups(lookup):
 
 
 def check_compiled(font, top_level_names, max_digits, check_budget=True):
-    """Assert the register lookups of a compiled GSUB: every Type 6 subtable of SHIFT and XB is format 2 (no
+    """Assert the register lookups of a compiled GSUB: every subtable of SHIFT and XB is Type 6 format 2 (no
     silent format 3 fallback in feaLib), and the x lane stays inside constants.MULR_SUBTABLE_BUDGET.
     Return the lane's subtable count (top-level lookups plus every nested lookup they call).
 
@@ -662,7 +668,7 @@ def check_compiled(font, top_level_names, max_digits, check_budget=True):
     try:
         lookups = font["GSUB"].table.LookupList.Lookup
         by_name = feature_lookup_map(font, top_level_names)
-        class_context = set(constants.mul_register_forward_lookups(max_digits))
+        class_context = set(constants.mul_register_forward_lookups(max_digits)) - {constants.LOOKUP_MULR_B_OPEN}
         lane = [by_name[name] for name in constants.mul_register_lookups(max_digits)]
         nested = set()
         for name in constants.mul_register_lookups(max_digits):

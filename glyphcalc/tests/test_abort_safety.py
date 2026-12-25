@@ -112,6 +112,10 @@ FINE_IF_STEPS_AT_MOST = 2
 LONG_LINE_LENGTH = 20
 # x with a B of 2 or more digits builds more than one grid row, so MUL_FILL_A and MUL_CSA charge ops.
 MULTI_DIGIT_MULTIPLIER = re.compile("[" + re.escape(testlib.MUL_OPERATORS) + "][0-9]{2,}")
+# v4 register builds (D67, research/v4-mul-register.md): every x line loads A (MUL_LOAD_A) and runs place 0
+# (MUL_XB_0, MUL_ACC_0); a B of 2 or more digits runs place 1 too (MUL_SHIFT_1, MUL_XB_1, MUL_ACC_1).
+REGISTER_HIT_LOOKUPS = (constants.LOOKUP_MULR_LOAD_A,) + constants.mul_register_place_lookups(0)
+REGISTER_MULTI_DIGIT_HIT_LOOKUPS = constants.mul_register_place_lookups(1)
 LOOKUP_BURNERS = "burners"
 FEATURE_RLIG = constants.FEATURE_TAGS[0]
 ALWAYS_HIT_LOOKUPS = (constants.LOOKUP_GLUE, constants.LOOKUP_TAG, constants.LOOKUP_CONFIRM)
@@ -839,7 +843,7 @@ def lookup_thresholds(shaper, truncated_fonts, text):
         raise RuntimeError(f"lookup_thresholds({text!r}) failed: {error}") from error
 
 
-def expected_hit_lookups(text, shows_result):
+def expected_hit_lookups(text, shows_result, mul_grid=None):
     """Return the lookups every abort sweep of a long line must hit at least once (those that charge ops
     for this line): the front end always, ZEROS and SEAL when a result is shown, and the heavy
     lookups of each operator that occurs in the line.
@@ -847,16 +851,25 @@ def expected_hit_lookups(text, shows_result):
     Args:
         text: input line.
         shows_result: True if the oracle shows a result on this line.
+        mul_grid: the x engine of the font (testlib.load_display_map's widths.mul_grid; None: the sweep
+            worker's font, else constants.DEFAULT_MUL_GRID).
     """
     try:
+        if mul_grid is None:
+            mul_grid = _SWEEP_WORKER.get("mul_grid", constants.DEFAULT_MUL_GRID)
+        register = mul_grid == constants.MUL_GRID_REGISTER
         expected = list(ALWAYS_HIT_LOOKUPS)
         if shows_result:
             expected += list(RESULT_HIT_LOOKUPS)
         for operator_chars, lookups in OPERATOR_HIT_LOOKUPS:
+            if register and operator_chars == testlib.MUL_OPERATORS:
+                lookups = REGISTER_HIT_LOOKUPS
             if any(character in text for character in operator_chars):
                 expected += [name for name in lookups if name not in expected]
         if MULTI_DIGIT_MULTIPLIER.search(text):
-            expected += [constants.LOOKUP_MUL_FILL_A, constants.LOOKUP_MUL_CSA]
+            multi = REGISTER_MULTI_DIGIT_HIT_LOOKUPS if register else (constants.LOOKUP_MUL_FILL_A,
+                                                                        constants.LOOKUP_MUL_CSA)
+            expected += [name for name in multi if name not in expected]
         return expected
     except Exception as error:
         raise RuntimeError(f"expected_hit_lookups failed: {error}") from error
@@ -1124,6 +1137,7 @@ def _init_sweep_worker(font_path, display_path, boundary_mode, sweep_count, cont
         uharfbuzz = shaper.uharfbuzz
         oracle = testlib.build_oracle_pattern(max_digits, boundary_mode)
         _SWEEP_WORKER.update({
+            "mul_grid": getattr(max_digits, "mul_grid", constants.DEFAULT_MUL_GRID),
             "variant_checkers": remainder_form_checkers(shaper, oracle, control), "display_map": display_map,
             "burner_font": uharfbuzz.Font(uharfbuzz.Face(burner_bytes)),
             "truncated_fonts": None if truncated_bytes is None else [

@@ -136,8 +136,8 @@ def parse_arguments(argv=None):
         parser.add_argument("--mul-grid", default=constants.DEFAULT_MUL_GRID, choices=constants.MUL_GRID_CHOICES,
                             help="how x multiplies (default %(default)s): register is v4's running-total register "
                                  "(research/v4-mul-register.md, D67); ripple is v3.4's row-ripple grid "
-                                 "(research/mul-ripple.md); csa is v3.3's carry-save grid. "
-                                 "Anything but the default needs --variant-name")
+                                 "(research/mul-ripple.md; rebuilds the v3.4 fonts byte for byte); csa is v3.3's "
+                                 "carry-save grid and needs --variant-name")
         parser.add_argument("--mul-order", default=constants.DEFAULT_MUL_ORDER_PATH,
                             help="JSON list of ripple MUL_CSA rule keys, most frequent first (research/mul-ripple.md "
                                  "section 4; default the shipped src/mul_order.json). Keys not listed follow in the "
@@ -832,8 +832,9 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         copy_null: constants.COPY_NULL_CHOICES, how the grid's null slots are made (research/speed-copy.md);
             anything but the default needs a variant name.
         mul_grid: constants.MUL_GRID_CHOICES, how x multiplies: register (default, v4's running-total register,
-            research/v4-mul-register.md), v3.4's ripple grid (research/mul-ripple.md) or v3.3's csa grid; anything
-            but the default needs a variant name.
+            research/v4-mul-register.md), v3.4's ripple grid (research/mul-ripple.md) or v3.3's csa grid; csa needs
+            a variant name, ripple does not (constants.MUL_GRID_SHIPPED_NAME: it rebuilds v3.4's fonts byte for
+            byte, D67).
         mul_order_path: JSON list of ripple MUL_CSA rule keys (default constants.DEFAULT_MUL_ORDER_PATH, the shipped
             order), or None for the fixed default order; anything but the default needs a variant name.
     """
@@ -858,8 +859,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         constants.MUL_GRID_STATE["order"] = load_mul_order(mul_order_path)
         constants.MUL_GRID_STATE["digits"] = max_digits
         if variant_name is None:
-            if mul_grid != constants.DEFAULT_MUL_GRID:
-                raise ValueError("a non-default --mul-grid needs --variant-name (it never makes a shipped-name font)")
+            if mul_grid not in constants.MUL_GRID_SHIPPED_NAME:
+                raise ValueError("--mul-grid csa needs --variant-name (it never makes a shipped-name font)")
             if mul_order_path != constants.DEFAULT_MUL_ORDER_PATH:
                 raise ValueError("a non-default --mul-order needs --variant-name (it never makes a shipped-name font)")
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
