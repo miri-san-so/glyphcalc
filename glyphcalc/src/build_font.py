@@ -116,7 +116,9 @@ def parse_arguments(argv=None):
         parser.add_argument("--compact-gsub", default=constants.DEFAULT_COMPACT_GSUB, choices=constants.COMPACT_CHOICES,
                             help="merge GSUB subtables after feaLib (src/gsub_compact.py, research/v3-compact.md; "
                                  "default %(default)s): reverse = same-context Type 8 merges, all = also Type 6 "
-                                 "format 3 runs into format 2. Anything but the default needs --variant-name")
+                                 "format 3 runs into format 2, v3 = those two only (v3.4's layout), all = v3 plus the v4 merges of nested "
+                                 "single lookups and one-position Type 8 unions (research/v4-merge80.md). Anything "
+                                 "but the default needs --variant-name")
         parser.add_argument("--post-format", default=constants.DEFAULT_POST_FORMAT,
                             choices=constants.POST_FORMAT_ARGUMENTS,
                             help="post table (research/v3-size.md, research/RT8-names.md; default %(default)s): "
@@ -814,7 +816,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             name: the font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
         div_trim: the v3-compact grid trims (unpadded A, no dividend glyphs; default on since v3.1); ignored
             without a grid; off needs a variant name.
-        compact_gsub: constants.COMPACT_CHOICES, the subtable merges of gsub_compact (default all since v3.1).
+        compact_gsub: constants.COMPACT_CHOICES, the subtable merges of gsub_compact (default all; v3 is v3.1-v3.4's layout).
         glyph_order_mode: GLYPH_ORDER_INVENTORY (default) or GLYPH_ORDER_ADVANCE (experiment, needs output_dir).
         post_format: "unique" (default since v3.1: uXXXX.<n>, short_unique_names), "shared" (uniXXXX repeated,
             research only), "2" (v3.0's uniXXXX.<name> PDF export names) or "3" (no glyph names); all but "2"
@@ -932,8 +934,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         compile_seconds = time.perf_counter() - compile_started
         compacted = {}
         if compact_gsub != constants.COMPACT_OFF:
-            kinds = (gsub_compact.MERGE_KINDS if compact_gsub == constants.COMPACT_ALL
-                     else (gsub_compact.MERGE_REVERSE,))
+            kinds = {constants.COMPACT_ALL: gsub_compact.MERGE_KINDS,
+                     constants.COMPACT_V3: gsub_compact.MERGE_KINDS_V3}.get(compact_gsub, (gsub_compact.MERGE_REVERSE,))
             compacted = gsub_compact.compact_gsub(builder.font, kinds)
         wrapped_count = wrap_lookups_in_extension(builder.font)
         if boundary_mode == constants.BOUNDARY_STRICT:

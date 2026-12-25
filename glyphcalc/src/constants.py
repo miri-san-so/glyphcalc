@@ -733,8 +733,9 @@ LOOKUP_KDIV_UNPAD_A = "KDIV_UNPAD_A"    # nested Type 1 (PAD_OPERANDS): aF{v}_{p
 # reverse: same-context Type 8 merges only; all (shipped since v3.1): also Type 6 format 3 runs -> format 2.
 COMPACT_OFF = "off"
 COMPACT_REVERSE = "reverse"
+COMPACT_V3 = "v3"
 COMPACT_ALL = "all"
-COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_ALL)
+COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_V3, COMPACT_ALL)
 DEFAULT_COMPACT_GSUB = COMPACT_ALL
 DISPLAY_KEY_COMPACT_GSUB = "compact_gsub"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"

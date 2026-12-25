@@ -2190,3 +2190,12 @@ packed runs, subset truncation, misread input).
   - the subsetting tests
   - the RT1 misread suite
   - all six HarfBuzz versions.
+
+## D66. v4-merge80: two more subtable merges, 80 subtables freed (v4 work in progress)
+- **Source:** branch `v4-merge80` from `ba4c645` (v3.4); `research/v4-merge80.md`; the budget survey ranks 1 and 2.
+- **Decision:** merge the single-subtable nested Type 1 / 2 helpers with disjoint domains (56) and the Type 8 subtables that differ in one
+  context position (24, KDIV_QREAD and TAG) in `gsub_compact.py`, on by default (`--compact-gsub all`; `--compact-gsub v3` rebuilds v3.4's layout).
+- **Result (MEASURED):** Regular 2,001 -> 1,921, Strict 2,002 -> 1,922 subtables, 165 -> 109 lookups, room under 2,048 from 47 / 46 to 127 / 126.
+  Same glyph and advance streams as v3.4 on 480,000 shapings (0 differences); invariants, HarfBuzz (both styles), Regular abort safety
+  (WRONG 0), sanitizer budget (8 walks, 12.5%) and the six-version matrix all pass. `test_coverage` was not run; its model gives identical top-level mappings.
+- **Status:** v4 work in progress, not merged, not released. The KDIV_QREAD part goes away when v4 removes the division grid.

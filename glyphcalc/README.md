@@ -517,6 +517,7 @@ and never a folder you passed in through `GLYPHCALC_DECODER_SCRATCH_DIR`, `GLYPH
 
 ```sh
 python3 src/build_font.py                       # all three fonts -> fonts/, build/*.fea/.json
+python3 src/build_font.py --compact-gsub v3 --variant-name V3Layout --output-dir /tmp/v3layout   # v3.4's subtable layout (2,001) instead of v4-merge80's (1,921; research/v4-merge80.md)
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]
 python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain   # a variant engine (v2 single frame)
 python3 src/build_font.py --qmark off --variant-name Plain --output-dir /tmp/plain        # no `=?` (v2.1's '='; other drawings: --qmark wide|stacked|stacked:A..C)

@@ -16,19 +16,37 @@ every glyph:
   input class keep their order. HarfBuzz walks a format 2 rule set on its own fast path, so this one is
   measured separately for op-budget identity (it may move an abort by a few ops on 15.2).
 
+* ``merge_nested_singles`` (v4-merge80, research/v4-merge80.md): single-subtable Type 1 / Type 2 lookups
+  that no feature runs (nested helpers) and whose input domains are pairwise disjoint become one lookup;
+  every call is repointed. A nested call acts at one glyph position, and at every call site that glyph is
+  inside the helper's own domain, so the union writes the same glyph at the same position.
+* ``merge_reverse_union``: two Type 8 subtables with the same mapping and contexts equal except at one
+  position become one subtable whose coverage at that position is the union, when every subtable between
+  them has an input coverage that does not meet theirs (so no glyph changes its first matching subtable).
+
 The default build does not call this module (``build_font.py --compact-gsub``), so the shipped fonts
 stay byte-identical until a transformation is proven behaviour-identical.
 """
 
+import collections
+
 from fontTools.ttLib.tables import otTables
 
+SINGLE_TYPE = 1
+MULTIPLE_TYPE = 2
+CONTEXT_TYPE = 5
 REVERSE_CHAIN_TYPE = 8
 CHAIN_CONTEXT_TYPE = 6
 CHAIN_FORMAT_CLASSES = 2
 CHAIN_FORMAT_COVERAGES = 3
 MERGE_REVERSE = "reverse_chain"
 MERGE_CHAIN = "chain_format3_to_format2"
-MERGE_KINDS = (MERGE_REVERSE, MERGE_CHAIN)
+MERGE_NESTED = "nested_single_union"
+MERGE_UNION = "reverse_chain_union"
+MERGE_KINDS_V3 = (MERGE_REVERSE, MERGE_CHAIN)
+MERGE_KINDS = (MERGE_REVERSE, MERGE_CHAIN, MERGE_NESTED, MERGE_UNION)
+UNION_MIN_SUBTABLES = 5
+COVERAGE_SIDES = ("BacktrackCoverage", "LookAheadCoverage")
 UNUSED_CLASS = 0
 
 
@@ -268,6 +286,169 @@ def merge_chain_format3(subtables, glyph_order_index):
         raise RuntimeError(f"merge_chain_format3 failed: {error}") from error
 
 
+def substitution_records(subtable):
+    """Return every SubstLookupRecord object of a Type 5 / Type 6 subtable (any format), else [].
+
+    Args:
+        subtable: an otTables subtable.
+    """
+    try:
+        records = []
+        if getattr(subtable, "Format", 0) == CHAIN_FORMAT_COVERAGES:
+            return list(getattr(subtable, "SubstLookupRecord", []))
+        for attribute in ("ChainSubRuleSet", "ChainSubClassSet", "SubRuleSet", "SubClassSet"):
+            for rule_set in getattr(subtable, attribute, None) or []:
+                if rule_set is None:
+                    continue
+                for rule_attribute in ("ChainSubRule", "ChainSubClassRule", "SubRule", "SubClassRule"):
+                    for rule in getattr(rule_set, rule_attribute, None) or []:
+                        records.extend(rule.SubstLookupRecord)
+        return records
+    except Exception as error:
+        raise RuntimeError(f"substitution_records failed: {error}") from error
+
+
+def merge_nested_singles(font):
+    """Merge disjoint single-subtable nested Type 1 / Type 2 lookups in place; return lookups removed.
+
+    A candidate is in no feature, has one subtable of type 1 or 2 and lookup flag 0. Candidates of one
+    type are grouped greedily (largest domain first) so that the domains in a group are pairwise
+    disjoint; each group's mappings go to its lowest-index lookup, the others are removed and every call
+    (Type 5 / Type 6 records) and feature entry is repointed.
+
+    Args:
+        font: TTFont with a compiled GSUB (lookups not yet wrapped in Extension).
+    """
+    try:
+        table = font["GSUB"].table
+        lookups = table.LookupList.Lookup
+        in_feature = {index for record in table.FeatureList.FeatureRecord
+                      for index in record.Feature.LookupListIndex}
+        candidates = collections.defaultdict(list)
+        for index, lookup in enumerate(lookups):
+            if index in in_feature or len(lookup.SubTable) != 1 or lookup.LookupFlag != 0:
+                continue
+            if lookup.LookupType in (SINGLE_TYPE, MULTIPLE_TYPE):
+                candidates[lookup.LookupType].append(index)
+        redirect = {}
+        for lookup_type in sorted(candidates):
+            domains = {index: set(lookups[index].SubTable[0].mapping) for index in candidates[lookup_type]}
+            groups = []
+            for index in sorted(candidates[lookup_type], key=lambda item: (-len(domains[item]), item)):
+                for group in groups:
+                    if all(not domains[index] & domains[other] for other in group):
+                        group.append(index)
+                        break
+                else:
+                    groups.append([index])
+            for group in groups:
+                if len(group) < 2:
+                    continue
+                head = min(group)
+                head_subtable = lookups[head].SubTable[0]
+                head_subtable.mapping = dict(head_subtable.mapping)
+                for index in group:
+                    if index != head:
+                        head_subtable.mapping.update(lookups[index].SubTable[0].mapping)
+                        redirect[index] = head
+        if not redirect:
+            return 0
+        keep = [index for index in range(len(lookups)) if index not in redirect]
+        new_index = {old: position for position, old in enumerate(keep)}
+        for old, head in redirect.items():
+            new_index[old] = new_index[head]
+        for lookup in lookups:
+            for subtable in lookup.SubTable:
+                if lookup.LookupType in (CONTEXT_TYPE, CHAIN_CONTEXT_TYPE):
+                    for record in substitution_records(subtable):
+                        record.LookupListIndex = new_index[record.LookupListIndex]
+        for record in table.FeatureList.FeatureRecord:
+            record.Feature.LookupListIndex = [new_index[index] for index in record.Feature.LookupListIndex]
+            record.Feature.LookupCount = len(record.Feature.LookupListIndex)
+        table.LookupList.Lookup = [lookups[index] for index in keep]
+        table.LookupList.LookupCount = len(keep)
+        return len(redirect)
+    except Exception as error:
+        raise RuntimeError(f"merge_nested_singles failed: {error}") from error
+
+
+def reverse_signature(subtable, side, position):
+    """Return the hashable (mapping, backtrack, lookahead) of a Type 8 subtable with one position blanked.
+
+    Args:
+        subtable: an otTables.ReverseChainSingleSubst.
+        side: "BacktrackCoverage" or "LookAheadCoverage".
+        position: index in that side's coverage list that is left out (None).
+    """
+    try:
+        backtrack = [coverage_key(coverage) for coverage in subtable.BacktrackCoverage]
+        lookahead = [coverage_key(coverage) for coverage in subtable.LookAheadCoverage]
+        (backtrack if side == COVERAGE_SIDES[0] else lookahead)[position] = None
+        mapping = tuple(zip(subtable.Coverage.glyphs, subtable.Substitute))
+        return mapping, tuple(backtrack), tuple(lookahead)
+    except Exception as error:
+        raise RuntimeError(f"reverse_signature failed: {error}") from error
+
+
+def union_one_pair(subtables, glyph_order_index):
+    """Merge the first mergeable pair of Type 8 subtables in place (list); return True if one merged.
+
+    Two subtables qualify when they have the same mapping and contexts equal except at one position,
+    and every subtable between them has inputs disjoint from theirs. The survivor keeps its place and
+    gets a new coverage object (coverage objects may be shared) holding the union at that position.
+
+    Args:
+        subtables: list of ReverseChainSingleSubst, in lookup order (modified).
+        glyph_order_index: {glyph name: glyph ID}.
+    """
+    try:
+        for side in COVERAGE_SIDES:
+            width = max(len(getattr(subtable, side)) for subtable in subtables)
+            for position in range(width):
+                signatures = collections.defaultdict(list)
+                for index, subtable in enumerate(subtables):
+                    if position < len(getattr(subtable, side)):
+                        signatures[reverse_signature(subtable, side, position)].append(index)
+                for indexes in signatures.values():
+                    if len(indexes) < 2:
+                        continue
+                    first, second = indexes[0], indexes[1]
+                    inputs = set(subtables[first].Coverage.glyphs)
+                    between = range(first + 1, second)
+                    if any(inputs & set(subtables[index].Coverage.glyphs) for index in between):
+                        continue
+                    survivor, removed = subtables[first], subtables[second]
+                    joined = sorted(set(getattr(survivor, side)[position].glyphs)
+                                    | set(getattr(removed, side)[position].glyphs),
+                                    key=lambda glyph: glyph_order_index[glyph])
+                    coverage = otTables.Coverage()
+                    coverage.glyphs = joined
+                    coverages = list(getattr(survivor, side))
+                    coverages[position] = coverage
+                    setattr(survivor, side, coverages)
+                    del subtables[second]
+                    return True
+        return False
+    except Exception as error:
+        raise RuntimeError(f"union_one_pair failed: {error}") from error
+
+
+def merge_reverse_union(subtables, glyph_order_index):
+    """Return the Type 8 subtables with every one-position union merge applied (a new list).
+
+    Args:
+        subtables: the lookup's ReverseChainSingleSubst subtables, in order.
+        glyph_order_index: {glyph name: glyph ID}.
+    """
+    try:
+        result = list(subtables)
+        while union_one_pair(result, glyph_order_index):
+            pass
+        return result
+    except Exception as error:
+        raise RuntimeError(f"merge_reverse_union failed: {error}") from error
+
+
 def compact_gsub(font, kinds=MERGE_KINDS):
     """Apply the chosen merges to every (unwrapped) GSUB lookup in place; return {kind: subtables saved}.
 
@@ -289,6 +470,15 @@ def compact_gsub(font, kinds=MERGE_KINDS):
                 lookup.SubTable = merge_chain_format3(lookup.SubTable, glyph_order_index)
                 saved[MERGE_CHAIN] += before - len(lookup.SubTable)
             lookup.SubTableCount = len(lookup.SubTable)
+        if MERGE_UNION in kinds:
+            for lookup in font["GSUB"].table.LookupList.Lookup:
+                if lookup.LookupType == REVERSE_CHAIN_TYPE and len(lookup.SubTable) >= UNION_MIN_SUBTABLES:
+                    before = len(lookup.SubTable)
+                    lookup.SubTable = merge_reverse_union(lookup.SubTable, glyph_order_index)
+                    lookup.SubTableCount = len(lookup.SubTable)
+                    saved[MERGE_UNION] += before - len(lookup.SubTable)
+        if MERGE_NESTED in kinds:
+            saved[MERGE_NESTED] = merge_nested_singles(font)
         return saved
     except Exception as error:
         raise RuntimeError(f"compact_gsub failed: {error}") from error

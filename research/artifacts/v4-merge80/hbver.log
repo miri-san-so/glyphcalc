@@ -1,0 +1,16 @@
+[hb   2.6.4 GlyphCalc-Regular.ttf] budget 10.65% (277520/2606800 ops, GSUB 325850 B)  correct 5048/5048 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 183/183 (known difference <= 2.7)  PASS
+[hb   3.4.0 GlyphCalc-Regular.ttf] budget  6.04% (1259680/20854400 ops, GSUB 325850 B)  correct 5048/5048 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb   8.0.0 GlyphCalc-Regular.ttf] budget  4.37% (910197/20854400 ops, GSUB 325850 B)  correct 5048/5048 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  11.0.0 GlyphCalc-Regular.ttf] budget  4.37% (910197/20854400 ops, GSUB 325850 B)  correct 5048/5048 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  14.2.1 GlyphCalc-Regular.ttf] budget  4.37% (910197/20854400 ops, GSUB 325850 B)  correct 5048/5048 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  15.2.0 GlyphCalc-Regular.ttf] budget  4.38% (912768/20854400 ops, GSUB 325850 B)  correct 5048/5048 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb   2.6.4 GlyphCalc-Strict.ttf] budget 10.56% (277851/2630656 ops, GSUB 328832 B)  correct 5092/5092 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183 (known difference <= 2.7)  PASS
+[hb   3.4.0 GlyphCalc-Strict.ttf] budget  6.00% (1263530/21045248 ops, GSUB 328832 B)  correct 5092/5092 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb   8.0.0 GlyphCalc-Strict.ttf] budget  4.34% (913301/21045248 ops, GSUB 328832 B)  correct 5092/5092 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  11.0.0 GlyphCalc-Strict.ttf] budget  4.34% (913301/21045248 ops, GSUB 328832 B)  correct 5092/5092 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  14.2.1 GlyphCalc-Strict.ttf] budget  4.34% (913301/21045248 ops, GSUB 328832 B)  correct 5092/5092 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+[hb  15.2.0 GlyphCalc-Strict.ttf] budget  4.35% (915914/21045248 ops, GSUB 328832 B)  correct 5092/5092 aborts 0  packed 172/172 correct=172/no_result=0/partial=0/pending=0/WRONG=0  arabic-ltr mismatches 0/183  PASS
+worst sanitizer budget for GlyphCalc-Regular.ttf: 10.65% on HarfBuzz 2.6.4 (limit 25.0%)
+worst sanitizer budget for GlyphCalc-Strict.ttf: 10.56% on HarfBuzz 2.6.4 (limit 25.0%)
+hb-versions: 12/12 version-font runs passed, 0 SKIPPED, 323.62 s -> /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-merge80/glyphcalc/tests/reports/hb-versions.json
+PASS

@@ -1,15 +1,15 @@
 {
-  "checks": 399,
-  "passed": 399,
+  "checks": 402,
+  "passed": 402,
   "failed": 0,
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
     "GlyphCalc-Regular.ttf": {
-      "percent": 10.819,
+      "percent": 10.767,
       "version": "2.6.4"
     },
     "GlyphCalc-Strict.ttf": {
-      "percent": 10.732,
+      "percent": 10.681,
       "version": "2.6.4"
     }
   },
@@ -54,37 +54,37 @@
       "font": "Regular/ttf",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[161] expected=[161]"
+      "detail": "ss01=[105] expected=[105]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 ss02 holds exactly its display lookups (KDIV_FORM, REMFORM_JOIN, REMFORM_SPLIT)",
       "status": "PASS",
-      "detail": "ss02=[95, 154, 155] expected=[95, 154, 155]"
+      "detail": "ss02=[56, 98, 99] expected=[56, 98, 99]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[162] expected=[162]"
+      "detail": "smcp=[106] expected=[106]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[162] expected=[162]"
+      "detail": "pcap=[106] expected=[106]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[163] expected=[163]"
+      "detail": "c2sc=[107] expected=[107]"
     },
     {
       "font": "Regular/ttf",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[163] expected=[163]"
+      "detail": "c2pc=[107] expected=[107]"
     },
     {
       "font": "Regular/ttf",
@@ -120,7 +120,7 @@
       "font": "Regular/ttf",
       "check": "1 the ss02 lookups run after ZEROS and before SEAL, JOIN then SPLIT",
       "status": "PASS",
-      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [149, 154, 155, 156]"
+      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [97, 98, 99, 100]"
     },
     {
       "font": "Regular/ttf",
@@ -132,25 +132,25 @@
       "font": "Regular/ttf",
       "check": "2 rlig lists its lookups in strictly increasing index order",
       "status": "PASS",
-      "detail": "first 5 = [81, 82, 83, 96, 97]"
+      "detail": "first 5 = [53, 54, 55, 57, 58]"
     },
     {
       "font": "Regular/ttf",
       "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
       "status": "PASS",
-      "detail": "GLUE index 81, rlig[0]=81"
+      "detail": "GLUE index 53, rlig[0]=53"
     },
     {
       "font": "Regular/ttf",
       "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
       "status": "PASS",
-      "detail": "indexes [81, 83, 96, 97, 98, 113, 114, 143, 148, 149, 156]"
+      "detail": "indexes [53, 55, 57, 58, 59, 64, 65, 94, 96, 97, 100]"
     },
     {
       "font": "Regular/ttf",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 156, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
+      "detail": "SEAL index 100, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Regular/ttf",
@@ -168,7 +168,7 @@
       "font": "Regular/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 164 (last=164), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
+      "detail": "CLOSURE index 108 (last=108), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
     },
     {
       "font": "Regular/ttf",
@@ -396,335 +396,335 @@
       "font": "Regular/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "2001 subtables in 165 lookups (cap 16384), GSUB 326302 bytes; top-level subtables: GLUE=1, TAG=89, CONFIRM=25, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KDIV_NULLS=21, KDIV_COPY=221, KDIV_EXPAND=1, KDIV_FILL_B=31, KDIV_CASCADE=400, KDIV_QREAD=220, KDIV_RREAD=20, KDIV_EQ0=8, KDIV_EQ1=34, KDIV_EQ2=34, KDIV_EQ3=34, KDIV_EQ4=34, KDIV_EQ5=34, KDIV_EQ6=34, KDIV_EQ7=34, KDIV_EQ8=34, KDIV_DECIDE=11, KDIV_STATUS=14, KDIV_FREAD=171, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=7, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1921 subtables in 109 lookups (cap 16384), GSUB 325850 bytes; top-level subtables: GLUE=1, TAG=85, CONFIRM=25, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KDIV_NULLS=21, KDIV_COPY=221, KDIV_EXPAND=1, KDIV_FILL_B=31, KDIV_CASCADE=400, KDIV_QREAD=200, KDIV_RREAD=20, KDIV_EQ0=8, KDIV_EQ1=34, KDIV_EQ2=34, KDIV_EQ3=34, KDIV_EQ4=34, KDIV_EQ5=34, KDIV_EQ6=34, KDIV_EQ7=34, KDIV_EQ8=34, KDIV_DECIDE=11, KDIV_STATUS=14, KDIV_FREAD=171, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=7, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
-          "index": 81,
+          "index": 53,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "TAG": {
-          "index": 82,
+          "index": 54,
           "type": 8,
-          "subtables": 89,
+          "subtables": 85,
           "flag": 0
         },
         "CONFIRM": {
-          "index": 83,
+          "index": 55,
           "type": 6,
           "subtables": 25,
           "flag": 0
         },
         "KDIV_FORM": {
-          "index": 95,
+          "index": 56,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "PAD_OPERANDS": {
-          "index": 96,
+          "index": 57,
           "type": 6,
           "subtables": 2,
           "flag": 0
         },
         "PAD": {
-          "index": 97,
+          "index": 58,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "COPY_A": {
-          "index": 98,
+          "index": 59,
           "type": 6,
           "subtables": 10,
           "flag": 0
         },
         "FETCH_1": {
-          "index": 109,
+          "index": 60,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_2": {
-          "index": 110,
+          "index": 61,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_3": {
-          "index": 111,
+          "index": 62,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_4": {
-          "index": 112,
+          "index": 63,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "EXPAND": {
-          "index": 113,
+          "index": 64,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "UNHIDE": {
-          "index": 114,
+          "index": 65,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "FETCH_1L": {
-          "index": 115,
+          "index": 66,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_2L": {
-          "index": 116,
+          "index": 67,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_3L": {
-          "index": 117,
+          "index": 68,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_4L": {
-          "index": 118,
+          "index": 69,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "NORMALIZE": {
-          "index": 119,
+          "index": 70,
           "type": 8,
           "subtables": 16,
           "flag": 0
         },
         "MUL_FILL_A0": {
-          "index": 120,
+          "index": 71,
           "type": 8,
           "subtables": 10,
           "flag": 12
         },
         "MUL_FILL_A": {
-          "index": 121,
+          "index": 72,
           "type": 8,
           "subtables": 10,
           "flag": 0
         },
         "MUL_CSA": {
-          "index": 122,
+          "index": 73,
           "type": 8,
           "subtables": 110,
           "flag": 0
         },
         "MUL_READ": {
-          "index": 123,
+          "index": 74,
           "type": 8,
           "subtables": 12,
           "flag": 12
         },
         "KDIV_NULLS": {
-          "index": 124,
+          "index": 75,
           "type": 6,
           "subtables": 21,
           "flag": 0
         },
         "KDIV_COPY": {
-          "index": 125,
+          "index": 76,
           "type": 8,
           "subtables": 221,
           "flag": 0
         },
         "KDIV_EXPAND": {
-          "index": 126,
+          "index": 77,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "KDIV_FILL_B": {
-          "index": 127,
+          "index": 78,
           "type": 8,
           "subtables": 31,
           "flag": 8
         },
         "KDIV_CASCADE": {
-          "index": 128,
+          "index": 79,
           "type": 8,
           "subtables": 400,
           "flag": 0
         },
         "KDIV_QREAD": {
-          "index": 129,
+          "index": 80,
           "type": 8,
-          "subtables": 220,
+          "subtables": 200,
           "flag": 20
         },
         "KDIV_RREAD": {
-          "index": 130,
+          "index": 81,
           "type": 8,
           "subtables": 20,
           "flag": 20
         },
         "KDIV_EQ0": {
-          "index": 131,
+          "index": 82,
           "type": 8,
           "subtables": 8,
           "flag": 20
         },
         "KDIV_EQ1": {
-          "index": 132,
+          "index": 83,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ2": {
-          "index": 133,
+          "index": 84,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ3": {
-          "index": 134,
+          "index": 85,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ4": {
-          "index": 135,
+          "index": 86,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ5": {
-          "index": 136,
+          "index": 87,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ6": {
-          "index": 137,
+          "index": 88,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ7": {
-          "index": 138,
+          "index": 89,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ8": {
-          "index": 139,
+          "index": 90,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_DECIDE": {
-          "index": 140,
+          "index": 91,
           "type": 8,
           "subtables": 11,
           "flag": 20
         },
         "KDIV_STATUS": {
-          "index": 141,
+          "index": 92,
           "type": 8,
           "subtables": 14,
           "flag": 20
         },
         "KDIV_FREAD": {
-          "index": 142,
+          "index": 93,
           "type": 8,
           "subtables": 171,
           "flag": 20
         },
         "LOCAL": {
-          "index": 143,
+          "index": 94,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "RIPPLE": {
-          "index": 147,
+          "index": 95,
           "type": 8,
           "subtables": 8,
           "flag": 0
         },
         "REMAINDER": {
-          "index": 148,
+          "index": 96,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "ZEROS": {
-          "index": 149,
+          "index": 97,
           "type": 6,
           "subtables": 7,
           "flag": 0
         },
         "REMFORM_JOIN": {
-          "index": 154,
+          "index": 98,
           "type": 4,
           "subtables": 1,
           "flag": 0
         },
         "REMFORM_SPLIT": {
-          "index": 155,
+          "index": 99,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "SEAL": {
-          "index": 156,
+          "index": 100,
           "type": 6,
           "subtables": 1,
           "flag": 4
         },
         "REVEAL": {
-          "index": 159,
+          "index": 103,
           "type": 8,
           "subtables": 2,
           "flag": 0
         },
         "REVEAL_EQ": {
-          "index": 160,
+          "index": 104,
           "type": 8,
           "subtables": 1,
           "flag": 4
         },
         "BEADS": {
-          "index": 161,
+          "index": 105,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CAPS_LOWER": {
-          "index": 162,
+          "index": 106,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CAPS_UPPER": {
-          "index": 163,
+          "index": 107,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CLOSURE": {
-          "index": 164,
+          "index": 108,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 326302,
-      "total_subtables": 2001
+      "gsub_bytes": 325850,
+      "total_subtables": 1921
     },
     {
       "font": "Regular/woff2",
@@ -766,37 +766,37 @@
       "font": "Regular/woff2",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[161] expected=[161]"
+      "detail": "ss01=[105] expected=[105]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 ss02 holds exactly its display lookups (KDIV_FORM, REMFORM_JOIN, REMFORM_SPLIT)",
       "status": "PASS",
-      "detail": "ss02=[95, 154, 155] expected=[95, 154, 155]"
+      "detail": "ss02=[56, 98, 99] expected=[56, 98, 99]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[162] expected=[162]"
+      "detail": "smcp=[106] expected=[106]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[162] expected=[162]"
+      "detail": "pcap=[106] expected=[106]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[163] expected=[163]"
+      "detail": "c2sc=[107] expected=[107]"
     },
     {
       "font": "Regular/woff2",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[163] expected=[163]"
+      "detail": "c2pc=[107] expected=[107]"
     },
     {
       "font": "Regular/woff2",
@@ -832,7 +832,7 @@
       "font": "Regular/woff2",
       "check": "1 the ss02 lookups run after ZEROS and before SEAL, JOIN then SPLIT",
       "status": "PASS",
-      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [149, 154, 155, 156]"
+      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [97, 98, 99, 100]"
     },
     {
       "font": "Regular/woff2",
@@ -844,25 +844,25 @@
       "font": "Regular/woff2",
       "check": "2 rlig lists its lookups in strictly increasing index order",
       "status": "PASS",
-      "detail": "first 5 = [81, 82, 83, 96, 97]"
+      "detail": "first 5 = [53, 54, 55, 57, 58]"
     },
     {
       "font": "Regular/woff2",
       "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
       "status": "PASS",
-      "detail": "GLUE index 81, rlig[0]=81"
+      "detail": "GLUE index 53, rlig[0]=53"
     },
     {
       "font": "Regular/woff2",
       "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
       "status": "PASS",
-      "detail": "indexes [81, 83, 96, 97, 98, 113, 114, 143, 148, 149, 156]"
+      "detail": "indexes [53, 55, 57, 58, 59, 64, 65, 94, 96, 97, 100]"
     },
     {
       "font": "Regular/woff2",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 156, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
+      "detail": "SEAL index 100, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Regular/woff2",
@@ -880,7 +880,7 @@
       "font": "Regular/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 164 (last=164), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
+      "detail": "CLOSURE index 108 (last=108), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
     },
     {
       "font": "Regular/woff2",
@@ -1156,37 +1156,37 @@
       "font": "Strict/ttf",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[161] expected=[161]"
+      "detail": "ss01=[105] expected=[105]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 ss02 holds exactly its display lookups (KDIV_FORM, REMFORM_JOIN, REMFORM_SPLIT)",
       "status": "PASS",
-      "detail": "ss02=[95, 154, 155] expected=[95, 154, 155]"
+      "detail": "ss02=[56, 98, 99] expected=[56, 98, 99]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[162] expected=[162]"
+      "detail": "smcp=[106] expected=[106]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[162] expected=[162]"
+      "detail": "pcap=[106] expected=[106]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[163] expected=[163]"
+      "detail": "c2sc=[107] expected=[107]"
     },
     {
       "font": "Strict/ttf",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[163] expected=[163]"
+      "detail": "c2pc=[107] expected=[107]"
     },
     {
       "font": "Strict/ttf",
@@ -1222,7 +1222,7 @@
       "font": "Strict/ttf",
       "check": "1 the ss02 lookups run after ZEROS and before SEAL, JOIN then SPLIT",
       "status": "PASS",
-      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [149, 154, 155, 156]"
+      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [97, 98, 99, 100]"
     },
     {
       "font": "Strict/ttf",
@@ -1234,25 +1234,25 @@
       "font": "Strict/ttf",
       "check": "2 rlig lists its lookups in strictly increasing index order",
       "status": "PASS",
-      "detail": "first 5 = [81, 82, 83, 96, 97]"
+      "detail": "first 5 = [53, 54, 55, 57, 58]"
     },
     {
       "font": "Strict/ttf",
       "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
       "status": "PASS",
-      "detail": "GLUE index 81, rlig[0]=81"
+      "detail": "GLUE index 53, rlig[0]=53"
     },
     {
       "font": "Strict/ttf",
       "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
       "status": "PASS",
-      "detail": "indexes [81, 83, 96, 97, 98, 113, 114, 143, 148, 149, 156]"
+      "detail": "indexes [53, 55, 57, 58, 59, 64, 65, 94, 96, 97, 100]"
     },
     {
       "font": "Strict/ttf",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 156, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
+      "detail": "SEAL index 100, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Strict/ttf",
@@ -1270,7 +1270,7 @@
       "font": "Strict/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 164 (last=164), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
+      "detail": "CLOSURE index 108 (last=108), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
     },
     {
       "font": "Strict/ttf",
@@ -1504,335 +1504,335 @@
       "font": "Strict/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "2002 subtables in 165 lookups (cap 16384), GSUB 329308 bytes; top-level subtables: GLUE=1, TAG=89, CONFIRM=26, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KDIV_NULLS=21, KDIV_COPY=221, KDIV_EXPAND=1, KDIV_FILL_B=31, KDIV_CASCADE=400, KDIV_QREAD=220, KDIV_RREAD=20, KDIV_EQ0=8, KDIV_EQ1=34, KDIV_EQ2=34, KDIV_EQ3=34, KDIV_EQ4=34, KDIV_EQ5=34, KDIV_EQ6=34, KDIV_EQ7=34, KDIV_EQ8=34, KDIV_DECIDE=11, KDIV_STATUS=14, KDIV_FREAD=171, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=7, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1922 subtables in 109 lookups (cap 16384), GSUB 328832 bytes; top-level subtables: GLUE=1, TAG=85, CONFIRM=26, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KDIV_NULLS=21, KDIV_COPY=221, KDIV_EXPAND=1, KDIV_FILL_B=31, KDIV_CASCADE=400, KDIV_QREAD=200, KDIV_RREAD=20, KDIV_EQ0=8, KDIV_EQ1=34, KDIV_EQ2=34, KDIV_EQ3=34, KDIV_EQ4=34, KDIV_EQ5=34, KDIV_EQ6=34, KDIV_EQ7=34, KDIV_EQ8=34, KDIV_DECIDE=11, KDIV_STATUS=14, KDIV_FREAD=171, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=7, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
-          "index": 81,
+          "index": 53,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "TAG": {
-          "index": 82,
+          "index": 54,
           "type": 8,
-          "subtables": 89,
+          "subtables": 85,
           "flag": 0
         },
         "CONFIRM": {
-          "index": 83,
+          "index": 55,
           "type": 6,
           "subtables": 26,
           "flag": 0
         },
         "KDIV_FORM": {
-          "index": 95,
+          "index": 56,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "PAD_OPERANDS": {
-          "index": 96,
+          "index": 57,
           "type": 6,
           "subtables": 2,
           "flag": 0
         },
         "PAD": {
-          "index": 97,
+          "index": 58,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "COPY_A": {
-          "index": 98,
+          "index": 59,
           "type": 6,
           "subtables": 10,
           "flag": 0
         },
         "FETCH_1": {
-          "index": 109,
+          "index": 60,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_2": {
-          "index": 110,
+          "index": 61,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_3": {
-          "index": 111,
+          "index": 62,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_4": {
-          "index": 112,
+          "index": 63,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "EXPAND": {
-          "index": 113,
+          "index": 64,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "UNHIDE": {
-          "index": 114,
+          "index": 65,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "FETCH_1L": {
-          "index": 115,
+          "index": 66,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_2L": {
-          "index": 116,
+          "index": 67,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_3L": {
-          "index": 117,
+          "index": 68,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_4L": {
-          "index": 118,
+          "index": 69,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "NORMALIZE": {
-          "index": 119,
+          "index": 70,
           "type": 8,
           "subtables": 16,
           "flag": 0
         },
         "MUL_FILL_A0": {
-          "index": 120,
+          "index": 71,
           "type": 8,
           "subtables": 10,
           "flag": 12
         },
         "MUL_FILL_A": {
-          "index": 121,
+          "index": 72,
           "type": 8,
           "subtables": 10,
           "flag": 0
         },
         "MUL_CSA": {
-          "index": 122,
+          "index": 73,
           "type": 8,
           "subtables": 110,
           "flag": 0
         },
         "MUL_READ": {
-          "index": 123,
+          "index": 74,
           "type": 8,
           "subtables": 12,
           "flag": 12
         },
         "KDIV_NULLS": {
-          "index": 124,
+          "index": 75,
           "type": 6,
           "subtables": 21,
           "flag": 0
         },
         "KDIV_COPY": {
-          "index": 125,
+          "index": 76,
           "type": 8,
           "subtables": 221,
           "flag": 0
         },
         "KDIV_EXPAND": {
-          "index": 126,
+          "index": 77,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "KDIV_FILL_B": {
-          "index": 127,
+          "index": 78,
           "type": 8,
           "subtables": 31,
           "flag": 8
         },
         "KDIV_CASCADE": {
-          "index": 128,
+          "index": 79,
           "type": 8,
           "subtables": 400,
           "flag": 0
         },
         "KDIV_QREAD": {
-          "index": 129,
+          "index": 80,
           "type": 8,
-          "subtables": 220,
+          "subtables": 200,
           "flag": 20
         },
         "KDIV_RREAD": {
-          "index": 130,
+          "index": 81,
           "type": 8,
           "subtables": 20,
           "flag": 20
         },
         "KDIV_EQ0": {
-          "index": 131,
+          "index": 82,
           "type": 8,
           "subtables": 8,
           "flag": 20
         },
         "KDIV_EQ1": {
-          "index": 132,
+          "index": 83,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ2": {
-          "index": 133,
+          "index": 84,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ3": {
-          "index": 134,
+          "index": 85,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ4": {
-          "index": 135,
+          "index": 86,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ5": {
-          "index": 136,
+          "index": 87,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ6": {
-          "index": 137,
+          "index": 88,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ7": {
-          "index": 138,
+          "index": 89,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ8": {
-          "index": 139,
+          "index": 90,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_DECIDE": {
-          "index": 140,
+          "index": 91,
           "type": 8,
           "subtables": 11,
           "flag": 20
         },
         "KDIV_STATUS": {
-          "index": 141,
+          "index": 92,
           "type": 8,
           "subtables": 14,
           "flag": 20
         },
         "KDIV_FREAD": {
-          "index": 142,
+          "index": 93,
           "type": 8,
           "subtables": 171,
           "flag": 20
         },
         "LOCAL": {
-          "index": 143,
+          "index": 94,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "RIPPLE": {
-          "index": 147,
+          "index": 95,
           "type": 8,
           "subtables": 8,
           "flag": 0
         },
         "REMAINDER": {
-          "index": 148,
+          "index": 96,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "ZEROS": {
-          "index": 149,
+          "index": 97,
           "type": 6,
           "subtables": 7,
           "flag": 0
         },
         "REMFORM_JOIN": {
-          "index": 154,
+          "index": 98,
           "type": 4,
           "subtables": 1,
           "flag": 0
         },
         "REMFORM_SPLIT": {
-          "index": 155,
+          "index": 99,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "SEAL": {
-          "index": 156,
+          "index": 100,
           "type": 6,
           "subtables": 1,
           "flag": 4
         },
         "REVEAL": {
-          "index": 159,
+          "index": 103,
           "type": 8,
           "subtables": 2,
           "flag": 0
         },
         "REVEAL_EQ": {
-          "index": 160,
+          "index": 104,
           "type": 8,
           "subtables": 1,
           "flag": 4
         },
         "BEADS": {
-          "index": 161,
+          "index": 105,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CAPS_LOWER": {
-          "index": 162,
+          "index": 106,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CAPS_UPPER": {
-          "index": 163,
+          "index": 107,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CLOSURE": {
-          "index": 164,
+          "index": 108,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 329308,
-      "total_subtables": 2002
+      "gsub_bytes": 328832,
+      "total_subtables": 1922
     },
     {
       "font": "Strict/woff2",
@@ -1874,37 +1874,37 @@
       "font": "Strict/woff2",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[161] expected=[161]"
+      "detail": "ss01=[105] expected=[105]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 ss02 holds exactly its display lookups (KDIV_FORM, REMFORM_JOIN, REMFORM_SPLIT)",
       "status": "PASS",
-      "detail": "ss02=[95, 154, 155] expected=[95, 154, 155]"
+      "detail": "ss02=[56, 98, 99] expected=[56, 98, 99]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[162] expected=[162]"
+      "detail": "smcp=[106] expected=[106]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[162] expected=[162]"
+      "detail": "pcap=[106] expected=[106]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[163] expected=[163]"
+      "detail": "c2sc=[107] expected=[107]"
     },
     {
       "font": "Strict/woff2",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[163] expected=[163]"
+      "detail": "c2pc=[107] expected=[107]"
     },
     {
       "font": "Strict/woff2",
@@ -1940,7 +1940,7 @@
       "font": "Strict/woff2",
       "check": "1 the ss02 lookups run after ZEROS and before SEAL, JOIN then SPLIT",
       "status": "PASS",
-      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [149, 154, 155, 156]"
+      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [97, 98, 99, 100]"
     },
     {
       "font": "Strict/woff2",
@@ -1952,25 +1952,25 @@
       "font": "Strict/woff2",
       "check": "2 rlig lists its lookups in strictly increasing index order",
       "status": "PASS",
-      "detail": "first 5 = [81, 82, 83, 96, 97]"
+      "detail": "first 5 = [53, 54, 55, 57, 58]"
     },
     {
       "font": "Strict/woff2",
       "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
       "status": "PASS",
-      "detail": "GLUE index 81, rlig[0]=81"
+      "detail": "GLUE index 53, rlig[0]=53"
     },
     {
       "font": "Strict/woff2",
       "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
       "status": "PASS",
-      "detail": "indexes [81, 83, 96, 97, 98, 113, 114, 143, 148, 149, 156]"
+      "detail": "indexes [53, 55, 57, 58, 59, 64, 65, 94, 96, 97, 100]"
     },
     {
       "font": "Strict/woff2",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 156, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
+      "detail": "SEAL index 100, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "Strict/woff2",
@@ -1988,7 +1988,7 @@
       "font": "Strict/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 164 (last=164), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
+      "detail": "CLOSURE index 108 (last=108), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
     },
     {
       "font": "Strict/woff2",
@@ -2270,37 +2270,37 @@
       "font": "LCD/ttf",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[161] expected=[161]"
+      "detail": "ss01=[105] expected=[105]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 ss02 holds exactly its display lookups (KDIV_FORM, REMFORM_JOIN, REMFORM_SPLIT)",
       "status": "PASS",
-      "detail": "ss02=[95, 154, 155] expected=[95, 154, 155]"
+      "detail": "ss02=[56, 98, 99] expected=[56, 98, 99]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[162] expected=[162]"
+      "detail": "smcp=[106] expected=[106]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[162] expected=[162]"
+      "detail": "pcap=[106] expected=[106]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[163] expected=[163]"
+      "detail": "c2sc=[107] expected=[107]"
     },
     {
       "font": "LCD/ttf",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[163] expected=[163]"
+      "detail": "c2pc=[107] expected=[107]"
     },
     {
       "font": "LCD/ttf",
@@ -2336,7 +2336,7 @@
       "font": "LCD/ttf",
       "check": "1 the ss02 lookups run after ZEROS and before SEAL, JOIN then SPLIT",
       "status": "PASS",
-      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [149, 154, 155, 156]"
+      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [97, 98, 99, 100]"
     },
     {
       "font": "LCD/ttf",
@@ -2348,25 +2348,25 @@
       "font": "LCD/ttf",
       "check": "2 rlig lists its lookups in strictly increasing index order",
       "status": "PASS",
-      "detail": "first 5 = [81, 82, 83, 96, 97]"
+      "detail": "first 5 = [53, 54, 55, 57, 58]"
     },
     {
       "font": "LCD/ttf",
       "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
       "status": "PASS",
-      "detail": "GLUE index 81, rlig[0]=81"
+      "detail": "GLUE index 53, rlig[0]=53"
     },
     {
       "font": "LCD/ttf",
       "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
       "status": "PASS",
-      "detail": "indexes [81, 83, 96, 97, 98, 113, 114, 143, 148, 149, 156]"
+      "detail": "indexes [53, 55, 57, 58, 59, 64, 65, 94, 96, 97, 100]"
     },
     {
       "font": "LCD/ttf",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 156, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
+      "detail": "SEAL index 100, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "LCD/ttf",
@@ -2384,7 +2384,7 @@
       "font": "LCD/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 164 (last=164), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
+      "detail": "CLOSURE index 108 (last=108), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
     },
     {
       "font": "LCD/ttf",
@@ -2612,335 +2612,335 @@
       "font": "LCD/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "2001 subtables in 165 lookups (cap 16384), GSUB 326302 bytes; top-level subtables: GLUE=1, TAG=89, CONFIRM=25, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KDIV_NULLS=21, KDIV_COPY=221, KDIV_EXPAND=1, KDIV_FILL_B=31, KDIV_CASCADE=400, KDIV_QREAD=220, KDIV_RREAD=20, KDIV_EQ0=8, KDIV_EQ1=34, KDIV_EQ2=34, KDIV_EQ3=34, KDIV_EQ4=34, KDIV_EQ5=34, KDIV_EQ6=34, KDIV_EQ7=34, KDIV_EQ8=34, KDIV_DECIDE=11, KDIV_STATUS=14, KDIV_FREAD=171, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=7, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1921 subtables in 109 lookups (cap 16384), GSUB 325850 bytes; top-level subtables: GLUE=1, TAG=85, CONFIRM=25, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KDIV_NULLS=21, KDIV_COPY=221, KDIV_EXPAND=1, KDIV_FILL_B=31, KDIV_CASCADE=400, KDIV_QREAD=200, KDIV_RREAD=20, KDIV_EQ0=8, KDIV_EQ1=34, KDIV_EQ2=34, KDIV_EQ3=34, KDIV_EQ4=34, KDIV_EQ5=34, KDIV_EQ6=34, KDIV_EQ7=34, KDIV_EQ8=34, KDIV_DECIDE=11, KDIV_STATUS=14, KDIV_FREAD=171, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=7, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
-          "index": 81,
+          "index": 53,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "TAG": {
-          "index": 82,
+          "index": 54,
           "type": 8,
-          "subtables": 89,
+          "subtables": 85,
           "flag": 0
         },
         "CONFIRM": {
-          "index": 83,
+          "index": 55,
           "type": 6,
           "subtables": 25,
           "flag": 0
         },
         "KDIV_FORM": {
-          "index": 95,
+          "index": 56,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "PAD_OPERANDS": {
-          "index": 96,
+          "index": 57,
           "type": 6,
           "subtables": 2,
           "flag": 0
         },
         "PAD": {
-          "index": 97,
+          "index": 58,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "COPY_A": {
-          "index": 98,
+          "index": 59,
           "type": 6,
           "subtables": 10,
           "flag": 0
         },
         "FETCH_1": {
-          "index": 109,
+          "index": 60,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_2": {
-          "index": 110,
+          "index": 61,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_3": {
-          "index": 111,
+          "index": 62,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "FETCH_4": {
-          "index": 112,
+          "index": 63,
           "type": 8,
           "subtables": 24,
           "flag": 4
         },
         "EXPAND": {
-          "index": 113,
+          "index": 64,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "UNHIDE": {
-          "index": 114,
+          "index": 65,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "FETCH_1L": {
-          "index": 115,
+          "index": 66,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_2L": {
-          "index": 116,
+          "index": 67,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_3L": {
-          "index": 117,
+          "index": 68,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "FETCH_4L": {
-          "index": 118,
+          "index": 69,
           "type": 8,
           "subtables": 22,
           "flag": 4
         },
         "NORMALIZE": {
-          "index": 119,
+          "index": 70,
           "type": 8,
           "subtables": 16,
           "flag": 0
         },
         "MUL_FILL_A0": {
-          "index": 120,
+          "index": 71,
           "type": 8,
           "subtables": 10,
           "flag": 12
         },
         "MUL_FILL_A": {
-          "index": 121,
+          "index": 72,
           "type": 8,
           "subtables": 10,
           "flag": 0
         },
         "MUL_CSA": {
-          "index": 122,
+          "index": 73,
           "type": 8,
           "subtables": 110,
           "flag": 0
         },
         "MUL_READ": {
-          "index": 123,
+          "index": 74,
           "type": 8,
           "subtables": 12,
           "flag": 12
         },
         "KDIV_NULLS": {
-          "index": 124,
+          "index": 75,
           "type": 6,
           "subtables": 21,
           "flag": 0
         },
         "KDIV_COPY": {
-          "index": 125,
+          "index": 76,
           "type": 8,
           "subtables": 221,
           "flag": 0
         },
         "KDIV_EXPAND": {
-          "index": 126,
+          "index": 77,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "KDIV_FILL_B": {
-          "index": 127,
+          "index": 78,
           "type": 8,
           "subtables": 31,
           "flag": 8
         },
         "KDIV_CASCADE": {
-          "index": 128,
+          "index": 79,
           "type": 8,
           "subtables": 400,
           "flag": 0
         },
         "KDIV_QREAD": {
-          "index": 129,
+          "index": 80,
           "type": 8,
-          "subtables": 220,
+          "subtables": 200,
           "flag": 20
         },
         "KDIV_RREAD": {
-          "index": 130,
+          "index": 81,
           "type": 8,
           "subtables": 20,
           "flag": 20
         },
         "KDIV_EQ0": {
-          "index": 131,
+          "index": 82,
           "type": 8,
           "subtables": 8,
           "flag": 20
         },
         "KDIV_EQ1": {
-          "index": 132,
+          "index": 83,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ2": {
-          "index": 133,
+          "index": 84,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ3": {
-          "index": 134,
+          "index": 85,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ4": {
-          "index": 135,
+          "index": 86,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ5": {
-          "index": 136,
+          "index": 87,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ6": {
-          "index": 137,
+          "index": 88,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ7": {
-          "index": 138,
+          "index": 89,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_EQ8": {
-          "index": 139,
+          "index": 90,
           "type": 8,
           "subtables": 34,
           "flag": 20
         },
         "KDIV_DECIDE": {
-          "index": 140,
+          "index": 91,
           "type": 8,
           "subtables": 11,
           "flag": 20
         },
         "KDIV_STATUS": {
-          "index": 141,
+          "index": 92,
           "type": 8,
           "subtables": 14,
           "flag": 20
         },
         "KDIV_FREAD": {
-          "index": 142,
+          "index": 93,
           "type": 8,
           "subtables": 171,
           "flag": 20
         },
         "LOCAL": {
-          "index": 143,
+          "index": 94,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "RIPPLE": {
-          "index": 147,
+          "index": 95,
           "type": 8,
           "subtables": 8,
           "flag": 0
         },
         "REMAINDER": {
-          "index": 148,
+          "index": 96,
           "type": 6,
           "subtables": 1,
           "flag": 0
         },
         "ZEROS": {
-          "index": 149,
+          "index": 97,
           "type": 6,
           "subtables": 7,
           "flag": 0
         },
         "REMFORM_JOIN": {
-          "index": 154,
+          "index": 98,
           "type": 4,
           "subtables": 1,
           "flag": 0
         },
         "REMFORM_SPLIT": {
-          "index": 155,
+          "index": 99,
           "type": 2,
           "subtables": 1,
           "flag": 0
         },
         "SEAL": {
-          "index": 156,
+          "index": 100,
           "type": 6,
           "subtables": 1,
           "flag": 4
         },
         "REVEAL": {
-          "index": 159,
+          "index": 103,
           "type": 8,
           "subtables": 2,
           "flag": 0
         },
         "REVEAL_EQ": {
-          "index": 160,
+          "index": 104,
           "type": 8,
           "subtables": 1,
           "flag": 4
         },
         "BEADS": {
-          "index": 161,
+          "index": 105,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CAPS_LOWER": {
-          "index": 162,
+          "index": 106,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CAPS_UPPER": {
-          "index": 163,
+          "index": 107,
           "type": 1,
           "subtables": 1,
           "flag": 0
         },
         "CLOSURE": {
-          "index": 164,
+          "index": 108,
           "type": 3,
           "subtables": 1,
           "flag": 0
         }
       },
-      "gsub_bytes": 326302,
-      "total_subtables": 2001
+      "gsub_bytes": 325850,
+      "total_subtables": 1921
     },
     {
       "font": "LCD/woff2",
@@ -2982,37 +2982,37 @@
       "font": "LCD/woff2",
       "check": "1 ss01 holds exactly its display lookups (BEADS)",
       "status": "PASS",
-      "detail": "ss01=[161] expected=[161]"
+      "detail": "ss01=[105] expected=[105]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 ss02 holds exactly its display lookups (KDIV_FORM, REMFORM_JOIN, REMFORM_SPLIT)",
       "status": "PASS",
-      "detail": "ss02=[95, 154, 155] expected=[95, 154, 155]"
+      "detail": "ss02=[56, 98, 99] expected=[56, 98, 99]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 smcp holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "smcp=[162] expected=[162]"
+      "detail": "smcp=[106] expected=[106]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 pcap holds exactly its display lookups (CAPS_LOWER)",
       "status": "PASS",
-      "detail": "pcap=[162] expected=[162]"
+      "detail": "pcap=[106] expected=[106]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 c2sc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2sc=[163] expected=[163]"
+      "detail": "c2sc=[107] expected=[107]"
     },
     {
       "font": "LCD/woff2",
       "check": "1 c2pc holds exactly its display lookups (CAPS_UPPER)",
       "status": "PASS",
-      "detail": "c2pc=[163] expected=[163]"
+      "detail": "c2pc=[107] expected=[107]"
     },
     {
       "font": "LCD/woff2",
@@ -3048,7 +3048,7 @@
       "font": "LCD/woff2",
       "check": "1 the ss02 lookups run after ZEROS and before SEAL, JOIN then SPLIT",
       "status": "PASS",
-      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [149, 154, 155, 156]"
+      "detail": "indexes ZEROS, JOIN, SPLIT, SEAL = [97, 98, 99, 100]"
     },
     {
       "font": "LCD/woff2",
@@ -3060,25 +3060,25 @@
       "font": "LCD/woff2",
       "check": "2 rlig lists its lookups in strictly increasing index order",
       "status": "PASS",
-      "detail": "first 5 = [81, 82, 83, 96, 97]"
+      "detail": "first 5 = [53, 54, 55, 57, 58]"
     },
     {
       "font": "LCD/woff2",
       "check": "2 GLUE is the first lookup of rlig and of the whole GSUB program",
       "status": "PASS",
-      "detail": "GLUE index 81, rlig[0]=81"
+      "detail": "GLUE index 53, rlig[0]=53"
     },
     {
       "font": "LCD/woff2",
       "check": "2 FORWARD_LOOKUPS are in strictly increasing index order",
       "status": "PASS",
-      "detail": "indexes [81, 83, 96, 97, 98, 113, 114, 143, 148, 149, 156]"
+      "detail": "indexes [53, 55, 57, 58, 59, 64, 65, 94, 96, 97, 100]"
     },
     {
       "font": "LCD/woff2",
       "check": "2 SEAL is the last forward (Type 1/2/6) pass; only REVEAL and CLOSURE follow",
       "status": "PASS",
-      "detail": "SEAL index 156, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
+      "detail": "SEAL index 100, forward passes after it=[], rlig tail after SEAL=['REVEAL', 'REVEAL_EQ', 'CLOSURE']"
     },
     {
       "font": "LCD/woff2",
@@ -3096,7 +3096,7 @@
       "font": "LCD/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 164 (last=164), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
+      "detail": "CLOSURE index 108 (last=108), anchors=['zero'], alternates=3969 of 3969 glyphs (without .notdef)"
     },
     {
       "font": "LCD/woff2",
@@ -3336,7 +3336,7 @@
       "font": "LCD/ttf vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 326302, 'GDEF': 220, 'cmap': 5110}; differing=[]"
+      "detail": "bytes {'GSUB': 325850, 'GDEF': 220, 'cmap': 5110}; differing=[]"
     },
     {
       "font": "LCD/ttf vs Regular",
@@ -3348,7 +3348,7 @@
       "font": "LCD/woff2 vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 326302, 'GDEF': 220, 'cmap': 5110}; differing=[]"
+      "detail": "bytes {'GSUB': 325850, 'GDEF': 220, 'cmap': 5110}; differing=[]"
     },
     {
       "font": "LCD/woff2 vs Regular",
@@ -3369,6 +3369,12 @@
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
     },
     {
+      "font": "Regular/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "12.50% of the binding limit (GSUB dropped after 8 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
+    },
+    {
       "font": "Strict/ttf",
       "check": "12 Apple FontValidator: 0 failures, 0 warnings (Font Book's install check; RT8-N F2)",
       "status": "PASS",
@@ -3381,6 +3387,12 @@
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
     },
     {
+      "font": "Strict/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "12.50% of the binding limit (GSUB dropped after 8 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
+    },
+    {
       "font": "LCD/ttf",
       "check": "12 Apple FontValidator: 0 failures, 0 warnings (Font Book's install check; RT8-N F2)",
       "status": "PASS",
@@ -3391,6 +3403,12 @@
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
+    },
+    {
+      "font": "LCD/ttf",
+      "check": "9 sanitizer budget under 25.0%",
+      "status": "PASS",
+      "detail": "12.50% of the binding limit (GSUB dropped after 8 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
     }
   ],
   "tier1_digits": 20
