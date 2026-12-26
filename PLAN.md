@@ -203,11 +203,10 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
   v3.4 (release date 2026-12-25, tag v3.4, D65)
         |               DONE: row-ripple multiplication (MUL_CARRY removed, four lookups), MUL_CSA rules in frequency order; same output, faster long x
         |
-  next                  Windows DirectWrite check; speed up test_coverage's division claims (v3.3: about 53 min per style
-                        to rebuild the shared-grid model over 1,000 divisors, MEASURED; cache or memoize it); make
-                        run_parallel.py's memory guard re-read free RAM while it schedules (it measures once, at the
-                        start, so a start beside other heavy processes runs one step at a time: v3.3 and v3.4 runs);
-                        optional: deduplication of the thesis chapters 5/6 passages
+  v4 infra (branch v4-infra)
+        |               DONE: test_coverage's division model cached and sharded (research/v4-infra.md); run_parallel.py's memory guard re-reads free RAM while it schedules
+        |
+  next                  Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages
   future                precedence, brackets, division by four or more digits (not reachable within 64x), DirectWrite study, multi-board fallback
 ```
 

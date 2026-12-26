@@ -34,6 +34,7 @@ from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import testlib  # noqa: E402,F401  (puts src/ on the path)
+import testpool  # noqa: E402
 import constants  # noqa: E402
 import div_grid  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
@@ -57,6 +58,10 @@ SLOT_DIVISOR_FULL = "137"
 TRAILING_DIGIT = "0"
 LEFT_DIGIT_PATTERN = "31415926535897932384"
 REPEATED_DIVISOR_DIGIT = "7"
+# model_mappings: worker count (set_model_jobs), cache per argument tuple.
+MODEL_JOBS = 1
+MODEL_CACHE = {}
+WINDOW_EXTRA_COLUMNS = 2
 
 GRID_LOOKUPS_MODELLED = (constants.LOOKUP_KDIV_COPY, constants.LOOKUP_KDIV_CASCADE, constants.LOOKUP_KDIV_QREAD,
                          constants.LOOKUP_KDIV_DECIDE, constants.LOOKUP_KDIV_STATUS) + \
@@ -623,8 +628,127 @@ def shared_dummy_mappings(mappings, width, final):
         raise RuntimeError(f"shared_dummy_mappings failed: {error}") from error
 
 
+def record_divisor(model, recorder, divisor, shared, small_limit, seen):
+    """Record every mapping the model writes for ONE divisor B (all its windows, digits and phase kinds).
+
+    Divisors are independent: the slot-1 signature (``seen``) includes the divisor, so a worker may run any
+    subset of divisors and the merged result is the sequential one.
+
+    Args:
+        model: GridModel.
+        recorder: ModelRecorder.
+        divisor: B value.
+        shared: the v3.3 shared grid (grid_flags).
+        small_limit: B below this also runs typed with 2 digits (0 without the shared grid).
+        seen: set of slot-1 signatures already simulated.
+    """
+    try:
+        div_digits = model.div_digits
+        max_digits = model.max_digits
+        divisor_text = f"{divisor:0{div_digits}d}"
+        for window, prefix_digits in model.reach(divisor).items():
+            for digit in DIGITS:
+                for final in (False, True):
+                    if len(prefix_digits) + (1 if final else 2) > max_digits:
+                        continue
+                    result = model.phase(divisor, window, digit, final)
+                    recorder.line = division_line(prefix_digits + str(digit) + ("" if final else TRAILING_DIGIT),
+                                                  divisor_text)
+                    for glyph, output in result.mappings:
+                        recorder.record(constants.LOOKUP_KDIV_CASCADE, glyph, output)
+                    if divisor < small_limit:
+                        # v3.3 shared grid: the same B typed with 2 digits; only the dummies differ.
+                        phase_line = recorder.line
+                        small_text = f"{divisor:0{constants.KDIV_SMALL_DIGITS}d}"
+                        recorder.line = division_line(
+                            prefix_digits + str(digit) + ("" if final else TRAILING_DIGIT), small_text)
+                        for glyph, output in shared_dummy_mappings(result.mappings, model.width, final):
+                            recorder.record(constants.LOOKUP_KDIV_CASCADE, glyph, output)
+                        recorder.line = phase_line
+                    if final:
+                        record_slot_one(recorder, model, divisor, divisor_text, prefix_digits, digit, result, seen)
+    except Exception as error:
+        raise RuntimeError(f"record_divisor({divisor}) failed: {error}") from error
+
+
+def record_divisor_chunk(task):
+    """Worker of model_mappings: record the slots (first chunk only) and a run of divisors; return the recorder state.
+
+    Args:
+        task: (max_digits, div_digits, div_trim, shared, null_pass, divisors, with_slots).
+    """
+    try:
+        max_digits, div_digits, div_trim, shared, null_pass, divisors, with_slots = task
+        model = GridModel(max_digits, div_digits, div_trim)
+        recorder = ModelRecorder()
+        if with_slots:
+            record_slots(recorder, max_digits, shared, null_pass)
+        small_limit = RADIX ** constants.KDIV_SMALL_DIGITS if shared else 0
+        seen = set()
+        for divisor in divisors:
+            record_divisor(model, recorder, divisor, shared, small_limit, seen)
+        return recorder.reachable, recorder.witnesses
+    except Exception as error:
+        raise RuntimeError(f"record_divisor_chunk failed: {error}") from error
+
+
+def divisor_weight(divisor, div_digits):
+    """Return the relative cost of one divisor: its window count (B = 0 reaches every window, 10^(K+2) of them).
+
+    Args:
+        divisor: B value.
+        div_digits: K.
+    """
+    try:
+        return RADIX ** (div_digits + WINDOW_EXTRA_COLUMNS) if divisor == 0 else divisor
+    except Exception as error:
+        raise RuntimeError(f"divisor_weight({divisor}) failed: {error}") from error
+
+
+def split_divisors(div_digits, jobs):
+    """Cut 0..10^K-1 into contiguous runs of about equal cost (divisor_weight), ``jobs`` x CHUNKS_PER_WORKER at most.
+
+    Args:
+        div_digits: K.
+        jobs: worker count.
+    """
+    try:
+        divisors = list(range(RADIX ** div_digits))
+        target_count = max(1, jobs * testpool.CHUNKS_PER_WORKER)
+        target = sum(divisor_weight(divisor, div_digits) for divisor in divisors) / target_count
+        chunks, current, current_weight = [], [], 0
+        for divisor in divisors:
+            current.append(divisor)
+            current_weight += divisor_weight(divisor, div_digits)
+            if current_weight >= target:
+                chunks.append(current)
+                current, current_weight = [], 0
+        if current:
+            chunks.append(current)
+        return chunks
+    except Exception as error:
+        raise RuntimeError(f"split_divisors failed: {error}") from error
+
+
+def set_model_jobs(jobs):
+    """Set the worker count of model_mappings (default 1: in-process, as before).
+
+    Args:
+        jobs: worker count (test_coverage's --jobs).
+    """
+    try:
+        global MODEL_JOBS
+        MODEL_JOBS = max(1, int(jobs))
+    except Exception as error:
+        raise RuntimeError(f"set_model_jobs failed: {error}") from error
+
+
 def model_mappings(max_digits, div_digits, div_trim=False, shared=False, null_pass=False):
     """Return ({lookup name: set of (input, (output,))}, {(lookup, mapping): witness line without prefix}).
+
+    The result is cached per argument tuple (grid_lines and div_claims both ask for it, the model is the same;
+    callers only read it) and, with MODEL_JOBS > 1, computed by that many workers over contiguous divisor runs
+    that are merged in order: unions of sets, first witness wins, exactly the sequential result.
 
     Args:
         max_digits: N (int).
@@ -634,35 +758,20 @@ def model_mappings(max_digits, div_digits, div_trim=False, shared=False, null_pa
         null_pass: KDIV_NULLS writes the null slots (grid_flags).
     """
     try:
-        model = GridModel(max_digits, div_digits, div_trim)
-        recorder = ModelRecorder()
-        record_slots(recorder, max_digits, shared, null_pass)
-        small_limit = RADIX ** constants.KDIV_SMALL_DIGITS if shared else 0
-        seen = set()
-        for divisor in range(RADIX ** div_digits):
-            divisor_text = f"{divisor:0{div_digits}d}"
-            for window, prefix_digits in model.reach(divisor).items():
-                for digit in DIGITS:
-                    for final in (False, True):
-                        if len(prefix_digits) + (1 if final else 2) > max_digits:
-                            continue
-                        result = model.phase(divisor, window, digit, final)
-                        recorder.line = division_line(prefix_digits + str(digit) + ("" if final else TRAILING_DIGIT),
-                                                      divisor_text)
-                        for glyph, output in result.mappings:
-                            recorder.record(constants.LOOKUP_KDIV_CASCADE, glyph, output)
-                        if divisor < small_limit:
-                            # v3.3 shared grid: the same B typed with 2 digits; only the dummies differ.
-                            phase_line = recorder.line
-                            small_text = f"{divisor:0{constants.KDIV_SMALL_DIGITS}d}"
-                            recorder.line = division_line(
-                                prefix_digits + str(digit) + ("" if final else TRAILING_DIGIT), small_text)
-                            for glyph, output in shared_dummy_mappings(result.mappings, model.width, final):
-                                recorder.record(constants.LOOKUP_KDIV_CASCADE, glyph, output)
-                            recorder.line = phase_line
-                        if final:
-                            record_slot_one(recorder, model, divisor, divisor_text, prefix_digits, digit, result, seen)
-        return recorder.reachable, recorder.witnesses
+        key = (int(max_digits), div_digits, div_trim, shared, null_pass)
+        if key in MODEL_CACHE:
+            return MODEL_CACHE[key]
+        chunks = split_divisors(div_digits, MODEL_JOBS) if MODEL_JOBS > 1 else [list(range(RADIX ** div_digits))]
+        tasks = [(int(max_digits), div_digits, div_trim, shared, null_pass, chunk, index == 0)
+                 for index, chunk in enumerate(chunks)]
+        reachable, witnesses = {}, {}
+        for chunk_reachable, chunk_witnesses in testpool.map_ordered(record_divisor_chunk, tasks, MODEL_JOBS):
+            for lookup, mappings in chunk_reachable.items():
+                reachable.setdefault(lookup, set()).update(mappings)
+            for witness_key, line in chunk_witnesses.items():
+                witnesses.setdefault(witness_key, line)
+        MODEL_CACHE[key] = (reachable, witnesses)
+        return reachable, witnesses
     except Exception as error:
         raise RuntimeError(f"model_mappings(N={max_digits}, K={div_digits}) failed: {error}") from error
 

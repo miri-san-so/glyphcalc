@@ -618,6 +618,7 @@ def run_style(style, arguments):
         lookup_names, defined, glyph_order = extract_program(paths["ttf"], top_level)
         with open(paths["ttf"], "rb") as font_file:
             font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
+        coverage_div.set_model_jobs(testpool.resolve_jobs(arguments.jobs))
         lines = collect_lines(style, arguments, max_digits, tier1_digits)
         observer = LookupObserver(lookup_names, glyph_order, defined)
         jobs = testpool.resolve_jobs(arguments.jobs)
