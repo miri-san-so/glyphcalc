@@ -60,17 +60,17 @@
   {
    "check": "3 [Regular] residue partition on the font's glyph IDs",
    "status": "PASS",
-   "detail": "6968 IDs, glyphs per category {'F': 2819, 'M': 0, 'D': 3991}, residues per category {'D': 8, 'D/C': 25, 'D/S': 8, 'F': 5, 'F/S': 18}, 158 fillers, 2 laps"
+   "detail": "9552 IDs, glyphs per category {'F': 2103, 'M': 3288, 'D': 3991}, residues per category {'D': 4, 'D/C': 24, 'D/S': 4, 'F': 3, 'F/S': 8, 'M': 7, 'M/P': 14}, 170 fillers, 3 laps"
   },
   {
    "check": "3 [Strict] residue partition on the font's glyph IDs",
    "status": "PASS",
-   "detail": "6968 IDs, glyphs per category {'F': 2819, 'M': 0, 'D': 3991}, residues per category {'D': 8, 'D/C': 25, 'D/S': 8, 'F': 5, 'F/S': 18}, 158 fillers, 2 laps"
+   "detail": "9552 IDs, glyphs per category {'F': 2103, 'M': 3288, 'D': 3991}, residues per category {'D': 4, 'D/C': 24, 'D/S': 4, 'F': 3, 'F/S': 8, 'M': 7, 'M/P': 14}, 170 fillers, 3 laps"
   },
   {
    "check": "3 [LCD] residue partition on the font's glyph IDs",
    "status": "PASS",
-   "detail": "6968 IDs, glyphs per category {'F': 2819, 'M': 0, 'D': 3991}, residues per category {'D': 8, 'D/C': 25, 'D/S': 8, 'F': 5, 'F/S': 18}, 158 fillers, 2 laps"
+   "detail": "9552 IDs, glyphs per category {'F': 2103, 'M': 3288, 'D': 3991}, residues per category {'D': 4, 'D/C': 24, 'D/S': 4, 'F': 3, 'F/S': 8, 'M': 7, 'M/P': 14}, 170 fillers, 3 laps"
   },
   {
    "check": "4 [Regular] same glyph names and clusters as --glyph-layout natural",

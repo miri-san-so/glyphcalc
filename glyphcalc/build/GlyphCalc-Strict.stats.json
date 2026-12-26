@@ -436,10 +436,10 @@
   "export_named_glyphs": 8979,
   "lookups_wrapped_in_extension": 428,
   "ttf_bytes": 678088,
-  "woff2_bytes": 66956,
+  "woff2_bytes": 66932,
   "fea_bytes": 14467517,
-  "seconds_feaLib_compile": 7.27,
-  "seconds_total": 32.86,
+  "seconds_feaLib_compile": 7.53,
+  "seconds_total": 33.77,
   "paths": {
     "ttf": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
     "woff2": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.woff2",

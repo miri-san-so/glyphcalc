@@ -1,0 +1,1231 @@
+{
+ "args": {
+  "old": "/private/tmp/claude-501/s/017868631822/scratchpad/v4/check/old34",
+  "new": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts",
+  "mode": "mul-equal,regression",
+  "styles": "Regular,Strict",
+  "jobs": 3,
+  "a_step": 1,
+  "random_lines": 20000,
+  "report": "/private/tmp/claude-501/s/017868631822/scratchpad/v4/rc/suite/check4-mul-regression.json",
+  "doctor": null,
+  "fake": null,
+  "expect_none": false,
+  "no_outlines": false
+ },
+ "wall_seconds": 749.1651058197021,
+ "cpu_seconds": 2213.666978597641,
+ "modes": {
+  "mul-equal": {
+   "merged": {
+    "lines": 4164991,
+    "equal": 4164991,
+    "differ": 0,
+    "wrong": 0,
+    "old_wrong": 0,
+    "groups": {
+     "exhaustive-mul": 4000000,
+     "random-mul-1to20": 120000,
+     "overflow": 360,
+     "malformed": 414,
+     "packed": 162,
+     "prose": 177,
+     "width-pairs": 12000,
+     "mixed-contexts": 31878
+    },
+    "outcomes": {},
+    "examples": {
+     "differ": [],
+     "wrong": [],
+     "old_wrong": [],
+     "alt": [],
+     "outline": [],
+     "none": []
+    },
+    "old_outcomes": {},
+    "outline_bad": 0,
+    "v34_like": 0,
+    "none": 0
+   },
+   "rows": {
+    "Regular/plain/exhaustive-mul": {
+     "lines": 2000000,
+     "equal": 2000000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "exhaustive-mul": 2000000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/random-mul-1to20": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random-mul-1to20": 20000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/overflow": {
+     "lines": 40,
+     "equal": 40,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "overflow": 40
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/malformed": {
+     "lines": 46,
+     "equal": 46,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "malformed": 46
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/packed": {
+     "lines": 27,
+     "equal": 27,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "packed": 27
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/prose": {
+     "lines": 22,
+     "equal": 22,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "prose": 22
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/width-pairs": {
+     "lines": 2000,
+     "equal": 2000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "width-pairs": 2000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/mixed-contexts": {
+     "lines": 5000,
+     "equal": 5000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "mixed-contexts": 5000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/random-mul-1to20": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random-mul-1to20": 20000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/overflow": {
+     "lines": 40,
+     "equal": 40,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "overflow": 40
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/malformed": {
+     "lines": 46,
+     "equal": 46,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "malformed": 46
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/packed": {
+     "lines": 27,
+     "equal": 27,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "packed": 27
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/prose": {
+     "lines": 22,
+     "equal": 22,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "prose": 22
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/width-pairs": {
+     "lines": 2000,
+     "equal": 2000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "width-pairs": 2000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/mixed-contexts": {
+     "lines": 5000,
+     "equal": 5000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "mixed-contexts": 5000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/random-mul-1to20": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random-mul-1to20": 20000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/overflow": {
+     "lines": 40,
+     "equal": 40,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "overflow": 40
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/malformed": {
+     "lines": 46,
+     "equal": 46,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "malformed": 46
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/packed": {
+     "lines": 27,
+     "equal": 27,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "packed": 27
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/prose": {
+     "lines": 22,
+     "equal": 22,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "prose": 22
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/width-pairs": {
+     "lines": 2000,
+     "equal": 2000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "width-pairs": 2000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/mixed-contexts": {
+     "lines": 5000,
+     "equal": 5000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "mixed-contexts": 5000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/exhaustive-mul": {
+     "lines": 2000000,
+     "equal": 2000000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "exhaustive-mul": 2000000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/random-mul-1to20": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random-mul-1to20": 20000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/overflow": {
+     "lines": 80,
+     "equal": 80,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "overflow": 80
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/malformed": {
+     "lines": 92,
+     "equal": 92,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "malformed": 92
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/packed": {
+     "lines": 27,
+     "equal": 27,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "packed": 27
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/prose": {
+     "lines": 37,
+     "equal": 37,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "prose": 37
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/width-pairs": {
+     "lines": 2000,
+     "equal": 2000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "width-pairs": 2000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/mixed-contexts": {
+     "lines": 5626,
+     "equal": 5626,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "mixed-contexts": 5626
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/random-mul-1to20": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random-mul-1to20": 20000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/overflow": {
+     "lines": 80,
+     "equal": 80,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "overflow": 80
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/malformed": {
+     "lines": 92,
+     "equal": 92,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "malformed": 92
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/packed": {
+     "lines": 27,
+     "equal": 27,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "packed": 27
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/prose": {
+     "lines": 37,
+     "equal": 37,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "prose": 37
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/width-pairs": {
+     "lines": 2000,
+     "equal": 2000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "width-pairs": 2000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/mixed-contexts": {
+     "lines": 5626,
+     "equal": 5626,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "mixed-contexts": 5626
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/random-mul-1to20": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random-mul-1to20": 20000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/overflow": {
+     "lines": 80,
+     "equal": 80,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "overflow": 80
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/malformed": {
+     "lines": 92,
+     "equal": 92,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "malformed": 92
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/packed": {
+     "lines": 27,
+     "equal": 27,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "packed": 27
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/prose": {
+     "lines": 37,
+     "equal": 37,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "prose": 37
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/width-pairs": {
+     "lines": 2000,
+     "equal": 2000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "width-pairs": 2000
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/mixed-contexts": {
+     "lines": 5626,
+     "equal": 5626,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "mixed-contexts": 5626
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    }
+   }
+  },
+  "regression": {
+   "merged": {
+    "lines": 151350,
+    "equal": 151350,
+    "differ": 0,
+    "wrong": 0,
+    "old_wrong": 0,
+    "groups": {
+     "regression": 151350
+    },
+    "outcomes": {},
+    "examples": {
+     "differ": [],
+     "wrong": [],
+     "old_wrong": [],
+     "alt": [],
+     "outline": [],
+     "none": []
+    },
+    "old_outcomes": {},
+    "outline_bad": 0,
+    "v34_like": 0,
+    "none": 0
+   },
+   "rows": {
+    "Regular/plain/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/plain/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss01/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Strict/ss02/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    }
+   }
+  }
+ }
+}

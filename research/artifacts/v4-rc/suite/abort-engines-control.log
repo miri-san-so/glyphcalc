@@ -1,0 +1,21 @@
+[15.2.0 pre-D50-control]  23072 budget-cut shapings: correct 1142 no_result 15732 partial 0 pending 0 WRONG 6198
+ABORT ENGINES CONTROL: pre-D50 font shows 6198 WRONG shapings on HarfBuzz >= 15.2 (1 sweeps) and 0 before 15.2 (0 sweeps) => detected
+report -> /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/abort-engines-control.json
+       65.19 real        64.07 user         0.95 sys
+           537296896  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              195101  page reclaims
+                  84  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 508  voluntary context switches
+               38091  involuntary context switches
+        107858463022  instructions retired
+         22116309868  cycles elapsed
+            68765568  peak memory footprint
