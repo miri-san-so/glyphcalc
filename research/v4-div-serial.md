@@ -96,7 +96,9 @@ subtables 1,273 / 1,274.
   `7*5=` (1,160 of 1,298). F/S has 18 residues here (D takes 41), so those front-end families share residues with FETCH's subtable
   coverage. A layout matter (proto-mul's planner), not a serial-path one: splitting `rodX` and the `hpad` family off F/S, or more laps,
   would be the candidates.
-- `test_glyph_blocks --natural-dir` (natural build of the same commit): 17 / 17, 0 differ on 48,009 shapings per style.
+- `test_glyph_blocks --natural-dir` (natural build of the same commit) `--baseline-dir` (v3.4, `v4/layout/v34-base`): 20 / 20;
+  0 differ on 48,009 shapings per style; check 5 (prose walks v3.4's lookups: exact on 3 lines, a subset on 5, 3 feature sets)
+  passes in all three styles. v3.4's x-grid glyphs are F/S through `front_state_categories`; the serial lane has no junction.
 
 Layout gates (MEASURED, Regular unless marked):
 
