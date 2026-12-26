@@ -276,7 +276,7 @@ sweep gives 0 WRONG on all six versions, plain and with `ss02`.
 **Status:** MEASURED (an engine sweep on six versions plus a reading of the source), not PROVEN: the argument about
 `ligate_input` is from reading the code of the versions listed, and no theorem covers other engines. This is a
 general result about the engine, not about division; it extends Claim 6.1's lesson that every intermediate state
-must be non-numeric. The rule is in HANDOFF §2.
+must be non-numeric. The rule is in `docs/invariants.md`.
 
 ---
 

@@ -1,1 +1,0 @@
-(async () => { await document.fonts.ready; await new Promise(r => setTimeout(r, 300)); const out = []; for (const face of document.fonts) out.push(face.family + ':' + face.status); const widths = [...document.querySelectorAll('span')].map(s => s.style.fontFamily + '=' + s.getBoundingClientRect().width.toFixed(1)); return {out, widths}; })()

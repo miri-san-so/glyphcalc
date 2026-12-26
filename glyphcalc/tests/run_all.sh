@@ -123,7 +123,7 @@ fi
 for font in "$FONT_STEM-Regular.woff2" "$FONT_STEM-Strict.woff2" "$FONT_STEM-LCD.woff2"; do
   step "OTS sanitizer $font" 1 python3 -m ots "$font" "$OTS_OUTPUT"
 done
-# Fast structural check of the HANDOFF section 2 invariants (feature registration, lookup order, GDEF,
+# Fast structural check of the `docs/invariants.md` invariants (feature registration, lookup order, GDEF,
 # zero advances, wildcard ID ranges, ...). The sanitizer budget steps below cover check 9 for the
 # shipped fonts, so it is skipped here; LCD's GSUB is byte-identical to Regular's (check 8).
 step "structural invariants (features, lookup order, tables, advances, ID ranges, GDEF, RTL scripts, LCD == Regular)" 1 \

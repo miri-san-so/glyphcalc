@@ -180,7 +180,7 @@ byte (317,464 B at v3.2; 167,644 B at D45) [D45; report: invariants.json; stats]
 
 ### 5.1.6 Invariants: how each is enforced
 
-The design depends on rules that each cost a red-team round [HANDOFF §2]. Some are enforced by the construction, some
+The design depends on rules that each cost a red-team round [`docs/invariants.md`]. Some are enforced by the construction, some
 by a test, and some by neither. The table says which, because the answer matters for the threats in Section 5.5. At
 80d0e45 (D43) three rows had no direct test. D45 added `tests/test_invariants.py`, which checks the structural
 invariants with fontTools on all three fonts, from the TTF and from the decoded WOFF2, and runs in `run_all.sh`

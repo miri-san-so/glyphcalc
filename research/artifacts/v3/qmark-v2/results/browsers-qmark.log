@@ -1,9 +1,0 @@
-title: PASS: 97/97 width checks, 9 known engine limitations
-wrote /private/tmp/claude-501/s/017868631822/scratchpad/qmark/tree/tests/reports/screens/webkit-test.png
-title: GlyphCalc: a font that does arithmetic
-wrote /private/tmp/claude-501/s/017868631822/scratchpad/qmark/tree/tests/reports/screens/webkit-demo.png
-wrote /private/tmp/claude-501/s/017868631822/scratchpad/qmark/tree/tests/browser/test.html (114 rows, qmark prototype)
-chrome: 108/108 width checks pass []; known engine limitations: []
-firefox: no report received (check the screenshot)
-webkit: 97/97 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
-screenshots in /private/tmp/claude-501/s/017868631822/scratchpad/qmark/tree/tests/reports/screens

@@ -1,9 +1,0 @@
-K=3 Regular random          3000/   3000 pass, aborts 0, property checks 2433
-K=3 Regular lengths          180/    180 pass, aborts 0, property checks 120
-K=3 Regular edges             57/     57 pass, aborts 0, property checks 39
-K=3 Regular overflow          60/     60 pass, aborts 0, property checks 0
-K=3 Regular multi            300/    300 pass, aborts 0, property checks 0
-K=3 Regular every-b         1980/   1980 pass, aborts 0, property checks 1980
-K=3 Regular exhaustive    134200/ 134200 pass, aborts 0, property checks 122000
-K=3 Regular context         1980/   1980 pass, aborts 0, property checks 15
-K=3 Regular ss02            8353/   8353 pass, aborts 0, property checks 0

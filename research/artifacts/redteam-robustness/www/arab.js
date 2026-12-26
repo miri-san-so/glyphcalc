@@ -1,1 +1,0 @@
-(async () => { await document.fonts.ready; await new Promise(r => setTimeout(r, 500)); return [...document.querySelectorAll('span.e')].map(s => s.parentElement.id + ':' + s.getBoundingClientRect().width.toFixed(1)); })()

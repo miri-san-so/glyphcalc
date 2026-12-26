@@ -260,7 +260,7 @@ Version 3.200. Metadata unchanged. Evidence: D63, `docs/releases/v3.2.md`.
 
 ### Unchanged
 - `×` and `÷` (A and B up to 20 digits for ×, one digit for ÷) and the three fonts.
-- Every invariant in HANDOFF.md §2, plus the additions listed there for D45 to D51.
+- Every invariant in `docs/invariants.md`, plus the additions listed there for D45 to D51.
 
 ### Still open
 - RT5 is done and fixed in D54; the orchestrator's full re-run on merged main after D54 is ALL GREEN. Windows (DirectWrite) results are not in. Release v2.0 is dated 2026-12-23. See [versions/v2.md](versions/v2.md) sections 14 and 15.
@@ -281,10 +281,10 @@ Version 3.200. Metadata unchanged. Evidence: D63, `docs/releases/v3.2.md`.
 - **Before:** the first `ss02` design joined the visible point and fraction after REVEAL, assuming one ligature substitution is atomic.
 - **Finding:** on 15.2.0 that gave 72 WRONG (uharfbuzz: `99999999999999999999÷7=14285714285714285714r11̅4̅2̅8̅5̅7̅`). From HarfBuzz 12.0, `ligate_input` charges the work budget through `merge_clusters` and the glyph-flag code; an abort there resets the pass but keeps the input array, and the ligature glyph already written in place stays while the removal of the other components is lost. HarfBuzz 11 and older charge only nested calls, so 2.6.4 showed 0 WRONG.
 - **After:** `ss02` runs on hidden glyphs before SEAL, so a cut leaves only invisible glyphs and SEAL never runs. 0 WRONG on all six versions.
-- **Rule:** no ligature, and no multi-glyph Type 4, may touch visible glyphs (HANDOFF §2). Measured (engine sweep and source reading), not proven.
+- **Rule:** no ligature, and no multi-glyph Type 4, may touch visible glyphs (`docs/invariants.md`). Measured (engine sweep and source reading), not proven.
 
 ### Unchanged
-- `+`, `−`, chains, `×`, the guards, Strict and LCD, and every invariant in HANDOFF.md §2 except the pending allow-list (now 30 glyphs) and the new ligature rule.
+- `+`, `−`, chains, `×`, the guards, Strict and LCD, and every invariant in `docs/invariants.md` except the pending allow-list (now 30 glyphs) and the new ligature rule.
 
 ---
 

@@ -35,7 +35,7 @@ digits, truncated (not rounded), and the cut marker `…` (`1/97=0.01030927…`)
 D55; `ss02` shows the remainder form for every division (`1000/37=27r1`); B = 0 shows `E`; |B| > K shows
 nothing. Hard requirements: a truncated decimal never appears without its marker (every abort cut,
 max_len, the CoreText cap); an exact result never shows the marker; a bar only over a true repetend;
-K is the largest that keeps the worst growth ≤ 64× (HANDOFF §2 target).
+K is the largest that keeps the worst growth ≤ 64× (`docs/invariants.md` target).
 
 ## 1. Design on the v2 frame
 
@@ -312,7 +312,7 @@ budget" can only be stopped by the output cap (max_len), handled in §4.1 item 4
    HarfBuzz cannot grow the buffer it sets `successful = false`, and `apply_forward` stops at once on
    every version (`while (... && buffer->successful)`, hb-ot-layout.cc 2.6.4 l. 1808, 15.2.0 l. 1981;
    15.2.0 stops `apply_backward` too, l. 2024): SEAL is a forward pass, so nothing is sealed and the
-   expression shows its typed text. CoreText skips every later lookup past 128× growth (HANDOFF §2),
+   expression shows its typed text. CoreText skips every later lookup past 128× growth (`docs/invariants.md`),
    SEAL included; at K = 2 no line reaches even 64× (§6.3).
 5. **An exact result never shows the marker** (requirement 2): status C exists only for phase 8 when
    DECIDE found no event in r_0 .. r_8, and the marker rod is blank exactly when phase 8 is H, P or B.

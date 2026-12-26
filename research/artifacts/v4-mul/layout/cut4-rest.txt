@@ -1,9 +1,0 @@
-[01:12:34] 6 sweeps, skipped versions [], work /var/folders/0x/1v2gwgr5429_ltw__dq0hfb00000gn/T/cut4-l6rb5n76
-[01:13:00]   8.0.0 Strict   plain MEASURED   14633 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (26 s)
-[01:13:25]   8.0.0 Strict   ss02  MEASURED   14647 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (26 s)
-[01:13:51]  11.0.0 Strict   plain MEASURED   14633 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (26 s)
-[01:14:17]  11.0.0 Strict   ss02  MEASURED   14647 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (26 s)
-[01:16:03]  15.2.0 Strict   plain MEASURED   42095 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 12085 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (106 s)
-[01:17:48]  15.2.0 Strict   ss02  MEASURED   41994 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 11748 clean {'ok': 90, 'alt': 0, 'none': 18, 'unexpected': 0} (106 s)
-TOTAL MEASURED {'cuts': 142649, 'WRONG': 0, 'MISLEADING': 0, 'FALSE_MARK': 0, 'pending<15.2': 0} wall 314.7 s => PASS
-exit 0

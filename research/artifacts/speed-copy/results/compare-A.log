@@ -1,3 +1,0 @@
-{"mode": "exhaustive", "at_copy": true, "style": "Regular", "features": ["plain", "ss02"], "shard": 0, "shards": 1, "lines_compared": 2000000, "different": 0, "seconds": 189.2}
-{"mode": "exhaustive", "at_copy": true, "style": "Strict", "features": ["plain", "ss02"], "shard": 0, "shards": 1, "lines_compared": 2000000, "different": 0, "seconds": 217.5}
-{"mode": "dynamic", "style": "Strict", "null_pass_rlig_index": 22, "candidate_prefixes": 50, "lines": 5637, "line_feature_prefix_comparisons": 845550, "different": 0, "seconds": 668.9}
