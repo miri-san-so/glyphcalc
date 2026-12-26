@@ -13,13 +13,13 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
 | v3.3 | released 2026-12-25 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
 | v3.4 | release date 2026-12-25 (Version 3.400) | [versions/v3.md](versions/v3.md) (section v3.4); [releases/v3.4.md](releases/v3.4.md) | tag `v3.4` |
-| v4.0 | draft, release date {{TODO: release date}} (Version 4.000) | [versions/v4.md](versions/v4.md); [releases/v4.0.md](releases/v4.0.md) | tag `v4.0` |
+| v4.0 | release candidate, release date 2026-12-26 (Version 4.000) | [versions/v4.md](versions/v4.md); [releases/v4.0.md](releases/v4.0.md) | tag `v4.0` |
 
 ---
 
 ## v3.4 → v4.0
 
-Draft. Figures that are not known yet are `{{TODO}}` placeholders.
+Release candidate (release date 2026-12-26). Figures that are not known yet are `{{TODO}}` placeholders.
 
 ### 80 subtables freed (D66)
 - **Before:** 2,001 (Strict 2,002) subtables, 165 lookups, 47 (46) below the 2,048 budget.
@@ -54,7 +54,7 @@ Draft. Figures that are not known yet are `{{TODO}}` placeholders.
 - Independent checkers vendored in `research/artifacts/v4/check`: `check4.py`, `cut4.py`, `long_div_oracle.py`.
 
 ### Size and verification
-- Merged font (v4-rc cd0286c, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD; TTF 674,720 B Regular, 678,088 B Strict, 675,288 B LCD. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Coverage PASS in both styles (1,628,322 / 1,628,322 reachable, 0 failures); red team RT12 SHIP on correctness; full suite {{TODO}} (partial results in `docs/releases/v4.0.md`).
+- Merged font (v4-rc cd0286c, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD on the tested build, 66,424 B / 66,932 B / 66,576 B in the shipped Version 4.000 fonts (v4-rc 08062e1, only `head` and `name` differ); TTF 674,720 B Regular, 678,088 B Strict, 675,288 B LCD. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Coverage PASS in both styles (1,628,322 / 1,628,322 reachable, 0 failures); red team RT12 SHIP on correctness; full suite {{TODO}} (partial results in `docs/releases/v4.0.md`).
 - **Unchanged:** `+` and `-`, chains, decimals, `=?`, the proof scope, metadata and the host rules.
 
 Version 4.000. Metadata unchanged. Evidence: D66, D67, D68, `docs/releases/v4.0.md`.
