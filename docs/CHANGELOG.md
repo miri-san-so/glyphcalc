@@ -13,13 +13,13 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
 | v3.3 | released 2026-12-25 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
 | v3.4 | release date 2026-12-25 (Version 3.400) | [versions/v3.md](versions/v3.md) (section v3.4); [releases/v3.4.md](releases/v3.4.md) | tag `v3.4` |
-| v4.0 | release candidate, release date 2026-12-26 (Version 4.000) | [versions/v4.md](versions/v4.md); [releases/v4.0.md](releases/v4.0.md) | tag `v4.0` |
+| v4.0 | released 2026-12-26 (Version 4.000) | [versions/v4.md](versions/v4.md); [releases/v4.0.md](releases/v4.0.md) | tag `v4.0` |
 
 ---
 
 ## v3.4 → v4.0
 
-Release candidate (release date 2026-12-26). Figures that are not known yet are `{{TODO}}` placeholders.
+Released 2026-12-26 (tag `v4.0`).
 
 ### 80 subtables freed (D66)
 - **Before:** 2,001 (Strict 2,002) subtables, 165 lookups, 47 (46) below the 2,048 budget.
@@ -42,7 +42,7 @@ Release candidate (release date 2026-12-26). Figures that are not known yet are 
 
 ### Serial long division (D68)
 - **Before:** division by 1 to 3 digits only; a divisor of 4 or more digits showed nothing.
-- **After:** divisors of 2 to 20 digits run on one register of |B| + 1 cells over 28 places (20 integer, 8 fraction). 2 to 3 digits show v3.4's display; 4 to 20 digits show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker, with no repetend bars; `ss02` shows `q r rem`; an all-zero divisor shows `E`; more than 20 typed digits show nothing. HarfBuzz 2.6.4 computes them too (RT12: 3,502 lines per style, all correct).
+- **After:** divisors of 2 to 20 digits run on one register of |B| + 1 cells over 28 places (20 integer, 8 fraction). 2 to 3 digits show v3.4's display; 4 to 20 digits show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker, with no repetend bars; `ss02` shows `q r rem`; an all-zero divisor shows `E`; more than 20 typed digits show nothing. On HarfBuzz 2.6.4 a short line with a long divisor (`8/0000000000009=`) uses up to 99.41% of the op budget; no tested line crossed 100% (RT12: 3,502 lines per style correct), and one that did would show nothing, never a wrong number. Op shares of the six engines: `docs/releases/v4.0.md`.
 - **Fail-closed:** a completion token after `=` blocks SEAL until all 280 passes have run.
 - **Size:** subtables 1,921 → 1,609 on the division lane alone; glyph IDs 12,648 there, because the machine glyphs sit only in digest blocks no other glyph uses (MEASURED).
 - **Speed (MEASURED, final bench):** 20 / 3 digits 1,284.8 → 408.1 µs, 3 / 2 digits 459.5 → 325.0 µs, 20 / 1 unchanged (53.3 → 53.7); 10 / 5, 20 / 4, 20 / 10 and 20 / 20 digits, where v3.4 shows no result, take 339.0, 322.5, 476.8 and 670.3 µs.
@@ -54,7 +54,7 @@ Release candidate (release date 2026-12-26). Figures that are not known yet are 
 - Independent checkers vendored in `research/artifacts/v4/check`: `check4.py`, `cut4.py`, `long_div_oracle.py`.
 
 ### Size and verification
-- Merged font (v4-rc cd0286c, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD on the tested build, 66,424 B / 66,932 B / 66,576 B in the shipped Version 4.000 fonts (v4-rc 08062e1, only `head` and `name` differ); TTF 674,720 B Regular, 678,088 B Strict, 675,288 B LCD. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Coverage PASS in both styles (1,628,322 / 1,628,322 reachable, 0 failures); red team RT12 SHIP on correctness; full suite {{TODO}} (partial results in `docs/releases/v4.0.md`).
+- Merged font (v4-rc cd0286c, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD on the tested build, 66,424 B / 66,932 B / 66,576 B in the shipped Version 4.000 fonts (v4-rc 08062e1, only `head` and `name` differ); TTF 674,720 B Regular, 678,088 B Strict, 675,288 B LCD. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Coverage PASS in both styles (1,628,322 / 1,628,322 reachable, 0 failures); red team RT12 SHIP on correctness; full suite PASS (Safari 103 / 103 on the shipped fonts; details in `docs/releases/v4.0.md`).
 - **Unchanged:** `+` and `-`, chains, decimals, `=?`, the proof scope, metadata and the host rules.
 
 Version 4.000. Metadata unchanged. Evidence: D66, D67, D68, `docs/releases/v4.0.md`.
