@@ -528,6 +528,100 @@ def run_engdiv(styles, new_path, scratch, count):
         raise RuntimeError(f"run_engdiv failed: {error}") from error
 
 
+OPS_FORMULA = {"2.6.4": (64, 1024), "3.4.0": (1024, 16384), "8.0.0": (1024, 16384), "11.0.0": (1024, 16384),
+               "14.2.1": (4096, 65536), "15.2.0": (65536, 524288)}
+SHARE_SHAPES = ((3, 11), (2, 12), (3, 12), (3, 10), (4, 9), (1, 20), (2, 19), (5, 5), (8, 8), (10, 10), (20, 20), (1, 12),
+                (3, 13), (2, 11), (4, 11))
+ADDSUB_WIDTH = 160
+
+
+def addsub_share_lines():
+    """Return worst-case addition, subtraction and chain lines (no prefix): 160-digit operands, 4-operand chains, fractions."""
+    try:
+        wide, fraction = "9" * ADDSUB_WIDTH, "9" * 8
+        lines = [f"{wide}+{wide}=", f"{wide}-{wide}=", f"1{'0' * 159}-1=", f"{wide}+{wide}+{wide}+{wide}=",
+                 f"{wide}-{wide}-{wide}-{wide}=", f"-{wide}+{wide}-{wide}+{wide}=", f"{wide}.{fraction}+{wide}.{fraction}=",
+                 f"{wide}.{fraction}-1.{fraction}=", f"{'9' * 80}+{'9' * 80}+{'9' * 80}+{'9' * 80}=", "9+9+9+9=",
+                 f"{wide}+1=", f"1+{wide}=", f"{'5' * 160}-{'4' * 160}=", f"{wide}.99999999+{wide}.99999999+1.1+2.2="]
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"addsub_share_lines failed: {error}") from error
+
+
+def run_opshare(styles, new_path, scratch):
+    """Measure the worst op share (unlimited-budget ops / the engine's natural max_ops) on six HarfBuzz probes.
+
+    Args:
+        styles: style names.
+        new_path: candidate font directory.
+        scratch: scratch directory.
+    """
+    try:
+        import test_abort_engines as engines
+        import testlib
+        import check_abort
+        os.makedirs(scratch, exist_ok=True)
+        engines.WORK_DIR = scratch
+        fontset = lib4.resolve_fontset(new_path)
+        source = random.Random(SEED + 20)
+        mul_lines = [text for _l, _r, text in check_abort.share_lines()]
+        div_lines = ([text for text, _l, _r in long_div_lines(300, SEED + 21)] + list(DIV_SWEEP_BODIES)
+                     + [f"{'9' * 20}/{'9' * 20}=", f"{'9' * 20}/{'9' * 19}=", f"{'9' * 20}/1{'0' * 19}=", f"1/1{'0' * 19}=",
+                        f"{'9' * 20}/{'1' * 20}=", f"{'9' * 20}/1{'0' * 18}1=", f"{'9' * 20}/1001=", "999/997=", "99999999999999999999/997="])
+        add_lines = addsub_share_lines()
+        report = {}
+        for version, (factor, floor) in OPS_FORMULA.items():
+            probe = engines.find_probe(version)
+            if probe is None:
+                continue
+            for style in styles:
+                prefix = prefix_of(style)
+                nameless = testlib.nameless_font_copy(fontset[style]["ttf"],
+                                                      os.path.join(scratch, f"{version}-{style}.ttf"))[0]
+
+                def measure(lines, features=""):
+                    texts = [prefix + text for text in lines]
+                    rows = engines.run_probe(probe, nameless, [(text, engines.UNLIMITED) for text in texts], features)
+                    return sorted(((100.0 * ops / max(factor * len(text), floor), ops, text)
+                                   for text, (_ok, ops, _n, _c) in zip(texts, rows)), reverse=True)
+
+                # a small hill climb on the multiplication shapes
+                best_mul = measure(mul_lines)[0]
+                for left_len, right_len in SHARE_SHAPES:
+                    pool = [("9" * left_len, "9" * right_len)] + [
+                        ("".join(source.choice(weights) for _ in range(left_len)),
+                         "".join(source.choice(weights) for _ in range(right_len)))
+                        for weights in ("0123456789", "9", "89", "09", "19", "5679") * 12]
+                    pool = [(first if first[0] != "0" else "1" + first[1:], second if second[0] != "0" else "1" + second[1:])
+                            for first, second in pool]
+                    for _round in range(6):
+                        ranked = measure([f"{first}{TIMES}{second}=" for first, second in pool])
+                        if ranked[0][0] > best_mul[0]:
+                            best_mul = ranked[0]
+                        elite = [tuple(item[len(prefix):-1].split(TIMES)) for item in [r[2] for r in ranked[:12]]]
+                        pool = list(elite)
+                        while len(pool) < 72:
+                            first, second = (list(source.choice(elite)[0]), list(source.choice(elite)[1]))
+                            for _mutation in range(source.randint(1, 3)):
+                                target = first if source.random() < 0.5 else second
+                                target[source.randrange(len(target))] = source.choice("0123456789")
+                            first[0] = first[0] if first[0] != "0" else "1"
+                            second[0] = second[0] if second[0] != "0" else "1"
+                            pool.append(("".join(first), "".join(second)))
+                entry = {"mul": best_mul}
+                entry["div_plain"] = measure(div_lines)[0]
+                entry["div_ss02"] = measure(div_lines, "ss02")[0]
+                entry["addsub"] = measure(add_lines)[0]
+                packed = [" ".join([f"{'9' * 20}{TIMES}{'9' * 20}="] * count) for count in (2, 5, 10, 20)] + \
+                         [" ".join([f"{'9' * 20}/{'9' * 20}="] * count) for count in (2, 5, 10, 20)]
+                entry["packed"] = measure(packed)[0]
+                entry["worst"] = max(entry.values())
+                report[f"{version}/{style}"] = {key: [round(value[0], 3), value[1], value[2][:70]] for key, value in entry.items()}
+        return report
+    except Exception as error:
+        raise RuntimeError(f"run_opshare failed: {error}") from error
+
+
 def run_packed(styles, new_path, scratch):
     """Shape packed lines (K copies of heavy units) on the six real HarfBuzz builds and classify each line.
 
@@ -1098,7 +1192,7 @@ def main():
     global RANDOM_COUNT
     try:
         parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-        parser.add_argument("attack", choices=("products", "edge", "syntax", "features", "random", "fuzz", "divlong", "divshort", "divctx", "divfuzz", "engdiv", "abortdiv", "mixed", "overflow", "directions", "engines", "abort", "packed", "speed", "all"))
+        parser.add_argument("attack", choices=("products", "edge", "syntax", "features", "random", "fuzz", "divlong", "divshort", "divctx", "divfuzz", "engdiv", "opshare", "abortdiv", "mixed", "overflow", "directions", "engines", "abort", "packed", "speed", "all"))
         parser.add_argument("--count", type=int, default=RANDOM_COUNT)
         parser.add_argument("--jobs", type=int, default=2)
         parser.add_argument("--styles", default=",".join(STYLES_ALL))
@@ -1131,6 +1225,14 @@ def main():
             for key in sorted(result["totals"]):
                 print(f"MEASURED {key}: {result['totals'][key]}")
             print(result["wrong_examples"])
+            return
+        if arguments.attack == "opshare":
+            report = run_opshare(arguments.styles.split(","), new_path, os.path.join(arguments.out, "opshare"))
+            with open(os.path.join(arguments.out, "rt12_opshare.json"), "w", encoding="utf-8") as handle:
+                json.dump(report, handle, indent=1, ensure_ascii=False)
+            for key in sorted(report):
+                for kind, value in report[key].items():
+                    print(f"MEASURED {key:16} {kind:9} {value[0]:8.3f}%  ops {value[1]:8d}  {value[2]!r}")
             return
         if arguments.attack == "engdiv":
             result = run_engdiv(arguments.styles.split(","), new_path, arguments.out, arguments.count)
