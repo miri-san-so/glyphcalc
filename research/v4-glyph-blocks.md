@@ -62,7 +62,16 @@ Each lane tags its glyphs: **F** (front end and ordinary, the default), **M** (t
   buffer on every line, skipped or not. v4-mul's rlig has 106 top-level lookups against v3.4's 48; adding 58
   always-skipped copies of one lookup to v4-merge80 makes `hello world` 6.6% slower and `a`×400 3.9% (precise
   interleaved timer, 60 rounds; MEASURED). F/S v4-mul measures +8.8% and +5.2% on the same run, and v4-merge80
-  itself +2.0% and +3.4% against v3.4 (MEASURED). The layout's own share is then about +2% and +1.2%.
+  itself +2.0% and +3.4% against v3.4 (MEASURED). The layout's own share is then about +2% and +1.2%. Per skipped
+  top-level lookup that is about 2 ns on `hello world` (0.11 µs for 58 lookups; MEASURED difference, per-lookup
+  figure INFERRED). The combined v4 font has about 373 top-level lookups.
+- **The prose gate (decided by the lead after this measurement):**
+  1. Hard rule: the exact walk set. Prose lines walk v3.4's lookups (test check 5).
+  2. Speed is judged two ways. The layout's own share, against v4-merge80 with the lookup count held equal (or the
+     same build in `--glyph-layout natural` where the natural order does not alias), must be within +3%. The absolute
+     overhead against v3.4 must be at most about 3 µs per line: a short line such as `hello world` (1.6 µs) cannot be
+     within +3% of v3.4 once every line pays for 58 or more extra skip checks.
+  3. Nesting the register's top-level passes to cut skip checks is a PLAN follow-up, not part of the layout.
 - The division glyphs of the one-digit division and of the grid are tagged D whenever the layout is active
   (`glyph_inventory.division_layout_categories`): without that, the ÷ front-end lookups would share residues with
   `+` lines after the reorder (§4).
