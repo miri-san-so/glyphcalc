@@ -1410,3 +1410,70 @@ Sections 5.2 to 5.5.
 - The evidence does not cover DirectWrite (still not run), the 6,406 mappings argued unreachable (23.6% of the 27,102 defined
   mappings; my arithmetic), shared policy between oracle and font, large-width enumeration, or anything beyond n = 8 in the proof.
   Those are Section 5.5.
+
+## 5.8 v4.0 verification (added after the v3.2 snapshot)
+
+Sections 5.1 to 5.7 describe the v3.2 build and its totals. This section gives the v4.0 evidence (released 2026-12-26, tag `v4.0`, Version 4.000; D66 to D68). The
+figures are from `docs/releases/v4.0.md` and the files it cites, and are MEASURED unless marked. The tested build is v4-rc cd0286c; the shipped fonts (v4-rc 08062e1) differ
+from it only in the `head` and `name` tables (every table compared in all 3 styles; OTS × 3 and invariants-fast 423 / 423 re-run on them).
+
+### 5.8.1 New and changed tools
+
+- **Independent checkers (`research/artifacts/v4/check`).** `check4.py` (modes `mul-equal`, `div-equal`, `div-long`, `regression`), `cut4.py` (forced budget cuts on HarfBuzz
+  2.6.4 to 15.2.0) and `long_div_oracle.py` (the decided display of A / B for a 4 to 20 digit divisor, pure Python). Each has negative controls that must fail
+  (`--doctor swap38|dropcut|droplast|dupdigit`).
+- **test_coverage 4.3 times faster.** The time went into `coverage_div.model_mappings`, which ran twice per run; it is now cached and split over `--jobs` (Regular, `--jobs 3`:
+  5,091.8 s to 1,175.3 s, same output but the `seconds` line) [research/v4-infra.md].
+- **`run_parallel.py` memory guard.** It re-reads free RAM every 2 s instead of once, which removes the one-step-at-a-time schedule of the v3.3 and v3.4 full runs.
+- **Coverage models for the new lanes.** `coverage_mul_register.py` accounts for the register's 647,374 mappings (359,466 reachable, 287,908 claimed unreachable); `coverage_serial.py`
+  does the same for the serial division.
+
+### 5.8.2 Results on the merged build
+
+| Check | Result |
+|---|---|
+| test_invariants | 426 / 426, with the sanitizer at 7 extra full walks (Section 6.12.3) |
+| test_harfbuzz `--exhaustive` | Regular 471,988 / 471,988; Strict 472,033 / 472,033; 0 aborts |
+| check4 `mul-equal` and `regression` | PASS, both styles: 4,316,341 lines, 0 differ from v3.4, 0 wrong |
+| check4 `div-equal` | PASS, both styles: about 2.12 million lines per style, 0 differ, 0 wrong |
+| check4 `div-long` | PASS, both styles, plain and `ss02`: 104,132 lines, 0 differ, 0 wrong, 0 none |
+| test_coverage | PASS in both styles: Regular 188,911 lines and Strict 188,940, 0 wrong, 0 aborted, reachable 1,628,322 / 1,628,322, 803,023 proven unreachable, 0 reachability failures (41 and 42 min) |
+| cut4, 5 HarfBuzz builds, plain and `ss02` | Regular 277,930 cuts, Strict 280,065: 0 WRONG, 0 MISLEADING, 0 FALSE_MARK, 0 pending before 15.2 |
+| abort safety (uharfbuzz burners, D33) | FAIL-CLOSED in both styles: Regular 9,825 aborted shapings (correct 299, no result 9,461, partial 65, pending 0), Strict 9,731; the v1 control is UNSAFE (1,096 WRONG of 26,444), as it must be |
+| abort engines (D50) | 24 version × font sweeps, 1,079,166 budget-cut shapings, WRONG 0, pending 0 on every version before 15.2; the pre-D50 control is detected (6,198 WRONG on 15.2). The sweep took 77 min, mostly from saving 368 prefix copies per style serially (367 `rlig` lookups against 48 in v3.4) |
+| six-version matrix | 12 / 12 PASS (2.6.4 to 15.2.0, both styles) |
+| CoreText | Regular 3,583 / 3,583 (worst growth 18.4 times) and Strict 3,583 / 3,583 (15.5 times), glyph streams identical to HarfBuzz |
+| `+` and `−` proof | PROVEN on the tested Regular (md5 7b6e5515104181a9a7fda326c5bb50d7): width 8, no overflow shapes, 192 shapes, 0 broken cell partitions, 81.8 s; the shipped Regular (md5 49c3d9963b39e6272479339a9916cf20) differs from it only in `head` and `name`. The proof's scope is unchanged (Section 5.6) |
+| PDF text layer | PASS (Chrome and Firefox, PDFKit and PostScript) |
+| Chrome live typing | 0 genuine failures; the bare-editor control detects the bug |
+| Browsers, width checks | Chrome 114 / 114, Firefox 112 / 112, WebKit 103 / 103, Safari 103 / 103 (on the shipped fonts), with the same 9 known engine-limitation rows as v3.4 |
+| full suite | PASS: every step of the run_all set, plus check4 in all modes, cut4, abort engines, the proof and Safari |
+
+### 5.8.3 Red team RT12
+
+RT12 (`research/RT12-v4.md`, branch `rt12-v4`) attacked the register in phase 1 and the combined build in phase 2. Verdict: **SHIP on correctness** (MEASURED).
+
+- Division by 4 to 20 digits: 62,295 pure lines × 3 styles × plain and `ss02`, 50,018 context lines and 50,000 fuzz lines, 0 unexplained mismatches against the oracle and against
+  independent arithmetic.
+- Division by 1 to 3 digits: 334,000 lines (Regular and Strict, plain and `ss02`) identical to v3.4 and to the oracle.
+- Forced cuts on the division corpus: 281,878, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK. Real HarfBuzz builds 2.6.4 to 15.2.0: 3,502 lines per style per engine, all correct.
+- × attacks re-run on the merged build: about 1.0 million shapings and 417,622 cuts, 0 differ from v3.4, 0 wrong products.
+- Info finding: with U+061C or an Arabic-Indic digit in the line, `ss02` is not applied to a division (HarfBuzz guesses a non-Latin script); v3.4 behaves the same, and the number stays correct.
+- Phase 1 found a performance cost on non-computing text (1.8 to 4.4 times slower than v3.4 on `hello world`-like lines). The lead root-caused it to the shared layout's F reorder (letters
+  shared residues with front-end glyphs), not to the register, and fixed it with the F / S split before release. The phase-1 note had first blamed the 62 register lookups; a measurement with `rlig` off showed only where the cost sat, not why.
+
+### 5.8.4 Speed
+
+Final bench (MEASURED, quiet machine with load about 6, uharfbuzz, interleaved, 101 runs × 5 random lines per case, median; script and data in `research/artifacts/v4-rc/bench/`).
+v3.4, rival (Abacus 4.001, iarmankhan/fonts-that-compute, byte-identical to its upstream demo font) and v4.0 Regular, in µs: × 20 × 20 1,153.5 / 510.0 / 257.5; × 9 × 9 402.2 / 377.7 / 107.9;
+× 4 × 4 186.5 / 320.5 / 63.2; `20+20` 220.9 / 267.5 / 223.0; ÷ 20 / 3 digits 1,284.8 / 627.6 / 408.1; ÷ 20 / 20 digits no result / 515.1 / 670.3. Every answer is correct in every font.
+Against v3.4 on the merged build, non-× lines cost 0 to +4% (at most +2.2 µs) and `1000/37=` is 26 to 27% faster. The cost is the fixed per-line skip check of the extra
+top-level lookups (373 against 48).
+
+### 5.8.5 Threats to validity added by v4.0
+
+- The speed figures are medians on one Mac under load that varies (about 6 in the final bench, about 10 in earlier ones); read columns against each other. The older figures
+  (1,460 µs, 325 µs) are from a bench at load about 10 and differ from the final bench (1,153.5 µs, 257.5 µs).
+- The rival comparison is one font, one engine (HarfBuzz 15.0 through uharfbuzz), one machine, and shaping time only; I have not measured the rival's rendering or any other engine.
+- The proof of `+` and `−` was run on the tested bytes, not the shipped ones; the two differ only in `head` and `name`, which the release record shows by a table-by-table comparison in all 3 styles.
+- DirectWrite is still not run.
