@@ -208,7 +208,7 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
         |               shared glyph-ID layout; serial long division by 2 to 20 digits (D68); test_coverage 4.3 times
         |               faster and run_parallel.py's memory guard re-reads free RAM
         |
-  next                  Windows DirectWrite check; v4.0 close-out (the op-share figures from RT12 in docs/releases/v4.0.md); profile the register's next costs (the nested calls in
+  next                  Windows DirectWrite check; profile the register's next costs (the nested calls in
                         MUL_SHIFT_p and MUL_XB_p drive the 38% op share on HarfBuzz 2.6.4);
                         optional: deduplication of the
                         thesis chapters 5/6 passages
