@@ -93,7 +93,7 @@ Layout gates (MEASURED, Regular unless marked):
   order on 16,003 lines x 3 feature sets per style, 0 differ.
 - check4 div-long on the layout fonts: 52,066 / 52,066 ok, 0 `alt:`, 0 wrong, Regular and Strict. `--div-path grid` still rebuilds
   v4-merge80 byte for byte (3 TTF, 3 WOFF2).
-- Sanitizer: 9 full walks fit, Regular and Strict. `test_invariants --skip-sanitizer` 441 / 441.
+- Sanitizer: 9 full walks fit, Regular and Strict. Full `test_invariants` (sanitizer included): 444 / 444.
 
 ### Production (MEASURED, uharfbuzz 0.57 / HarfBuzz 15.0.0, best of 5 rounds of 300 shapings, one run of `research/artifacts/v4-div/check/speed.py`)
 
