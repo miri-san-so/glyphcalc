@@ -141,8 +141,15 @@ def find_drop_point(font_path):
         if not canary_computes(working_bytes, canary_id):
             raise RuntimeError("the unmodified font does not compute the canary")
         low, high = 0, SEARCH_UPPER_BOUND
-        high_bytes, _ = aliased_font_bytes(font_path, high)
-        if canary_computes(high_bytes, canary_id):
+        high_bytes = None
+        while high > 1 and high_bytes is None:
+            try:
+                high_bytes, _ = aliased_font_bytes(font_path, high)
+            except RuntimeError:
+                # v4-rc: 428 lookups x (copies + 1) 16-bit LookupList offsets overflow at 100 copies; a smaller upper
+                # bound that still drops the GSUB is enough (the drop point is about 16,384 / subtables per walk).
+                high //= 2
+        if high_bytes is None or canary_computes(high_bytes, canary_id):
             return None
         while high - low > 1:
             middle = (low + high) // 2
