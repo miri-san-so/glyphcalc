@@ -13,6 +13,51 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
 | v3.3 | released 2026-12-25 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
 | v3.4 | release date 2026-12-25 (Version 3.400) | [versions/v3.md](versions/v3.md) (section v3.4); [releases/v3.4.md](releases/v3.4.md) | tag `v3.4` |
+| v4.0 | draft, release date {{TODO: release date}} (Version 4.000) | [versions/v4.md](versions/v4.md); [releases/v4.0.md](releases/v4.0.md) | tag `v4.0` |
+
+---
+
+## v3.4 → v4.0
+
+Draft. Figures that are not known yet are `{{TODO}}` placeholders.
+
+### 80 subtables freed (D66)
+- **Before:** 2,001 (Strict 2,002) subtables, 165 lookups, 47 (46) below the 2,048 budget.
+- **After:** the builder merges 56 nested single helpers with disjoint domains and 24 Type 8 subtables that differ in one context position (KDIV_QREAD and TAG). 1,921 (Strict 1,922) subtables, 109 lookups, room 127 (126) (MEASURED).
+- **Same output:** 120,000 lines per style, 480,000 shapings, 0 differences from v3.4 (MEASURED).
+- **Flag:** `--compact-gsub {off,reverse,v3,all}`, default `all`; `v3` rebuilds v3.4's layout.
+
+### Running-total register for `×` (D67)
+- **Before:** a grid of |B| rows of 21 cells; a 20 × 20 product was 503 glyphs and took 1,460 µs (1,210 µs in v3.4's own bench).
+- **After:** one row of 41 cells after `=`; a·b_p·10^p is added into it place by place (MUL_LOAD_A, MUL_B_OPEN, then per place MUL_SHIFT_p, MUL_XB_p, MUL_ACC_p; MUL_REG_READ). 62 top-level lookups, 274 subtables in the x lane. A 20 × 20 product is 84 glyphs. Every cell sum is at most 99 (PROVED, D65's carry lemma). The product turns to rods only when every cell is final, so an unfinished register never seals.
+- **Speed (MEASURED, uharfbuzz 15.0):** 20 × 20 1,460 → 325 µs (4.5 times; 262 to 263 µs in the layout gate run), 9 × 9 500 → 132 µs, 4 × 4 231 → 78 µs, 1 × 20 422 → 131 µs, 20 × 1 231 → 99 µs. The rival font Abacus: about 534 µs on 20 × 20 {{TODO: source of the 534 µs figure}}.
+- **Same output as v3.4:** check4 4,164,991 `mul-equal` lines and 151,350 `regression` lines, 0 differ, 0 wrong (MEASURED).
+- **Flag:** `--mul-grid {register,ripple,csa}`, default `register`; `ripple` rebuilds v3.4's grid, `csa` v3.3's.
+- **Limits:** op share of `×` on HarfBuzz 2.6.4 38.02% on 20 × 20 nines (v3.4 17.03%), 14.2.1 6.90% (v3.4 36.62%) (MEASURED).
+
+### Shared glyph-ID layout (`glyph_blocks.py`)
+- **Before:** the register's glyph IDs shared HarfBuzz digest residues with digits, `+` and `=`, so 19 register lookups walked every `+` line and 61 every grid division (MEASURED).
+- **After:** each lane (F front end, M register, D division) gets residues of its own, with empty filler glyphs; the register's 2,000 product cells are a sub-category `M/P`. No register lookup walks any non-`×` line; non-`×` lines are within −5% to +1% of v3.4 (MEASURED). 194 fillers on the register build.
+- **Flag:** `--glyph-layout {blocks,natural}`, default `blocks`.
+
+### Serial long division (D68)
+- **Before:** division by 1 to 3 digits only; a divisor of 4 or more digits showed nothing.
+- **After:** divisors of 2 to 20 digits run on one register of |B| + 1 cells over 28 places (20 integer, 8 fraction). 2 to 3 digits show v3.4's display; 4 to 20 digits show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker, with no repetend bars; `ss02` shows `q r rem`; an all-zero divisor shows `E`; more than 20 typed digits show nothing. Division by 4 or more digits may show nothing on HarfBuzz 2.6.4 (fail-closed) {{TODO: measured cases}}.
+- **Fail-closed:** a completion token after `=` blocks SEAL until all 280 passes have run.
+- **Size:** subtables 1,921 → 1,609 on the division lane alone; glyph IDs 12,648 there, because the machine glyphs sit only in digest blocks no other glyph uses (MEASURED).
+- **Speed:** {{TODO: final division speed table}}. Interim, on `v4-div` (MEASURED): `1000/37=` 464 → 421 µs.
+- **Flag:** `--div-path {serial,grid}`, default `serial`.
+
+### Test infrastructure
+- `test_coverage` 4.3 times faster (Regular, `--jobs 3`: 5,091.8 s → 1,175.3 s, same output but the `seconds` line; MEASURED).
+- `run_parallel.py` memory guard re-reads free RAM every 2 s (fixes the one-step-at-a-time schedule of the v3.3 and v3.4 runs).
+- Independent checkers vendored in `research/artifacts/v4/check`: `check4.py`, `cut4.py`, `long_div_oracle.py`.
+
+### Size and verification
+- Merged font: {{TODO: glyphs, subtables, TTF and WOFF2 of the merged v4.0 fonts}}. Full suite {{TODO}}; coverage {{TODO}}; red team RT12 {{TODO}}.
+- **Unchanged:** `+` and `-`, chains, decimals, `=?`, the proof scope, metadata and the host rules.
+
+Version 4.000. Metadata unchanged. Evidence: D66, D67, D68, `docs/releases/v4.0.md`.
 
 ---
 
