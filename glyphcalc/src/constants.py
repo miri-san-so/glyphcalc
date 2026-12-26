@@ -919,16 +919,10 @@ SERIAL_TRIAL_WEIGHTS = (5, 2, 2, 1)  # trial subtractions per place: 5B, 2B, 2B,
 SERIAL_SNAPSHOT_DIGITS = 3          # remainder digits kept per phase for the repetend test (B < 1000)
 SERIAL_SNAPSHOT_WIDTHS = (2, 3)     # typed divisor lengths with snapshots (2 holders + a zero cell, 3 holders)
 SERIAL_GROUP_SIZE = 4               # a phase group in the comparison view: decision/summary cell, c2, c1, c0
-# HarfBuzz skips a lookup when its coverage digest misses the buffer's; one digest part keys on the glyph ID's
-# 64-ID block mod 64 (shift 6). The serial machine glyphs sit only in blocks whose number mod 64 no other glyph
-# of the font uses, so a line without a 2..20-digit division skips every serial pass (research/v4-div-serial.md).
-# IDs 128..511 hold only cmap glyphs of other scripts (checked by name at build time): their blocks count as free.
-SERIAL_DIGEST_BLOCK_BITS = 6
-SERIAL_DIGEST_BLOCKS = 64
-SERIAL_DIGEST_TEXT_FIRST_ID = 128
-SERIAL_DIGEST_TEXT_END_ID = 512
-SERIAL_DIGEST_TEXT_NAME_PATTERN = r"^(uni[0-9A-F]{4}|u[0-9A-F]{5})$"
-SERIAL_PREFIX_FILLER = "ksgap"
+# HarfBuzz skips a lookup when its coverage digest misses the buffer's: the v4 shared layout (glyph_blocks.py) gives
+# the serial machine glyphs (category D) digest residues no other category uses (research/v4-div-serial.md).
+SERIAL_LAYOUT_SUB_REGISTER = "C"   # v4 layout: the register and trial cells, D/C (div_serial.layout_categories)
+SERIAL_LAYOUT_SUB_MACHINE = "S"    # v4 layout: the other serial machine glyphs, D/S
 # Glyph names of the serial path (the front end reuses the grid's kd names where the meaning is the same).
 SERIAL_PREFIX_B_TAG = "kdT"         # kdT{v}: tagged B digit (no position: the register needs none)
 SERIAL_PREFIX_EQ_TAG = "kdEqT"      # kdEqT{b}: tagged '=' after a typed divisor of b digits
@@ -1447,3 +1441,50 @@ DISPLAY_KEY_QMARK_CELLS = "qmark_cells"
 QMARK_SENTINEL = "\ue000"
 # The shipped fonts' top-level lookups (tiered, `=?` and the division grid since v3.0).
 TOP_LEVEL_LOOKUPS = top_level_lookups(DEFAULT_TIER1_DIGITS, DEFAULT_QMARK_STYLE, DEFAULT_DIV_DIGITS)
+
+# ---------------------------------------------------------------------------
+# v4 shared glyph-ID layout (glyph_blocks.py, research/v4-glyph-blocks.md; v4 work in progress)
+# ---------------------------------------------------------------------------
+# HarfBuzz skips a lookup without walking the buffer when one of three digest filters of its coverage misses the
+# buffer's; the shift-6 filter keys on (glyph ID >> 6) & 63, the glyph's 64-ID block modulo 64, which repeats every
+# 4,096 IDs. glyph_blocks gives each category of glyphs residues of its own, so a line of one category never sets
+# a residue another category's lookups need.
+LAYOUT_CATEGORY_FRONT = "F"   # front end and ordinary glyphs (the default)
+LAYOUT_CATEGORY_MUL = "M"     # the v4 x register (mul_register.py), its row heads and its '=' (D67)
+LAYOUT_CATEGORY_DIV = "D"     # division glyphs: the one-digit division and the grid, or the v4 serial machine (D68)
+LAYOUT_CATEGORIES = (LAYOUT_CATEGORY_FRONT, LAYOUT_CATEGORY_MUL, LAYOUT_CATEGORY_DIV)
+LAYOUT_BLOCK_BITS = 6
+LAYOUT_BLOCK_SIZE = 1 << LAYOUT_BLOCK_BITS     # 64 IDs per digest block
+LAYOUT_RESIDUES = 64                           # the shift-6 filter's mask bits
+LAYOUT_LAP = LAYOUT_BLOCK_SIZE * LAYOUT_RESIDUES  # 4,096 IDs: the residue pattern repeats after one lap
+LAYOUT_MAX_LAPS = 6
+LAYOUT_FILLER_PREFIX = "gbf"  # gbf{n}: an empty, zero-width filler glyph that keeps a block's residue
+LAYOUT_SUBCATEGORY_SEPARATOR = "/"   # "M/P": a sub-block of category M with residues of its own
+LAYOUT_MODE_BLOCKS = "blocks"     # build_font --glyph-layout: the v4 residue layout (the default)
+LAYOUT_MODE_NATURAL = "natural"   # the inventory's own order (a test baseline: same output, other glyph IDs)
+LAYOUT_MODES = (LAYOUT_MODE_BLOCKS, LAYOUT_MODE_NATURAL)
+DEFAULT_LAYOUT_MODE = LAYOUT_MODE_BLOCKS
+# Set by build_font before the inventory is made; layout_inventory records the categories and the plan of the
+# last inventory it arranged (test_glyph_blocks reads them).
+LAYOUT_STATE = {"mode": DEFAULT_LAYOUT_MODE, "categories": {}, "plan": None}
+LAYOUT_SUFFIX = ".layout.json"    # beside the stats of a build with M or D glyphs: categories and the plan
+LAYOUT_KEY_CATEGORIES = "categories"
+LAYOUT_KEY_LAPS = "laps"
+LAYOUT_KEY_RESIDUES = "residues"
+LAYOUT_KEY_FILLERS = "fillers"
+LAYOUT_KEY_MODE = "mode"
+STATS_SUFFIX = ".stats.json"
+
+
+def layout_path(stats_path):
+    """Return the layout side file of a build (beside its stats file).
+
+    Args:
+        stats_path: the build's <font>.stats.json.
+    """
+    try:
+        if not stats_path.endswith(STATS_SUFFIX):
+            raise ValueError(f"not a stats path: {stats_path}")
+        return stats_path[:-len(STATS_SUFFIX)] + LAYOUT_SUFFIX
+    except Exception as error:
+        raise RuntimeError(f"layout_path({stats_path}) failed: {error}") from error

@@ -69,14 +69,31 @@ the glyph ID's 64-ID block mod 64 (shift 6). The first production build appended
 filled almost every block number, so no serial pass was ever skipped and every line got slower (`12+34=` 56 -> 182 us; HarfBuzz skipped
 7 of 309 lookups; MEASURED).
 
-The builder now places the machine glyphs (`div_serial.place_entries`) only at IDs whose block number (mod 64) no other glyph uses:
-blocks 51..63 after the shipped glyphs and the same block numbers in the next 4,096-ID periods, plus 2..7, because IDs 128..511 hold only
-cmap glyphs of other scripts (checked by name at build time; a 6,000-line ASCII corpus touched 44 block numbers, none of them, MEASURED).
-The front-end glyphs (B digits, `=` forms, never the first glyph of a serial pass) and then empty zero-advance fillers `ksgap{n}` take
-the IDs in between. Cost: 12,648 glyphs instead of 6,810; TTF 732 KB (v4-merge80 497 KB), WOFF2 72.8 KB (60.0 KB); the placement adds no subtable.
-`test_invariants` check 2 "serial digest" guards the property structurally (no serial pass starts at a glyph in a block another glyph
-uses). A line with Greek, Cyrillic, Devanagari or other script digits touches blocks 2..7 and loses the skip on that line (slower, not
-wrong).
+The first fix placed the machine glyphs in free digest blocks inside the lane (`place_entries`, 5,838 `ksgap` fillers,
+WOFF2 72.8 KB; `0d84419`). It is replaced by the v4 shared layout (`glyph_blocks.py`, branch `v4-layout` 47877dd merged,
+`research/v4-glyph-blocks.md`): `div_serial.layout_categories` tags the 3,000 register and trial cells `D/C` and the other 991 machine
+glyphs `D/S`; the front-end glyphs (B digits, `=` forms, operators) stay F; D55's one-digit glyphs are D (the layout's default). The
+planner gives each label residues of its own (Regular: 2 laps, F 25, D 4, D/S 4, D/C 31 residues, 414 fillers; MEASURED from
+`build/*.stats.json`). `test_invariants` check 2 "serial digest" now checks the partition (`glyph_blocks.check_partition` on the font's
+own IDs and `<font>.layout.json`) and that every serial pass starts only at D glyphs.
+
+Layout gates (MEASURED, Regular unless marked):
+
+- Serial passes that walk the buffer (message callback, `research/artifacts/v4-div/check/serial_walkers.py`): 0 on `129+871=`,
+  `1.5+2=`, `2+3+4=`, `7*5=`, a 20-digit `-`, `hello world`, `a` x 400, `Total: 12 items, 3 left.` and on the one-digit division
+  `17/5=`; 280 on `1000/37=` and `1000/123=`. With D/S and D in the same residues, `17/5=` walked all 280.
+- `D/C` against one `D/S` label for every machine glyph (speed.py, same run): `1000/37=` 309 against 334 us, `ss02` 241 / 261,
+  `123/456=` 347 / 370, `1/1234=` 268 / 288, 20 / 20 digits 592 / 616; `da17dc3` (in-lane placement) 334 / 262 / 369 / 286 / 620.
+- `time_ops.py` (interleaved medians, baseline v3.4 main checkout): `129+871=` +3%, `1.5+2=` +3%, `2+3+4=` +3%, 20-digit `-` +2%,
+  `7*5=` +1%, `17/5=` +4%; `1000/37=` -27%, `1000/123=` -24% (a first run: +4 / +3 / +4 / +1 / +1 / +3%). Against `da17dc3`: +0..+2% on
+  the non-division lines, -6% on `1000/37=` and `1000/123=`. Prose fails: `hello world` +324%, `Total: ...` +147%, `a` x 400 about
+  +700%: 47877dd's reorder puts v3.4's multiplication grid glyphs (F, MUL_FILL_A and MUL_CSA's coverage) in the letters' residues, so
+  2 to 5 front-end lookups walk prose (the known 47877dd problem; proto-mul's fix is pending, then this branch re-merges).
+- `test_glyph_blocks --natural-dir` (a `--glyph-layout natural` build): 17 / 17 pass; same glyph names and clusters as the natural
+  order on 16,003 lines x 3 feature sets per style, 0 differ.
+- check4 div-long on the layout fonts: 52,066 / 52,066 ok, 0 `alt:`, 0 wrong, Regular and Strict. `--div-path grid` still rebuilds
+  v4-merge80 byte for byte (3 TTF, 3 WOFF2).
+- Sanitizer: 9 full walks fit, Regular and Strict. `test_invariants --skip-sanitizer` 441 / 441.
 
 ### Production (MEASURED, uharfbuzz 0.57 / HarfBuzz 15.0.0, best of 5 rounds of 300 shapings, one run of `research/artifacts/v4-div/check/speed.py`)
 
@@ -113,9 +130,9 @@ Type 8 lookup from a contextual rule).
 |---|---|---|
 | Subtables Regular / Strict | 1,921 / 1,922 | **1,273 / 1,274** (cap for the x merge: 1,880 / 1,881; 1,609 / 1,610 with the Type 8 slide) |
 | Lookups | 109 | 370 (315 top level) |
-| Glyphs | 3,970 | 12,648 (3,588 serial, about 5,860 fillers) |
-| TTF Regular | 497,144 | 731,888 |
-| WOFF2 Regular | 59,984 | 72,824 |
+| Glyphs | 3,970 | 7,224 (3,991 serial machine, 414 layout fillers; 12,648 with the in-lane placement) |
+| TTF Regular | 497,144 | 620,764 |
+| WOFF2 Regular / Strict | 59,984 / - | 62,644 / 63,440 (v3.4 60,192 Regular: +2,452 B; 72,824 with the in-lane placement) |
 
 Growth (peak glyphs / typed characters): 18.4x at worst (`1/10=`; ESTIMATE from the spawn formula, `div_serial.growth_ratio`,
 in `build/*.stats.json`), against the 64x target.
@@ -157,6 +174,21 @@ v4-div, every top-level lookup skipped in turn:
 - **Better than v3.4:** v3.4's grid showed a wrong-looking result when one of KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_FREAD,
   KDIV_RREAD or one KDIV_EQ pass was skipped (`1000/37=0`, `27`, `27.0̅2̅7̅0̅2̅7̅`). With the serial path, skipping any of the 280 serial passes
   shows no result (the token never reaches its final value, so SEAL seals nothing).
+
+## GDEF changes
+
+Against v4-merge80 (MEASURED on the Regular fonts, internal names through `build/*.glyphids.json`):
+
+- **Glyph classes of existing glyphs:** 40 change, all of them division-grid glyphs that only the long division writes:
+  the fraction-digit states `kdfd{0..9}{B,C,H,P}` go from base (1) to ligature (2), so the comparison passes skip them. No front-end,
+  + - x or D55 glyph changes class.
+- **New glyphs:** 3,906 (3,812 base, 45 ligature, 49 mark): the B digits, raw / loaded cells, zero slots, quotient and fraction slots
+  and the two blank result positions are ligatures; holders, comparison cells, point, marker and `r` positions are marks.
+- **Mark filtering sets:** the grid's two sets (`kdnull`; the 72-glyph comparison set) are gone with the grid; 10 new sets: one per
+  snapshot phase 0..8 (its 5 holders `kshd2_j_*`, `kshd3_j_*`, KS_SNAP{j}) and one 42-glyph comparison set (`kdDev*`, the remainder
+  cells, summaries), used by KS_EQ / KS_DECIDE / KS_STATUS.
+- **Lookup flags:** the serial passes use IgnoreMarks, IgnoreMarks + IgnoreLigatures or a mark filtering set
+  (`test_invariants` SERIAL_LOOKUP_FLAGS); no existing lookup's flag changes.
 
 ## Tests changed (no check weakened)
 

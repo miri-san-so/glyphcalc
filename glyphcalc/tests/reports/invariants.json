@@ -168,7 +168,7 @@
       "font": "Regular/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=12647 of 12647 glyphs (without .notdef)"
+      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=7223 of 7223 glyphs (without .notdef)"
     },
     {
       "font": "Regular/ttf",
@@ -178,9 +178,9 @@
     },
     {
       "font": "Regular/ttf",
-      "check": "2 serial digest: no serial pass starts at a glyph in a 64-ID block (mod 64) that a glyph outside the serial machine uses (HarfBuzz skips every serial pass on a line without a long division)",
+      "check": "2 serial digest: the residues are partitioned by layout category and every serial pass starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
       "status": "PASS",
-      "detail": "280 serial passes, 3495 start glyphs, other blocks 45, text range cmap-only=True, clashing=[]"
+      "detail": "280 serial passes, 3495 start glyphs, 3991 tagged glyphs, partition=True , passes starting outside D=[]"
     },
     {
       "font": "Regular/ttf",
@@ -204,13 +204,13 @@
       "font": "Regular/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "12648 glyphs vs 12648 in the inventory"
+      "detail": "7224 glyphs vs 7224 in the inventory"
     },
     {
       "font": "Regular/ttf",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Regular/ttf",
@@ -222,25 +222,25 @@
       "font": "Regular/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Regular/ttf",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other non-zero []"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Regular/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Regular/ttf",
       "check": "4c post names are unique (Apple FontValidator, PostScript Type 42 CharStrings; RT8-N)",
       "status": "PASS",
-      "detail": "12648 distinct names for 12648 glyphs"
+      "detail": "7224 distinct names for 7224 glyphs"
     },
     {
       "font": "Regular/ttf",
@@ -252,7 +252,7 @@
       "font": "Regular/ttf",
       "check": "4b unique short post names: every non-cmap glyph is uXXXX.<n> of its character, all distinct, and the glyph-ID map equals the inventory",
       "status": "PASS",
-      "detail": "12648/12648 as expected []"
+      "detail": "7224/7224 as expected []"
     },
     {
       "font": "Regular/ttf",
@@ -288,7 +288,7 @@
       "font": "Regular/ttf",
       "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
@@ -354,55 +354,55 @@
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY0 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY1 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY2 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY3 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY4 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY5 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY6 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY7 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
       "check": "5 @KS_SNAPANY8 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/ttf",
@@ -420,7 +420,7 @@
       "font": "Regular/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 12189 (expected 12189), unassigned=['.notdef'], component class=0"
+      "detail": "base 6765 (expected 6765), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/ttf",
@@ -438,7 +438,7 @@
       "font": "Regular/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "1273 subtables in 370 lookups (cap 16384), GSUB 393466 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1273 subtables in 370 lookups (cap 16384), GSUB 381972 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 53,
@@ -2331,7 +2331,7 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 393466,
+      "gsub_bytes": 381972,
       "total_subtables": 1273
     },
     {
@@ -2488,7 +2488,7 @@
       "font": "Regular/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=12647 of 12647 glyphs (without .notdef)"
+      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=7223 of 7223 glyphs (without .notdef)"
     },
     {
       "font": "Regular/woff2",
@@ -2498,9 +2498,9 @@
     },
     {
       "font": "Regular/woff2",
-      "check": "2 serial digest: no serial pass starts at a glyph in a 64-ID block (mod 64) that a glyph outside the serial machine uses (HarfBuzz skips every serial pass on a line without a long division)",
+      "check": "2 serial digest: the residues are partitioned by layout category and every serial pass starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
       "status": "PASS",
-      "detail": "280 serial passes, 3495 start glyphs, other blocks 45, text range cmap-only=True, clashing=[]"
+      "detail": "280 serial passes, 3495 start glyphs, 3991 tagged glyphs, partition=True , passes starting outside D=[]"
     },
     {
       "font": "Regular/woff2",
@@ -2524,13 +2524,13 @@
       "font": "Regular/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "12648 glyphs vs 12648 in the inventory"
+      "detail": "7224 glyphs vs 7224 in the inventory"
     },
     {
       "font": "Regular/woff2",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Regular/woff2",
@@ -2542,25 +2542,25 @@
       "font": "Regular/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Regular/woff2",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other non-zero []"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Regular/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Regular/woff2",
       "check": "4c post names are unique (Apple FontValidator, PostScript Type 42 CharStrings; RT8-N)",
       "status": "PASS",
-      "detail": "12648 distinct names for 12648 glyphs"
+      "detail": "7224 distinct names for 7224 glyphs"
     },
     {
       "font": "Regular/woff2",
@@ -2572,7 +2572,7 @@
       "font": "Regular/woff2",
       "check": "4b unique short post names: every non-cmap glyph is uXXXX.<n> of its character, all distinct, and the glyph-ID map equals the inventory",
       "status": "PASS",
-      "detail": "12648/12648 as expected []"
+      "detail": "7224/7224 as expected []"
     },
     {
       "font": "Regular/woff2",
@@ -2608,7 +2608,7 @@
       "font": "Regular/woff2",
       "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
@@ -2674,55 +2674,55 @@
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY0 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY1 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY2 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY3 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY4 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY5 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY6 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY7 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
       "check": "5 @KS_SNAPANY8 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Regular/woff2",
@@ -2740,7 +2740,7 @@
       "font": "Regular/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 12189 (expected 12189), unassigned=['.notdef'], component class=0"
+      "detail": "base 6765 (expected 6765), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Regular/woff2",
@@ -2920,7 +2920,7 @@
       "font": "Strict/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=12647 of 12647 glyphs (without .notdef)"
+      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=7223 of 7223 glyphs (without .notdef)"
     },
     {
       "font": "Strict/ttf",
@@ -2930,9 +2930,9 @@
     },
     {
       "font": "Strict/ttf",
-      "check": "2 serial digest: no serial pass starts at a glyph in a 64-ID block (mod 64) that a glyph outside the serial machine uses (HarfBuzz skips every serial pass on a line without a long division)",
+      "check": "2 serial digest: the residues are partitioned by layout category and every serial pass starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
       "status": "PASS",
-      "detail": "280 serial passes, 3495 start glyphs, other blocks 45, text range cmap-only=True, clashing=[]"
+      "detail": "280 serial passes, 3495 start glyphs, 3991 tagged glyphs, partition=True , passes starting outside D=[]"
     },
     {
       "font": "Strict/ttf",
@@ -2956,13 +2956,13 @@
       "font": "Strict/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "12648 glyphs vs 12648 in the inventory"
+      "detail": "7224 glyphs vs 7224 in the inventory"
     },
     {
       "font": "Strict/ttf",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Strict/ttf",
@@ -2974,25 +2974,25 @@
       "font": "Strict/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Strict/ttf",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other non-zero []"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Strict/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Strict/ttf",
       "check": "4c post names are unique (Apple FontValidator, PostScript Type 42 CharStrings; RT8-N)",
       "status": "PASS",
-      "detail": "12648 distinct names for 12648 glyphs"
+      "detail": "7224 distinct names for 7224 glyphs"
     },
     {
       "font": "Strict/ttf",
@@ -3004,7 +3004,7 @@
       "font": "Strict/ttf",
       "check": "4b unique short post names: every non-cmap glyph is uXXXX.<n> of its character, all distinct, and the glyph-ID map equals the inventory",
       "status": "PASS",
-      "detail": "12648/12648 as expected []"
+      "detail": "7224/7224 as expected []"
     },
     {
       "font": "Strict/ttf",
@@ -3040,7 +3040,7 @@
       "font": "Strict/ttf",
       "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
@@ -3106,55 +3106,55 @@
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY0 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY1 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY2 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY3 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY4 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY5 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY6 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY7 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
       "check": "5 @KS_SNAPANY8 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/ttf",
@@ -3172,7 +3172,7 @@
       "font": "Strict/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 12189 (expected 12189), unassigned=['.notdef'], component class=0"
+      "detail": "base 6765 (expected 6765), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/ttf",
@@ -3196,7 +3196,7 @@
       "font": "Strict/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "1274 subtables in 370 lookups (cap 16384), GSUB 396448 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=23, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1274 subtables in 370 lookups (cap 16384), GSUB 385298 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=23, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 53,
@@ -5089,7 +5089,7 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 396448,
+      "gsub_bytes": 385298,
       "total_subtables": 1274
     },
     {
@@ -5246,7 +5246,7 @@
       "font": "Strict/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=12647 of 12647 glyphs (without .notdef)"
+      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=7223 of 7223 glyphs (without .notdef)"
     },
     {
       "font": "Strict/woff2",
@@ -5256,9 +5256,9 @@
     },
     {
       "font": "Strict/woff2",
-      "check": "2 serial digest: no serial pass starts at a glyph in a 64-ID block (mod 64) that a glyph outside the serial machine uses (HarfBuzz skips every serial pass on a line without a long division)",
+      "check": "2 serial digest: the residues are partitioned by layout category and every serial pass starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
       "status": "PASS",
-      "detail": "280 serial passes, 3495 start glyphs, other blocks 45, text range cmap-only=True, clashing=[]"
+      "detail": "280 serial passes, 3495 start glyphs, 3991 tagged glyphs, partition=True , passes starting outside D=[]"
     },
     {
       "font": "Strict/woff2",
@@ -5282,13 +5282,13 @@
       "font": "Strict/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "12648 glyphs vs 12648 in the inventory"
+      "detail": "7224 glyphs vs 7224 in the inventory"
     },
     {
       "font": "Strict/woff2",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "Strict/woff2",
@@ -5300,25 +5300,25 @@
       "font": "Strict/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Strict/woff2",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other non-zero []"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "Strict/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "Strict/woff2",
       "check": "4c post names are unique (Apple FontValidator, PostScript Type 42 CharStrings; RT8-N)",
       "status": "PASS",
-      "detail": "12648 distinct names for 12648 glyphs"
+      "detail": "7224 distinct names for 7224 glyphs"
     },
     {
       "font": "Strict/woff2",
@@ -5330,7 +5330,7 @@
       "font": "Strict/woff2",
       "check": "4b unique short post names: every non-cmap glyph is uXXXX.<n> of its character, all distinct, and the glyph-ID map equals the inventory",
       "status": "PASS",
-      "detail": "12648/12648 as expected []"
+      "detail": "7224/7224 as expected []"
     },
     {
       "font": "Strict/woff2",
@@ -5366,7 +5366,7 @@
       "font": "Strict/woff2",
       "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
@@ -5432,55 +5432,55 @@
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY0 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY1 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY2 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY3 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY4 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY5 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY6 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY7 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
       "check": "5 @KS_SNAPANY8 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "Strict/woff2",
@@ -5498,7 +5498,7 @@
       "font": "Strict/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 12189 (expected 12189), unassigned=['.notdef'], component class=0"
+      "detail": "base 6765 (expected 6765), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "Strict/woff2",
@@ -5684,7 +5684,7 @@
       "font": "LCD/ttf",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=12647 of 12647 glyphs (without .notdef)"
+      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=7223 of 7223 glyphs (without .notdef)"
     },
     {
       "font": "LCD/ttf",
@@ -5694,9 +5694,9 @@
     },
     {
       "font": "LCD/ttf",
-      "check": "2 serial digest: no serial pass starts at a glyph in a 64-ID block (mod 64) that a glyph outside the serial machine uses (HarfBuzz skips every serial pass on a line without a long division)",
+      "check": "2 serial digest: the residues are partitioned by layout category and every serial pass starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
       "status": "PASS",
-      "detail": "280 serial passes, 3495 start glyphs, other blocks 45, text range cmap-only=True, clashing=[]"
+      "detail": "280 serial passes, 3495 start glyphs, 3991 tagged glyphs, partition=True , passes starting outside D=[]"
     },
     {
       "font": "LCD/ttf",
@@ -5720,13 +5720,13 @@
       "font": "LCD/ttf",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "12648 glyphs vs 12648 in the inventory"
+      "detail": "7224 glyphs vs 7224 in the inventory"
     },
     {
       "font": "LCD/ttf",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "LCD/ttf",
@@ -5738,25 +5738,25 @@
       "font": "LCD/ttf",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "LCD/ttf",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other non-zero []"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "LCD/ttf",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "LCD/ttf",
       "check": "4c post names are unique (Apple FontValidator, PostScript Type 42 CharStrings; RT8-N)",
       "status": "PASS",
-      "detail": "12648 distinct names for 12648 glyphs"
+      "detail": "7224 distinct names for 7224 glyphs"
     },
     {
       "font": "LCD/ttf",
@@ -5768,7 +5768,7 @@
       "font": "LCD/ttf",
       "check": "4b unique short post names: every non-cmap glyph is uXXXX.<n> of its character, all distinct, and the glyph-ID map equals the inventory",
       "status": "PASS",
-      "detail": "12648/12648 as expected []"
+      "detail": "7224/7224 as expected []"
     },
     {
       "font": "LCD/ttf",
@@ -5804,7 +5804,7 @@
       "font": "LCD/ttf",
       "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
@@ -5870,55 +5870,55 @@
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY0 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY1 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY2 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY3 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY4 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY5 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY6 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY7 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
       "check": "5 @KS_SNAPANY8 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/ttf",
@@ -5936,7 +5936,7 @@
       "font": "LCD/ttf",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 12189 (expected 12189), unassigned=['.notdef'], component class=0"
+      "detail": "base 6765 (expected 6765), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/ttf",
@@ -5954,7 +5954,7 @@
       "font": "LCD/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "1273 subtables in 370 lookups (cap 16384), GSUB 393466 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1273 subtables in 370 lookups (cap 16384), GSUB 381972 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 53,
@@ -7847,7 +7847,7 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 393466,
+      "gsub_bytes": 381972,
       "total_subtables": 1273
     },
     {
@@ -8004,7 +8004,7 @@
       "font": "LCD/woff2",
       "check": "2 CLOSURE is the last top-level lookup and maps zero to [zero, every other glyph]",
       "status": "PASS",
-      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=12647 of 12647 glyphs (without .notdef)"
+      "detail": "CLOSURE index 369 (last=369), anchors=['zero'], alternates=7223 of 7223 glyphs (without .notdef)"
     },
     {
       "font": "LCD/woff2",
@@ -8014,9 +8014,9 @@
     },
     {
       "font": "LCD/woff2",
-      "check": "2 serial digest: no serial pass starts at a glyph in a 64-ID block (mod 64) that a glyph outside the serial machine uses (HarfBuzz skips every serial pass on a line without a long division)",
+      "check": "2 serial digest: the residues are partitioned by layout category and every serial pass starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
       "status": "PASS",
-      "detail": "280 serial passes, 3495 start glyphs, other blocks 45, text range cmap-only=True, clashing=[]"
+      "detail": "280 serial passes, 3495 start glyphs, 3991 tagged glyphs, partition=True , passes starting outside D=[]"
     },
     {
       "font": "LCD/woff2",
@@ -8040,13 +8040,13 @@
       "font": "LCD/woff2",
       "check": "4 glyph order equals the generator's inventory order",
       "status": "PASS",
-      "detail": "12648 glyphs vs 12648 in the inventory"
+      "detail": "7224 glyphs vs 7224 in the inventory"
     },
     {
       "font": "LCD/woff2",
       "check": "4 every internal glyph has advance width 0 (D33 fail-closed), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other with a non-zero advance {}"
     },
     {
       "font": "LCD/woff2",
@@ -8058,25 +8058,25 @@
       "font": "LCD/woff2",
       "check": "4 every glyph's hmtx advance equals the inventory's",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "LCD/woff2",
       "check": "4 every internal glyph has vertical advance 0 (RT4-C C-7), except the D50 pending glyphs",
       "status": "PASS",
-      "detail": "11098 internal glyphs (32 allow-listed pending), 0 other non-zero []"
+      "detail": "5674 internal glyphs (32 allow-listed pending), 0 other non-zero []"
     },
     {
       "font": "LCD/woff2",
       "check": "4 vertical advance is 1 em exactly for the glyphs with a width",
       "status": "PASS",
-      "detail": "12648/12648 match []"
+      "detail": "7224/7224 match []"
     },
     {
       "font": "LCD/woff2",
       "check": "4c post names are unique (Apple FontValidator, PostScript Type 42 CharStrings; RT8-N)",
       "status": "PASS",
-      "detail": "12648 distinct names for 12648 glyphs"
+      "detail": "7224 distinct names for 7224 glyphs"
     },
     {
       "font": "LCD/woff2",
@@ -8088,7 +8088,7 @@
       "font": "LCD/woff2",
       "check": "4b unique short post names: every non-cmap glyph is uXXXX.<n> of its character, all distinct, and the glyph-ID map equals the inventory",
       "status": "PASS",
-      "detail": "12648/12648 as expected []"
+      "detail": "7224/7224 as expected []"
     },
     {
       "font": "LCD/woff2",
@@ -8124,7 +8124,7 @@
       "font": "LCD/woff2",
       "check": "5 @WILD_FILL_A0 is at most 2 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "373 glyphs in 1 range(s) (limit 2); coverage table in compiled GSUB=yes"
+      "detail": "373 glyphs in 2 range(s) (limit 2); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
@@ -8190,55 +8190,55 @@
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY0 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY1 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY2 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY3 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY4 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY5 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY6 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY7 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
       "check": "5 @KS_SNAPANY8 is at most 7 contiguous glyph-ID range(s)",
       "status": "PASS",
-      "detail": "3005 glyphs in 7 range(s) (limit 7); coverage table in compiled GSUB=yes"
+      "detail": "3005 glyphs in 4 range(s) (limit 7); coverage table in compiled GSUB=yes"
     },
     {
       "font": "LCD/woff2",
@@ -8256,7 +8256,7 @@
       "font": "LCD/woff2",
       "check": "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
       "status": "PASS",
-      "detail": "base 12189 (expected 12189), unassigned=['.notdef'], component class=0"
+      "detail": "base 6765 (expected 6765), unassigned=['.notdef'], component class=0"
     },
     {
       "font": "LCD/woff2",
@@ -8286,25 +8286,25 @@
       "font": "LCD/ttf vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 393466, 'GDEF': 336, 'cmap': 5110}; differing=[]"
+      "detail": "bytes {'GSUB': 381972, 'GDEF': 354, 'cmap': 5110}; differing=[]"
     },
     {
       "font": "LCD/ttf vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "12648 glyphs"
+      "detail": "7224 glyphs"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 393466, 'GDEF': 336, 'cmap': 5110}; differing=[]"
+      "detail": "bytes {'GSUB': 381972, 'GDEF': 354, 'cmap': 5110}; differing=[]"
     },
     {
       "font": "LCD/woff2 vs Regular",
       "check": "8 glyph order is identical",
       "status": "PASS",
-      "detail": "12648 glyphs"
+      "detail": "7224 glyphs"
     },
     {
       "font": "Regular/ttf",

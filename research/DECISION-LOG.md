@@ -2210,11 +2210,13 @@ packed runs, subset truncation, misread input).
   divisor digit shows nothing. A completion token right after `=`, advanced by each of the 280 passes and removed only by the last,
   blocks SEAL until the walk is complete (fail-closed). The "|A| + 8 places only" idea was measured and dropped (slower: 435 against
   421 us). `build_font.py --div-path {serial,grid}`, default serial; grid rebuilds v4-merge80 byte for byte.
-- **Layout rule:** the machine glyphs sit only in HarfBuzz digest blocks (64-ID block mod 64) that no other glyph uses, with empty
-  fillers in between, so lines without a long division skip every serial pass (before: `12+34=` 56 -> 182 us; after 56.7 us; MEASURED).
+- **Layout rule:** the machine glyphs sit only in HarfBuzz digest residues (64-ID block mod 64) that no other glyph uses, so lines
+  without a long division skip every serial pass (before: `12+34=` 56 -> 182 us; after 56.7 us; MEASURED). First done in the lane
+  (`ksgap` fillers), now through the shared v4 layout (`glyph_blocks.py`): register cells `D/C`, other machine glyphs `D/S`. 0 serial
+  passes walk non-division lines or `17/5=`; `D/C` makes `1000/37=` 334 -> 309 us; WOFF2 62,644 B (v3.4 60,192) (MEASURED).
 - **Sanitizer rule:** a large subtable that many passes share is still checked once per pass by HarfBuzz's sanitizer. The 28 Type 8
   slides fitted only 5 full walks (8 required; MEASURED), so the slide is a forward chain lookup calling nested lookups, which the
   sanitizer checks once per walk: 9 walks fit (MEASURED).
-- **Result (MEASURED):** Regular 1,273, Strict 1,274 subtables (cap 1,880 / 1,881); 12,648 glyphs; `1000/37=` 341 us (v3.4 442 in
+- **Result (MEASURED):** Regular 1,273, Strict 1,274 subtables (cap 1,880 / 1,881); 7,224 glyphs; `1000/37=` 341 us (v3.4 442 in
   the same run). Verification in `research/v4-div-serial.md`.
 - **Status:** v4 work in progress, not merged, not released.

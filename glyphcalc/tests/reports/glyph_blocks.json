@@ -1,0 +1,91 @@
+{
+ "checks": 17,
+ "failures": 0,
+ "results": [
+  {
+   "check": "1 no M or D glyph: the natural order, unchanged",
+   "status": "PASS",
+   "detail": "5728 glyphs"
+  },
+  {
+   "check": "1 synthetic plan seed 1",
+   "status": "PASS",
+   "detail": "5728 glyphs -> 5826 IDs, 98 fillers, 2 laps, residues {'F': 30, 'M/P': 6, 'D': 28}"
+  },
+  {
+   "check": "1 synthetic plan seed 2",
+   "status": "PASS",
+   "detail": "3931 glyphs -> 3996 IDs, 65 fillers, 1 laps, residues {'F': 26, 'M': 11, 'D': 7, 'M/P': 20}"
+  },
+  {
+   "check": "1 synthetic plan seed 3",
+   "status": "PASS",
+   "detail": "5858 glyphs -> 6155 IDs, 297 fillers, 2 laps, residues {'F': 17, 'M': 2, 'D': 18, 'M/P': 27}"
+  },
+  {
+   "check": "1 synthetic plan seed 4",
+   "status": "PASS",
+   "detail": "4755 glyphs -> 4847 IDs, 92 fillers, 2 laps, residues {'F': 15, 'M': 27, 'M/P': 9, 'D': 13}"
+  },
+  {
+   "check": "1 synthetic plan seed 5",
+   "status": "PASS",
+   "detail": "6027 glyphs -> 6087 IDs, 60 fillers, 2 laps, residues {'F': 21, 'M': 17, 'M/P': 12, 'D': 14}"
+  },
+  {
+   "check": "1 synthetic plan seed 6",
+   "status": "PASS",
+   "detail": "8255 glyphs -> 8478 IDs, 223 fillers, 3 laps, residues {'F': 21, 'M': 22, 'D': 5, 'M/P': 16}"
+  },
+  {
+   "check": "1 synthetic plan seed 7",
+   "status": "PASS",
+   "detail": "5699 glyphs -> 5762 IDs, 63 fillers, 2 laps, residues {'F': 33, 'M': 11, 'D': 10, 'M/P': 10}"
+  },
+  {
+   "check": "1 synthetic plan seed 8",
+   "status": "PASS",
+   "detail": "5781 glyphs -> 5910 IDs, 129 fillers, 2 laps, residues {'F': 20, 'M': 6, 'D': 21, 'M/P': 17}"
+  },
+  {
+   "check": "2 arranged order: HarfBuzz skips the M and D lookups on an F line",
+   "status": "PASS",
+   "detail": "started [0, 1, 2], skipped [1, 2]; 4392 IDs"
+  },
+  {
+   "check": "2 natural order: the aliasing M or D lookup walks the F line (the check can fail)",
+   "status": "PASS",
+   "detail": "started [0, 1, 2], skipped [1]"
+  },
+  {
+   "check": "3 [Regular] residue partition on the font's glyph IDs",
+   "status": "PASS",
+   "detail": "7224 IDs, glyphs per category {'F': 2819, 'M': 0, 'D': 3991}, residues per category {'D': 4, 'D/C': 31, 'D/S': 4, 'F': 25}, 414 fillers, 2 laps"
+  },
+  {
+   "check": "3 [Strict] residue partition on the font's glyph IDs",
+   "status": "PASS",
+   "detail": "7224 IDs, glyphs per category {'F': 2819, 'M': 0, 'D': 3991}, residues per category {'D': 4, 'D/C': 31, 'D/S': 4, 'F': 25}, 414 fillers, 2 laps"
+  },
+  {
+   "check": "3 [LCD] residue partition on the font's glyph IDs",
+   "status": "PASS",
+   "detail": "7224 IDs, glyphs per category {'F': 2819, 'M': 0, 'D': 3991}, residues per category {'D': 4, 'D/C': 31, 'D/S': 4, 'F': 25}, 414 fillers, 2 laps"
+  },
+  {
+   "check": "4 [Regular] same glyph names and clusters as --glyph-layout natural",
+   "status": "PASS",
+   "detail": "16003 lines x 3 feature sets = 48009 shapings, 0 differ; glyph orders differ: True"
+  },
+  {
+   "check": "4 [Strict] same glyph names and clusters as --glyph-layout natural",
+   "status": "PASS",
+   "detail": "16003 lines x 3 feature sets = 48009 shapings, 0 differ; glyph orders differ: True"
+  },
+  {
+   "check": "4 [LCD] same glyph names and clusters as --glyph-layout natural",
+   "status": "PASS",
+   "detail": "16003 lines x 3 feature sets = 48009 shapings, 0 differ; glyph orders differ: True"
+  }
+ ]
+}

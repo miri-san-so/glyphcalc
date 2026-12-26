@@ -206,10 +206,6 @@ for serial_name in constants.serial_lookups():
 SERIAL_TOKEN_PATTERN = re.compile(r"^kstk\d+$")
 SERIAL_EQ_TAG_PATTERN = re.compile(r"^kdEqT(\d+)$")
 SERIAL_HOLDER_PATTERN = re.compile(r"^kshd[23]_(\d)_\d$")
-# Glyphs only the serial machine writes (they never appear on a line without a 2..20-digit division): register,
-# queue, token, snapshot, comparison and readout glyphs (ks*, the fillers ksgap* included) and the kdc / kdS / kdD /
-# kdfd states.
-SERIAL_MACHINE_PATTERN = re.compile(r"^(ks[a-zA-Z]|kdc\d_[01]$|kdS(b|n|z|\d)$|kdD(ev\d|evZ|pre|post)$|kdfd\d[HPBC]$)")
 SERIAL_COMPARE_PATTERN = re.compile(r"^(kdc\d_[01]|kdS(b|n|z|\d)|kdD(ev\d|evZ|pre|post))$")
 # GDEF of a serial build: B digits, raw / loaded cells, zero slots, quotient and fraction slots and the two blank
 # result positions are ligatures; holders, comparison cells, point, marker and 'r' positions are marks.
@@ -745,45 +741,54 @@ def first_glyph_coverage(subtable):
 
 
 def check_serial_digest(results, label, font, names):
-    """Check 2 (v4 serial builds, D68): HarfBuzz skips a lookup whose coverage digest misses the buffer's, and one
-    part of the digest keys on the 64-ID block mod 64. No serial pass may start at a glyph in a block (mod 64) that
-    holds a glyph outside the serial machine (SERIAL_MACHINE_PATTERN), apart from IDs 128..511 (cmap glyphs of other scripts only,
-    checked by name): so a line without a 2..20-digit division skips every serial pass.
+    """Check 2 (v4 serial builds, D68, on the shared layout glyph_blocks.py): HarfBuzz skips a lookup whose coverage
+    digest misses the buffer's, and one part of the digest keys on the shift-6 residue (64-ID block mod 64). The
+    build's residues are partitioned by category (glyph_blocks.check_partition on the font's own glyph IDs and its
+    <font>.layout.json), and every serial pass starts only at glyphs of category D: so a line without a 2..20-digit
+    division (no D glyph in its buffer) skips every serial pass.
 
     Args:
         results: list collecting results.
-        label: font label.
+        label: font label ("<style>/<source>").
         font: TTFont.
         names: {top-level lookup name: lookup index}.
     """
     try:
         if font_div_path(font) != constants.DIV_PATH_SERIAL:
             return
+        import glyph_blocks  # v4 only
+        style = label.split("/", 1)[0]
+        layout_file = constants.layout_path(artefact_paths(style)["stats"])
+        categories = {}
+        if os.path.exists(layout_file):
+            with open(layout_file, encoding="utf-8") as handle:
+                layout = json.load(handle)
+            for category, glyph_names in layout[constants.LAYOUT_KEY_CATEGORIES].items():
+                categories.update({name: category for name in glyph_names})
         lookups = font[TABLE_GSUB].table.LookupList.Lookup
-        order = font.getGlyphOrder()
-        ids = {name: glyph_id for glyph_id, name in enumerate(order)}
+        order = [constants.internal_glyph_name(glyph) for glyph in font.getGlyphOrder()]
         serial_names = set(constants.serial_lookups())
         starts = {name: set() for name in serial_names}
         for name, index in names.items():
             if name in serial_names:
                 for subtable in inner_subtables(lookups[index]):
-                    starts[name] |= {ids[glyph] for glyph in first_glyph_coverage(subtable)}
-        serial_ids = set().union(*starts.values())
-        pattern = re.compile(constants.SERIAL_DIGEST_TEXT_NAME_PATTERN)
-        text_ids = range(constants.SERIAL_DIGEST_TEXT_FIRST_ID, constants.SERIAL_DIGEST_TEXT_END_ID)
-        text_only = all(pattern.match(constants.internal_glyph_name(order[glyph_id])) for glyph_id in text_ids)
-        other_blocks = {(glyph_id >> constants.SERIAL_DIGEST_BLOCK_BITS) % constants.SERIAL_DIGEST_BLOCKS
-                        for glyph_id, glyph in enumerate(order)
-                        if not SERIAL_MACHINE_PATTERN.match(constants.internal_glyph_name(glyph))
-                        and not (text_only and glyph_id in text_ids)}
-        clashing = sorted(name for name, glyph_ids in starts.items()
-                          if {(glyph_id >> constants.SERIAL_DIGEST_BLOCK_BITS) % constants.SERIAL_DIGEST_BLOCKS
-                              for glyph_id in glyph_ids} & other_blocks)
-        record(results, label, "2 serial digest: no serial pass starts at a glyph in a 64-ID block (mod 64) that "
-               "a glyph outside the serial machine uses (HarfBuzz skips every serial pass on a line without a long division)",
-               not clashing and text_only and len(starts) == len(serial_names),
-               f"{len(serial_names)} serial passes, {len(serial_ids)} start glyphs, other blocks {len(other_blocks)}, "
-               f"text range cmap-only={text_only}, clashing={clashing[:5]}")
+                    starts[name] |= {constants.internal_glyph_name(glyph) for glyph in first_glyph_coverage(subtable)}
+        try:
+            partitioned = glyph_blocks.check_partition(order, categories)
+            shared = ""
+        except RuntimeError as partition_error:
+            partitioned = False
+            shared = str(partition_error)
+        division = constants.LAYOUT_CATEGORY_DIV
+        outside = sorted(name for name, glyphs in starts.items()
+                         if any(glyph_blocks.top_category(glyph_blocks.category_of(categories, glyph)) != division
+                                for glyph in glyphs))
+        record(results, label, "2 serial digest: the residues are partitioned by layout category and every serial pass "
+               "starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
+               bool(categories) and partitioned and not outside and len(starts) == len(serial_names),
+               f"{len(serial_names)} serial passes, {len(set().union(*starts.values()))} start glyphs, "
+               f"{len(categories)} tagged glyphs, partition={partitioned} {shared[:120]}, passes starting outside D="
+               f"{outside[:5]}")
     except Exception as error:
         raise RuntimeError(f"check_serial_digest({label}) failed: {error}") from error
 
