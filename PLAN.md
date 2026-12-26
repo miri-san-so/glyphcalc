@@ -214,6 +214,8 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
                         thesis chapters 5/6 passages
   v4.1 item             speed up the abort-engines sweep: it took 77 min wall on v4.0, mostly truncated_fonts() saving 368 prefix
                         copies per style serially (367 rlig lookups, against 48 in v3.4); build the copies in parallel or cache them
+  v4.1 item             per-pass profile of the x register on 20 x 20 with lookup_time.py (research/artifacts/v4-mul/layout/);
+                        v4.0 has only whole-line timings
   v4.1 item             win back the 8th sanitizer walk (v4.0 has 7, accepted; note: research/artifacts/v4-rc/sanitizer-v41.md): KS_RIPPLE trim (trial-0 trial glyphs, last-subtable
                         identity entries; measured 8 walks on a patched copy, 0 of 100,000 division shapes different) and a
                         possible MUL_ACC entry reduction (MUL_ACC about 804 KB walk work per walk vs 74 KB for MUL_CSA, ESTIMATE)
