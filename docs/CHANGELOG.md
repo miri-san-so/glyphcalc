@@ -30,7 +30,7 @@ Draft. Figures that are not known yet are `{{TODO}}` placeholders.
 ### Running-total register for `×` (D67)
 - **Before:** a grid of |B| rows of 21 cells; a 20 × 20 product was 503 glyphs and took 1,460 µs (1,210 µs in v3.4's own bench).
 - **After:** one row of 41 cells after `=`; a·b_p·10^p is added into it place by place (MUL_LOAD_A, MUL_B_OPEN, then per place MUL_SHIFT_p, MUL_XB_p, MUL_ACC_p; MUL_REG_READ). 62 top-level lookups, 274 subtables in the x lane. A 20 × 20 product is 84 glyphs. Every cell sum is at most 99 (PROVED, D65's carry lemma). The product turns to rods only when every cell is final, so an unfinished register never seals.
-- **Speed (MEASURED, uharfbuzz 15.0):** 20 × 20 1,460 → 325 µs (4.5 times; 262 to 263 µs in the layout gate run), 9 × 9 500 → 132 µs, 4 × 4 231 → 78 µs, 1 × 20 422 → 131 µs, 20 × 1 231 → 99 µs. The rival font Abacus: 533.7 µs on 20 × 20 in the plan-3.5 bench, 651.4 µs in the v4-mul bench at host load about 10 (both MEASURED, different runs) {{TODO: fresh interleaved bench}}.
+- **Speed (MEASURED, uharfbuzz 15.0):** final interleaved bench on the merged build v4-rc cd0286c, load about 6, v3.4 → v4.0: 20 × 20 1,153.5 → 257.5 µs (4.5 times), 9 × 9 402.2 → 107.9, 4 × 4 186.5 → 63.2, 1 × 20 319.5 → 99.7, 20 × 1 181.6 → 78.1. The rival Abacus 4.001 on 20 × 20: 510.0 µs, so v4.0 is 2.0 times faster. v4.0 is faster than the rival on every `×` and `+` / `-` case and on divisions with divisors up to 10 digits; the rival is faster on 20-digit by 20-digit division (515 against 670 µs plain, 509 against 608 µs with `ss02`). Table: `docs/releases/v4.0.md`.
 - **Same output as v3.4:** check4 4,164,991 `mul-equal` lines and 151,350 `regression` lines, 0 differ, 0 wrong (MEASURED).
 - **Flag:** `--mul-grid {register,ripple,csa}`, default `register`; `ripple` rebuilds v3.4's grid, `csa` v3.3's.
 - **Limits:** op share of `×` on HarfBuzz 2.6.4 38.02% on 20 × 20 nines (v3.4 17.03%), 14.2.1 6.90% (v3.4 36.62%) (MEASURED).
@@ -45,7 +45,7 @@ Draft. Figures that are not known yet are `{{TODO}}` placeholders.
 - **After:** divisors of 2 to 20 digits run on one register of |B| + 1 cells over 28 places (20 integer, 8 fraction). 2 to 3 digits show v3.4's display; 4 to 20 digits show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker, with no repetend bars; `ss02` shows `q r rem`; an all-zero divisor shows `E`; more than 20 typed digits show nothing. HarfBuzz 2.6.4 computes them too (RT12: 3,502 lines per style, all correct).
 - **Fail-closed:** a completion token after `=` blocks SEAL until all 280 passes have run.
 - **Size:** subtables 1,921 → 1,609 on the division lane alone; glyph IDs 12,648 there, because the machine glyphs sit only in digest blocks no other glyph uses (MEASURED).
-- **Speed:** {{TODO: final division speed table}}. Interim, on `v4-div` (MEASURED): `1000/37=` 464 → 421 µs.
+- **Speed (MEASURED, final bench):** 20 / 3 digits 1,284.8 → 408.1 µs, 3 / 2 digits 459.5 → 325.0 µs, 20 / 1 unchanged (53.3 → 53.7); 10 / 5, 20 / 4, 20 / 10 and 20 / 20 digits, where v3.4 shows no result, take 339.0, 322.5, 476.8 and 670.3 µs.
 - **Flag:** `--div-path {serial,grid}`, default `serial`.
 
 ### Test infrastructure

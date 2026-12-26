@@ -217,6 +217,8 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
   v4.1 item             win back the 8th sanitizer walk (v4.0 has 7, accepted): KS_RIPPLE trim (trial-0 trial glyphs, last-subtable
                         identity entries; measured 8 walks on a patched copy, 0 of 100,000 division shapes different) and a
                         possible MUL_ACC entry reduction (MUL_ACC about 804 KB walk work per walk vs 74 KB for MUL_CSA, ESTIMATE)
+  v4.1 idea             long-divisor speed: the rival is faster on 20-digit by 20-digit division (515 against 670 µs plain,
+                        509 against 608 µs with ss02); look at divisors over about 15 digits
   future                precedence, brackets, DirectWrite study, multi-board fallback
 ```
 
