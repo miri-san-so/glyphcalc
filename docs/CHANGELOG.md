@@ -33,7 +33,7 @@ Released 2026-12-26 (tag `v4.0`).
 - **Speed (MEASURED, uharfbuzz 15.0):** final interleaved bench on the merged build v4-rc cd0286c, load about 6, v3.4 → v4.0: 20 × 20 1,153.5 → 257.5 µs (4.5 times), 9 × 9 402.2 → 107.9, 4 × 4 186.5 → 63.2, 1 × 20 319.5 → 99.7, 20 × 1 181.6 → 78.1. The rival Abacus 4.001 on 20 × 20: 510.0 µs, so v4.0 is 2.0 times faster. v4.0 is faster than the rival on every `×` and `+` / `-` case and on divisions with divisors up to 10 digits; the rival is faster on 20-digit by 20-digit division (515 against 670 µs plain, 509 against 608 µs with `ss02`). Table: `docs/releases/v4.0.md`.
 - **Same output as v3.4:** check4 4,164,991 `mul-equal` lines and 151,350 `regression` lines, 0 differ, 0 wrong (MEASURED).
 - **Flag:** `--mul-grid {register,ripple,csa}`, default `register`; `ripple` rebuilds v3.4's grid, `csa` v3.3's.
-- **Limits:** op share of `×` on HarfBuzz 2.6.4 38.02% on 20 × 20 nines (v3.4 17.03%), 14.2.1 6.90% (v3.4 36.62%) (MEASURED).
+- **Limits:** op share of `×` on HarfBuzz 2.6.4 38.02% on 20 × 20 nines (v3.4 8.50% on the same method), 14.2.1 3.90% (v3.4 36.62%) (MEASURED, RT12 addendum).
 
 ### Shared glyph-ID layout (`glyph_blocks.py`)
 - **Before:** the register's glyph IDs shared HarfBuzz digest residues with digits, `+` and `=`, so 19 register lookups walked every `+` line and 61 every grid division (MEASURED).
