@@ -51,6 +51,89 @@ FIXED_DIVISORS = ("0", "00", "000", "007", "010", "001", "099", "100", "999", "2
                   "11", "12", "16", "25", "37", "64", "97", "99", "101", "125", "333", "500")
 
 
+GLYPH_IDS_SUFFIX = ".glyphids.json"
+DISPLAY_SUFFIX = ".display.json"
+_MAP_CACHE = {}
+
+
+def build_dirs_of(ttf_path):
+    """Return the directories that may hold a font's build maps, in order: beside the font, ../build of its
+    directory, build/ beside it, and $GLYPHCALC_REPO/glyphcalc/build.
+
+    Args:
+        ttf_path: path of the TTF.
+    """
+    try:
+        folder = os.path.dirname(os.path.abspath(ttf_path))
+        dirs = [folder, os.path.join(folder, "..", "build"), os.path.join(folder, "build")]
+        repo = os.environ.get(repo_location.ENV_REPO)
+        if repo:
+            dirs.append(os.path.join(repo, "glyphcalc", "build"))
+        return [os.path.abspath(path) for path in dirs]
+    except Exception as error:
+        raise RuntimeError(f"build_dirs_of failed: {error}") from error
+
+
+def find_build_maps(ttf_path):
+    """Return (glyph-ID map path, display map path) of a font: the first directory whose glyph-ID map has exactly the
+    font's glyph count (a map of another build with the same file name is never accepted). Raises when none matches.
+
+    Args:
+        ttf_path: path of the TTF.
+    """
+    try:
+        key = os.path.abspath(ttf_path)
+        if key in _MAP_CACHE:
+            return _MAP_CACHE[key]
+        import json
+        base = os.path.splitext(os.path.basename(ttf_path))[0]
+        count = constants.font_glyph_count(ttf_path)
+        tried = []
+        for folder in build_dirs_of(ttf_path):
+            ids_path = os.path.join(folder, base + GLYPH_IDS_SUFFIX)
+            if not os.path.exists(ids_path):
+                continue
+            with open(ids_path, encoding="utf-8") as handle:
+                names = json.load(handle)[constants.GLYPH_IDS_KEY]
+            if len(names) != count:
+                tried.append(f"{ids_path} has {len(names)} glyphs, the font {count}")
+                continue
+            display_path = os.path.join(folder, base + DISPLAY_SUFFIX)
+            if not os.path.exists(display_path):
+                tried.append(f"{ids_path} matches but {display_path} is missing")
+                continue
+            _MAP_CACHE[key] = (ids_path, display_path)
+            return _MAP_CACHE[key]
+        raise RuntimeError(f"no glyph-ID map with {count} glyphs and display map for {ttf_path} (set "
+                           f"{repo_location.ENV_REPO} or put the maps beside the font or in ../build); rejected: {tried}")
+    except Exception as error:
+        raise RuntimeError(f"find_build_maps({ttf_path}) failed: {error}") from error
+
+
+_ORIGINAL_LOAD_IDS = constants.load_glyph_id_names
+
+
+def strict_load_glyph_id_names(font_path):
+    """Replacement for constants.load_glyph_id_names: the glyph-ID map whose glyph count equals the font's, searched in
+    build_dirs_of order; an error (never None, never post names) when the font has no such map.
+
+    Args:
+        font_path: path of the font.
+    """
+    try:
+        if not isinstance(font_path, (str, os.PathLike)) or not os.path.exists(os.fspath(font_path)):
+            return _ORIGINAL_LOAD_IDS(font_path)
+        import json
+        ids_path = find_build_maps(os.fspath(font_path))[0]
+        with open(ids_path, encoding="utf-8") as handle:
+            return json.load(handle)[constants.GLYPH_IDS_KEY]
+    except Exception as error:
+        raise RuntimeError(f"strict_load_glyph_id_names({font_path}) failed: {error}") from error
+
+
+constants.load_glyph_id_names = strict_load_glyph_id_names
+
+
 def log_line(message):
     """Return a message with a timestamp prefix.
 
@@ -97,10 +180,7 @@ def resolve_fontset(path):
                         candidates.append((style, ttf))
                         break
         for style, ttf in candidates:
-            display = check_lib.find_sibling(ttf, check_lib.DISPLAY_PATTERN, style)
-            glyph_ids = check_lib.find_sibling(ttf, check_lib.GLYPH_IDS_PATTERN, style)
-            if display is None:
-                raise RuntimeError(f"no display map found for {ttf}")
+            glyph_ids, display = find_build_maps(ttf)
             found[style] = {"ttf": os.path.abspath(ttf), "display": display, "glyph_ids": glyph_ids}
         if not found:
             raise RuntimeError(f"no GlyphCalc-<style>.ttf under {path}")
