@@ -17,7 +17,7 @@ Labels: **MEASURED** = run on this branch's fonts on this Mac. **PROVED** = argu
 | Same output? | **Yes, on every line checked.** check4 mul-equal 4,164,991 lines and regression 151,350 lines against the v3.4 fonts (Regular and Strict, plain, ss01 and ss02): 0 differ, 0 wrong (MEASURED). |
 | Faster? | **20 × 20: 4.5 times faster** (1,460 → 325 µs); 4 × 4 3.0×, 9 × 9 3.8×, 1 × 20 3.2×, 20 × 1 2.3× (MEASURED, §6). With the shared glyph-ID layout (§6.1) every non-`×` line is within −5% to +1% of v3.4 and no register lookup walks it (MEASURED). |
 | Subtables | x lane **274** (budget 310). Regular 1,921 → **2,033**, Strict 1,922 → **2,034** (limit 2,048: still 8 sanitizer walks, 12.5%). |
-| Glyphs | 3,970 → **6,542** (+2,572: the register's cell families, §3) plus 194 layout fillers = 6,736 IDs. TTF 497,144 → 550,928 B, WOFF2 59,984 → 64,092 B (Regular; 63,400 B without the layout). |
+| Glyphs | 3,970 → **6,542** (+2,572: the register's cell families, §3) plus 890 layout fillers = 7,432 IDs. TTF 497,144 → 573,464 B, WOFF2 59,984 → 64,772 B (Regular; 63,400 B without the layout). |
 | Fail-closed | test_abort_safety WRONG 0 (both styles); cut4 on five engines: 400,849 cuts, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK (MEASURED, §4). |
 | Old grid | `--mul-grid ripple` rebuilds the v4-merge80 Regular and Strict TTF and FEA **byte for byte** (MEASURED with `cmp`, `SOURCE_DATE_EPOCH=1798000000`). `--mul-grid csa --variant-name X` still builds v3.3's grid. |
 
@@ -83,13 +83,14 @@ MUL_SHIFT_* 19, MUL_REG_READ 1, nested lookups 20 (20 lookups after compaction):
 
 | font | glyphs | lookups / top-level | subtables | GSUB | TTF | WOFF2 |
 |---|---|---|---|---|---|---|
-| Regular | 6,736 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 322,180 B (325,850 B) | 550,928 B (497,144 B) | 64,092 B (59,984 B) |
-| Strict | 6,736 (3,970) | 167 / 112 (109 / 54) | 2,034 (1,922) | 325,518 B (328,832 B) | 554,304 B (500,160 B) | 64,400 B (59,756 B) |
-| LCD | 6,736 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 322,180 B | 551,496 B (497,712 B) | 64,420 B (59,624 B) |
+| Regular | 7,432 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 323,328 B (325,850 B) | 573,464 B (497,144 B) | 64,772 B (59,984 B) |
+| Strict | 7,432 (3,970) | 167 / 112 (109 / 54) | 2,034 (1,922) | 326,660 B (328,832 B) | 576,832 B (500,160 B) | 65,168 B (59,756 B) |
+| LCD | 7,432 (3,970) | 167 / 112 (109 / 54) | 2,033 (1,921) | 323,328 B | 574,032 B (497,712 B) | 65,020 B (59,624 B) |
 
-(v4-merge80 in brackets.) 6,736 = 6,542 glyphs + 194 empty layout fillers (§6.1). `--glyph-layout natural` builds the 6,542-glyph
+(v4-merge80 in brackets.) 7,432 = 6,542 glyphs + 890 empty layout fillers (§6.1). `--glyph-layout natural` builds the 6,542-glyph
 order without them (Regular GSUB 321,570 B, TTF 552,312 B, WOFF2 63,400 B; byte for byte v4-mul 0474ca0): the layout costs
-WOFF2 +692 B Regular, +652 B Strict, +452 B LCD, and GSUB +610 B (+966 B Strict). The new glyphs are the cell families: `mM` 100, `mP` and `mL` 1,000 each, `mC` 1,000, `mK` 100,
+WOFF2 +1,372 B Regular, +1,420 B Strict, +1,052 B LCD, and GSUB +1,758 B (+2,108 B Strict). Before F/S (§6.1) it was 6,736 IDs
+(194 fillers) and +692 B of WOFF2. The new glyphs are the cell families: `mM` 100, `mP` and `mL` 1,000 each, `mC` 1,000, `mK` 100,
 `mF` 10, `mBo` / `mBd` 20, plus `mZ`, `mBL`, `mBLT`, `mEND`, `eqXV`; the grid's `xf`, `xs`, `topX`, `rodX` and `ovfX` are not made.
 GSUB is 4,280 B smaller. Room under the 2,048 budget: 15 (Strict 14), from 127 / 126.
 
@@ -113,7 +114,7 @@ Logs: `research/artifacts/v4-mul/layout/`.
 | op share of `×`, worst line (rt4probe, unlimited budget, 800 length-pair lines + packed lines) | 2.6.4 **38.02%** (20 × 20 nines; v3.4 17.03%), 3.4.0 / 8.0.0 / 11.0.0 2.38%, 14.2.1 **6.90%** (six packed `9×9=`; v3.4 36.62%), 15.2.0 0.54% |
 | test_coverage | PASS both styles: 374,306 / 374,306 reachable mappings observed, 293,005 proven unreachable of 667,311 defined, 0 reachability failures, 0 wrong, 0 aborted (Regular 133,992 lines, 5,135 s; Strict 134,021 lines, 4,935 s). The register's share: 359,466 reachable, 287,908 claimed, of 647,374. v3.4: 19,392 / 19,392 of 26,289 on 115,603 lines |
 | `--mul-grid ripple` rebuild | Regular, Strict and LCD TTF, WOFF2 and FEA identical to v4-merge80 19596c7 (`cmp`; no lane, so no layout) |
-| test_glyph_blocks | 17 / 17: the residue partition on the font's IDs, 194 fillers as planned, and the same glyph names and clusters as `--glyph-layout natural` on 16,003 lines × plain, ss01, ss02 (48,009 shapings per style, 0 differ) |
+| test_glyph_blocks | 20 / 20 (`--natural-dir`, `--baseline-dir` v3.4; peak RSS 224 MB): the residue partition on the font's IDs, 890 fillers as planned, the same glyph names and clusters as `--glyph-layout natural` on 16,003 lines × plain, ss01, ss02 (48,009 shapings per style, 0 differ), and on prose the walk set of v3.4 (check 5) |
 
 On 2.6.4 to 11.x nested calls count against the budget, and the register makes |A|+2 of them in each SHIFT and |A|+1 in each
 XB, so its worst share there is higher than the grid's (which made none); 38% stays under the prototype's 50% gate. On 12 and
@@ -207,6 +208,14 @@ product cells `mP* mL*` are a sub-category `M/P`. The one-digit division and the
 wildcard (`pad aV* | opV_x mBL mBLT eqX`) one ID range. Result: 6,736 IDs (194 fillers), 2 laps, residues F 16 / M 11 /
 M/P 17 / D 20.
 
+**F/S (v4-layout 7369ebd):** that layout put the front end's states on the letters' residues, so `a`×400 walked CONFIRM,
+PAD, FETCH_1..4, NORMALIZE and ZEROS: 103 µs against v3.4's 25, `hello world` 5.7 against 1.5 (the lead's MEASURED
+table). Every untagged glyph that plain text never carries is now `F/S`: 7,432 IDs (890 fillers), residues F 5 / F/S 15 /
+M 16 / M/P 16 / D 12. Prose walks exactly v3.4's lookups (test_glyph_blocks check 5). MEASURED against v3.4 (time_ops,
+two runs): fox ×10 +0%, `a`×400 +4% to +5%, `hello world` +7% to +10% (+0.15 µs); calculator lines −7% to +3%; `7*5=`
+−61%. The prose overhead is the skip check of the 58 extra top-level lookups, not the layout (research/v4-glyph-blocks.md
+§2). The table below is the run before F/S. check4 mul-equal and regression on the F/S build: 0 differ, 0 wrong.
+
 Why `M/P` (MEASURED and emulated): with M as one category, the 2,000 cells covered all 28 M residues. Inside each walked
 MUL_ACC (10 subtables, the same coverage), HarfBuzz checks every buffer glyph against the lookup's and each subtable's digest
 before the coverage search. `mZ` and the other register glyphs then passed those checks: 9,777 subtable checks on `7*5=`
@@ -250,7 +259,7 @@ times cheaper than the grid on long products.
 
 - 15 (Strict 14) subtables of room under 2,048 is thin. The division replacement (D68) is expected to free the KDIV
   subtables (INFERRED from its plan); until it lands, any new subtable needs a matching saving.
-- The register adds 2,572 glyphs and about 3.4 KB of WOFF2; the shared layout adds 194 fillers and 0.7 KB (§3, §6.1).
+- The register adds 2,572 glyphs and about 3.4 KB of WOFF2; the shared layout adds 890 fillers and 1.4 KB (§3, §6.1).
 - The combined v4 font (this register plus D68's serial division on the same layout) is ESTIMATED at about 9,400 glyphs,
   9,600 to 9,850 IDs in 3 laps and 66.8 to 67.5 KB of WOFF2 (+6.6 to +7.3 KB over v3.4's 60,192 B). It is re-measured when
   the two lanes are merged; any big D family whose lookups walk with other D glyphs needs a sub-category like M/P.

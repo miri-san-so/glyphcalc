@@ -2235,10 +2235,14 @@ packed runs, subset truncation, misread input).
     glyphs shared shift-6 residues ((ID >> 6) & 63) with the front-end glyphs, so 19 register lookups walked every `+` line and 61
     walked `1000/37=`.
   - **With the shared glyph-ID layout** (`glyph_blocks.py`, branch `v4-layout`, research/v4-glyph-blocks.md; merged here):
-    - The ×-only glyphs are M, MUL_ACC's 2,000 product cells the sub-category M/P, and the division glyphs D, giving 6,736 IDs
-      (194 fillers) and WOFF2 64,092 B (+692 B).
-    - MEASURED: no register lookup walks any of 16 non-`×` lines. time_ops against the v3.4 release fonts is −5% to +1% on every
-      non-`×` line (`1000/37=` 448 -> 445 µs, `129+871=` 69 -> 69), and the `×` lines are unchanged.
+    - The ×-only glyphs are M, MUL_ACC's 2,000 product cells the sub-category M/P, the division glyphs D, and (v4-layout
+      7369ebd) the front end's states F/S, apart from the text glyphs in F. 7,432 IDs (890 fillers), WOFF2 64,772 B (+1,372 B
+      over the natural order). Before F/S: 6,736 IDs and +692 B, but prose was 4 times slower (`a`×400 25 -> 103 µs).
+    - MEASURED: no register lookup walks any of 20 non-`×` lines, and prose walks exactly v3.4's lookups. time_ops against
+      the v3.4 release fonts: calculator lines −7% to +3% (`1000/37=` 438 -> 444 µs, `129+871=` 67 -> 68), `7*5=` −61%,
+      fox ×10 +0%, `a`×400 +4% to +5% (+1 µs), `hello world` +7% to +10% (+0.15 µs). The prose overhead is the skip check
+      of 58 more top-level lookups (v4-merge80 plus 58 skipped dummy lookups: +6.6% and +3.9%), so the gate is the exact
+      walk set plus at most about 3 µs per line (research/v4-glyph-blocks.md §2).
     - Same output: check4 mul-equal and regression 0 differ, and 48,009 shapings per style identical to `--glyph-layout natural`.
     - Without M/P, MUL_ACC's per-glyph digest checks made `7*5=` 88 µs against 46 (MEASURED).
     - Re-run on the layout build (MEASURED): test_invariants 384 / 384 (8 sanitizer walks), test_harfbuzz 471,988 / 472,033
