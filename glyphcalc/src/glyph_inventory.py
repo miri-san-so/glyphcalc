@@ -1311,6 +1311,33 @@ def division_layout_categories(names, marks):
         raise RuntimeError(f"division_layout_categories failed: {error}") from error
 
 
+def layout_text_glyphs():
+    """Return the glyphs a plain, non-computing run of text carries (they stay in category F): .notdef, every cmap
+    target and the space-run states (MEASURED with the message callback on prose, punctuation, other scripts, marks,
+    default ignorables and non-computing digits in plain, ss01 and ss02: nothing else enters such a buffer)."""
+    try:
+        return {constants.NOTDEF} | set(constants.CMAP_ENTRIES.values()) | set(constants.SPACE_STATE_GLYPHS)
+    except Exception as error:
+        raise RuntimeError(f"layout_text_glyphs failed: {error}") from error
+
+
+def front_state_categories(names, categories):
+    """Return {name: F/S} for the untagged glyphs that are not text glyphs: the front end's internal states. With
+    residues of their own, a lookup that reads only such states is skipped on prose, as in v3.4's natural order
+    (research/v4-glyph-blocks.md section 2).
+
+    Args:
+        names: glyph names in natural order.
+        categories: {name: category} of the tagged glyphs.
+    """
+    try:
+        text_glyphs = layout_text_glyphs()
+        return {name: constants.LAYOUT_FRONT_STATE for name in names
+                if name not in categories and name not in text_glyphs}
+    except Exception as error:
+        raise RuntimeError(f"front_state_categories failed: {error}") from error
+
+
 def layout_protected(names, marks):
     """Return the name spans no layout cut may split: the + - frame, pad aV*, the one-digit division block, the
     back end and the grid block.
@@ -1355,6 +1382,7 @@ def layout_inventory(inventory, marks):
             return inventory
         division = division_layout_categories(names, marks)
         categories = dict(division, **categories)
+        categories = dict(front_state_categories(names, categories), **categories)
         constants.LAYOUT_STATE["categories"] = categories
         if constants.LAYOUT_STATE["mode"] == constants.LAYOUT_MODE_NATURAL:
             return inventory

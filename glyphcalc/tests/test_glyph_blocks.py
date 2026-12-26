@@ -19,6 +19,10 @@ Checks:
   4. Same output (with --natural-dir, fonts built with --glyph-layout natural): every line of a corpus
      (exhaustive small operands for each operator, random 1..N-digit operands, chains, decimals, prose and
      malformed lines), plain, ss01 and ss02, shapes to the same glyph names and clusters in both fonts.
+  5. Prose walks (with --baseline-dir, a v3.4 or v4-merge80 build in --output-dir layout): on lines that compute
+     nothing, HarfBuzz walks (message callback; top-level lookups by name, from each build's stats) the same
+     lookups as the baseline on `hello world`, 400 letters and the fox sentence, and no lookup the baseline skips
+     on the other prose lines, plain, ss01 and ss02.
 Exits with status 1 on any failure.
 """
 
@@ -53,6 +57,10 @@ LOOKUP_M = "LM"
 LOOKUP_D = "LD"
 MESSAGE_START = "start lookup"
 MESSAGE_SKIPPED = "skipped lookup"
+PROSE_GATE_LINES = ("hello world", "a" * 400, "The quick brown fox jumps over the lazy dog. " * 10)
+PROSE_LINES = PROSE_GATE_LINES + ("Lorem ipsum, dolor sit amet!",
+               "\u00dcber stra\u00dfe na\u00efve caf\u00e9 \u2014 \u201cquotes\u201d (a) [b] {c}", "\u041f\u0440\u0438\u0432\u0435\u0442 \u043c\u0438\u0440",
+               "tab\there  two  spaces", "e\u0301 a\u0308 zero\u200bwidth")
 FEATURE_SETS = ({}, {"ss01": True}, {"ss02": True})
 EXHAUSTIVE_LIMIT = 40
 RANDOM_LINES_PER_OPERATOR = 600
@@ -78,6 +86,8 @@ def parse_arguments(argv=None):
                             help="fonts built with --output-dir DIR (default: fonts/ and build/)")
         parser.add_argument("--natural-dir", default=None,
                             help="the same build with --glyph-layout natural (check 4; skipped without it)")
+        parser.add_argument("--baseline-dir", default=None,
+                            help="a v3.4 or v4-merge80 build in --output-dir layout (check 5; skipped without it)")
         parser.add_argument("--report", default=REPORT_PATH, help="report path (default %(default)s)")
         return parser.parse_args(argv)
     except Exception as error:
@@ -513,6 +523,98 @@ def check_same_output(results, font_dir, natural_dir):
         raise RuntimeError(f"check_same_output failed: {error}") from error
 
 
+# ---------------------------------------------------------------------------
+# 5. Prose walks the baseline's lookups
+# ---------------------------------------------------------------------------
+def top_level_names(paths):
+    """Return {lookup index: top-level lookup name} of a build: the feature lookups in index order are the stats'
+    rule_counts_top_level keys in order.
+
+    Args:
+        paths: build_paths of one style.
+    """
+    try:
+        font = testlib.open_font(paths["ttf"])
+        indexes = sorted({index for record in font["GSUB"].table.FeatureList.FeatureRecord
+                          for index in record.Feature.LookupListIndex})
+        names = list(load_json(paths["stats"])["rule_counts_top_level"])
+        if len(names) != len(indexes):
+            raise ValueError(f"{len(indexes)} feature lookups but {len(names)} top-level names")
+        return dict(zip(indexes, names))
+    except Exception as error:
+        raise RuntimeError(f"top_level_names failed: {error}") from error
+
+
+def walked_lookups(paths, text, features):
+    """Return the names of the top-level lookups HarfBuzz walks (starts and does not skip) shaping text.
+
+    Args:
+        paths: build_paths of one style.
+        text: the line.
+        features: uharfbuzz feature dict.
+    """
+    try:
+        import uharfbuzz
+        names = top_level_names(paths)
+        font = uharfbuzz.Font(uharfbuzz.Face(uharfbuzz.Blob.from_file_path(paths["ttf"])))
+        buffer = uharfbuzz.Buffer()
+        buffer.add_str(text)
+        buffer.guess_segment_properties()
+        events = []
+
+        def on_message(message):
+            """Record lookup starts and digest skips."""
+            try:
+                if message.startswith(MESSAGE_START):
+                    events.append([int(message.split()[2]), False])
+                elif message.startswith(MESSAGE_SKIPPED) and events:
+                    events[-1][1] = True
+                return True
+            except Exception:
+                return True
+
+        buffer.set_message_func(on_message)
+        uharfbuzz.shape(font, buffer, features)
+        return sorted({names.get(index, str(index)) for index, skipped in events if not skipped})
+    except Exception as error:
+        raise RuntimeError(f"walked_lookups failed: {error}") from error
+
+
+def check_prose_walks(results, font_dir, baseline_dir):
+    """Check 5 on every style present in both directories.
+
+    Args:
+        results: list collecting results.
+        font_dir: the build under test (None: fonts/).
+        baseline_dir: the baseline build.
+    """
+    try:
+        for style in STYLES:
+            paths = build_paths(font_dir, style)
+            baseline = build_paths(baseline_dir, style)
+            if not (os.path.exists(paths["ttf"]) and os.path.exists(baseline["ttf"])):
+                continue
+            differences = []
+            sample = {}
+            for text in PROSE_LINES:
+                typed = (constants.CHAR_EQUAL + text) if style == constants.STYLE_STRICT else text
+                for features in FEATURE_SETS:
+                    walked = walked_lookups(paths, typed, features)
+                    expected = walked_lookups(baseline, typed, features)
+                    sample.setdefault(text[:12], walked)
+                    # gate lines: the same walk set; the rest: no lookup the baseline skips (the baseline's natural
+                    # order can alias on accented letters, so the layout may walk fewer)
+                    exact = text in PROSE_GATE_LINES
+                    if (walked != expected) if exact else not set(walked) <= set(expected):
+                        differences.append((text[:20], sorted(features), walked, expected))
+            record(results, f"5 [{style}] prose walks the baseline's lookups", not differences,
+                   f"{len(PROSE_LINES)} lines x {len(FEATURE_SETS)} feature sets ({len(PROSE_GATE_LINES)} must match "
+                   f"exactly, the rest walk a subset); walked {sample}"
+                   + (f"; first differences {differences[:2]}" if differences else ""))
+    except Exception as error:
+        raise RuntimeError(f"check_prose_walks failed: {error}") from error
+
+
 def main(argv=None):
     """Run every check, write the report, return 1 on any failure.
 
@@ -529,6 +631,10 @@ def main(argv=None):
             check_same_output(results, arguments.font_dir, arguments.natural_dir)
         else:
             print("SKIP 4 same output: no --natural-dir")
+        if arguments.baseline_dir:
+            check_prose_walks(results, arguments.font_dir, arguments.baseline_dir)
+        else:
+            print("SKIP 5 prose walks: no --baseline-dir")
         failures = [result for result in results if result["status"] == STATUS_FAIL]
         os.makedirs(os.path.dirname(os.path.abspath(arguments.report)), exist_ok=True)
         with open(arguments.report, "w", encoding="utf-8") as report_file:

@@ -77,6 +77,27 @@ planner gives each label residues of its own (Regular: 2 laps, F 25, D 4, D/S 4,
 `build/*.stats.json`). `test_invariants` check 2 "serial digest" now checks the partition (`glyph_blocks.check_partition` on the font's
 own IDs and `<font>.layout.json`) and that every serial pass starts only at D glyphs.
 
+Re-merge of the fixed layout (v4-layout `53fb99c`, F/S: front-end state glyphs get residues of their own; MEASURED, Regular):
+2 laps, residues F 5, F/S 18, D 8, D/S 8, D/C 25, 158 fillers; 6,968 glyphs; WOFF2 Regular 62,588 B, Strict 62,672 B (v3.4 60,192);
+subtables 1,273 / 1,274.
+
+- Serial passes walking: 0 on every non-division line above and on `17/5=`; 280 on `1000/37=` and `1000/123=`.
+- Walk set by name (`research/artifacts/v4-div/check/walk_set.py`, against v3.4): `hello world`, `a` x 400 and fox x 10 walk exactly
+  v3.4's lookups. `Total: 12 items, 3 left.` walks 3 of v3.4's 12 (a subset). `129+871=` and `2+3+4=` walk CLOSURE and MUL_READ
+  besides v3.4's; `1.5+2=` and the 20-digit `-` walk MUL_READ instead of REMAINDER; `7*5=` walks 15 of v3.4's 19; `17/5=` walks
+  MUL_CSA and MUL_FILL_A0 instead of CLOSURE. (v4-merge80 gives the same differences: they come from the layout, not the serial path.)
+- Absolute time against v3.4 (medians of 2,001 interleaved shapings): `hello world` +0.54 us, `Total: ...` -0.29, `17/5=` +0.33,
+  `1.5+2=` +2.75, `129+871=` +3.37, `2+3+4=` +3.54, the 20-digit `-` +5.67, `7*5=` +8.92 us. `da17dc3` (in-lane placement, the same
+  lookups): +0.5, +0.5, +0.6, +1.0, +1.3, +0.8, +2.0, +0.7 us. time_ops.py: `a` x 400 +6% / +2% (v3.4 / v4-merge80 baseline), fox x 10
+  +3% / +1%; `1000/37=` -35%, `1000/123=` -31%.
+- Why `7*5=` and the + - lines lost 2..8 us against `da17dc3`: per-glyph digest checks inside walked lookups (proto-mul's
+  `false_pass.py`, emulated): subtable false passes `129+871=` 89 -> 1,628, `7*5=` 81 -> 1,298, 20-digit `-` 2,827 (v3.4 49). Almost
+  all are F/S glyphs passing the subtable digests of FETCH_2..4 and NORMALIZE: `hpad1` / `hpad2` / `padH` on `129+871=`, `rodX` on
+  `7*5=` (1,160 of 1,298). F/S has 18 residues here (D takes 41), so those front-end families share residues with FETCH's subtable
+  coverage. A layout matter (proto-mul's planner), not a serial-path one: splitting `rodX` and the `hpad` family off F/S, or more laps,
+  would be the candidates.
+- `test_glyph_blocks --natural-dir` (natural build of the same commit): 17 / 17, 0 differ on 48,009 shapings per style.
+
 Layout gates (MEASURED, Regular unless marked):
 
 - Serial passes that walk the buffer (message callback, `research/artifacts/v4-div/check/serial_walkers.py`): 0 on `129+871=`,
