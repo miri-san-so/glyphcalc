@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
 <title>How GlyphCalc computes</title>
-<meta name="claude:search" content="An interactive explainer of GlyphCalc, an OpenType font that does arithmetic while text is shaped: type 129+871= and the font itself draws 1000. You type sums into a live box, step through the font's 23 substitution lookups on real glyph streams, watch carries ripple along abacus rods, fill a multiplication grid and cut the engine's budget to see why it never shows a wrong answer. Black and white type-specimen look with one red accent and a reading-level slider from Age 5 to PhD. Also: font calculator, GSUB arithmetic explainer.">
+<meta name="claude:search" content="An interactive explainer of GlyphCalc, an OpenType font that does arithmetic while text is shaped: type 129+871= and the font itself draws 1000. You type sums into a live box, step through the font's {{RLIG_COUNT}} substitution lookups on real glyph streams, watch carries ripple along abacus rods, step through the multiplication register and cut the engine's budget to see why it never shows a wrong answer. Black and white type-specimen look with one red accent and a reading-level slider from Age 5 to PhD. Also: font calculator, GSUB arithmetic explainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -173,7 +173,7 @@ section.sec { border-top: 1px solid var(--rule); padding: 56px 0 60px; }
 .drawn { font-family: var(--gc); font-size: 40px; line-height: 1.3; white-space: pre; word-break: keep-all; font-synthesis: none; unicode-bidi: isolate; }
 
 /* section 3: pipeline tiles */
-.lookup-strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
+.lookup-strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; max-height: 190px; overflow-y: auto; }
 .lk-pill { font-family: var(--mono); font-size: 13px; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--rule); color: var(--faint); white-space: nowrap; }
 .lk-pill.done { color: var(--ink); border-color: var(--ink); }
 .lk-pill.now { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

@@ -141,13 +141,35 @@ GLOSSARY = [
     ("da<v>", r"^da\d$", "Division: copy of A digit v.", "operand-read"),
     ("q<d>_<r>_<v>", r"^q\d_\d_\d$", "Division: quotient digit v by divisor d with running remainder r.", "rod"),
     ("bq", r"^bq$", "Blank rod, or a blanked leading result digit (GDEF ligature, SEAL skips it).", "blank"),
-    ("bx<K><v>", r"^bx[LMTU]\d$", "Multiplication: confirmed B digit v heading a grid row of kind K (L low, M middle, T top, U single).", "grid"),
-    ("xb<kind><b>", r"^xb(Lb|Lt|Mb|Mt|T|U)\d$", "Multiplication: blank grid cell inserted by PAD with multiplier digit b baked in.", "grid"),
-    ("xf<R|Q|P>_<a>_<b>", r"^xf[RQP]_\d_\d$", "Multiplication: filled cell that knows A digit a and B digit b (R body, Q tail, P top row).", "grid"),
-    ("xs<R|Q|P>_<low>_<high>", r"^xs[RQP]_\d_\d$", "Multiplication: a cell after MUL_CSA (v3.4): its final digit (low) and the carry it passed to the cell on its left (high). The top row ends as xsP cells.", "grid"),
+    ("bx<K><v>", r"^bx[LMTU]\d$", "Multiplication: confirmed B digit v (v4.0: the front end only; MUL_B_OPEN turns them into mBo).", "grid"),
+    ("eqXV", r"^eqXV$", "Multiplication: the '=' once every register cell is final (MUL_REG_READ); SEAL only seals next to it.", "frame"),
+    ("mBo<v> / mBd<v>", r"^mB[od]\d$", "Multiplication: a digit v of B that is still to be used (mBo) or already used up (mBd, a ligature, so the register's view skips it).", "typed"),
+    ("mZ", r"^mZ$", "Multiplication: a register cell above the working window (a GDEF mark: skipped, blank).", "grid"),
+    ("mBL / mBLT", r"^mBLT?$", "Multiplication: a blank register cell inserted by PAD (mBLT: the cell just above A's longest length).", "grid"),
+    ("mEND", r"^mEND$", "Multiplication: the right end of the register; cell 0 is next to it.", "frame"),
+    ("mM<a>_<r>", r"^mM\d_\d$", "Multiplication: a register cell holding A's digit a and the running-total digit r of its column (MUL_LOAD_A, MUL_SHIFT).", "grid"),
+    ("mP<x>_<a>_<r>", r"^mP\d_\d_\d$", "Multiplication: a cell that knows this place's B digit x, A's digit a and the running digit r (MUL_XB).", "grid"),
+    ("mL<x>_<a>_<r>", r"^mL\d_\d_\d$", "Multiplication: like mP, for the window's top cell when this is B's last place.", "grid"),
+    ("mC<c>_<a>_<d>", r"^mC\d_\d_\d$", "Multiplication: a cell after MUL_ACC: its new running digit d, the carry c it passes up, and A's digit a.", "grid"),
+    ("mK<c>_<d>", r"^mK\d_\d$", "Multiplication: the window's top cell after the last place: final digit d, carry c (always 0).", "grid"),
+    ("mF<d>", r"^mF\d$", "Multiplication: a retired register cell, a final digit d of the product.", "grid"),
+    ("kdEqT<b> / kdEq<b> / kdEqR<b>", r"^kdEq(T|R)?\d+$", "Division: the '=' of a division with a b-digit divisor: tagged by TAG, confirmed by CONFIRM (kdEq0: divisor 0, so E), or kdEqR under ss02.", "typed"),
+    ("kdOp_<name>", r"^kdOp_[a-z]+$", "Division by 2 to 20 digits: the confirmed / or ÷.", "typed"),
+    ("kstk<n>", r"^kstk\d+$", "Serial division: the completion token right after '=': every pass of the walk advances it, only the last (KS_DELM) removes it, and SEAL is blocked while it sits there.", "frame"),
+    ("ksX / ksxb<d>", r"^ks(X|xb\d)$", "Serial division: a raw register cell spawned by PAD, and the same after it read divisor digit d (KS_LOADB).", "grid"),
+    ("ksc<b><n><r>", r"^ksc\d{3}$", "Serial division: a register cell: its own divisor digit b, its right neighbour's digit n and its value digit r (the remainder so far).", "grid"),
+    ("kst<k><b><n><r>", r"^kst\d{4}$", "Serial division: a register cell during a trial subtraction (k: borrow coming in).", "grid"),
+    ("ksQ / ksZ / ksQR / ksZR", r"^ks(Q|Z|QR|ZR)$", "Serial division: a queue glyph: a place that will bring down a dividend digit (ksQ) or a 0 (ksZ); the R forms are the ss02 layout.", "frame"),
+    ("ksqv<d>", r"^ksqv\d(R)?$", "Serial division: a queue glyph that read dividend digit d (KS_LOADA).", "operand-read"),
+    ("ksqs<d><s>", r"^ksqs\d\d$", "Serial division: a quotient slot holding digit d (s: a nonzero digit is already to its left).", "rod"),
+    ("ksrU / ksrS<d> / ksrZ", r"^ks(rU|rS\d|rZ)$", "Serial division: a remainder cell: a leading zero (ksrU), a digit d (ksrS), or the cell of a zero remainder (ksrZ).", "rod"),
+    ("ksEnd...", r"^ksEnd(Z|N|R|RZ|RN)?$", "Serial division: the right end of the register; KS_FIN learns whether the remainder is 0 (Z) or not (N); R: ss02.", "frame"),
+    ("ksP / ksM / ksR / ksMx", r"^ks(P|M|R|Mx)$", "Serial division: the place where the point (ksP), the cut marker (ksM) or the r of the remainder form (ksR) will be written; ksMx: the marker of an exact decimal, not shown.", "frame"),
+    ("ksf<d> / ksfz", r"^ksf(\d|z)$", "Serial division, 4 to 20 digits: a shown fraction digit d, or a trailing zero of an exact decimal (not shown).", "rod"),
+    ("kspb / kspr", r"^ksp(b|r)$", "Serial division: a hidden point or remainder-form glyph made by KS_SHOW.", "result-hidden"),
+    ("kshd<w>_<j>_<t>", r"^kshd\d_\d_\d$", "Serial division, 2 to 3 digits: the snapshot of the remainder after fraction place j (digit t of it), for the repeat and end tests.", "grid"),
+    ("gbf<n>", r"^gbf\d+$", "Layout filler: an empty glyph that only keeps the other glyph IDs in their own blocks, so HarfBuzz can skip lookups that cannot match (v4.0).", "frame"),
     ("eqX", r"^eqX$", "Multiplication: the '=' that starts the product rods.", "frame"),
-    ("topX", r"^topX$", "Multiplication: top rod, reads a cell only on overflow (B longer than 20 digits).", "frame"),
-    ("rodX", r"^rodX$", "Multiplication: an empty product rod.", "frame"),
     ("xr<v>", r"^xr\d$", "Multiplication: product rod holding digit v (READ output).", "rod"),
     ("h<v>", r"^h\d$", "Final hidden result digit v (after ZEROS), invisible, zero advance.", "result-hidden"),
     ("hMinus / hPoint / hRem / hErr", r"^h(Minus|Point|Rem|Err)$", "Final hidden result sign, point, remainder 'r' or error mark.", "result-hidden"),
@@ -170,30 +192,12 @@ GLOSSARY = [
     # v3.0: `=?` (D57)
     ("eqShown", r"^eqShown$", "REVEAL_EQ (v3.0): the plain '=' of a finished, fully revealed result. Until then the '=' of a recognised expression draws =?.", "frame"),
     # v3.0: the two-digit division grid (D58)
-    ("kdT<d>_<p> / kdF<d>_<p> / kdV<d>", r"^kd(T\d_\d|F\d_\d|Fz\d|V\d|Vz)$", "Division grid (v3.0): divisor digit d at position p from the right, tagged (kdT), confirmed first digit (kdF) or confirmed (kdV).", "typed"),
-    ("kdpad", r"^kdpad$", "Division grid: padding of the divisor up to two digits (counts as 0).", "pad"),
-    ("kdOp_<name>", r"^kdOp_[a-z]+$", "Division grid: the confirmed / or ÷ of a two-digit division.", "typed"),
-    ("kdEqT / kdEq / kdEq0 / kdEqR", r"^kdEq(T|0|R)?$", "Division grid: the '=' tagged, confirmed (kdEq, divisor > 0; draws =?), for a zero divisor (kdEq0) or in the ss02 remainder layout (kdEqR).", "typed"),
-    ("kdslot<t>", r"^kdslot\d+$", "Division grid: slot t after the operator; KDIV_COPY makes it read digit t of the dividend.", "frame"),
-    ("kdcp<d> / kdcpL<d>", r"^kdcpL?\d$", "Division grid: a slot that copied dividend digit d (kdcpL for slot 1, whose block has the final row).", "operand-read"),
-    ("kd2Op_<name>", r"^kd2Op_[a-z]+$", "Division grid (v3.3): the confirmed / or ÷ of a two-digit division, a separate glyph so the shared grid knows the divisor has two digits.", "typed"),
-    ("kd2slot<t>", r"^kd2slot\d+$", "Division grid (v3.3): slot t after a two-digit division's operator; KDIV_COPY makes it read digit t of the dividend, like kdslot.", "frame"),
-    ("kd2cp<d> / kd2cpL<d>", r"^kd2cpL?\d$", "Division grid (v3.3): a two-digit division's slot that copied dividend digit d (kd2cpL for slot 1).", "operand-read"),
-    ("kd2x / kd2xF", r"^kd2xF?$", "Division grid (v3.3): the dummy top cell of a row in a two-digit division (kd2xF in the final row); CASCADE sets it to 0 or 9 from the sign of the cell below.", "grid"),
-    ("kdvz<d> / kdvzf<d>_<b>", r"^kdvz(f\d_\d|\d)$", "Division grid: row 1's c_0 cell holding the dividend digit d (kdvz), and the same after KDIV_FILL_B knows the divisor digit b (kdvzf).", "grid"),
-    ("kdnull", r"^kdnull$", "Division grid: a slot that read the dividend's padding: no phase (a GDEF mark).", "blank"),
-    ("kdvb<row> / kdvbt<row>", r"^kdvbt?[1-5F]$", "Division grid: a blank cell of row 1 to 5 (F: the final row) inserted by KDIV_EXPAND (kdvbt: the top cell).", "grid"),
-    ("kdvf<row>_<b>", r"^kdvf[1-5F]_\d$", "Division grid: a cell that knows its divisor digit b (KDIV_FILL_B).", "grid"),
-    ("kdvo<d>_<op><c> / kdvF<d>_<op><c>", r"^kdv[oF]\d_(S|A|I)m?\d$", "Division grid: a cell after KDIV_CASCADE: digit d, the row's operation (S subtract, A add, I idle) and the carry it passes left (m = minus). kdvF: a final-row cell, which holds the remainder.", "grid"),
-    ("kdhb<r> / kdhd<r>_<q>_<s>", r"^kdh(b\d|d\d_\d+_\d)$", "Division grid: a row head, blank (kdhb) or computed: the partial quotient q after trial row r and the sign s of the row's result (1 negative).", "grid"),
-    ("kdc<d>_<e>", r"^kdc\d_\d$", "Division grid: a remainder cell after the KDIV_EQ passes: digit d, and e = 1 while it equals the earlier remainder under test.", "grid"),
-    ("kdS<state>", r"^kdS(\d|n|z)$", "Division grid: a phase's summary cell: which earlier remainder this one equals (digit p: the one p phases back), z for 0, n for none.", "grid"),
-    ("kdD<state>", r"^kdD(pre|post|evZ|ev\d)$", "Division grid: a phase's decision cell: no event yet (pre), the decimal ends here (evZ), a repetend of p digits starts (ev<p>), or an earlier phase decided (post).", "grid"),
-    ("kdfd<d><status>", r"^kdfd\d[HPBC]$", "Division grid: fraction digit d of a phase with its status: H hidden (after the end), P plain, B barred (repetend), C cut (the 8 digits do not end it: … follows).", "grid"),
-    ("kdpt<I|F>", r"^kdpt[IF]$", "Division grid: slot 1's quotient holder: the result is an integer (I) or has a fraction (F).", "grid"),
-    ("kdqrod<p> / kdqr<d>", r"^kdqr(od\d+|\d)$", "Division grid: quotient rod p, empty (kdqrod) or holding digit d after KDIV_QREAD (kdqr).", "rod"),
-    ("kdptrod / kdfrod<k> / kdmkrod", r"^kd(ptrod|frod\d|mkrod)$", "Division grid: the point rod, fraction rod k and the cut-marker rod after the '='; KDIV_FREAD fills them, marker first.", "frame"),
-    ("kdrTop / kdrrod / kdrr<d><flag>", r"^kdr(Top|rod|r\d[nz])$", "Division grid, ss02 layout: the 'r' rod and the remainder rods (KDIV_RREAD).", "rod"),
+    ("kdT<d> / kdF<d> / kdV<d>", r"^kd(T\d|F\d|Fz|V\d|Vz)$", "Division: divisor digit d, tagged by TAG (kdT), confirmed as the first digit (kdF; kdFz for a leading 0) or confirmed (kdV; kdVz for a 0 with only zeros to its left).", "typed"),
+    ("kdc<d>_<e>", r"^kdc\d_\d$", "Serial division, 2 to 3 digits: a remainder cell after the KDIV_EQ passes: digit d, and e = 1 while it equals the earlier remainder under test.", "grid"),
+    ("kdSb", r"^kdSb$", "Serial division, 2 to 3 digits: a phase's summary cell before KS_EQ0 has compared anything.", "grid"),
+    ("kdS<state>", r"^kdS(\d|n|z)$", "Serial division, 2 to 3 digits: a phase's summary cell: which earlier remainder this one equals (digit p: the one p phases back), z for 0, n for none.", "grid"),
+    ("kdD<state>", r"^kdD(pre|post|evZ|ev\d)$", "Serial division, 2 to 3 digits: a phase's decision cell: no event yet (pre), the decimal ends here (evZ), a repetend of p digits starts (ev<p>), or an earlier phase decided (post).", "grid"),
+    ("kdfd<d><status>", r"^kdfd\d[HPBC]$", "Serial division, 2 to 3 digits: fraction digit d of a phase with its status: H hidden (after the end), P plain, B barred (repetend), C cut (the 8 digits do not end it: … follows).", "grid"),
     ("hCut / hsCut / resCut", r"^(h|hs|res)Cut$", "The cut marker … of a decimal that does not end within 8 digits: hidden, sealed (three small squares, not a digit block) and shown. It is written first, so no cut can show the truncated digits without it.", "result-visible"),
     ("hNull / hsNull / resNull", r"^(h|hs|res)Null$", "Division grid, ss02: an empty result glyph for a leading zero of the remainder after 'r' (draws nothing).", "result-hidden"),
 ]
@@ -223,13 +227,18 @@ def build_glossary(names):
 
 
 CELL_PATTERNS = [
-    (re.compile(r"^bx([LMTU])(\d)$"), lambda m: {"role": "row head (confirmed B digit)", "row_kind": m[1], "b_digit": int(m[2])}),
-    (re.compile(r"^xb(Lb|Lt|Mb|Mt|T|U)(\d)$"), lambda m: {"role": "blank cell", "blank_kind": m[1], "b_digit": int(m[2])}),
-    (re.compile(r"^xf([RQP])_(\d)_(\d)$"), lambda m: {"role": "filled cell", "cell_kind": m[1], "a_digit": int(m[2]), "b_digit": int(m[3])}),
-    (re.compile(r"^xs([RQP])_(\d)_(\d)$"), lambda m: {"role": "row-ripple cell (digit and carry out)", "cell_kind": m[1], "low": int(m[2]), "high": int(m[3]), "sum": int(m[3]) * 10 + int(m[2])}),
+    (re.compile(r"^mBo(\d)$"), lambda m: {"role": "open B digit", "b_digit": int(m[1])}),
+    (re.compile(r"^mBd(\d)$"), lambda m: {"role": "used B digit", "b_digit": int(m[1])}),
+    (re.compile(r"^mM(\d)_(\d)$"), lambda m: {"role": "loaded cell", "a_digit": int(m[1]), "running": int(m[2])}),
+    (re.compile(r"^m([PL])(\d)_(\d)_(\d)$"), lambda m: {"role": "cell with multiplier", "top": m[1] == "L", "b_digit": int(m[2]), "a_digit": int(m[3]), "running": int(m[4])}),
+    (re.compile(r"^mC(\d)_(\d)_(\d)$"), lambda m: {"role": "added cell", "carry_out": int(m[1]), "a_digit": int(m[2]), "digit": int(m[3])}),
+    (re.compile(r"^mK(\d)_(\d)$"), lambda m: {"role": "final top cell", "carry_out": int(m[1]), "digit": int(m[2])}),
+    (re.compile(r"^mF(\d)$"), lambda m: {"role": "retired cell", "digit": int(m[1])}),
 ]
-GRID_STAGES = ["PAD", "MUL_FILL_A0", "MUL_FILL_A", "MUL_CSA", "MUL_READ", "ZEROS", "REVEAL"]
-CELLS_PER_ROW = 21
+GRID_STAGES = ["PAD", "MUL_LOAD_A", "MUL_B_OPEN", "MUL_XB_0", "MUL_ACC_0", "MUL_REG_READ", "ZEROS", "REVEAL"]
+
+
+REGISTER_CELLS = 41
 
 
 def decode_name(name):
@@ -254,7 +263,7 @@ def decode_name(name):
 
 
 def build_grid():
-    """Return the grid section for 12*34=."""
+    """Return the register section for 12*34=: after each lookup, the decoded cells (cell c is the glyph c + 2 from the end)."""
     try:
         paths = truncated_paths(FONT, "regular")
         text = "12*34="
@@ -262,40 +271,9 @@ def build_grid():
         for stage in GRID_STAGES:
             count = LOOKUPS.index(stage) + 1
             names = Shaper(paths[count]).shape(text)[0]
-            heads = [index for index, name in enumerate(names) if name.startswith("bx")]
-            entry = {"after_lookup": stage, "k": count, "names": names, "glyph_count": len(names), "cells": []}
-            if heads:
-                rows = []
-                for row_index, head in enumerate(sorted(heads, reverse=True)):
-                    # row 0 is the head nearest '=' (the last head); rows are listed row 0 first
-                    rows.append((row_index, head))
-                first_head = min(heads)
-                operator_index = first_head - 1
-                entry["structure"] = {
-                    "pad_glyphs": [0, operator_index - 3],
-                    "A_digits": [operator_index - 2, operator_index - 1],
-                    "operator": operator_index,
-                    "rows": [{"row": row_number, "head": head, "cells": [head + 1, head + CELLS_PER_ROW],
-                              "cells_note": "21 cells, left to right k'=20..0 (k' = digit position of A, 0 rightmost)"}
-                             for row_number, head in rows],
-                }
-                last_head = max(heads)
-                eq_index = last_head + CELLS_PER_ROW + 1
-                entry["structure"]["eqX"] = eq_index
-                entry["structure"]["topX"] = eq_index + 1
-                entry["structure"]["rods"] = [eq_index + 2, len(names) - 1]
-                entry["structure"]["rods_note"] = "40 rods; rod c is read from column c of the grid (c = 0 is the last, rightmost rod)"
-                for row_number, head in rows:
-                    entry["cells"].append({"row": row_number, "col": None, "index": head, "name": names[head],
-                                           "fields": decode_name(names[head])})
-                    for offset in range(CELLS_PER_ROW):
-                        position = head + 1 + offset
-                        entry["cells"].append({"row": row_number, "col": CELLS_PER_ROW - 1 - offset, "index": position,
-                                               "name": names[position], "fields": decode_name(names[position])})
-                for rod_number, position in enumerate(range(eq_index + 2, len(names))):
-                    entry["cells"].append({"row": "rod", "col": len(names) - 1 - position, "index": position,
-                                           "name": names[position], "fields": decode_name(names[position])})
-            out["stages"][stage] = entry
+            cells = [{"cell": cell, "index": len(names) - 2 - cell, "name": names[len(names) - 2 - cell],
+                      "fields": decode_name(names[len(names) - 2 - cell])} for cell in range(REGISTER_CELLS)]
+            out["stages"][stage] = {"after_lookup": stage, "k": count, "glyph_count": len(names), "cells": cells}
         return out
     except Exception as error:
         raise RuntimeError(f"build_grid failed: {error}") from error
@@ -304,13 +282,6 @@ def build_grid():
 if __name__ == "__main__":
     gallery, gallery_v1 = build_gallery()
     print(len(gallery))
-    for item in gallery[:5]:
-        print(item)
-    for item in gallery_v1:
-        print(item)
-    names = json.load(open(os.path.join(WORK, "names.json")))
-    entries, problems, unused = build_glossary(names)
-    print(problems, unused)
     grid = build_grid()
     for stage, entry in grid["stages"].items():
-        print(stage, entry["glyph_count"], entry.get("structure", {}).get("rods"), entry.get("structure", {}).get("eqX"))
+        print(stage, entry["glyph_count"], [cell["name"] for cell in entry["cells"][:4]])

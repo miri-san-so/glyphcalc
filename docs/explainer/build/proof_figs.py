@@ -23,7 +23,11 @@ def report(name):
         name: file name in tests/reports.
     """
     try:
-        with open(os.path.join(REPORTS, name), encoding="utf-8") as handle:
+        # EXPLAINER_REPORTS_OVERRIDE: a folder whose files win over tests/reports (v4.0: the committed sanitizer_budget*.json
+        # are from the v4-mul branch, so the page is built from a re-measurement on the shipped fonts).
+        override = os.environ.get("EXPLAINER_REPORTS_OVERRIDE")
+        path = os.path.join(override, name) if override and os.path.exists(os.path.join(override, name)) else os.path.join(REPORTS, name)
+        with open(path, encoding="utf-8") as handle:
             return json.load(handle)
     except Exception as error:
         raise RuntimeError(f"report({name}) failed: {error}") from error
@@ -203,11 +207,13 @@ def sanitizer_figure():
         values = []
         for name in ("sanitizer_budget.json", "sanitizer_budget-Strict.json"):
             data = report(name)
-            values.append(f"{data['subtable_cap_used_percent']}%")
+            values.append(f"{data['budget_used_percent_upper_bound']}%")
         data = report("sanitizer_budget.json")
-        label = (f"of HarfBuzz's sanitizer subtable cap ({number(data['subtable_cap'])}) used by one full walk of the "
-                 f"{number(data['subtables_per_full_walk'])} subtables; {data['full_walks_that_fit']} full walks fit")
-        return {"num": values, "label": label, "src": "tests/reports/sanitizer_budget*.json"}
+        label = (f"of the budget at which HarfBuzz silently drops a GSUB ({data['binding_limit_at_drop']}) used by one full walk "
+                 f"of the {number(data['subtables_per_full_walk'])} subtables; {data['full_walks_that_fit']} full walks fit")
+        source = ("tests/measure_sanitizer_budget.py, re-run on the shipped v4.0 fonts" if os.environ.get("EXPLAINER_REPORTS_OVERRIDE")
+                  else "tests/reports/sanitizer_budget*.json")
+        return {"num": values, "label": label, "src": source}
     except Exception as error:
         raise RuntimeError(f"sanitizer_figure failed: {error}") from error
 
