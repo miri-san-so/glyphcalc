@@ -54,7 +54,7 @@ Draft. Figures that are not known yet are `{{TODO}}` placeholders.
 - Independent checkers vendored in `research/artifacts/v4/check`: `check4.py`, `cut4.py`, `long_div_oracle.py`.
 
 ### Size and verification
-- Merged font: {{TODO: glyphs, subtables, TTF and WOFF2 of the merged v4.0 fonts}}. Full suite {{TODO}}; coverage {{TODO}}; red team RT12 {{TODO}}.
+- Merged font (v4-rc e648648, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD; TTF {{TODO}}. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Full suite {{TODO}}; coverage {{TODO}}; red team RT12 {{TODO}}.
 - **Unchanged:** `+` and `-`, chains, decimals, `=?`, the proof scope, metadata and the host rules.
 
 Version 4.000. Metadata unchanged. Evidence: D66, D67, D68, `docs/releases/v4.0.md`.
