@@ -213,6 +213,9 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
                         MUL_SHIFT_p and MUL_XB_p drive the 38% op share on HarfBuzz 2.6.4); decide what to do about
                         division by 4 or more digits showing nothing on HarfBuzz 2.6.4; optional: deduplication of the
                         thesis chapters 5/6 passages
+  v4.1 item             win back the 8th sanitizer walk (v4.0 has 7, accepted): KS_RIPPLE trim (trial-0 trial glyphs, last-subtable
+                        identity entries; measured 8 walks on a patched copy, 0 of 100,000 division shapes different) and a
+                        possible MUL_ACC entry reduction (MUL_ACC about 804 KB walk work per walk vs 74 KB for MUL_CSA, ESTIMATE)
   future                precedence, brackets, DirectWrite study, multi-board fallback
 ```
 
