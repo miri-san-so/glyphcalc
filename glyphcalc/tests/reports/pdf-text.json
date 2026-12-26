@@ -3,7 +3,7 @@
     "Chrome": {
       "Regular": {
         "pdf": "build/pdf_text/Regular-chrome.pdf",
-        "actual_text_spans": 73,
+        "actual_text_spans": 56,
         "lines": [
           {
             "typed": "129+871=",
@@ -163,7 +163,7 @@
         ],
         "pdfminer_plain_extract_text_informational": {
           "lines_with_text": [
-            "<NUL><NUL>×<NUL><NUL>",
+            "<NUL><NUL>×7<NUL><NUL>",
             "<NUL><NUL>9<NUL>",
             "<NUL>\tok",
             "<NUL><NUL>871<NUL>",
@@ -172,9 +172,9 @@
             "3<NUL>",
             "7<NUL>",
             "<NUL><NUL>9<NUL>",
-            "<NUL><NUL>×<NUL><NUL>",
-            "<NUL>12*<NUL><NUL>",
-            "<NUL>512*<NUL><NUL>",
+            "<NUL><NUL>×7<NUL><NUL>",
+            "<NUL>12*34<NUL><NUL>",
+            "<NUL>512*512<NUL><NUL>",
             "<NUL>84÷4<NUL><NUL>",
             "<NUL>17/5<NUL><NUL>",
             "<NUL>22/7<NUL><NUL>",
@@ -201,30 +201,25 @@
             "1<NUL>",
             "<NUL><NUL>3<NUL>",
             "sum\t-1.25<NUL>",
-            "1000<NUL><NUL>",
-            "<NUL><NUL>7<NUL><NUL>",
-            "1<NUL><NUL>",
-            "17<NUL><NUL>",
+            "1000/37<NUL><NUL>",
+            "1/97<NUL><NUL>",
+            "17/50<NUL><NUL>",
             "<NUL><NUL>0.5<NUL>",
-            "<NUL><NUL>7<NUL><NUL>",
             "<NUL><NUL>5<NUL>",
-            "<NUL><NUL>0<NUL><NUL>",
             "<NUL><NUL>2<NUL>",
             "<NUL><NUL>4<NUL>",
             "<NUL><NUL>3<NUL>",
             "<NUL><NUL>1<NUL>",
             "<NUL><NUL>9.99999999<NUL><NUL>",
-            "84<NUL><NUL>",
-            "<NUL><NUL>2<NUL><NUL>",
-            "<NUL>\t5<NUL><NUL>",
-            "<NUL>00<NUL><NUL>\tx"
+            "84/12<NUL><NUL>",
+            "<NUL>\t5/00<NUL><NUL>\tx"
           ],
-          "nul_only_lines": 2516
+          "nul_only_lines": 837
         }
       },
       "Strict": {
         "pdf": "build/pdf_text/Strict-chrome.pdf",
-        "actual_text_spans": 48,
+        "actual_text_spans": 36,
         "lines": [
           {
             "typed": "=129+871=",
@@ -335,16 +330,16 @@
         "pdfminer_plain_extract_text_informational": {
           "lines_with_text": [
             "<NUL><NUL>9<NUL>",
+            "<NUL>\tok",
             "<NUL>\t7<NUL>",
             "<NUL><NUL>36<NUL>",
-            "<NUL>\tok",
             "<NUL><NUL>871<NUL>",
             "=129<NUL>",
             "<NUL><NUL>5<NUL>",
             "=3<NUL>",
-            "<NUL><NUL>×<NUL><NUL>",
+            "<NUL><NUL>×7<NUL><NUL>",
             "=<NUL>",
-            "<NUL><NUL>12*<NUL><NUL>",
+            "<NUL><NUL>12*512<NUL><NUL>",
             "=<NUL>",
             "<NUL>17/5<NUL><NUL>",
             "=<NUL>",
@@ -364,20 +359,16 @@
             "=-3<NUL>",
             "=1<NUL>",
             "<NUL><NUL>3<NUL>",
-            "<NUL><NUL>2<NUL>",
-            "=1000<NUL><NUL>",
-            "=1<NUL><NUL>",
-            "<NUL><NUL>7<NUL><NUL>",
-            "=17<NUL><NUL>",
-            "<NUL><NUL>0<NUL><NUL>",
-            "<NUL><NUL>5<NUL>",
+            "=1000/37<NUL><NUL>",
+            "=1/97<NUL><NUL>",
+            "=17/50<NUL><NUL>",
             "<NUL><NUL>2.25<NUL>",
             "<NUL><NUL>4<NUL>",
-            "<NUL><NUL>7<NUL><NUL>",
-            "<NUL>\t=1000<NUL><NUL>",
-            "<NUL><NUL>7<NUL><NUL>"
+            "<NUL><NUL>5<NUL>",
+            "<NUL><NUL>2<NUL>",
+            "<NUL>\t=1000/37<NUL><NUL>"
           ],
-          "nul_only_lines": 1989
+          "nul_only_lines": 594
         }
       }
     },
@@ -701,8 +692,8 @@
         ],
         "postscript": {
           "fonts": 2,
-          "names": 274,
-          "encoding_names": 249,
+          "names": 138,
+          "encoding_names": 113,
           "repeated": 0,
           "repeated_examples": [],
           "unresolved": 0,
@@ -928,8 +919,8 @@
         ],
         "postscript": {
           "fonts": 2,
-          "names": 231,
-          "encoding_names": 209,
+          "names": 110,
+          "encoding_names": 88,
           "repeated": 0,
           "repeated_examples": [],
           "unresolved": 0,
@@ -1257,8 +1248,8 @@
         ],
         "postscript": {
           "fonts": 4,
-          "names": 339,
-          "encoding_names": 302,
+          "names": 159,
+          "encoding_names": 122,
           "repeated": 0,
           "repeated_examples": [],
           "unresolved": 0,
@@ -1484,8 +1475,8 @@
         ],
         "postscript": {
           "fonts": 2,
-          "names": 231,
-          "encoding_names": 209,
+          "names": 110,
+          "encoding_names": 88,
           "repeated": 0,
           "repeated_examples": [],
           "unresolved": 0,

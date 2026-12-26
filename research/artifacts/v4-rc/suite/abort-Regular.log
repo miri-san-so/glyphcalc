@@ -1,0 +1,137 @@
+[abort Regular] 129+871=                                     aborted   78: correct    2 no-result   76 partial    0 pending    0 WRONG    0
+[abort Regular] 3-5=                                         aborted   66: correct    1 no-result   65 partial    0 pending    0 WRONG    0
+[abort Regular] 1−2=                                         aborted   66: correct    1 no-result   65 partial    0 pending    0 WRONG    0
+[abort Regular] 12×9=                                        aborted   59: correct    3 no-result   56 partial    0 pending    0 WRONG    0
+[abort Regular] 17/5=                                        aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular] 7÷0=                                         aborted    6: correct    1 no-result    5 partial    0 pending    0 WRONG    0
+[abort Regular] 1+1=                                         aborted   66: correct    1 no-result   65 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999+99999999999999999999=   aborted   58: correct    0 no-result   58 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999+1=                      aborted   64: correct    1 no-result   63 partial    0 pending    0 WRONG    0
+[abort Regular] 1-99999999999999999999=                      aborted   63: correct    1 no-result   62 partial    0 pending    0 WRONG    0
+[abort Regular] 10000000000000000000-1=                      aborted   64: correct    1 no-result   63 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999-10000000000000000000=   aborted   58: correct    1 no-result   57 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999*9=                      aborted   49: correct    1 no-result   48 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999×7=                      aborted   49: correct    1 no-result   48 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999/7=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular] 10000000000000000000÷9=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular] 12345678901234567890-98765432109876543210=   aborted   58: correct    1 no-result   57 partial    0 pending    0 WRONG    0
+[abort Regular] 98765432109876543210/3=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular] 1.5+2.25=                                    aborted   63: correct    1 no-result   62 partial    0 pending    0 WRONG    0
+[abort Regular] -3+5=                                        aborted   67: correct    2 no-result   65 partial    0 pending    0 WRONG    0
+[abort Regular] 0.5-0.5=                                     aborted   69: correct    2 no-result   67 partial    0 pending    0 WRONG    0
+[abort Regular] -1.25-0.75=                                  aborted   51: correct    1 no-result   50 partial    0 pending    0 WRONG    0
+[abort Regular] 10−2−3=                                      aborted   96: correct    1 no-result   95 partial    0 pending    0 WRONG    0
+[abort Regular] 1-2+3-4=                                     aborted  127: correct    1 no-result  126 partial    0 pending    0 WRONG    0
+[abort Regular] 1+2+3+4=                                     aborted  127: correct    1 no-result  126 partial    0 pending    0 WRONG    0
+[abort Regular] 22/7=                                        aborted   49: correct    2 no-result   47 partial    0 pending    0 WRONG    0
+[abort Regular] 1/7=                                         aborted   49: correct    2 no-result   47 partial    0 pending    0 WRONG    0
+[abort Regular] 10/3=                                        aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular] 1/6=                                         aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular] 7/8=                                         aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999÷7=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular] 10000000000000000000/7=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular] -99999999999999999999.99999999-9999999999999 aborted   62: correct    1 no-result   61 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999.99999999+0.00000001=    aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular] 129+871= 3-5= 12×9= 17/5=                    aborted  110: correct    3 no-result  103 partial    4 pending    0 WRONG    0
+[abort Regular] 22/7= 1/7= 10/3= 7/8= 15/5=                  aborted   66: correct    3 no-result   61 partial    2 pending    0 WRONG    0
+[abort Regular] 99999999999999999999+99999999999999999999= 9 aborted   61: correct    1 no-result   57 partial    3 pending    0 WRONG    0
+[abort Regular] 1.5+2= -3+5= 1-2+3-4= 0.1+0.2=               aborted  110: correct    1 no-result  105 partial    4 pending    0 WRONG    0
+[abort Regular] 99999999999999999999×99999999999999999999=   aborted   94: correct    1 no-result   93 partial    0 pending    0 WRONG    0
+[abort Regular] 1×99999999999999999999=                      aborted   88: correct    1 no-result   87 partial    0 pending    0 WRONG    0
+[abort Regular] 512*512=                                     aborted   69: correct    3 no-result   66 partial    0 pending    0 WRONG    0
+[abort Regular] 7777777777×77777777779=                      aborted   86: correct    1 no-result   85 partial    0 pending    0 WRONG    0
+[abort Regular] 1×999999999999999999999=                     aborted   79: correct   79 no-result    0 partial    0 pending    0 WRONG    0
+[abort Regular] 3×7= 45×67= 891×234= 5678*9012=              aborted   84: correct    3 no-result   78 partial    3 pending    0 WRONG    0
+[abort Regular] 99999999999999999999999999999999999999999999 aborted   69: correct    0 no-result   69 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999999999999999999999999999 aborted   69: correct    1 no-result   68 partial    0 pending    0 WRONG    0
+[abort Regular] 11111111111111111111111111111111111111111111 aborted   69: correct    1 no-result   68 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999999999999999999999999999 aborted   83: correct    0 no-result   80 partial    3 pending    0 WRONG    0
+[abort Regular] -9999999999999999999999999999999999999999999 aborted   13: correct   13 no-result    0 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999+1=                      aborted   64: correct    1 no-result   63 partial    0 pending    0 WRONG    0
+[abort Regular] 100000000000000000000-1=                     aborted   94: correct    4 no-result   90 partial    0 pending    0 WRONG    0
+[abort Regular] 1-100000000000000000000=                     aborted   93: correct    4 no-result   89 partial    0 pending    0 WRONG    0
+[abort Regular] 1+999999999999999999999+2−3=                 aborted  111: correct    3 no-result  108 partial    0 pending    0 WRONG    0
+[abort Regular] 999999999999999999999.5+0.5=                 aborted   84: correct    4 no-result   80 partial    0 pending    0 WRONG    0
+[abort Regular] -9999999999999999999999+1=                   aborted   89: correct    4 no-result   85 partial    0 pending    0 WRONG    0
+[abort Regular] 1+1= 999999999999999999999+1= 2-3= 999999999 aborted   80: correct    2 no-result   74 partial    4 pending    0 WRONG    0
+[abort Regular] 1000/37=                                     aborted  198: correct    1 no-result  197 partial    0 pending    0 WRONG    0
+[abort Regular] 1/10=                                        aborted  220: correct    1 no-result  219 partial    0 pending    0 WRONG    0
+[abort Regular] 84/12=                                       aborted  267: correct    1 no-result  266 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999/99999999999999999999=   aborted  113: correct    0 no-result  113 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999÷10000000000000000000=   aborted  117: correct    0 no-result  117 partial    0 pending    0 WRONG    0
+[abort Regular] 12345678901234567890/77777777777777777777=   aborted  124: correct    1 no-result  123 partial    0 pending    0 WRONG    0
+[abort Regular] 5/00000000000000000000=                      aborted   16: correct    0 no-result   16 partial    0 pending    0 WRONG    0
+[abort Regular] 100000000000000000001/10000000000000000000=  aborted   13: correct   13 no-result    0 partial    0 pending    0 WRONG    0
+[abort Regular] 007/03=                                      aborted  282: correct    1 no-result  281 partial    0 pending    0 WRONG    0
+[abort Regular] 1/97=                                        aborted  170: correct    3 no-result  167 partial    0 pending    0 WRONG    0
+[abort Regular] 1/12=                                        aborted  217: correct    1 no-result  216 partial    0 pending    0 WRONG    0
+[abort Regular] 17/50=                                       aborted  204: correct    2 no-result  202 partial    0 pending    0 WRONG    0
+[abort Regular] 1/81=                                        aborted  163: correct    2 no-result  161 partial    0 pending    0 WRONG    0
+[abort Regular] 1000/37= 22/7= 129+871= 84/12= 1/10=         aborted  212: correct    2 no-result  206 partial    4 pending    0 WRONG    0
+[abort Regular] 1/97= 1/12= 1000/37=                         aborted  257: correct    3 no-result  252 partial    2 pending    0 WRONG    0
+[abort Regular] 1111111111111111111111111+1= 999999999999999 aborted   12: correct   12 no-result    0 partial    0 pending    0 WRONG    0
+[abort Regular] 999999999999999999999+1= 1/97= 9999999999999 aborted  131: correct    2 no-result  128 partial    1 pending    0 WRONG    0
+[abort Regular] 99999999999999999999/12= 1111111111111111111 aborted   98: correct    1 no-result   93 partial    4 pending    0 WRONG    0
+[abort Regular] 3×999999999999999999999= 1000/37= 1/97=      aborted  141: correct    1 no-result  138 partial    2 pending    0 WRONG    0
+[abort Regular] 1/97=… 1000/37=                              aborted  207: correct    2 no-result  204 partial    1 pending    0 WRONG    0
+[abort Regular] a…b 17/50= … 1/81=                           aborted  175: correct    2 no-result  171 partial    2 pending    0 WRONG    0
+[abort Regular] 2+2=5 x1= 2024-12-23= 10-2-3= 129+871=       aborted   36: correct    0 no-result   36 partial    0 pending    0 WRONG    0
+[abort Regular] 99999999999999999999999999999999999999999999 aborted   21: correct    0 no-result   21 partial    0 pending    0 WRONG    0
+[abort Regular] 7-9=(-2) 1.5+2= 5*777777777777777777777= 22/ aborted   80: correct    1 no-result   76 partial    3 pending    0 WRONG    0
+[abort Regular [ss02]] 17/5=                                        aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 7÷0=                                         aborted    6: correct    1 no-result    5 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 99999999999999999999/7=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 10000000000000000000÷9=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 98765432109876543210/3=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 22/7=                                        aborted   48: correct    2 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 1/7=                                         aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 10/3=                                        aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 1/6=                                         aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 7/8=                                         aborted   47: correct    1 no-result   46 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 99999999999999999999÷7=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 10000000000000000000/7=                      aborted   36: correct    1 no-result   35 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 129+871= 3-5= 12×9= 17/5=                    aborted  110: correct    3 no-result  103 partial    4 pending    0 WRONG    0
+[abort Regular [ss02]] 22/7= 1/7= 10/3= 7/8= 15/5=                  aborted   65: correct    2 no-result   61 partial    2 pending    0 WRONG    0
+[abort Regular [ss02]] 1000/37=                                     aborted  101: correct    2 no-result   99 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 1/10=                                        aborted   91: correct    2 no-result   89 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 84/12=                                       aborted   99: correct    1 no-result   98 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 99999999999999999999/99999999999999999999=   aborted  114: correct    0 no-result  114 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 99999999999999999999÷10000000000000000000=   aborted  101: correct    0 no-result  101 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 12345678901234567890/77777777777777777777=   aborted  120: correct    1 no-result  119 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 5/00000000000000000000=                      aborted   16: correct    0 no-result   16 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 100000000000000000001/10000000000000000000=  aborted   13: correct   13 no-result    0 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 007/03=                                      aborted   99: correct    2 no-result   97 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 1/97=                                        aborted   98: correct    2 no-result   96 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 1/12=                                        aborted   96: correct    2 no-result   94 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 17/50=                                       aborted   92: correct    3 no-result   89 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 1/81=                                        aborted   98: correct    2 no-result   96 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 1000/37= 22/7= 129+871= 84/12= 1/10=         aborted  114: correct    2 no-result  110 partial    2 pending    0 WRONG    0
+[abort Regular [ss02]] 1/97= 1/12= 1000/37=                         aborted  132: correct    2 no-result  127 partial    3 pending    0 WRONG    0
+[abort Regular [ss02]] 1111111111111111111111111+1= 999999999999999 aborted   12: correct   12 no-result    0 partial    0 pending    0 WRONG    0
+[abort Regular [ss02]] 999999999999999999999+1= 1/97= 9999999999999 aborted   94: correct    2 no-result   90 partial    2 pending    0 WRONG    0
+[abort Regular [ss02]] 99999999999999999999/12= 1111111111111111111 aborted   87: correct    2 no-result   82 partial    3 pending    0 WRONG    0
+[abort Regular [ss02]] 3×999999999999999999999= 1000/37= 1/97=      aborted  103: correct    1 no-result  101 partial    1 pending    0 WRONG    0
+[abort Regular [ss02]] 1/97=… 1000/37=                              aborted  112: correct    2 no-result  108 partial    2 pending    0 WRONG    0
+[abort Regular [ss02]] a…b 17/50= … 1/81=                           aborted   91: correct    2 no-result   88 partial    1 pending    0 WRONG    0
+[abort Regular [ss02]] 7-9=(-2) 1.5+2= 5*777777777777777777777= 22/ aborted   79: correct    0 no-result   76 partial    3 pending    0 WRONG    0
+ABORT SAFETY Regular: 9825 aborted shapings -> correct 299, no result 9461, partial 65, pending 0, WRONG 0 => FAIL-CLOSED -> /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/abort-safety-Regular.json
+per-lookup abort hits (all lines, all pads): {'GLUE': 327, 'TAG': 248, 'CONFIRM': 242, 'FETCH_1': 509, 'FETCH_2': 815, 'FETCH_3': 197, 'FETCH_4': 162, 'FETCH_2L': 103, 'NORMALIZE': 110, 'LOCAL': 138, 'SEAL': 323, 'REVEAL': 55, 'REVEAL_EQ': 102, 'burners': 348, 'FETCH_1L': 192, 'MUL_LOAD_A': 339, 'MUL_XB_0': 45, 'MUL_ACC_0': 26, 'MUL_REG_READ': 28, 'ZEROS': 229, 'COPY_A': 554, 'REMAINDER': 63, 'RIPPLE': 10, 'PAD_OPERANDS': 21, 'FETCH_3L': 45, 'FETCH_4L': 38, 'MUL_SHIFT_1': 22, 'MUL_XB_1': 30, 'MUL_ACC_1': 14, 'MUL_SHIFT_2': 4, 'MUL_XB_2': 13, 'MUL_SHIFT_3': 2, 'MUL_XB_3': 6, 'MUL_SHIFT_4': 5, 'MUL_XB_4': 7, 'MUL_ACC_4': 2, 'MUL_XB_5': 9, 'MUL_ACC_5': 1, 'MUL_SHIFT_6': 2, 'MUL_XB_6': 7, 'MUL_SHIFT_7': 6, 'MUL_XB_7': 6, 'MUL_ACC_7': 2, 'MUL_XB_8': 8, 'MUL_ACC_8': 2, 'MUL_SHIFT_9': 1, 'MUL_XB_9': 10, 'MUL_SHIFT_10': 3, 'MUL_XB_10': 5, 'MUL_ACC_10': 1, 'MUL_XB_11': 5, 'MUL_SHIFT_12': 2, 'MUL_XB_12': 7, 'MUL_SHIFT_13': 1, 'MUL_XB_13': 8, 'MUL_ACC_13': 1, 'MUL_SHIFT_14': 1, 'MUL_XB_14': 8, 'MUL_SHIFT_15': 2, 'MUL_XB_15': 5, 'MUL_ACC_15': 1, 'MUL_XB_16': 9, 'MUL_SHIFT_17': 1, 'MUL_XB_17': 7, 'MUL_ACC_17': 1, 'MUL_XB_18': 9, 'MUL_SHIFT_19': 1, 'MUL_XB_19': 8, 'MUL_ACC_19': 1, 'MUL_ACC_16': 1, 'MUL_ACC_2': 1, 'MUL_SHIFT_8': 1, 'MUL_SHIFT_18': 1, 'KS_LOADB': 142, 'KS_LOADA': 218, 'KS_NLOAD': 11, 'KS_RIPPLE1_0': 11, 'KS_RIPPLE1_2': 8, 'KS_SLIDE2': 26, 'KS_COMMIT2_0': 3, 'KS_RIPPLE2_3': 10, 'KS_SLIDE3': 29, 'KS_RIPPLE3_1': 12, 'KS_COMMIT3_3': 5, 'KS_RIPPLE4_0': 11, 'KS_RIPPLE4_2': 4, 'KS_SLIDE5': 26, 'KS_COMMIT5_0': 1, 'KS_RIPPLE5_3': 7, 'KS_SLIDE6': 25, 'KS_RIPPLE6_1': 11, 'KS_COMMIT6_3': 5, 'KS_RIPPLE7_0': 8, 'KS_RIPPLE7_2': 7, 'KS_SLIDE8': 30, 'KS_COMMIT8_0': 3, 'KS_RIPPLE8_3': 4, 'KS_SLIDE9': 29, 'KS_RIPPLE9_1': 8, 'KS_COMMIT9_3': 7, 'KS_RIPPLE10_0': 8, 'KS_RIPPLE10_2': 8, 'KS_SLIDE11': 25, 'KS_COMMIT11_0': 3, 'KS_RIPPLE11_3': 5, 'KS_SLIDE12': 29, 'KS_RIPPLE12_1': 11, 'KS_COMMIT12_3': 6, 'KS_RIPPLE13_0': 10, 'KS_RIPPLE13_2': 10, 'KS_SLIDE14': 32, 'KS_COMMIT14_0': 1, 'KS_RIPPLE14_3': 11, 'KS_SLIDE15': 26, 'KS_RIPPLE15_1': 9, 'KS_COMMIT15_3': 3, 'KS_RIPPLE16_0': 9, 'KS_RIPPLE16_2': 9, 'KS_SLIDE17': 33, 'KS_RIPPLE17_0': 9, 'KS_RIPPLE17_2': 9, 'KS_SLIDE18': 33, 'KS_RIPPLE18_0': 18, 'KS_RIPPLE18_1': 10, 'KS_RIPPLE18_3': 11, 'KS_SLIDE19': 39, 'KS_COMMIT19_0': 1, 'KS_COMMIT19_1': 6, 'KS_RIPPLE19_3': 21, 'KS_SLIDE20': 39, 'KS_RIPPLE20_0': 12, 'KS_COMMIT20_0': 7, 'KS_COMMIT20_1': 13, 'KS_RIPPLE20_2': 14, 'KS_RIPPLE20_3': 12, 'KS_SNAP0': 22, 'KS_SLIDE21': 40, 'KS_RIPPLE21_0': 18, 'KS_COMMIT21_1': 8, 'KS_RIPPLE21_3': 16, 'KS_SNAP1': 19, 'KS_SLIDE22': 46, 'KS_RIPPLE22_0': 13, 'KS_RIPPLE22_1': 14, 'KS_COMMIT22_1': 13, 'KS_RIPPLE22_2': 16, 'KS_RIPPLE22_3': 15, 'KS_SNAP2': 18, 'KS_SLIDE23': 45, 'KS_RIPPLE23_0': 12, 'KS_COMMIT23_0': 8, 'KS_COMMIT23_1': 15, 'KS_RIPPLE23_3': 18, 'KS_SNAP3': 21, 'KS_SLIDE24': 46, 'KS_RIPPLE24_0': 13, 'KS_RIPPLE24_1': 14, 'KS_COMMIT24_2': 5, 'KS_SNAP4': 22, 'KS_SLIDE25': 47, 'KS_RIPPLE25_0': 15, 'KS_RIPPLE25_1': 10, 'KS_COMMIT25_1': 15, 'KS_RIPPLE25_2': 14, 'KS_RIPPLE25_3': 12, 'KS_SNAP5': 21, 'KS_SLIDE26': 41, 'KS_RIPPLE26_0': 17, 'KS_COMMIT26_0': 13, 'KS_COMMIT26_1': 17, 'KS_RIPPLE26_3': 13, 'KS_SNAP6': 22, 'KS_SLIDE27': 36, 'KS_RIPPLE27_0': 17, 'KS_RIPPLE27_1': 10, 'KS_RIPPLE27_3': 13, 'KS_SNAP7': 16, 'KS_SLIDE28': 32, 'KS_COMMIT28_1': 20, 'KS_SNAP8': 11, 'KS_LZ': 23, 'KS_EQ0': 39, 'KS_EQ1': 72, 'KS_EQ2': 103, 'KS_EQ3': 157, 'KS_EQ4': 122, 'KS_EQ5': 110, 'KS_EQ6': 130, 'KS_EQ7': 61, 'KS_EQ8': 44, 'KS_DECIDE': 29, 'KS_STATUS': 21, 'KS_SHOW': 58, 'KS_SLIDE1': 23, 'KS_COMMIT1_0': 5, 'KS_RIPPLE1_3': 15, 'KS_RIPPLE2_2': 9, 'KS_RIPPLE5_1': 13, 'KS_RIPPLE6_0': 13, 'KS_COMMIT6_2': 2, 'KS_SLIDE7': 30, 'KS_COMMIT7_1': 4, 'KS_RIPPLE8_0': 9, 'KS_RIPPLE9_2': 11, 'KS_SLIDE10': 25, 'KS_COMMIT10_0': 3, 'KS_RIPPLE10_3': 13, 'KS_RIPPLE11_2': 13, 'KS_RIPPLE14_1': 11, 'KS_RIPPLE15_0': 11, 'KS_COMMIT15_2': 6, 'KS_SLIDE16': 29, 'KS_COMMIT16_1': 6, 'KS_COMMIT18_2': 4, 'KS_RIPPLE19_0': 12, 'KS_RIPPLE19_1': 22, 'KS_COMMIT21_0': 5, 'KS_RIPPLE21_2': 16, 'KS_COMMIT21_3': 10, 'KS_RIPPLE23_2': 10, 'KS_RIPPLE24_2': 17, 'KS_RIPPLE24_3': 11, 'KS_RIPPLE26_2': 15, 'KS_RIPPLE28_0': 12, 'KS_RIPPLE28_2': 11, 'KS_COMMIT3_1': 3, 'KS_SLIDE4': 28, 'KS_RIPPLE6_2': 14, 'KS_COMMIT7_0': 4, 'KS_RIPPLE7_3': 15, 'KS_RIPPLE8_1': 5, 'KS_COMMIT8_3': 4, 'KS_RIPPLE9_0': 14, 'KS_RIPPLE10_1': 13, 'KS_RIPPLE12_0': 12, 'KS_COMMIT12_2': 2, 'KS_SLIDE13': 27, 'KS_RIPPLE13_1': 11, 'KS_COMMIT13_3': 3, 'KS_RIPPLE14_0': 7, 'KS_RIPPLE14_2': 8, 'KS_RIPPLE15_3': 10, 'KS_COMMIT20_3': 3, 'KS_COMMIT22_0': 7, 'KS_RIPPLE23_1': 17, 'KS_RIPPLE2_0': 11, 'KS_RIPPLE3_0': 9, 'KS_RIPPLE3_2': 10, 'KS_RIPPLE4_1': 14, 'KS_RIPPLE4_3': 18, 'KS_COMMIT5_1': 7, 'KS_RIPPLE7_1': 11, 'KS_RIPPLE8_2': 12, 'KS_COMMIT9_0': 4, 'KS_RIPPLE9_3': 13, 'KS_RIPPLE11_1': 8, 'KS_RIPPLE12_2': 10, 'KS_RIPPLE17_1': 11, 'KS_RIPPLE20_1': 16, 'KS_RIPPLE21_1': 13, 'KS_COMMIT21_2': 3, 'KS_RIPPLE26_1': 13, 'KS_RIPPLE28_1': 6, 'KS_RIPPLE28_3': 8, 'KS_COMMIT4_3': 6, 'KS_RIPPLE5_0': 5, 'KS_RIPPLE11_0': 10, 'KS_COMMIT20_2': 5, 'KS_COMMIT22_2': 6, 'KS_COMMIT23_2': 2, 'KS_COMMIT24_0': 3, 'KS_COMMIT24_1': 13, 'KS_COMMIT25_0': 4, 'KS_COMMIT25_2': 7, 'KS_COMMIT26_2': 6, 'KS_COMMIT27_0': 6, 'KS_COMMIT27_1': 13, 'KS_COMMIT27_2': 4, 'KS_COMMIT28_0': 14, 'KS_COMMIT28_2': 5, 'KS_RIPPLE1_1': 11, 'KS_RIPPLE2_1': 9, 'KS_RIPPLE3_3': 7, 'KS_RIPPLE5_2': 10, 'KS_RIPPLE13_3': 10, 'KS_RIPPLE15_2': 11, 'KS_RIPPLE16_3': 10, 'KS_RIPPLE17_3': 11, 'KS_RIPPLE18_2': 12, 'KS_COMMIT23_3': 8, 'KS_COMMIT25_3': 7, 'KS_COMMIT27_3': 11, 'KS_COMMIT1_3': 5, 'KS_COMMIT3_0': 6, 'KS_COMMIT6_0': 4, 'KS_RIPPLE6_3': 8, 'KS_COMMIT7_3': 3, 'KS_COMMIT10_3': 4, 'KS_COMMIT12_0': 5, 'KS_RIPPLE12_3': 9, 'KS_COMMIT15_0': 3, 'KS_RIPPLE16_1': 6, 'KS_COMMIT16_3': 5, 'KS_COMMIT17_1': 4, 'KS_RIPPLE19_2': 8, 'KS_COMMIT19_3': 5, 'KS_COMMIT22_3': 13, 'KS_COMMIT24_3': 10, 'KS_COMMIT26_3': 6, 'KS_RIPPLE27_2': 12, 'KS_COMMIT28_3': 6, 'KS_COMMIT2_3': 4, 'KS_COMMIT4_0': 3, 'KS_COMMIT5_3': 4, 'KS_COMMIT11_3': 5, 'KS_COMMIT13_0': 3, 'KS_COMMIT14_3': 6, 'KS_COMMIT16_0': 3, 'KS_COMMIT2_1': 6, 'KS_COMMIT11_2': 2, 'KS_COMMIT15_1': 2, 'KS_COMMIT16_2': 4, 'KS_COMMIT17_0': 3, 'KS_COMMIT18_0': 3, 'KS_COMMIT18_3': 4, 'KS_COMMIT19_2': 2, 'KS_FIN': 10, 'KS_COMMIT1_2': 1, 'KS_COMMIT4_2': 2, 'KS_COMMIT7_2': 2, 'KS_COMMIT8_1': 7, 'KS_COMMIT10_2': 5, 'KS_COMMIT11_1': 6, 'KS_COMMIT13_2': 2, 'KS_COMMIT14_1': 10, 'KS_COMMIT17_3': 1, 'KS_COMMIT18_1': 2, 'KS_COMMIT8_2': 3, 'KS_COMMIT17_2': 1, 'KS_COMMIT4_1': 4, 'KS_COMMIT5_2': 3, 'KS_COMMIT9_1': 3, 'MUL_SHIFT_11': 4, 'KS_COMMIT1_1': 3, 'KS_COMMIT6_1': 2, 'KS_COMMIT10_1': 2, 'KS_COMMIT12_1': 2, 'KS_COMMIT13_1': 3, 'KS_COMMIT3_2': 1, 'KS_COMMIT9_2': 2, 'KS_COMMIT2_2': 2}
+QMARK Regular: '=' states over all aborted shapings {'result_plain': 372, 'result_marked': 0, 'pending_marked': 0, 'no_result_marked': 13654, 'no_result_unmarked': 1656, 'unfinished_marked': 421, 'unfinished_unmarked': 61, 'MISLEADING': 0, 'FALSE_MARK': 0}; gaps by lookup {'GLUE': 527, 'TAG': 398, 'CONFIRM': 288, 'burners': 504}; clean mismatches 0 => PASS
+     2055.25 real      3774.24 user        31.00 sys
+          1621983232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1608779  page reclaims
+                  14  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               22265  voluntary context switches
+             1960878  involuntary context switches
+          3658379051  instructions retired
+          2309407611  cycles elapsed
+           640207808  peak memory footprint

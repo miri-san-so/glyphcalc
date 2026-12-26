@@ -1,0 +1,30 @@
+[17:50:29] 10 sweeps, skipped versions [], work /var/folders/0x/1v2gwgr5429_ltw__dq0hfb00000gn/T/cut4-dbtcjve_
+[17:51:05]   2.6.4 Strict   plain MEASURED   23616 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (36 s)
+[17:51:05]   2.6.4 Strict   ss02  MEASURED   23317 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (36 s)
+[17:51:06]   3.4.0 Strict   plain MEASURED   23616 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (37 s)
+[17:51:40]   3.4.0 Strict   ss02  MEASURED   23317 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (36 s)
+[17:51:40]   8.0.0 Strict   plain MEASURED   23616 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (34 s)
+[17:51:40]   8.0.0 Strict   ss02  MEASURED   23317 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (34 s)
+[17:52:14]  11.0.0 Strict   plain MEASURED   23616 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (34 s)
+[17:52:14]  11.0.0 Strict   ss02  MEASURED   23317 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 0 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (33 s)
+[17:53:29]  15.2.0 Strict   plain MEASURED   46249 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 13203 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (109 s)
+[17:54:01]  15.2.0 Strict   ss02  MEASURED   46084 cuts WRONG 0 MISLEADING 0 FALSE_MARK 0 pending 13069 clean {'ok': 108, 'alt': 0, 'none': 0, 'unexpected': 0} (107 s)
+TOTAL MEASURED {'cuts': 280065, 'WRONG': 0, 'MISLEADING': 0, 'FALSE_MARK': 0, 'pending<15.2': 0} wall 212.0 s => PASS
+      212.13 real       494.07 user         4.03 sys
+           647118848  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              513781  page reclaims
+                 140  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 494  voluntary context switches
+              365481  involuntary context switches
+          1060504602  instructions retired
+           394615713  cycles elapsed
+            26429120  peak memory footprint

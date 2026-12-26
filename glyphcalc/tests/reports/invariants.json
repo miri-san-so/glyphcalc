@@ -1,6 +1,6 @@
 {
-  "checks": 426,
-  "passed": 426,
+  "checks": 423,
+  "passed": 423,
   "failed": 0,
   "sanitizer_limit_percent": 25.0,
   "version_matrix_worst_budget_for_context": {
@@ -9255,12 +9255,6 @@
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
     },
     {
-      "font": "Regular/ttf",
-      "check": "9 sanitizer budget under 25.0%",
-      "status": "PASS",
-      "detail": "14.29% of the binding limit (GSUB dropped after 7 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
-    },
-    {
       "font": "Strict/ttf",
       "check": "12 Apple FontValidator: 0 failures, 0 warnings (Font Book's install check; RT8-N F2)",
       "status": "PASS",
@@ -9273,12 +9267,6 @@
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
     },
     {
-      "font": "Strict/ttf",
-      "check": "9 sanitizer budget under 25.0%",
-      "status": "PASS",
-      "detail": "14.29% of the binding limit (GSUB dropped after 7 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
-    },
-    {
       "font": "LCD/ttf",
       "check": "12 Apple FontValidator: 0 failures, 0 warnings (Font Book's install check; RT8-N F2)",
       "status": "PASS",
@@ -9289,12 +9277,6 @@
       "check": "11 sanity: '129+871=' shapes to res1res0res0res0",
       "status": "PASS",
       "detail": "result glyphs ['res1', 'res0', 'res0', 'res0'] from 58 glyphs"
-    },
-    {
-      "font": "LCD/ttf",
-      "check": "9 sanitizer budget under 25.0%",
-      "status": "PASS",
-      "detail": "14.29% of the binding limit (GSUB dropped after 7 extra full aliased walks; this measure is HarfBuzz via uharfbuzz)"
     }
   ],
   "tier1_digits": 20

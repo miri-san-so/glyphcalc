@@ -9,7 +9,8 @@ Walk set (MEASURED, test_glyph_blocks --baseline-dir v3.4, glyph_blocks.txt): 17
 
 test_invariants (MEASURED, invariants.txt, run alone): 426 / 426 PASS, 317 s, peak RSS 2.12 GB.
   Sanitizer: GSUB dropped after 7 extra full aliased walks, 14.29% of the binding limit, all 3 styles (under 25%).
-  SANITIZER 7 WALKS, DECISION PENDING: below the >= 8 walk convention; raised with the user by the lead.
+  SANITIZER 7 WALKS, ACCEPTED BY THE USER FOR v4.0: below the >= 8 walk convention. Cause and the v4.1 fix
+  (KS_RIPPLE trim, 8 walks measured on a patched copy) are in sanitizer-v41.md.
 
 time_ops against the v3.4 release fonts (MEASURED, two runs): 129+871= +2..+3%, 1.5+2= +3%, 2+3+4= +3..+4%,
   20-digit - +2%, 17/5= 0%, 1000/37= -26..-27%, 1000/123= -23..-24%, 7*5= -60%, hello world +40% (+0.65 us),
@@ -33,3 +34,17 @@ Subtable false passes (emulated, false_pass.py / fp_detail.py; v3.4 / natural-or
 Merge notes: layout_lane_modules has both lanes (mul_register, then the division module on the serial path);
   measure_sanitizer_budget.find_drop_point keeps v4-div's bound (one version, threshold unchanged); DECISION-LOG D67
   then D68. There was no D/S stub to drop on v4-rc.
+
+Full suite on cd0286c (suite/: logs, reports, run_suite.sh, side_lane.sh, runbook.md), all MEASURED:
+  PASS: OTS x3; invariants-fast 423/423; canary; CoreText Regular 3583/3583 (18.4x) and Strict 3583/3583 (15.5x);
+  hb-versions 12/12; test_harfbuzz exhaustive Regular 471,988/471,988 and Strict 472,033/472,033; outline decoder 0 failures;
+  coverage Regular 188,911 lines and Strict 188,940, 0 wrong, reachable 1,628,322/1,628,322, 0 reachability failures;
+  check4 div-equal (both styles), mul-equal + regression (4,316,341 lines), div-long (104,132 lines): PASS, 0 differ, 0 wrong;
+  cut4 Regular 277,930 and Strict 280,065 cuts, 0 WRONG/MISLEADING/FALSE_MARK; abort safety FAIL-CLOSED both styles
+  (control UNSAFE); abort engines 1,079,166 shapings, 0 WRONG (control detected); glyph_blocks 20/20; PDF text;
+  live typing; browsers Chrome 114/114, Firefox 112/112, WebKit 103/103 (known rows identical to v3.4).
+  +/- proof (prove_addsub --shipped --width 8 --no-overflow): PROVEN, 192 shapes, 0 broken cell partitions.
+  Full invariants + sanitizer: invariants.txt above (same font bytes).
+  Safari: separate run with the user present.
+Final bench (bench/): v3.4 / rival / v4.0 Regular median us: 20x20 1,153.5 / 510.0 / 257.5; 20/20 digit division
+  no result / 515.1 / 670.3 (rival faster there, also with ss02: 508.7 vs 607.7).

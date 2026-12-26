@@ -1,0 +1,27 @@
+[CoreText qmark] `=?` checks: {'lines': 3583, 'marks_expected': 646, 'marks_seen': 646, 'marks_next_to_result': 0, 'mismatches': 0}
+[CoreText Regular] oracle 3583/3583; glyph streams identical to HarfBuzz 3574/3574; worst growth ratio 18.4x (limit 64x, cap 128x)
+    growth '*': '1*2=' -> 65 glyphs = 16.25x
+    growth '+': '1+1=' -> 53 glyphs = 13.25x
+    growth '-': '1-2=' -> 53 glyphs = 13.25x
+    growth '/': '1/10=' -> 92 glyphs = 18.4x
+    growth '×': '1×2=' -> 65 glyphs = 16.25x
+    growth '÷': '9÷3=' -> 43 glyphs = 10.75x
+    growth '−': '1−2=' -> 53 glyphs = 13.25x
+       20.50 real        19.66 user         0.08 sys
+            98648064  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               10695  page reclaims
+                  61  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 632  voluntary context switches
+                7334  involuntary context switches
+         98434518772  instructions retired
+         18561028555  cycles elapsed
+            57608064  peak memory footprint
