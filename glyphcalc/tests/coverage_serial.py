@@ -57,6 +57,9 @@ import div_serial  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 
 SUITE_SERIAL = "serial"
+CONFIRM_REVERT_LEFT = "1.5"   # a decimal dividend: the operator reverts (coverage_div.REVERT_LEFT)
+CONFIRM_REVERT_DIGIT = "7"
+CONFIRM_ZERO_LEFT = "5"
 DIVISION_SIGN = "/"
 EQUAL_SIGN = "="
 RADIX = constants.RADIX
@@ -1897,14 +1900,33 @@ def serial_pairs(progress=None):
         raise RuntimeError(f"serial_pairs failed: {error}") from error
 
 
+def confirm_lines():
+    """Return CONFIRM's witness lines for every typed divisor width 2..20 (they are not divisions the simulator
+    runs, so serial_pairs does not hold them): a reverted operator (A with a decimal point: the multi-digit path
+    takes integers only, so CONFIRM turns kdEqT{b} back into '='), and an all-zero divisor (kdEqT{b} -> kdEq0, E).
+    The random and packed corpus rarely makes either for a long divisor (the 16 CONFIRM mappings kdEqT5..19 -> '='
+    and kdEqT17 -> kdEq0 were unobserved without these lines).
+    """
+    try:
+        lines = []
+        for width in range(constants.KDIV_MIN_DIVISOR_DIGITS, constants.SERIAL_MAX_DIVISOR_DIGITS + 1):
+            lines.append(division_line(CONFIRM_REVERT_LEFT, CONFIRM_REVERT_DIGIT * width))
+            lines.append(division_line(CONFIRM_ZERO_LEFT, "0" * width))
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"confirm_lines failed: {error}") from error
+
+
 def serial_lines(prefix):
-    """Return the serial path's witness lines, each with the style's sentinel prefix.
+    """Return the serial path's witness lines, each with the style's sentinel prefix: the simulated division
+    pairs (serial_pairs), then CONFIRM's revert and zero-divisor lines (confirm_lines).
 
     Args:
         prefix: the style's sentinel prefix.
     """
     try:
-        return [prefix + division_line(left_text, divisor_text) for left_text, divisor_text in serial_pairs()]
+        lines = [division_line(left_text, divisor_text) for left_text, divisor_text in serial_pairs()]
+        return [prefix + line for line in lines + confirm_lines()]
     except Exception as error:
         raise RuntimeError(f"serial_lines failed: {error}") from error
 

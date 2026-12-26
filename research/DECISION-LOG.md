@@ -2217,6 +2217,12 @@ packed runs, subset truncation, misread input).
 - **Sanitizer rule:** a large subtable that many passes share is still checked once per pass by HarfBuzz's sanitizer. The 28 Type 8
   slides fitted only 5 full walks (8 required; MEASURED), so the slide is a forward chain lookup calling nested lookups, which the
   sanitizer checks once per walk: 9 walks fit (MEASURED).
-- **Result (MEASURED):** Regular 1,273, Strict 1,274 subtables (cap 1,880 / 1,881); 7,224 glyphs; `1000/37=` 341 us (v3.4 442 in
-  the same run). Verification in `research/v4-div-serial.md`.
+- **Result (MEASURED, branch head on v4-layout 53fb99c):** Regular 1,273, Strict 1,274 subtables (cap 1,880 / 1,881); 6,968 glyphs;
+  WOFF2 62,588 B (v3.4 60,192); `1000/37=` 295..309 us (v3.4 442..451 in the same runs); equal output to v3.4 on 2,123,200
+  short-divisor lines per style, 52,066 / 52,066 long-divisor lines equal to the oracle; sanitizer 9 walks; test_invariants 444 / 444;
+  test_glyph_blocks 20 / 20. Coverage: the 16 CONFIRM gaps of the first Regular run have witness lines (all 16 observed, both styles).
+  Verification, GDEF changes and sizes in `research/v4-div-serial.md`.
+- **On the combined release candidate (TODO):** test_coverage both styles, cut4, abort safety, hb-versions, CoreText growth,
+  test_harfbuzz exhaustive, and the speed of non-division lines (the F/S tuning: `7*5=` +8.9 us, a 20-digit `-` +5.7 us over v3.4 on
+  this branch, mostly v3.4's x-grid glyph `rodX`, which the register build does not make).
 - **Status:** v4 work in progress, not merged, not released.

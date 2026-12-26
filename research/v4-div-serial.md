@@ -2,8 +2,14 @@
 
 Branch `v4-div`, from `v4-merge80` `19596c7`. v4 work in progress, not merged, not released. Decision D68 in `DECISION-LOG.md`.
 Labels: MEASURED (run on this machine), ESTIMATE (argued), INFERRED (follows from a measurement plus an argument).
-Code: `glyphcalc/src/div_serial.py` (new); small hooks in `gsub_program.py` (`division()`), `glyph_inventory.py` (`division_module()`),
-`constants.py` (`SERIAL_*`, `serial_lookups()`, `top_level_lookups`) and `build_font.py` (`--div-path`).
+Code: `glyphcalc/src/div_serial.py` (new); small hooks in `gsub_program.py` (`division()`), `glyph_inventory.py` (`division_module()`,
+the layout lane in `layout_lane_modules()`), `constants.py` (`SERIAL_*`, `serial_lookups()`, `top_level_lookups`) and `build_font.py`
+(`--div-path`). The glyph order comes from the shared v4 layout (`glyph_blocks.py`, branch `v4-layout` `53fb99c`, merged).
+
+**Final state of the branch** (`v4-div` head; MEASURED): Regular 1,273 / Strict 1,274 subtables; 6,968 glyphs; WOFF2 62,588 / 62,672 B
+(v3.4 60,192); `1000/37=` 295..309 us against v3.4's 442..451 in the same runs; 0 serial passes walk a line without a 2..20-digit
+division; equal output to v3.4 on 2,123,200 short-divisor lines per style; 52,066 / 52,066 long-divisor lines equal to the oracle per
+style; sanitizer 9 walks. Combined-font figures (with D67's register): TODO, on the v4 release candidate.
 
 ## What the user decided (J1..J7)
 
@@ -153,9 +159,10 @@ Type 8 lookup from a contextual rule).
 |---|---|---|
 | Subtables Regular / Strict | 1,921 / 1,922 | **1,273 / 1,274** (cap for the x merge: 1,880 / 1,881; 1,609 / 1,610 with the Type 8 slide) |
 | Lookups | 109 | 370 (315 top level) |
-| Glyphs | 3,970 | 7,224 (3,991 serial machine, 414 layout fillers; 12,648 with the in-lane placement) |
-| TTF Regular | 497,144 | 620,764 |
-| WOFF2 Regular / Strict | 59,984 / - | 62,644 / 63,440 (v3.4 60,192 Regular: +2,452 B; 72,824 with the in-lane placement) |
+| Glyphs | 3,970 | 6,968 (3,991 serial machine, 158 layout fillers; 7,224 on 47877dd, 12,648 with the in-lane placement) |
+| TTF Regular / Strict | 497,144 / - | 616,212 / 619,580 |
+| WOFF2 Regular / Strict | 59,984 / - | 62,588 / 62,672 (v3.4 60,192 Regular: +2,396 B; 72,824 with the in-lane placement) |
+| Combined font (with D67) | | TODO (v4 release candidate) |
 
 Growth (peak glyphs / typed characters): 18.4x at worst (`1/10=`; ESTIMATE from the spawn formula, `div_serial.growth_ratio`,
 in `build/*.stats.json`), against the 64x target.
@@ -168,9 +175,15 @@ for a serial build, so a grid build's map is unchanged.
 
 ## Verification
 
-(Filled in as the runs finish; all MEASURED.)
+All MEASURED; logs and reports in `research/artifacts/v4-div/check/`. Under the user-approved shorter plan the branch runs only the
+quick gates; cut4, abort safety, hb-versions, CoreText, `test_harfbuzz --exhaustive` and `test_coverage` run once on the combined
+release candidate (TODO there).
 
-On the fonts of `da17dc3` (forward slide) unless marked; logs and reports in `research/artifacts/v4-div/check/` (`r2-*`).
+On the layout build (branch head): `test_glyph_blocks --natural-dir --baseline-dir` 20 / 20; walker count and walk set (section
+"The HarfBuzz digest and the glyph layout"); check4 div-long 52,066 ok per style (47877dd build); full `test_invariants` 444 / 444
+with the sanitizer at 9 walks (47877dd build; 53fb99c changes only the glyph order, which `test_glyph_blocks` check 4 covers).
+
+On the fonts of `da17dc3` (forward slide, in-lane placement) unless marked (`r2-*`):
 
 - checker4 (`v4/check`, `--old` v3.4, one style at a time, 3 workers):
   - div-equal, 2,123,200 lines per style (exhaustive A / B for 2..3-digit B, plain and `ss02`, divide signs, wide dividends,
@@ -221,4 +234,10 @@ Against v4-merge80 (MEASURED on the Regular fonts, internal names through `build
   serial long-read range limits (measured), the digest check (`check_serial_digest`), and the font / map agreement on the path (0d).
 - `test_coretext.py`: the growth check takes the HarfBuzz peak too (the serial machine deletes glyphs, so the final count is no longer
   the peak) and adds the shortest 4- and 20-digit divisions.
-- `test_coverage.py`, `coverage_unreachable.py`, new `coverage_serial.py`: the serial path's coverage model.
+- `test_coverage.py`, `coverage_unreachable.py`, new `coverage_serial.py`: the serial path's coverage model. Regular run on the
+  first production fonts (`--jobs 1`, 2,334 s): 170,484 lines, 0 wrong, 0 aborted; it failed only on 16 unobserved CONFIRM mappings,
+  kdEqT5..19 -> `=` (a reverted operator) and kdEqT17 -> kdEq0 (an all-zero 17-digit divisor): reachable, but the corpus had no such
+  line for those widths. `coverage_serial.confirm_lines` adds, for every width 2..20, `1.5/77..7=` (the decimal dividend reverts the
+  operator) and `5/00..0=` (E). Checked cheaply with test_coverage's own observer on those 38 lines only
+  (`research/artifacts/v4-div/check/confirm_cover.py`): all 16 observed in Regular and Strict, 0 wrong, 0 aborted, and the ss02
+  remainder-form pass 0 wrong. The full Regular and Strict runs: TODO on the combined release candidate.
