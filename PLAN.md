@@ -212,6 +212,8 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
                         MUL_SHIFT_p and MUL_XB_p drive the 38% op share on HarfBuzz 2.6.4);
                         optional: deduplication of the
                         thesis chapters 5/6 passages
+  v4.1 item             raise the HarfBuzz 2.6.4 margin for long-divisor lines (`8/0000000000009=` uses 99.41% of the 1,024-op minimum;
+                        2- and 3-digit divisors peak at 58.79%)
   v4.1 item             speed up the abort-engines sweep: it took 77 min wall on v4.0, mostly truncated_fonts() saving 368 prefix
                         copies per style serially (367 rlig lookups, against 48 in v3.4); build the copies in parallel or cache them
   v4.1 item             per-pass profile of the x register on 20 x 20 with lookup_time.py (research/artifacts/v4-mul/layout/);
