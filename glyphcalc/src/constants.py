@@ -1333,6 +1333,9 @@ LAYOUT_LAP = LAYOUT_BLOCK_SIZE * LAYOUT_RESIDUES  # 4,096 IDs: the residue patte
 LAYOUT_MAX_LAPS = 6
 LAYOUT_FILLER_PREFIX = "gbf"  # gbf{n}: an empty, zero-width filler glyph that keeps a block's residue
 LAYOUT_SUBCATEGORY_SEPARATOR = "/"   # "M/P": a sub-block of category M with residues of its own
+# F/S: the front end's internal states (every untagged glyph a plain run of text never carries), apart from the
+# text glyphs in F, so lookups that read only states are skipped on prose (glyph_inventory.front_state_categories).
+LAYOUT_FRONT_STATE = LAYOUT_CATEGORY_FRONT + LAYOUT_SUBCATEGORY_SEPARATOR + "S"
 LAYOUT_MODE_BLOCKS = "blocks"     # build_font --glyph-layout: the v4 residue layout (the default)
 LAYOUT_MODE_NATURAL = "natural"   # the inventory's own order (a test baseline: same output, other glyph IDs)
 LAYOUT_MODES = (LAYOUT_MODE_BLOCKS, LAYOUT_MODE_NATURAL)
