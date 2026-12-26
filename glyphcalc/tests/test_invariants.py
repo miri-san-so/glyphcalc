@@ -22,7 +22,10 @@ sanitizer percentage, the end-to-end tests) or not at all:
      (constants.top_level_lookups(K)), display lookups (KDIV_FORM joins ss02), inventory (the grid's final
      result glyphs inside the hidden / sealed / visible families), pending glyphs (the barred 0 and 9 are
      D50 blocks; the cut marker's sealed form draws its own three squares, the empty one draws nothing),
-     GDEF sets and wildcard classes; a default build gets exactly main's checks.
+     GDEF sets and wildcard classes; a default build gets exactly main's checks. A v4 serial build (D68,
+     research/v4-div-serial.md; display map key div_path) is checked the same way against div_serial: the font
+     (its kdEqT{b} glyphs, b = 2..20, and the completion tokens) and its map agree on the serial path; each serial
+     pass has its documented type, flag and mark filtering set; GDEF and the long reads follow div_serial.
   2. Lookup order (D26, D33, D34): the top-level lookups are the lookups the features reference;
      in index order they equal constants.TOP_LEVEL_LOOKUPS (plus REVEAL_EQ after REVEAL for a v3 qmark build,
      checked by 0q against its display map); GLUE is the first lookup of rlig; SEAL is
@@ -42,16 +45,16 @@ sanitizer percentage, the end-to-end tests) or not at all:
      `uniXXXX.<internal name>` in the shipped post table, XXXX = the typed character for a state
      glyph of a typed character and U+0020 for everything else; no result glyph names a digit.
   5. Wildcard glyph-ID ranges (RT2): every class used as a repeated wildcard in a long
-     fixed-distance read (WILD_1..WILD_M of FETCH_t, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ) and the
-     REVEAL/SEAL classes is resolved from the generated build/<font>.fea, mapped to glyph IDs of the
+     fixed-distance read (WILD_1..WILD_M of FETCH_t, LAYOUT_DIV, WILD_FILL_*, WILD_CSA, WILD_READ of a grid
+     build; MRW_LOAD, MUL_LOAD_A's wildcard, of a register build, D67) and the REVEAL/SEAL classes is resolved from the generated build/<font>.fea, mapped to glyph IDs of the
      built font, and counted in maximal runs of consecutive IDs. The documented design is "one or
      two contiguous ID ranges" (research/v2-multiply.md; glyph_inventory layout comments). The same
      glyph set must also exist as a coverage table in the compiled GSUB (that is what the HarfBuzz
      sanitizer walks), and its range count is taken from the font itself.
   6. GDEF (D38, D43, v2 syntax): the ligature class is exactly the read chain operands (dH*, ptH, padH),
-     bq and the bx* row heads; the
+     bq and the bx* row heads (a register build, D67: and the used-up B digits mBd*); the
      mark class is exactly the combining-mark glyph and the grid's blank upper cells and carry-save
-     body cells; everything else except .notdef is base. Compared with the generator's sets and with
+     body cells (a register build: the register's zero cell mZ); everything else except .notdef is base. Compared with the generator's sets and with
      an independent name-pattern derivation.
   7. Strict (D41): an empty ScriptRecord (no features, no required feature, no language systems)
      for every constants.RTL_SCRIPT_TAGS; Regular and LCD have none of those script tags.
@@ -90,8 +93,10 @@ from testlib import constants  # noqa: E402
 
 import build_font  # noqa: E402
 import div_grid  # noqa: E402
+import div_serial  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import gsub_program  # noqa: E402
+import mul_register  # noqa: E402
 import measure_sanitizer_budget as sanitizer_budget  # noqa: E402
 
 from fontTools.ttLib import TTFont  # noqa: E402
@@ -138,6 +143,11 @@ EXPECTED_INNER_TYPES.update({constants.LOOKUP_EXPAND: 2, constants.LOOKUP_UNHIDE
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.LOOKUP_FETCH_LONG_PASSES})
 # `=?` builds (v3 item 2.8, D57; the default since v3.0, not a `--qmark off` build).
 EXPECTED_INNER_TYPES[constants.LOOKUP_REVEAL_EQ] = 8
+# Register builds (v4, D67, research/v4-mul-register.md): LOAD_A, ACC_p and READ are Type 8, B_OPEN Type 1,
+# SHIFT_p and XB_p Type 6 (format 2, checked by the builder).
+EXPECTED_INNER_TYPES.update({name: 8 for name in constants.mul_register_lookups(constants.DEFAULT_MAX_DIGITS)})
+EXPECTED_INNER_TYPES.update({name: 6 for name in constants.mul_register_forward_lookups(constants.DEFAULT_MAX_DIGITS)})
+EXPECTED_INNER_TYPES[constants.LOOKUP_MULR_B_OPEN] = 1
 # Multi-digit division builds only (main's fonts have none of these lookups): every grid pass is Type 8
 # except the context-free EXPAND; KDIV_FORM (ss02) is Type 1.
 EXPECTED_INNER_TYPES.update({name: 8 for name in constants.KDIV_GRID_LOOKUPS})
@@ -145,6 +155,16 @@ EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_EXPAND] = 2
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_FORM] = 1
 # speed-copy (research/speed-copy.md): the forward pass that makes the null slots before KDIV_COPY (no flag).
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_NULLS] = 6
+# v4 serial division builds only (D68, research/v4-div-serial.md): the type of each serial pass by its name prefix
+# (div_serial: the reads and ripples run right to left, the slides, commits and snapshots call nested lookups, KS_DELX
+# and KS_DELM delete).
+SERIAL_INNER_TYPES = {
+    constants.LOOKUP_SERIAL_LOADB: 8, constants.LOOKUP_SERIAL_LOADA: 8, constants.LOOKUP_SERIAL_DELX: 2,
+    constants.LOOKUP_SERIAL_NLOAD: 8, constants.LOOKUP_SERIAL_SLIDE: 6, constants.LOOKUP_SERIAL_RIPPLE: 8,
+    constants.LOOKUP_SERIAL_COMMIT: 6, constants.LOOKUP_SERIAL_SNAP: 6, constants.LOOKUP_SERIAL_LZ: 6,
+    constants.LOOKUP_SERIAL_FIN: 6, constants.LOOKUP_SERIAL_EQ: 8, constants.LOOKUP_SERIAL_DECIDE: 6,
+    constants.LOOKUP_SERIAL_STATUS: 8, constants.LOOKUP_SERIAL_SHOW: 8, constants.LOOKUP_SERIAL_DELM: 2,
+}
 TABLE_VHEA = "vhea"
 TABLE_VMTX = "vmtx"
 VERTICAL_TABLES = (TABLE_VHEA, TABLE_VMTX)
@@ -159,6 +179,10 @@ EXPECTED_LOOKUP_FLAGS = {
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_PASSES})
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_IGNORE_LIGATURES for name in constants.LOOKUP_FETCH_LONG_PASSES})
 EXPECTED_LOOKUP_FLAGS[constants.LOOKUP_REVEAL_EQ] = FLAG_IGNORE_LIGATURES   # `=?` builds (skips bq)
+# Register builds (D67): LOAD_A and every XB_p use the grid view (B's ligatures and mZ hidden).
+EXPECTED_LOOKUP_FLAGS[constants.LOOKUP_MULR_LOAD_A] = FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS
+EXPECTED_LOOKUP_FLAGS.update({constants.MULR_XB_TEMPLATE.format(place=place): FLAG_IGNORE_LIGATURES | FLAG_IGNORE_MARKS
+                              for place in constants.mul_register_places(constants.DEFAULT_MAX_DIGITS)})
 # Multi-digit division builds only: FILL_B hides the null slots (marks); the read and comparison views hide
 # the ligatures and show only the marks of their mark filtering set (research/v3-div-v2.md section 1.5).
 FLAG_USE_MARK_FILTERING_SET = 0x0010
@@ -167,6 +191,47 @@ EXPECTED_LOOKUP_FLAGS[constants.LOOKUP_KDIV_FILL_B] = FLAG_IGNORE_MARKS
 EXPECTED_LOOKUP_FLAGS.update({name: FLAG_GRID_VIEW for name in constants.KDIV_GRID_LOOKUPS
                               if name not in (constants.LOOKUP_KDIV_COPY, constants.LOOKUP_KDIV_EXPAND,
                                               constants.LOOKUP_KDIV_FILL_B, constants.LOOKUP_KDIV_CASCADE)})
+# v4 serial division builds only (D68): the walk ignores marks (the snapshot groups, point and marker); KS_LOADA
+# also ignores ligatures (B digits, raw cells, zero slots); a snapshot pass sees only its phase's holders; the
+# comparison passes ignore ligatures (the slots) and see the comparison cells; KS_STATUS sees the slots too.
+FLAG_SERIAL_COMPARE = FLAG_IGNORE_LIGATURES | FLAG_USE_MARK_FILTERING_SET
+SERIAL_LOOKUP_FLAGS = {
+    constants.LOOKUP_SERIAL_LOADB: FLAG_IGNORE_MARKS, constants.LOOKUP_SERIAL_LOADA: FLAG_IGNORE_MARKS | FLAG_IGNORE_LIGATURES,
+    constants.LOOKUP_SERIAL_DELX: 0, constants.LOOKUP_SERIAL_NLOAD: FLAG_IGNORE_MARKS,
+    constants.LOOKUP_SERIAL_SLIDE: FLAG_IGNORE_MARKS, constants.LOOKUP_SERIAL_RIPPLE: FLAG_IGNORE_MARKS,
+    constants.LOOKUP_SERIAL_COMMIT: FLAG_IGNORE_MARKS, constants.LOOKUP_SERIAL_SNAP: FLAG_USE_MARK_FILTERING_SET,
+    constants.LOOKUP_SERIAL_LZ: FLAG_IGNORE_MARKS, constants.LOOKUP_SERIAL_FIN: FLAG_IGNORE_MARKS,
+    constants.LOOKUP_SERIAL_EQ: FLAG_SERIAL_COMPARE, constants.LOOKUP_SERIAL_DECIDE: FLAG_SERIAL_COMPARE,
+    constants.LOOKUP_SERIAL_STATUS: FLAG_USE_MARK_FILTERING_SET, constants.LOOKUP_SERIAL_SHOW: 0,
+    constants.LOOKUP_SERIAL_DELM: 0,
+}
+SERIAL_PASS_PATTERN = re.compile(r"^(KS_[A-Z]+?)(\d+(_\d+)?)?$")
+for serial_name in constants.serial_lookups():
+    serial_prefix = SERIAL_PASS_PATTERN.match(serial_name).group(1)
+    EXPECTED_INNER_TYPES[serial_name] = SERIAL_INNER_TYPES[serial_prefix]
+    if SERIAL_LOOKUP_FLAGS[serial_prefix]:
+        EXPECTED_LOOKUP_FLAGS[serial_name] = SERIAL_LOOKUP_FLAGS[serial_prefix]
+# Independent name patterns of the serial glyphs (div_serial naming): the token, the '=' tags, a snapshot holder of
+# phase j, and the comparison view's cells (remainder cells kdc, summaries kdSb / kdSn / kdSz / kdS1..8, decisions).
+SERIAL_TOKEN_PATTERN = re.compile(r"^kstk\d+$")
+SERIAL_EQ_TAG_PATTERN = re.compile(r"^kdEqT(\d+)$")
+SERIAL_HOLDER_PATTERN = re.compile(r"^kshd[23]_(\d)_\d$")
+SERIAL_COMPARE_PATTERN = re.compile(r"^(kdc\d_[01]|kdS(b|n|z|\d)|kdD(ev\d|evZ|pre|post))$")
+# GDEF of a serial build: B digits, raw / loaded cells, zero slots, quotient and fraction slots and the two blank
+# result positions are ligatures; holders, comparison cells, point, marker and 'r' positions are marks.
+SERIAL_LIGATURE_NAME_PATTERN = re.compile(r"^(kdF\d|kdFz|kdV(\d|z)|ksX|ksxb\d|ksZR?|ksqs\d[01]|kdfd\d[HPBC]|kspb|kspr)$")
+SERIAL_MARK_NAME_PATTERN = re.compile(r"^(kshd[23]_\d_\d|kdc\d_[01]|kdS(b|n|z|\d)|kdD(ev\d|evZ|pre|post)|ksP|ksM|ksR)$")
+# The serial long reads (div_serial) and their glyph-ID ranges, MEASURED on the v4-div build: the machine glyphs
+# sit in the free HarfBuzz digest blocks (51..63 and 2..7 of each 4,096 IDs), so a class of them is one range per
+# block run; the front-end glyphs (B digits, '=' forms) fill the IDs in between. The sanitizer cost of the reads is
+# measured directly (check 9: 8 walks).
+SERIAL_WILDCARD_MAX_RANGES = {
+    "KS_ANYB": 6,       # KS_LOADB, 22 glyphs: B digits, '=' forms, tokens, raw cells
+    "KS_ANYA": 7,       # KS_LOADA, 22 glyphs: A digits, the operator, '=' forms, tokens, integer queue
+    "KS_KC": 1,         # KS_EQ{s} (up to 31 glyphs), KS_DECIDE, KS_STATUS: the comparison cells
+    "KS_SLOTANY": 2,    # KS_STATUS: quotient and fraction slots
+}
+SERIAL_WILDCARD_MAX_RANGES.update({f"KS_SNAPANY{phase}": 7 for phase in range(constants.SERIAL_FRACTION_PLACES + 1)})
 # Mark filtering set of each grid view: only the null slot (QREAD, FREAD) or the null slot and the final-row
 # cell states (RREAD and the comparison passes).
 KDIV_VIEW_NULL_ONLY = (constants.LOOKUP_KDIV_QREAD, constants.LOOKUP_KDIV_FREAD)
@@ -197,6 +262,10 @@ WILDCARD_MAX_RANGES = {
     "SEALED_DIGIT": 1,
     "VISIBLE_FINAL": 1,
 }
+# The grid's wildcards (D43) exist in a ripple or csa build only; a register build (D67) has one long read,
+# MUL_LOAD_A's wildcard (pad, aV*, opV_x, mBL, mBLT, eqX), laid out as one range (glyph_inventory).
+GRID_WILDCARDS = ("WILD_FILL_A0", "WILD_FILL_A", "WILD_CSA", "WILD_READ")
+REGISTER_WILDCARD_MAX_RANGES = {mul_register.CLASS_LOAD_WILD: 1}
 # Multi-digit division builds only: the grid's long reads (measured at K = 2: 1 or 2 ranges each).
 KDIV_WILDCARD_MAX_RANGES = {
     "WILD_KCOPY": MAX_DOCUMENTED_RANGES,
@@ -233,10 +302,10 @@ COVERAGE_ATTRIBUTES = ("Coverage", "BacktrackCoverage", "InputCoverage", "LookAh
 FEA_CLASS_PATTERN = re.compile(r"^@(\w+) = \[(.*)\];\s*$")
 CLASS_REFERENCE_PREFIX = "@"
 # Independent name-pattern derivation of the GDEF classes (see glyph_inventory naming functions).
-LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d)$")
+LIGATURE_NAME_PATTERN = re.compile(r"^(dH\d|ptH|padH|bq|bx[LMTU]\d|mBd\d)$")
 # Tiered builds only: the short tier's per-operand hidden operands (glyph_inventory tier_hidden_*).
 TIER_LIGATURE_NAME_PATTERN = re.compile(r"^(hd\d[PN]_\d|hpt\d|hpad\d)$")
-MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d)$")
+MARK_NAME_PATTERN = re.compile(r"^(combiningmark|xb(Mb|Mt|T)\d|xsR_\d_\d|mZ)$")
 # Multi-digit division builds only (independent of div_grid's GDEF functions): B digits and padding, the
 # cells, heads and dividends of rows 1..4 are ligatures; the null slot, the final-row cells and the
 # comparison states are marks; head 4 (the quotient holder) and the final-row blanks stay bases.
@@ -377,6 +446,12 @@ def configure_tiers(build_dir):
             TIERS_BUILD[KEY_TIER1_DIGITS] = json.load(stats_file).get(constants.DISPLAY_KEY_TIER1_DIGITS)
         TIERS_BUILD[KEY_QMARK_STYLE] = build_qmark_style(styles[0])
         TIERS_BUILD[KEY_DIV_DIGITS] = build_div_digits(styles[0])
+        # v4 (D67): the x engine (register, ripple or csa) and N of the fonts under test name their lookups.
+        widths, _display = testlib.load_display_map(artefact_paths(styles[0])["display_map"])
+        constants.MUL_GRID_STATE["mode"] = widths.mul_grid
+        constants.MUL_GRID_STATE["digits"] = int(widths)
+        # v4 (D68): the expected lookup list and inventory follow the build's division path.
+        constants.KDIV_PATH_STATE["path"] = build_div_path(styles[0])
         return styles
     except Exception as error:
         raise RuntimeError(f"configure_tiers({build_dir}) failed: {error}") from error
@@ -444,18 +519,65 @@ def build_div_digits(style):
 
 
 def font_div_digits(font):
-    """Return K of a font from its glyphs (the largest B position of a kdT tag glyph), or None (no grid).
+    """Return K of a font from its glyphs (the largest B position of a kdT tag glyph; for a v4 serial font the
+    longest typed divisor, from its kdEqT{b} glyphs), or None (no multi-digit division).
 
     Args:
         font: TTFont.
     """
     try:
-        positions = [int(match.group(1)) for match in
-                     (KDIV_B_TAG_PATTERN.match(constants.internal_glyph_name(name)) for name in font.getGlyphOrder())
-                     if match]
+        names = [constants.internal_glyph_name(name) for name in font.getGlyphOrder()]
+        if any(SERIAL_TOKEN_PATTERN.match(name) for name in names):
+            # v4 serial (D68): the longest typed divisor, from the '=' tags kdEqT{b}.
+            return max(int(match.group(1)) for match in (SERIAL_EQ_TAG_PATTERN.match(name) for name in names) if match)
+        positions = [int(match.group(1)) for match in (KDIV_B_TAG_PATTERN.match(name) for name in names) if match]
         return max(positions) if positions else None
     except Exception as error:
         raise RuntimeError(f"font_div_digits failed: {error}") from error
+
+
+def font_div_path(font):
+    """Return the division path of a font from its glyphs: DIV_PATH_SERIAL (the completion tokens kstk exist),
+    DIV_PATH_GRID (grid B tags kdT{v}_{p}), or None (no multi-digit division).
+
+    Args:
+        font: TTFont.
+    """
+    try:
+        names = [constants.internal_glyph_name(name) for name in font.getGlyphOrder()]
+        if any(SERIAL_TOKEN_PATTERN.match(name) for name in names):
+            return constants.DIV_PATH_SERIAL
+        if any(KDIV_B_TAG_PATTERN.match(name) for name in names):
+            return constants.DIV_PATH_GRID
+        return None
+    except Exception as error:
+        raise RuntimeError(f"font_div_path failed: {error}") from error
+
+
+def font_division_module(font):
+    """Return the generator module of a font's multi-digit division (div_serial or div_grid).
+
+    Args:
+        font: TTFont.
+    """
+    try:
+        return div_serial if font_div_path(font) == constants.DIV_PATH_SERIAL else div_grid
+    except Exception as error:
+        raise RuntimeError(f"font_division_module failed: {error}") from error
+
+
+def build_div_path(style):
+    """Return the division path of the build of one style (its display map's div_path; a map without it is a
+    grid build).
+
+    Args:
+        style: font style.
+    """
+    try:
+        with open(artefact_paths(style)["display_map"], encoding="utf-8") as display_file:
+            return json.load(display_file).get(constants.DISPLAY_KEY_DIV_PATH, constants.DIV_PATH_GRID)
+    except Exception as error:
+        raise RuntimeError(f"build_div_path({style}) failed: {error}") from error
 
 
 def font_div_shared(font):
@@ -494,7 +616,8 @@ def pending_glyphs(div_digits):
     try:
         if not div_digits:
             return PENDING_GLYPHS
-        sealed_entries = div_grid.result_family_entries()[inventory.SEALED_PREFIX]
+        sealed_entries = (div_serial if constants.serial_path() else div_grid).result_family_entries()[
+            inventory.SEALED_PREFIX]
         return PENDING_GLYPHS + tuple(name for name, kind, argument in sealed_entries
                                       if kind == inventory.GRID_ENTRY_COMPOSITE
                                       and argument[0] == constants.DISPLAY_PENDING)
@@ -516,8 +639,16 @@ def check_div_build(results, label, style, font):
         map_digits, glyph_digits = build_div_digits(style), font_div_digits(font)
         if map_digits is None and glyph_digits is None:
             return
-        record(results, label, "0d division build: font (kdT glyphs) and display map agree on K",
-               map_digits == glyph_digits, f"display map K={map_digits}, glyphs K={glyph_digits}")
+        if font_div_path(font) == constants.DIV_PATH_SERIAL or build_div_path(style) == constants.DIV_PATH_SERIAL:
+            record(results, label, "0d serial division build (D68): font (tokens, kdEqT{b} up to b = 20) and display "
+                   "map agree on the serial path",
+                   font_div_path(font) == build_div_path(style) == constants.DIV_PATH_SERIAL and map_digits is not None
+                   and glyph_digits == constants.SERIAL_MAX_DIVISOR_DIGITS,
+                   f"display map path={build_div_path(style)} K={map_digits}, font path={font_div_path(font)} "
+                   f"longest divisor={glyph_digits}")
+        else:
+            record(results, label, "0d division build: font (kdT glyphs) and display map agree on K",
+                   map_digits == glyph_digits, f"display map K={map_digits}, glyphs K={glyph_digits}")
         glyf_table = font["glyf"]
         metrics = font[TABLE_HMTX].metrics
         cut_components = [component.glyphName for component in
@@ -549,6 +680,9 @@ def check_div_views(results, label, font, names):
             return
         lookups = font[TABLE_GSUB].table.LookupList.Lookup
         mark_sets = [set(coverage.glyphs) for coverage in font[TABLE_GDEF].table.MarkGlyphSetsDef.Coverage]
+        if font_div_path(font) == constants.DIV_PATH_SERIAL:
+            check_serial_views(results, label, font, names, lookups, mark_sets)
+            return
         grid_marks = set(div_grid.gdef_marks())
         wrong = {}
         for name, index in names.items():
@@ -563,6 +697,118 @@ def check_div_views(results, label, font, names):
                not wrong, f"mismatches (shown, expected)={wrong}" if wrong else f"{len(mark_sets)} mark filtering sets")
     except Exception as error:
         raise RuntimeError(f"check_div_views({label}) failed: {error}") from error
+
+
+def check_serial_views(results, label, font, names, lookups, mark_sets):
+    """Check 2 (v4 serial builds, D68): KS_SNAP{j} sees exactly phase j's snapshot holders; the comparison passes
+    (KS_EQ*, KS_DECIDE, KS_STATUS) see exactly the comparison cells (independent name patterns).
+
+    Args:
+        results: list collecting results.
+        label: font label.
+        font: TTFont.
+        names: {top-level lookup name: lookup index}.
+        lookups: the GSUB LookupList lookups.
+        mark_sets: the GDEF mark glyph sets.
+    """
+    try:
+        glyph_names = font.getGlyphOrder()
+        compare = {name for name in glyph_names if SERIAL_COMPARE_PATTERN.match(constants.internal_glyph_name(name))}
+        wrong = {}
+        for name, index in names.items():
+            if lookups[index].LookupFlag & FLAG_USE_MARK_FILTERING_SET == 0:
+                continue
+            shown = mark_sets[lookups[index].MarkFilteringSet]
+            if name.startswith(constants.LOOKUP_SERIAL_SNAP):
+                phase = name[len(constants.LOOKUP_SERIAL_SNAP):]
+                expected = {glyph for glyph in glyph_names
+                            if (SERIAL_HOLDER_PATTERN.match(constants.internal_glyph_name(glyph)) or [None, None])[1]
+                            == phase}
+            else:
+                expected = compare
+            if shown != expected or not expected:
+                wrong[name] = (len(shown), len(expected))
+        record(results, label, "2 serial views: KS_SNAP{j} sees only phase j's holders; KS_EQ*, KS_DECIDE and "
+               "KS_STATUS see exactly the comparison cells (remainder cells, summaries, decisions)",
+               not wrong, f"mismatches (shown, expected)={wrong}" if wrong else f"{len(mark_sets)} mark filtering sets")
+    except Exception as error:
+        raise RuntimeError(f"check_serial_views({label}) failed: {error}") from error
+
+
+def first_glyph_coverage(subtable):
+    """Return the glyph names a GSUB subtable can start at (its first-glyph coverage, what HarfBuzz's lookup
+    digest is built from).
+
+    Args:
+        subtable: a fontTools GSUB subtable (not an Extension wrapper).
+    """
+    try:
+        mapping = getattr(subtable, "mapping", None)
+        if mapping is not None:
+            return set(mapping)
+        input_coverage = getattr(subtable, "InputCoverage", None)
+        if input_coverage:
+            return set(input_coverage[0].glyphs)
+        coverage = getattr(subtable, "Coverage", None)
+        if coverage is not None:
+            return set(coverage.glyphs)
+        ligatures = getattr(subtable, "ligatures", None)
+        return set(ligatures or ())
+    except Exception as error:
+        raise RuntimeError(f"first_glyph_coverage failed: {error}") from error
+
+
+def check_serial_digest(results, label, font, names):
+    """Check 2 (v4 serial builds, D68, on the shared layout glyph_blocks.py): HarfBuzz skips a lookup whose coverage
+    digest misses the buffer's, and one part of the digest keys on the shift-6 residue (64-ID block mod 64). The
+    build's residues are partitioned by category (glyph_blocks.check_partition on the font's own glyph IDs and its
+    <font>.layout.json), and every serial pass starts only at glyphs of category D: so a line without a 2..20-digit
+    division (no D glyph in its buffer) skips every serial pass.
+
+    Args:
+        results: list collecting results.
+        label: font label ("<style>/<source>").
+        font: TTFont.
+        names: {top-level lookup name: lookup index}.
+    """
+    try:
+        if font_div_path(font) != constants.DIV_PATH_SERIAL:
+            return
+        import glyph_blocks  # v4 only
+        style = label.split("/", 1)[0]
+        layout_file = constants.layout_path(artefact_paths(style)["stats"])
+        categories = {}
+        if os.path.exists(layout_file):
+            with open(layout_file, encoding="utf-8") as handle:
+                layout = json.load(handle)
+            for category, glyph_names in layout[constants.LAYOUT_KEY_CATEGORIES].items():
+                categories.update({name: category for name in glyph_names})
+        lookups = font[TABLE_GSUB].table.LookupList.Lookup
+        order = [constants.internal_glyph_name(glyph) for glyph in font.getGlyphOrder()]
+        serial_names = set(constants.serial_lookups())
+        starts = {name: set() for name in serial_names}
+        for name, index in names.items():
+            if name in serial_names:
+                for subtable in inner_subtables(lookups[index]):
+                    starts[name] |= {constants.internal_glyph_name(glyph) for glyph in first_glyph_coverage(subtable)}
+        try:
+            partitioned = glyph_blocks.check_partition(order, categories)
+            shared = ""
+        except RuntimeError as partition_error:
+            partitioned = False
+            shared = str(partition_error)
+        division = constants.LAYOUT_CATEGORY_DIV
+        outside = sorted(name for name, glyphs in starts.items()
+                         if any(glyph_blocks.top_category(glyph_blocks.category_of(categories, glyph)) != division
+                                for glyph in glyphs))
+        record(results, label, "2 serial digest: the residues are partitioned by layout category and every serial pass "
+               "starts only at D glyphs (HarfBuzz skips every serial pass on a line without a long division)",
+               bool(categories) and partitioned and not outside and len(starts) == len(serial_names),
+               f"{len(serial_names)} serial passes, {len(set().union(*starts.values()))} start glyphs, "
+               f"{len(categories)} tagged glyphs, partition={partitioned} {shared[:120]}, passes starting outside D="
+               f"{outside[:5]}")
+    except Exception as error:
+        raise RuntimeError(f"check_serial_digest({label}) failed: {error}") from error
 
 
 def load_stats(style):
@@ -830,6 +1076,7 @@ def check_lookup_order(results, label, font):
                f"flags {sorted(name for name in EXPECTED_LOOKUP_FLAGS if name in names)} as documented, others 0")
         check_closure(results, label, font, names)
         check_div_views(results, label, font, names)
+        check_serial_digest(results, label, font, names)
     except Exception as error:
         raise RuntimeError(f"check_lookup_order({label}) failed: {error}") from error
 
@@ -1187,7 +1434,13 @@ def check_wildcard_ranges(results, label, style, font):
         coverages = coverage_glyph_sets(font)
         glyph_ids = {name: glyph_id for glyph_id, name in enumerate(font.getGlyphOrder())}
         limits = dict(WILDCARD_MAX_RANGES)
-        if font_div_digits(font) is not None:
+        if mul_register.is_register():
+            for class_name in GRID_WILDCARDS:
+                limits.pop(class_name)
+            limits.update(REGISTER_WILDCARD_MAX_RANGES)
+        if font_div_path(font) == constants.DIV_PATH_SERIAL:
+            limits.update(SERIAL_WILDCARD_MAX_RANGES)
+        elif font_div_digits(font) is not None:
             limits.update(KDIV_WILDCARD_MAX_RANGES)
             if font_div_trim(font):
                 limits.update(KDIV_TRIM_WILDCARD_MAX_RANGES)
@@ -1232,18 +1485,28 @@ def check_gdef(results, label, font):
         if tiered:
             for operand_index in range(1, constants.DEFAULT_CHAIN_OPERANDS + 1):
                 ligatures |= set(gsub_program.tier_hidden_glyphs(operand_index)[0])
-        marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
+        if mul_register.is_register():
+            # v4 (D67): the used-up B digits are ligatures, mZ is the register's only mark.
+            ligatures |= set(mul_register.gdef_ligatures())
+            marks = {constants.GLYPH_COMBINING_MARK} | set(mul_register.gdef_marks())
+        else:
+            marks = {constants.GLYPH_COMBINING_MARK} | set(gsub_program.mul_mark_cells())
         div_digits = font_div_digits(font)
-        div_trim = div_digits is not None and font_div_trim(font)
+        serial = font_div_path(font) == constants.DIV_PATH_SERIAL
+        div_trim = div_digits is not None and not serial and font_div_trim(font)
         if div_digits is not None:
-            ligatures |= set(div_grid.gdef_ligatures(div_digits, div_trim))
-            marks |= set(div_grid.gdef_marks())
+            division = font_division_module(font)
+            ligatures |= set(division.gdef_ligatures(div_digits, div_trim))
+            marks |= set(division.gdef_marks())
         bases = set(glyph_order) - ligatures - marks - {constants.NOTDEF}
         record(results, label, "6 GDEF ligature class = dH*, ptH, padH, bq and the bx* row heads (generator sets)"
-               + (" + the short tier's hd{t}*, hpt{t}, hpad{t}" if tiered else ""),
+               + (" + the short tier's hd{t}*, hpt{t}, hpad{t}" if tiered else "")
+               + (" + the used-up B digits mBd*" if mul_register.is_register() else ""),
                actual[GDEF_CLASS_LIGATURE] == ligatures,
                f"font {len(actual[GDEF_CLASS_LIGATURE])} glyphs, expected {len(ligatures)}")
-        record(results, label, "6 GDEF mark class = combiningmark and the grid's blank upper / carry-save body cells",
+        record(results, label, "6 GDEF mark class = combiningmark and "
+               + ("the register's zero cell mZ" if mul_register.is_register()
+                  else "the grid's blank upper / carry-save body cells"),
                actual[GDEF_CLASS_MARK] == marks, f"font {len(actual[GDEF_CLASS_MARK])} glyphs, expected {len(marks)}")
         record(results, label, "6 GDEF base class = every other glyph; .notdef and class 4 unassigned",
                actual[GDEF_CLASS_BASE] == bases and actual[0] == {constants.NOTDEF} and not actual[4],
@@ -1251,11 +1514,13 @@ def check_gdef(results, label, font):
                f"component class={len(actual[4])}")
         pattern_ligatures = {name for name in glyph_order if LIGATURE_NAME_PATTERN.match(name)
                              or (tiered and TIER_LIGATURE_NAME_PATTERN.match(name))
-                             or (div_digits is not None and KDIV_LIGATURE_NAME_PATTERN.match(name))
+                             or (div_digits is not None and not serial and KDIV_LIGATURE_NAME_PATTERN.match(name))
                              or (div_trim and KDIV_TRIM_LIGATURE_NAME_PATTERN.match(name))
-                             or (div_digits is not None and KDIV_SHARED_LIGATURE_NAME_PATTERN.match(name))}
+                             or (div_digits is not None and not serial and KDIV_SHARED_LIGATURE_NAME_PATTERN.match(name))
+                             or (serial and SERIAL_LIGATURE_NAME_PATTERN.match(name))}
         pattern_marks = {name for name in glyph_order if MARK_NAME_PATTERN.match(name)
-                         or (div_digits is not None and KDIV_MARK_NAME_PATTERN.match(name))}
+                         or (div_digits is not None and not serial and KDIV_MARK_NAME_PATTERN.match(name))
+                         or (serial and SERIAL_MARK_NAME_PATTERN.match(name))}
         record(results, label, "6 GDEF ligature and mark classes equal the independent name-pattern derivation",
                actual[GDEF_CLASS_LIGATURE] == pattern_ligatures and actual[GDEF_CLASS_MARK] == pattern_marks,
                f"patterns give {len(pattern_ligatures)} ligatures / {len(pattern_marks)} marks")

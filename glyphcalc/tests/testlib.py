@@ -139,6 +139,8 @@ class OperandWidths(int):
             # v3.3: the grid mode (--div-grid) and whether KDIV_NULLS runs (--copy-null), set by load_display_map.
             value.div_grid = constants.DIV_GRID_UNIFORM
             value.null_pass = False
+            # v4 (D68): the division path, set by load_display_map (serial: typed divisors of 2..20 digits).
+            value.div_path = constants.DIV_PATH_GRID
             return value
         except Exception as error:
             raise RuntimeError(f"OperandWidths({max_digits}, {addsub_digits}) failed: {error}") from error
@@ -675,6 +677,8 @@ class Oracle:
             right_text: digits of B.
         """
         try:
+            if len(right_text) > constants.SERIAL_SHORT_DIVISOR_DIGITS and self.division_form == constants.DIVISION_FORM_DECIMAL:
+                return constants.DIVISION_FORM_LONG
             if len(right_text) >= constants.KDIV_MIN_DIVISOR_DIGITS and self.division_form == constants.DIVISION_FORM_DECIMAL:
                 return constants.DIVISION_FORM_CUT
             return self.division_form
@@ -980,6 +984,30 @@ def cut_decimal_quotient(left_value, right_value, fraction_digits=constants.KDIV
         raise RuntimeError(f"cut_decimal_quotient({left_value}, {right_value}) failed: {error}") from error
 
 
+def long_decimal_quotient(left_value, right_value, fraction_digits=constants.SERIAL_FRACTION_PLACES):
+    """Return the display of left_value / right_value for a typed divisor of 4..20 digits (v4 serial division,
+    D68, decisions J1, J2, J5): the integer when the remainder is 0; the exact decimal, without repetend bars, when
+    it ends within ``fraction_digits`` digits; otherwise the integer part, the point, the first ``fraction_digits``
+    fraction digits truncated (not rounded, all zeros included) and CHAR_ELLIPSIS.
+
+    Args:
+        left_value: A >= 0.
+        right_value: B >= 1.
+        fraction_digits: F.
+    """
+    try:
+        quotient, remainder = divmod(left_value, right_value)
+        if not remainder:
+            return str(quotient)
+        scaled, rest = divmod(remainder * constants.RADIX ** fraction_digits, right_value)
+        digits = str(scaled).rjust(fraction_digits, "0")
+        if rest:
+            return f"{quotient}{constants.CHAR_PERIOD}{digits}{constants.CHAR_ELLIPSIS}"
+        return f"{quotient}{constants.CHAR_PERIOD}{digits.rstrip('0')}"
+    except Exception as error:
+        raise RuntimeError(f"long_decimal_quotient({left_value}, {right_value}) failed: {error}") from error
+
+
 def decimal_quotient(left_value, right_value):
     """Return the exact decimal of left_value / right_value in standard form (D55), repetend digits
     each followed by U+0305.
@@ -1055,6 +1083,8 @@ def compute_result(left_text, operator_char, right_text, division_form=constants
                 return decimal_quotient(left_value, right_value)
             if division_form == constants.DIVISION_FORM_CUT:
                 return cut_decimal_quotient(left_value, right_value)
+            if division_form == constants.DIVISION_FORM_LONG:
+                return long_decimal_quotient(left_value, right_value)
             quotient, remainder = divmod(left_value, right_value)
             return str(quotient) + (f"{constants.DISPLAY_REMAINDER}{remainder}" if remainder else "")
         raise ValueError(f"unknown operator {operator_char!r}")
@@ -1121,12 +1151,24 @@ def load_display_map(display_path=constants.DISPLAY_MAP_PATH):
         # top-level lookup (coverage_div.py models both).
         if widths.divisor > 1:
             widths.div_grid = payload.get(constants.DISPLAY_KEY_DIV_GRID, constants.DEFAULT_DIV_GRID)
+        # v4 (D68): a serial map names its path; a map without the key is a grid build (or has no long division).
+        # The serial path takes typed divisors of 2..20 digits, so the oracle's K is SERIAL_MAX_DIVISOR_DIGITS.
+        if widths.divisor > 1 and payload.get(constants.DISPLAY_KEY_DIV_PATH) == constants.DIV_PATH_SERIAL:
+            widths.div_path = constants.DIV_PATH_SERIAL
+            widths.divisor = constants.SERIAL_MAX_DIVISOR_DIGITS
+        constants.KDIV_PATH_STATE["path"] = widths.div_path
         widths.null_pass = constants.LOOKUP_KDIV_NULLS in payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, ())
         # v3.4 (research/mul-ripple.md): the x grid's cell rule. A map names it only when it is not the default
-        # (ripple); a map written before v3.4 has no key, and its MUL_CARRY lookup marks v3.3's csa grid.
+        # (v4: register, D67); a map without the key is a register map when it has MUL_LOAD_A, else it was
+        # written before v4: ripple, or v3.3's csa grid when it has MUL_CARRY.
         lookup_names = payload.get(constants.DISPLAY_KEY_TOP_LEVEL_LOOKUPS, ())
-        widths.mul_grid = payload.get(constants.DISPLAY_KEY_MUL_GRID) or (
-            constants.MUL_GRID_CSA if constants.LOOKUP_MUL_CARRY in lookup_names else constants.MUL_GRID_RIPPLE)
+        if constants.LOOKUP_MULR_LOAD_A in lookup_names:
+            default_grid = constants.MUL_GRID_REGISTER
+        elif constants.LOOKUP_MUL_CARRY in lookup_names:
+            default_grid = constants.MUL_GRID_CSA
+        else:
+            default_grid = constants.MUL_GRID_RIPPLE
+        widths.mul_grid = payload.get(constants.DISPLAY_KEY_MUL_GRID) or default_grid
         return widths, display_map
     except Exception as error:
         raise RuntimeError(f"load_display_map({display_path}) failed: {error}") from error

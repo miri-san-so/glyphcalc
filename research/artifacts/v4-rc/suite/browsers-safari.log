@@ -1,0 +1,26 @@
+title: PASS: 103/103 width checks, 9 known engine limitations
+wrote /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/screens/webkit-test.png
+wrote /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/browser/test.html (120 rows, =? font, division grid)
+chrome: 114/114 width checks pass []; known engine limitations: []
+firefox: 112/112 width checks pass []; known engine limitations: ['row 63: other width', 'row 88: other width']
+webkit: 103/103 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
+safari: 103/103 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
+screenshots in /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/screens
+       11.22 real         3.97 user         2.16 sys
+           464863232  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              191909  page reclaims
+               21199  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                3109  messages sent
+                3012  messages received
+                  15  signals received
+                5144  voluntary context switches
+               59531  involuntary context switches
+          1273091578  instructions retired
+           524510215  cycles elapsed
+            26822400  peak memory footprint

@@ -362,6 +362,18 @@ MUL_CARRY rippling the top row, is `build_font.py --mul-grid csa --variant-name 
 HarfBuzz 2.6.4 to 11.x charge the grid nothing. The B row heads are GDEF ligatures, and the blank
 upper cells and the body cells after MUL_CSA are GDEF marks, which is what keeps every read at a fixed distance.
 
+v4 work in progress (D67, `research/v4-mul-register.md`, branch `v4-mul`): the default `×` is a running-total register instead
+of the grid. PAD writes one row of 2N+1 cells after the `=`; MUL_LOAD_A loads A into it and then, for each place p of B,
+MUL_SHIFT_p moves A one cell up (and retires the bottom cell as a final digit), MUL_XB_p hands b_p to the window and
+MUL_ACC_p adds r + a·b_p + carry in one right-to-left pass; MUL_REG_READ turns the finished row into the result rods and
+marks the `=` done only when every cell is final. 62 top-level lookups (112 in the font, 54 at v3.4) and 274 subtables (the grid's lookups 11 to 15
+below are the `--mul-grid ripple` build's); 6,542 glyphs. The same visible output as v3.4 on every line checked.
+A 20 × 20 product shapes 4.5 times faster (1,460 → 325 µs, MEASURED). The shared v4 glyph-ID layout (`src/glyph_blocks.py`,
+research/v4-glyph-blocks.md) gives the register's glyphs digest residues of their own, so HarfBuzz skips every register lookup
+on other lines, and prose walks exactly v3.4's lookups: calculator lines time within −7% to +3% of v3.4, prose within
++0.15 to +1 µs, the skip checks of the extra top-level lookups (MEASURED; 7,432 glyph IDs with 890 empty fillers).
+test_coverage models the register in `tests/coverage_mul_register.py` (359,466 reachable mappings, 287,908 claimed).
+
 Since v3.0 there are 54 top-level lookups (163 in all, with the nested ones), all wrapped in Type 7 (Extension) (`build/*.stats.json`: `lookup_count_top_level` 54, `lookup_count_total` 163; v2.1 had 28 and 137; v3.4 has 54 and 165, since MUL_CARRY is gone, where v3.3 had 55 and 166). Forty-eight are
 registered under `rlig` for `DFLT` and `latn` (D25: no `calt`/`rclt`, so turning those off does nothing, and
 `rlig` cannot be turned off by `font-variant-ligatures`). The other six are display-only, each under its own feature (D39, D49, D55, D58): BEADS under `ss01`, KDIV_FORM, REMFORM_JOIN and REMFORM_SPLIT under `ss02`, CAPS_LOWER under `smcp` and `pcap`, CAPS_UPPER under `c2sc` and `c2pc`. Display lookups come from the `constants.DISPLAY_FEATURES` allow-list and are disjoint from `rlig`; `test_invariants` and `test_harfbuzz` assert it. The table lists the `rlig` lookups in the order of `constants.TOP_LEVEL_LOOKUPS`; rules are Regular's `rule_counts_top_level`.
@@ -517,7 +529,10 @@ and never a folder you passed in through `GLYPHCALC_DECODER_SCRATCH_DIR`, `GLYPH
 
 ```sh
 python3 src/build_font.py                       # all three fonts -> fonts/, build/*.fea/.json
+python3 src/build_font.py --compact-gsub v3 --variant-name V3Layout --output-dir /tmp/v3layout   # v3.4's subtable layout (2,001) instead of v4-merge80's (1,921; research/v4-merge80.md)
+python3 src/build_font.py --mul-grid ripple --output-dir /tmp/ripple   # v3.4's row-ripple × grid instead of v4's register (D67, research/v4-mul-register.md): the v4-merge80 fonts byte for byte
 python3 src/build_font.py --boundary strict     # one font: --boundary loose|strict [--colr]
+python3 src/build_font.py --glyph-layout natural --output-dir /tmp/natural   # v4 (research/v4-glyph-blocks.md): the inventory's own glyph order instead of the digest-residue layout (a test baseline; no effect on a build without v4 lanes)
 python3 src/build_font.py --tier1-digits 0 --variant-name Chain --output-dir /tmp/chain   # a variant engine (v2 single frame)
 python3 src/build_font.py --qmark off --variant-name Plain --output-dir /tmp/plain        # no `=?` (v2.1's '='; other drawings: --qmark wide|stacked|stacked:A..C)
 python3 src/build_font.py --div-digits 0 --variant-name OneDigitDiv --output-dir /tmp/onediv  # no division grid (one-digit divisors only)
@@ -529,9 +544,12 @@ sh tests/run_all.sh --no-safari --parallel --quick   # ITERATION ONLY, NOT A REL
 ```
 
 Faster runs. `--parallel` builds first, then `tests/run_parallel.py` runs the independent steps
-concurrently with N worker slots in all (`--jobs=N`). The default is CPU count - 2, capped by the
-available RAM at 400 MB a slot. A step starts only if its estimated memory peak fits in the RAM that the running
-steps leave free. `measure_sanitizer_budget.py` alone peaks above 1.5 GB. Each step's output goes to
+concurrently with N worker slots in all (`--jobs=N`). The default is CPU count - 2. A step starts only if its
+estimated memory peak (400 MB a slot) fits in the free RAM. The memory guard re-reads the free RAM every 2 s
+while it schedules (`MemoryGuard`), so a suite started beside heavy processes runs more steps as soon as they
+free memory. A step that was refused starts only when 400 MB more than it needs are free (hysteresis), and the
+estimate of a step started less than 30 s ago still counts on top of the reading. The first step always starts.
+`tests/test_run_parallel_memory.py` shows this with a fake memory reader. `measure_sanitizer_budget.py` alone peaks above 1.5 GB. Each step's output goes to
 its own log in a temp folder, and at the end the steps are printed in the original order. The first
 failing step stops the run and its full log is printed. Steps that share state run one after the other
 in one lane: everything that launches Chrome, the three OTS steps, the CoreText users, and the
@@ -542,6 +560,9 @@ each with its own uharfbuzz font: the suites, bead sample and ss02 remainder-for
 `test_abort_safety.py`, and the engines of `test_hb_versions.py`. Each of these scripts takes `--jobs N`, and `GLYPHCALC_JOBS`
 sets the default. The default is 1, which is the old in-process loop. Chunks are contiguous and merged
 in order, so the reports match the sequential run's, timing fields aside.
+The division grid model of `test_coverage.py` (`coverage_div.model_mappings`, all 1,000 divisors) is built once per run
+(cached; the witness lines and the unreachable claims share it) and, with `--jobs N`, by N workers over runs of divisors of
+equal cost, merged in order. Timings: `research/v4-infra.md`.
 `python3 tests/compare_reports.py DIR_A DIR_B --logs LOG_A LOG_B` checks that, ignoring timing keys and path
 prefixes. With `--logs` it refuses to compare unless both runs printed ALL GREEN, because a failed run
 leaves stale reports that can compare equal.
@@ -557,7 +578,7 @@ Individual steps (each writes a JSON report to `tests/reports/`):
 `tests/browser/run_browsers.py`, `tests/test_pdf_text.py` (Chrome, WebKit and Firefox print to PDF), `tests/browser/live_typing.py`,
 `tests/test_hb_versions.py`, `tests/test_abort_engines.py [--control]` (abort sweep on the real HarfBuzz 2.6.4 to 15.2.0; needs the probes from `tests/hb_versions/build_abort_probes.sh`).
 `src/build_font.py --max-digits N` builds other widths (N=4 was used to test boundaries densely).
-`tests/test_coverage.py` also checks that every defined mapping is observed or listed (with a reason) in `tests/coverage_unreachable.py`, and that no listed mapping is ever observed; `tests/coverage_reach.py` holds the extra inputs for the rare reachable ones, and `tests/coverage_chain.py` the column model and witness lines for the `+`/`−` chain passes (D53).
+`tests/test_run_parallel_memory.py` is the unit test of the memory guard. `tests/test_coverage.py` also checks that every defined mapping is observed or listed (with a reason) in `tests/coverage_unreachable.py`, and that no listed mapping is ever observed; `tests/coverage_reach.py` holds the extra inputs for the rare reachable ones, and `tests/coverage_chain.py` the column model and witness lines for the `+`/`−` chain passes (D53).
 
 ## Files
 
@@ -575,6 +596,7 @@ tests/testlib.py           oracle (Oracle class), decoder, HarfBuzz helpers
 tests/rt1_cases.py         the 151 red-team (RT1) inputs with expected lines for both fonts
 tests/rt4_cases.py         the 185 RT4 misread inputs (D50), run by test_harfbuzz, test_hb_versions and test_coretext
 tests/test_invariants.py   structural invariants (features, order, tables, advances, ID ranges, GDEF, RTL, LCD == Regular)
+tests/test_glyph_blocks.py  v4 glyph-ID layout: residue partition, HarfBuzz digest skips on a synthetic font, same output as --glyph-layout natural, prose walks the baseline's lookups (--baseline-dir)
 tests/test_abort_engines.py  per-op abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (D51), with the pre-D50 control
 tests/test_pdf_text.py     PDF text layer: Chrome, WebKit and Firefox print to PDF
 tests/glyph_distinctness.py  every letter/digit pair differs by a full stroke (outlines only; D50)

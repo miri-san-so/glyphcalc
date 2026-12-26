@@ -130,8 +130,8 @@ STRICT_WOFF2_PATH = font_paths(STYLE_STRICT)["woff2"]
 STRICT_DISPLAY_MAP_PATH = font_paths(STYLE_STRICT)["display_map"]
 LCD_TTF_PATH = font_paths(STYLE_LCD)["ttf"]
 LCD_WOFF2_PATH = font_paths(STYLE_LCD)["woff2"]
-FONT_VERSION = "Version 3.400"
-FONT_VERSION_NUMBER = 3.4
+FONT_VERSION = "Version 4.000"
+FONT_VERSION_NUMBER = 4.0
 UNITS_PER_EM = 1000
 ADVANCE_WIDTH = 600
 ZERO_WIDTH = 0
@@ -567,15 +567,22 @@ LOOKUP_MUL_READ = "MUL_READ"
 # neighbour in the same row, which Type 8 has already rewritten (s = digit(j-1, k'+1) + a*b + carry(j, k'-1)),
 # so every row is resolved inside MUL_CSA and MUL_CARRY is gone. csa is v3.3's carry-save grid
 # (s = low(j-1, k'+1) + a*b + high(j-1, k'), then MUL_CARRY on the top row): `--mul-grid csa --variant-name X`.
+# v4 (D67, research/v4-mul-register.md): register (the default) replaces the grid by a running-total register of
+# 2N+1 cells after '=' (mul_register.py); ripple is v3.4's grid (`--mul-grid ripple --variant-name X`).
+MUL_GRID_REGISTER = "register"
 MUL_GRID_RIPPLE = "ripple"
 MUL_GRID_CSA = "csa"
-MUL_GRID_CHOICES = (MUL_GRID_RIPPLE, MUL_GRID_CSA)
-DEFAULT_MUL_GRID = MUL_GRID_RIPPLE
+MUL_GRID_CHOICES = (MUL_GRID_REGISTER, MUL_GRID_RIPPLE, MUL_GRID_CSA)
+DEFAULT_MUL_GRID = MUL_GRID_REGISTER
+# v4 (D67): the engines a shipped-name build may use; ripple stays so that `--mul-grid ripple` rebuilds
+# the v3.4 / v4-merge80 fonts byte for byte (csa still needs --variant-name).
+MUL_GRID_SHIPPED_NAME = (MUL_GRID_REGISTER, MUL_GRID_RIPPLE)
 DISPLAY_KEY_MUL_GRID = "mul_grid"
 DISPLAY_KEY_MUL_ORDER = "mul_order"
 # Set by build_font before the inventory and the FEA are made: the grid mode, and the MUL_CSA rule keys of a
 # --mul-order file (None: the fixed default order, gsub_program.default_ripple_keys).
-MUL_GRID_STATE = {"mode": DEFAULT_MUL_GRID, "order": None}
+# "digits" is N of the build (the register's lookups depend on it; mul_register.lookup_names).
+MUL_GRID_STATE = {"mode": DEFAULT_MUL_GRID, "order": None, "digits": DEFAULT_MAX_DIGITS}
 # Rule keys of the ripple MUL_CSA subtables (research/mul-ripple.md section 4): full:c{C}:d{D} reads the
 # right neighbour's carry C and the previous row's digit D; row0:c{C} is the fallback of a row with no
 # previous row. Only row0:c{C} after every full:c{C}:d* keeps the program's meaning (exclusivity).
@@ -651,9 +658,68 @@ def forward_lookups(tier1_digits=None):
         tier1_digits: W1 of a tiered build, or None for the single-frame (v2) pipeline.
     """
     try:
-        return CHAIN_FORWARD_LOOKUPS if tier1_digits is None else TIERED_FORWARD_LOOKUPS
+        names = CHAIN_FORWARD_LOOKUPS if tier1_digits is None else TIERED_FORWARD_LOOKUPS
+        if MUL_GRID_STATE["mode"] == MUL_GRID_REGISTER:
+            # v4 (D67): the register's SHIFT and XB passes are forward passes, between NORMALIZE and LOCAL.
+            local_at = names.index(LOOKUP_LOCAL)
+            names = names[:local_at] + mul_register_forward_lookups() + names[local_at:]
+        return names
     except Exception as error:
         raise RuntimeError(f"forward_lookups({tier1_digits}) failed: {error}") from error
+
+
+def mul_register_places(max_digits=None):
+    """Return the places p = 0 .. N-1 of the register (v4, D67): one per possible digit of B.
+
+    Args:
+        max_digits: N, or None for the build's N (MUL_GRID_STATE["digits"]).
+    """
+    try:
+        return range(MUL_GRID_STATE["digits"] if max_digits is None else max_digits)
+    except Exception as error:
+        raise RuntimeError(f"mul_register_places({max_digits}) failed: {error}") from error
+
+
+def mul_register_place_lookups(place):
+    """Return the top-level lookup names of one register place, in order: (SHIFT_p,) XB_p, ACC_p.
+
+    Args:
+        place: p (place 0 has no SHIFT: the window is where LOAD_A put it).
+    """
+    try:
+        names = [MULR_SHIFT_TEMPLATE.format(place=place)] if place else []
+        return tuple(names + [MULR_XB_TEMPLATE.format(place=place), MULR_ACC_TEMPLATE.format(place=place)])
+    except Exception as error:
+        raise RuntimeError(f"mul_register_place_lookups({place}) failed: {error}") from error
+
+
+def mul_register_lookups(max_digits=None):
+    """Return the register's top-level lookup names in LookupList order (v4, D67).
+
+    Args:
+        max_digits: N, or None for the build's N.
+    """
+    try:
+        names = [LOOKUP_MULR_LOAD_A, LOOKUP_MULR_B_OPEN]
+        for place in mul_register_places(max_digits):
+            names += mul_register_place_lookups(place)
+        return tuple(names + [LOOKUP_MULR_READ])
+    except Exception as error:
+        raise RuntimeError(f"mul_register_lookups({max_digits}) failed: {error}") from error
+
+
+def mul_register_forward_lookups(max_digits=None):
+    """Return the register's forward (Type 1 / 6) lookup names in order: B_OPEN, XB_0, SHIFT_1, XB_1, ...
+
+    Args:
+        max_digits: N, or None for the build's N.
+    """
+    try:
+        return tuple(name for name in mul_register_lookups(max_digits)
+                     if name == LOOKUP_MULR_B_OPEN
+                     or name.startswith((MULR_SHIFT_TEMPLATE.split("{")[0], MULR_XB_TEMPLATE.split("{")[0])))
+    except Exception as error:
+        raise RuntimeError(f"mul_register_forward_lookups({max_digits}) failed: {error}") from error
 
 
 GDEF_CLASS_BASE = "base"
@@ -708,6 +774,38 @@ GLYPH_TOP_ROD_MUL = "topX"      # rod of column 2N: overflow detector (B longer 
 GLYPH_OVERFLOW_MUL = "ovfX"
 
 # ---------------------------------------------------------------------------
+# v4 (D67, research/v4-mul-register.md): the running-total register of x (mul_register.py, --mul-grid register)
+# ---------------------------------------------------------------------------
+LOOKUP_MULR_LOAD_A = "MUL_LOAD_A"           # Type 8, grid view: register cells read A (window M, above it Z)
+LOOKUP_MULR_B_OPEN = "MUL_B_OPEN"           # Type 1: the B digits (ligatures for LOAD_A) -> base mBo{v}
+LOOKUP_MULR_READ = "MUL_REG_READ"           # Type 8: completion chain from END; '=' -> eqXV only when all final
+MULR_SHIFT_TEMPLATE = "MUL_SHIFT_{place}"   # Type 6 F2: a moves one cell up, the bottom cell retires
+MULR_XB_TEMPLATE = "MUL_XB_{place}"         # Type 6 F2, grid view: takes b_{p-1} out, the window reads b_p
+MULR_ACC_TEMPLATE = "MUL_ACC_{place}"       # Type 8: s = r + x*a + carry-in, one subtable per carry-in
+MULR_NESTED_X_TEMPLATE = "MULR_X{value}"        # nested: M -> P (x = value)
+MULR_NESTED_XL_TEMPLATE = "MULR_XL{value}"      # nested: M -> L (x = value, last place)
+MULR_NESTED_SHIFT_TEMPLATE = "MULR_SHIFT{value}"  # nested: C -> M (a = value), Z -> M (a = 0)
+LOOKUP_MULR_RETIRE = "MULR_RETIRE"              # nested: C -> F (final digit)
+LOOKUP_MULR_TAKE_B = "MULR_TAKE_B"              # nested: mBo{v} -> mBd{v} (b_{p-1} is used up)
+MULR_PREFIX_B_OPEN = "mBo"      # mBo{v}: B digit not used yet (GDEF base, draws v)
+MULR_PREFIX_B_DONE = "mBd"      # mBd{v}: B digit already used (GDEF ligature, draws v)
+MULR_PREFIX_WINDOW = "mM"       # mM{a}_{r}: window cell waiting for x (a of A, running digit r)
+MULR_PREFIX_PRODUCT = "mP"      # mP{x}_{a}_{r}: window cell with x = b_p
+MULR_PREFIX_LAST = "mL"         # mL{x}_{a}_{r}: the same at B's top place
+MULR_PREFIX_CARRIED = "mC"      # mC{c}_{a}_{d}: after ACC: carry out c, a, digit d
+MULR_PREFIX_FINAL = "mF"        # mF{d}: retired cell, final digit d
+MULR_PREFIX_KEPT = "mK"         # mK{c}_{d}: cell of the top place after ACC (final digit d, carry c kept)
+GLYPH_MULR_ZERO = "mZ"          # zero cell above the window (GDEF mark)
+GLYPH_MULR_BLANK = "mBL"        # unloaded low cell (cells N-1 .. 0)
+GLYPH_MULR_BLANK_TOP = "mBLT"   # unloaded cell N (the window's top cell when |A| = N)
+GLYPH_MULR_END = "mEND"         # closes the register
+GLYPH_EQ_MUL_DONE = "eqXV"      # '=' of x once every register cell is final (MUL_REG_READ); SEAL seals from it
+# Most subtables the x lane may use (LOAD_A, B_OPEN, SHIFT, XB, ACC, READ and their nested lookups, after
+# compaction). build_font fails the build above it.
+MULR_SUBTABLE_BUDGET = 310
+DISPLAY_KEY_MUL_SUBTABLES = "mul_subtables"
+
+# ---------------------------------------------------------------------------
 # v3 item 2.1 (D58 draft, research/v3-div-v2.md): division by a multi-digit divisor
 # ---------------------------------------------------------------------------
 # In the shipped fonts since v3.0 (K = 2), K = 3 since v3.1 (DEFAULT_DIV_DIGITS); `--div-digits 0` builds without it.
@@ -733,8 +831,9 @@ LOOKUP_KDIV_UNPAD_A = "KDIV_UNPAD_A"    # nested Type 1 (PAD_OPERANDS): aF{v}_{p
 # reverse: same-context Type 8 merges only; all (shipped since v3.1): also Type 6 format 3 runs -> format 2.
 COMPACT_OFF = "off"
 COMPACT_REVERSE = "reverse"
+COMPACT_V3 = "v3"
 COMPACT_ALL = "all"
-COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_ALL)
+COMPACT_CHOICES = (COMPACT_OFF, COMPACT_REVERSE, COMPACT_V3, COMPACT_ALL)
 DEFAULT_COMPACT_GSUB = COMPACT_ALL
 DISPLAY_KEY_COMPACT_GSUB = "compact_gsub"
 DISPLAY_KEY_DIV_DIGITS = "div_digits"
@@ -863,6 +962,9 @@ DISPLAY_PENDING_CUT = "\u22ef"     # decoded text of the sealed marker (one pend
 # Oracle form of a divisor of 2..K digits (testlib): exact decimal when the expansion ends or repeats
 # within KDIV_FRACTION_DIGITS digits, else those digits truncated plus CHAR_ELLIPSIS.
 DIVISION_FORM_CUT = "cut"
+# v4 serial division (D68, decisions J1, J2, J5): a typed divisor of 4..20 digits shows the exact decimal when it ends
+# within SERIAL_FRACTION_PLACES digits (no bars), else those digits truncated plus CHAR_ELLIPSIS.
+DIVISION_FORM_LONG = "long"
 LOOKUP_KDIV_FORM = "KDIV_FORM"      # ss02 only, between CONFIRM and PAD: kdEq -> kdEqR
 LOOKUP_KDIV_EQ_PREFIX = "KDIV_EQ"   # KDIV_EQ0 (r_j = 0?), KDIV_EQ1 .. KDIV_EQ8 (r_j = r_{j-p}?)
 LOOKUP_KDIV_DECIDE = "KDIV_DECIDE"
@@ -896,6 +998,124 @@ LOOKUP_KDIV_SPACER = "KDIV_SPACER"             # Type 1: kd2sp -> a zero final c
 KDIV_GLYPH_DUMMY = "kd2x"                      # shared mode: c_{K+1} of a small block's non-final row
 KDIV_GLYPH_DUMMY_FINAL = "kd2xF"               # shared mode: c_{K+1} of a small block's final row
 KDIV_SIZED_LOOKUPS = (LOOKUP_KDIV_CASCADE_SMALL, LOOKUP_KDIV_SPACER)
+# v4 serial long division (research/v4-div-serial.md, D68, v4 work in progress): `--div-path serial` (the default)
+# replaces the K grid with one long-division register that walks 28 places (20 integer, 8 fraction) for every
+# typed divisor of 2..20 digits; `--div-path grid` rebuilds v4-merge80's K = 3 grid byte for byte.
+DIV_PATH_SERIAL = "serial"
+DIV_PATH_GRID = "grid"
+DIV_PATH_CHOICES = (DIV_PATH_SERIAL, DIV_PATH_GRID)
+DEFAULT_DIV_PATH = DIV_PATH_SERIAL
+DISPLAY_KEY_DIV_PATH = "div_path"
+KDIV_PATH_STATE = {"path": DEFAULT_DIV_PATH}   # set by build_font before the inventory and the FEA are made
+SERIAL_MAX_DIVISOR_DIGITS = 20      # typed divisor digits (leading zeros count); more shows nothing (J4)
+SERIAL_SHORT_DIVISOR_DIGITS = 3     # typed 2..3 digits: v3.4's display with repetend bars; 4..20: no bars (J2)
+SERIAL_INTEGER_PLACES = 20          # one place per dividend digit position
+SERIAL_FRACTION_PLACES = 8          # = KDIV_FRACTION_DIGITS
+SERIAL_PLACES = SERIAL_INTEGER_PLACES + SERIAL_FRACTION_PLACES
+SERIAL_RAW_CELLS = SERIAL_MAX_DIVISOR_DIGITS + 1   # the register: B's digits and one leading zero
+SERIAL_TRIAL_WEIGHTS = (5, 2, 2, 1)  # trial subtractions per place: 5B, 2B, 2B, B (digit = sum of the passes)
+SERIAL_SNAPSHOT_DIGITS = 3          # remainder digits kept per phase for the repetend test (B < 1000)
+SERIAL_SNAPSHOT_WIDTHS = (2, 3)     # typed divisor lengths with snapshots (2 holders + a zero cell, 3 holders)
+SERIAL_GROUP_SIZE = 4               # a phase group in the comparison view: decision/summary cell, c2, c1, c0
+# HarfBuzz skips a lookup when its coverage digest misses the buffer's: the v4 shared layout (glyph_blocks.py) gives
+# the serial machine glyphs (category D) digest residues no other category uses (research/v4-div-serial.md).
+SERIAL_LAYOUT_SUB_REGISTER = "C"   # v4 layout: the register and trial cells, D/C (div_serial.layout_categories)
+SERIAL_LAYOUT_SUB_MACHINE = "S"    # v4 layout: the other serial machine glyphs, D/S
+# Glyph names of the serial path (the front end reuses the grid's kd names where the meaning is the same).
+SERIAL_PREFIX_B_TAG = "kdT"         # kdT{v}: tagged B digit (no position: the register needs none)
+SERIAL_PREFIX_EQ_TAG = "kdEqT"      # kdEqT{b}: tagged '=' after a typed divisor of b digits
+SERIAL_PREFIX_EQ = "kdEq"           # kdEq{b}: confirmed '=' (plain), b typed divisor digits
+SERIAL_PREFIX_EQ_REMAINDER = "kdEqR"  # kdEqR{b}: confirmed '=' under ss02
+SERIAL_GLYPH_RAW_CELL = "ksX"       # a raw register cell (PAD); it reads its divisor digit in KS_LOADB
+SERIAL_PREFIX_LOADED_B = "ksxb"     # ksxb{d}: a raw cell that read divisor digit d
+SERIAL_PREFIX_CELL = "ksc"          # ksc{b}{n}{r}: register cell (own divisor digit, right neighbour's, value)
+SERIAL_PREFIX_TRIAL = "kst"         # kst{k}{b}{n}{r}: a cell during a trial subtraction (k: borrow in)
+SERIAL_GLYPH_SLOT = "ksQ"           # queue glyph of an integer place (A's digit not loaded yet, or 0)
+SERIAL_GLYPH_ZERO_SLOT = "ksZ"      # queue glyph of a place that brings a 0 (fraction places; ss02's lead)
+SERIAL_PREFIX_LOADED_A = "ksqv"     # ksqv{d}: a queue glyph that read dividend digit d (1..9)
+SERIAL_READY_SUFFIX = "R"           # the queue head: the only queue glyph SLIDE's cell rules take
+SERIAL_PREFIX_QUOTIENT = "ksqs"     # ksqs{d}{seen}: quotient slot (digit, a nonzero digit to its left)
+SERIAL_GLYPH_REM_UNSEEN = "ksrU"    # remainder cell, 0 with only zeros to its left
+SERIAL_PREFIX_REM_SEEN = "ksrS"     # ksrS{d}: remainder cell at or after the first nonzero digit
+SERIAL_GLYPH_REM_ZERO = "ksrZ"      # remainder cell of a zero remainder (plain 4..20 digits: SHOW's exact test)
+SERIAL_GLYPH_END = "ksEnd"          # right end of a plain serial division
+SERIAL_GLYPH_END_ZERO = "ksEndZ"    # ... after KS_FIN: the remainder is 0
+SERIAL_GLYPH_END_NONZERO = "ksEndN"  # ... after KS_FIN: the remainder is not 0
+SERIAL_GLYPH_END_REMAINDER = "ksEndR"  # right end of an ss02 serial division
+SERIAL_GLYPH_END_REMAINDER_ZERO = "ksEndRZ"
+SERIAL_GLYPH_END_REMAINDER_NONZERO = "ksEndRN"
+SERIAL_PREFIX_TOKEN = "kstk"        # kstk{n}: completion token, right after '='; every gated pass advances it
+SERIAL_PREFIX_HOLDER = "kshd"       # kshd{w}_{j}_{t}: snapshot holder, divisor width w, phase j, remainder digit t
+SERIAL_GLYPH_SUMMARY_BLANK = "kdSb"  # a phase's summary cell before KS_EQ0
+SERIAL_GLYPH_POINT = "ksP"          # plain 4..20 digits: the point position (a mark after place 20)
+SERIAL_GLYPH_MARKER = "ksM"         # plain 4..20 digits: the marker position (a mark after place 28)
+SERIAL_GLYPH_R = "ksR"              # ss02: the 'r' position (a mark after place 28)
+SERIAL_GLYPH_EXACT = "ksMx"         # SHOW: the marker of an exact decimal (no marker shown)
+SERIAL_GLYPH_STRIPPED = "ksfz"      # SHOW: a trailing fraction zero of an exact decimal (not shown)
+SERIAL_PREFIX_FRACTION = "ksf"      # ksf{d}: a shown fraction digit of a 4..20-digit divisor (KS_DELM: h{d})
+SERIAL_GLYPH_NO_POINT = "kspb"      # SHOW: the point position of an integer result (a blank ligature)
+SERIAL_GLYPH_NO_R = "kspr"          # SHOW: the 'r' position of a zero remainder (a blank ligature)
+SERIAL_CLASS_PREFIX = "KS_"         # every serial glyph class name starts with it
+# Lookups of the serial path (top level: KS_LOADB .. KS_DELM, every one a gated pass; the rest nested).
+LOOKUP_SERIAL_LOADB = "KS_LOADB"
+LOOKUP_SERIAL_LOADA = "KS_LOADA"
+LOOKUP_SERIAL_DELX = "KS_DELX"
+LOOKUP_SERIAL_NLOAD = "KS_NLOAD"
+LOOKUP_SERIAL_SLIDE = "KS_SLIDE"     # KS_SLIDE{p}
+LOOKUP_SERIAL_RIPPLE = "KS_RIPPLE"   # KS_RIPPLE{p}_{i}
+LOOKUP_SERIAL_COMMIT = "KS_COMMIT"   # KS_COMMIT{p}_{i}
+LOOKUP_SERIAL_SNAP = "KS_SNAP"       # KS_SNAP{j}, after place 20 + j
+LOOKUP_SERIAL_LZ = "KS_LZ"
+LOOKUP_SERIAL_FIN = "KS_FIN"
+LOOKUP_SERIAL_EQ = "KS_EQ"           # KS_EQ0 .. KS_EQ8
+LOOKUP_SERIAL_DECIDE = "KS_DECIDE"
+LOOKUP_SERIAL_STATUS = "KS_STATUS"
+LOOKUP_SERIAL_SHOW = "KS_SHOW"
+LOOKUP_SERIAL_DELM = "KS_DELM"
+LOOKUP_SERIAL_ADVANCE = "KS_ADVANCE"   # nested: token n -> n + 1
+LOOKUP_SERIAL_SHIFT = "KS_SHIFT"       # nested KS_SHIFT{b}: a register glyph moves right, its left neighbour's b
+LOOKUP_SERIAL_TOP_SEEN = "KS_TOPS"     # nested: the top cell becomes a seen quotient slot
+LOOKUP_SERIAL_TOP_UNSEEN = "KS_TOPU"   # nested: the top cell becomes an unseen quotient slot
+LOOKUP_SERIAL_READY = "KS_READY"       # nested: the next queue glyph becomes the queue head
+LOOKUP_SERIAL_INC = "KS_INC"           # nested KS_INC{w}: quotient slot + w
+LOOKUP_SERIAL_APPLY = "KS_APPLY"       # nested KS_APPLY{w}: a trial cell commits (r - w B digit - borrow)
+LOOKUP_SERIAL_FILL = "KS_FILL"         # nested KS_FILL{v}: a holder takes the value v
+LOOKUP_SERIAL_LZ_UNSEEN = "KS_LZU"     # nested: remainder cell, only zeros to its left so far
+LOOKUP_SERIAL_LZ_SEEN = "KS_LZS"       # nested: remainder cell after a nonzero digit
+LOOKUP_SERIAL_FIN_ZERO = "KS_FINZ"     # nested: end -> remainder 0
+LOOKUP_SERIAL_FIN_NONZERO = "KS_FINN"  # nested: end -> remainder not 0
+LOOKUP_SERIAL_TO_POST = "KS_TOPOST"    # nested: summary -> decision post
+LOOKUP_SERIAL_TO_DECISION = "KS_TODEC"  # nested: summary -> its own decision (pre, evZ, ev{p})
+
+
+def serial_lookups():
+    """Return the top-level lookups of the serial division path in execution order (every one is a gated pass:
+    it advances the completion token, and KS_DELM, the last, removes the token only at its final value)."""
+    try:
+        names = [LOOKUP_SERIAL_LOADB, LOOKUP_SERIAL_LOADA, LOOKUP_SERIAL_DELX, LOOKUP_SERIAL_NLOAD]
+        for place in range(1, SERIAL_PLACES + 1):
+            names.append(f"{LOOKUP_SERIAL_SLIDE}{place}")
+            for trial_index in range(len(SERIAL_TRIAL_WEIGHTS)):
+                names.append(f"{LOOKUP_SERIAL_RIPPLE}{place}_{trial_index}")
+                names.append(f"{LOOKUP_SERIAL_COMMIT}{place}_{trial_index}")
+            if place >= SERIAL_INTEGER_PLACES:
+                names.append(f"{LOOKUP_SERIAL_SNAP}{place - SERIAL_INTEGER_PLACES}")
+        names += [LOOKUP_SERIAL_LZ, LOOKUP_SERIAL_FIN]
+        names += [f"{LOOKUP_SERIAL_EQ}{shift}" for shift in range(SERIAL_FRACTION_PLACES + 1)]
+        names += [LOOKUP_SERIAL_DECIDE, LOOKUP_SERIAL_STATUS, LOOKUP_SERIAL_SHOW, LOOKUP_SERIAL_DELM]
+        return tuple(names)
+    except Exception as error:
+        raise RuntimeError(f"serial_lookups failed: {error}") from error
+
+
+def serial_path():
+    """Return True when the build uses the serial division path (KDIV_PATH_STATE)."""
+    try:
+        return KDIV_PATH_STATE["path"] == DIV_PATH_SERIAL
+    except Exception as error:
+        raise RuntimeError(f"serial_path failed: {error}") from error
+
+
 LOOKUP_FLAG_IGNORE_MARKS = "IgnoreMarks"
 
 
@@ -915,6 +1135,10 @@ def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None, copy_null
         if copy_null is None:
             copy_null = DEFAULT_COPY_NULL
         names = list(CHAIN_TOP_LEVEL_LOOKUPS if tier1_digits is None else TIERED_TOP_LEVEL_LOOKUPS)
+        if MUL_GRID_STATE["mode"] == MUL_GRID_REGISTER:
+            # v4 (D67): the register's lookups take the grid's place (research/v4-mul-register.md).
+            grid_at = names.index(MUL_GRID_LOOKUPS[0])
+            names[grid_at:grid_at + len(MUL_GRID_LOOKUPS)] = mul_register_lookups()
         if MUL_GRID_STATE["mode"] == MUL_GRID_CSA:
             # v3.3's carry-save grid resolves its top row in MUL_CARRY, right after MUL_CSA (research/mul-ripple.md).
             names.insert(names.index(LOOKUP_MUL_CSA) + 1, LOOKUP_MUL_CARRY)
@@ -922,6 +1146,12 @@ def top_level_lookups(tier1_digits=None, qmark=False, div_digits=None, copy_null
             form_at = names.index(LOOKUP_CONFIRM) + 1
             names[form_at:form_at] = KDIV_DISPLAY_LOOKUPS
             grid_at = names.index(LOOKUP_LOCAL)
+            if serial_path():
+                # v4 serial division (D68): its passes replace the grid's, at the same place.
+                names[grid_at:grid_at] = serial_lookups()
+                if qmark:
+                    names.insert(names.index(LOOKUP_REVEAL) + 1, LOOKUP_REVEAL_EQ)
+                return tuple(names)
             grid_lookups = list(KDIV_GRID_LOOKUPS)
             if KDIV_GRID_STATE["mode"] == DIV_GRID_SIZED:
                 cascade_at = grid_lookups.index(LOOKUP_KDIV_CASCADE) + 1
@@ -1313,3 +1543,57 @@ DISPLAY_KEY_QMARK_CELLS = "qmark_cells"
 QMARK_SENTINEL = "\ue000"
 # The shipped fonts' top-level lookups (tiered, `=?` and the division grid since v3.0).
 TOP_LEVEL_LOOKUPS = top_level_lookups(DEFAULT_TIER1_DIGITS, DEFAULT_QMARK_STYLE, DEFAULT_DIV_DIGITS)
+
+# ---------------------------------------------------------------------------
+# v4 shared glyph-ID layout (glyph_blocks.py, research/v4-glyph-blocks.md; v4 work in progress)
+# ---------------------------------------------------------------------------
+# HarfBuzz skips a lookup without walking the buffer when one of three digest filters of its coverage misses the
+# buffer's; the shift-6 filter keys on (glyph ID >> 6) & 63, the glyph's 64-ID block modulo 64, which repeats every
+# 4,096 IDs. glyph_blocks gives each category of glyphs residues of its own, so a line of one category never sets
+# a residue another category's lookups need.
+LAYOUT_CATEGORY_FRONT = "F"   # front end and ordinary glyphs (the default)
+LAYOUT_CATEGORY_MUL = "M"     # the v4 x register (mul_register.py), its row heads and its '=' (D67)
+LAYOUT_CATEGORY_DIV = "D"     # division glyphs: the one-digit division and the grid, or the v4 serial machine (D68)
+LAYOUT_CATEGORIES = (LAYOUT_CATEGORY_FRONT, LAYOUT_CATEGORY_MUL, LAYOUT_CATEGORY_DIV)
+LAYOUT_BLOCK_BITS = 6
+LAYOUT_BLOCK_SIZE = 1 << LAYOUT_BLOCK_BITS     # 64 IDs per digest block
+LAYOUT_RESIDUES = 64                           # the shift-6 filter's mask bits
+LAYOUT_LAP = LAYOUT_BLOCK_SIZE * LAYOUT_RESIDUES  # 4,096 IDs: the residue pattern repeats after one lap
+LAYOUT_MAX_LAPS = 6
+LAYOUT_FILLER_PREFIX = "gbf"  # gbf{n}: an empty, zero-width filler glyph that keeps a block's residue
+LAYOUT_SUBCATEGORY_SEPARATOR = "/"   # "M/P": a sub-block of category M with residues of its own
+# F/S: the front end's internal states (every untagged glyph a plain run of text never carries), apart from the
+# text glyphs in F, so lookups that read only states are skipped on prose (glyph_inventory.front_state_categories).
+LAYOUT_FRONT_STATE = LAYOUT_CATEGORY_FRONT + LAYOUT_SUBCATEGORY_SEPARATOR + "S"
+LAYOUT_MODE_BLOCKS = "blocks"     # build_font --glyph-layout: the v4 residue layout (the default)
+LAYOUT_MODE_NATURAL = "natural"   # the inventory's own order (a test baseline: same output, other glyph IDs)
+LAYOUT_MODES = (LAYOUT_MODE_BLOCKS, LAYOUT_MODE_NATURAL)
+DEFAULT_LAYOUT_MODE = LAYOUT_MODE_BLOCKS
+# Set by build_font before the inventory is made; layout_inventory records the categories and the plan of the
+# last inventory it arranged (test_glyph_blocks reads them).
+LAYOUT_STATE = {"mode": DEFAULT_LAYOUT_MODE, "categories": {}, "plan": None}
+LAYOUT_SUFFIX = ".layout.json"    # beside the stats of a build with M or D glyphs: categories and the plan
+LAYOUT_KEY_CATEGORIES = "categories"
+LAYOUT_KEY_LAPS = "laps"
+LAYOUT_KEY_RESIDUES = "residues"
+LAYOUT_KEY_FILLERS = "fillers"
+LAYOUT_KEY_MODE = "mode"
+STATS_SUFFIX = ".stats.json"
+
+
+def layout_path(stats_path):
+    """Return the layout side file of a build (beside its stats file).
+
+    Args:
+        stats_path: the build's <font>.stats.json.
+    """
+    try:
+        if not stats_path.endswith(STATS_SUFFIX):
+            raise ValueError(f"not a stats path: {stats_path}")
+        return stats_path[:-len(STATS_SUFFIX)] + LAYOUT_SUFFIX
+    except Exception as error:
+        raise RuntimeError(f"layout_path({stats_path}) failed: {error}") from error
+
+# v4 x register lane (mul_register.layout_categories): MUL_ACC's product cells mP / mL (2,000) get residues of their
+# own inside M, so the other register glyphs fail MUL_ACC's per-glyph digest checks (research/v4-glyph-blocks.md section 2).
+MULR_LAYOUT_PRODUCT = LAYOUT_CATEGORY_MUL + LAYOUT_SUBCATEGORY_SEPARATOR + "P"

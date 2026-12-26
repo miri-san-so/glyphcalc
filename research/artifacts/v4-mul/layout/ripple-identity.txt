@@ -1,0 +1,3 @@
+MEASURED --mul-grid ripple Regular: TTF, WOFF2, FEA identical to v4-merge80 19596c7 (v4-layout fonts)
+MEASURED --mul-grid ripple Strict: TTF, WOFF2, FEA identical to v4-merge80 19596c7 (v4-layout fonts)
+MEASURED --mul-grid ripple LCD: TTF, WOFF2, FEA identical to v4-merge80 19596c7 (v4-layout fonts)

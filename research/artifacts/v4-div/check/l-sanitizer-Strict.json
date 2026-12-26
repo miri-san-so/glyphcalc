@@ -1,0 +1,16 @@
+{
+  "font": "fonts/GlyphCalc-Strict.ttf",
+  "gsub_bytes": 385298,
+  "lookup_list_entries": 370,
+  "subtables_per_full_walk": 1274,
+  "subtable_cap": 16384,
+  "subtable_cap_used_percent": 7.78,
+  "extra_full_aliases_until_gsub_dropped": 9,
+  "full_walks_that_fit": 9,
+  "headroom_factor": 9,
+  "budget_used_percent_upper_bound": 11.11,
+  "subtables_visited_at_drop": 12740,
+  "binding_limit_at_drop": "byte budget (64 x GSUB size)",
+  "gsub_bytes_at_drop": 391958,
+  "hb_shape_cli_agrees": true
+}

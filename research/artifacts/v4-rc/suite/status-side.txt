@@ -1,0 +1,11 @@
+19:15:28 START natural-build
+19:17:21 END natural-build rc=0
+19:17:21 START glyph-blocks
+19:20:17 END glyph-blocks rc=0
+19:20:17 START pdf-text
+19:20:30 END pdf-text rc=0
+19:20:30 START live-typing
+19:22:36 END live-typing rc=0
+19:22:36 START browsers-nosafari
+19:22:50 END browsers-nosafari rc=0
+19:22:50 SIDE DONE

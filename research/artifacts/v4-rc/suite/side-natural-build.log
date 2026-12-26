@@ -1,0 +1,21 @@
+{"style": "Regular", "glyph_count": 9382, "lookup_count_total": 428, "subtable_count": 1385, "gsub_bytes": 375932, "ttf_bytes": 658404, "woff2_bytes": 65432, "colr_result_glyphs": 0, "seconds_total": 39.2}
+{"style": "Strict", "glyph_count": 9382, "lookup_count_total": 428, "subtable_count": 1386, "gsub_bytes": 378908, "ttf_bytes": 661416, "woff2_bytes": 65852, "colr_result_glyphs": 0, "seconds_total": 36.85}
+{"style": "LCD", "glyph_count": 9382, "lookup_count_total": 428, "subtable_count": 1385, "gsub_bytes": 375932, "ttf_bytes": 658972, "woff2_bytes": 65992, "colr_result_glyphs": 33, "seconds_total": 35.59}
+      112.44 real       110.24 user         1.19 sys
+           773292032  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               71765  page reclaims
+                 223  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 271  voluntary context switches
+               21578  involuntary context switches
+        858098856629  instructions retired
+        192541203636  cycles elapsed
+           584633088  peak memory footprint

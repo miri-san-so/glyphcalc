@@ -1,0 +1,46 @@
+16:56:38 START coverage-Regular
+16:56:38 START coverage-Strict
+16:57:08 START ots
+16:57:08 START check4-div-equal-Regular
+16:57:08 END ots rc=0
+16:57:08 START invariants-fast
+16:59:33 END invariants-fast rc=0
+16:59:33 START canary
+17:00:59 END canary rc=0
+17:00:59 START coretext-Regular
+17:01:20 END coretext-Regular rc=0
+17:01:20 START coretext-Strict
+17:01:37 END coretext-Strict rc=0
+17:01:37 START hb-versions
+17:06:23 END hb-versions rc=0
+17:06:23 START harfbuzz-Regular
+17:09:22 END harfbuzz-Regular rc=0
+17:09:22 START harfbuzz-Strict
+17:12:56 END harfbuzz-Strict rc=0
+17:12:56 START outline
+17:13:39 END check4-div-equal-Regular rc=0
+17:13:39 START check4-div-equal-Strict
+17:18:15 END outline rc=0
+17:18:15 START abort-Regular
+17:34:15 END check4-div-equal-Strict rc=0
+17:34:15 START check4-mul-regression
+17:37:39 END coverage-Regular rc=0
+17:38:52 END coverage-Strict rc=0
+17:46:44 END check4-mul-regression rc=0
+17:46:44 START check4-div-long
+17:47:13 END check4-div-long rc=0
+17:47:13 START cut4-Regular
+17:50:28 END cut4-Regular rc=0
+17:50:28 START cut4-Strict
+17:52:31 END abort-Regular rc=0
+17:52:31 START abort-Strict
+17:54:01 END cut4-Strict rc=0
+18:17:13 END abort-Strict rc=0
+18:17:13 START abort-control
+18:18:14 END abort-control rc=0
+18:18:14 START abort-engines
+19:35:47 END abort-engines rc=0
+19:35:47 START abort-engines-control
+19:36:52 END abort-engines-control rc=0
+19:36:52 START natural-build
+19:37:12 SUITE DONE

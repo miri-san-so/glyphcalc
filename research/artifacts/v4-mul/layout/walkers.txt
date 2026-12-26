@@ -1,0 +1,22 @@
+MEASURED 129+871=                                     walked  22 (v3.4  21, +1)  register lookups walking 0
+MEASURED 1000/37=                                     walked  36 (v3.4  35, +1)  register lookups walking 0
+MEASURED 17/5=                                        walked  18 (v3.4  19, -1)  register lookups walking 0
+MEASURED 12345678901234567890-987654321=              walked  22 (v3.4  23, -1)  register lookups walking 0
+MEASURED 1.5+2=                                       walked  22 (v3.4  23, -1)  register lookups walking 0
+MEASURED 2+3+4=                                       walked  22 (v3.4  22, +0)  register lookups walking 0
+MEASURED 1000/123=                                    walked  36 (v3.4  35, +1)  register lookups walking 0
+MEASURED 7*5=                                         walked  80 (v3.4  19, +61)  register lookups walking 62
+MEASURED 3-3=                                         walked  22 (v3.4  21, +1)  register lookups walking 0
+MEASURED 20/3=                                        walked  19 (v3.4  21, -2)  register lookups walking 0
+MEASURED 3/2=                                         walked  16 (v3.4  19, -3)  register lookups walking 0
+MEASURED 123/45=                                      walked  35 (v3.4  34, +1)  register lookups walking 0
+MEASURED 98765432109876543210+12345678901234567890=   walked  22 (v3.4  22, +0)  register lookups walking 0
+MEASURED 0.5-0.25=                                    walked  22 (v3.4  23, -1)  register lookups walking 0
+MEASURED 1+2+3+4+5=                                   walked  10 (v3.4  13, -3)  register lookups walking 0
+MEASURED Total 12+5= ok                               walked  22 (v3.4  22, +0)  register lookups walking 0
+MEASURED hello world                                  walked   3 (v3.4   3, +0)  register lookups walking 0
+MEASURED aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa walked   1 (v3.4   1, +0)  register lookups walking 0
+MEASURED The quick brown fox jumps over the lazy dog. walked   3 (v3.4   3, +0)  register lookups walking 0
+MEASURED Total: 12 items, 3 left.                     walked   3 (v3.4  12, -9)  register lookups walking 0
+MEASURED 9999×99=                                     walked  80 (v3.4  20, +60)  register lookups walking 62
+MEASURED 12345678901234567890×98765432109876543210=   walked  82 (v3.4  20, +62)  register lookups walking 62

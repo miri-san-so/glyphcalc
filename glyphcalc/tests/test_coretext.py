@@ -11,7 +11,9 @@ process, decodes the glyphs to text and checks:
     count exceeds about 128 x the input length. The worst case is the SHORTEST valid input of
     each operator (`1+1=`, `1-2=`, `1*2=`, `9/3=`, ...); its output/input glyph ratio is
     computed from CoreText's own output and must stay below GROWTH_RATIO_LIMIT (64, half the cap).
-    Glyphs are only ever inserted, never deleted, so the final glyph count is the peak.
+    Up to v3.4 glyphs are only ever inserted, never deleted, so the final glyph count is the peak. The v4
+    serial division (D68) deletes its machine at the end, so the peak is also read from HarfBuzz (the
+    largest buffer at any lookup boundary; both engines run the same lookups) and the larger count is used.
 For a `=?` font (v3 item 2.8, D57: the default since v3.0) the over-limit lines
 of test_harfbuzz are added, and every line is also decoded with the `=?` glyphs marked and compared with the
 Oracle's marked rendering (test_harfbuzz.qmark_problem).
@@ -27,6 +29,8 @@ import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import uharfbuzz  # noqa: E402
+
 import rt1_cases  # noqa: E402
 import rt4_cases  # noqa: E402
 import rt5_cases  # noqa: E402
@@ -41,6 +45,10 @@ MINIMAL_INPUTS = ("1+1=", "1-2=", "1\u22122=", "1*2=", "1\u00d72=", "9/3=", "7/3
 # v3.0 division grid (D58 draft; builds with K >= 2 only): the shortest grid division is its worst growth (1/10=, about
 # 60x against the 64x target), then a repeating, a cut and the widest division.
 GRID_MINIMAL_INPUTS = ("1/10=", "1000/37=", "1/97=", "12345678901234567890/77=")
+# v4 serial division (D68): the shortest line of each divisor style (2..3 digits above, 4 and 20 digits here).
+SERIAL_MINIMAL_INPUTS = ("1/1000=", "1/1234=", "1/10000000000000000000=")
+LOOKUP_START_MESSAGE = "start lookup"
+LOOKUP_END_MESSAGE = "end lookup"
 
 SWIFT_SOURCE = os.path.join(constants.TESTS_DIR, "coretext", "ctbatch.swift")
 SWIFT_BINARY = os.path.join(constants.BUILD_DIR, "ctbatch")
@@ -149,7 +157,8 @@ def minimal_inputs(max_digits):
     """
     try:
         has_grid = getattr(max_digits, "divisor", 1) >= constants.KDIV_MIN_DIVISOR_DIGITS
-        return MINIMAL_INPUTS + (GRID_MINIMAL_INPUTS if has_grid else ())
+        serial = getattr(max_digits, "div_path", None) == constants.DIV_PATH_SERIAL
+        return MINIMAL_INPUTS + (GRID_MINIMAL_INPUTS if has_grid else ()) + (SERIAL_MINIMAL_INPUTS if serial else ())
     except Exception as error:
         raise RuntimeError(f"minimal_inputs failed: {error}") from error
 
@@ -188,7 +197,33 @@ def build_lines(max_digits, count, seed, prefix):
         raise RuntimeError(f"build_lines failed: {error}") from error
 
 
-def growth_ratios(lines, coretext_results, oracle, prefix, max_digits=None):
+def harfbuzz_peak(font, text):
+    """Return the largest glyph count of a line's buffer at any lookup boundary, shaped with uharfbuzz.
+
+    Args:
+        font: uharfbuzz.Font.
+        text: input line.
+    """
+    try:
+        buffer = uharfbuzz.Buffer()
+        buffer.add_str(text)
+        buffer.guess_segment_properties()
+        peak = [len(text)]
+
+        def record_length(message):
+            """Record the buffer length at every lookup start and end."""
+            if message.startswith(LOOKUP_START_MESSAGE) or message.startswith(LOOKUP_END_MESSAGE):
+                peak[0] = max(peak[0], len(buffer.glyph_infos))
+            return True
+
+        buffer.set_message_func(record_length)
+        uharfbuzz.shape(font, buffer, {})
+        return max(peak[0], len(buffer.glyph_infos))
+    except Exception as error:
+        raise RuntimeError(f"harfbuzz_peak({text!r}) failed: {error}") from error
+
+
+def growth_ratios(lines, coretext_results, oracle, prefix, max_digits=None, font_path=None):
     """Return per-operator worst output/input glyph ratios measured on CoreText's output.
 
     Args:
@@ -197,17 +232,23 @@ def growth_ratios(lines, coretext_results, oracle, prefix, max_digits=None):
         oracle: testlib.Oracle.
         prefix: strict sentinel or nothing.
         max_digits: OperandWidths of the build (the grid's minimal inputs count when it has the grid), or None.
+        font_path: the TTF (its HarfBuzz peak counts too), or None for CoreText's final count only.
     """
     try:
         ratios = {}
         minimal_lines = {prefix + text for text in minimal_inputs(max_digits)}
+        hb_font = None
+        if font_path is not None:
+            with open(font_path, "rb") as font_file:
+                hb_font = uharfbuzz.Font(uharfbuzz.Face(font_file.read()))
         for text, (names, _clusters) in zip(lines, coretext_results):
             if text not in minimal_lines or not oracle.expressions(text):
                 continue
             operator_char = next(character for character in text if character in testlib.ALL_OPERATOR_CHARS)
-            ratio = len(names) / len(text)
+            glyph_count = max(len(names), harfbuzz_peak(hb_font, text)) if hb_font is not None else len(names)
+            ratio = glyph_count / len(text)
             if ratio > ratios.get(operator_char, (0, ""))[0]:
-                ratios[operator_char] = (round(ratio, 2), text, len(names))
+                ratios[operator_char] = (round(ratio, 2), text, glyph_count)
         return {operator_char: {"ratio": ratio, "input": text, "output_glyphs": glyph_count}
                 for operator_char, (ratio, text, glyph_count) in ratios.items()}
     except Exception as error:
@@ -260,7 +301,7 @@ def main(argv=None):
                     identical_count += 1
                 else:
                     engine_mismatches.append({"input": text, "coretext": names, "harfbuzz": harfbuzz_names})
-        ratios = growth_ratios(lines, coretext_results, pattern, prefix, max_digits)
+        ratios = growth_ratios(lines, coretext_results, pattern, prefix, max_digits, arguments.font)
         worst_ratio = max(entry["ratio"] for entry in ratios.values())
         report = {
             "font": arguments.font, "style": arguments.style, "cases": len(lines),

@@ -1,0 +1,27 @@
+title: PASS: 103/103 width checks, 9 known engine limitations
+wrote /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/screens/webkit-test.png
+title: GlyphCalc: a font that does arithmetic
+wrote /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/screens/webkit-demo.png
+wrote /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/browser/test.html (120 rows, =? font, division grid)
+chrome: 114/114 width checks pass []; known engine limitations: []
+firefox: 112/112 width checks pass []; known engine limitations: ['row 63: other width', 'row 88: other width']
+webkit: 103/103 width checks pass []; known engine limitations: ['row 25: no result', 'row 26: no result', 'row 62: other width', 'row 70: other width', 'row 74: other width', 'row 81: other width', 'row 87: other width', 'row 88: other width', 'row 96: no result']
+screenshots in /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/screens
+       14.33 real         7.71 user         3.57 sys
+           489308160  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              369587  page reclaims
+               16944  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                5376  messages sent
+                4644  messages received
+                  30  signals received
+                4292  voluntary context switches
+              116019  involuntary context switches
+          1538880711  instructions retired
+           657535041  cycles elapsed
+            28624832  peak memory footprint

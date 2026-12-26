@@ -1,0 +1,50 @@
+[Regular hb 15.0.0] add              3000/3000    aborts 0
+[Regular hb 15.0.0] sub              3000/3000    aborts 0
+[Regular hb 15.0.0] mul              3000/3000    aborts 0
+[Regular hb 15.0.0] div              3000/3000    aborts 0
+[Regular hb 15.0.0] lengths         10425/10425   aborts 0
+[Regular hb 15.0.0] maxlen             60/60      aborts 0
+[Regular hb 15.0.0] edge              776/776     aborts 0
+[Regular hb 15.0.0] rt1               153/153     aborts 0
+[Regular hb 15.0.0] rt4               185/185     aborts 0
+[Regular hb 15.0.0] rt5               110/110     aborts 0
+[Regular hb 15.0.0] rt6                16/16      aborts 0
+[Regular hb 15.0.0] rt7                27/27      aborts 0
+[Regular hb 15.0.0] chain            3000/3000    aborts 0
+[Regular hb 15.0.0] chain-short      3000/3000    aborts 0
+[Regular hb 15.0.0] chain-edge         77/77      aborts 0
+[Regular hb 15.0.0] answer-guard     3000/3000    aborts 0
+[Regular hb 15.0.0] multi            1000/1000    aborts 0
+[Regular hb 15.0.0] guard            9000/9000    aborts 0
+[Regular hb 15.0.0] text             1000/1000    aborts 0
+[Regular hb 15.0.0] sign-context     3000/3000    aborts 0
+[Regular hb 15.0.0] noise            3000/3000    aborts 0
+[Regular hb 15.0.0] div-decimal     20920/20920   aborts 0
+[Regular hb 15.0.0] grid-merge          6/6       aborts 0
+[Regular hb 15.0.0] exhaustive     224700/224700  aborts 0
+[Regular hb 15.0.0] exhaustive-chain   10431/10431   aborts 0
+[hb-shape CLI] sample         2500/2500   
+[features] rlig-only checks 30/30
+[ss01 beads] sample           3000/3000   
+[ss02 remainder] all /       160572/160572 
+[qmark] `=?` checks: 468958 lines, 2103 marks seen, 2103 expected, 0 next to a result, 0 mismatches
+[timing] median microseconds per line: {'add': 333.3, 'sub': 89.0, 'mul': 123.9, 'div': 89.0, 'div_17_5': 30.8, 'div_22_7': 34.8, 'mul_grid': 384.0, 'mul_512': 71.2, 'short_add': 160.2}
+TOTAL Regular: 471988/471988 passed, 0 aborts -> /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/tests/reports/harfbuzz-Regular.json
+      178.75 real       171.81 user         0.39 sys
+           202670080  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               21158  page reclaims
+                 131  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 300  voluntary context switches
+               63630  involuntary context switches
+       2434045000871  instructions retired
+        487300568846  cycles elapsed
+           193956032  peak memory footprint

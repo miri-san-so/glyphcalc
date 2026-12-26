@@ -1,5 +1,5 @@
 {
- "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+ "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
  "style": "Strict",
  "boundary": "strict",
  "max_digits": 20,
@@ -163,7 +163,7 @@
    "failures": []
   }
  },
- "seconds_in_process": 214.72,
+ "seconds_in_process": 146.5,
  "hb_shape_cli": {
   "cases": 2500,
   "passed": 2500,
@@ -185,21 +185,21 @@
  },
  "qmark": {
   "lines": 469003,
-  "marks_expected": 1877,
-  "marks_seen": 1877,
+  "marks_expected": 1913,
+  "marks_seen": 1913,
   "marks_next_to_result": 0,
   "mismatches": 0
  },
  "median_shaping_microseconds": {
-  "add": 792.0,
-  "sub": 217.0,
-  "mul": 731.0,
-  "div": 219.9,
-  "div_17_5": 34.0,
-  "div_22_7": 37.4,
-  "mul_grid": 6234.3,
-  "mul_512": 429.2,
-  "short_add": 106.5
+  "add": 320.7,
+  "sub": 90.5,
+  "mul": 121.8,
+  "div": 90.6,
+  "div_17_5": 30.7,
+  "div_22_7": 35.7,
+  "mul_grid": 389.3,
+  "mul_512": 73.9,
+  "short_add": 71.2
  },
  "total_cases": 472033,
  "total_failures": 0,

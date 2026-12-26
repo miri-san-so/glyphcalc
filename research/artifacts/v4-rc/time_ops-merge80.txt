@@ -1,0 +1,12 @@
+MEASURED 129+871=                            base     67 us  cand     68 us  +3%
+MEASURED 1000/37=                            base    438 us  cand    326 us  -26%
+MEASURED 17/5=                               base     20 us  cand     21 us  +1%
+MEASURED 12345678901234567890-9 87654321=    base    156 us  cand    159 us  +2%
+MEASURED 1.5+2=                              base     51 us  cand     53 us  +3%
+MEASURED 2+3+4=                              base     56 us  cand     58 us  +3%
+MEASURED 1000/123=                           base    447 us  cand    345 us  -23%
+MEASURED 7*5=                                base    116 us  cand     46 us  -60%
+MEASURED hello world                         base      2 us  cand      2 us  +35%
+MEASURED aaaaaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa base     28 us  cand     29 us  +5%
+MEASURED The quick brown fox ju mps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog.  base     59 us  cand     60 us  +2%
+MEASURED Total: 12 items, 3 lef t.           base      6 us  cand      6 us  +1%

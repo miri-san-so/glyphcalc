@@ -140,7 +140,12 @@ def find_drop_point(font_path):
         working_bytes, _ = aliased_font_bytes(font_path, 0)
         if not canary_computes(working_bytes, canary_id):
             raise RuntimeError("the unmodified font does not compute the canary")
-        low, high = 0, SEARCH_UPPER_BOUND
+        # v4 (D68): a font with many lookups (the serial division has 370) cannot alias 100 copies (the LookupList's
+        # 16-bit offsets overflow). The search needs no more copies than the subtable cap allows: past them every
+        # HarfBuzz with the cap drops the GSUB, so the bound is the copies that surely exceed it, at most 100.
+        subtables_per_walk = sum(lookup.SubTableCount for lookup in TTFont(font_path)["GSUB"].table.LookupList.Lookup)
+        cap_copies = constants.HB_SANITIZE_MAX_SUBTABLES // max(subtables_per_walk, 1) + 1
+        low, high = 0, min(SEARCH_UPPER_BOUND, cap_copies)
         high_bytes, _ = aliased_font_bytes(font_path, high)
         if canary_computes(high_bytes, canary_id):
             return None

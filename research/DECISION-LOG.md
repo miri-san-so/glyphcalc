@@ -2190,3 +2190,94 @@ packed runs, subset truncation, misread input).
   - the subsetting tests
   - the RT1 misread suite
   - all six HarfBuzz versions.
+
+## D66. v4-merge80: two more subtable merges, 80 subtables freed (v4 work in progress)
+- **Source:** branch `v4-merge80` from `ba4c645` (v3.4); `research/v4-merge80.md`; the budget survey ranks 1 and 2.
+- **Decision:** merge the single-subtable nested Type 1 / 2 helpers with disjoint domains (56) and the Type 8 subtables that differ in one
+  context position (24, KDIV_QREAD and TAG) in `gsub_compact.py`, on by default (`--compact-gsub all`; `--compact-gsub v3` rebuilds v3.4's layout).
+- **Result (MEASURED):** Regular 2,001 -> 1,921, Strict 2,002 -> 1,922 subtables, 165 -> 109 lookups, room under 2,048 from 47 / 46 to 127 / 126.
+  Same glyph and advance streams as v3.4 on 480,000 shapings (0 differences); invariants, HarfBuzz (both styles), Regular abort safety
+  (WRONG 0), sanitizer budget (8 walks, 12.5%) and the six-version matrix all pass. `test_coverage` was not run; its model gives identical top-level mappings.
+- **Status:** v4 work in progress, not merged, not released. The KDIV_QREAD part goes away when v4 removes the division grid.
+## D67. v4 C1: a running-total register for `×` (v4 work in progress)
+- **Source:** branch `v4-mul` from `v4-merge80` (19596c7); `research/v4-mul-register.md`; the C1 gate prototype (every gate GO; session
+  notes, not in the repo). Built on D43 (the grid it replaces), D44 (reachable coverage), D51 (fail-closed) and D65 (the carry lemma).
+  Division is replaced separately (D68, branch `v4-div`); D67 does not touch division code.
+- **Before (v3.4 / v4-merge80):** `×` builds a grid of \|B\| rows of N+1 = 21 cells after `=` (MUL_FILL_A0, MUL_FILL_A, MUL_CSA,
+  MUL_READ; 4 top-level lookups, 162 subtables with their helpers by difference). A 20 × 20 product took 1,460 µs and its buffer held 503 glyphs.
+- **Decision:** keep one row of 2N+1 = 41 cells and add a·b_p·10^p into it place by place. MUL_LOAD_A loads A; per place,
+  MUL_SHIFT_p moves A one cell up and retires the bottom cell, MUL_XB_p uses up b_{p-1} and hands b_p to the window, MUL_ACC_p adds
+  s = r + a·x + carry in one Type 8 pass (one subtable per carry-in); MUL_REG_READ turns the finished row into the result rods and marks
+  the `=` done only when every cell is final, so an unfinished register never seals (D33). ZEROS, SEAL and REVEAL are v3.4's with three
+  hooks (`eqXV`, the dead rule for a B of more than N digits, no `ovfX`). Code: `glyphcalc/src/mul_register.py`.
+  - The first build tagged B's digits with their place (MUL_TAG_B, 20 Type 8 subtables): 2,053 / 2,054 subtables, over the 2,048 that
+    keeps 8 sanitizer walks. The shipped design opens B's digits in one Type 1 subtable (MUL_B_OPEN) and lets MUL_XB_p use up b_{p-1}
+    itself (MULR_TAKE_B, merged into XB's subtable), so the open digit next to `eqX` is always b_p.
+  - **Build checks:** `--mul-grid {register,ripple,csa}`, default `register`; every MUL_SHIFT_p / MUL_XB_p subtable must be Type 6 Format 2
+    (a silent Format 3 fallback fails the build); the x lane must stay at most 310 subtables (`MULR_SUBTABLE_BUDGET`).
+  - **Ripple stays buildable under the shipped name** (`constants.MUL_GRID_SHIPPED_NAME`): `--mul-grid ripple` with
+    `SOURCE_DATE_EPOCH=1798000000` rebuilds the v4-merge80 Regular and Strict TTF and FEA byte for byte (MEASURED with `cmp`). `csa` still
+    needs `--variant-name`.
+- **Why s <= 99 (PROVED, D65's lemma):** carry-in c <= x by induction along the window, so s <= 10x + 9. At place 0 every r is 0, so
+  c <= x - 1 and ACC_0 has 9 subtables. The window's top cell starts with a = 0 and r = 0, so no carry leaves the window.
+- **Result (MEASURED):**
+  - Same visible output as v3.4 on every line checked: check4 mul-equal 4,164,991 and regression 151,350 lines (Regular and Strict,
+    plain, ss01, ss02), 0 differ, 0 wrong. test_harfbuzz Regular 471,988 / 471,988, Strict 472,033 / 472,033; test_invariants 384 / 384.
+  - Fail-closed: test_abort_safety WRONG 0 (Regular 16,825 aborted shapings, Strict 16,785; MISLEADING 0, FALSE_MARK 0); cut4 on
+    HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0 and 15.2.0: 400,849 cuts, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK, no pending block before 15.2.
+  - Size: x lane 274 subtables; Regular 1,921 -> 2,033, Strict 1,922 -> 2,034 (8 sanitizer walks, 12.5%; room 15 / 14); 3,970 -> 6,542
+    glyphs; WOFF2 59,984 -> 63,400 B (Regular); GSUB -4,280 B. hb-versions matrix 12 / 12, worst sanitizer budget 10.73% (2.6.4).
+  - Speed (uharfbuzz 15.0, median of 301 interleaved runs, host load about 10): 4×4 231 -> 78 µs, 9×9 500 -> 132, 20×20 1,460 -> 325
+    (4.5 times faster), 1×20 422 -> 131, 20×1 231 -> 99, `123456789×987654321=` 513 -> 139, `125125*12512521=` 331 -> 102.
+  - Op share of `×` (worst line): 2.6.4 38.02% (v3.4 17.03%; the gate was 50%: nested calls count there), 14.2.1 6.90% (v3.4 36.62%).
+  - **Cost on other lines, before the layout:** `+` and `−` 1 to 2 µs slower (about 1%); grid division 4% to 12% slower (`3/2`
+    568 -> 637 µs). Cause (MEASURED): HarfBuzz skips a lookup only when its glyph digest misses the buffer's, and the register's
+    glyphs shared shift-6 residues ((ID >> 6) & 63) with the front-end glyphs, so 19 register lookups walked every `+` line and 61
+    walked `1000/37=`.
+  - **With the shared glyph-ID layout** (`glyph_blocks.py`, branch `v4-layout`, research/v4-glyph-blocks.md; merged here):
+    - The ×-only glyphs are M, MUL_ACC's 2,000 product cells the sub-category M/P, the division glyphs D, and (v4-layout
+      7369ebd) the front end's states F/S, apart from the text glyphs in F. 7,432 IDs (890 fillers), WOFF2 64,772 B (+1,372 B
+      over the natural order). Before F/S: 6,736 IDs and +692 B, but prose was 4 times slower (`a`×400 25 -> 103 µs).
+    - MEASURED: no register lookup walks any of 20 non-`×` lines, and prose walks exactly v3.4's lookups. time_ops against
+      the v3.4 release fonts: calculator lines −7% to +3% (`1000/37=` 438 -> 444 µs, `129+871=` 67 -> 68), `7*5=` −61%,
+      fox ×10 +0%, `a`×400 +4% to +5% (+1 µs), `hello world` +7% to +10% (+0.15 µs). The prose overhead is the skip check
+      of 58 more top-level lookups (v4-merge80 plus 58 skipped dummy lookups: +6.6% and +3.9%), so the gate is the exact
+      walk set plus at most about 3 µs per line (research/v4-glyph-blocks.md §2).
+    - Same output: check4 mul-equal and regression 0 differ, and 48,009 shapings per style identical to `--glyph-layout natural`.
+    - Without M/P, MUL_ACC's per-glyph digest checks made `7*5=` 88 µs against 46 (MEASURED).
+    - Re-run on the layout build (MEASURED): test_invariants 384 / 384 (8 sanitizer walks), test_harfbuzz 471,988 / 472,033
+      all pass, abort safety WRONG 0, cut4 399,693 cuts with 0 WRONG / MISLEADING / FALSE_MARK, hb-versions 12 / 12 (worst
+      10.71%), CoreText 3,580 / 3,580 in both styles; `--mul-grid ripple` is still v4-merge80 byte for byte.
+  - GDEF: no existing glyph changes class and no mark filtering set changes; new ligatures `mBd0..9`, new mark `mZ`
+    (`research/v4-mul-register.md` §4.1). test_coretext: Regular and Strict 3,580 / 3,580, streams identical to HarfBuzz.
+  - test_coverage PASS in both styles: 374,306 / 374,306 reachable mappings observed, 293,005 proven unreachable of 667,311
+    defined, 0 reachability failures (Regular 133,992 lines, Strict 134,021, 0 wrong). The register's own model
+    (`tests/coverage_mul_register.py`) accounts for 647,374 of those mappings: 359,466 reachable, 287,908 claimed.
+- **Status:** v4 work in progress, not merged, not released.
+
+## D68. v4 serial long division: divisors of 2..20 digits on one register (v4 work in progress)
+- **Source:** branch `v4-div` from `v4-merge80` `19596c7`; `research/v4-div-serial.md`; the user's choices J1..J7 (listed in `research/v4-div-serial.md`);
+  the step A gate on the prototype (GO). Multiplication's rebuild is D67.
+- **Decision:** replace the K grid for typed divisors of 2..20 digits with one long-division register of |B| + 1 cells, 28 places
+  (20 integer, 8 fraction), trials 5B, 2B, 2B, B per place (`glyphcalc/src/div_serial.py`); keep D55's one-digit path. 2..3-digit divisors
+  keep v3.4's display (EQ / DECIDE / STATUS on snapshots of the last nine remainders); 4..20 digits show the exact decimal when it ends
+  within 8 digits, else 8 truncated digits and the cut marker, without bars; a remainder of 0 shows the integer; B = 0 shows E; a 21st
+  divisor digit shows nothing. A completion token right after `=`, advanced by each of the 280 passes and removed only by the last,
+  blocks SEAL until the walk is complete (fail-closed). The "|A| + 8 places only" idea was measured and dropped (slower: 435 against
+  421 us). `build_font.py --div-path {serial,grid}`, default serial; grid rebuilds v4-merge80 byte for byte.
+- **Layout rule:** the machine glyphs sit only in HarfBuzz digest residues (64-ID block mod 64) that no other glyph uses, so lines
+  without a long division skip every serial pass (before: `12+34=` 56 -> 182 us; after 56.7 us; MEASURED). First done in the lane
+  (`ksgap` fillers), now through the shared v4 layout (`glyph_blocks.py`): register cells `D/C`, other machine glyphs `D/S`. 0 serial
+  passes walk non-division lines or `17/5=`; `D/C` makes `1000/37=` 334 -> 309 us; WOFF2 62,644 B (v3.4 60,192) (MEASURED).
+- **Sanitizer rule:** a large subtable that many passes share is still checked once per pass by HarfBuzz's sanitizer. The 28 Type 8
+  slides fitted only 5 full walks (8 required; MEASURED), so the slide is a forward chain lookup calling nested lookups, which the
+  sanitizer checks once per walk: 9 walks fit (MEASURED).
+- **Result (MEASURED, branch head on v4-layout 53fb99c):** Regular 1,273, Strict 1,274 subtables (cap 1,880 / 1,881); 6,968 glyphs;
+  WOFF2 62,588 B (v3.4 60,192); `1000/37=` 295..309 us (v3.4 442..451 in the same runs); equal output to v3.4 on 2,123,200
+  short-divisor lines per style, 52,066 / 52,066 long-divisor lines equal to the oracle; sanitizer 9 walks; test_invariants 444 / 444;
+  test_glyph_blocks 20 / 20. Coverage: the 16 CONFIRM gaps of the first Regular run have witness lines (all 16 observed, both styles).
+  Verification, GDEF changes and sizes in `research/v4-div-serial.md`.
+- **On the combined release candidate (TODO):** test_coverage both styles, cut4, abort safety, hb-versions, CoreText growth,
+  test_harfbuzz exhaustive, and the speed of non-division lines (the F/S tuning: `7*5=` +8.9 us, a 20-digit `-` +5.7 us over v3.4 on
+  this branch, mostly v3.4's x-grid glyph `rodX`, which the register build does not make).
+- **Status:** v4 work in progress, not merged, not released.

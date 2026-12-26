@@ -49,10 +49,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bead_glyphs  # noqa: E402
 import constants  # noqa: E402
+import div_serial  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines as outlines  # noqa: E402
 import gsub_compact  # noqa: E402
 import gsub_program  # noqa: E402
+import mul_register  # noqa: E402
 import segment_glyphs  # noqa: E402
 
 # Default build: (style, boundary mode, COLR layers).
@@ -98,6 +100,10 @@ def parse_arguments(argv=None):
                             help="the grid trims of research/v3-compact.md (default on since v3.1): a grid division's "
                                  "A is not padded and no phase has a dividend glyph (row 1's c_0 carries it). "
                                  "--no-div-trim needs --variant-name")
+        parser.add_argument("--div-path", default=constants.DEFAULT_DIV_PATH, choices=constants.DIV_PATH_CHOICES,
+                            help="v4 division (research/v4-div-serial.md, D68; default %(default)s): serial runs every "
+                                 "divisor of 2..20 typed digits on one long-division register; grid builds v4-merge80's "
+                                 "K grid (2..3 digits) byte for byte")
         parser.add_argument("--div-grid", default=constants.DEFAULT_DIV_GRID, choices=constants.DIV_GRID_CHOICES,
                             help="grid-a / speed-dummy (research/grid-a.md, research/speed-dummy.md; default %(default)s): "
                                  "shared runs a 2-digit divisor inside the K = 3 lookups with the top column a dummy "
@@ -116,7 +122,9 @@ def parse_arguments(argv=None):
         parser.add_argument("--compact-gsub", default=constants.DEFAULT_COMPACT_GSUB, choices=constants.COMPACT_CHOICES,
                             help="merge GSUB subtables after feaLib (src/gsub_compact.py, research/v3-compact.md; "
                                  "default %(default)s): reverse = same-context Type 8 merges, all = also Type 6 "
-                                 "format 3 runs into format 2. Anything but the default needs --variant-name")
+                                 "format 3 runs into format 2, v3 = those two only (v3.4's layout), all = v3 plus the v4 merges of nested "
+                                 "single lookups and one-position Type 8 unions (research/v4-merge80.md). Anything "
+                                 "but the default needs --variant-name")
         parser.add_argument("--post-format", default=constants.DEFAULT_POST_FORMAT,
                             choices=constants.POST_FORMAT_ARGUMENTS,
                             help="post table (research/v3-size.md, research/RT8-names.md; default %(default)s): "
@@ -130,10 +138,16 @@ def parse_arguments(argv=None):
                             default=constants.GLYPH_ORDER_INVENTORY,
                             help="EXPERIMENT (research/v3-size.md): `advance` puts every glyph with a horizontal "
                                  "advance first, so hmtx / vmtx need long metrics only for them. Needs --output-dir")
+        parser.add_argument("--glyph-layout", default=constants.DEFAULT_LAYOUT_MODE, choices=constants.LAYOUT_MODES,
+                            help="v4 glyph-ID layout (glyph_blocks.py, research/v4-glyph-blocks.md; default "
+                                 "%(default)s): blocks gives the x register and the division glyphs HarfBuzz digest "
+                                 "residues of their own when a v4 lane tags glyphs (no effect otherwise); natural keeps "
+                                 "the inventory order (a test baseline). natural needs --output-dir")
         parser.add_argument("--mul-grid", default=constants.DEFAULT_MUL_GRID, choices=constants.MUL_GRID_CHOICES,
-                            help="the x grid's cell rule (research/mul-ripple.md; default %(default)s): ripple adds the "
-                                 "right neighbour's carry in the same row (no MUL_CARRY); csa is v3.3's carry-save grid. "
-                                 "Anything but the default needs --variant-name")
+                            help="how x multiplies (default %(default)s): register is v4's running-total register "
+                                 "(research/v4-mul-register.md, D67); ripple is v3.4's row-ripple grid "
+                                 "(research/mul-ripple.md; rebuilds the v3.4 fonts byte for byte); csa is v3.3's "
+                                 "carry-save grid and needs --variant-name")
         parser.add_argument("--mul-order", default=constants.DEFAULT_MUL_ORDER_PATH,
                             help="JSON list of ripple MUL_CSA rule keys, most frequent first (research/mul-ripple.md "
                                  "section 4; default the shipped src/mul_order.json). Keys not listed follow in the "
@@ -699,7 +713,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
                                                 effective_copy_null(div_digits, div_trim, copy_null))
         # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
         short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
-        grid_statistics = {} if div_digits is None else {
+        grid_statistics = {} if div_digits is None else div_serial.statistics(max_digits) if constants.serial_path() else {
             "growth_ratio_div_shortest": div_growth_ratio(max_digits, div_digits, 1, div_trim),
             "growth_ratio_div_widest": div_growth_ratio(max_digits, div_digits, max_digits, div_trim),
             # Glyphs in one grid rule (backtrack + input + lookahead): KDIV_RREAD 2N+K+3, KDIV_FREAD's marker
@@ -788,6 +802,37 @@ def style_for(boundary_mode, use_colr):
         raise RuntimeError(f"style_for({boundary_mode}) failed: {error}") from error
 
 
+def write_layout(stats_path, glyph_layout, layout_plan):
+    """Write the v4 layout side file (glyph_blocks.py) of a build with M or D glyphs: every tagged glyph's
+    category, and the plan (laps, residues per category, fillers); remove a stale one otherwise.
+
+    Args:
+        stats_path: the build's stats path (the side file goes beside it).
+        glyph_layout: the --glyph-layout mode.
+        layout_plan: glyph_blocks.Plan, or None (natural order).
+    """
+    try:
+        path = constants.layout_path(stats_path)
+        categories = constants.LAYOUT_STATE["categories"]
+        if not categories:
+            if os.path.exists(path):
+                os.remove(path)
+            return None
+        by_category = {}
+        for name, category in sorted(categories.items()):
+            by_category.setdefault(category, []).append(name)
+        payload = {constants.LAYOUT_KEY_MODE: glyph_layout, constants.LAYOUT_KEY_CATEGORIES: by_category}
+        if layout_plan is not None:
+            payload[constants.LAYOUT_KEY_LAPS] = layout_plan.laps
+            payload[constants.LAYOUT_KEY_RESIDUES] = layout_plan.counts
+            payload[constants.LAYOUT_KEY_FILLERS] = layout_plan.fillers
+        with open(path, "w", encoding="utf-8") as layout_file:
+            json.dump(payload, layout_file, indent=1)
+        return path
+    except Exception as error:
+        raise RuntimeError(f"write_layout({stats_path}) failed: {error}") from error
+
+
 def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_colr=False,
                boundary_mode=constants.BOUNDARY_LOOSE, addsub_digits=constants.DEFAULT_ADDSUB_DIGITS,
                tier1_digits=constants.DEFAULT_TIER1_DIGITS, qmark_style=constants.DEFAULT_QMARK_STYLE,
@@ -796,7 +841,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                div_grid=constants.DEFAULT_DIV_GRID,
                glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER,
                copy_null=constants.DEFAULT_COPY_NULL, mul_grid=constants.DEFAULT_MUL_GRID,
-               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH):
+               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH, glyph_layout=constants.DEFAULT_LAYOUT_MODE,
+               div_path=constants.DEFAULT_DIV_PATH):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -814,7 +860,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             name: the font is GlyphCalc<variant_name>-<style> in output_dir, so it never replaces a shipped font.
         div_trim: the v3-compact grid trims (unpadded A, no dividend glyphs; default on since v3.1); ignored
             without a grid; off needs a variant name.
-        compact_gsub: constants.COMPACT_CHOICES, the subtable merges of gsub_compact (default all since v3.1).
+        compact_gsub: constants.COMPACT_CHOICES, the subtable merges of gsub_compact (default all; v3 is v3.1-v3.4's layout).
         glyph_order_mode: GLYPH_ORDER_INVENTORY (default) or GLYPH_ORDER_ADVANCE (experiment, needs output_dir).
         post_format: "unique" (default since v3.1: uXXXX.<n>, short_unique_names), "shared" (uniXXXX repeated,
             research only), "2" (v3.0's uniXXXX.<name> PDF export names) or "3" (no glyph names); all but "2"
@@ -827,13 +873,21 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             anything but the default needs a variant name.
         copy_null: constants.COPY_NULL_CHOICES, how the grid's null slots are made (research/speed-copy.md);
             anything but the default needs a variant name.
-        mul_grid: constants.MUL_GRID_CHOICES, the x grid's cell rule (research/mul-ripple.md): ripple (default) or
-            v3.3's csa; anything but the default needs a variant name.
+        glyph_layout: constants.LAYOUT_MODES (v4, glyph_blocks.py): blocks (default) arranges the glyph IDs when a
+            v4 lane tags glyphs; natural keeps the inventory order and needs output_dir (a test baseline).
+        mul_grid: constants.MUL_GRID_CHOICES, how x multiplies: register (default, v4's running-total register,
+            research/v4-mul-register.md), v3.4's ripple grid (research/mul-ripple.md) or v3.3's csa grid; csa needs
+            a variant name, ripple does not (constants.MUL_GRID_SHIPPED_NAME: it rebuilds v3.4's fonts byte for
+            byte, D67).
         mul_order_path: JSON list of ripple MUL_CSA rule keys (default constants.DEFAULT_MUL_ORDER_PATH, the shipped
             order), or None for the fixed default order; anything but the default needs a variant name.
+        div_path: constants.DIV_PATH_CHOICES (D68): serial (default, v4) or grid (v4-merge80's K grid, byte for byte).
     """
     try:
         started = time.perf_counter()
+        if div_path not in constants.DIV_PATH_CHOICES:
+            raise ValueError(f"unknown --div-path {div_path!r}")
+        constants.KDIV_PATH_STATE["path"] = div_path
         style_name = style_for(boundary_mode, use_colr)
         if div_digits is not None and div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
@@ -851,9 +905,10 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         constants.KDIV_GRID_STATE["mode"] = div_grid
         constants.MUL_GRID_STATE["mode"] = mul_grid
         constants.MUL_GRID_STATE["order"] = load_mul_order(mul_order_path)
+        constants.MUL_GRID_STATE["digits"] = max_digits
         if variant_name is None:
-            if mul_grid != constants.DEFAULT_MUL_GRID:
-                raise ValueError("a non-default --mul-grid needs --variant-name (it never makes a shipped-name font)")
+            if mul_grid not in constants.MUL_GRID_SHIPPED_NAME:
+                raise ValueError("--mul-grid csa needs --variant-name (it never makes a shipped-name font)")
             if mul_order_path != constants.DEFAULT_MUL_ORDER_PATH:
                 raise ValueError("a non-default --mul-order needs --variant-name (it never makes a shipped-name font)")
             if tier1_digits != constants.DEFAULT_TIER1_DIGITS:
@@ -887,8 +942,12 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                      for key, path in paths.items()}
         for path in paths.values():
             os.makedirs(os.path.dirname(path), exist_ok=True)
+        if glyph_layout != constants.DEFAULT_LAYOUT_MODE and output_dir is None:
+            raise ValueError("--glyph-layout natural needs --output-dir (it never replaces fonts/)")
+        constants.LAYOUT_STATE["mode"] = glyph_layout
         glyph_specs = inventory.build_inventory(max_digits, tier1_digits=tier1_digits, qmark=qmark_style,
                                                 div_digits=div_digits, div_trim=div_trim)
+        layout_plan = constants.LAYOUT_STATE["plan"]
         if glyph_order_mode == constants.GLYPH_ORDER_ADVANCE:
             if output_dir is None:
                 raise ValueError("--glyph-order advance needs --output-dir (it never replaces fonts/)")
@@ -930,11 +989,20 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         compile_started = time.perf_counter()
         addOpenTypeFeaturesFromString(builder.font, fea_text, tables=["GSUB", "GDEF"])
         compile_seconds = time.perf_counter() - compile_started
+        top_level_names = constants.top_level_lookups(tier1_digits, qmark_style, div_digits,
+                                                      effective_copy_null(div_digits, div_trim, copy_null))
+        if mul_grid == constants.MUL_GRID_REGISTER:
+            # v4 (D67): fail on a silent format 3 fallback of feaLib in the register's class-context lookups.
+            mul_register.check_compiled(builder.font, top_level_names, max_digits, check_budget=False)
         compacted = {}
         if compact_gsub != constants.COMPACT_OFF:
-            kinds = (gsub_compact.MERGE_KINDS if compact_gsub == constants.COMPACT_ALL
-                     else (gsub_compact.MERGE_REVERSE,))
+            kinds = {constants.COMPACT_ALL: gsub_compact.MERGE_KINDS,
+                     constants.COMPACT_V3: gsub_compact.MERGE_KINDS_V3}.get(compact_gsub, (gsub_compact.MERGE_REVERSE,))
             compacted = gsub_compact.compact_gsub(builder.font, kinds)
+        mul_subtables = None
+        if mul_grid == constants.MUL_GRID_REGISTER:
+            # v4 (D67): format 2 still, and the x lane inside constants.MULR_SUBTABLE_BUDGET (fails the build).
+            mul_subtables = mul_register.check_compiled(builder.font, top_level_names, max_digits)
         wrapped_count = wrap_lookups_in_extension(builder.font)
         if boundary_mode == constants.BOUNDARY_STRICT:
             disable_rtl_scripts(builder.font)
@@ -971,6 +1039,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             display_payload[constants.DISPLAY_KEY_DIV_TRIM] = True
         if div_grid != constants.DEFAULT_DIV_GRID:
             display_payload[constants.DISPLAY_KEY_DIV_GRID] = div_grid
+        if div_digits and div_path == constants.DIV_PATH_SERIAL:
+            display_payload[constants.DISPLAY_KEY_DIV_PATH] = div_path
         if mul_grid != constants.DEFAULT_MUL_GRID:
             display_payload[constants.DISPLAY_KEY_MUL_GRID] = mul_grid
         if compact_gsub != constants.COMPACT_OFF:
@@ -993,11 +1063,20 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         if copy_null != constants.DEFAULT_COPY_NULL:
             stats[constants.DISPLAY_KEY_COPY_NULL] = copy_null
         stats[constants.DISPLAY_KEY_MUL_GRID] = mul_grid
+        if mul_subtables is not None:
+            stats[constants.DISPLAY_KEY_MUL_SUBTABLES] = mul_subtables
         if mul_grid == constants.MUL_GRID_RIPPLE:
             stats[constants.DISPLAY_KEY_MUL_ORDER] = gsub_program.ordered_ripple_keys(constants.MUL_GRID_STATE["order"])
         if compact_gsub != constants.COMPACT_OFF:
             stats[constants.DISPLAY_KEY_COMPACT_GSUB] = compact_gsub
             stats["subtables_saved_by_compaction"] = compacted
+        if layout_plan is not None:
+            # v4 glyph-ID layout (glyph_blocks.py): only a build with M or D glyphs has these keys.
+            stats["layout_laps"] = layout_plan.laps
+            stats["layout_residues"] = layout_plan.counts
+            stats["layout_fillers"] = layout_plan.fillers
+        elif constants.LAYOUT_STATE["categories"]:
+            stats["layout_mode"] = glyph_layout
         if div_grid != constants.DIV_GRID_UNIFORM:
             stats[constants.DISPLAY_KEY_DIV_GRID] = div_grid
             if div_grid == constants.DIV_GRID_SIZED:
@@ -1017,6 +1096,7 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
         })
         with open(paths["stats"], "w", encoding="utf-8") as stats_file:
             json.dump(stats, stats_file, indent=2)
+        write_layout(paths["stats"], glyph_layout, layout_plan)
         return stats
     except Exception as error:
         raise RuntimeError(f"build_font(N={max_digits}) failed: {error}") from error
@@ -1046,7 +1126,8 @@ def main(argv=None):
                                div_grid=arguments.div_grid,
                                glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order,
                                copy_null=arguments.copy_null, mul_grid=arguments.mul_grid,
-                               mul_order_path=arguments.mul_order)
+                               mul_order_path=arguments.mul_order, glyph_layout=arguments.glyph_layout,
+                               div_path=arguments.div_path)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

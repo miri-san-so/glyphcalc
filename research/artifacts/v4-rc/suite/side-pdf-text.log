@@ -1,0 +1,38 @@
+[pdf-text] Chrome Regular 31/31 lines equal the typed text
+[pdf-text] Chrome Regular: 56 ActualText spans in the PDF
+[pdf-text] Chrome Regular: plain pdfminer extract_text (informational, ActualText-unaware): 50 lines with text, 837 NUL-only lines; first lines ['<NUL><NUL>×7<NUL><NUL>', '<NUL><NUL>9<NUL>', '<NUL>\tok', '<NUL><NUL>871<NUL>', '129<NUL>', '<NUL><NUL>5<NUL>', '3<NUL>', '7<NUL>']
+[pdf-text] Chrome Strict 21/21 lines equal the typed text
+[pdf-text] Chrome Strict: 36 ActualText spans in the PDF
+[pdf-text] Chrome Strict: plain pdfminer extract_text (informational, ActualText-unaware): 38 lines with text, 594 NUL-only lines; first lines ['<NUL><NUL>9<NUL>', '<NUL>\tok', '<NUL>\t7<NUL>', '<NUL><NUL>36<NUL>', '<NUL><NUL>871<NUL>', '=129<NUL>', '<NUL><NUL>5<NUL>', '=3<NUL>']
+[pdf-text] WebKit Regular 31/31 lines equal the typed text
+[pdf-text] WebKit Regular PDFKit 31/31 lines equal the typed text
+[pdf-text] WebKit Regular PostScript (cupsfilter): 2 fonts, 138 CharStrings names, 113 Encoding names, 0 repeated keys, 0 unresolved
+[pdf-text] WebKit Strict 21/21 lines equal the typed text
+[pdf-text] WebKit Strict PDFKit 21/21 lines equal the typed text
+[pdf-text] WebKit Strict PostScript (cupsfilter): 2 fonts, 110 CharStrings names, 88 Encoding names, 0 repeated keys, 0 unresolved
+[pdf-text] Firefox Regular 31/31 lines equal the typed text
+[pdf-text] Firefox Regular PDFKit 31/31 lines equal the typed text
+[pdf-text] Firefox Regular PostScript (cupsfilter): 4 fonts, 159 CharStrings names, 122 Encoding names, 0 repeated keys, 0 unresolved
+[pdf-text] Firefox Strict 21/21 lines equal the typed text
+[pdf-text] Firefox Strict PDFKit 21/21 lines equal the typed text
+[pdf-text] Firefox Strict PostScript (cupsfilter): 2 fonts, 110 CharStrings names, 88 Encoding names, 0 repeated keys, 0 unresolved
+[pdf-text] report: tests/reports/pdf-text.json (12.9s)
+[pdf-text] PASS
+       13.08 real         4.82 user         2.88 sys
+           586792960  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              223214  page reclaims
+               28367  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                2076  messages sent
+                2637  messages received
+                  24  signals received
+                6146  voluntary context switches
+               86759  involuntary context switches
+          3825844855  instructions retired
+          1288148051  cycles elapsed
+            46532800  peak memory footprint

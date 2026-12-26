@@ -1,0 +1,215 @@
+{
+ "args": {
+  "old": "/private/tmp/claude-501/s/017868631822/scratchpad/v4/check/old34",
+  "new": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-div/glyphcalc/fonts",
+  "mode": "div-long",
+  "styles": "Regular",
+  "jobs": 3,
+  "a_step": 1,
+  "random_lines": 20000,
+  "report": "/private/tmp/claude-501/s/017868631822/scratchpad/v4/div-b/check/r2-div-long-Regular.json",
+  "doctor": null,
+  "fake": null,
+  "expect_none": false,
+  "no_outlines": false
+ },
+ "wall_seconds": 14.933745861053467,
+ "cpu_seconds": 35.922754526138306,
+ "modes": {
+  "div-long": {
+   "merged": {
+    "lines": 52066,
+    "equal": 52066,
+    "differ": 0,
+    "wrong": 0,
+    "old_wrong": 0,
+    "groups": {
+     "edges": 2066,
+     "random": 40000,
+     "contexts": 10000
+    },
+    "outcomes": {
+     "ok": 52066
+    },
+    "examples": {
+     "differ": [],
+     "wrong": [],
+     "old_wrong": [],
+     "alt": [],
+     "outline": [],
+     "none": []
+    },
+    "old_outcomes": {
+     "none": 52066
+    },
+    "outline_bad": 0,
+    "v34_like": 4418,
+    "none": 0
+   },
+   "rows": {
+    "Regular/plain/edges": {
+     "lines": 1033,
+     "equal": 1033,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "edges": 1033
+     },
+     "outcomes": {
+      "ok": 1033
+     },
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {
+      "none": 1033
+     },
+     "outline_bad": 0,
+     "v34_like": 32,
+     "none": 0
+    },
+    "Regular/plain/random": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random": 20000
+     },
+     "outcomes": {
+      "ok": 20000
+     },
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {
+      "none": 20000
+     },
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/plain/contexts": {
+     "lines": 5000,
+     "equal": 5000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "contexts": 5000
+     },
+     "outcomes": {
+      "ok": 5000
+     },
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {
+      "none": 5000
+     },
+     "outline_bad": 0,
+     "v34_like": 2177,
+     "none": 0
+    },
+    "Regular/ss02/edges": {
+     "lines": 1033,
+     "equal": 1033,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "edges": 1033
+     },
+     "outcomes": {
+      "ok": 1033
+     },
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {
+      "none": 1033
+     },
+     "outline_bad": 0,
+     "v34_like": 32,
+     "none": 0
+    },
+    "Regular/ss02/random": {
+     "lines": 20000,
+     "equal": 20000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "random": 20000
+     },
+     "outcomes": {
+      "ok": 20000
+     },
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {
+      "none": 20000
+     },
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/contexts": {
+     "lines": 5000,
+     "equal": 5000,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "contexts": 5000
+     },
+     "outcomes": {
+      "ok": 5000
+     },
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {
+      "none": 5000
+     },
+     "outline_bad": 0,
+     "v34_like": 2177,
+     "none": 0
+    }
+   }
+  }
+ }
+}

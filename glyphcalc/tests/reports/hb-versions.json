@@ -1,7 +1,7 @@
 {
  "fonts": [
-  "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
-  "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf"
+  "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+  "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf"
  ],
  "versions_requested": [
   "2.6.4",
@@ -23,28 +23,28 @@
  "cases_per_family": 500,
  "limit_percent": 25.0,
  "worst_budget": {
-  "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
-   "percent": 10.767,
-   "version": "2.6.4"
+  "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf": {
+   "percent": 15.055,
+   "version": "3.4.0"
   },
-  "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
-   "percent": 10.681,
-   "version": "2.6.4"
+  "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf": {
+   "percent": 14.94,
+   "version": "3.4.0"
   }
  },
  "entries": [
   {
    "version": "2.6.4",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 326302,
-    "budget": 2610416,
-    "used": 281055,
-    "percent": 10.767,
+    "gsub_bytes": 376956,
+    "budget": 3015648,
+    "used": 169812,
+    "percent": 5.631,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -208,22 +208,22 @@
      }
     ]
    },
-   "seconds": 69.47
+   "seconds": 22.91
   },
   {
    "version": "3.4.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 326302,
-    "budget": 20883328,
-    "used": 1270126,
-    "percent": 6.082,
-    "subtables": 2001,
-    "subtable_percent": 12.213,
+    "gsub_bytes": 376956,
+    "budget": 24125184,
+    "used": 3632034,
+    "percent": 15.055,
+    "subtables": 1385,
+    "subtable_percent": 8.453,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -366,22 +366,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 69.99
+   "seconds": 25.04
   },
   {
    "version": "8.0.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 326302,
-    "budget": 20883328,
-    "used": 915856,
-    "percent": 4.386,
-    "subtables": 2001,
-    "subtable_percent": 12.213,
+    "gsub_bytes": 376956,
+    "budget": 24125184,
+    "used": 3407770,
+    "percent": 14.125,
+    "subtables": 1385,
+    "subtable_percent": 8.453,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -524,22 +524,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 53.05
+   "seconds": 25.42
   },
   {
    "version": "11.0.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 326302,
-    "budget": 20883328,
-    "used": 915856,
-    "percent": 4.386,
-    "subtables": 2001,
-    "subtable_percent": 12.213,
+    "gsub_bytes": 376956,
+    "budget": 24125184,
+    "used": 3407770,
+    "percent": 14.125,
+    "subtables": 1385,
+    "subtable_percent": 8.453,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -682,22 +682,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 52.91
+   "seconds": 24.43
   },
   {
    "version": "14.2.1",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 326302,
-    "budget": 20883328,
-    "used": 915856,
-    "percent": 4.386,
-    "subtables": 2001,
-    "subtable_percent": 12.213,
+    "gsub_bytes": 376956,
+    "budget": 24125184,
+    "used": 3407770,
+    "percent": 14.125,
+    "subtables": 1385,
+    "subtable_percent": 8.453,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -840,22 +840,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 40.53
+   "seconds": 23.43
   },
   {
    "version": "15.2.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Regular.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Regular.ttf",
    "style": "Regular",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 326302,
-    "budget": 20883328,
-    "used": 918136,
-    "percent": 4.397,
-    "subtables": 2001,
-    "subtable_percent": 12.213,
+    "gsub_bytes": 376956,
+    "budget": 24125184,
+    "used": 3429626,
+    "percent": 14.216,
+    "subtables": 1385,
+    "subtable_percent": 8.453,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -998,20 +998,20 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 42.25
+   "seconds": 21.18
   },
   {
    "version": "2.6.4",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 329308,
-    "budget": 2634464,
-    "used": 281386,
-    "percent": 10.681,
+    "gsub_bytes": 380288,
+    "budget": 3042304,
+    "used": 170142,
+    "percent": 5.593,
     "subtables": -1,
     "subtable_percent": null,
     "gsub_accepted": true,
@@ -1162,22 +1162,22 @@
     "note": "KNOWN DIFFERENCE (RT2): HarfBuzz <= 2.7 reverses Arabic-script LTR runs. Strict computes in no right-to-left-script run (D41): 0 WRONG and no result required on every line, the 10 backwards-typed lines included",
     "examples": []
    },
-   "seconds": 46.76
+   "seconds": 23.92
   },
   {
    "version": "3.4.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 329308,
-    "budget": 21075712,
-    "used": 1273978,
-    "percent": 6.045,
-    "subtables": 2002,
-    "subtable_percent": 12.219,
+    "gsub_bytes": 380288,
+    "budget": 24338432,
+    "used": 3636234,
+    "percent": 14.94,
+    "subtables": 1386,
+    "subtable_percent": 8.459,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1326,22 +1326,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 48.87
+   "seconds": 23.37
   },
   {
    "version": "8.0.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 329308,
-    "budget": 21075712,
-    "used": 918962,
-    "percent": 4.36,
-    "subtables": 2002,
-    "subtable_percent": 12.219,
+    "gsub_bytes": 380288,
+    "budget": 24338432,
+    "used": 3411230,
+    "percent": 14.016,
+    "subtables": 1386,
+    "subtable_percent": 8.459,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1490,22 +1490,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 52.27
+   "seconds": 24.17
   },
   {
    "version": "11.0.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 329308,
-    "budget": 21075712,
-    "used": 918962,
-    "percent": 4.36,
-    "subtables": 2002,
-    "subtable_percent": 12.219,
+    "gsub_bytes": 380288,
+    "budget": 24338432,
+    "used": 3411230,
+    "percent": 14.016,
+    "subtables": 1386,
+    "subtable_percent": 8.459,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1654,22 +1654,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 50.05
+   "seconds": 23.71
   },
   {
    "version": "14.2.1",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 329308,
-    "budget": 21075712,
-    "used": 918962,
-    "percent": 4.36,
-    "subtables": 2002,
-    "subtable_percent": 12.219,
+    "gsub_bytes": 380288,
+    "budget": 24338432,
+    "used": 3411230,
+    "percent": 14.016,
+    "subtables": 1386,
+    "subtable_percent": 8.459,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1818,22 +1818,22 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 42.39
+   "seconds": 23.47
   },
   {
    "version": "15.2.0",
-   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/rel34/glyphcalc/fonts/GlyphCalc-Strict.ttf",
+   "font": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-rc/glyphcalc/fonts/GlyphCalc-Strict.ttf",
    "style": "Strict",
    "max_digits": 20,
    "status": "PASS",
    "problems": [],
    "budget": {
-    "gsub_bytes": 329308,
-    "budget": 21075712,
-    "used": 921284,
-    "percent": 4.371,
-    "subtables": 2002,
-    "subtable_percent": 12.219,
+    "gsub_bytes": 380288,
+    "budget": 24338432,
+    "used": 3433128,
+    "percent": 14.106,
+    "subtables": 1386,
+    "subtable_percent": 8.459,
     "gsub_accepted": true,
     "formula": "clamp(64 x bytes, 16384, 1073741823); ops = bytes checked"
    },
@@ -1982,9 +1982,9 @@
     "note": "must be 0 mismatches and 0 WRONG on >= 2.8 (rlig-only invariant, D25)",
     "examples": []
    },
-   "seconds": 42.4
+   "seconds": 24.29
   }
  ],
  "verdict": "PASS",
- "seconds": 307.13
+ "seconds": 285.36
 }

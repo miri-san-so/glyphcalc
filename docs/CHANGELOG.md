@@ -13,6 +13,51 @@ Every change points to its entry in `research/DECISION-LOG.md` (D-numbers), wher
 | v3.2 | released 2026-12-24 (Version 3.200) | [versions/v3.md](versions/v3.md) (section v3.2); [releases/v3.2.md](releases/v3.2.md) | tag `v3.2` |
 | v3.3 | released 2026-12-25 (Version 3.300) | [versions/v3.md](versions/v3.md) (section v3.3); [releases/v3.3.md](releases/v3.3.md) | tag `v3.3` |
 | v3.4 | release date 2026-12-25 (Version 3.400) | [versions/v3.md](versions/v3.md) (section v3.4); [releases/v3.4.md](releases/v3.4.md) | tag `v3.4` |
+| v4.0 | released 2026-12-26 (Version 4.000) | [versions/v4.md](versions/v4.md); [releases/v4.0.md](releases/v4.0.md) | tag `v4.0` |
+
+---
+
+## v3.4 → v4.0
+
+Released 2026-12-26 (tag `v4.0`).
+
+### 80 subtables freed (D66)
+- **Before:** 2,001 (Strict 2,002) subtables, 165 lookups, 47 (46) below the 2,048 budget.
+- **After:** the builder merges 56 nested single helpers with disjoint domains and 24 Type 8 subtables that differ in one context position (KDIV_QREAD and TAG). 1,921 (Strict 1,922) subtables, 109 lookups, room 127 (126) (MEASURED).
+- **Same output:** 120,000 lines per style, 480,000 shapings, 0 differences from v3.4 (MEASURED).
+- **Flag:** `--compact-gsub {off,reverse,v3,all}`, default `all`; `v3` rebuilds v3.4's layout.
+
+### Running-total register for `×` (D67)
+- **Before:** a grid of |B| rows of 21 cells; a 20 × 20 product was 503 glyphs and took 1,460 µs (1,210 µs in v3.4's own bench).
+- **After:** one row of 41 cells after `=`; a·b_p·10^p is added into it place by place (MUL_LOAD_A, MUL_B_OPEN, then per place MUL_SHIFT_p, MUL_XB_p, MUL_ACC_p; MUL_REG_READ). 62 top-level lookups, 274 subtables in the x lane. A 20 × 20 product is 84 glyphs. Every cell sum is at most 99 (PROVED, D65's carry lemma). The product turns to rods only when every cell is final, so an unfinished register never seals.
+- **Speed (MEASURED, uharfbuzz 15.0):** final interleaved bench on the merged build v4-rc cd0286c, load about 6, v3.4 → v4.0: 20 × 20 1,153.5 → 257.5 µs (4.5 times), 9 × 9 402.2 → 107.9, 4 × 4 186.5 → 63.2, 1 × 20 319.5 → 99.7, 20 × 1 181.6 → 78.1. The rival Abacus 4.001 on 20 × 20: 510.0 µs, so v4.0 is 2.0 times faster. v4.0 is faster than the rival on every `×` and `+` / `-` case and on divisions with divisors up to 10 digits; the rival is faster on 20-digit by 20-digit division (515 against 670 µs plain, 509 against 608 µs with `ss02`). Table: `docs/releases/v4.0.md`.
+- **Same output as v3.4:** check4 4,164,991 `mul-equal` lines and 151,350 `regression` lines, 0 differ, 0 wrong (MEASURED).
+- **Flag:** `--mul-grid {register,ripple,csa}`, default `register`; `ripple` rebuilds v3.4's grid, `csa` v3.3's.
+- **Limits:** op share of `×` on HarfBuzz 2.6.4 38.02% on 20 × 20 nines (v3.4 8.50% on the same method), 14.2.1 3.90% (v3.4 36.62%) (MEASURED, RT12 addendum).
+
+### Shared glyph-ID layout (`glyph_blocks.py`)
+- **Before:** the register's glyph IDs shared HarfBuzz digest residues with digits, `+` and `=`, so 19 register lookups walked every `+` line and 61 every grid division (MEASURED).
+- **After:** each lane (F front end, M register, D division) gets residues of its own, with empty filler glyphs; the register's 2,000 product cells are a sub-category `M/P`. No register lookup walks any non-`×` line; non-`×` lines are within −5% to +1% of v3.4 (MEASURED). 194 fillers on the register build.
+- **Flag:** `--glyph-layout {blocks,natural}`, default `blocks`.
+
+### Serial long division (D68)
+- **Before:** division by 1 to 3 digits only; a divisor of 4 or more digits showed nothing.
+- **After:** divisors of 2 to 20 digits run on one register of |B| + 1 cells over 28 places (20 integer, 8 fraction). 2 to 3 digits show v3.4's display; 4 to 20 digits show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker, with no repetend bars; `ss02` shows `q r rem`; an all-zero divisor shows `E`; more than 20 typed digits show nothing. On HarfBuzz 2.6.4 a short line with a long divisor (`8/0000000000009=`) uses up to 99.41% of the op budget; no tested line crossed 100% (RT12: 3,502 lines per style correct), and one that did would show nothing, never a wrong number. Op shares of the six engines: `docs/releases/v4.0.md`.
+- **Fail-closed:** a completion token after `=` blocks SEAL until all 280 passes have run.
+- **Size:** subtables 1,921 → 1,609 on the division lane alone; glyph IDs 12,648 there, because the machine glyphs sit only in digest blocks no other glyph uses (MEASURED).
+- **Speed (MEASURED, final bench):** 20 / 3 digits 1,284.8 → 408.1 µs, 3 / 2 digits 459.5 → 325.0 µs, 20 / 1 unchanged (53.3 → 53.7); 10 / 5, 20 / 4, 20 / 10 and 20 / 20 digits, where v3.4 shows no result, take 339.0, 322.5, 476.8 and 670.3 µs.
+- **Flag:** `--div-path {serial,grid}`, default `serial`.
+
+### Test infrastructure
+- `test_coverage` 4.3 times faster (Regular, `--jobs 3`: 5,091.8 s → 1,175.3 s, same output but the `seconds` line; MEASURED).
+- `run_parallel.py` memory guard re-reads free RAM every 2 s (fixes the one-step-at-a-time schedule of the v3.3 and v3.4 runs).
+- Independent checkers vendored in `research/artifacts/v4/check`: `check4.py`, `cut4.py`, `long_div_oracle.py`.
+
+### Size and verification
+- Merged font (v4-rc cd0286c, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD on the tested build, 66,424 B / 66,932 B / 66,576 B in the shipped Version 4.000 fonts (v4-rc 08062e1, only `head` and `name` differ); TTF 674,720 B Regular, 678,088 B Strict, 675,288 B LCD. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Coverage PASS in both styles (1,628,322 / 1,628,322 reachable, 0 failures); red team RT12 SHIP on correctness; full suite PASS (Safari 103 / 103 on the shipped fonts; details in `docs/releases/v4.0.md`).
+- **Unchanged:** `+` and `-`, chains, decimals, `=?`, the proof scope, metadata and the host rules.
+
+Version 4.000. Metadata unchanged. Evidence: D66, D67, D68, `docs/releases/v4.0.md`.
 
 ---
 
