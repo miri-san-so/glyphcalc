@@ -83,7 +83,7 @@ sh tests/run_all.sh --no-safari --parallel    # skip the Safari window, run step
 | `glyphcalc/tests/` | the test suite, the HarfBuzz version builds, browser and CoreText harnesses, and the JSON reports in `tests/reports/` |
 | `glyphcalc/fonts/` | the built fonts, `GlyphCalc-{Regular,Strict,LCD}.{ttf,woff2}` |
 | `glyphcalc/demo/` | the demo page |
-| `docs/` | [release notes](docs/releases/), [CHANGELOG.md](docs/CHANGELOG.md), [per-version pages](docs/versions/) |
+| `docs/` | [release notes](docs/releases/), [CHANGELOG.md](docs/CHANGELOG.md), [per-version pages](docs/versions/), [invariants.md](docs/invariants.md) (the rules every build keeps, and the known platform limits) |
 | `docs/explainer/index.html` | an explainer page; open it in a browser from a local checkout |
 | `thesis/` | a written account of the font: model, constructions, implementation and verification, engine limits |
 | `research/` | design notes, red-team reports, and `DECISION-LOG.md`, which records every design decision with its evidence |
