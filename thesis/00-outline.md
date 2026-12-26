@@ -10,6 +10,9 @@ Convention. Numbers are those of the v3.2 release (tag `v3.2`, main 9158fcb, Ver
 v2.0, v3.0, v3.1, D43, 80d0e45 or RC. Placeholders of the form `[[v2: ...]]` mark results that do not exist yet. Claims carry a source in brackets: `[research/05 §4.1]` is a research file and
 section, `[D29]` is a DECISION-LOG entry, `[RT3-6]` is a red-team objection.
 
+v4.0 update (released 2026-12-26, tag `v4.0`, Version 4.000; D66 to D68). Sections 4.19 to 4.21, 5.8, 6.12 and the v4.0 paragraph of Section 8.5 describe it; the other
+sections keep the v3.2 numbers. The outline table below was not changed for the other chapters.
+
 Status of the chapters in this folder:
 
 | Chapter | File | Status |
