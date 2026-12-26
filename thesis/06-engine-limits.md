@@ -772,6 +772,64 @@ comes at the 16,384 cap), and one is cosmetic (WebKit layout). Two of them, the 
 build before it shipped: RT8-N for the names, and the v3.1 size study for format 3. DirectWrite is the one engine for which none of these limits has
 a measurement.
 
+## 6.12 Limits learned in v4.0 (D66 to D68)
+
+Source convention as above. Sources not named in Section 6.1: `research/v4-merge80.md`, `research/v4-mul-register.md`, `research/v4-glyph-blocks.md`,
+`research/v4-div-serial.md`, `research/RT12-v4.md` (branch `rt12-v4`, including its Addendum) and `docs/releases/v4.0.md`. Figures are MEASURED unless marked.
+
+### 6.12.1 The digest, a new engine behaviour that the design now uses
+
+HarfBuzz skips a lookup when the digest of its coverage misses the digest of the glyphs the buffer has held (`hb_ot_map_t::apply`: "skipped lookup ... because no glyph
+matches"). The digest is three 64-bit masks of the glyph ID shifted by 4, 0 and 6; one mask that misses is enough (INFERRED from the sources of HarfBuzz 11.0, 14.2.1 and
+15.2.0). The shift-6 mask repeats every 4,096 IDs. Before v4 this was a side effect; v4.0 turns it into a design rule (Section 4.19.2). Two failures taught it: the register's
+cells aliased the digits and `+` (19 register lookups walked every `+` line), and 3,500 serial-division glyphs appended after the shipped ones filled almost every block
+number, so `12+34=` went from 56 to 182 µs. A line with Greek, Cyrillic, Devanagari or other script digits touches the blocks 2 to 7 that the serial division keeps clear, so it
+loses the skipping on that line (slower, not wrong). CoreText and DirectWrite are not known to have such a digest; I make no claim for them.
+
+### 6.12.2 Shaping budgets: the op share per engine
+
+The operation budget (limit 4 of Section 6.1) is max_ops = max(factor × input code points, minimum): 2.6.4 max(64 × len, 1,024); 3.4.0, 8.0.0 and 11.0.0 max(1,024 × len, 16,384);
+14.2.1 max(4,096 × len, 65,536); 15.2.0 max(65,536 × len, 524,288). RT12's Addendum measured the share of that budget used by the worst line, with the rt4probe binaries and an
+unlimited budget, on v4-rc 08062e1 (Regular):
+
+| engine | worst line | worst share | × | ÷ plain / `ss02` | `+` and `−` |
+|---|---|---:|---:|---|---:|
+| 2.6.4 | `8/0000000000009=` (1,018 of 1,024 ops) | 99.41% | 38.02% | 99.41% / 68.75% | 7.77% |
+| 3.4.0, 8.0.0, 11.0.0 | not named in the addendum | 6.21% | 2.38% | 6.21% / 4.30% | 0.49% |
+| 14.2.1 | `8/0000000000000000009=` (6,439 ops) | 9.83% | 3.90% | 9.83% / 8.73% | 4.84% |
+| 15.2.0 | `1000/37=` | 0.90% | 0.43% | 0.94% / 0.67% | 0.47% |
+
+Strict worst: 2.6.4 94.14%, 3.4.0 to 11.0.0 5.88%, 14.2.1 9.43%, 15.2.0 0.80%. Packed lines do not raise the share. Against v3.4 on the same method: × on 2.6.4 8.50% to 38.02% and on
+14.2.1 36.62% to 3.90%; short divisors (1 to 3 digits) on 2.6.4 11.04% to 58.79% and on 14.2.1 29.12% to 9.60%. RT12 notes that 2.6.4 counts operations differently, so a percentage is
+comparable with v3.4 on the same engine only. The × rise on 2.6.4 comes from nested calls, which HarfBuzz up to 11.x counts against the budget and the register makes
+2·|A| + 3 of per place; from 12 on, where every glyph test counts, the register is the cheaper design.
+
+### 6.12.3 The long-divisor line on HarfBuzz 2.6.4, and the allowance
+
+On HarfBuzz 2.6.4 a short line with a long divisor (for example `8/0000000000009=`, a divisor typed with leading zeros) uses up to 99.41% of that engine's operation budget,
+because the 1,024-op minimum binds on short lines. No tested line crossed 100%: about 216,000 leading-zero divisions and 28,234 further candidates, and all 3,502 lines per style
+that RT12 shaped on 2.6.4 were correct. A line that did cross would show nothing, the fail-closed outcome of Section 6.3 and never a wrong number (281,878 forced cuts gave 0 WRONG).
+This is the allowance the project owner accepted for divisors of 4 or more digits on 2.6.4. Divisors of 2 and 3 digits peak at 58.79% there. The v4.1 plan lists raising this margin.
+I did not find a theoretical bound that excludes a line over 100%; the claim is empirical.
+
+### 6.12.4 The sanitizer budget: 7 walks, not 8
+
+Section 6.2 gives the byte and subtable budgets, and Section 6.11.1 the design rule of **eight** extra full walks, which needs at most 2,048 subtables. v4.0's merged font has 1,385
+subtables (Strict 1,386), far below 2,048, and yet GSUB is dropped after **7** extra full aliased walks, at 14.29% of the binding limit, which is the byte budget, in all 3 styles
+(MEASURED, v4-rc cd0286c). The usage is under the 25% threshold and the margin is below the convention; the project owner accepted 7 walks for v4.0. The source's cause is an ESTIMATE
+(`walk_cost.py`): the new MUL_ACC Type 8 lookups cost about 804 KB of walk work per walk, against about 74 KB for the old MUL_CSA. Per engine (hb-versions, limit 25%): Regular 2.6.4 5.63%,
+3.4.0 15.05%, 8.0.0, 11.0.0 and 14.2.1 14.12%, 15.2.0 14.22%; Strict 5.59%, 14.94%, 14.02%, 14.02%, 14.02%, 14.11%. A measured trim of KS_RIPPLE (trial-0 trial glyphs and identity entries of
+the last subtable) reached 8 walks on a patched copy with 0 of 100,000 division shapes different; it is a v4.1 item (`research/artifacts/v4-rc/sanitizer-v41.md`).
+This item shows that the subtable count is a proxy: the binding quantity here was bytes of walk work, not subtables.
+
+### 6.12.5 Other items
+
+- **`ss02` and non-Latin script guesses.** With U+061C or an Arabic-Indic digit in the line, HarfBuzz guesses a non-Latin script and `ss02` is not applied to a division; the number stays correct,
+  and v3.4 behaves the same (RT12 info finding).
+- **HarfBuzz 2.6.4 and VS16 or CGJ inside a `×`.** `12\uFE0F*34=` shows 408 on 2.6.4 and nothing on 3.4.0 or newer; v3.4 does the same, and the product is correct (RT12 phase 1, finding 3).
+- **Abort-engine sweep time.** The sweep over 24 version × font pairs now takes 77 minutes, because the font has 367 `rlig` lookups to truncate against 48 in v3.4 (a PLAN item).
+- **Safari.** 103 / 103 width checks on the shipped fonts with the same 9 known engine-limitation rows as v3.4; DirectWrite remains untested.
+
 ---
 
 ## Author notes for Chapter 6

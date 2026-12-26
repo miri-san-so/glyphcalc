@@ -277,6 +277,35 @@ identical to v3.2. Combined speed: `1000/37=` 496 → 443 µs (−10.6%), `1/97=
 
 **v3.4 (after the thesis snapshot).** A third speed change was added to the multiplication grid (release date 2026-12-25, tag `v3.4`, Version 3.400, D65). Each cell now takes its carry from its right neighbour in the same row, which the right-to-left Type 8 pass has already rewritten, instead of from the previous row's carry-save pair; every cell is final after MUL_CSA, so MUL_CARRY is removed (`×` is four lookups) and a wrong rule fails at the first glyph it tests. The 110 MUL_CSA rules are ordered by measured frequency, as D63 did for division. The carry of a cell is at most the row's multiplier digit, so every cell sum is at most 99 and no carry leaves the leftmost cell (PROVED, `research/mul-ripple.md`). The output is identical to v3.3: an independent checker found 0 visible differences and 0 wrong products in 8,451,518 lines (MEASURED); `--mul-grid csa` rebuilds v3.3's grid byte for byte. Speed (MEASURED against the v3.3 tag): `7×5=` 290 → 119 µs (−59%), `7391×5026=` 433 → 190 µs (−56%), `739184620×502648193=` 1,004 → 388 µs (−61%), `73918462057391846205×5=` 348 → 187 µs (−46%), `5×73918462057391846205=` 485 → 309 µs (−36%), `125125*12512521=` 616 → 259 µs (−58%); `129+871=` (67 → 66 µs) and `1000/37=` (443 → 447 µs) did not move (MEASURED, uharfbuzz, Regular, median of 301 interleaved runs against the v3.3 tag, research/artifacts/v3.4/speed-v34.json); subtables 2,001 (limit 2,048); Regular WOFF2 60,192 B [docs/releases/v3.4.md; D65]. The figures elsewhere in this chapter are v3.2's, and chapters 2, 4 and 5 describe the grid as five MUL lookups (with MUL_CARRY), which is v3.3's and a `--mul-grid csa` build; v3.4 has four.
 
+**v4.0 (released 2026-12-26, tag `v4.0`, Version 4.000; D66 to D68; after the thesis snapshot).** v4.0 rebuilds the two slowest operations and keeps the output of the old range.
+The sections that describe it are 4.19 to 4.21 (construction), 5.8 (verification) and 6.12 (engine limits).
+
+*What v4 adds.* (1) A running-total register for `×`: one row of 41 cells instead of a grid of |B| rows, so a 20 × 20 product is 84 glyphs instead of 503 and takes 257.5 µs instead of
+1,153.5 µs, 4.5 times faster (MEASURED, final bench). (2) Serial long division by divisors of 2 to 20 digits, where v3.4 stopped at 3, with a completion token that blocks SEAL until
+all 280 passes have run, so an unfinished division shows nothing. Long divisors show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker;
+`ss02` shows `q r rem`. (3) 80 more merged subtables (D66), and a shared glyph-ID layout that makes HarfBuzz's coverage digest skip the lookups a line does not need. (4) Test
+infrastructure: independent checkers, `test_coverage` 4.3 times faster, a memory guard that re-reads free RAM.
+
+*Same output for the old range.* The `×` output equals v3.4's on 4,316,341 lines (0 differ, 0 wrong); division by 1 to 3 digits is identical to v3.4 on 334,000 lines (RT12). The red team RT12
+said SHIP on correctness (62,295 pure long-division lines × 3 styles × plain and `ss02`, 281,878 forced cuts with 0 WRONG), the full suite passed including Safari, coverage is 1,628,322 / 1,628,322
+reachable mappings in both styles, and the `+` and `−` proof was re-run on the tested font (PROVEN, 192 shapes). The shipped Regular WOFF2 is 66,424 B (v3.4: 60,192 B) with 9,552 glyph IDs
+(v3.4: 3,970).
+
+*The comparison with Abacus, stated fairly.* In the project's final bench (uharfbuzz on HarfBuzz 15.0, one machine, interleaved medians, shaping time only), v4.0 is faster than the rival font
+Abacus 4.001 on 20 × 20 multiplication (257.5 against 510.0 µs, 2.0 times), on every other `×` case measured, on every `+` and `−` case measured, and on divisions with divisors of up to 10 digits.
+The rival is faster on a 20-digit by 20-digit division: 515 against 670 µs with the plain display, and 509 against 608 µs even with `ss02`, which is the same `q r rem` display as the
+rival's; the plain v4.0 display also computes 8 decimal places, which the rival does not show. v3.4 was slower than the rival on 20 × 20 (1,153.5 against 510.0 µs). I
+claim nothing about other engines, other machines or rendering. Prior art is in `research/04-prior-art-and-factcheck.md`: the running total and long division are schoolbook methods and
+the contribution remains the encoding in GSUB and its verification, not a new algorithm.
+
+*What v4.0 does not show.* DirectWrite is still not run. On HarfBuzz 2.6.4 a short line with a long divisor such as `8/0000000000009=` uses 99.41% of that engine's operation budget; no tested
+line crossed 100%, and one that did would show nothing (Section 6.12.3). The sanitizer margin is 7 extra full walks, not the 8 that the design rule asks for, because the new MUL_ACC lookups
+cost about 804 KB of walk work per walk (ESTIMATE); the project owner accepted it, and a v4.1 plan to win it back is measured on a patched copy (Section 6.12.4). The correctness
+of the long division is VERIFIED-EMPIRICALLY, not proved; the formal proof still covers only `+` and `−` to width 8. The figures elsewhere in this chapter are v3.2's.
+
+*Next.* The Windows DirectWrite check; the v4.1 items (the 2.6.4 margin for long-divisor lines, the 8th sanitizer walk, long-divisor speed above about 15 digits, a per-pass profile of the register,
+a faster abort-engine sweep) [PLAN.md].
+
 ## 8.6 Lessons
 
 These are lessons about method, drawn from episodes in the DECISION-LOG. Each names the episode.

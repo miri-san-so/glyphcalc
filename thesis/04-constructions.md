@@ -2422,6 +2422,147 @@ rejected, with the number that rejected them.
 | Reordering subtables inside a group of mutually exclusive rules cannot change a result (Section 4.16.2) | PROVEN (first-match semantics); for the shipped fonts a mechanical check of the premise: 12,061 reordered pairs, 0 conflicts (RT9 H1) |
 | v3.2 divides 30 to 50% faster than v3.1 on short dividends; about 28% on a 20-digit dividend | MEASURED |
 | Fail-closed of the tiers, `=?` and the grid, on HarfBuzz and CoreText | ARGUED (Section 4.10, extended); VERIFIED-EMPIRICALLY (RT6, RT7, RT8, RT9: 0 WRONG, 0 misleading, 0 false marks) |
+| v4.0: the × register, the serial division, the 80 merges and the shared layout | see Section 4.21.4 for the labels |
+
+## 4.19 v4.0: what changed in the construction (D66, D67, D68)
+
+This section and the next two describe the v4.0 build (released 2026-12-26, tag `v4.0`, Version 4.000; D66 to D68). They were written after the
+snapshot of Sections 4.1 to 4.18, which describe v3.2 and earlier. The grid of Sections 4.5 and 4.6 and the K grid of Section 4.14 are kept as
+history: `--mul-grid ripple` rebuilds v3.4's grid, `--mul-grid csa` v3.3's, and `--div-path grid` v4-merge80's division grid [research/v4-mul-register.md §2;
+research/v4-div-serial.md, The flag]. Every figure below is labelled by the source's own labels (MEASURED, PROVED, ESTIMATE, INFERRED). The ideas are the
+schoolbook ones, a running total for multiplication and long division by trial subtraction; I claim no novelty for them. Prior art for the font technique is in
+`research/04-prior-art-and-factcheck.md`, and the encoding in GSUB is the only new part.
+
+### 4.19.1 Merging 80 more subtables (D66)
+
+Two merges that a budget survey had verified as a post-process of the shipped fonts moved into the builder (`gsub_compact.py`) [research/v4-merge80.md]:
+
+1. **Nested single helpers.** A helper is a lookup that no feature runs and that a chain rule calls. A helper with one Type 1 or Type 2 subtable and lookup flag 0
+   is a candidate. Candidates of the same type whose input domains are pairwise disjoint are unioned into the lowest-index lookup of the group, and every call
+   record and feature entry is repointed. The merge is exact because a nested call acts at one glyph position, and at every call site that glyph lies inside the
+   helper's own domain (checked on all 92 sites). 56 lookups and 56 subtables were removed.
+2. **One-position Type 8 unions.** Two Type 8 subtables with the same mapping and contexts that are equal except at one position become one subtable whose
+   coverage at that position is the union, provided every subtable between them has an input coverage that does not meet theirs, so no glyph changes its first
+   matching subtable. 24 subtables were removed, in KDIV_QREAD and TAG.
+
+Regular went from 2,001 to 1,921 subtables, Strict from 2,002 to 1,922, and lookups from 165 to 109; the room under the 2,048 that keeps 8 sanitizer walks rose from
+47 and 46 to 127 and 126 (MEASURED). The fonts draw the same glyphs and advances on 480,000 shapings (120,000 lines per style, 0 differences from v3.4; MEASURED).
+The flag `--compact-gsub {off,reverse,v3,all}` defaults to `all`; `v3` rebuilds v3.4's layout.
+
+### 4.19.2 The shared glyph-ID layout
+
+HarfBuzz walks a lookup over the buffer only when the digest of the lookup's coverage may intersect the digest of the glyphs the buffer has held. The digest is
+three 64-bit masks of the glyph ID shifted by 4, 0 and 6, and one miss is enough to skip (INFERRED from the sources of HarfBuzz 11.0, 14.2.1 and 15.2.0,
+`hb-set-digest.hh`). The shift-6 mask keys on (ID >> 6) & 63, which repeats every 4,096 IDs [research/v4-glyph-blocks.md §1]. On the first register build the
+register's cells aliased the digits, `+` and `=` in that mask, so 19 register lookups walked every `+` line and 61 every grid division (MEASURED).
+
+`glyph_blocks.py` gives each lane residues of its own. Each lane tags its glyphs: F (front end and ordinary), M (the register) or D (division), with
+sub-categories such as `M/P`. The planner gives every residue to exactly one category over all laps, pads with empty zero-advance fillers `gbf{n}`, never cuts a
+protected span, and keeps a wildcard class in one range across a category boundary (a junction). A family of more than about one lap's block of residues needs a
+sub-category of its own: without `M/P`, the 2,000 product cells filled all 28 M residues and `7*5=` took 88 µs against 46 (MEASURED).
+
+On the merged v4.0 build the planner uses labels F, F/S, M, M/P, D/C, D/S and D, with residues per label F 3, F/S 8, M 7, M/P 14, D/C 24, D/S 4, D 4, giving 9,552
+glyph IDs with 170 fillers in 3 laps (MEASURED, cd0286c, `research/artifacts/v4-rc/README.txt`). Prose walks exactly v3.4's lookups (GLUE, TAG, CONFIRM;
+test_glyph_blocks check 5, all 3 styles). With no M or D glyph the order is unchanged, so a build without the new lanes is byte for byte v4-merge80
+[research/v4-glyph-blocks.md §2].
+
+### 4.19.3 What this does not claim
+
+The layout changes speed only. A lookup that is skipped is a lookup whose coverage cannot match, so skipping cannot change an output; I do not state this as a
+theorem for every HarfBuzz version, and the evidence is the equality of glyph streams with `--glyph-layout natural` on 48,009 shapings per style
+(MEASURED) and the checks of Chapter 5.
+
+## 4.20 The × running-total register (D67)
+
+### 4.20.1 The problem with the grid
+
+The grid of Section 4.5 builds |B| rows of N + 1 = 21 cells, so a 20 × 20 product is a buffer of 503 glyphs. At v3.4 the cost of that buffer was the bottleneck
+(1,460 µs in the v4-mul bench; 1,153.5 µs in the final bench) [research/v4-mul-register.md §6; docs/releases/v4.0.md].
+
+### 4.20.2 The construction
+
+The register keeps **one row of 2N + 1 = 41 cells** after the confirmed `=` and adds a · b_p · 10^p into it place by place [research/v4-mul-register.md §1; D67].
+PAD writes, after `eqX`: `mZ` × N, `mBLT`, `mBL` × N and `mEND`; cell 0 is next to `mEND`. A is padded to N digits as before, and B's digits are the `bx*` row
+heads (GDEF ligatures). The lookups, in LookupList order:
+
+| Lookup | Type | What it does |
+|---|---|---|
+| MUL_LOAD_A | 8, 14 subtables | cell k < N reads a_k at view distance N + 3; the cell above A's top digit becomes the window's top cell; the cells above become `mZ` (a GDEF mark) |
+| MUL_B_OPEN | 1 | every `bx*` becomes `mBo{v}`, a base glyph that draws v, so the register's view sees B |
+| per place p: MUL_SHIFT_p (p ≥ 1) | 6 Format 2 | a cell takes a from its right neighbour, so A moves one cell up; the bottom cell of the window retires to `mF{d}` |
+| MUL_XB_p | 6 Format 2 | b_(p−1) is used up (`mBo` to `mBd`, a ligature, so the view skips it); the window's top cell reads b_p; every other window cell copies x from its left neighbour |
+| MUL_ACC_p | 8, one subtable per carry-in | s = r + a·x + c, written as the cell's digit and a carry for the next cell; the top place `mL` writes a final cell `mK` |
+| MUL_REG_READ | 8 | the completion chain: from `mEND` leftwards, `mF`, `mK` and `mZ` become the product rods only next to `mEND` or another rod; `eqX` becomes `eqXV` only next to a rod |
+
+62 top-level lookups replace the grid's 4. The x lane is 274 subtables (budget 310, checked by the builder). The first build tagged B's digits with their place
+(MUL_TAG_B, 20 more Type 8 subtables) and reached 2,053 and 2,054 subtables, over the 2,048 that keeps 8 sanitizer walks (INFERRED: 16,384 / 2,053 leaves 7 full
+walks). The shipped design lets MUL_XB_p use up b_(p−1) itself, so the open digit next to `eqX` is always b_p and no tag is needed [research/v4-mul-register.md §1.1].
+
+### 4.20.3 Correctness and fail-closed
+
+**Bound (PROVED, the lemma of D65).** The carry-in c to a cell is at most x, the multiplier digit of the place, by induction along the window: the bottom cell has
+carry-in 0, and c ≤ x gives s ≤ 9 + 9x + x = 10x + 9 ≤ 99, so the carry out is at most x. At place 0 every r is 0, so c ≤ x − 1 and ACC_0 has 9 subtables. The
+window's top cell starts with a = 0 and r = 0, so no carry leaves the window; |A| + |B| ≤ 2N keeps cell 2N unused. The builder raises if a sum would reach 100.
+
+**Fail-closed.** A product turns to rods only through MUL_REG_READ, which marks the `=` done (`eqXV`) only when every cell of the expression is final; SEAL holds only
+`eqXV`. So an unfinished register never seals (the rule of D33). A B of more than N digits makes a rod digit next to an open cell `dead` (shows no result). Evidence:
+abort safety 0 WRONG on 16,825 (Regular) and 16,785 (Strict) aborted shapings; cut4 on HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0 and 15.2.0, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK,
+pending blocks only on 15.2.0 (MEASURED) [research/v4-mul-register.md §4]. A 20 × 20 costs 1,022 ops and gives one visible output for every cut (all or nothing)
+[RT12 report, phase 1].
+
+### 4.20.4 Cost and a trade-off
+
+The register's work per place is |A| + 2 nested calls in SHIFT and |A| + 1 in XB. HarfBuzz up to 11.x counts nested calls against the operation budget, so the register's
+share rises there (38.02% on 2.6.4 on 20 × 20 nines, from 8.50% on the same method) while it falls on 14.2.1 (36.62% to 3.90%); see Section 6.12 for the full table.
+The speed gain is large: 20 × 20 from 1,153.5 to 257.5 µs, 4.5 times faster than v3.4 (MEASURED, final bench, v4-rc cd0286c, load about 6). The glyph count grows
+(3,970 to 9,552 IDs on the merged build), mostly from the register's cell families (`mP` and `mL` 1,000 each, `mC` 1,000, `mM` and `mK` 100 each).
+
+## 4.21 Serial long division (D68)
+
+### 4.21.1 What the user chose, and the machine
+
+At v3.4 the divisor was limited to 3 digits, and K = 4 did not fit (Section 4.14.7). v4.0 replaces the K grid for typed divisors of 2 to 20 digits with one
+long-division register of |B| + 1 cells, walked through 28 places (20 integer, 8 fraction), all inside one cluster after the `=` [research/v4-div-serial.md; D68].
+A divisor of one digit keeps D55's path. The display, as the project owner decided (J1 to J7):
+
+- 2 to 3 digits: v3.4's display (exact decimal with the repetend barred, or 8 cut digits and the marker); `ss02` shows `q r rem`.
+- 4 to 20 digits: the exact decimal when it ends within 8 fraction digits, with no marker; otherwise 8 truncated digits and the cut marker (`1/1234=0.00081037…`),
+  no repetend bars; a remainder of 0 shows the integer; `0.00000000…` when the 8 digits are all 0.
+- An all-zero divisor of any length up to 20 shows `E`. More than 20 typed digits, leading zeros included, shows nothing. A divisor of 4 to 20 typed digits computes by value
+  (`1/0001=1`). `=?` is unchanged.
+
+The machine: TAG marks the `=` with the divisor's typed length; CONFIRM confirms B's digits left to right; PAD spawns `kstk0 X x 21 [queue of 28 places] end`. KS_LOADB and
+KS_LOADA load divisor and dividend digits at fixed distances. Each register cell holds its own divisor digit, its right neighbour's digit and a value, so the digits of 5B,
+2B and B are local and no carry crosses a cell. Per place p = 1 to 28, KS_SLIDE moves the register one glyph right (its top cell becomes quotient slot p, the queue head
+joins at the bottom); then four trials 5B, 2B, 2B and B: KS_RIPPLE ripples the borrow (Type 8) and KS_COMMIT adds the weight to the slot and applies the trial when the top
+cell does not borrow. For 2 and 3 digits, snapshots of the last nine remainders feed v3.4's EQ, DECIDE and STATUS logic, so that display is unchanged [research/v4-div-serial.md].
+
+### 4.21.2 The completion token
+
+Every one of the 280 gated passes advances a token `kstk` that sits right after the `=`; only KS_DELM, the last pass, removes it, and only at its final value. SEAL seals
+from the `=` rightwards and is blocked while the token sits there, so a run cut anywhere before KS_DELM seals nothing: this is the fail-closed argument, and it answers the
+question of what shows when a run stops early structurally, not by testing [research/v4-div-serial.md, Completion proof]. A model that refuses one serial pass at a
+time shows no result in every case (MEASURED); v3.4's grid showed a wrong-looking result when one of several passes was skipped. No engine does this; it is a model of a
+partial failure, not an observed behaviour (that is the source's own caveat).
+
+### 4.21.3 Placement and cost
+
+The first production build appended 3,500 machine glyphs after the shipped ones and made every line slower (`12+34=` 56 to 182 µs; HarfBuzz skipped 7 of 309 lookups; MEASURED).
+Placing them only at digest blocks that no other glyph uses (`div_serial.place_entries`), with empty fillers between, restored the skipping (56.7 µs; 287 of 309 lookups
+skipped). In the merged v4.0 build this became the D labels of the shared layout (Section 4.19.2). The "|A| + 8 places only" idea was measured and dropped (435 µs against 421 µs).
+Final figures (MEASURED, final bench): 20 / 3 digits 1,284.8 to 408.1 µs, 3 / 2 digits 459.5 to 325.0 µs, 20 / 1 unchanged; 10 / 5, 20 / 4, 20 / 10 and 20 / 20 digits, which v3.4
+does not compute, take 339.0, 322.5, 476.8 and 670.3 µs [docs/releases/v4.0.md]. Growth at worst is 18.4 times (ESTIMATE from the spawn formula).
+
+### 4.21.4 Status of the claims in Sections 4.19 to 4.21
+
+| Claim | Label |
+|---|---|
+| The 80 merged subtables change no shaping | VERIFIED-EMPIRICALLY (480,000 shapings, 0 differences); the merge conditions are argued in Section 4.19.1 |
+| Register cell sums are at most 99; no carry leaves the window | PROVED (lemma of D65, `research/v4-mul-register.md` §1) |
+| × output equals v3.4's | VERIFIED-EMPIRICALLY (check4: 4,316,341 lines on the merged build, 0 differ, 0 wrong) |
+| An unfinished register never seals; an unfinished division never seals | ARGUED (completion chain; token); VERIFIED-EMPIRICALLY (abort safety, cut4, abort engines, 0 WRONG) |
+| The layout cannot change a result | ARGUED (a skipped lookup could not match); VERIFIED-EMPIRICALLY (streams equal to `--glyph-layout natural`) |
+| Division by 4 to 20 digits is correct | VERIFIED-EMPIRICALLY (RT12: 62,295 pure lines × 3 styles × plain and `ss02`, 0 mismatches against the oracle and independent arithmetic); no formal proof |
 
 ---
 
