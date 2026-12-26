@@ -1,17 +1,18 @@
-[00:39:08] 242 tasks, 3 workers, styles Regular,Strict, old old34, new /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-mul/glyphcalc, doctor None, fake None
-[00:41:05]   20/242 tasks done
-[00:42:57]   40/242 tasks done
-[00:42:57]   60/242 tasks done
-[00:42:57]   80/242 tasks done
-[00:43:02]   100/242 tasks done
-[00:44:05]   120/242 tasks done
-[00:45:52]   140/242 tasks done
-[00:47:35]   160/242 tasks done
-[00:47:45]   180/242 tasks done
-[00:47:49]   200/242 tasks done
-[00:47:54]   220/242 tasks done
-[00:49:15]   240/242 tasks done
-[00:49:18]   242/242 tasks done
+# --new is scratchpad/v4/layout/fs-mul: cmp-identical fonts, display and glyphids maps beside the TTFs (check_lib's v3.4 loader finds no map for a v4 worktree's fonts/)
+[12:47:26] 242 tasks, 3 workers, styles Regular,Strict, old old34, new /private/tmp/claude-501/s/017868631822/scratchpad/v4/layout/fs-mul, doctor None, fake None
+[12:49:18]   20/242 tasks done
+[12:51:09]   40/242 tasks done
+[12:51:09]   60/242 tasks done
+[12:51:09]   80/242 tasks done
+[12:51:14]   100/242 tasks done
+[12:52:18]   120/242 tasks done
+[12:54:06]   140/242 tasks done
+[12:55:50]   160/242 tasks done
+[12:55:59]   180/242 tasks done
+[12:56:02]   200/242 tasks done
+[12:56:07]   220/242 tasks done
+[12:57:20]   240/242 tasks done
+[12:57:22]   242/242 tasks done
 [mul-equal] MEASURED lines 4164991  equal 4164991  differ 0  wrong(new vs oracle) 0  wrong(old vs oracle) 0
     Regular/plain/exhaustive-mul                  lines  2000000 equal  2000000 differ      0 wrong      0
     Regular/plain/malformed                       lines       46 equal       46 differ      0 wrong      0
@@ -64,5 +65,5 @@
     Strict/plain/regression                       lines    25225 equal    25225 differ      0 wrong      0
     Strict/ss01/regression                        lines    25225 equal    25225 differ      0 wrong      0
     Strict/ss02/regression                        lines    25225 equal    25225 differ      0 wrong      0
-wall 613.6 s, summed worker time 1817.1 s (MEASURED); verdict PASS
+wall 600.0 s, summed worker time 1777.1 s (MEASURED); verdict PASS
 exit 0
