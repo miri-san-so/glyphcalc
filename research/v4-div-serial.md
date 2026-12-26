@@ -34,7 +34,9 @@ The grid built one row of cells per dividend digit and per trial (K grid). The s
    the register cells. Each register cell is (own divisor digit b_i, its right neighbour's b_{i-1}, value), so every digit of 5B, 2B and B
    is local (carry-free).
 3. **Walk, per place p = 1..28.** KS_SLIDE{p}: the register moves one glyph right; its top cell becomes quotient slot p, the queue head
-   joins at the bottom. Then four trials, 5B, 2B, 2B, B: KS_RIPPLE{p}_{i} (Type 8) ripples the borrow; KS_COMMIT{p}_{i} adds the
+   joins at the bottom. The slide is a forward format-2 chain lookup: the left neighbour is already rewritten, so its right b is the b
+   this glyph takes (nested KS_SHIFT{b}); the top cell and the cell after it match as one two-glyph input (KS_TOPS / KS_TOPU, KS_SHIFT0);
+   the next queue glyph becomes the head (KS_READY). Then four trials, 5B, 2B, 2B, B: KS_RIPPLE{p}_{i} (Type 8) ripples the borrow; KS_COMMIT{p}_{i} adds the
    weight to the slot and applies the trial when the top cell does not borrow. After place 20 + j (2..3-digit divisors, plain)
    KS_SNAP{j} copies the remainder r_j into phase j's holders.
 4. **Readout.** KS_LZ and KS_FIN find the remainder's leading zeros and whether it is 0. For 2..3 digits, v3.4's KDIV_EQ0..8 /
@@ -71,36 +73,49 @@ The builder now places the machine glyphs (`div_serial.place_entries`) only at I
 blocks 51..63 after the shipped glyphs and the same block numbers in the next 4,096-ID periods, plus 2..7, because IDs 128..511 hold only
 cmap glyphs of other scripts (checked by name at build time; a 6,000-line ASCII corpus touched 44 block numbers, none of them, MEASURED).
 The front-end glyphs (B digits, `=` forms, never the first glyph of a serial pass) and then empty zero-advance fillers `ksgap{n}` take
-the IDs in between. Cost: 12,648 glyphs instead of 6,810; TTF 732 KB (v4-merge80 497 KB), WOFF2 72.0 KB (60.0 KB); subtables unchanged.
+the IDs in between. Cost: 12,648 glyphs instead of 6,810; TTF 732 KB (v4-merge80 497 KB), WOFF2 72.8 KB (60.0 KB); the placement adds no subtable.
 `test_invariants` check 2 "serial digest" guards the property structurally (no serial pass starts at a glyph in a block another glyph
 uses). A line with Greek, Cyrillic, Devanagari or other script digits touches blocks 2..7 and loses the skip on that line (slower, not
 wrong).
 
-### Production (MEASURED, uharfbuzz 0.57, median of 151 shapings after 20 warm-up, interleaved)
+### Production (MEASURED, uharfbuzz 0.57 / HarfBuzz 15.0.0, best of 5 rounds of 300 shapings, one run of `research/artifacts/v4-div/check/speed.py`)
 
-| Line | v3.4 | v4-div |
-|---|---|---|
-| `1000/37=` plain / `ss02` | 464 / 434 us | 421 / 332 us |
-| `12/34=` plain / `ss02` | 428 / 385 | 413 / 324 |
-| `123/456=` plain / `ss02` | 569 / 508 | 447 / 344 |
-| `1/1234=` plain / `ss02` | (no result) | 348 / 341 |
-| `12345678901234567890/12345678901234567891=` | (no result) | 625 / 567 |
-| `1/7=` | 21.0 | 21.7 |
-| `12+34=` | 55.7 | 56.7 |
-| `123456*789=` | 187.2 | 188.0 |
-| `hello world` | 1.3 | 1.8 |
+| Line | v3.4 | v4-merge80 | v4-div |
+|---|---|---|---|
+| `1000/37=` plain | 441.9 us | 442.9 | 340.6 |
+| `1000/37=` `ss02` | 429.6 | 429.8 | 268.5 |
+| `123/456=` plain | 546.0 | 549.3 | 380.8 |
+| `1/1234=` plain | 3.7 (no result) | 3.7 (no result) | 292.2 |
+| `12345678901234567890/98765432109876543210=` | 22.5 (no result) | 22.7 (no result) | 638.5 |
+| `1/7=` (D55) | 21.4 | 21.6 | 22.2 |
+| `12+34=` | 55.1 | 54.9 | 56.3 |
+| `123456*789=` | 185.0 | 186.3 | 186.7 |
 
-HarfBuzz skips 287 of the 309 lookups it starts on `12+34=` (MEASURED, message callback).
+The first production build (Type 8 slide, before the sanitizer fix below) measured 421 / 332 / 447 us on the first three lines and
+625 us on a 20 / 20-digit line (median of 151 shapings, MEASURED). HarfBuzz skips 287 of the 309 lookups it starts on `12+34=`
+(MEASURED, message callback, first production build; the lookup list is the same).
+
+### The sanitizer budget (D21)
+
+HarfBuzz drops the whole GSUB when its sanitizer runs out of budget: 16,384 subtables, or about 64 x the GSUB size in checked bytes,
+counting a shared subtable once per lookup that lists it. The first production build fitted only 5 full walks (MEASURED,
+`measure_sanitizer_budget.py`, binding limit the byte budget; 8 are required): fontTools stores the 28 identical Type 8 slides once,
+but the sanitizer checks their 3,011-glyph substitute arrays 28 times, so one walk checked about 11.0 x the GSUB size (ESTIMATE,
+`research/artifacts/v4-div/check/walk_cost.py`, every lookup compiled on its own: 4,329,148 bytes, 2,058,280 of them the slides).
+The forward slide puts those arrays in nested lookups, which sit once in the LookupList and are checked once per walk: 9 full walks
+fit in Regular and in Strict (MEASURED; binding limit still the byte budget; v3.4 and v4-merge80 fit 8, bound by the subtable cap).
+The 4 x 28 ripples (Type 8, 1.54 MB per walk ESTIMATE) are now the largest share; they cannot be nested (HarfBuzz does not run a
+Type 8 lookup from a contextual rule).
 
 ## Size
 
 | | v4-merge80 | v4-div |
 |---|---|---|
-| Subtables Regular / Strict | 1,921 / 1,922 | **1,609 / 1,610** (cap for the x merge: 1,880 / 1,881) |
+| Subtables Regular / Strict | 1,921 / 1,922 | **1,273 / 1,274** (cap for the x merge: 1,880 / 1,881; 1,609 / 1,610 with the Type 8 slide) |
 | Lookups | 109 | 370 (315 top level) |
 | Glyphs | 3,970 | 12,648 (3,588 serial, about 5,860 fillers) |
-| TTF Regular | 497,144 | 731,860 |
-| WOFF2 Regular | 59,984 | 71,956 |
+| TTF Regular | 497,144 | 731,888 |
+| WOFF2 Regular | 59,984 | 72,824 |
 
 Growth (peak glyphs / typed characters): 18.4x at worst (`1/10=`; ESTIMATE from the spawn formula, `div_serial.growth_ratio`,
 in `build/*.stats.json`), against the 64x target.
@@ -115,9 +130,21 @@ for a serial build, so a grid build's map is unchanged.
 
 (Filled in as the runs finish; all MEASURED.)
 
-- `test_invariants`: 441/441 pass (with `--skip-sanitizer`).
-- `test_harfbuzz --exhaustive`: Regular 471,988/471,988, Strict 472,033/472,033, 0 aborts. The testlib oracle has the 4..20-digit display
-  (`testlib.long_decimal_quotient`) and takes divisors of up to 20 typed digits, so the length-pair suite covers |B| = 1..20.
+On the fonts of `da17dc3` (forward slide) unless marked; logs and reports in `research/artifacts/v4-div/check/` (`r2-*`).
+
+- checker4 (`v4/check`, `--old` v3.4, one style at a time, 3 workers):
+  - div-equal, 2,123,200 lines per style (exhaustive A / B for 2..3-digit B, plain and `ss02`, divide signs, wide dividends,
+    contexts): identical to v3.4, 0 differ, 0 wrong, Regular and Strict.
+  - div-long, 52,066 lines per style (4..20-digit divisors: edges, random, contexts, plain and `ss02`): 52,066 equal to the oracle,
+    0 `alt:`, 0 none, 0 wrong, 0 outline mismatches, Regular and Strict.
+  - regression, 75,675 lines per style (plain, `ss01`, `ss02`): identical to v3.4, Regular and Strict.
+- `measure_sanitizer_budget.py`: 9 full walks fit, Regular and Strict (8 required).
+- `test_invariants --skip-sanitizer`: 441/441 pass.
+- cut4 on 5 engines (2.6.4, 3.4.0, 8.0.0, 11.0.0, 15.2.0), plain and `ss02` (first production build, Type 8 slide): Regular 227,788 cuts,
+  Strict 230,266 cuts, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK, pending blocks only on 15.2.
+- `test_harfbuzz --exhaustive` (first production build): Regular 471,988/471,988, Strict 472,033/472,033, 0 aborts. The testlib oracle
+  has the 4..20-digit display (`testlib.long_decimal_quotient`) and takes divisors of up to 20 typed digits, so the length-pair suite
+  covers |B| = 1..20.
 
 ## Skip-one (one lookup refused through the message callback; no engine does this, it is a model)
 

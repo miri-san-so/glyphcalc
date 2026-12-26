@@ -1,0 +1,116 @@
+{
+ "args": {
+  "old": "/private/tmp/claude-501/s/017868631822/scratchpad/v4/check/old34",
+  "new": "/private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-div/glyphcalc/fonts",
+  "mode": "regression",
+  "styles": "Regular",
+  "jobs": 3,
+  "a_step": 1,
+  "random_lines": 20000,
+  "report": "/private/tmp/claude-501/s/017868631822/scratchpad/v4/div-b/check/r2-regression-Regular.json",
+  "doctor": null,
+  "fake": null,
+  "expect_none": false,
+  "no_outlines": false
+ },
+ "wall_seconds": 64.51868915557861,
+ "cpu_seconds": 182.47081995010376,
+ "modes": {
+  "regression": {
+   "merged": {
+    "lines": 75675,
+    "equal": 75675,
+    "differ": 0,
+    "wrong": 0,
+    "old_wrong": 0,
+    "groups": {
+     "regression": 75675
+    },
+    "outcomes": {},
+    "examples": {
+     "differ": [],
+     "wrong": [],
+     "old_wrong": [],
+     "alt": [],
+     "outline": [],
+     "none": []
+    },
+    "old_outcomes": {},
+    "outline_bad": 0,
+    "v34_like": 0,
+    "none": 0
+   },
+   "rows": {
+    "Regular/plain/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss01/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    },
+    "Regular/ss02/regression": {
+     "lines": 25225,
+     "equal": 25225,
+     "differ": 0,
+     "wrong": 0,
+     "old_wrong": 0,
+     "groups": {
+      "regression": 25225
+     },
+     "outcomes": {},
+     "examples": {
+      "differ": [],
+      "wrong": [],
+      "old_wrong": [],
+      "alt": [],
+      "outline": [],
+      "none": []
+     },
+     "old_outcomes": {},
+     "outline_bad": 0,
+     "v34_like": 0,
+     "none": 0
+    }
+   }
+  }
+ }
+}

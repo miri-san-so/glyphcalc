@@ -2212,6 +2212,9 @@ packed runs, subset truncation, misread input).
   421 us). `build_font.py --div-path {serial,grid}`, default serial; grid rebuilds v4-merge80 byte for byte.
 - **Layout rule:** the machine glyphs sit only in HarfBuzz digest blocks (64-ID block mod 64) that no other glyph uses, with empty
   fillers in between, so lines without a long division skip every serial pass (before: `12+34=` 56 -> 182 us; after 56.7 us; MEASURED).
-- **Result (MEASURED):** Regular 1,609, Strict 1,610 subtables (cap 1,880 / 1,881); 12,648 glyphs; `1000/37=` 421 us (v3.4 464).
-  Verification in `research/v4-div-serial.md`.
+- **Sanitizer rule:** a large subtable that many passes share is still checked once per pass by HarfBuzz's sanitizer. The 28 Type 8
+  slides fitted only 5 full walks (8 required; MEASURED), so the slide is a forward chain lookup calling nested lookups, which the
+  sanitizer checks once per walk: 9 walks fit (MEASURED).
+- **Result (MEASURED):** Regular 1,273, Strict 1,274 subtables (cap 1,880 / 1,881); 12,648 glyphs; `1000/37=` 341 us (v3.4 442 in
+  the same run). Verification in `research/v4-div-serial.md`.
 - **Status:** v4 work in progress, not merged, not released.
