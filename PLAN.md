@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
 **Status:** v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-25, D64); v3.4 (faster long multiplication, D65) has release date 2026-12-25, tag `v3.4` set at release; v4.0 (D66 to D68) is a draft. Red-team rounds RT1 to RT10 are
-answered and fixed or documented; RT12 (v4.0): {{TODO: RT12 verdict}}; RT11 (v3.4): SHIP (MEASURED): 228,520 operand lines and 160,000 mixed lines with 0 differences from v3.3 and 0 wrong products; 163,258 forced cuts on HarfBuzz 2.6.4 to 15.2.0 with 0 WRONG; worst 14.2.1 op share 36.62%; CoreText passes in both styles (research/artifacts/rt11/report.md). Next is the Windows DirectWrite check. The v2 notes below are history.
+answered and fixed or documented; RT12 (v4.0): SHIP on correctness; RT11 (v3.4): SHIP (MEASURED): 228,520 operand lines and 160,000 mixed lines with 0 differences from v3.3 and 0 wrong products; 163,258 forced cuts on HarfBuzz 2.6.4 to 15.2.0 with 0 WRONG; worst 14.2.1 op share 36.62%; CoreText passes in both styles (research/artifacts/rt11/report.md). Next is the Windows DirectWrite check. The v2 notes below are history.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**
@@ -208,10 +208,9 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
         |               shared glyph-ID layout; serial long division by 2 to 20 digits (D68); test_coverage 4.3 times
         |               faster and run_parallel.py's memory guard re-reads free RAM
         |
-  next                  Windows DirectWrite check; v4.0 close-out ({{TODO}} figures in docs/releases/v4.0.md: RT12, coverage,
-                        full suite, final division figures); profile the register's next costs (the nested calls in
-                        MUL_SHIFT_p and MUL_XB_p drive the 38% op share on HarfBuzz 2.6.4); decide what to do about
-                        division by 4 or more digits showing nothing on HarfBuzz 2.6.4; optional: deduplication of the
+  next                  Windows DirectWrite check; v4.0 close-out ({{TODO}} figures in docs/releases/v4.0.md: full suite, final division figures); profile the register's next costs (the nested calls in
+                        MUL_SHIFT_p and MUL_XB_p drive the 38% op share on HarfBuzz 2.6.4);
+                        optional: deduplication of the
                         thesis chapters 5/6 passages
   v4.1 item             win back the 8th sanitizer walk (v4.0 has 7, accepted): KS_RIPPLE trim (trial-0 trial glyphs, last-subtable
                         identity entries; measured 8 walks on a patched copy, 0 of 100,000 division shapes different) and a

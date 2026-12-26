@@ -42,7 +42,7 @@ Draft. Figures that are not known yet are `{{TODO}}` placeholders.
 
 ### Serial long division (D68)
 - **Before:** division by 1 to 3 digits only; a divisor of 4 or more digits showed nothing.
-- **After:** divisors of 2 to 20 digits run on one register of |B| + 1 cells over 28 places (20 integer, 8 fraction). 2 to 3 digits show v3.4's display; 4 to 20 digits show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker, with no repetend bars; `ss02` shows `q r rem`; an all-zero divisor shows `E`; more than 20 typed digits show nothing. Division by 4 or more digits may show nothing on HarfBuzz 2.6.4 (fail-closed) {{TODO: measured cases}}.
+- **After:** divisors of 2 to 20 digits run on one register of |B| + 1 cells over 28 places (20 integer, 8 fraction). 2 to 3 digits show v3.4's display; 4 to 20 digits show the exact decimal when it ends within 8 fraction digits, else 8 truncated digits and the cut marker, with no repetend bars; `ss02` shows `q r rem`; an all-zero divisor shows `E`; more than 20 typed digits show nothing. HarfBuzz 2.6.4 computes them too (RT12: 3,502 lines per style, all correct).
 - **Fail-closed:** a completion token after `=` blocks SEAL until all 280 passes have run.
 - **Size:** subtables 1,921 → 1,609 on the division lane alone; glyph IDs 12,648 there, because the machine glyphs sit only in digest blocks no other glyph uses (MEASURED).
 - **Speed:** {{TODO: final division speed table}}. Interim, on `v4-div` (MEASURED): `1000/37=` 464 → 421 µs.
@@ -54,7 +54,7 @@ Draft. Figures that are not known yet are `{{TODO}}` placeholders.
 - Independent checkers vendored in `research/artifacts/v4/check`: `check4.py`, `cut4.py`, `long_div_oracle.py`.
 
 ### Size and verification
-- Merged font (v4-rc e648648, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD; TTF {{TODO}}. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Full suite {{TODO}}; coverage {{TODO}}; red team RT12 {{TODO}}.
+- Merged font (v4-rc e648648, MEASURED): 9,552 glyph IDs (170 fillers), 428 lookups (373 top-level), 1,385 subtables (Strict 1,386), GSUB 376,956 B, WOFF2 66,064 B Regular, 66,956 B Strict, 66,304 B LCD; TTF {{TODO}}. Against v3.4: `1000/37=` −26% to −27%, `7*5=` −60%, `129+871=` +2% to +3%; 23,688 spot shapings equal to v3.4, 0 differences. Coverage PASS in both styles (1,628,322 / 1,628,322 reachable, 0 failures); red team RT12 SHIP on correctness; full suite {{TODO}} (partial results in `docs/releases/v4.0.md`).
 - **Unchanged:** `+` and `-`, chains, decimals, `=?`, the proof scope, metadata and the host rules.
 
 Version 4.000. Metadata unchanged. Evidence: D66, D67, D68, `docs/releases/v4.0.md`.
