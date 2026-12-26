@@ -394,7 +394,35 @@ def sweep_corpus(style, kind):
         raise RuntimeError(f"sweep_corpus failed: {error}") from error
 
 
-def run_abort(styles, jobs, new_path, report):
+DIV_SWEEP_BODIES = (f"{NINES}/{NINES}=", f"{NINES}/1{'0' * 19}=", f"{NINES}/{'9' * 19}=", f"{NINES}/1001=", f"{NINES}/1000=",
+                    f"1/{'9' * 20}=", f"{NINES}/{'9' * 4}=", f"{NINES}\u00f77919=", f"{NINES}/12345678901234567890=",
+                    f"{'1' * 20}/{'7' * 20}=", f"{NINES}/{'0' * 19}7=", f"{NINES}/{'0' * 20}=", "1/12345=", "100/10000=",
+                    "10000/10000=", "1/3333=", "1/1024=", "1/100000000=", "9/10000000000000000000=", "1/0001=",
+                    "5/0000=", f"1/{'0' * 21}7=", f"{'9' * 21}/1234=", "1/1234=5", "1/1234=?", "1/1234*5=", "5*1/1234=",
+                    "1/1234/5=", "-1/1234=", "1.5/1234=", "1/12.34=", "1/12345=2/12345=", "17/5=", "1000/37=", "1/97=",
+                    "1/12345= 22/7= 1/1234=", f"x {NINES}/12345= y 7/3=", f"{NINES}/{'8' * 20}= " * 3,
+                    f"{NINES}*{NINES}= {NINES}/{NINES}=")
+
+
+def div_sweep_corpus(style, kind):
+    """Return the cut4 division corpus of RT12 (replaces cut4.build_corpus).
+
+    Args:
+        style: style name.
+        kind: corpus kind (ignored).
+    """
+    try:
+        prefix = prefix_of(style)
+        lines = []
+        for body in DIV_SWEEP_BODIES:
+            lines.append(" ".join(prefix + part for part in body.split(" ")) if " " in body and "x " not in body
+                         else prefix + body)
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"div_sweep_corpus failed: {error}") from error
+
+
+def run_abort(styles, jobs, new_path, report, division=False):
     """Run cut4 (forced budget cuts on five HarfBuzz engines) with the RT12 corpus.
 
     Args:
@@ -405,7 +433,7 @@ def run_abort(styles, jobs, new_path, report):
     """
     try:
         import cut4
-        cut4.build_corpus = sweep_corpus
+        cut4.build_corpus = div_sweep_corpus if division else sweep_corpus
         return cut4.main(["--font", new_path, "--styles", styles, "--jobs", str(jobs), "--versions", ABORT_VERSIONS,
                           "--samples", "200", "--tail", "400", "--report", report])
     except Exception as error:
@@ -450,6 +478,54 @@ def run_engines(styles, new_path, scratch, count):
         return {"totals": totals, "wrong_examples": examples}
     except Exception as error:
         raise RuntimeError(f"run_engines failed: {error}") from error
+
+
+def run_engdiv(styles, new_path, scratch, count):
+    """Shape divisions on the six real HarfBuzz builds; judge each line as correct / nothing / other against the oracle.
+
+    Reports separately lines with a 4+ digit divisor (long) and 1..3 digit divisors (short) and packed long lines.
+
+    Args:
+        styles: style names.
+        new_path: candidate font directory.
+        scratch: scratch directory.
+        count: random long divisions per style.
+    """
+    try:
+        import test_hb_versions
+        import testlib
+        totals = {}
+        examples = []
+        fontset = lib4.resolve_fontset(new_path)
+        source = random.Random(SEED + 11)
+        for style in styles:
+            side = lib4.Side(fontset[style], style)
+            prefix = prefix_of(style)
+            oracles = lib4.get_oracles(style, "plain")
+            longs = [prefix + text for text, _l, _r in long_div_lines(count, SEED + 12)]
+            shorts = [f"{prefix}{digits_free(source, source.randint(1, 20))}{source.choice(DIV_OPERATORS)}"
+                      f"{digits_free(source, source.randint(1, 3), 0.2, True)}=" for _ in range(count)]
+            packed = [" " + " ".join(prefix + f"{'9' * 20}/{digits_free(source, width)}=" for width in (4, 9, 20)) * repeats
+                      for repeats in (1, 3, 8, 20, 40)]
+            packed += [" " + (prefix + f"{'9' * 20}/{'9' * 20}= ") * repeats for repeats in (1, 5, 20, 60)]
+            groups = {"long": longs, "short": shorts, "packed": packed}
+            for version in HB_VERSIONS:
+                for group, lines in groups.items():
+                    _reported, shaped, _stderr = test_hb_versions.run_driver(version, fontset[style]["ttf"], lines,
+                                                                              scratch)
+                    for text, (flag, names, clusters) in zip(lines, shaped):
+                        seen = test_abort_safety.visible_text(
+                            testlib.decode_glyphs(names, clusters, text, side.display), False)
+                        expected = lib4.expected_text(oracles, text)
+                        outcome = "correct" if seen == expected else ("nothing" if seen == text else "OTHER")
+                        key = f"{style}/{version}/{group}/{outcome}"
+                        totals[key] = totals.get(key, 0) + 1
+                        if outcome == "OTHER" and len(examples) < MAX_EXAMPLES:
+                            examples.append({"style": style, "version": version, "text": text[:100], "seen": seen[:160],
+                                             "expected": expected[:160]})
+        return {"totals": totals, "wrong_examples": examples}
+    except Exception as error:
+        raise RuntimeError(f"run_engdiv failed: {error}") from error
 
 
 def run_packed(styles, new_path, scratch):
@@ -601,6 +677,235 @@ def overflow_lines():
         raise RuntimeError(f"overflow_lines failed: {error}") from error
 
 
+KEY_DIV_MISMATCH = "DIV_MISMATCH"
+KEY_DIV_INDEP = "DIV_INDEPENDENT"
+KEY_NOT_V34 = "NOT_V34_SHORT"
+OPERATORS_DIV_SHORT = ("/", "\u00f7")
+DIV_OPERATORS = ("/", "\u00f7")
+ELLIPSIS = "\u2026"
+DIV_TOKENS = ("1", "7", "0", "00", "9999", "12345", "1000", "10000", "/", "/", "\u00f7", "=", "=", "*", "+", "-", "\u2212", ".",
+              ",", " ", NBSP, "a", "(", ")", "$", "?", ZWSP, ZWJ, "\u202e", "\u2066", "\u0301", "\u0305", "\u0338", "\ufe0f",
+              "\u0661", "\uff11", "\u00b2", "\u2460", "//", "==", "99999999999999999999", "000", "\u2044", "\u2215", "\uff0f")
+DIV_SEEDS = ("1/12345=", "100/10000=", "99999999999999999999/1001=", "7/3333=", "1/12345=2/12345=", "-1/12345=",
+             "1.5/12345=", "1/12345.5=", "12/1234=5", "1/0000=", "1/12345/6=", "6*7/1234=", "1/1234*7=", "5/37= 1/1234=")
+
+
+def digits_free(source, length, zero_rate=0.0, leading_zero=False):
+    """Return digits of the given length, optionally with a leading zero.
+
+    Args:
+        source: random.Random.
+        length: digit count.
+        zero_rate: probability of a zero.
+        leading_zero: allow a leading zero.
+    """
+    try:
+        first = source.choice("0123456789" if leading_zero else "123456789")
+        return first + "".join("0" if source.random() < zero_rate else source.choice("0123456789")
+                               for _ in range(length - 1))
+    except Exception as error:
+        raise RuntimeError(f"digits_free failed: {error}") from error
+
+
+def independent_division(left, right, remainder_form):
+    """Return the expected result text of an A / B line of digits only (own arithmetic, not the oracle), or None.
+
+    Rule (D68): integer quotient; remainder 0 -> only the integer; else a point and the fraction truncated to 8
+    digits (exact if it ends inside 8, else 8 digits and the ellipsis); no bars for divisors of 4+ digits. ss02: q r rem.
+
+    Args:
+        left: dividend digits.
+        right: divisor digits.
+        remainder_form: True for ss02.
+    """
+    try:
+        dividend, divisor = int(left), int(right)
+        if divisor == 0:
+            return "E"
+        quotient, remainder = divmod(dividend, divisor)
+        if remainder == 0:
+            return str(quotient)
+        if remainder_form:
+            return f"{quotient}r{remainder}"
+        digits = ""
+        for _place in range(8):
+            remainder *= 10
+            digits += str(remainder // divisor)
+            remainder %= divisor
+            if remainder == 0:
+                return f"{quotient}.{digits}"
+        return f"{quotient}.{digits}{ELLIPSIS}"
+    except Exception as error:
+        raise RuntimeError(f"independent_division failed: {error}") from error
+
+
+def long_div_lines(count, seed):
+    """Return (text, left, right) pure A / B lines with a 4..20-digit divisor and rich operand patterns.
+
+    Args:
+        count: random lines on top of the structured ones.
+        seed: random seed.
+    """
+    try:
+        source = random.Random(seed)
+        lines = []
+        for width in range(4, 21):
+            divisors = ["9" * width, "1" + "0" * (width - 1), "5" + "0" * (width - 1), "1" + "0" * (width - 2) + "1",
+                        "0" * (width - 1) + "7", "0" * width, "0" + "9" * (width - 1), str(2 ** (width * 3))[:width].rjust(width, "1"),
+                        digits_free(source, width), digits_free(source, width, 0.5), "1" + "0" * (width - 1)]
+            for divisor in divisors:
+                value = int(divisor)
+                lefts = {"0", "1", "7", str(value), str(max(0, value - 1)), str(value + 1), str(value * 3 + 5), str(value // 2),
+                         "9" * 20, "1" + "0" * 19, "1" * 20, digits_free(source, source.randint(1, 20))}
+                for left in lefts:
+                    if len(left) <= 20:
+                        lines.append((f"{left}{source.choice(DIV_OPERATORS)}{divisor}=", left, divisor))
+        for _index in range(count):
+            left = digits_free(source, source.randint(1, 20), source.choice((0.0, 0.3, 0.7)), source.random() < 0.1)
+            right = digits_free(source, source.randint(4, 20), source.choice((0.0, 0.3, 0.7)), source.random() < 0.2)
+            lines.append((f"{left}{source.choice(DIV_OPERATORS)}{right}=", left, right))
+        for exponent in range(1, 60):
+            for base in (2, 5):
+                right = str(base ** exponent)
+                if 4 <= len(right) <= 20:
+                    lines.append((f"1/{right}=", "1", right))
+                    lines.append((f"{'9' * 20}/{right}=", "9" * 20, right))
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"long_div_lines failed: {error}") from error
+
+
+def div_context_lines(count, seed):
+    """Return division lines in adversarial contexts (no sentinel prefix): chains, prose, signs, decimals, lookalikes.
+
+    Args:
+        count: number of lines.
+        seed: random seed.
+    """
+    try:
+        source = random.Random(seed)
+        lines = list(DIV_SEEDS)
+        for _index in range(count):
+            first = digits_free(source, source.randint(1, 20))
+            second = digits_free(source, source.randint(1, 8))
+            right = digits_free(source, source.choice((1, 2, 3, 4, 4, 5, 8, 12, 19, 20, 21, 22)), source.choice((0.0, 0.5)),
+                                source.random() < 0.2)
+            operator = source.choice(DIV_OPERATORS)
+            kind = source.randint(0, 17)
+            glue = source.choice(("", " ", NBSP, ZWSP, ZWJ, "\u00ad", ",", " x "))
+            if kind == 0:
+                lines.append(f"{first}{operator}{right}={glue}{second}{operator}{right}=")
+            elif kind == 1:
+                lines.append(f"Result {first}{operator}{right}= and {second}+{second}= done")
+            elif kind == 2:
+                lines.append(f"{first}{operator}{right}{operator}{second}=")
+            elif kind == 3:
+                lines.append(f"{first}{operator}{right}={second}")
+            elif kind == 4:
+                lines.append(f"{first}{operator}{right}={glue}{first}{operator}{right}")
+            elif kind == 5:
+                lines.append(f"-{first}{operator}{right}= \u2212{first}{operator}{right}=")
+            elif kind == 6:
+                lines.append(f"{first}.{second}{operator}{right}=")
+            elif kind == 7:
+                lines.append(f"{first}{operator}{right}.{second}=")
+            elif kind == 8:
+                lines.append(f"{first}{operator}{right[:2]}{glue}{right[2:]}=")
+            elif kind == 9:
+                lines.append(f"{first}{operator}{right}={source.choice(('?', '=', '-', '.', '$', '(', '\u0301', '\u0338'))}")
+            elif kind == 10:
+                lines.append(f"{first}*{second}{operator}{right}=")
+            elif kind == 11:
+                lines.append(f"{first}{operator}{right}*{second}=")
+            elif kind == 12:
+                lines.append(f"{source.choice(('\u202e', '\u202b', '\u2067', '\u2066', '\u200f', '\u061c'))}{first}{operator}{right}=")
+            elif kind == 13:
+                lines.append(f"{first}{source.choice(('\u2044', '\u2215', '\uff0f', '\u29f8', '\u00f7\ufe0f'))}{right}=")
+            elif kind == 14:
+                lines.append(f"{first}{operator}{source.choice(('\u0661\u0662\u0663\u0664', '\uff11\uff12\uff13\uff14', '\u00b9\u00b2\u00b3\u2074'))}=")
+            elif kind == 15:
+                lines.append(f"{first}{operator}{right}={glue}{first}{operator}{right}={glue}{first}{operator}{right}=")
+            elif kind == 16:
+                lines.append(f"{first}{operator}{right[:1]}{glue}{right[1:]}=")
+            else:
+                lines.append(f"{first}{operator}{right}=?")
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"div_context_lines failed: {error}") from error
+
+
+def div_fuzz_lines(count, seed):
+    """Return token-soup and mutated lines around division syntax (no sentinel prefix).
+
+    Args:
+        count: number of lines.
+        seed: random seed.
+    """
+    try:
+        source = random.Random(seed)
+        lines = []
+        for _index in range(count):
+            if source.random() < 0.5:
+                lines.append("".join(source.choice(DIV_TOKENS) for _ in range(source.randint(3, 20))))
+            else:
+                line = list(source.choice(DIV_SEEDS))
+                for _edit in range(source.randint(1, 3)):
+                    spot = source.randint(0, len(line))
+                    action = source.choice(("insert", "delete", "replace"))
+                    if action == "insert" or not line:
+                        line.insert(spot, source.choice(DIV_TOKENS))
+                    elif action == "delete":
+                        del line[min(spot, len(line) - 1)]
+                    else:
+                        line[min(spot, len(line) - 1)] = source.choice(DIV_TOKENS)
+                lines.append("".join(line))
+        return lines
+    except Exception as error:
+        raise RuntimeError(f"div_fuzz_lines failed: {error}") from error
+
+
+def judge_div(text, style, feature, pair=None):
+    """Judge one line against the long-division oracle (checker), an independent computation and v3.4.
+
+    Args:
+        text: full line (prefix included).
+        style: style name.
+        feature: plain, ss02 or ss01.
+        pair: (left, right) digits when the line is exactly prefix + A / B =.
+    """
+    try:
+        old_side, new_side, _oracles = world(style)
+        new_sig, new_ids, new_clusters = new_side.run(text, feature)
+        old_sig, old_ids, old_clusters = old_side.run(text, feature)
+        new_seen = new_side.seen(new_ids, new_clusters, text)
+        old_seen = old_side.seen(old_ids, old_clusters, text)
+        verdict = {"text": text, "style": style, "feature": feature, "new": new_seen[:200], "old": old_seen[:200],
+                   "kinds": []}
+        same_as_old = new_sig == old_sig
+        if feature != SS01:
+            expected = lib4.expected_text(lib4.get_oracles(style, feature), text)
+            verdict["expected"] = expected[:200]
+            short_expected = lib4.get_v34_oracle(style, feature).render(text)
+            long_line = short_expected != expected
+            if new_seen != expected and not same_as_old:
+                verdict["kinds"].append(KEY_DIV_MISMATCH if new_seen != text else "DIV_NOTHING")
+                if new_seen != text and new_seen[:len(text)] == text:
+                    verdict["kinds"].append(KEY_WRONG)
+            elif new_seen != expected:
+                verdict["kinds"].append(KEY_WRONG_SAME)
+            if pair is not None and (new_seen != text or expected != text):
+                independent = independent_division(pair[0], pair[1], feature == SS02)
+                if new_seen != text + independent and expected == text + independent:
+                    verdict["kinds"].append(KEY_DIV_INDEP)
+                if new_seen == text + independent and expected != new_seen:
+                    verdict["kinds"].append("ORACLE_DISAGREES_WITH_INDEPENDENT")
+            if not long_line and not same_as_old:
+                verdict["kinds"].append(KEY_NOT_V34)
+        return verdict
+    except Exception as error:
+        raise RuntimeError(f"judge_div({text!r}) failed: {error}") from error
+
+
 _WORLD = {}
 
 
@@ -676,7 +981,8 @@ def run_task(task):
         examples = {}
         style, feature = task["style"], task["feature"]
         for text, product in task["lines"]:
-            verdict = judge(text, style, feature, product)
+            verdict = (judge_div(text, style, feature, product) if task.get("mode") == "div"
+                       else judge(text, style, feature, product))
             counts[KEY_LINES] += 1
             if not [kind for kind in verdict["kinds"] if kind != KEY_WRONG_SAME]:
                 counts[KEY_EQUAL] += 1
@@ -720,6 +1026,18 @@ def build_tasks(attack, styles, features, limit):
             if attack == "fuzz":
                 raw = fuzz_lines(RANDOM_COUNT, SEED + 3)
                 groups["fuzz"] = [(prefix + text, None) for text in raw] + [(text, None) for text in raw[::3]]
+            if attack == "divlong":
+                groups["divlong"] = [(prefix + text, (left, right)) for text, left, right in
+                                     long_div_lines(RANDOM_COUNT, SEED + 7)]
+            if attack == "divshort":
+                groups["divshort"] = [(f"{prefix}{left}{OPERATORS_DIV_SHORT[(left + right) % 2]}{right}=", None)
+                                      for left in range(0, 1000, 3) for right in range(0, 1000)]
+            if attack == "divctx":
+                raw = div_context_lines(RANDOM_COUNT, SEED + 8)
+                groups["divctx"] = [(prefix + text, None) for text in raw] + [(text, None) for text in raw[::4]]
+            if attack == "divfuzz":
+                raw = div_fuzz_lines(RANDOM_COUNT, SEED + 9)
+                groups["divfuzz"] = [(prefix + text, None) for text in raw] + [(text, None) for text in raw[::4]]
             if attack == "mixed":
                 raw = mixed_lines(RANDOM_COUNT, SEED + 5)
                 groups["mixed"] = [(prefix + text, None) for text in raw] + [(text, None) for text in raw[::4]]
@@ -734,6 +1052,7 @@ def build_tasks(attack, styles, features, limit):
                 for feature in features:
                     for start in range(0, len(lines), CHUNK):
                         tasks.append({"group": group, "style": style, "feature": feature,
+                                      "mode": "div" if group.startswith("div") else "mul",
                                       "lines": lines[start:start + CHUNK]})
         return tasks
     except Exception as error:
@@ -779,7 +1098,7 @@ def main():
     global RANDOM_COUNT
     try:
         parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-        parser.add_argument("attack", choices=("products", "edge", "syntax", "features", "random", "fuzz", "mixed", "overflow", "directions", "engines", "abort", "packed", "speed", "all"))
+        parser.add_argument("attack", choices=("products", "edge", "syntax", "features", "random", "fuzz", "divlong", "divshort", "divctx", "divfuzz", "engdiv", "abortdiv", "mixed", "overflow", "directions", "engines", "abort", "packed", "speed", "all"))
         parser.add_argument("--count", type=int, default=RANDOM_COUNT)
         parser.add_argument("--jobs", type=int, default=2)
         parser.add_argument("--styles", default=",".join(STYLES_ALL))
@@ -803,10 +1122,18 @@ def main():
                 print(f"MEASURED {row['style']:8} {row['base_us']:8.1f} {row['cand_us']:8.1f} {row['pct']:+6.1f}% "
                       f"{'x' if row['mul'] else ' '} {row['line']!r}{flag}")
             return
+        if arguments.attack == "abortdiv":
+            sys.exit(run_abort(arguments.styles, jobs, new_path, os.path.join(arguments.out, "rt12_abortdiv.json"), True))
         if arguments.attack == "abort":
             sys.exit(run_abort(arguments.styles, jobs, new_path, os.path.join(arguments.out, "rt12_abort.json")))
         if arguments.attack == "engines":
             result = run_engines(arguments.styles.split(","), new_path, arguments.out, arguments.count)
+            for key in sorted(result["totals"]):
+                print(f"MEASURED {key}: {result['totals'][key]}")
+            print(result["wrong_examples"])
+            return
+        if arguments.attack == "engdiv":
+            result = run_engdiv(arguments.styles.split(","), new_path, arguments.out, arguments.count)
             for key in sorted(result["totals"]):
                 print(f"MEASURED {key}: {result['totals'][key]}")
             print(result["wrong_examples"])
