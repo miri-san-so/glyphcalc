@@ -150,11 +150,11 @@ EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_FORM] = 1
 # speed-copy (research/speed-copy.md): the forward pass that makes the null slots before KDIV_COPY (no flag).
 EXPECTED_INNER_TYPES[constants.LOOKUP_KDIV_NULLS] = 6
 # v4 serial division builds only (D68, research/v4-div-serial.md): the type of each serial pass by its name prefix
-# (div_serial: the reads and ripples run right to left, the commits and snapshots call nested lookups, KS_DELX
+# (div_serial: the reads and ripples run right to left, the slides, commits and snapshots call nested lookups, KS_DELX
 # and KS_DELM delete).
 SERIAL_INNER_TYPES = {
     constants.LOOKUP_SERIAL_LOADB: 8, constants.LOOKUP_SERIAL_LOADA: 8, constants.LOOKUP_SERIAL_DELX: 2,
-    constants.LOOKUP_SERIAL_NLOAD: 8, constants.LOOKUP_SERIAL_SLIDE: 8, constants.LOOKUP_SERIAL_RIPPLE: 8,
+    constants.LOOKUP_SERIAL_NLOAD: 8, constants.LOOKUP_SERIAL_SLIDE: 6, constants.LOOKUP_SERIAL_RIPPLE: 8,
     constants.LOOKUP_SERIAL_COMMIT: 6, constants.LOOKUP_SERIAL_SNAP: 6, constants.LOOKUP_SERIAL_LZ: 6,
     constants.LOOKUP_SERIAL_FIN: 6, constants.LOOKUP_SERIAL_EQ: 8, constants.LOOKUP_SERIAL_DECIDE: 6,
     constants.LOOKUP_SERIAL_STATUS: 8, constants.LOOKUP_SERIAL_SHOW: 8, constants.LOOKUP_SERIAL_DELM: 2,

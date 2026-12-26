@@ -20,8 +20,8 @@ Pipeline (top-level passes, all gated: each advances the completion token kstk r
     KS_LOADA        Type 8: integer queue glyph j reads dividend digit 20 - j
     KS_DELX         the raw cells that read nothing go: the register is |B| + 1 cells wide
     KS_NLOAD        every loaded cell becomes a register cell
-    per place p = 1..28: KS_SLIDE{p} (the register moves one glyph right: its top cell becomes quotient slot p,
-                    the queue head joins at the bottom), then 4 trial subtractions 5B, 2B, 2B, B
+    per place p = 1..28: KS_SLIDE{p} (forward, nested KS_SHIFT / KS_TOPS / KS_TOPU / KS_READY: the register moves
+                    one glyph right: its top cell becomes quotient slot p, the queue head joins at the bottom), then 4 trial subtractions 5B, 2B, 2B, B
                     (KS_RIPPLE{p}_{i}: Type 8 borrow ripple; KS_COMMIT{p}_{i}: the slot gains the weight and the
                     trial commits when the top cell does not borrow)
     KS_SNAP{j}      after place 20 + j (plain, 2..3 digits): phase j's holders copy the remainder r_j
@@ -1112,6 +1112,7 @@ def emit_nested(emitter):
                 result = (value - multiple_digit(weight, own_b, right_b) - borrow) % constants.RADIX
                 rules.append(f"sub {trial(*state)} by {cell(own_b, right_b, result)}")
             emitter.nested(f"{constants.LOOKUP_SERIAL_APPLY}{weight}", rules)
+        emit_slide_nested(emitter)
         for value in DIGITS:
             emitter.nested(f"{constants.LOOKUP_SERIAL_FILL}{value}",
                            [f"sub {name} by {div_grid.remainder_cell(value, 0)}" for name in holder_glyphs()])
@@ -1185,6 +1186,41 @@ def emit_loads(emitter):
         raise RuntimeError(f"emit_loads failed: {error}") from error
 
 
+def queue_digits():
+    """Return the register value each queue glyph of queue_plain_glyphs() brings (the slot and the zero slot: 0)."""
+    try:
+        return [0] + list(NONZERO) + [0]
+    except Exception as error:
+        raise RuntimeError(f"queue_digits failed: {error}") from error
+
+
+def emit_slide_nested(emitter):
+    """Emit the nested lookups of the forward KS_SLIDE (D68 sanitizer budget): KS_SHIFT{b} (a cell or trial keeps its
+    value and its own b becomes its right b; its own b becomes b, read from the left neighbour; the queue head becomes
+    the bottom cell), KS_TOPS / KS_TOPU (the top cell becomes quotient slot p) and KS_READY (the next queue glyph
+    becomes the head). They sit once in the LookupList, so the sanitizer checks their 3,011-glyph arrays once per
+    walk instead of once per place.
+
+    Args:
+        emitter: SerialEmitter.
+    """
+    try:
+        queue_plain = queue_plain_glyphs()
+        for left_b in DIGITS:
+            rules = [f"sub {cell(own_b, right_b, value)} by {cell(left_b, own_b, value)}"
+                     for own_b, right_b, value in all_cells()]
+            rules += [f"sub {trial(borrow, own_b, right_b, value)} by {cell(left_b, own_b, value)}"
+                      for borrow, own_b, right_b, value in all_trials()]
+            rules += [f"sub {ready(name)} by {cell(left_b, 0, digit)}" for name, digit in zip(queue_plain, queue_digits())]
+            emitter.nested(f"{constants.LOOKUP_SERIAL_SHIFT}{left_b}", rules)
+        register = [cell(*state) for state in all_cells()] + [trial(*state) for state in all_trials()]
+        emitter.nested(constants.LOOKUP_SERIAL_TOP_SEEN, [f"sub {name} by {slot_state(0, 1)}" for name in register])
+        emitter.nested(constants.LOOKUP_SERIAL_TOP_UNSEEN, [f"sub {name} by {slot_state(0, 0)}" for name in register])
+        emitter.nested(constants.LOOKUP_SERIAL_READY, [f"sub {name} by {ready(name)}" for name in queue_plain])
+    except Exception as error:
+        raise RuntimeError(f"emit_slide_nested failed: {error}") from error
+
+
 def emit_walk(emitter):
     """Emit the 28 places: KS_SLIDE{p}, four KS_RIPPLE{p}_{i} / KS_COMMIT{p}_{i}, and KS_SNAP{j} after place 20 + j.
 
@@ -1199,26 +1235,23 @@ def emit_walk(emitter):
         queue_ready = [ready(name) for name in queue_plain]
         define(writer, "QPLAIN", queue_plain)
         define(writer, "QREADY", queue_ready)
-        define(writer, "SLIDEIN", [class_ref("CELLIN"), class_ref("QREADY")])
-        for own_b in DIGITS:
-            define(writer, f"CB{own_b}", [cell(own_b, right_b, value) for right_b in DIGITS for value in DIGITS]
-                   + [trial(borrow, own_b, right_b, value) for borrow in BORROW_STATES for right_b in DIGITS
-                      for value in DIGITS])
+        # Forward slide (D68 sanitizer budget): the left neighbour is already rewritten, so its right b is its old
+        # own b, the b this glyph takes. The top cell and the cell after it match together: the top becomes the slot,
+        # the second cell takes the top's b, 0.
+        for right_b in DIGITS:
+            define(writer, f"CN{right_b}", [cell(own_b, right_b, value) for own_b in DIGITS for value in DIGITS])
         define(writer, "QSSEEN", [slot_state(digit, seen) for digit in DIGITS for seen in SEEN_STATES if digit or seen])
-        define(writer, "QSUNSEEN", [slot_state(0, 0), class_ref("TK"), class_ref("EQ")])
-        next_tokens = [token(index + 1) for index in range(token_count() - 1)]
-        slide_rules = []
+        define(writer, "QSUNSEEN", [slot_state(0, 0)] + [token(index) for index in range(token_count())])
+        slide_rules = [f"sub {class_ref('QSSEEN')} {class_ref('CELLIN')}' lookup {constants.LOOKUP_SERIAL_TOP_SEEN} "
+                       f"{class_ref('CELLIN')}' lookup {constants.LOOKUP_SERIAL_SHIFT}0",
+                       f"sub {class_ref('QSUNSEEN')} {class_ref('CELLIN')}' lookup {constants.LOOKUP_SERIAL_TOP_UNSEEN} "
+                       f"{class_ref('CELLIN')}' lookup {constants.LOOKUP_SERIAL_SHIFT}0"]
         for left_b in DIGITS:
-            outputs = [cell(left_b, own_b, value) for own_b, _right_b, value in all_cells()]
-            outputs += [cell(left_b, own_b, value) for _borrow, own_b, _right_b, value in all_trials()]
-            outputs += [cell(left_b, 0, 0)] + [cell(left_b, 0, digit) for digit in NONZERO] + [cell(left_b, 0, 0)]
-            slide_rules.append(f"rsub {class_ref(f'CB{left_b}')} {class_ref('SLIDEIN')}' by {glyph_list(outputs)}")
-        slide_rules.append(f"rsub {class_ref('QREADY')} {class_ref('QPLAIN')}' by {class_ref('QREADY')}")
-        unseen_count = len(cells) + len(trials)
-        slide_rules.append(f"rsub {class_ref('QSSEEN')} {class_ref('CELLIN')}' by "
-                           f"{glyph_list([slot_state(0, 1)] * unseen_count)}")
-        slide_rules.append(f"rsub {class_ref('QSUNSEEN')} {glyph_list([class_ref('CELLIN'), class_ref('TK')])}' by "
-                           f"{glyph_list([slot_state(0, 0)] * unseen_count + next_tokens)}")
+            for moving in ("CELLIN", "QREADY"):
+                slide_rules.append(f"sub {class_ref(f'CN{left_b}')} {class_ref(moving)}' "
+                                   f"lookup {constants.LOOKUP_SERIAL_SHIFT}{left_b}")
+        slide_rules.append(f"sub {class_ref('CN0')} {class_ref('QPLAIN')}' lookup {constants.LOOKUP_SERIAL_READY}")
+        next_tokens = [token(index + 1) for index in range(token_count() - 1)]
         ripple_out = {}
         for borrow in BORROW_STATES:
             outputs = [trial(borrow, *state) for state in all_cells()]
@@ -1245,6 +1278,7 @@ def emit_walk(emitter):
             emitter.begin(f"{constants.LOOKUP_SERIAL_SLIDE}{place}", FLAG_IGNORE_MARKS)
             for rule in slide_rules:
                 writer.rule(rule)
+            emitter.forward_gate()
             writer.end_lookup()
             for trial_index, weight in enumerate(constants.SERIAL_TRIAL_WEIGHTS):
                 emitter.begin(f"{constants.LOOKUP_SERIAL_RIPPLE}{place}_{trial_index}", FLAG_IGNORE_MARKS)

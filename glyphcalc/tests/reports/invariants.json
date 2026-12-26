@@ -438,7 +438,7 @@
       "font": "Regular/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "1609 subtables in 370 lookups (cap 16384), GSUB 393438 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=13, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=13, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=13, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=13, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=13, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=13, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=13, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=13, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=13, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=13, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=13, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=13, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=13, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=13, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=13, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=13, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=13, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=13, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=13, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=13, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=13, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=13, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=13, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=13, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=13, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=13, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=13, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=13, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1273 subtables in 370 lookups (cap 16384), GSUB 393466 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 53,
@@ -598,8 +598,8 @@
         },
         "KS_SLIDE1": {
           "index": 79,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE1_0": {
@@ -652,8 +652,8 @@
         },
         "KS_SLIDE2": {
           "index": 88,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE2_0": {
@@ -706,8 +706,8 @@
         },
         "KS_SLIDE3": {
           "index": 97,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE3_0": {
@@ -760,8 +760,8 @@
         },
         "KS_SLIDE4": {
           "index": 106,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE4_0": {
@@ -814,8 +814,8 @@
         },
         "KS_SLIDE5": {
           "index": 115,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE5_0": {
@@ -868,8 +868,8 @@
         },
         "KS_SLIDE6": {
           "index": 124,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE6_0": {
@@ -922,8 +922,8 @@
         },
         "KS_SLIDE7": {
           "index": 133,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE7_0": {
@@ -976,8 +976,8 @@
         },
         "KS_SLIDE8": {
           "index": 142,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE8_0": {
@@ -1030,8 +1030,8 @@
         },
         "KS_SLIDE9": {
           "index": 151,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE9_0": {
@@ -1084,8 +1084,8 @@
         },
         "KS_SLIDE10": {
           "index": 160,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE10_0": {
@@ -1138,8 +1138,8 @@
         },
         "KS_SLIDE11": {
           "index": 169,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE11_0": {
@@ -1192,8 +1192,8 @@
         },
         "KS_SLIDE12": {
           "index": 178,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE12_0": {
@@ -1246,8 +1246,8 @@
         },
         "KS_SLIDE13": {
           "index": 187,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE13_0": {
@@ -1300,8 +1300,8 @@
         },
         "KS_SLIDE14": {
           "index": 196,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE14_0": {
@@ -1354,8 +1354,8 @@
         },
         "KS_SLIDE15": {
           "index": 205,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE15_0": {
@@ -1408,8 +1408,8 @@
         },
         "KS_SLIDE16": {
           "index": 214,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE16_0": {
@@ -1462,8 +1462,8 @@
         },
         "KS_SLIDE17": {
           "index": 223,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE17_0": {
@@ -1516,8 +1516,8 @@
         },
         "KS_SLIDE18": {
           "index": 232,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE18_0": {
@@ -1570,8 +1570,8 @@
         },
         "KS_SLIDE19": {
           "index": 241,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE19_0": {
@@ -1624,8 +1624,8 @@
         },
         "KS_SLIDE20": {
           "index": 250,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE20_0": {
@@ -1684,8 +1684,8 @@
         },
         "KS_SLIDE21": {
           "index": 260,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE21_0": {
@@ -1744,8 +1744,8 @@
         },
         "KS_SLIDE22": {
           "index": 270,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE22_0": {
@@ -1804,8 +1804,8 @@
         },
         "KS_SLIDE23": {
           "index": 280,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE23_0": {
@@ -1864,8 +1864,8 @@
         },
         "KS_SLIDE24": {
           "index": 290,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE24_0": {
@@ -1924,8 +1924,8 @@
         },
         "KS_SLIDE25": {
           "index": 300,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE25_0": {
@@ -1984,8 +1984,8 @@
         },
         "KS_SLIDE26": {
           "index": 310,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE26_0": {
@@ -2044,8 +2044,8 @@
         },
         "KS_SLIDE27": {
           "index": 320,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE27_0": {
@@ -2104,8 +2104,8 @@
         },
         "KS_SLIDE28": {
           "index": 330,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE28_0": {
@@ -2331,8 +2331,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 393438,
-      "total_subtables": 1609
+      "gsub_bytes": 393466,
+      "total_subtables": 1273
     },
     {
       "font": "Regular/woff2",
@@ -3196,7 +3196,7 @@
       "font": "Strict/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "1610 subtables in 370 lookups (cap 16384), GSUB 396420 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=23, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=13, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=13, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=13, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=13, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=13, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=13, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=13, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=13, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=13, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=13, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=13, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=13, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=13, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=13, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=13, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=13, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=13, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=13, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=13, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=13, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=13, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=13, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=13, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=13, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=13, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=13, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=13, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=13, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1274 subtables in 370 lookups (cap 16384), GSUB 396448 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=23, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 53,
@@ -3356,8 +3356,8 @@
         },
         "KS_SLIDE1": {
           "index": 79,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE1_0": {
@@ -3410,8 +3410,8 @@
         },
         "KS_SLIDE2": {
           "index": 88,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE2_0": {
@@ -3464,8 +3464,8 @@
         },
         "KS_SLIDE3": {
           "index": 97,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE3_0": {
@@ -3518,8 +3518,8 @@
         },
         "KS_SLIDE4": {
           "index": 106,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE4_0": {
@@ -3572,8 +3572,8 @@
         },
         "KS_SLIDE5": {
           "index": 115,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE5_0": {
@@ -3626,8 +3626,8 @@
         },
         "KS_SLIDE6": {
           "index": 124,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE6_0": {
@@ -3680,8 +3680,8 @@
         },
         "KS_SLIDE7": {
           "index": 133,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE7_0": {
@@ -3734,8 +3734,8 @@
         },
         "KS_SLIDE8": {
           "index": 142,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE8_0": {
@@ -3788,8 +3788,8 @@
         },
         "KS_SLIDE9": {
           "index": 151,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE9_0": {
@@ -3842,8 +3842,8 @@
         },
         "KS_SLIDE10": {
           "index": 160,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE10_0": {
@@ -3896,8 +3896,8 @@
         },
         "KS_SLIDE11": {
           "index": 169,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE11_0": {
@@ -3950,8 +3950,8 @@
         },
         "KS_SLIDE12": {
           "index": 178,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE12_0": {
@@ -4004,8 +4004,8 @@
         },
         "KS_SLIDE13": {
           "index": 187,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE13_0": {
@@ -4058,8 +4058,8 @@
         },
         "KS_SLIDE14": {
           "index": 196,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE14_0": {
@@ -4112,8 +4112,8 @@
         },
         "KS_SLIDE15": {
           "index": 205,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE15_0": {
@@ -4166,8 +4166,8 @@
         },
         "KS_SLIDE16": {
           "index": 214,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE16_0": {
@@ -4220,8 +4220,8 @@
         },
         "KS_SLIDE17": {
           "index": 223,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE17_0": {
@@ -4274,8 +4274,8 @@
         },
         "KS_SLIDE18": {
           "index": 232,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE18_0": {
@@ -4328,8 +4328,8 @@
         },
         "KS_SLIDE19": {
           "index": 241,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE19_0": {
@@ -4382,8 +4382,8 @@
         },
         "KS_SLIDE20": {
           "index": 250,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE20_0": {
@@ -4442,8 +4442,8 @@
         },
         "KS_SLIDE21": {
           "index": 260,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE21_0": {
@@ -4502,8 +4502,8 @@
         },
         "KS_SLIDE22": {
           "index": 270,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE22_0": {
@@ -4562,8 +4562,8 @@
         },
         "KS_SLIDE23": {
           "index": 280,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE23_0": {
@@ -4622,8 +4622,8 @@
         },
         "KS_SLIDE24": {
           "index": 290,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE24_0": {
@@ -4682,8 +4682,8 @@
         },
         "KS_SLIDE25": {
           "index": 300,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE25_0": {
@@ -4742,8 +4742,8 @@
         },
         "KS_SLIDE26": {
           "index": 310,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE26_0": {
@@ -4802,8 +4802,8 @@
         },
         "KS_SLIDE27": {
           "index": 320,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE27_0": {
@@ -4862,8 +4862,8 @@
         },
         "KS_SLIDE28": {
           "index": 330,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE28_0": {
@@ -5089,8 +5089,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 396420,
-      "total_subtables": 1610
+      "gsub_bytes": 396448,
+      "total_subtables": 1274
     },
     {
       "font": "Strict/woff2",
@@ -5954,7 +5954,7 @@
       "font": "LCD/ttf",
       "check": "10 subtable count under the sanitizer cap (per-lookup counts reported)",
       "status": "PASS",
-      "detail": "1609 subtables in 370 lookups (cap 16384), GSUB 393438 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=13, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=13, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=13, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=13, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=13, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=13, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=13, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=13, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=13, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=13, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=13, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=13, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=13, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=13, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=13, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=13, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=13, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=13, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=13, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=13, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=13, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=13, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=13, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=13, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=13, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=13, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=13, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=13, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
+      "detail": "1273 subtables in 370 lookups (cap 16384), GSUB 393466 bytes; top-level subtables: GLUE=1, TAG=100, CONFIRM=22, KDIV_FORM=1, PAD_OPERANDS=2, PAD=1, COPY_A=10, FETCH_1=24, FETCH_2=24, FETCH_3=24, FETCH_4=24, EXPAND=1, UNHIDE=1, FETCH_1L=22, FETCH_2L=22, FETCH_3L=22, FETCH_4L=22, NORMALIZE=16, MUL_FILL_A0=10, MUL_FILL_A=10, MUL_CSA=110, MUL_READ=12, KS_LOADB=12, KS_LOADA=10, KS_DELX=1, KS_NLOAD=1, KS_SLIDE1=1, KS_RIPPLE1_0=2, KS_COMMIT1_0=1, KS_RIPPLE1_1=2, KS_COMMIT1_1=1, KS_RIPPLE1_2=2, KS_COMMIT1_2=1, KS_RIPPLE1_3=2, KS_COMMIT1_3=1, KS_SLIDE2=1, KS_RIPPLE2_0=2, KS_COMMIT2_0=1, KS_RIPPLE2_1=2, KS_COMMIT2_1=1, KS_RIPPLE2_2=2, KS_COMMIT2_2=1, KS_RIPPLE2_3=2, KS_COMMIT2_3=1, KS_SLIDE3=1, KS_RIPPLE3_0=2, KS_COMMIT3_0=1, KS_RIPPLE3_1=2, KS_COMMIT3_1=1, KS_RIPPLE3_2=2, KS_COMMIT3_2=1, KS_RIPPLE3_3=2, KS_COMMIT3_3=1, KS_SLIDE4=1, KS_RIPPLE4_0=2, KS_COMMIT4_0=1, KS_RIPPLE4_1=2, KS_COMMIT4_1=1, KS_RIPPLE4_2=2, KS_COMMIT4_2=1, KS_RIPPLE4_3=2, KS_COMMIT4_3=1, KS_SLIDE5=1, KS_RIPPLE5_0=2, KS_COMMIT5_0=1, KS_RIPPLE5_1=2, KS_COMMIT5_1=1, KS_RIPPLE5_2=2, KS_COMMIT5_2=1, KS_RIPPLE5_3=2, KS_COMMIT5_3=1, KS_SLIDE6=1, KS_RIPPLE6_0=2, KS_COMMIT6_0=1, KS_RIPPLE6_1=2, KS_COMMIT6_1=1, KS_RIPPLE6_2=2, KS_COMMIT6_2=1, KS_RIPPLE6_3=2, KS_COMMIT6_3=1, KS_SLIDE7=1, KS_RIPPLE7_0=2, KS_COMMIT7_0=1, KS_RIPPLE7_1=2, KS_COMMIT7_1=1, KS_RIPPLE7_2=2, KS_COMMIT7_2=1, KS_RIPPLE7_3=2, KS_COMMIT7_3=1, KS_SLIDE8=1, KS_RIPPLE8_0=2, KS_COMMIT8_0=1, KS_RIPPLE8_1=2, KS_COMMIT8_1=1, KS_RIPPLE8_2=2, KS_COMMIT8_2=1, KS_RIPPLE8_3=2, KS_COMMIT8_3=1, KS_SLIDE9=1, KS_RIPPLE9_0=2, KS_COMMIT9_0=1, KS_RIPPLE9_1=2, KS_COMMIT9_1=1, KS_RIPPLE9_2=2, KS_COMMIT9_2=1, KS_RIPPLE9_3=2, KS_COMMIT9_3=1, KS_SLIDE10=1, KS_RIPPLE10_0=2, KS_COMMIT10_0=1, KS_RIPPLE10_1=2, KS_COMMIT10_1=1, KS_RIPPLE10_2=2, KS_COMMIT10_2=1, KS_RIPPLE10_3=2, KS_COMMIT10_3=1, KS_SLIDE11=1, KS_RIPPLE11_0=2, KS_COMMIT11_0=1, KS_RIPPLE11_1=2, KS_COMMIT11_1=1, KS_RIPPLE11_2=2, KS_COMMIT11_2=1, KS_RIPPLE11_3=2, KS_COMMIT11_3=1, KS_SLIDE12=1, KS_RIPPLE12_0=2, KS_COMMIT12_0=1, KS_RIPPLE12_1=2, KS_COMMIT12_1=1, KS_RIPPLE12_2=2, KS_COMMIT12_2=1, KS_RIPPLE12_3=2, KS_COMMIT12_3=1, KS_SLIDE13=1, KS_RIPPLE13_0=2, KS_COMMIT13_0=1, KS_RIPPLE13_1=2, KS_COMMIT13_1=1, KS_RIPPLE13_2=2, KS_COMMIT13_2=1, KS_RIPPLE13_3=2, KS_COMMIT13_3=1, KS_SLIDE14=1, KS_RIPPLE14_0=2, KS_COMMIT14_0=1, KS_RIPPLE14_1=2, KS_COMMIT14_1=1, KS_RIPPLE14_2=2, KS_COMMIT14_2=1, KS_RIPPLE14_3=2, KS_COMMIT14_3=1, KS_SLIDE15=1, KS_RIPPLE15_0=2, KS_COMMIT15_0=1, KS_RIPPLE15_1=2, KS_COMMIT15_1=1, KS_RIPPLE15_2=2, KS_COMMIT15_2=1, KS_RIPPLE15_3=2, KS_COMMIT15_3=1, KS_SLIDE16=1, KS_RIPPLE16_0=2, KS_COMMIT16_0=1, KS_RIPPLE16_1=2, KS_COMMIT16_1=1, KS_RIPPLE16_2=2, KS_COMMIT16_2=1, KS_RIPPLE16_3=2, KS_COMMIT16_3=1, KS_SLIDE17=1, KS_RIPPLE17_0=2, KS_COMMIT17_0=1, KS_RIPPLE17_1=2, KS_COMMIT17_1=1, KS_RIPPLE17_2=2, KS_COMMIT17_2=1, KS_RIPPLE17_3=2, KS_COMMIT17_3=1, KS_SLIDE18=1, KS_RIPPLE18_0=2, KS_COMMIT18_0=1, KS_RIPPLE18_1=2, KS_COMMIT18_1=1, KS_RIPPLE18_2=2, KS_COMMIT18_2=1, KS_RIPPLE18_3=2, KS_COMMIT18_3=1, KS_SLIDE19=1, KS_RIPPLE19_0=2, KS_COMMIT19_0=1, KS_RIPPLE19_1=2, KS_COMMIT19_1=1, KS_RIPPLE19_2=2, KS_COMMIT19_2=1, KS_RIPPLE19_3=2, KS_COMMIT19_3=1, KS_SLIDE20=1, KS_RIPPLE20_0=2, KS_COMMIT20_0=1, KS_RIPPLE20_1=2, KS_COMMIT20_1=1, KS_RIPPLE20_2=2, KS_COMMIT20_2=1, KS_RIPPLE20_3=2, KS_COMMIT20_3=1, KS_SNAP0=21, KS_SLIDE21=1, KS_RIPPLE21_0=2, KS_COMMIT21_0=1, KS_RIPPLE21_1=2, KS_COMMIT21_1=1, KS_RIPPLE21_2=2, KS_COMMIT21_2=1, KS_RIPPLE21_3=2, KS_COMMIT21_3=1, KS_SNAP1=21, KS_SLIDE22=1, KS_RIPPLE22_0=2, KS_COMMIT22_0=1, KS_RIPPLE22_1=2, KS_COMMIT22_1=1, KS_RIPPLE22_2=2, KS_COMMIT22_2=1, KS_RIPPLE22_3=2, KS_COMMIT22_3=1, KS_SNAP2=21, KS_SLIDE23=1, KS_RIPPLE23_0=2, KS_COMMIT23_0=1, KS_RIPPLE23_1=2, KS_COMMIT23_1=1, KS_RIPPLE23_2=2, KS_COMMIT23_2=1, KS_RIPPLE23_3=2, KS_COMMIT23_3=1, KS_SNAP3=21, KS_SLIDE24=1, KS_RIPPLE24_0=2, KS_COMMIT24_0=1, KS_RIPPLE24_1=2, KS_COMMIT24_1=1, KS_RIPPLE24_2=2, KS_COMMIT24_2=1, KS_RIPPLE24_3=2, KS_COMMIT24_3=1, KS_SNAP4=21, KS_SLIDE25=1, KS_RIPPLE25_0=2, KS_COMMIT25_0=1, KS_RIPPLE25_1=2, KS_COMMIT25_1=1, KS_RIPPLE25_2=2, KS_COMMIT25_2=1, KS_RIPPLE25_3=2, KS_COMMIT25_3=1, KS_SNAP5=21, KS_SLIDE26=1, KS_RIPPLE26_0=2, KS_COMMIT26_0=1, KS_RIPPLE26_1=2, KS_COMMIT26_1=1, KS_RIPPLE26_2=2, KS_COMMIT26_2=1, KS_RIPPLE26_3=2, KS_COMMIT26_3=1, KS_SNAP6=21, KS_SLIDE27=1, KS_RIPPLE27_0=2, KS_COMMIT27_0=1, KS_RIPPLE27_1=2, KS_COMMIT27_1=1, KS_RIPPLE27_2=2, KS_COMMIT27_2=1, KS_RIPPLE27_3=2, KS_COMMIT27_3=1, KS_SNAP7=21, KS_SLIDE28=1, KS_RIPPLE28_0=2, KS_COMMIT28_0=1, KS_RIPPLE28_1=2, KS_COMMIT28_1=1, KS_RIPPLE28_2=2, KS_COMMIT28_2=1, KS_RIPPLE28_3=2, KS_COMMIT28_3=1, KS_SNAP8=21, KS_LZ=1, KS_FIN=1, KS_EQ0=4, KS_EQ1=12, KS_EQ2=12, KS_EQ3=12, KS_EQ4=12, KS_EQ5=12, KS_EQ6=12, KS_EQ7=12, KS_EQ8=12, KS_DECIDE=2, KS_STATUS=13, KS_SHOW=16, KS_DELM=1, LOCAL=1, RIPPLE=8, REMAINDER=1, ZEROS=6, REMFORM_JOIN=1, REMFORM_SPLIT=1, SEAL=1, REVEAL=2, REVEAL_EQ=1, BEADS=1, CAPS_LOWER=1, CAPS_UPPER=1, CLOSURE=1",
       "lookups": {
         "GLUE": {
           "index": 53,
@@ -6114,8 +6114,8 @@
         },
         "KS_SLIDE1": {
           "index": 79,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE1_0": {
@@ -6168,8 +6168,8 @@
         },
         "KS_SLIDE2": {
           "index": 88,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE2_0": {
@@ -6222,8 +6222,8 @@
         },
         "KS_SLIDE3": {
           "index": 97,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE3_0": {
@@ -6276,8 +6276,8 @@
         },
         "KS_SLIDE4": {
           "index": 106,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE4_0": {
@@ -6330,8 +6330,8 @@
         },
         "KS_SLIDE5": {
           "index": 115,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE5_0": {
@@ -6384,8 +6384,8 @@
         },
         "KS_SLIDE6": {
           "index": 124,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE6_0": {
@@ -6438,8 +6438,8 @@
         },
         "KS_SLIDE7": {
           "index": 133,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE7_0": {
@@ -6492,8 +6492,8 @@
         },
         "KS_SLIDE8": {
           "index": 142,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE8_0": {
@@ -6546,8 +6546,8 @@
         },
         "KS_SLIDE9": {
           "index": 151,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE9_0": {
@@ -6600,8 +6600,8 @@
         },
         "KS_SLIDE10": {
           "index": 160,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE10_0": {
@@ -6654,8 +6654,8 @@
         },
         "KS_SLIDE11": {
           "index": 169,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE11_0": {
@@ -6708,8 +6708,8 @@
         },
         "KS_SLIDE12": {
           "index": 178,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE12_0": {
@@ -6762,8 +6762,8 @@
         },
         "KS_SLIDE13": {
           "index": 187,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE13_0": {
@@ -6816,8 +6816,8 @@
         },
         "KS_SLIDE14": {
           "index": 196,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE14_0": {
@@ -6870,8 +6870,8 @@
         },
         "KS_SLIDE15": {
           "index": 205,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE15_0": {
@@ -6924,8 +6924,8 @@
         },
         "KS_SLIDE16": {
           "index": 214,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE16_0": {
@@ -6978,8 +6978,8 @@
         },
         "KS_SLIDE17": {
           "index": 223,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE17_0": {
@@ -7032,8 +7032,8 @@
         },
         "KS_SLIDE18": {
           "index": 232,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE18_0": {
@@ -7086,8 +7086,8 @@
         },
         "KS_SLIDE19": {
           "index": 241,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE19_0": {
@@ -7140,8 +7140,8 @@
         },
         "KS_SLIDE20": {
           "index": 250,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE20_0": {
@@ -7200,8 +7200,8 @@
         },
         "KS_SLIDE21": {
           "index": 260,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE21_0": {
@@ -7260,8 +7260,8 @@
         },
         "KS_SLIDE22": {
           "index": 270,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE22_0": {
@@ -7320,8 +7320,8 @@
         },
         "KS_SLIDE23": {
           "index": 280,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE23_0": {
@@ -7380,8 +7380,8 @@
         },
         "KS_SLIDE24": {
           "index": 290,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE24_0": {
@@ -7440,8 +7440,8 @@
         },
         "KS_SLIDE25": {
           "index": 300,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE25_0": {
@@ -7500,8 +7500,8 @@
         },
         "KS_SLIDE26": {
           "index": 310,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE26_0": {
@@ -7560,8 +7560,8 @@
         },
         "KS_SLIDE27": {
           "index": 320,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE27_0": {
@@ -7620,8 +7620,8 @@
         },
         "KS_SLIDE28": {
           "index": 330,
-          "type": 8,
-          "subtables": 13,
+          "type": 6,
+          "subtables": 1,
           "flag": 8
         },
         "KS_RIPPLE28_0": {
@@ -7847,8 +7847,8 @@
           "flag": 0
         }
       },
-      "gsub_bytes": 393438,
-      "total_subtables": 1609
+      "gsub_bytes": 393466,
+      "total_subtables": 1273
     },
     {
       "font": "LCD/woff2",
@@ -8286,7 +8286,7 @@
       "font": "LCD/ttf vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 393438, 'GDEF': 336, 'cmap': 5110}; differing=[]"
+      "detail": "bytes {'GSUB': 393466, 'GDEF': 336, 'cmap': 5110}; differing=[]"
     },
     {
       "font": "LCD/ttf vs Regular",
@@ -8298,7 +8298,7 @@
       "font": "LCD/woff2 vs Regular",
       "check": "8 GSUB, GDEF and cmap are byte-identical (LCD shapes like Regular)",
       "status": "PASS",
-      "detail": "bytes {'GSUB': 393438, 'GDEF': 336, 'cmap': 5110}; differing=[]"
+      "detail": "bytes {'GSUB': 393466, 'GDEF': 336, 'cmap': 5110}; differing=[]"
     },
     {
       "font": "LCD/woff2 vs Regular",
