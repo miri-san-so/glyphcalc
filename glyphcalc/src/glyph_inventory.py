@@ -1200,7 +1200,7 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         # shipped ones (one ID range per family for SEAL and REVEAL); a default build has none.
         result_extras = {}
         if div_digits:
-            import div_grid  # only a grid build needs it (div_grid imports this module)
+            div_grid = division_module()  # only a division build needs it (it imports this module)
             result_extras = div_grid.result_family_entries()
 
         # Back end: hidden final result (contiguous IDs next to each other so that the REVEAL
@@ -1237,7 +1237,9 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
             inventory[:] = qmark_inventory(inventory, qmark)
             seen_names.update(spec.name for spec in inventory)
         if div_digits:
-            layout_marks[LAYOUT_MARK_GRID] = len(inventory)
+            if not constants.serial_path():
+                # The grid block is one protected D span; the serial path tags its own glyphs (div_serial).
+                layout_marks[LAYOUT_MARK_GRID] = len(inventory)
             for name, kind, argument in div_grid.inventory_entries(max_digits, div_digits, div_trim):
                 add_grid_entry(name, kind, argument)
             if qmark:
@@ -1249,6 +1251,19 @@ def build_inventory(max_digits, fraction_digits=constants.DEFAULT_FRACTION_DIGIT
         return inventory
     except Exception as error:
         raise RuntimeError(f"build_inventory(N={max_digits}) failed: {error}") from error
+
+
+def division_module():
+    """Return the division module of the build (imported here, because both import this module): div_serial for
+    the v4 serial path (D68, the default), div_grid for `--div-path grid`."""
+    try:
+        if constants.serial_path():
+            import div_serial
+            return div_serial
+        import div_grid
+        return div_grid
+    except Exception as error:
+        raise RuntimeError(f"division_module failed: {error}") from error
 
 
 # ---------------------------------------------------------------------------
@@ -1280,6 +1295,9 @@ def layout_lane_modules():
         if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_REGISTER:
             import mul_register  # v4 x register (D67): its x-only glyphs are M
             modules.append(mul_register)
+        if constants.serial_path():
+            # D68: the serial division's machine glyphs are D (div_serial.layout_categories).
+            modules.append(division_module())
         return modules
     except Exception as error:
         raise RuntimeError(f"layout_lane_modules failed: {error}") from error
@@ -1311,6 +1329,33 @@ def division_layout_categories(names, marks):
         return {name: category for name, category in tagged.items() if name in present}
     except Exception as error:
         raise RuntimeError(f"division_layout_categories failed: {error}") from error
+
+
+def layout_text_glyphs():
+    """Return the glyphs a plain, non-computing run of text carries (they stay in category F): .notdef, every cmap
+    target and the space-run states (MEASURED with the message callback on prose, punctuation, other scripts, marks,
+    default ignorables and non-computing digits in plain, ss01 and ss02: nothing else enters such a buffer)."""
+    try:
+        return {constants.NOTDEF} | set(constants.CMAP_ENTRIES.values()) | set(constants.SPACE_STATE_GLYPHS)
+    except Exception as error:
+        raise RuntimeError(f"layout_text_glyphs failed: {error}") from error
+
+
+def front_state_categories(names, categories):
+    """Return {name: F/S} for the untagged glyphs that are not text glyphs: the front end's internal states. With
+    residues of their own, a lookup that reads only such states is skipped on prose, as in v3.4's natural order
+    (research/v4-glyph-blocks.md section 2).
+
+    Args:
+        names: glyph names in natural order.
+        categories: {name: category} of the tagged glyphs.
+    """
+    try:
+        text_glyphs = layout_text_glyphs()
+        return {name: constants.LAYOUT_FRONT_STATE for name in names
+                if name not in categories and name not in text_glyphs}
+    except Exception as error:
+        raise RuntimeError(f"front_state_categories failed: {error}") from error
 
 
 def layout_protected(names, marks):
@@ -1357,6 +1402,7 @@ def layout_inventory(inventory, marks):
             return inventory
         division = division_layout_categories(names, marks)
         categories = dict(division, **categories)
+        categories = dict(front_state_categories(names, categories), **categories)
         constants.LAYOUT_STATE["categories"] = categories
         if constants.LAYOUT_STATE["mode"] == constants.LAYOUT_MODE_NATURAL:
             return inventory
@@ -1397,8 +1443,7 @@ def qmark_glyph_names(div_digits=None):
         if constants.MUL_GRID_STATE["mode"] == constants.MUL_GRID_REGISTER:
             names.append(constants.GLYPH_EQ_MUL_DONE)   # v4 (D67): eqX once the register is final
         if div_digits:
-            import div_grid  # div_grid imports this module
-            names += div_grid.equal_forms()
+            names += division_module().equal_forms()
         return names
     except Exception as error:
         raise RuntimeError(f"qmark_glyph_names failed: {error}") from error

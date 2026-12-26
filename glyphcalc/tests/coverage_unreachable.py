@@ -54,6 +54,7 @@ import constants  # noqa: E402
 import coverage_chain  # noqa: E402
 import coverage_div  # noqa: E402
 import coverage_mul_register  # noqa: E402
+import coverage_serial  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 
 LOOKUP_CONFIRM = constants.LOOKUP_CONFIRM
@@ -272,7 +273,10 @@ def unreachable_mappings(max_digits, tier1_digits=None, defined=None):
     """
     try:
         div_digits = getattr(max_digits, "divisor", 1)
-        seal, reveal = seal_family(div_digits)
+        serial = getattr(max_digits, "div_path", None) == constants.DIV_PATH_SERIAL
+        # v4 serial division: only a typed divisor of 2..3 digits shows repetend bars (a longer divisor shows
+        # none), so SEAL / REVEAL's bar families come from those divisors, not from all 10^20 of them.
+        seal, reveal = seal_family(min(div_digits, constants.SERIAL_SHORT_DIVISOR_DIGITS) if serial else div_digits)
         # v3.4: the grid mode comes from the display map (testlib.load_display_map); the ripple grid has its own
         # carry-in bound (research/mul-ripple.md), v3.3's csa grid keeps csa_family, v4's register its model.
         mul_grid = getattr(max_digits, "mul_grid", constants.DEFAULT_MUL_GRID)
@@ -291,7 +295,14 @@ def unreachable_mappings(max_digits, tier1_digits=None, defined=None):
         claims.update(coverage_chain.chain_claims(tier1_digits))
         if tier1_digits is not None:
             claims[LOOKUP_ZEROS][(inventory.GLYPH_TIER1_OVERFLOW, (GLYPH_DEAD,))] = WHY_TIER1_OVERFLOW_DEAD
-        if div_digits > 1:
+        if serial:
+            # v4 serial division: the serial machine's claims (coverage_serial.py), merged per lookup.
+            for lookup_name, lookup_claims in coverage_serial.serial_claims(defined or {}).items():
+                claims.setdefault(lookup_name, {}).update(lookup_claims)
+            # The result glyphs (cut marker, hNull, re-hides) are the grid's: SEAL / REVEAL claim the same.
+            for lookup_name, lookup_claims in coverage_div.seal_reveal_claims().items():
+                claims.setdefault(lookup_name, {}).update(lookup_claims)
+        elif div_digits > 1:
             # Multi-digit division build (v3 item 2.1): the grid's claims (coverage_div.py), merged per lookup.
             for lookup_name, lookup_claims in coverage_div.div_claims(max_digits, div_digits, defined or {}).items():
                 claims.setdefault(lookup_name, {}).update(lookup_claims)

@@ -49,6 +49,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bead_glyphs  # noqa: E402
 import constants  # noqa: E402
+import div_serial  # noqa: E402
 import glyph_inventory as inventory  # noqa: E402
 import glyph_outlines as outlines  # noqa: E402
 import gsub_compact  # noqa: E402
@@ -99,6 +100,10 @@ def parse_arguments(argv=None):
                             help="the grid trims of research/v3-compact.md (default on since v3.1): a grid division's "
                                  "A is not padded and no phase has a dividend glyph (row 1's c_0 carries it). "
                                  "--no-div-trim needs --variant-name")
+        parser.add_argument("--div-path", default=constants.DEFAULT_DIV_PATH, choices=constants.DIV_PATH_CHOICES,
+                            help="v4 division (research/v4-div-serial.md, D68; default %(default)s): serial runs every "
+                                 "divisor of 2..20 typed digits on one long-division register; grid builds v4-merge80's "
+                                 "K grid (2..3 digits) byte for byte")
         parser.add_argument("--div-grid", default=constants.DEFAULT_DIV_GRID, choices=constants.DIV_GRID_CHOICES,
                             help="grid-a / speed-dummy (research/grid-a.md, research/speed-dummy.md; default %(default)s): "
                                  "shared runs a 2-digit divisor inside the K = 3 lookups with the top column a dummy "
@@ -708,7 +713,7 @@ def collect_statistics(font_path, writer, max_digits, addsub_digits, tier1_digit
                                                 effective_copy_null(div_digits, div_trim, copy_null))
         # The frame a short + / - expression gets: R rods (main) or the short tier's R1 rods (tiers).
         short_rods = chain_rods if tier1_digits is None else gsub_program.rod_count(tier1_digits)
-        grid_statistics = {} if div_digits is None else {
+        grid_statistics = {} if div_digits is None else div_serial.statistics(max_digits) if constants.serial_path() else {
             "growth_ratio_div_shortest": div_growth_ratio(max_digits, div_digits, 1, div_trim),
             "growth_ratio_div_widest": div_growth_ratio(max_digits, div_digits, max_digits, div_trim),
             # Glyphs in one grid rule (backtrack + input + lookahead): KDIV_RREAD 2N+K+3, KDIV_FREAD's marker
@@ -836,7 +841,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
                div_grid=constants.DEFAULT_DIV_GRID,
                glyph_order_mode=constants.GLYPH_ORDER_INVENTORY, grid_order=constants.DEFAULT_GRID_ORDER,
                copy_null=constants.DEFAULT_COPY_NULL, mul_grid=constants.DEFAULT_MUL_GRID,
-               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH, glyph_layout=constants.DEFAULT_LAYOUT_MODE):
+               mul_order_path=constants.DEFAULT_MUL_ORDER_PATH, glyph_layout=constants.DEFAULT_LAYOUT_MODE,
+               div_path=constants.DEFAULT_DIV_PATH):
     """Build one font, its WOFF2 and side files; return a statistics dictionary.
 
     Args:
@@ -875,9 +881,13 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             byte, D67).
         mul_order_path: JSON list of ripple MUL_CSA rule keys (default constants.DEFAULT_MUL_ORDER_PATH, the shipped
             order), or None for the fixed default order; anything but the default needs a variant name.
+        div_path: constants.DIV_PATH_CHOICES (D68): serial (default, v4) or grid (v4-merge80's K grid, byte for byte).
     """
     try:
         started = time.perf_counter()
+        if div_path not in constants.DIV_PATH_CHOICES:
+            raise ValueError(f"unknown --div-path {div_path!r}")
+        constants.KDIV_PATH_STATE["path"] = div_path
         style_name = style_for(boundary_mode, use_colr)
         if div_digits is not None and div_digits < constants.KDIV_MIN_DIVISOR_DIGITS:
             raise ValueError(f"--div-digits must be 0 or at least {constants.KDIV_MIN_DIVISOR_DIGITS}")
@@ -1029,6 +1039,8 @@ def build_font(max_digits=constants.DEFAULT_MAX_DIGITS, output_dir=None, use_col
             display_payload[constants.DISPLAY_KEY_DIV_TRIM] = True
         if div_grid != constants.DEFAULT_DIV_GRID:
             display_payload[constants.DISPLAY_KEY_DIV_GRID] = div_grid
+        if div_digits and div_path == constants.DIV_PATH_SERIAL:
+            display_payload[constants.DISPLAY_KEY_DIV_PATH] = div_path
         if mul_grid != constants.DEFAULT_MUL_GRID:
             display_payload[constants.DISPLAY_KEY_MUL_GRID] = mul_grid
         if compact_gsub != constants.COMPACT_OFF:
@@ -1114,7 +1126,8 @@ def main(argv=None):
                                div_grid=arguments.div_grid,
                                glyph_order_mode=arguments.glyph_order, grid_order=arguments.grid_order,
                                copy_null=arguments.copy_null, mul_grid=arguments.mul_grid,
-                               mul_order_path=arguments.mul_order, glyph_layout=arguments.glyph_layout)
+                               mul_order_path=arguments.mul_order, glyph_layout=arguments.glyph_layout,
+                               div_path=arguments.div_path)
             summary_keys = ("style", "glyph_count", "lookup_count_total", "subtable_count", "gsub_bytes",
                             "ttf_bytes", "woff2_bytes", "colr_result_glyphs", "seconds_total")
             print(json.dumps({key: stats[key] for key in summary_keys}))

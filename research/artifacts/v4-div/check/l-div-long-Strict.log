@@ -1,0 +1,14 @@
+[10:20:50] 44 tasks, 2 workers, styles Strict, old /private/tmp/claude-501/s/017868631822/scratchpad/v4/check/old34, new /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-div/glyphcalc/fonts, doctor None, fake None
+[10:20:56]   20/44 tasks done
+[10:21:04]   40/44 tasks done
+[10:21:08]   44/44 tasks done
+[div-long] MEASURED lines 52066  ok 52066  alt(judgement) 0  none 0  wrong 0  outline-mismatch 0
+    outcomes {"ok": 52066}; lines equal to what v3.4 shows: 4418
+    old (v3.4) {"none": 52066}  (expected: all none)
+    Strict/plain/contexts                         lines     5000 equal     5000 differ      0 wrong      0 none      0
+    Strict/plain/edges                            lines     1033 equal     1033 differ      0 wrong      0 none      0
+    Strict/plain/random                           lines    20000 equal    20000 differ      0 wrong      0 none      0
+    Strict/ss02/contexts                          lines     5000 equal     5000 differ      0 wrong      0 none      0
+    Strict/ss02/edges                             lines     1033 equal     1033 differ      0 wrong      0 none      0
+    Strict/ss02/random                            lines    20000 equal    20000 differ      0 wrong      0 none      0
+wall 18.7 s, summed worker time 33.4 s (MEASURED); verdict PASS
