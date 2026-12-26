@@ -260,7 +260,7 @@ Version 3.200. Metadata unchanged. Evidence: D63, `docs/releases/v3.2.md`.
 
 ### Unchanged
 - `×` and `÷` (A and B up to 20 digits for ×, one digit for ÷) and the three fonts.
-- Every invariant in HANDOFF.md §2, plus the additions listed there for D45 to D51.
+- Every invariant in `docs/invariants.md`, plus the additions listed there for D45 to D51.
 
 ### Still open
 - RT5 is done and fixed in D54; the orchestrator's full re-run on merged main after D54 is ALL GREEN. Windows (DirectWrite) results are not in. Release v2.0 is dated 2026-12-23. See [versions/v2.md](versions/v2.md) sections 14 and 15.
@@ -281,10 +281,10 @@ Version 3.200. Metadata unchanged. Evidence: D63, `docs/releases/v3.2.md`.
 - **Before:** the first `ss02` design joined the visible point and fraction after REVEAL, assuming one ligature substitution is atomic.
 - **Finding:** on 15.2.0 that gave 72 WRONG (uharfbuzz: `99999999999999999999÷7=14285714285714285714r11̅4̅2̅8̅5̅7̅`). From HarfBuzz 12.0, `ligate_input` charges the work budget through `merge_clusters` and the glyph-flag code; an abort there resets the pass but keeps the input array, and the ligature glyph already written in place stays while the removal of the other components is lost. HarfBuzz 11 and older charge only nested calls, so 2.6.4 showed 0 WRONG.
 - **After:** `ss02` runs on hidden glyphs before SEAL, so a cut leaves only invisible glyphs and SEAL never runs. 0 WRONG on all six versions.
-- **Rule:** no ligature, and no multi-glyph Type 4, may touch visible glyphs (HANDOFF §2). Measured (engine sweep and source reading), not proven.
+- **Rule:** no ligature, and no multi-glyph Type 4, may touch visible glyphs (`docs/invariants.md`). Measured (engine sweep and source reading), not proven.
 
 ### Unchanged
-- `+`, `−`, chains, `×`, the guards, Strict and LCD, and every invariant in HANDOFF.md §2 except the pending allow-list (now 30 glyphs) and the new ligature rule.
+- `+`, `−`, chains, `×`, the guards, Strict and LCD, and every invariant in `docs/invariants.md` except the pending allow-list (now 30 glyphs) and the new ligature rule.
 
 ---
 
@@ -314,7 +314,7 @@ Version 3.200. Metadata unchanged. Evidence: D63, `docs/releases/v3.2.md`.
 
 ### Division by a two-digit divisor (v3 item 2.1, D58 draft, `research/v3-div-v2.md`)
 - **Before (v2.1):** `/` and `÷` took a one-digit divisor; `1000/37=` showed nothing.
-- **After:** A of 1 to 20 digits ÷ B of two typed digits (leading zero allowed, `100/07=`) runs a non-restoring long division on a grid of Type 8 passes, with 8 fraction phases after the integer phases. Display (option (c), the user's decision): the exact decimal with the repetend barred when the expansion ends or repeats within 8 fraction digits (`1000/37=27.0̅2̅7̅`, `17/50=0.34`, `1/12=0.083̅`, `84/12=7`), otherwise the first 8 digits, truncated, and the cut marker `…` (`1/97=0.01030927…`). `5/00=E`; a three-digit B shows nothing; one-digit B keeps D55; `ss02` shows `q r rem` for every division (`1000/37=27r1`). The marker is written first, so no cut (abort, CoreText cap) can show a truncated decimal without it; its sealed form draws three small squares, not a digit block.
+- **After:** A of 1 to 20 digits ÷ B of two typed digits (leading zero allowed, `100/07=`) runs a non-restoring long division on a grid of Type 8 passes, with 8 fraction phases after the integer phases. Display (option (c), the chosen design): the exact decimal with the repetend barred when the expansion ends or repeats within 8 fraction digits (`1000/37=27.0̅2̅7̅`, `17/50=0.34`, `1/12=0.083̅`, `84/12=7`), otherwise the first 8 digits, truncated, and the cut marker `…` (`1/97=0.01030927…`). `5/00=E`; a three-digit B shows nothing; one-digit B keeps D55; `ss02` shows `q r rem` for every division (`1000/37=27r1`). The marker is written first, so no cut (abort, CoreText cap) can show a truncated decimal without it; its sealed form draws three small squares, not a digit block.
 - **Lookups:** 19 new top-level lookups (KDIV_COPY, KDIV_EXPAND, KDIV_FILL_B, KDIV_CASCADE, KDIV_QREAD, KDIV_RREAD, KDIV_EQ0 to KDIV_EQ8, KDIV_DECIDE, KDIV_STATUS, KDIV_FREAD between MUL_READ and LOCAL; KDIV_FORM under `ss02` after CONFIRM); the comparison passes use mark filtering sets. With `=?`, the grid's recognised `=` draws `=?` too.
 - **Cost (Regular, against `--div-digits 0`):** glyphs 3,409 → 4,004, lookups 144 → 163 (35 → 54 top-level), subtables 744 → 2,042, GSUB 189,272 → 303,166 B, WOFF2 39,336 → 58,100 B. Worst growth 59.6× (`1/10=`, target 64×, cap 128×); a grid division takes 0.6 to 1.7 ms on HarfBuzz 15 and is the heaviest line in HarfBuzz 14.x's op budget (about 22%, `research/v3-div-v2.md` §6.4); on HarfBuzz 2.x a line of about 23 to 28 or more short two-digit divisions is blank (output cap, D38, fail-closed).
 - **Variant builds:** `build_font.py --div-digits 0 --variant-name NAME --output-dir DIR` builds without the grid; its GSUB, GDEF, glyf, hmtx, cmap, post and COLR tables are byte-identical to the v3.0 fonts before the grid (MEASURED).

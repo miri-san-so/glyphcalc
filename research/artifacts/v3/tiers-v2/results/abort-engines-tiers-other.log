@@ -1,5 +1,0 @@
-[ 2.6.4 GlyphCalcTiers-Regular]   5158 budget-cut shapings: correct 120 no_result 4728 partial 310 pending 0 WRONG 0
-[14.2.1 GlyphCalcTiers-Regular]  24727 budget-cut shapings: correct 3298 no_result 19584 partial 1845 pending 0 WRONG 0
-ABORT ENGINES: 2 version x font sweeps, WRONG 0, pending per version {'2.6.4': 0, '14.2.1': 0} => PASS
-report -> <scratch>/reports/abort-engines-tiers-other.json
-python3 glyphcalc/tests/test_abort_engines.py --font  --display  --boundary    249.77s user 23.33s system 67% cpu 6:44.06 total

@@ -9,6 +9,10 @@
 | [versions/v4.md](versions/v4.md) | v4.0, released 2026-12-26: `×` running-total register, serial long division (2 to 20 digits), 80 subtables freed |
 | [releases/v4.0.md](releases/v4.0.md) | v4.0 release notes (released 2026-12-26, tag `v4.0`) |
 
-Related files outside `docs/`: `HANDOFF.md` (state and roadmap), `PLAN.md` (the design in plain
-English), `research/DECISION-LOG.md` (every decision and red-team verdict), `glyphcalc/README.md`
-(build and test).
+Also in `docs/`: [invariants.md](invariants.md), the rules every build must keep and the documented platform limits.
+
+Related files outside `docs/`: `PLAN.md` (the design in plain English, and the roadmap), `research/DECISION-LOG.md`
+(every decision and red-team verdict), `glyphcalc/README.md` (build and test).
+
+Some older documents mention `HANDOFF.md`, `MORNING.md`, `OVERNIGHT.md`, `prototype/` or `research/artifacts/`. Those were
+working notes, early prototypes and raw run logs; they are not part of the public tree but remain in the git history.

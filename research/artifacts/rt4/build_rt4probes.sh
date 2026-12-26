@@ -32,9 +32,6 @@ build_one() {
 
 main() {
   local versions="${*:-${ALL_VERSIONS}}"
-  if [ ! -d "${TARBALL_DIR}" ]; then
-    TARBALL_DIR="/Users/miri/Desktop/apps/font-calculator/glyphcalc/tests/hb_versions/build/downloads"
-  fi
   mkdir -p "${BUILD_DIR}/bin" "${BUILD_DIR}/src" "${BUILD_DIR}/logs"
   local running=0 version
   for version in ${versions}; do

@@ -1,8 +1,0 @@
-[09:56:42] 3 tasks, 3 workers, styles Regular, old /private/tmp/claude-501/s/017868631822/scratchpad/v4/check/old34, new /private/tmp/claude-501/s/017868631822/scratchpad/wt/v4-div/glyphcalc/fonts, doctor None, fake None
-[09:57:45]   3/3 tasks done
-[regression] MEASURED lines 75675  equal 75675  differ 0  wrong(new vs oracle) 0  wrong(old vs oracle) 0
-    Regular/plain/regression                      lines    25225 equal    25225 differ      0 wrong      0
-    Regular/ss01/regression                       lines    25225 equal    25225 differ      0 wrong      0
-    Regular/ss02/regression                       lines    25225 equal    25225 differ      0 wrong      0
-wall 64.5 s, summed worker time 182.5 s (MEASURED); verdict PASS
-exit 0

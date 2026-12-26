@@ -1,7 +1,7 @@
 # RT4-B: engines, budgets and resource limits (red team, final round 1, attacker B)
 
 Target: `main` at `80d0e45` (D43, N×N multiplication). The promise attacked: **every font is correct or
-shows no result, never wrong, on every engine, under every resource limit** (D33, D37, HANDOFF §2).
+shows no result, never wrong, on every engine, under every resource limit** (D33, D37, `docs/invariants.md`).
 
 Branch `rt4-engine`. Every finding is reproduced by `research/artifacts/rt4/attack_b.py <id>`
 (`python3 attack_b.py list`). Raw outputs are in `research/artifacts/rt4/reports/`, screenshots in

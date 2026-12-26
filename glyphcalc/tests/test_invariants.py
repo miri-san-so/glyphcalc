@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast structural test of the HANDOFF section 2 invariants on every built font (fontTools only).
+"""Fast structural test of the `docs/invariants.md` invariants on every built font (fontTools only).
 
 Usage:
     python3 tests/test_invariants.py [--skip-sanitizer] [--tiers-dir DIR] [--report PATH]

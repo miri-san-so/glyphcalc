@@ -28,3 +28,18 @@ research/artifacts/rt4/tmp/
 
 # Assembled thesis (python3 thesis/build_thesis.py)
 thesis/build/
+
+# Not part of the public repository (kept locally; still in git history)
+.claude/
+HANDOFF.md
+OVERNIGHT.md
+MORNING.md
+prototype/
+prototype-abacus/
+# Raw run logs and red-team scratch; only the abort-probe sources under rt4/ are kept
+research/artifacts/*
+!research/artifacts/rt4/
+research/artifacts/rt4/*
+!research/artifacts/rt4/build_rt4probes.sh
+!research/artifacts/rt4/rt4_patch_budget.py
+!research/artifacts/rt4/rt4probe.cc

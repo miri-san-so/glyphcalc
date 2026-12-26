@@ -1,2 +1,0 @@
-{"style": "Regular", "glyph_count": 2240, "lookup_count_total": 98, "subtable_count": 401, "gsub_bytes": 159882, "ttf_bytes": 215220, "woff2_bytes": 20928, "seconds_total": 1.25}
-python3 research/artifacts/v3/qmark/build_qmark_font.py --style Regular  520   1.31s user 0.03s system 98% cpu 1.366 total

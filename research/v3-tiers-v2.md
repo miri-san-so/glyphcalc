@@ -313,7 +313,7 @@ fifth of the budget it used.
 
 Changes needed before it can ship as the default (none of them done on this branch):
 
-1. Decision-log entry (draft D56 in §7) and HANDOFF §2 invariant update: the GDEF ligature class grows by
+1. Decision-log entry (draft D56 in §7) and `docs/invariants.md` invariant update: the GDEF ligature class grows by
    the short tier's hidden operands (`hd{t}*`, `hpt{t}`, `hpad{t}`), and the top-level lookup list gains
    EXPAND, UNHIDE, FETCH_1L..4L. Done on this branch: `tests/test_invariants.py --tiers-dir DIR` holds a
    tiered build to both (the default fonts are checked exactly as before).
@@ -450,5 +450,5 @@ For the orchestrator to copy into DECISION-LOG.md; not entered there from this b
 - **Status (2026-12-24):** W1 = 20 is the default engine of all three fonts on `v3-rc` (Version 3.000; the flag
   stays for variant builds, `--tier1-digits 0` is v2's single frame); real Safari is still to be run by the
   orchestrator. The earlier to-do list follows for the record: make W1 = 20 the default, drop the flag, and fold
-  the tier expectations of test_invariants into the default invariants and HANDOFF §2; update docs,
+  the tier expectations of test_invariants into the default invariants and `docs/invariants.md`; update docs,
   explainer and release figures.

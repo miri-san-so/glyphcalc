@@ -1,1 +1,0 @@
-div120 Counter({'SPURIOUS-SEMANTIC': 12, 'GARBAGE': 10, 'MISSING': 3})

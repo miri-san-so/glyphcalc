@@ -1,4 +1,0 @@
-[CoreText qmark] `=?` checks: {'lines': 3580, 'marks_expected': 646, 'marks_seen': 646, 'marks_next_to_result': 0, 'mismatches': 0}
-[CoreText Regular] oracle 3580/3580; glyph streams identical to HarfBuzz 3571/3571; worst growth ratio 63.2x (limit 64x, cap 128x)
-[CoreText qmark] `=?` checks: {'lines': 3580, 'marks_expected': 246, 'marks_seen': 246, 'marks_next_to_result': 0, 'mismatches': 0}
-[CoreText Strict] oracle 3580/3580; glyph streams identical to HarfBuzz 3571/3571; worst growth ratio 52.83x (limit 64x, cap 128x)

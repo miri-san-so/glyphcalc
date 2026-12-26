@@ -843,7 +843,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
 - **Status:** ADOPTED.
 
 ## D45. Structural invariants test; WILD_READ's range bound amended to 3
-- **Before:** several HANDOFF §2 invariants had no direct test.
+- **Before:** several `docs/invariants.md` invariants had no direct test.
   - Some were guarded only indirectly, by the sanitizer percentage or end-to-end tests.
   - Others were stated only in prose: feature registration (the D25 check sat inside test_harfbuzz),
     GLUE first and SEAL last, no morx/COLR, zero advances, contiguous wildcard ID ranges (RT2), the GDEF
@@ -1438,7 +1438,7 @@ Status labels: **ADOPTED** (now part of the plan), **REJECTED** (considered and 
     0 WRONG.
 - **After:** `ss02` runs on hidden glyphs before SEAL (D55). A cut there leaves only invisible glyphs, and the abort
   also stops SEAL, so the expression shows nothing. After the change: 0 WRONG on all six versions.
-- **Rule (added to HANDOFF §2):** no ligature, and no multi-glyph Type 4, may touch visible glyphs.
+- **Rule (added to `docs/invariants.md`):** no ligature, and no multi-glyph Type 4, may touch visible glyphs.
 - **Status:** ADOPTED. It is a general engine result for the thesis (ch6).
 
 ## D59. Formal verification of + / − (proof relative to a validated HarfBuzz 15.0 model)

@@ -1,1 +1,0 @@
-identity: 24000 shapings (default, ss02, ss01), 0 differences
