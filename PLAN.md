@@ -1,7 +1,7 @@
 # GlyphCalc: a font that does arithmetic
 
-**Status:** v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-25, D64); v3.4 (faster long multiplication, D65) has release date 2026-12-25, tag `v3.4` set at release. Red-team rounds RT1 to RT10 are
-answered and fixed or documented; RT11 (v3.4): SHIP (MEASURED): 228,520 operand lines and 160,000 mixed lines with 0 differences from v3.3 and 0 wrong products; 163,258 forced cuts on HarfBuzz 2.6.4 to 15.2.0 with 0 WRONG; worst 14.2.1 op share 36.62%; CoreText passes in both styles (research/artifacts/rt11/report.md). Next is the Windows DirectWrite check. The v2 notes below are history.
+**Status:** v1.0, v2.0, v2.1, v3.0, v3.1, v3.2 and v3.3 are released (tags; v3.0 on 2026-12-24, D61; v3.1 on 2026-12-24, D62; v3.2 on 2026-12-24, D63; v3.3 on 2026-12-25, D64); v3.4 (faster long multiplication, D65) has release date 2026-12-25, tag `v3.4` set at release; v4.0 (D66 to D68) has release date 2026-12-26, tag `v4.0` set at release. Red-team rounds RT1 to RT10 are
+answered and fixed or documented; RT12 (v4.0): SHIP on correctness; RT11 (v3.4): SHIP (MEASURED): 228,520 operand lines and 160,000 mixed lines with 0 differences from v3.3 and 0 wrong products; 163,258 forced cuts on HarfBuzz 2.6.4 to 15.2.0 with 0 WRONG; worst 14.2.1 op share 36.62%; CoreText passes in both styles (research/artifacts/rt11/report.md). Next is the Windows DirectWrite check. The v2 notes below are history.
 **History of every decision:** [research/DECISION-LOG.md](research/DECISION-LOG.md) records what each
 decision was before, what changed and why, including every red-team objection and our reply.
 **Evidence:**
@@ -203,11 +203,29 @@ Speed (HarfBuzz 15, median per line; `+` and `−` from D53, the rest from `harf
   v3.4 (release date 2026-12-25, tag v3.4, D65)
         |               DONE: row-ripple multiplication (MUL_CARRY removed, four lookups), MUL_CSA rules in frequency order; same output, faster long x
         |
-  v4 infra (branch v4-infra)
-        |               DONE: test_coverage's division model cached and sharded (research/v4-infra.md); run_parallel.py's memory guard re-reads free RAM while it schedules
+  v4.0 (release date 2026-12-26, tag v4.0, D66 to D68)
+        |               DONE: 80 subtables freed (D66); x running-total register, 20 x 20 about 4.5 times faster (D67);
+        |               shared glyph-ID layout; serial long division by 2 to 20 digits (D68); test_coverage 4.3 times
+        |               faster and run_parallel.py's memory guard re-reads free RAM
         |
-  next                  Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages
-  future                precedence, brackets, division by four or more digits (not reachable within 64x), DirectWrite study, multi-board fallback
+  next                  Windows DirectWrite check; v4.0 close-out ({{TODO}} figures in docs/releases/v4.0.md: Safari, op share); profile the register's next costs (the nested calls in
+                        MUL_SHIFT_p and MUL_XB_p drive the 38% op share on HarfBuzz 2.6.4);
+                        optional: deduplication of the
+                        thesis chapters 5/6 passages
+  v4.1 item             speed up the abort-engines sweep: it took 77 min wall on v4.0, mostly truncated_fonts() saving 368 prefix
+                        copies per style serially (367 rlig lookups, against 48 in v3.4); build the copies in parallel or cache them
+  v4.1 item             per-pass profile of the x register on 20 x 20 with lookup_time.py (research/artifacts/v4-mul/layout/);
+                        v4.0 has only whole-line timings
+  v4.1 item             win back the 8th sanitizer walk (v4.0 has 7, accepted; note: research/artifacts/v4-rc/sanitizer-v41.md): KS_RIPPLE trim (trial-0 trial glyphs, last-subtable
+                        identity entries; measured 8 walks on a patched copy, 0 of 100,000 division shapes different) and a
+                        possible MUL_ACC entry reduction (MUL_ACC about 804 KB walk work per walk vs 74 KB for MUL_CSA, ESTIMATE)
+  v4.1 idea             long-divisor speed: the rival is faster on 20-digit by 20-digit division (515 against 670 µs plain,
+                        509 against 608 µs with ss02); look at divisors over about 15 digits
+  v4.1 idea             prose with features on costs about 8.6 times features-off (228 us per 2,000 characters, MEASURED by the
+                        smartfonts audit; the same in v3.4): the digest skip checks of 373 top-level lookups; see item 6 below
+  v4.1 idea             non-computing x lines (an x with no `=`, or invalid operands) are 3 to 36% slower than in v3.4
+                        (RT12 phase 1, low severity)
+  future                precedence, brackets, DirectWrite study, multi-board fallback
 ```
 
 Pipeline (lookup order; the v1 shape with the v2 fetch passes):
@@ -376,5 +394,5 @@ The full detail is in the "Red-team round" section of `research/DECISION-LOG.md`
 2. **Done:** RT5, the second red-team round on the fixed build (engines and syntax), fixed in D54, and the orchestrator's full `run_all.sh` re-run on merged main (ALL GREEN, 2,415 s).
 3. **Done:** v2.1, exact decimal division (D55, D55a; the orchestrator's full run, real Safari included, ALL GREEN). **Pending:** the `v2.1` tag; Windows/DirectWrite test run (the multiplication grid and the chain passes included), and tests inside TextEdit and Pages.
 4. Thesis write-up: model and theorems (research/05), constructions (06, 08), engine limits (01–03), ethics.
-5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. v3.1 (released 2026-12-24; D62): 3-digit division, unique short glyph names. v3.2 (released 2026-12-24; D63): frequency subtable order, division about 41% faster; the tests' scratch path fixed (`testlib.scratch_dir`); the divisor-sized grid not built. v3.3 (released 2026-12-24; D64): null-slot pre-pass and K = 2 dummy column, division speed, same output. v3.4 (release date 2026-12-25; D65): row-ripple multiplication, MUL_CARRY removed, same output, faster long `×`. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages. Still research: precedence and brackets, division by four or more digits.
+5. v3.0 (released 2026-12-24; D56 to D61): tiered rods, `=?`, division by two digits. v3.1 (released 2026-12-24; D62): 3-digit division, unique short glyph names. v3.2 (released 2026-12-24; D63): frequency subtable order, division about 41% faster; the tests' scratch path fixed (`testlib.scratch_dir`); the divisor-sized grid not built. v3.3 (released 2026-12-24; D64): null-slot pre-pass and K = 2 dummy column, division speed, same output. v3.4 (release date 2026-12-25; D65): row-ripple multiplication, MUL_CARRY removed, same output, faster long `×`. v4.0 (release date 2026-12-26; D66 to D68): 80 subtables freed, the `×` running-total register, serial long division by 2 to 20 digits, same output for the old range. Next: the Windows DirectWrite check; optional: deduplication of the thesis chapters 5/6 passages. Still research: precedence and brackets.
 6. v4 follow-up (optional, after the RC): every top-level lookup costs a digest skip check on every line, about 2 ns each (research/v4-glyph-blocks.md §2; v4-mul has 106 in `rlig`, v3.4 48, the combined font about 373). Nesting the register's top-level passes (one top-level chain calling nested MUL_SHIFT/XB/ACC steps, as D68's KS_SLIDE does) would cut that fixed cost on short lines. Not part of the layout and not a release gate (the gate is the exact walk set plus at most about 3 µs fixed overhead per line).
