@@ -113,5 +113,5 @@ Results (MEASURED):
 - v4-mul with the register lane and F/S: 17 / 17 with `--baseline-dir` v3.4; 7,432 IDs, 890 fillers (194 before
   F/S), 2 laps, residues F 5, F/S 15, M 16, M/P 16, D 12; Regular WOFF2 64,772 B (+680 B over the layout without
   F/S, +1,372 B over the natural order). See research/v4-mul-register.md (the lane, the gate and the timings).
-- Synthetic plans with the new planner: never larger than before, seed 6 9,774 → 8,478 IDs and seed 4 5,984 →
-  4,847, the others equal or smaller (MEASURED, tests/reports/glyph_blocks.json).
+- Synthetic plans with the new planner: the same ID and filler counts as the previous planner on all 8 seeds
+  (MEASURED, tests/reports/glyph_blocks.json; only the residue order of two equal-size plans differs).
