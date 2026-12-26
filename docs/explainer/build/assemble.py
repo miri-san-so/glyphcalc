@@ -47,6 +47,7 @@ def placeholders(data):
             "GLYPH_COUNT": f"{regular['glyph_count']:,}",
             "LOOKUP_TOTAL": f"{regular['lookup_count_total']:,}",
             "TOP_LEVEL": str(regular["lookup_count_top_level"]),
+            "SUBTABLE_COUNT": f"{regular['subtable_count']:,}",
             "RULE_TOTAL": f"{regular['rule_count_total']:,}",
             "TYPE_COUNTS": ", ".join(f"Type {kind} ×{count}" for kind, count in sorted(
                 regular["lookup_types_inside_extension"].items(), key=lambda item: -item[1])),

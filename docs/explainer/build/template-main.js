@@ -32,17 +32,20 @@
   const FRIENDLY = {
     GLUE: "hold hands", TAG: "name tags", CONFIRM: "check the start", PAD_OPERANDS: "line up the points",
     PAD: "build the rods", COPY_A: "copy (÷ only)", FETCH_1: "read number 1", FETCH_2: "read number 2",
-    FETCH_3: "read number 3", FETCH_4: "read number 4", NORMALIZE: "carry", MUL_FILL_A0: "grid: fill row 0",
-    MUL_FILL_A: "grid: copy rows", MUL_CSA: "grid: add up", MUL_READ: "grid: read",
+    FETCH_3: "read number 3", FETCH_4: "read number 4", NORMALIZE: "carry", MUL_LOAD_A: "times: load number 1",
+    MUL_B_OPEN: "times: open number 2", MUL_REG_READ: "times: read answer",
     LOCAL: "plus or minus", RIPPLE: "settle digits", REMAINDER: "fraction (÷ only)", ZEROS: "tidy zeros",
     SEAL: "seal", REVEAL: "reveal", REVEAL_EQ: "plain =", CLOSURE: "spare",
     EXPAND: "more rods?", UNHIDE: "unhide", FETCH_1L: "long read 1", FETCH_2L: "long read 2", FETCH_3L: "long read 3",
-    FETCH_4L: "long read 4", KDIV_COPY: "÷: copy digits", KDIV_EXPAND: "÷: build steps", KDIV_FILL_B: "÷: fill divisor",
-    KDIV_CASCADE: "÷: try and take", KDIV_QREAD: "÷: read answer", KDIV_RREAD: "÷: read leftover", KDIV_EQ0: "÷: none left?",
-    KDIV_EQ1: "÷: repeat 1?", KDIV_EQ2: "÷: repeat 2?", KDIV_EQ3: "÷: repeat 3?", KDIV_EQ4: "÷: repeat 4?",
-    KDIV_EQ5: "÷: repeat 5?", KDIV_EQ6: "÷: repeat 6?", KDIV_EQ7: "÷: repeat 7?", KDIV_EQ8: "÷: repeat 8?",
-    KDIV_DECIDE: "÷: decide", KDIV_STATUS: "÷: bar or cut", KDIV_FREAD: "÷: read decimals"
+    FETCH_4L: "long read 4", KS_LOADB: "÷: load divisor", KS_LOADA: "÷: load number", KS_DELX: "÷: trim cells",
+    KS_NLOAD: "÷: make cells", KS_LZ: "÷: leading zeros", KS_FIN: "÷: nothing left?", KS_DECIDE: "÷: decide",
+    KS_STATUS: "÷: bar or cut", KS_SHOW: "÷: show digits", KS_DELM: "÷: finish"
   };
+  /* Friendly names of the lookups that come in numbered families (a step for each place of a multiplication or division). */
+  const FRIENDLY_FAMILIES = [
+    [/^MUL_SHIFT_/, "times: move up"], [/^MUL_XB_/, "times: next digit"], [/^MUL_ACC_/, "times: add"],
+    [/^KS_SLIDE/, "÷: slide"], [/^KS_RIPPLE/, "÷: try"], [/^KS_COMMIT/, "÷: take"], [/^KS_SNAP/, "÷: remember"], [/^KS_EQ/, "÷: repeat?"]
+  ];
   const KIND_WORDS = {
     typed: "tagged", "operand-read": "already read", frame: "empty rod", rod: "rod", pad: "padding", blank: "blank",
     "result-hidden": "hidden answer", "result-sealed": "sealed", "result-visible": "answer", grid: "grid cell",
@@ -73,15 +76,20 @@
   const RODS_MIN_WIDTH = 300;
   const RODS_HEIGHT = 330;
   const GRID_EXAMPLES = ["512*512=", "12*34="];
+  /* The product's width in columns (cells shown, 0 = ones) and the register's cell count (v4.0, D67). */
   const GRID_COLUMNS = { "512*512=": 7, "12*34=": 5 };
-  const GRID_CELLS = 21;
-  const GRID_STAGES = [
-    { lookup: "PAD", simple: "The table is built. Each row knows only its own digit of the second number.", tech: "PAD inserts the row heads bx*, 21 blank cells per row (B digit baked in), eqX, topX and 40 rods." },
-    { lookup: "MUL_FILL_A0", simple: "The first row (next to =) fetches the digits of the first number.", tech: "MUL_FILL_A0: row 0 reads a_k′ at view distance N + 2 (IgnoreLigatures IgnoreMarks)." },
-    { lookup: "MUL_FILL_A", simple: "Every other row copies those digits from the row beside it.", tech: "MUL_FILL_A: each row copies A from the already-filled row to its right." },
-    { lookup: "MUL_CSA", simple: "Every cell multiplies and adds what the row before handed over, and the note from its right neighbour in the same row. A small raised digit is the carry it passes left. Red digits are final.", tech: "MUL_CSA (v3.4, row ripple): s = digit(j−1, k′+1) + a·b + carry(j, k′−1) ≤ 99, stored as (digit, carry out); the carry is tested first. Raised digit = carry; the top row is already final." },
-    { lookup: "MUL_READ", simple: "The answer rods read the bottom of each column: the right end of each lower row, then the top row.", tech: "MUL_READ: rod c reads column c at distance 2N + 2 = 42 in the filtered view (row tails for low columns, top row above)." },
-    { lookup: "REVEAL", simple: "Sealed and revealed: the rods are now the drawn answer.", tech: "ZEROS blanks leading zero rods (bq), SEAL and REVEAL draw the digits (res*)." }
+  const GRID_CELLS = 41;
+  /* What each multiplication lookup does, by name prefix: [simple, tech]. {p} is the place (a digit of B). */
+  const GRID_STAGE_INFO = [
+    ["PAD", "The row is built: 41 empty boxes after the =. Nothing is multiplied yet.", "PAD writes eqX, 20 mZ marks, mBLT, 20 mBL cells and mEND after the =: one register of 41 cells. B's digits stay in front as bx* (ligatures)."],
+    ["MUL_LOAD_A", "The lowest boxes read the digits of the first number.", "MUL_LOAD_A (Type 8): cell k reads a_k at view distance N + 3 and becomes mM{a}_0; the cell above A's top digit becomes the window's top cell; the cells above it become mZ."],
+    ["MUL_B_OPEN", "The digits of the second number open up so the row can see them.", "MUL_B_OPEN (Type 1): every bx* becomes mBo{v}, a base glyph that draws v."],
+    ["MUL_SHIFT_", "The numbers move up one box: the lowest box is finished and set aside in red.", "MUL_SHIFT_{p} (Type 6): each cell takes a from its right neighbour (A moves up one cell); the bottom cell retires to mF{d}, a final digit."],
+    ["MUL_XB_", "Each box in the window is told the next digit of the second number.", "MUL_XB_{p} (Type 6): the open B digit next to eqX is b_{p}; the one before it is used up (mBo to mBd, a ligature). Each window cell becomes mP{b}_{a}_{r}; the top cell of B's last place becomes mL."],
+    ["MUL_ACC_", "Every box multiplies, adds what it holds and the carry from its right neighbour, and keeps one digit. The small raised digit is the carry it hands up.", "MUL_ACC_{p} (Type 8, right to left): s = r + a·b + carry from the right neighbour ≤ 99, written mC{carry}_{a}_{digit} (mK at the top). One subtable per carry-in."],
+    ["MUL_REG_READ", "When every box is finished, the answer digits are read from the row.", "MUL_REG_READ (Type 8): from mEND leftwards, mF, mK and mZ become the digits xr{d}, each only next to mEND or an xr; eqX becomes eqXV only when every cell is final."],
+    ["ZEROS", "The zeros at the front are blanked.", "ZEROS blanks the leading zero digits (bq) and kills a digit next to a cell that is still open (a B of more than 20 digits)."],
+    ["REVEAL", "Sealed and revealed: the boxes now draw the answer.", "SEAL and REVEAL draw the digits (res*), only next to a confirmed =."]
   ];
   const OUTCOME_NAMES = { correct: "correct", no_result: "no result", partial: "partial", pending: "pending", WRONG: "WRONG" };
   const OUTCOME_ORDER = ["correct", "partial", "no_result", "pending", "WRONG"];
@@ -107,7 +115,9 @@
     ["1000/123=", "three-digit divisor: five digits repeat"], ["17/250=", "three-digit divisor: ends"],
     ["17/50=", "two-digit divisor: ends"], ["1/12=", "two digits, then one repeating"], ["84/12=", "no fraction at all"],
     ["1/97=", "no end or repeat within 8 digits: cut"], ["100/07=", "a leading zero in the divisor"],
-    ["5/00=", "division by zero"], ["1/123=", "three-digit divisor: left alone"]
+    ["5/00=", "division by zero"], ["1/1250=", "four-digit divisor: ends, no bars"],
+    ["1/1234=", "four-digit divisor: cut after 8 digits"], ["1/0001=", "four typed digits, computed by value"],
+    ["12345678901234567890/98765432109876543210=", "20 digits by 20 digits"], [`1/${"1".repeat(21)}=`, "21-digit divisor: left alone"]
   ];
   /* Keycap and VS16 (v3.0, RT6): inert covered glyphs, shown live from the undergrad level up with the D54 cases. */
   const GUARD_LIVE_V3 = [
@@ -118,7 +128,7 @@
   const QMARK_LONG = `${"9".repeat(161)}+1=`;
   const QMARK_EXAMPLES = [
     ["2+2=", "a result: plain ="], [QMARK_LONG, "161-digit operand, over the limit: =?"],
-    ["2+2=5", "a written answer: not an expression, plain ="], ["1/123=", "three-digit divisor: not recognised, plain ="]
+    ["2+2=5", "a written answer: not an expression, plain ="], [`1/${"1".repeat(21)}=`, "21-digit divisor: not recognised, plain ="]
   ];
   const QMARK_STATE_ORDER = ["result_plain", "result_marked", "pending_marked", "no_result_marked", "unfinished_marked",
     "no_result_unmarked", "unfinished_unmarked", "MISLEADING", "FALSE_MARK"];
@@ -136,8 +146,7 @@
   const QMARK_SET = new Set(DATA.qmark.glyphs);
   const QMARK_SENTINEL = DATA.qmark.sentinel;
   const QMARK_LABEL = "equals with a question mark: no result";
-  const DIVISION_STATUS_CLASS = { barred: "bar", cut: "cut", hidden: "hid", shown: "" };
-  /* Proof cards and the abort chart are read from tests/reports/*.json by build/proof_figs.py. */
+    /* Proof cards and the abort chart are read from tests/reports/*.json by build/proof_figs.py. */
   const PROOF_FIGS = DATA.proof.figures;
   const PROOF_CHART = DATA.proof.chart;
   const PROOF_CHART_KEYS = ["correct", "no_result", "partial", "pending", "WRONG"];
@@ -154,7 +163,7 @@
     rodsWidth: -1,
     resizeFrame: 0,
     gridExample: "512*512=",
-    gridStage: 3,
+    gridStage: 4,
     abortVersion: "15.2.0",
     abortLine: "129+871=",
     abortRun: 0,
@@ -379,6 +388,21 @@
       }
     } catch (error) {
       reportError("onHashChange", error);
+    }
+  }
+
+  /**
+   * Return the friendly (kid-level) name of a lookup, including the numbered families.
+   * @param {string} lookup - lookup name.
+   * @returns {string} friendly name.
+   */
+  function friendlyName(lookup) {
+    try {
+      const family = FRIENDLY_FAMILIES.find((item) => item[0].test(lookup));
+      return FRIENDLY[lookup] ?? family?.[1] ?? lookup;
+    } catch (error) {
+      reportError("friendlyName", error);
+      return lookup;
     }
   }
 
@@ -728,13 +752,13 @@
     try {
       let template = STEP[lookup]?.[state.level] ?? "";
       const longFetch = /^FETCH_(\d)L$/.exec(lookup);
-      const equality = /^KDIV_EQ(\d)$/.exec(lookup);
+      const family = /^(MUL_SHIFT|MUL_XB|MUL_ACC|KS_SLIDE|KS_RIPPLE|KS_COMMIT|KS_SNAP|KS_EQ)_?(\d+)(?:_(\d+))?$/.exec(lookup);
       if (longFetch) {
         template = STEP.FETCH_L[state.level].replaceAll("{t}", longFetch[1]);
       } else if (lookup.startsWith("FETCH_")) {
         template = STEP.FETCH[state.level].replaceAll("{t}", lookup.slice(-1));
-      } else if (equality && equality[1] !== "0") {
-        template = STEP.KDIV_EQ[state.level].replaceAll("{p}", equality[1]);
+      } else if (family) {
+        template = STEP[family[1]][state.level].replaceAll("{p}", family[2]).replaceAll("{i}", family[3] ?? "");
       }
       const rules = LOOKUP_INFO[lookup]?.[2] ?? 0;
       return template.replaceAll("{rules}", `${formatNumber(rules)} rule${rules === 1 ? "" : "s"}`);
@@ -799,15 +823,22 @@
       byId("pipe-seen").innerHTML = seenLineHtml(current);
       byId("pipe-strip").innerHTML = DATA.lookups.map((lookup, index) => {
         const classes = ["lk-pill", index < step - 1 ? "done" : "", index === step - 1 ? "now" : "", isNoop(state.pipeExample, index + 1) ? "noop" : ""].filter(Boolean).join(" ");
-        return `<span class="${classes}">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[lookup] : lookup)}</span>`;
+        return `<span class="${classes}">${escapeHtml(state.level <= LEVEL_KID ? friendlyName(lookup) : lookup)}</span>`;
       }).join("");
+      const strip = byId("pipe-strip");
+      const nowPill = strip.querySelector(".now");
+      if (nowPill) {
+        strip.scrollTop = Math.max(0, nowPill.getBoundingClientRect().top - strip.getBoundingClientRect().top + strip.scrollTop - 60);
+      } else {
+        strip.scrollTop = 0;
+      }
       const line = byId("pipe-line");
       if (step === 0) {
         line.textContent = STEP_ZERO[state.level];
       } else {
         const lookup = DATA.lookups[step - 1];
         const prefix = isNoop(state.pipeExample, step) ? NOOP_PREFIX[state.level] : "";
-        line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[lookup] : lookup)}</span>${escapeHtml(prefix + stepText(lookup)).replaceAll(BLOCK, pendingHtml())}`;
+        line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? friendlyName(lookup) : lookup)}</span>${escapeHtml(prefix + stepText(lookup)).replaceAll(BLOCK, pendingHtml())}`;
       }
       const visibleCount = current.filter((glyph) => glyph.visible).length;
       const parts = [`<span>after <b>${step}</b> of ${LOOKUP_COUNT} lookups</span>`, `<span><b>${formatNumber(current.length)}</b> glyphs, <b>${visibleCount}</b> drawn</span>`];
@@ -1257,31 +1288,48 @@
     }
   }
 
-  /* ---------- section 5: grid ---------- */
+  /* ---------- section 5: the multiplication register ---------- */
 
   /**
-   * Decode a grid cell or product rod glyph.
+   * Decode a register cell or product rod glyph.
    * @param {string} name - internal glyph name.
    * @returns {{cls: string, html: string}} cell classes and inner HTML.
    */
   function gridCell(name) {
     try {
-      let match = /^xb(?:Lb|Lt|Mb|Mt|T|U)(\d)$/.exec(name);
+      let match = /^mM(\d)_(\d)$/.exec(name);
       if (match) {
-        return { cls: "", html: `<span class="v">·</span><span class="s">×${match[1]}</span>` };
+        return { cls: "on", html: `<span class="v">${match[1]}</span>${match[2] !== "0" ? `<span class="s">holds ${match[2]}</span>` : ""}` };
       }
-      match = /^xf[RQP]_(\d)_(\d)$/.exec(name);
+      match = /^m[PL](\d)_(\d)_(\d)$/.exec(name);
       if (match) {
-        return { cls: "on", html: `<span class="v">${match[1]}×${match[2]}</span>` };
+        return { cls: "on", html: `<span class="v">${match[2]}×${match[1]}</span>${match[3] !== "0" ? `<span class="s">+ ${match[3]}</span>` : ""}` };
       }
-      match = /^xs[RQP]_(\d)_(\d)$/.exec(name);
+      match = /^mC(\d)_(\d)_(\d)$/.exec(name);
       if (match) {
-        const high = match[2] !== "0" ? `<span class="hi">${match[2]}</span>` : "";
-        return { cls: name.startsWith("xsP") ? "on fin" : "on", html: `<span class="v">${high}${match[1]}</span>` };
+        const carry = match[1] !== "0" ? `<span class="hi">${match[1]}</span>` : "";
+        return { cls: "on", html: `<span class="v">${carry}${match[3]}</span>` };
+      }
+      match = /^mK(\d)_(\d)$/.exec(name);
+      if (match) {
+        const carry = match[1] !== "0" ? `<span class="hi">${match[1]}</span>` : "";
+        return { cls: "on fin", html: `<span class="v">${carry}${match[2]}</span>` };
+      }
+      match = /^mF(\d)$/.exec(name);
+      if (match) {
+        return { cls: "on fin", html: `<span class="v">${match[1]}</span>` };
       }
       match = /^xr(\d)$/.exec(name);
       if (match) {
-        return { cls: "on", html: `<span class="v">${match[1]}</span>` };
+        return { cls: "on fin", html: `<span class="v">${match[1]}</span>` };
+      }
+      match = /^mB([od])(\d)$/.exec(name);
+      if (match) {
+        return { cls: match[1] === "o" ? "on" : "empty", html: `<span class="v">×${match[2]}</span>${match[1] === "d" ? `<span class="s">used</span>` : ""}` };
+      }
+      match = /^bx[LMTU](\d)$/.exec(name);
+      if (match) {
+        return { cls: "on", html: `<span class="v">×${match[1]}</span>` };
       }
       match = /^h(\d)$/.exec(name);
       if (match) {
@@ -1295,7 +1343,7 @@
       if (match) {
         return { cls: "vis", html: `<span class="v">${match[1]}</span>` };
       }
-      if (name === "bq") {
+      if (name === "bq" || name === "mBL" || name === "mBLT") {
         return { cls: "empty", html: `<span class="s">·</span>` };
       }
       return { cls: "empty", html: "" };
@@ -1306,7 +1354,24 @@
   }
 
   /**
-   * Render the multiplication grid of the chosen product and stage.
+   * Return the description of a multiplication stage (a lookup name), with the place number filled in.
+   * @param {string} lookup - lookup name.
+   * @returns {{simple: string, tech: string}} texts.
+   */
+  function gridStageInfo(lookup) {
+    try {
+      const item = GRID_STAGE_INFO.find((entry) => lookup === entry[0] || (entry[0].endsWith("_") && lookup.startsWith(entry[0])));
+      const place = /_(\d+)$/.exec(lookup)?.[1] ?? "";
+      return { simple: (item?.[1] ?? "").replaceAll("{p}", place), tech: (item?.[2] ?? "").replaceAll("{p}", place) };
+    } catch (error) {
+      reportError("gridStageInfo", error);
+      return { simple: "", tech: "" };
+    }
+  }
+
+  /**
+   * Render the multiplication register of the chosen product and stage: one row of cells, column c is the glyph
+   * c + 2 from the end (mEND is last), and the digits of B sit in front.
    * @returns {void}
    */
   function renderGrid() {
@@ -1315,19 +1380,14 @@
       if (!view) {
         return;
       }
-      const stage = GRID_STAGES[state.gridStage];
-      const names = DATA.grid[state.gridExample][stage.lookup];
-      const previousStage = state.gridStage > 0 ? GRID_STAGES[state.gridStage - 1] : null;
-      const previous = previousStage ? DATA.grid[state.gridExample][previousStage.lookup] : null;
+      const entry = DATA.grid[state.gridExample];
+      state.gridStage = Math.max(0, Math.min(entry.stages.length - 1, state.gridStage));
+      const lookup = entry.stages[state.gridStage];
+      const names = entry.names[lookup];
+      const previous = state.gridStage > 0 ? entry.names[entry.stages[state.gridStage - 1]] : null;
       const columns = GRID_COLUMNS[state.gridExample];
-      const heads = [];
-      names.forEach((name, index) => {
-        if (/^bx[LMTU]\d$/.test(name)) {
-          heads.push(index);
-        }
-      });
-      const rowCount = heads.length;
       const showNames = state.level >= LEVEL_TECH;
+      const kid = state.level <= LEVEL_KID;
       const cellHtml = (index) => {
         const name = names[index];
         const decoded = gridCell(name);
@@ -1335,32 +1395,36 @@
         const nameLine = showNames ? `<span class="s">${escapeHtml(name)}</span>` : "";
         return `<div class="mc ${decoded.cls}${changed}" title="${escapeHtml(`${name}: ${describeGlyph(name).meaning}`)}">${decoded.html}${nameLine}</div>`;
       };
+      const digits = [];
+      names.forEach((name, index) => {
+        if (/^(mB[od]|bx[LMTU])\d$/.test(name)) {
+          digits.push(index);
+        }
+      });
       const parts = [`<div></div>`];
       for (let column = columns - 1; column >= 0; column -= 1) {
-        parts.push(`<div class="hd">${state.level <= LEVEL_KID ? (column === 0 ? "ones" : "") : `<span class="long">col </span>${column}`}</div>`);
+        parts.push(`<div class="hd">${kid ? (column === 0 ? "ones" : "") : `<span class="long">col </span>${column}`}</div>`);
       }
-      for (let row = 0; row < rowCount; row += 1) {
-        const head = heads[rowCount - 1 - row];
-        const digit = names[head].slice(-1);
-        parts.push(`<div class="rl">${state.level <= LEVEL_KID ? `× ${digit}` : `<span class="long">row ${row} · </span>×${digit}`}</div>`);
-        for (let column = columns - 1; column >= 0; column -= 1) {
-          const cellIndex = column - row;
-          parts.push(cellIndex >= 0 && cellIndex < GRID_CELLS ? cellHtml(head + 1 + (GRID_CELLS - 1 - cellIndex)) : `<div></div>`);
-        }
+      parts.push(`<div class="rl">${kid ? "number 2" : "B digits"}</div>`);
+      for (let column = columns - 1; column >= 0; column -= 1) {
+        const position = digits.length - 1 - column;
+        parts.push(position >= 0 && position < digits.length ? cellHtml(digits[digits.length - 1 - column]) : `<div></div>`);
       }
       parts.push(`<div class="sep"></div>`);
-      parts.push(`<div class="rl">${state.level <= LEVEL_KID ? "answer" : "rods"}</div>`);
+      parts.push(`<div class="rl">${kid ? "the row" : "register"}</div>`);
       for (let column = columns - 1; column >= 0; column -= 1) {
-        parts.push(cellHtml(names.length - 1 - column));
+        parts.push(cellHtml(names.length - 2 - column));
       }
       view.style.gridTemplateColumns = `auto repeat(${columns}, minmax(${showNames ? 64 : 36}px, 1fr))`;
       view.innerHTML = parts.join("");
+      const info = gridStageInfo(lookup);
       const line = byId("grid-line");
-      const lookupIndex = DATA.lookups.indexOf(stage.lookup) + 1;
-      line.innerHTML = `<span class="lk">${escapeHtml(state.level <= LEVEL_KID ? FRIENDLY[stage.lookup] : stage.lookup)}</span>${escapeHtml(state.level <= LEVEL_KID ? stage.simple : `${stage.tech} (lookup ${lookupIndex} of ${LOOKUP_COUNT})`)}`;
+      const lookupIndex = DATA.lookups.indexOf(lookup) + 1;
+      line.innerHTML = `<span class="lk">${escapeHtml(kid ? friendlyName(lookup) : lookup)}</span>${escapeHtml(kid ? info.simple : `${info.tech} (lookup ${lookupIndex} of ${LOOKUP_COUNT})`)}`;
       const slider = byId("grid-step");
+      slider.max = String(entry.stages.length - 1);
       slider.value = String(state.gridStage);
-      slider.setAttribute("aria-valuetext", stage.lookup);
+      slider.setAttribute("aria-valuetext", lookup);
       document.querySelectorAll("#grid-chips .chip").forEach((chip) => chip.setAttribute(ATTR_PRESSED, String(chip.dataset.example === state.gridExample)));
     } catch (error) {
       reportError("renderGrid", error);
@@ -1399,12 +1463,12 @@
 
   /**
    * Move the grid to a stage.
-   * @param {number} stage - index into GRID_STAGES.
+   * @param {number} stage - index into the product's stages.
    * @returns {void}
    */
   function setGridStage(stage) {
     try {
-      state.gridStage = Math.max(0, Math.min(GRID_STAGES.length - 1, stage));
+      state.gridStage = Math.max(0, Math.min(DATA.grid[state.gridExample].stages.length - 1, stage));
       renderGrid();
     } catch (error) {
       reportError("setGridStage", error);
@@ -1817,9 +1881,9 @@
   }
 
   /**
-   * Render the phases of the division grid (K = 3 in v3.1; v3.3 adds a K = 2 dummy top column, kd2x) as a long-division table (decoded from the real stream:
-   * build/grid_extra.py). The working number of a phase is the previous remainder times 10 plus the digit it
-   * brings down.
+   * Render the walk of the serial long division (v4.0, D68): one row per place of the register, decoded from the real
+   * stream (build/grid_extra.py). The working number of a place is the previous remainder times 10 plus the digit it
+   * brings down; the font's trial subtractions find the digit and leave the remainder.
    * @returns {void}
    */
   function renderDivisionTable() {
@@ -1830,26 +1894,17 @@
       }
       const tech = state.level >= LEVEL_TECH;
       const kid = state.level <= LEVEL_KID;
-      const heads = kid ? ["step", "bring down", "number", "goes in", "left over"] : ["phase", "down", "divides", "digit", "rem.", "shown as"];
+      const heads = kid ? ["step", "bring down", "number", "goes in", "left over"] : ["place", "down", "working", "digit", "remainder"];
       if (tech) {
-        heads.push("trial q, sign", "kdS · kdD");
+        heads.push("token");
       }
-      let previous = 0;
-      const rows = table.phases.map((phase, index) => {
-        const working = previous * 10 + phase.dividend;
-        previous = phase.remainder ?? 0;
-        const name = phase.kind === "integer" ? (kid ? `${index + 1}` : `int ${index + 1}`) : (kid ? `${index + 1}` : `frac ${phase.phase}`);
-        const shown = phase.kind === "integer" ? (phase.point === "integer" ? "last, no point" : phase.point ? "last, then ." : "digit") : (phase.status ?? "");
-        const cells = [name, String(phase.dividend), String(working), String(phase.digit ?? ""), String(phase.remainder ?? "")];
-        if (!kid) {
-          cells.push(shown);
-        }
+      const rows = table.phases.map((phase) => {
+        const name = kid ? `${phase.place - table.skipped}` : (phase.kind === "integer" ? `int ${phase.place}` : `frac ${phase.place - 20}`);
+        const cells = [name, String(phase.down), phase.working, String(phase.digit), phase.remainder];
         if (tech) {
-          cells.push((phase.partials ?? []).filter(Boolean).map((pair) => `${pair[0]}${pair[1] ? "−" : "+"}`).join("→"));
-          cells.push(phase.summary !== undefined ? `${phase.summary} · ${phase.decision}` : "");
+          cells.push(`kstk${phase.token}`);
         }
-        const rowClass = DIVISION_STATUS_CLASS[phase.status] ?? "";
-        return `<tr${rowClass ? ` class="${rowClass}"` : ""}>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`;
+        return `<tr${phase.kind === "fraction" ? ` class="hid"` : ""}>${cells.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`;
       }).join("");
       setHtmlIfChanged(byId("division-table"), `<thead><tr>${heads.map((head) => `<th scope="col">${escapeHtml(head)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody>`);
       const drawn = byId("division-drawn");
@@ -1858,7 +1913,7 @@
       }
       const note = byId("division-note");
       if (note) {
-        note.textContent = `${formatNumber(table.glyphs)} glyphs after shaping; ${table.phases.length} phases, read back from the glyph stream.`;
+        note.textContent = `${formatNumber(table.glyphs)} glyphs after shaping; ${table.phases.length} of the 28 places shown (the first ${table.skipped} bring down only zeros), read back from the glyph stream after each place's last trial and checked against the division.`;
       }
       document.querySelectorAll("#division-chips .chip").forEach((chip) => chip.setAttribute(ATTR_PRESSED, String(chip.dataset.example === state.divisionExample)));
     } catch (error) {
@@ -1906,7 +1961,7 @@
     try {
       const tiers = DATA.tiers;
       const kid = state.level <= LEVEL_KID;
-      const heads = kid ? ["sum", "helpers before", "helpers now"] : ["input", `glyphs ${tiers.baseline} → v3.0`, `HarfBuzz ${tiers.probe} ops`, "median µs"].map((head, index) => (index === 0 ? "input (length)" : head));
+      const heads = kid ? ["sum", "helpers before", "helpers now"] : ["input", `glyphs ${tiers.baseline} → now`, `HarfBuzz ${tiers.probe} ops`, "median µs"].map((head, index) => (index === 0 ? "input (length)" : head));
       const rows = tiers.rows.map((row) => {
         const ratio = row.ops[1] > 0 ? row.ops[0] / row.ops[1] : 0;
         const cells = kid ? [compactInput(row.input), formatNumber(row.glyphs[0]), formatNumber(row.glyphs[1])]

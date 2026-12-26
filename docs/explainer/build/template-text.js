@@ -33,7 +33,7 @@
       "<p>Watch the line grow after the <code>=</code>, and the answer appear only in the last steps. Lookups that have nothing to do for your sum are crossed out in the strip. Try <code>1000/37=</code>: it builds one block of cells for each step of long division.</p>",
       "<p>For <code>+</code> and <code>−</code> the font builds a short row of 29 rods after the <code>=</code>, reads each number into them, carries, and then shows the result; a number with more than 20 digits before the point gets 140 more rods. Everything stays invisible until SEAL and REVEAL, and the <code>=</code> keeps its <code>=?</code> until REVEAL_EQ.</p>",
       "<p>For <code>+ −</code>: PAD inserts <code>sgnSlot</code>, <code>stopC</code> and R1 = W1 + F + 1 = 29 rods (W1 = 20, F = 8). FETCH_t (Type 8, <code>IgnoreLigatures</code>) lets rod k read operand t's digit at the fixed distance R1 + t + 2; the operand read becomes GDEF ligatures (<code>hd*</code>). An integer part over 20 digits leaves <code>ovf1</code>, and EXPAND, UNHIDE and FETCH_1L to FETCH_4L complete the 169-rod frame (D56).</p>",
-      "<p>Only Type 2 changes length (PAD_OPERANDS, PAD, EXPAND, KDIV_EXPAND, REMAINDER via Type 6 calling Type 2), so all right-to-left work is length-preserving Type 8. With a constant number of passes, Theorem 4 forces total context Σ C_ℓ to grow linearly in N (≥ 0.2076·N − O(L·log R) for G ≤ 65,535 glyphs); the frame pays it as fixed reads across up to {{LONGEST_CONTEXT}} glyphs.</p>"
+      "<p>Only Type 2 changes length (PAD_OPERANDS, PAD, EXPAND, REMAINDER via Type 6 calling Type 2, and the serial division's KS_DELX and KS_DELM, which delete glyphs), so all right-to-left work is length-preserving Type 8. With a constant number of passes, Theorem 4 forces total context Σ C_ℓ to grow linearly in N (≥ 0.2076·N − O(L·log R) for G ≤ 65,535 glyphs); the frame pays it as fixed reads across up to {{LONGEST_CONTEXT}} glyphs.</p>"
     ],
     pipelineCaption: [
       "This is real: we ran the real font and took a picture of the line after every step.",
@@ -57,38 +57,38 @@
       "The ones rod is found from the finished stream (the last visible result digit), so the decoder follows the frame. Shipped chain passes: verified (exhaustive chains, reachable coverage {{COVERAGE_OBSERVED}} of {{COVERAGE_OBSERVED}}); + and − with operands of up to 8 digits: proven under the HarfBuzz 15.0 model (D59, re-run on this font)."
     ],
     grid: [
-      "<p>Times is harder, so the font builds a little table after the <code>=</code>. Each row belongs to one digit of the second number.</p><p>Every box does a small times sum, adds what the row before gave it, and adds a note from the box on its right in the same row. No box ever holds more than 99. At the end the answer boxes read the table from the bottom up.</p>",
-      "<p>For <code>512×512</code> the font builds one row of cells for each digit of the second number (2, 1 and 5). Each cell multiplies one digit of 512 by its row's digit and adds a digit from the row before, like long multiplication on paper. Each cell also takes the carry from its right neighbour in the same row, so the carries ripple along every row as the font works from right to left.</p><p>Then 40 answer rods each read one column: <code>262144</code>.</p>",
-      "<p>D43's soroban grid: one row of 21 cells per digit of B, each with its B digit built in. FILL: row 0 reads A's digits, other rows copy them. ROW RIPPLE (v3.4): each cell computes digit(previous row, column below) + a×b + the carry of its right neighbour in the same row, at most 9 + 81 + 9 = 99, and keeps the final digit and the carry out. The font works right to left, so the neighbour is already finished, and the carry is the first thing the rule tests.</p><p>No separate carry pass is needed: the top row is final after MUL_CSA, then each result rod reads its column at the fixed distance 2N + 2 = 42. (v3.3 kept carry-save pairs and a fifth lookup, MUL_CARRY, to ripple the top row.)</p>",
-      "<p>All four MUL_* lookups (MUL_FILL_A0, MUL_FILL_A, MUL_CSA, MUL_READ) are Type 8 and make no nested calls. GDEF classes keep every read at a fixed view distance: row heads <code>bx*</code> are ligatures, blank upper cells and grid body cells are marks, and MUL_FILL_A0 and MUL_READ run with <code>IgnoreLigatures IgnoreMarks</code>.</p><p>N = 20 digits each way. Cost is O(q·N²) on HarfBuzz ≥ 12 (v3.0 run: median 365 µs for <code>512*512=</code>, 4.7 ms for 20 × 20 digits on HarfBuzz 15; the v3.4 row ripple makes 20 × 20 about 3× faster, research/mul-ripple.md); HarfBuzz ≤ 11 charges the grid nothing.</p>",
-      "<p>Raster-scan lemma, mirrored for Type 8 (v3.4, D65): cell (j, k′) depends on its right neighbour (j, k′−1) at distance 1 and on (j−1, k′+1) at N+1, both to its right and already rewritten, so one pass evaluates the whole grid. Invariant: carry ≤ b (Lemma 1, by induction), so s ≤ 10b + 9 ≤ 99, and the leftmost cell has no carry out. Checking the carry first rejects a wrong rule after one glyph test instead of up to N+2. Verified on 4,027,600 lines (8,055,200 shapings): 0 wrong, 0 visible differences from v3.3.</p><p>The rejected D30 7-pass grid needed 174% of HarfBuzz 2.6.4's budget at N = 16. The shipped grid's peak is 42.2% of 14.2.1's (<code>9×</code> followed by 11 digits).</p>"
+      "<p>Times is harder, so the font makes one long row of little boxes after the <code>=</code>. It works through the second number one digit at a time and adds each small times sum into the row. At the end the boxes hold the answer.</p>",
+      "<p>For <code>512×512</code> the font builds one row of 41 boxes after the <code>=</code> (v3.4 built a table with a row for every digit of the second number). It takes the digits of the second number one at a time, from the right. For each one, every box multiplies a digit of 512 by it, adds what the box already holds and a carry from the box on its right, and keeps one digit. Then the digits are read from the row: <code>262144</code>.</p>",
+      "<p>D67, the running-total register: one row of 41 cells after <code>=</code>. MUL_LOAD_A puts A's digits into the lowest cells and MUL_B_OPEN opens B's digits. For each place p of B, from the right: MUL_SHIFT_p moves A up one cell and retires the lowest cell as a final digit, MUL_XB_p tells each cell the digit b_p, and MUL_ACC_p adds a·b_p into the running digits, right to left: each cell takes its carry from its right neighbour, which is already done. No cell holds more than 99, so it keeps one digit and one carry digit.</p><p>MUL_REG_READ then turns the cells into the product's digits, and only when every cell is final.</p>",
+      "<p>62 top-level lookups replace the v3.4 grid's 4 (the × lane is 274 subtables, budget 310): MUL_LOAD_A (Type 8), MUL_B_OPEN (Type 1), and for each place p MUL_SHIFT_p (Type 6 Format 2), MUL_XB_p (Type 6 Format 2, IgnoreLigatures IgnoreMarks) and MUL_ACC_p (Type 8, one subtable per carry-in), then MUL_REG_READ (Type 8). GDEF: used B digits <code>mBd*</code> are ligatures and <code>mZ</code> is a mark, so the register's view skips them.</p><p>A 20 × 20 product is 84 glyphs instead of 503. A 20 × 20 line takes 257.5 µs against 1,153.5 µs in v3.4 (4.5×) and 510.0 µs for a rival arithmetic font (2.0×) (MEASURED, uharfbuzz, <code>docs/releases/v4.0.md</code>).</p>",
+      "<p>Carry lemma (D65, still the bound): carry ≤ b by induction along the window, so s = r + a·b + carry ≤ 10b + 9 ≤ 99 and each cell is a pair (digit, carry); the window's top cell has a = 0 and r = 0, so nothing leaves the window and |A| + |B| ≤ 40 keeps cell 40 unused. Fail-closed: no digit is drawn before SEAL; a product turns into rods only through MUL_REG_READ, which runs from <code>mEND</code> leftwards and marks <code>eqX</code> done (<code>eqXV</code>) only when every cell is final, and SEAL holds only <code>eqXV</code>. A B of more than 20 digits makes a rod digit next to an open cell <code>dead</code>: no result.</p><p>Layout (<code>research/v4-glyph-blocks.md</code>): HarfBuzz skips a lookup when the digest of its coverage misses the digest of the glyphs in the buffer, and one part of the digest keys on the glyph ID's 64-ID block number. The register's glyphs have residues of their own, so the 62 lookups skip every line that is not a multiplication. Checked (MEASURED): check4 mul-equal 4,164,991 lines and regression 151,350 lines, 0 differ from v3.4; on HarfBuzz 2.6.4 the op share of 20 × 20 nines is 38.02% (v3.4: 8.50%; nested calls count there).</p>"
     ],
     gridCaption: [
-      "Real boxes from the real font, laid out in rows so you can see the table.",
-      "The cells are real glyphs from the shaped line, arranged in rows and columns so the table is easy to read. Only the right-hand columns are shown; the rest stay 0.",
-      "Cells are real glyphs from the stream (uharfbuzz, HarfBuzz 15), placed by column: row j's cell k′ is column k′ + j. Small raised digit: the carry the cell passes left. Red digits are final. Higher columns are all zero and hidden.",
-      "Decoded from <code>xb*</code> (blank, B digit baked in), <code>xf?_a_b</code>, <code>xs?_digit_carry</code> (the top row <code>xsP</code> is already final) and <code>xr*</code> rods; the linear stream order is: A padded to 20, operator, top row first, then lower rows, <code>eqX</code>, <code>topX</code>, 40 rods.",
-      "Stream offsets: row heads are found by <code>bx[LMTU]d</code>, each followed by 21 cells (k′ = 20 … 0); rod c is the c-th glyph from the end. Source: <code>src/gsub_program.py</code> (<code>ripple_outputs</code>, <code>emit_mul_ripple</code>, <code>emit_mul_read</code>)."
+      "Real boxes from the real font, in one row.",
+      "The cells are real glyphs from the shaped line. The row is shown from the ones column leftwards; the other cells of the 41 stay empty. Step through to watch the digits go in.",
+      "Cells are real glyphs from the stream (uharfbuzz, HarfBuzz 15), placed by column: column c is the c-th cell from the right end of the register. The small raised digit is the carry the cell passes up. Red digits are final.",
+      "Decoded from <code>mM{a}_{r}</code>, <code>mP{b}_{a}_{r}</code> and <code>mL…</code>, <code>mC{c}_{a}_{d}</code>, <code>mK{c}_{d}</code>, <code>mF{d}</code> and <code>xr{d}</code>; B's digits are <code>mBo{v}</code> (open) and <code>mBd{v}</code> (used up). Column c is the glyph c + 2 from the end of the stream (<code>mEND</code> is last).",
+      "Source: <code>glyphcalc/src/mul_register.py</code>, <code>research/v4-mul-register.md</code> (§1 design, §4 verification). The 41 cells are cells 40 … 0 left to right: 20 <code>mZ</code>, <code>mBLT</code> and 20 <code>mBL</code> after PAD."
     ],
     divide: [
-      "<p>Sharing 17 sweets among 5 friends: each gets 3 and a bit more. The font writes the bit as a decimal, <code>3.4</code>. Sometimes the bits never stop, like 10 shared by 3. Then the font draws a little bar over the part that repeats: <code>3.3̅</code> means 3.333… for ever.</p><p>Now the font can also share by bigger numbers, like 37. If the digits go on too long without stopping or repeating, it shows the first 8 and three dots: <code>…</code>. Tick the box and the font shows the leftover instead: <code>27r1</code>.</p>",
-      "<p>Division gives an exact decimal. If it stops, you see all of it: <code>7/8=0.875</code>. If some digits repeat for ever, the font draws a bar over the repeating group: <code>22/7=3.1̅4̅2̅8̅5̅7̅</code> means 3.142857142857…</p><p>New in v3.0: the number you divide by can have two digits. v3.1 allows three: <code>1000/123=8.1̅3̅0̅0̅8̅</code>. <code>1000/37=27.0̅2̅7̅</code>. If the decimal neither ends nor repeats within 8 digits, you get 8 digits and <code>…</code>: <code>1/97=0.01030927…</code>. The <code>ss02</code> switch shows the whole number and what is left over: <code>1000/37=27r1</code>.</p>",
-      "<p>For a one-digit divisor d the digits after the point depend only on d and the last remainder r, so the font keeps all 36 possible fractions ready-made and writes the right one in a single step (v2.1, D55).</p><p>A two-digit divisor has too many remainders for that, so v3.0 really does long division: a grid of cells after the operator, one block per digit of the first number and 8 more blocks for decimals. Each block finds one digit and passes its remainder on. The font compares remainders to find where the decimal ends or starts to repeat (D58). A three-digit divisor is not recognised: the line stays as typed.</p>",
-      "<p>v3.0 (D58): A of 1 to 20 digits ÷ B of two typed digits (a leading zero is allowed, <code>100/07=</code>) runs on 18 new <code>rlig</code> lookups between MUL_READ and LOCAL, plus KDIV_FORM under <code>ss02</code>. KDIV_EXPAND turns every copied digit into a phase block of 25 glyphs; KDIV_CASCADE runs every phase in one Type 8 pass; KDIV_EQ0 to KDIV_EQ8 compare remainders through mark filtering sets; KDIV_DECIDE and KDIV_STATUS mark each fraction digit plain, barred, hidden or cut; KDIV_FREAD writes the result, marker first. <code>5/00=E</code>. One-digit divisors keep the v2.1 path.</p><p>v3.1 (D62): B may have up to three typed digits (K = 3), so <code>1000/123=</code> shows <code>8.1̅3̅0̅0̅8̅</code> (<code>ss02</code>: <code>8r16</code>). The phase block grows to 5K + 15 glyphs (30 at K = 3). Grid trims size the grid to the dividend length, and GSUB compaction merges subtables (class-based format 2 contexts), with no change in behaviour: 911,565 shapings, 0 differences on 6 HarfBuzz builds. A divisor of four or more digits shows a bare <code>=</code> (72.4× growth, over the 64× target). v3.1 made grid divisions about 35% slower; v3.2 (D63) won it back by trying KDIV_CASCADE's mutually exclusive subtables in measured frequency order: <code>1000/37=</code> 845 → 495 µs, faster than v3.0, with identical output and op counts. The paragraph above describes the v3.0 grid at K = 2; the cost figures below are v3.0 too.</p><p>The cost is large: against the same engine built without the grid (<code>--div-digits 0</code>), +595 glyphs, +19 lookups, subtables 744 → 2,042, GSUB +113,894 B and WOFF2 +18,764 B (<code>glyphcalc/README.md</code>; {{GLYPH_COUNT}} glyphs in all); <code>1/10=</code> grows {{WORST_GROWTH}}× (target 64×, CoreText cap about 128×).</p>",
-      "<p>Display option (c), the user's decision: the exact decimal in standard form when the expansion ends or repeats within F = 8 fraction digits, otherwise 8 digits truncated and the cut marker. r_j = r_(j−p) for the first such j gives the repetend of length p; r_j = 0 ends it. The marker is written before any digit (KDIV_FREAD runs right to left), so an abort or CoreText's cap can never show truncated digits without <code>…</code>; its sealed form draws three small squares, never a digit block.</p><p>Why a grid: a transducer for B of K digits needs about 10^(2K)/2 states; non-restoring rows (8B, ±4B, ±2B, ±B, correction) fit Type 8, whose row writes its sign cell last. K = 3 and 4 break the 64× growth target (research/v3-div-v2.md §6.3), so v3.0 stops at K = 2. On HarfBuzz 2.x a line of about 23 to 28 or more short two-digit divisions is blank (output cap, D38, fail-closed).</p>"
+      "<p>Sharing 17 sweets among 5 friends: each gets 3 and a bit more. The font writes the bit as a decimal, <code>3.4</code>. Sometimes the bits never stop, like 10 shared by 3. Then the font draws a little bar over the part that repeats: <code>3.3̅</code> means 3.333… for ever.</p><p>The font can also share by big numbers, up to 20 digits long. If the digits go on too long, it shows the first 8 and three dots: <code>…</code>. Tick the box and the font shows the leftover instead: <code>27r1</code>.</p>",
+      "<p>Division gives an exact decimal. If it stops, you see all of it: <code>7/8=0.875</code>. If some digits repeat for ever, the font draws a bar over the repeating group: <code>22/7=3.1̅4̅2̅8̅5̅7̅</code> means 3.142857142857…</p><p>The number you divide by can have up to 20 digits (v4.0). With two or three digits the bar is drawn: <code>1000/37=27.0̅2̅7̅</code>, <code>1000/123=8.1̅3̅0̅0̅8̅</code>. With four or more digits there are no bars: the font shows the exact decimal if it ends within 8 digits, <code>1/1250=0.0008</code>, and otherwise the first 8 digits and <code>…</code>: <code>1/1234=0.00081037…</code>. The <code>ss02</code> switch shows the whole number and what is left over: <code>1000/37=27r1</code>.</p>",
+      "<p>For a one-digit divisor d the digits after the point depend only on d and the last remainder r, so the font keeps all 36 possible fractions ready-made and writes the right one in a single step (v2.1, D55).</p><p>For two to twenty digits the font does real long division on a register of |B| + 1 cells (v4.0, D68). It walks the register through 28 places, 20 for the whole part and 8 after the point. At each place the register moves one step, the next digit of the first number joins at the bottom, and the font tries to take away 5, 2, 2 and 1 times the divisor to find the digit. What is left is the remainder. Further down you can step through the walk.</p>",
+      "<p>v4.0 (D68): a divisor of 2 to 20 typed digits runs on one long-division register of |B| + 1 cells, walked through 28 places (20 integer, 8 fraction), instead of v3.4's grid. TAG tags the <code>=</code> as <code>kdEqT{b}</code>; CONFIRM confirms B's digits and <code>kdEq{b}</code> (<code>kdEq0</code> for B = 0: <code>5/00=E</code>); PAD spawns the completion token <code>kstk</code>, 21 raw cells, a queue of 28 places and <code>ksEnd</code>. KS_LOADB, KS_LOADA, KS_DELX and KS_NLOAD fill the register. Each place is KS_SLIDE{p}, then four trials (5B, 2B, 2B, B), each a KS_RIPPLE{p}_{i} (a Type 8 borrow ripple) and a KS_COMMIT{p}_{i}. A divisor of 1 digit is unchanged (D55).</p><p>Display: 2 to 3 digits show v3.4's display (the repetend barred, or 8 cut digits and the marker; KS_SNAP{j}, KS_EQ0 to KS_EQ8, KS_DECIDE and KS_STATUS decide it). 4 to 20 digits show the exact decimal within 8 places, or 8 truncated digits and the marker, with no bars (<code>1/1250=0.0008</code>, <code>1/1234=0.00081037…</code>); a remainder of 0 shows the integer; an all-zero divisor shows <code>E</code>; more than 20 typed digits (leading zeros count) show nothing. A 4 to 20-digit divisor computes by value (<code>1/0001=1</code>). <code>ss02</code> shows <code>q r rem</code>.</p><p>Cost: the division lane has 1,609 subtables where v4-merge80's grid left 1,921 in all (MEASURED on the v4-div branch); {{GLYPH_COUNT}} glyphs in all; <code>1/10=</code> grows {{WORST_GROWTH}}× (target 64×, CoreText cap about 128×).</p>",
+      "<p>The completion token <code>kstk</code> sits right after <code>=</code>. Each of the 280 gated passes advances it, and only KS_DELM, the last, removes it, and only at its final value. SEAL needs a confirmed <code>=</code> next to the result and is blocked while the token sits there, so a run cut anywhere before KS_DELM seals nothing (fail-closed by construction; skipping any one of the 280 passes shows no result, MEASURED with a model of a refused lookup).</p><p>Display decisions (J1 to J7, <code>research/v4-div-serial.md</code>): 4 to 20 digits show no bars, since a repetend can be as long as the divisor; the typed length, not the value, picks the style (<code>12/012=1</code> uses the 2 to 3-digit style). Checks (MEASURED): 52,066 long-divisor lines per style equal to the oracle, 0 wrong; 2,123,200 short-divisor lines per style identical to v3.4; cut4 on 5 engines, 0 WRONG, 0 MISLEADING, 0 FALSE_MARK, pending blocks only on HarfBuzz 15.2.</p>"
     ],
     divideCaption: [
       "Drawn by the font, right now. Tick the box to see the leftovers.",
       "Live text in the real font. The box switches on the font's <code>ss02</code> feature with CSS <code>font-feature-settings</code>; no script works out an answer.",
       "Live text in GlyphCalc Regular. Each caption describes the input; the digits after <code>=</code> come from the font.",
-      "Sources: D55, D55a, D58 and D62 in <code>research/DECISION-LOG.md</code>, <code>research/v3-div-v2.md</code>, <code>research/v3-compact.md</code>, <code>docs/releases/v3.1.md</code>, <code>docs/CHANGELOG.md</code>.",
-      "Division tests (CHANGELOG v3.0): <code>test_div_v2</code> with K = 2, 145,943 lines per style, 0 failures, 0 aborts; in the forced-abort tests every cut inside a KDIV_* lookup leaves <code>=?</code> (CHANGELOG v3.0)."
+      "Sources: D55, D55a, D58, D62 and D68 in <code>research/DECISION-LOG.md</code>, <code>research/v4-div-serial.md</code>, <code>docs/releases/v4.0.md</code>, <code>docs/CHANGELOG.md</code>.",
+      "Division checks (v4.0 release notes): check4 div-long 52,066 lines per style and div-equal 2,123,200; in the forced-abort tests a cut inside the serial walk shows no result, because the token is still there (<code>research/v4-div-serial.md</code>)."
     ],
     abort: [
       "<p>Sometimes the computer runs out of time and stops the helpers halfway. A careless calculator might then show a wrong answer.</p><p>GlyphCalc's helpers keep the answer hidden until the very end. If they are stopped early, you see nothing, or red crossed-out boxes ▮ that are clearly not numbers, and the <code>=</code> keeps its question mark. Move the slider to stop the helpers at different moments.</p>",
       "<p>Browsers give text layout a work budget. If a very long line uses it up, the layout engine stops in the middle. GlyphCalc keeps all its working invisible until the last steps, so a stop shows the right answer, no answer, or underlined blocks crossed by a white X ▮ that can't be read as digits. Since v3.0 the <code>=</code> of a sum without its answer is drawn <code>=?</code>.</p><p>Move the slider to stop a real engine at different points.</p>",
       "<p>HarfBuzz counts operations (<code>max_ops</code>). The slider replays real shapings of the line with smaller and smaller budgets, on test builds of three HarfBuzz versions. What happens when the budget runs out changed between versions: up to 11.x only the extra work is refused, 12 to 15.1 stop left-to-right passes but finish right-to-left ones, and 15.2 and newer stop everything.</p><p>In every case the outcome is the right answer, nothing, or pending blocks. The tests count 0 wrong, and 0 plain <code>=</code> next to blocks.</p>",
-      "<p>Outcomes (D33, D37, D51): <b>correct</b>; <b>no result</b>; <b>partial</b> (several expressions, each showing exactly its result or none); <b>pending</b> (blocks, possibly followed by the true last digits); <b>WRONG</b>. Every computed glyph stays a zero-width state until SEAL, the last forward pass, which can only start after every earlier pass finished. SEAL makes only the last digit visible, and REVEAL (Type 8) uncovers right to left from it.</p><p>On 15.2+ REVEAL itself can be cut, so the sealed digits and signs draw as an underlined block crossed by a white X ▮ (D54), and the sealed cut marker of a division draws three small squares. v3.0 adds the mark: from CONFIRM on, a recognised <code>=</code> draws <code>=?</code> until REVEAL_EQ sees its visible result (D57). The new division line shows the grid's cuts: every cut inside a KDIV_* lookup leaves <code>=?</code>.</p>",
+      "<p>Outcomes (D33, D37, D51): <b>correct</b>; <b>no result</b>; <b>partial</b> (several expressions, each showing exactly its result or none); <b>pending</b> (blocks, possibly followed by the true last digits); <b>WRONG</b>. Every computed glyph stays a zero-width state until SEAL, the last forward pass, which can only start after every earlier pass finished. SEAL makes only the last digit visible, and REVEAL (Type 8) uncovers right to left from it.</p><p>On 15.2+ REVEAL itself can be cut, so the sealed digits and signs draw as an underlined block crossed by a white X ▮ (D54), and the sealed cut marker of a division draws three small squares. v3.0 adds the mark: from CONFIRM on, a recognised <code>=</code> draws <code>=?</code> until REVEAL_EQ sees its visible result (D57). The division line shows the serial walk's cuts: every cut inside a KS_* lookup leaves <code>=?</code>, because the completion token is still there.</p>",
       "<p>Budgets (ch. 6): 2.6.4 <code>max(64·len, 1024)</code> charging only nested calls; 12 to 15.1 <code>max(4096·len, 65536)</code>, also charging successful context spans ≤ 255, with <code>apply_forward</code> stopping and <code>apply_backward</code> not; 15.2+ <code>max(65536·len, 524288)</code> plus <code>len/16</code> per pass and <code>skipped/32</code>, and <code>apply_backward</code>, the stage loop and nested-record loops all check <code>buffer->successful</code>.</p><p>Claim 6.1 (ARGUED): with one-glyph substitutions an abort can fall between any two, and a single Type 2 or Type 4 reveal would need a hidden form that distinguishes about 10<sup>L</sup> results, beyond 65,536 glyph IDs for L ≥ 5. So intermediate states must be non-numeric. The pre-D50 control font shows 6,198 WRONG on 15.2.0. The v3.0 fonts show {{ABORT_WRONG}} in {{ABORT_SWEEPS}} engine sweeps ({{ABORT_SHAPINGS}} budget-cut shapings, with and without <code>ss02</code>), with 0 MISLEADING and 0 FALSE_MARK.</p><p>D55a still binds: a Type 4 ligature is not abort-atomic on HarfBuzz ≥ 12, so no ligature may touch visible glyphs.</p>"
     ],
     abortCaption: [
@@ -117,21 +117,21 @@
       "<p>The font was checked against an ordinary calculator program on hundreds of thousands of lines: every pair of 1- and 2-digit numbers for every operator, long numbers, chains, tricky text. It was run on six versions of the HarfBuzz engine, on Apple's CoreText, and in Chrome, Firefox and WebKit.</p><p>For <code>+</code> and <code>−</code> there is now more than testing: a program followed every rule of the font for all numbers of up to 8 digits at once, and showed that the answer is always right.</p>",
       "<p>Each check compares what the font draws with an independent reference (the oracle in <code>testlib.py</code>). Some checks are exhaustive: every operand pair of 1 to 2 digits for all seven operator characters, and more. Another decoder reads only the glyph outlines, so a mistake in the font's own name table can't hide an error.</p><p>The proof (D59) runs the font's lookups on sets of inputs instead of single ones, using decision diagrams, the way hardware is verified.</p>",
       "<p>Coverage is <i>reachable</i> coverage (D44): every one of the {{COVERAGE_DEFINED}} defined mappings is either observed ({{COVERAGE_OBSERVED}}) or proven unreachable ({{COVERAGE_UNREACHABLE}}), and the test fails if a \"proven unreachable\" mapping is ever observed. Every abort test has a negative control: an older font that must fail, so the test is known to see the bug.</p><p>D59: symbolic simulation of every <code>rlig</code> lookup on buffers whose cells are sets of glyphs guarded by MDDs over the digits, ordered from the units column. One path per shape; 0 broken cells.</p>",
-      "<p>PROVEN, relative to a model of HarfBuzz 15.0 GSUB that was validated glyph for glyph against uharfbuzz (about 16 million final buffers in the v2 runs): every line <code>A op B =</code>, op <code>+ - −</code>, |A|, |B| ≤ 8, shows exactly <code>str(int(A) op int(B))</code>, for the v2.0 and v2.1 fonts and for the tiered v3 engine (192 shapes, 3.70 × 10¹⁶ lines, 70.5 s). It was re-run on this final v3.0 RC font, with <code>=?</code>, the division grid and the RT7 F1 glyph: PROVEN at n = 8 (192 shapes, 3.70 × 10¹⁶ inputs, one path per shape, 72 s), with the model validated again (AGREE on 61,566 lines over all 192 shapes, 0 mismatches against uharfbuzz 15.0.0 and the Oracle) and at n = 3 on all 3,696,300 shapings, 96,000 per-lookup snapshots included (research/v3-proof.md §14, §15). On the shipped v3.4 font (Version 3.400, with the row-ripple grid and the three-digit divisor grid) the same n = 8 run is PROVEN again: 192 shapes, 3.70 × 10¹⁶ inputs, 0 broken cells, 127.7 s (<code>research/artifacts/v3/proof/results/prove_shipped-v3.4-qmark-div3_n8.json</code>).</p><p>Caveats: budgets are not modelled (shapings are assumed to complete); the shipped-font slice never reaches EXPAND (n ≤ 8 &lt; W1 = 20), so the long tier rests on small tiered frames of the same generator (ARGUED transfer); a monolithic transducer needs ≥ 10^W states (Myhill–Nerode), which is why the proof is symbolic. Independent review: SOUND WITH CAVEATS.</p>"
+      "<p>PROVEN, relative to a model of HarfBuzz 15.0 GSUB that was validated glyph for glyph against uharfbuzz (about 16 million final buffers in the v2 runs): every line <code>A op B =</code>, op <code>+ - −</code>, |A|, |B| ≤ 8, shows exactly <code>str(int(A) op int(B))</code>, for the v2.0 and v2.1 fonts and for the tiered v3 engine (192 shapes, 3.70 × 10¹⁶ lines, 70.5 s). It was re-run on this final v3.0 RC font, with <code>=?</code>, the division grid and the RT7 F1 glyph: PROVEN at n = 8 (192 shapes, 3.70 × 10¹⁶ inputs, one path per shape, 72 s), with the model validated again (AGREE on 61,566 lines over all 192 shapes, 0 mismatches against uharfbuzz 15.0.0 and the Oracle) and at n = 3 on all 3,696,300 shapings, 96,000 per-lookup snapshots included (research/v3-proof.md §14, §15). The same n = 8 run was repeated on the shipped v3.4 font (192 shapes, 3.70 × 10¹⁶ inputs, 0 broken cells, 127.7 s, <code>research/artifacts/v3/proof/results/prove_shipped-v3.4-qmark-div3_n8.json</code>) and on v4.0 Regular: PROVEN, 192 shapes, 37,037,036,296,296,300 inputs covered, 0 broken cell partitions, 81.8 s, peak RSS 532 MB (MEASURED, <code>docs/releases/v4.0.md</code>; the + and − lookups are untouched in v4.0, and the tested font differs from the shipped one only in its <code>head</code> and <code>name</code> tables).</p><p>Caveats: budgets are not modelled (shapings are assumed to complete); the shipped-font slice never reaches EXPAND (n ≤ 8 &lt; W1 = 20), so the long tier rests on small tiered frames of the same generator (ARGUED transfer); a monolithic transducer needs ≥ 10^W states (Myhill–Nerode), which is why the proof is symbolic. Independent review: SOUND WITH CAVEATS.</p>"
     ],
     proofMore: [
       "<p>The answer was right every single time.</p>",
       "<p>Every test passed. Some tests use broken old versions on purpose, to make sure the tests really notice mistakes.</p>",
       "<p>Abort tests stop the engine on purpose hundreds of thousands of times. On every engine: 0 wrong, and no plain <code>=</code> next to an unfinished answer.</p>",
       "<p>Engines: HarfBuzz 2.6.4, 3.4.0, 8.0.0, 11.0.0, 14.2.1 and 15.2.0 (built from source), uharfbuzz 15.0, CoreText via a Swift harness, Chrome, Firefox, WebKit and Safari. Invariants {{INVARIANTS}}.</p>",
-      "<p>Provenance: the figures are read from <code>glyphcalc/tests/reports/*.json</code> on <code>release-v3.4</code>, written by the v3.4 suite (12 steps in the parallel run, <code>SOURCE_DATE_EPOCH=1798000000 sh tests/run_all.sh --parallel</code> with real Safari, and the other 9 run on their own after its scheduler starved, with test_coverage run as separate per-style processes). The proof figures are from <code>research/v3-proof.md</code> §0, §12, §14 and §15; the review is <code>research/v3-proof-review.md</code>.</p>"
+      "<p>Provenance: the figures are read from <code>glyphcalc/tests/reports/*.json</code> at the <code>v4.0</code> tag, written by the v4.0 suite (every step of the <code>run_all</code> set passed, with real Safari, <code>SOURCE_DATE_EPOCH=1798000000</code>; <code>docs/releases/v4.0.md</code>). The proof figures are from <code>research/v3-proof.md</code> §0, §12, §14 and §15; the review is <code>research/v3-proof-review.md</code>.</p>"
     ],
     limits: [
       "<p>GlyphCalc can't do everything. Very long lines can be too much work. Some programs cut your sum into pieces before the font sees it, and then a piece can look like a different sum. The Strict font would rather show nothing in that case.</p><p>Screen readers can't read the drawn answer, or the question mark: they are only pictures.</p>",
-      "<p>The font only sees one piece of text, a \"run\", at a time. If a program splits <code>129+871=</code> into two runs, the font sees <code>29+871=</code> on its own, and the Regular font answers 900. Try the switch. The Strict font refuses unless the sum starts after a space or an <code>=</code>, so it shows nothing.</p><p>Copy and paste, search and screen readers only get what you typed. Not yet: dividing by three-digit numbers, brackets, and doing <code>×</code> before <code>+</code>.</p>",
-      "<p>Host rules (each found by a test): one font file, never sliced by <code>unicode-range</code>; one line per expression (<code>white-space: nowrap</code>, <code>word-break: keep-all</code>); one plain text node per expression, styled with colour, not size or weight; in a Chrome canvas set <code>textRendering = \"optimizeLegibility\"</code>; keep lines under 10,000 characters; isolate in right-to-left text; <code>font-display: block</code>. In Regular, start a signed chain after a space or a word (<code> -3+5=</code>, <code>Balance -3+5=</code>).</p><p>Not tested yet: DirectWrite (Windows apps, Office), Android, live screen readers. Size limits: <code>+ −</code> 160 digits before the point and 8 after, 2 to 4 operands; <code>×</code> 20 digits each; <code>÷</code> 20 digits by one or two digits.</p>",
-      "<p>Engine limits: CoreText skips every later lookup once a line grows past about 128× its length (worst now <code>1/10=</code> at {{WORST_GROWTH}}×; <code>1+1=</code> {{ADDSUB_GROWTH}}×) and runs no GSUB on lines over 10,240 UTF-16 units; HarfBuzz 2.x caps output at <code>max(32·len, 8192)</code>, so a long line of packed short sums or grid divisions shows nothing; Firefox shapes in pieces of 32,760 characters; HarfBuzz ≤ 2.7 reverses right-to-left runs, so Strict never computes in one.</p><p>A two-digit division takes 0.6 to 1.7 ms on HarfBuzz 15 and is the heaviest line in HarfBuzz 14.x's op budget (about 22%).</p>",
-      "<p>Open: the DirectWrite behaviour of Type 8 lookups with <code>IgnoreLigatures IgnoreMarks</code>, mark filtering sets and long backtracks; Claim 6.1 is ARGUED, not PROVEN; the D59 proof covers <code>+ −</code> only, up to 8-digit operands, and the long tier rests on the small-frame argument.</p><p>Still planned (docs/versions/v3.md): divisors of four or more digits (72.4× growth, over the 64× target), precedence and brackets, and the multi-board fallback.</p>"
+      "<p>The font only sees one piece of text, a \"run\", at a time. If a program splits <code>129+871=</code> into two runs, the font sees <code>29+871=</code> on its own, and the Regular font answers 900. Try the switch. The Strict font refuses unless the sum starts after a space or an <code>=</code>, so it shows nothing.</p><p>Copy and paste, search and screen readers only get what you typed. Not yet: brackets, and doing <code>×</code> before <code>+</code>.</p>",
+      "<p>Host rules (each found by a test): one font file, never sliced by <code>unicode-range</code>; one line per expression (<code>white-space: nowrap</code>, <code>word-break: keep-all</code>); one plain text node per expression, styled with colour, not size or weight; in a Chrome canvas set <code>textRendering = \"optimizeLegibility\"</code>; keep lines under 10,000 characters; isolate in right-to-left text; <code>font-display: block</code>. In Regular, start a signed chain after a space or a word (<code> -3+5=</code>, <code>Balance -3+5=</code>).</p><p>Not tested yet: DirectWrite (Windows apps, Office), Android, live screen readers. Size limits: <code>+ −</code> 160 digits before the point and 8 after, 2 to 4 operands; <code>×</code> 20 digits each; <code>÷</code> 20 digits by 1 to 20 digits.</p>",
+      "<p>Engine limits: CoreText skips every later lookup once a line grows past about 128× its length (worst now <code>1/10=</code> at {{WORST_GROWTH}}×; <code>1+1=</code> {{ADDSUB_GROWTH}}×) and runs no GSUB on lines over 10,240 UTF-16 units; HarfBuzz 2.x caps output at <code>max(32·len, 8192)</code>, so a long line of packed short sums or divisions shows nothing; Firefox shapes in pieces of 32,760 characters; HarfBuzz ≤ 2.7 reverses right-to-left runs, so Strict never computes in one.</p><p>A division by 2 to 20 digits takes about 0.3 to 0.7 ms on HarfBuzz 15 (MEASURED, <code>docs/releases/v4.0.md</code>: 20 ÷ 20 digits 670 µs). The heaviest line against each engine's op budget: 99.41% on HarfBuzz 2.6.4 (a short line with a long divisor typed with leading zeros, <code>8/0000000000009=</code>; the 1,024-op minimum binds), 9.83% on 14.2.1, 0.94% on 15.2.0 (MEASURED, RT12).</p>",
+      "<p>Open: the DirectWrite behaviour of Type 8 lookups with <code>IgnoreLigatures IgnoreMarks</code>, mark filtering sets and long backtracks; Claim 6.1 is ARGUED, not PROVEN; the D59 proof covers <code>+ −</code> only, up to 8-digit operands, and the long tier rests on the small-frame argument.</p><p>Still planned: precedence and brackets, the multi-board fallback and the Windows DirectWrite check. v4.0 keeps 7 extra sanitizer walks instead of 8 (the register's MUL_ACC lookups cost about 804 KB per walk, ESTIMATE); v4.1 plans to win the 8th back.</p>"
     ],
     splitCaption: [
       "Tick the box: the line is cut in two. Regular now draws the answer to a different, smaller sum. Strict draws nothing.",
@@ -155,18 +155,18 @@
       "The 160-digit line gains little: it needs the long frame anyway, and EXPAND, UNHIDE and the long reads add their own passes."
     ],
     longDivision: [
-      "<p>This is what the font does inside, step by step. Each line is one step: bring down a digit, see how many times 37 goes in, keep what is left over.</p>",
-      "<p>Each row is one phase of the long division the font does. The phases for the whole-number part come first, then 8 decimal phases that bring down a 0. Red rows are the repeating digits; a bold red row is the last digit before <code>…</code>.</p>",
-      "<p>The table is read back from the real glyphs after shaping: each block of the grid holds its brought-down digit, its quotient digit (the rods read it), its remainder and, for decimal phases, the status that decides how the digit is shown. When a remainder repeats, the digits repeat from there.</p>",
-      "<p>Trial heads: the partial quotient q after rows 1, 2, 3 (and 4) with the row's sign (− negative). Non-restoring: start at 8, then ±4, ±2, ±1 by the sign of the previous row; a correction row fixes the last step. kdS: which earlier remainder this one equals (n none, z zero); kdD: the first event (pre, evZ, ev{p}, post).</p>",
-      "<p>Remainders are the final row's cells (K = 2 digits, ten's complement over K + 2); the decision cell turns the first equality into the period, and KDIV_STATUS writes H, P, B or C into each fraction holder. Every value here is decoded from glyph names (<code>build/grid_extra.py</code>).</p>"
+      "<p>This is what the font does inside, place by place. Each line is one place: bring down a digit, see how many times 37 goes in, keep what is left over.</p>",
+      "<p>Each row is one place of the long division the font walks through. The places for the whole-number part come first, then up to 8 decimal places that bring down a 0. The first places, where only zeros come down, are left out.</p>",
+      "<p>The table is read back from the real glyphs after shaping: after each place's last trial, the newest quotient slot holds the digit and the register's cells hold the remainder. The working number is the previous remainder times 10 plus the digit brought down, and digit × divisor + remainder equals it (the page's build checks every row). When a remainder repeats, the digits repeat from there.</p>",
+      "<p>Quotient slots <code>ksqs{d}{s}</code> hold the digit d; the register cells <code>ksc{b}{n}{r}</code> and <code>kst{k}{b}{n}{r}</code> hold a divisor digit b, its right neighbour n and a remainder digit r, one cell per digit of B plus one. A row is read after KS_COMMIT{p}_3, the last of place p's four trials; the token <code>kstk{n}</code> shows how many passes have run.</p>",
+      "<p>Each trial is a Type 8 ripple (KS_RIPPLE{p}_{i}: a borrow chain over the register in which every cell knows its own digit of 5B, 2B or B, because it carries b and its right neighbour's digit) followed by KS_COMMIT{p}_{i}, which adds the trial's weight to the quotient slot and applies the trial when the top cell does not borrow. Trials of 5, 2, 2 and 1 times B take away any digit from 0 to 9. After place 20 + j the 2 to 3-digit path copies the remainder into snapshot holders (KS_SNAP{j}) for the repeat tests.</p>"
     ],
     longDivisionCaption: [
       "Real numbers taken from inside the font.",
       "Decoded from the real shaped line; the \"number\" column is the remainder before times 10 plus the digit brought down.",
-      "Rows: int = whole-number phases from the most significant digit, frac = decimal phases 1 to 8; down = the digit brought down, divides = the remainder before times 10 plus it, rem. = the new remainder. \"shown as\": hidden (after the end), shown, barred, or cut.",
-      "int = whole-number phase, frac = fraction phase, rem. = remainder. Quotient digits of whole-number phases come from the quotient rods after KDIV_QREAD; fraction digits from the holders after KDIV_STATUS.",
-      "Grid layout: [fraction phase 8] … [phase 1] [slot 1] … [slot |A|], each block [row 5: c₃ … c₀] h4 [row 4] h3 [row 3] h2 [row 2] h1 [row 1] dividend (<code>src/div_grid.py</code>)."
+      "Rows: int = whole-number places, frac = decimal places 1 to 8; down = the digit brought down, working = the previous remainder times 10 plus it, digit = the quotient digit, remainder = what is left. Grey rows are decimal places.",
+      "int = whole-number place, frac = fraction place; token = the completion token kstk after the place. The digit is the newest <code>ksqs</code> slot, the remainder the cells' last digits.",
+      "Decoded by <code>build/grid_extra.py</code> from the streams after KS_COMMIT{p}_3 for p = 1 … 28; every row is checked: digit × B + remainder = working. Source: <code>glyphcalc/src/div_serial.py</code>."
     ],
     qmark: [
       "<p>Sometimes the font can't finish a sum, for example when a number is much too long. Before, you just saw <code>=</code> with nothing after it, which looks the same as text that isn't a sum at all.</p><p>Now the font draws a little question mark next to the <code>=</code>: <code>=?</code> means \"this is a sum, but I have no answer\". When the answer shows, the question mark goes away.</p>",
@@ -217,8 +217,8 @@
     PAD: [
       "After the =, a short row of empty answer boxes appears. You can't see them.",
       "After the =, the font inserts a row of empty, invisible rods, like the rods of an abacus, ready to hold the answer. For + and − it starts with a short row: 20 rods for whole digits and 8 for decimals.",
-      "+ −: a sign slot, a top rod and the short frame of 29 rods (20 integer digits, the point, 8 fraction digits); EXPAND adds 140 more only for longer numbers. × builds a grid; ÷ by one digit pads A to 20 digits; ÷ by two digits gets 20 slots, the quotient, point, fraction and marker rods.",
-      "Type 2, {rules}: = → eqC sgnSlot stopC slotC × 29 for + − (v3.0 tiers, D56); for × A padded to 20, rows of 21 cells per B digit, eqX, topX and 40 rodX; for a two-digit ÷, kdEq followed by 20 quotient rods, kdptrod, 8 kdfrod and kdmkrod.",
+      "+ −: a sign slot, a top rod and the short frame of 29 rods (20 integer digits, the point, 8 fraction digits); EXPAND adds 140 more only for longer numbers. × builds one register of 41 cells; ÷ by one digit pads A to 20 digits; ÷ by 2 to 20 digits spawns a completion token, 21 raw cells and a queue of 28 places.",
+      "Type 2, {rules}: = → eqC sgnSlot stopC slotC × 29 for + − (v3.0 tiers, D56); for × A padded to 20 and, after eqX, 20 mZ, mBLT, 20 mBL and mEND (41 cells); for a 2 to 20-digit ÷, kdEq{b} followed by kstk0, 21 ksX, the queue of 28 places with its marks and ksEnd.",
       "The main length change for + −: 1+1= now reaches 53 glyphs (13.25×; v2.1's single 169-rod frame gave 193, 48.25×), far under CoreText's ≈128× cap after which every later lookup is skipped (D29)."
     ],
     COPY_A: [
@@ -242,33 +242,47 @@
       "Type 8, {rules}: truncated division of the sum plus the carry read from the already-rewritten right neighbour; unreached rods → bq (a GDEF ligature that SEAL skips).",
       "One right-sequential pass suffices because the carry monoid is aperiodic (one flip-flop, Krohn–Rhodes); the D53 column model bounds the reachable carries."
     ],
-    MUL_FILL_A0: [
-      "Only for times: each box in the first row grabs a digit of the first number.",
-      "Multiplication only: each cell of the first grid row copies one digit of the first number.",
-      "× only: row 0 (next to =) reads each digit of A at a fixed distance in a filtered view.",
-      "Type 8, IgnoreLigatures IgnoreMarks, {rules}: row heads are ligatures, other rows' cells marks, so a_k′ is at view distance N + 2 for every cell.",
-      "The FETCH trick with the GDEF mark class as well; marks lose advance, which is harmless because grid glyphs are zero-width anyway."
+    MUL_LOAD_A: [
+      "Only for times: the lowest boxes read the digits of the first number.",
+      "Multiplication only: each low cell of the row reads its digit of A, and the cells above it are set aside.",
+      "× only: cell k < N reads a_k at a fixed distance and becomes mM{a}_0; the cell above A's top digit becomes the window's top cell.",
+      "Type 8, IgnoreLigatures IgnoreMarks, {rules}: cell k reads a_k at view distance N + 3; the cells above the window become mZ (a GDEF mark).",
+      "The running-total register (D67): A's digits go into the lowest |A| + 1 cells, the window; B's digits stay in front as ligatures."
     ],
-    MUL_FILL_A: [
-      "Only for times: each next row copies the digits from the row beside it.",
-      "Multiplication only: every other row copies the first number from the row to its right.",
-      "× only: each row copies A from the row to its right, which is already filled because Type 8 runs right to left.",
-      "Type 8, {rules}, no flags: reads at distance N + 2 from the already-filled row.",
-      "Right-to-left order makes the right-hand row the earlier one: a raster scan mirrored for Type 8."
+    MUL_B_OPEN: [
+      "Only for times: the digits of the second number open up so the row can see them.",
+      "Multiplication only: B's digits turn into plain digits that the register can read.",
+      "× only: every confirmed B digit bx{v} becomes mBo{v}, a base glyph that draws v.",
+      "Type 1, {rules}: bx* (ligatures) → mBo{v} (base glyphs), so the register's view can see B.",
+      "One subtable; MUL_XB_p later turns each mBo into the used-up ligature mBd, which the view skips."
     ],
-    MUL_CSA: [
-      "Only for times: every box multiplies its two digits, adds what the row before gave it and the note its right neighbour passed over. No box holds more than 99.",
-      "Multiplication only: each cell multiplies its digit of A by its row's digit, adds a digit from the previous row and the carry from its right neighbour in the same row, and keeps a digit and a carry.",
-      "× only, row ripple: a×b + the previous row's digit (column below) + the carry of the cell to its right in the same row, at most 99, stored as (digit, carry out).",
-      "Type 8, {rules}: s = digit(j−1, k′+1) + a·b + carry(j, k′−1) ≤ 99, the carry read first at distance 1 and the digit at N + 1.",
-      "Raster-scan lemma; invariant carry ≤ b gives s ≤ 10b + 9; the carry is the first glyph tested, so a wrong rule fails after one test (D65). Cost O(q·N²) ops on HarfBuzz ≥ 12, about 3× faster than the v3.3 carry-save grid on 20 × 20."
+    MUL_SHIFT: [
+      "Only for times: the numbers move up one box, and the lowest box is finished (place {p}).",
+      "Multiplication only, place {p}: A moves up one cell and the lowest cell retires as a final digit.",
+      "× only, place {p}: each cell takes a from its right neighbour; the bottom cell becomes mF{d}, a final digit of the product.",
+      "Type 6 Format 2, {rules}: place {p}: a cell mC takes a from its right neighbour (MULR_SHIFT{v}); the window's bottom cell retires to mF{d} (MULR_RETIRE).",
+      "One Format 2 subtable per place (the build asserts it); the window's top moves up one cell and the next mZ becomes its top cell."
     ],
-    MUL_READ: [
-      "Only for times: the answer boxes read the finished digits from the table.",
-      "Multiplication only: 40 answer rods each read one column of the grid.",
-      "× only: rod c reads column c at the fixed distance 2N + 2 = 42. The top rod reads a cell only when B is too long: no result.",
-      "Type 8, IgnoreLigatures IgnoreMarks, {rules}: in the view, column c is c + 1 glyphs left of = and rod c is 2N + 1 − c right of it.",
-      "A 42-glyph backtrack in a filtered view: one of the constructs not yet checked on DirectWrite."
+    MUL_XB: [
+      "Only for times: every box in the window learns the next digit of the second number (place {p}).",
+      "Multiplication only, place {p}: each cell is told this place's digit of B.",
+      "× only, place {p}: the open B digit next to eqX is used up; every window cell becomes mP{b}_{a}_{r} with the digit b of place {p}.",
+      "Type 6 Format 2, IgnoreLigatures IgnoreMarks, {rules}: place {p}: the digit before it is marked used (MULR_TAKE_B: mBo → mBd), then the window's cells read the open digit next to eqX.",
+      "The B digit's place is implicit: the open digit next to eqX is always b_p, so no position tags are needed (which saved the 20 subtables of the first build)."
+    ],
+    MUL_ACC: [
+      "Only for times: every box multiplies, adds what it holds and a note from the box on its right, and keeps one digit (place {p}).",
+      "Multiplication only, place {p}: each cell computes a·b + what it holds + the carry from its right neighbour and keeps a digit and a carry.",
+      "× only, place {p}: s = r + a·b + c ≤ 99 (c is the carry from the right neighbour), written mC{carry}_{a}_{digit}; the top cell becomes mK.",
+      "Type 8, {rules}: place {p}: right to left, one subtable per carry-in c; the rule reads the right neighbour first.",
+      "Carry lemma: c ≤ b by induction along the window, so s ≤ 10b + 9 ≤ 99 (PROVED, D65); the window's top cell has a = 0, so no carry leaves it."
+    ],
+    MUL_REG_READ: [
+      "Only for times: when every box is finished, the answer boxes read their digit.",
+      "Multiplication only: the finished cells turn into the product's digits, from the right.",
+      "× only: from the right end, mF, mK and mZ become digits xr{d}, each only next to mEND or another digit.",
+      "Type 8, {rules}: eqX becomes eqXV only next to an xr, so only when every cell of the expression is final.",
+      "The completion chain of D67: an unfinished register never seals (D33); a B of more than 20 digits leaves an open cell, and ZEROS kills the digit next to it (dead)."
     ],
     LOCAL: [
       "Helpers decide: is the answer a plus number or a minus number?",
@@ -333,82 +347,110 @@
       "Type 8, IgnoreLigatures, {rules}: the single frame's FETCH_{t} restricted to the long rod family (vL, nrXL, rvL…, topL); topL reading a digit is the real overflow ovfC. In a short frame it only re-hides operand {t}, O(1) per glyph.",
       "Columns above R1 = 29 are integer columns only, so no point or padding rules. Measured: 1+1= costs HarfBuzz 15.2 about a fifth of the ops it did in v2.1 (see the rods section)."
     ],
-    KDIV_COPY: [
-      "Only for sharing by a two-digit number: each slot copies one digit of the first number.",
-      "Two-digit division: the font made 20 slots after the operator. Each slot copies one digit of the first number.",
-      "Two-digit ÷ (v3.0, D58): slot t reads digit t of A at distance 2t; a slot past A's padding becomes kdnull, a mark.",
-      "Type 8, {rules}: slot t → kdcp{v} (kdcpL{v} for slot 1, whose phase holds the final remainder), padding → kdnull (GDEF mark).",
-      "Constant-distance reads again (Lemma 5): A was padded to N = 20 digits, so slot t's digit is exactly 2t glyphs away."
+    KS_LOADB: [
+      "Only for sharing by 2 or more digits: the register reads the digits of the number you divide by.",
+      "Division by a long number: each raw cell reads one digit of the divisor.",
+      "÷ by 2 to 20 digits: raw cell X_k reads divisor digit 21 − k at a fixed distance.",
+      "Type 8, {rules}: the operator gives the divisor's leading 0; cells beyond the divisor read nothing.",
+      "Fixed distance 23 glyphs; the cells that read nothing are deleted by KS_DELX."
     ],
-    KDIV_EXPAND: [
-      "Each copied digit grows into a little block of boxes: one step of long division.",
-      "Each copied digit becomes a block of cells, one step of the long division. The last digit also gets 8 more blocks for the digits after the point.",
-      "Type 2: every copied slot becomes its phase block (5K + 15 = 25 glyphs: five rows of K + 2 cells, four row heads, the dividend); slot 1 also gets the 8 fraction phases (dividend 0) on its left.",
-      "Type 2, {rules}. Layout: [fraction phase 8] … [phase 1] [slot 1] … [slot |A|], the most significant phase rightmost, so a right-to-left pass meets the phases in the order of long division.",
-      "This is where a grid division grows. In v3.0, 1/10= became 298 glyphs, 59.6× its length. In v3.1 the worst growth is 63.2× (CoreText gives up near 128×; the target is 64×)."
+    KS_LOADA: [
+      "The queue of places reads the digits of the number being shared.",
+      "Division by a long number: each whole-number place reads its digit of the first number.",
+      "÷: integer queue glyph j reads dividend digit 20 − j.",
+      "Type 8, {rules}: queue glyph j reads digit 20 − j of A (A is not padded).",
+      "Places beyond A's length bring down 0."
     ],
-    KDIV_FILL_B: [
-      "Every box learns the number we share by.",
-      "Every cell of every block learns its digit of the divisor.",
-      "Type 8, IgnoreMarks: each cell reads its divisor digit, so the rows can subtract or add multiples of B.",
-      "Type 8, IgnoreMarks, {rules}: kdvb{row} → kdvf{row}_{b}; the null slots are marks, so every read is a fixed view distance.",
-      "B is padded to K = 2 digits (kdpad); a leading zero (100/07=) is a digit like any other."
+    KS_DELX: [
+      "Boxes that read nothing are thrown away.",
+      "The raw cells that did not read a divisor digit are deleted.",
+      "÷: the register is |B| + 1 cells wide after this pass.",
+      "Type 2, {rules}: the raw cells that read nothing are deleted.",
+      "One of the few passes that changes the length of the line."
     ],
-    KDIV_CASCADE: [
-      "The big step: every block tries taking away 8 lots, then 4, 2 and 1, and keeps track. This finds each answer digit.",
-      "Every block does one step of long division at once: it tries subtracting 8 times the divisor, then adds or subtracts 4, 2 and 1 times it, depending on whether it went below zero. That finds the digit.",
-      "Non-restoring long division in one pass: rows weigh 8B, ±4B, ±2B, ±B and a correction; each row head keeps the partial quotient and the sign. The remainder flows into the next phase.",
-      "Type 8, {rules}: every cell computes x + op·w·b + carry (op: S subtract, A add, I idle; carry −8 … 8) and every head q and sign. Ten's complement over K + 2 digits: a top digit ≥ 5 means negative.",
-      "Why non-restoring: a Type 8 row writes its sign cell last, so the next row can depend on the sign but a row cannot undo itself; ±w steps never need to. The transducer alternative needs about 10^(2K)/2 states (research/v3-div-v2.md)."
+    KS_NLOAD: [
+      "Every loaded box becomes a working cell.",
+      "The loaded cells become register cells that know their divisor digit.",
+      "÷: every loaded cell becomes ksc{b}{n}{r}: its own digit, its right neighbour's, and a value of 0.",
+      "Type 8, {rules}: each register cell is (own divisor digit b, right neighbour's digit n, value r), so every digit of 5B, 2B and B is local (carry-free).",
+      "The register is complete; the token has counted the loads."
     ],
-    KDIV_QREAD: [
-      "The answer boxes after the = read the digits that were found.",
-      "The quotient rods after the = read their digits from the blocks.",
-      "Type 8: quotient rod p reads head 4 of slot p (kdqr…). The decimals come later.",
-      "Type 8, IgnoreLigatures (marks: the null slot only), {rules}: kdqrod{p} → kdqr{v}.",
-      "Leading zeros are blanked later by ZEROS, as for every result."
+    KS_SLIDE: [
+      "Place {p}: the row moves one step and the next digit comes down.",
+      "Division, place {p}: the register shifts one cell, its top cell becomes quotient slot {p}, and the next digit joins at the bottom.",
+      "÷ place {p}: KS_SLIDE{p}: the register moves one glyph right; its top cell becomes quotient slot {p}; the queue head joins at the bottom.",
+      "Type 6, IgnoreMarks, {rules}, place {p}: a forward chain: the left neighbour is already rewritten, so its right digit is the digit this glyph takes (nested KS_SHIFT{b}); the top cell and the cell after it match as one input (KS_TOPS / KS_TOPU); the next queue glyph becomes the head (KS_READY).",
+      "The slide puts its big substitute arrays in nested lookups, which the sanitizer checks once per walk (the 4 × 28 ripples cannot be nested, since HarfBuzz does not run a Type 8 lookup from a contextual rule)."
     ],
-    KDIV_RREAD: [
-      "Only when the leftover is shown: the leftover boxes read it.",
-      "Only with ss02: the remainder rods read what is left over.",
-      "ss02 layout only: remainder rod j reads slot 1's final-row cell j.",
-      "Type 8, IgnoreLigatures (marks: null slot and cells), {rules}. Without ss02 there are no remainder rods, so it changes nothing.",
-      "KDIV_FORM (under ss02, after CONFIRM) chose that layout before PAD: kdEq → kdEqR."
+    KS_RIPPLE: [
+      "Place {p}, try {i}: the font tries to take the divisor away.",
+      "Division, place {p}, trial {i}: the cells subtract 5, 2, 2 or 1 times the divisor, passing the borrow along.",
+      "÷ place {p}, trial {i} (5B, 2B, 2B, B): a borrow ripple over the register; the top cell tells whether it went negative.",
+      "Type 8, {rules}: place {p}, trial {i}: each cell computes its digit of the trial multiple and the borrow in one pass, right to left.",
+      "The 4 × 28 ripples are the largest share of the sanitizer's work (Type 8, 1.54 MB per walk, ESTIMATE); they cannot be nested, since HarfBuzz does not run a Type 8 lookup from a contextual rule."
     ],
-    KDIV_EQ0: [
-      "Did the sharing come out even? If nothing is left over, the decimal stops here.",
-      "Each decimal step checks: is the remainder zero? Then the decimal ends.",
-      "From slot 1 on, each phase tests r_j = 0 (the expansion ends) with an equality chain over its K remainder cells.",
-      "Type 8 with a mark filtering set that shows only the final rows' remainder cells, {rules}: the phase's summary cell kdS records z.",
-      "Detecting the end and the repetend needs only equality tests between remainders: the decimal of r/B repeats exactly when a remainder repeats."
+    KS_COMMIT: [
+      "Place {p}, take {i}: if the trial worked, keep it.",
+      "Division, place {p}, trial {i}: if the subtraction did not go below zero, keep it and count it in the answer digit.",
+      "÷ place {p}, trial {i}: adds the weight (5, 2, 2 or 1) to quotient slot {p} and applies the trial when the top cell does not borrow.",
+      "Type 6, IgnoreMarks, {rules}: place {p}, trial {i}: adds the trial's weight to the quotient slot and applies the trial when the top cell does not borrow.",
+      "After KS_COMMIT{p}_3 the slot holds the place's digit and the cells the remainder: the rows of the walk table."
     ],
-    KDIV_EQ: [
-      "Is the leftover the same as {p} steps ago? Then the digits will repeat from there.",
-      "Each decimal step checks: is the remainder the same as {p} steps back? Then the digits repeat with a period of {p}.",
-      "Tests r_j = r_(j−{p}) for every fraction phase j, cell by cell (kdc{v}_{e}: e = 1 while equal so far).",
-      "Type 8 with a mark filtering set, {rules}: a chain over the K remainder cells; the phase's c_K cell (kdS) records the earlier remainder it equals. At the first repeat only one period can match.",
-      "Eight passes (p = 1 … 8) compare every pair within the 8 fraction phases; a period longer than 8, or an end after 8 digits, is not detected: the digits are then cut with …."
+    KS_SNAP: [
+      "After place {p}, the font remembers the leftover.",
+      "For divisors of 2 or 3 digits the leftover after decimal place {p} is written down, to spot repeats.",
+      "÷ by 2 to 3 digits, plain: after place 20 + {p} the remainder is copied into snapshot holders kshd…",
+      "Type 6 with a mark filtering set, {rules}: KS_SNAP{p} copies remainder r_{p} into phase {p}'s holders.",
+      "The snapshots feed v3.4's repeat logic unchanged (KS_EQ0 … KS_EQ8)."
     ],
-    KDIV_DECIDE: [
-      "The font decides: does the decimal stop, repeat, or go on too long?",
-      "The font finds the first decimal step where the division ended or started repeating.",
-      "Each phase's decision cell records the first event: pre (none yet), evZ (ends here), ev{p} (repeats with period p), post (decided earlier).",
-      "Type 8, {rules}: kdD{state} of each phase, from its own summary and the decision of the phase before it (already rewritten: Type 8 runs right to left).",
-      "A right-to-left prefix scan over phases; the first event fixes the standard form (shortest pre-period, minimal repetend)."
+    KS_LZ: [
+      "The font looks for zeros at the front of the leftover.",
+      "The remainder's leading zeros are found, so they are not shown after the r.",
+      "÷: the remainder's leading zeros are marked (ksrU).",
+      "Type 6, IgnoreMarks, {rules}: finds the remainder cells with only zeros to their left.",
+      "KS_LZ and KS_FIN find the remainder's leading zeros and whether it is 0."
     ],
-    KDIV_STATUS: [
-      "Each decimal digit gets a label: show it, show it with a bar, or don't show it.",
-      "Each decimal digit is marked: shown, shown with a bar, hidden, or the last one before a cut.",
-      "Head 4 of each fraction phase becomes its digit with a status: H hidden, P plain, B barred, C cut (… follows); slot 1 records whether the answer is a whole number.",
-      "Type 8, {rules}: kdfd{v}{H|P|B|C}, kdpt{I|F}.",
-      "Display option (c): the exact decimal with the repetend barred when it ends or repeats within 8 digits, otherwise 8 truncated digits and the marker."
+    KS_FIN: [
+      "The font checks whether anything is left over.",
+      "The end of the register learns whether the remainder is zero.",
+      "÷: ksEnd becomes ksEndZ (remainder 0) or ksEndN.",
+      "Type 6, IgnoreMarks, {rules}: reads the remainder cells.",
+      "A remainder of 0 shows the integer."
     ],
-    KDIV_FREAD: [
-      "The answer boxes read the decimals. The three dots go in first.",
-      "The rods after the = read the decimal point and the digits. The three dots (…) are written first.",
-      "Right to left: the marker rod, the 8 fraction rods and the point rod become hidden final glyphs, the marker first.",
-      "Type 8, IgnoreLigatures (marks: the null slot only), {rules}: kdmkrod → hCut or blank, kdfrod{k} → h{v} / hBar{v} or blank, kdptrod → hPoint or blank.",
-      "Marker first is what keeps a cut honest: any abort that leaves truncated digits has already written …, and its sealed form draws three small squares, never a digit block."
+    KS_EQ: [
+      "Does the leftover after step {p} repeat an earlier one?",
+      "The font compares the leftover of a decimal place with earlier leftovers: if one is the same, the digits repeat from there.",
+      "÷ by 2 to 3 digits: r_j = 0, or r_j = r_(j−p) for p = {p}: marks the summary cell of each phase.",
+      "Type 8, IgnoreLigatures with a mark filtering set, {rules}: KS_EQ{p} compares remainders, v3.4's logic on the snapshots.",
+      "The first equality (the decision cell) gives the period; r_j = 0 ends the decimal."
+    ],
+    KS_DECIDE: [
+      "The font decides where the bar starts or the decimal ends.",
+      "The first repeat or the end of the decimal is decided, from the left.",
+      "÷ by 2 to 3 digits: the first event (pre, evZ, ev{p}, post) is written to each phase.",
+      "Type 6, IgnoreLigatures with a mark filtering set, {rules}: left to right over the phases' summary cells.",
+      "Same as v3.4's KDIV_DECIDE."
+    ],
+    KS_STATUS: [
+      "Each decimal digit is marked: show it, bar it, hide it or cut it.",
+      "Each digit after the point gets a mark: plain, barred, hidden (after the end) or cut.",
+      "÷ by 2 to 3 digits: kdfd{d}{H,P,B,C} for each fraction slot.",
+      "Type 8 with a mark filtering set, {rules}: each fraction slot's status from the decision cell.",
+      "Same as v3.4's KDIV_STATUS."
+    ],
+    KS_SHOW: [
+      "The answer digits are written, still hidden.",
+      "Every slot, point, marker and remainder cell becomes a hidden final glyph.",
+      "÷: ksf{d}, point, marker, r and remainder cells → hidden result glyphs (h*).",
+      "Type 8, {rules}: the display rules of 2 to 3 digits and of 4 to 20 digits; an exact decimal drops its trailing zeros (ksfz).",
+      "The 4 to 20 digit display (no bars) is decided here."
+    ],
+    KS_DELM: [
+      "The helper boxes are cleaned away. This is the last step of the division.",
+      "The register and queue are deleted; only the answer is left.",
+      "÷: the machine goes; the token goes only at its final value.",
+      "Type 2, {rules}: deletes the machine's glyphs and the token, and only at its final value.",
+      "SEAL needs the token gone: a run cut anywhere before KS_DELM seals nothing."
     ],
     REVEAL_EQ: [
       "The = loses its question mark, but only when the whole answer is showing.",
