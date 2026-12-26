@@ -35,12 +35,12 @@
   {
    "check": "1 synthetic plan seed 6",
    "status": "PASS",
-   "detail": "8255 glyphs -> 8478 IDs, 223 fillers, 3 laps, residues {'F': 21, 'M': 22, 'D': 5, 'M/P': 16}"
+   "detail": "8255 glyphs -> 8478 IDs, 223 fillers, 3 laps, residues {'F': 21, 'M': 22, 'M/P': 16, 'D': 5}"
   },
   {
    "check": "1 synthetic plan seed 7",
    "status": "PASS",
-   "detail": "5699 glyphs -> 5762 IDs, 63 fillers, 2 laps, residues {'F': 33, 'M': 11, 'D': 10, 'M/P': 10}"
+   "detail": "5699 glyphs -> 5762 IDs, 63 fillers, 2 laps, residues {'F': 33, 'M': 11, 'M/P': 10, 'D': 10}"
   },
   {
    "check": "1 synthetic plan seed 8",

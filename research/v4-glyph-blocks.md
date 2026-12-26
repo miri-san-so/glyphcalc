@@ -24,12 +24,14 @@ Each lane tags its glyphs: **F** (front end and ordinary, the default), **M** (t
     lap 0: [F residues 0 .. f-1][M residues f .. f+m-1][D residues f+m .. 63]
     lap 1: [F ...              ][M ...                ][D ...                 ]
 
-- Each category keeps its natural order and fills its residues lap by lap; F comes first, so `.notdef` stays ID 0
-  and the first 64·f F glyphs keep their IDs.
+- Each category keeps its natural order and fills its residues lap by lap; the category of `.notdef` (F) comes
+  first, so `.notdef` stays ID 0 and the first 64·f F glyphs keep their IDs.
 - **Fillers** `gbf{n}` (empty, zero advance) pad a category's interval where its stream is shorter, or where a cut
   would split a protected span. The planner tries every lap count, every residue split (from the fewest residues that
-  fit up to one lap's worth) and every order of the non-F categories, and keeps the fewest IDs, then the fewest
-  fillers.
+  fit up to one lap's worth, the sum never over 64) and one residue order per choice of the last category (only the
+  last category's tail is trimmed, so the order of the others does not change the ID count; a junction's two
+  categories stay adjacent), and keeps the fewest IDs, then the fewest fillers. Streams are virtual (a junction's
+  right run is placed by index, not copied), so 5 or 6 labels plan in seconds.
 - **Protected spans** (never cut): the + − frame (`eqC` .. operand M), `pad aV*`, the one-digit division block
   (`dV*` .. `eqD0`), the back end (hidden .. visible final results) and the division grid. These are the wildcard
   classes test_invariants check 5 bounds (one or two ID ranges each).
@@ -48,6 +50,28 @@ Each lane tags its glyphs: **F** (front end and ordinary, the default), **M** (t
   968 in the natural order (emulated), and `7*5=` went from 46 to 88 us (MEASURED). Tagging those cells `M/P`
   brings it back to 935 (emulated) for +120 fillers. A lane should split off any family of more than about
   one lap's block of residues whose lookups walk with other glyphs of the same category in the buffer.
+- **F/S, the front end's states** (`constants.LAYOUT_FRONT_STATE`, `glyph_inventory.front_state_categories`):
+  whenever the layout is active, every untagged glyph that a plain run of text never carries is tagged `F/S`; F
+  keeps only the text glyphs (`glyph_inventory.layout_text_glyphs`: `.notdef`, the cmap targets and the space-run
+  states; MEASURED with the message callback on prose, punctuation, Cyrillic, Hebrew, Arabic, CJK, combining marks,
+  default ignorables and non-computing digit lines, plain, ss01 and ss02: no other glyph enters such a buffer).
+  Without it, F's residues mixed letters and front-end states (CONFIRM, PAD, FETCH_1..4, NORMALIZE, ZEROS read
+  states), so on v4-mul `a`×400 walked those lookups: 103 us against v3.4's 25, `hello world` 5.7 against 1.5
+  (MEASURED). With F/S the walk set on prose is v3.4's (test check 5).
+- **What the layout cannot fix: the lookup count.** HarfBuzz checks every top-level lookup's digest against the
+  buffer on every line, skipped or not. v4-mul's rlig has 106 top-level lookups against v3.4's 48; adding 58
+  always-skipped copies of one lookup to v4-merge80 makes `hello world` 6.6% slower and `a`×400 3.9% (precise
+  interleaved timer, 60 rounds; MEASURED). F/S v4-mul measures +8.8% and +5.2% on the same run, and v4-merge80
+  itself +2.0% and +3.4% against v3.4 (MEASURED). The layout's own share is then about +2% and +1.2%. Per skipped
+  top-level lookup that is about 2 ns on `hello world` (0.11 µs for 58 lookups; MEASURED difference, per-lookup
+  figure INFERRED). The combined v4 font has about 373 top-level lookups.
+- **The prose gate (decided by the lead after this measurement):**
+  1. Hard rule: the exact walk set. Prose lines walk v3.4's lookups (test check 5).
+  2. Speed is judged two ways. The layout's own share, against v4-merge80 with the lookup count held equal (or the
+     same build in `--glyph-layout natural` where the natural order does not alias), must be within +3%. The absolute
+     overhead against v3.4 must be at most about 3 µs per line: a short line such as `hello world` (1.6 µs) cannot be
+     within +3% of v3.4 once every line pays for 58 or more extra skip checks.
+  3. Nesting the register's top-level passes to cut skip checks is a PLAN follow-up, not part of the layout.
 - The division glyphs of the one-digit division and of the grid are tagged D whenever the layout is active
   (`glyph_inventory.division_layout_categories`): without that, the ÷ front-end lookups would share residues with
   `+` lines after the reorder (§4).
@@ -61,10 +85,11 @@ plan = glyph_blocks.plan_layout(names, categories, protected, junctions)   # .or
 glyph_blocks.check_partition(order, categories)                             # raises on a shared residue
 ```
 
-- `names`: the inventory's glyph names in natural order; `categories`: `{name: "M" | "D" | "M/<sub>" |
+- `names`: the inventory's glyph names in natural order; `categories`: `{name: "M" | "D" | "F/S" | "M/<sub>" |
   "D/<sub>"}` (untagged = `F`);
   `protected`: name tuples (consecutive in `names`); `junctions`: `(left category, left run, right category,
-  right run)` with the right category directly after the left in residue order.
+  right run)`; the categories are re-read from the final tags (`glyph_blocks.normalize_junctions`), so a run that
+  became `F/S` joins from `F/S`, and a run that mixes categories is an error.
 - Lanes plug in through `glyph_inventory.layout_lane_modules()`: a lane module has
   `layout_categories(names) -> {name: category}` and optionally `layout_junctions(names)` and
   `layout_protected(names)`. `build_inventory` calls `layout_inventory` once, after every lane has added its glyphs;
@@ -84,8 +109,18 @@ glyph_blocks.check_partition(order, categories)                             # ra
    filler in a build without tags.
 4. With `--natural-dir`: the same glyph names and clusters as the `--glyph-layout natural` build on a corpus
    (exhaustive 0..39 for each of the seven operators, random lines, chains, decimals, prose), plain, ss01, ss02.
+5. With `--baseline-dir` (a v3.4 or v4-merge80 build in `--output-dir` layout): the top-level lookups HarfBuzz
+   walks (by name, from each build's stats) on `hello world`, `a`×400 and the fox sentence ×10 equal the
+   baseline's, and on five more prose lines (accents, Cyrillic, tabs, combining marks) they are a subset (v3.4's
+   natural order aliases into FETCH_1..4 on accented letters), plain, ss01, ss02, every style.
 
 Results (MEASURED):
 - v4-layout (no lane): 14 / 14 (checks 1 to 3); Regular, Strict and LCD TTF, WOFF2 and FEA byte for byte
   v4-merge80's (19596c7, `SOURCE_DATE_EPOCH=1798000000`).
-- v4-mul with the register lane: see research/v4-mul-register.md (the lane, the gate and the timings).
+- v4-layout with F/S and the new planner (no lane): 14 / 14; byte for byte v4-merge80 again (all three styles,
+  TTF, WOFF2, FEA).
+- v4-mul with the register lane and F/S: 17 / 17 with `--baseline-dir` v3.4; 7,432 IDs, 890 fillers (194 before
+  F/S), 2 laps, residues F 5, F/S 15, M 16, M/P 16, D 12; Regular WOFF2 64,772 B (+680 B over the layout without
+  F/S, +1,372 B over the natural order). See research/v4-mul-register.md (the lane, the gate and the timings).
+- Synthetic plans with the new planner: the same ID and filler counts as the previous planner on all 8 seeds
+  (MEASURED, tests/reports/glyph_blocks.json; only the residue order of two equal-size plans differs).

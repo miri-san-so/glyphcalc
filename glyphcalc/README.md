@@ -589,7 +589,7 @@ tests/testlib.py           oracle (Oracle class), decoder, HarfBuzz helpers
 tests/rt1_cases.py         the 151 red-team (RT1) inputs with expected lines for both fonts
 tests/rt4_cases.py         the 185 RT4 misread inputs (D50), run by test_harfbuzz, test_hb_versions and test_coretext
 tests/test_invariants.py   structural invariants (features, order, tables, advances, ID ranges, GDEF, RTL, LCD == Regular)
-tests/test_glyph_blocks.py  v4 glyph-ID layout: residue partition, HarfBuzz digest skips on a synthetic font, same output as --glyph-layout natural
+tests/test_glyph_blocks.py  v4 glyph-ID layout: residue partition, HarfBuzz digest skips on a synthetic font, same output as --glyph-layout natural, prose walks the baseline's lookups (--baseline-dir)
 tests/test_abort_engines.py  per-op abort sweep on real HarfBuzz 2.6.4 to 15.2.0 (D51), with the pre-D50 control
 tests/test_pdf_text.py     PDF text layer: Chrome, WebKit and Firefox print to PDF
 tests/glyph_distinctness.py  every letter/digit pair differs by a full stroke (outlines only; D50)

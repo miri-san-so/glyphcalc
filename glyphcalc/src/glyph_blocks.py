@@ -24,9 +24,14 @@ glyph against the lookup's digest (and each subtable's) before its coverage sear
 into all of M's residues lets every other M glyph pass those checks (v4-mul: 9,777 subtable checks on `7*5=`
 against 968 in the natural order, emulated; 46 -> 88 us MEASURED). A lane splits such a family off.
 
+F/S holds the front end's states once the layout is active (glyph_inventory.front_state_categories): F keeps only
+the glyphs plain text carries, so a lookup that reads only states is skipped on prose as in v3.4's natural order
+(v4-mul without it: `a` x 400 walked CONFIRM, PAD, FETCH_1..4, NORMALIZE and ZEROS, 103 us against 25 MEASURED).
+
 Junctions keep one wildcard class in a single ID range across a category boundary: the left run ends the left
-category's stream at the end of its interval in the last lap, and the right run starts the right category's
-segment in that lap, so the two runs are adjacent IDs (MUL_LOAD_A's wildcard pad .. eqX, D67).
+category's interval in one lap (the planner tries each), and the right run starts the right category's segment in
+that lap, so the two runs are adjacent IDs (MUL_LOAD_A's wildcard pad .. eqX, D67). The junction categories are
+re-read from the tags (normalize_junctions), so the runs follow a sub-category such as F/S.
 """
 
 import itertools
@@ -163,120 +168,215 @@ def category_streams(names, categories, residue_order):
         raise RuntimeError(f"category_streams failed: {error}") from error
 
 
-def apply_junctions(streams, counts, junctions, junction_laps, residue_order):
-    """Return (streams, left runs) with each junction's runs taken out of the left stream and the right run moved
-    to the start of the right stream's segment in its lap, or None when a junction cannot hold.
+class LaneStream:
+    """One category's glyphs as the planner cuts them: the natural stream without its junction runs, with a right
+    run inserted at a position that depends on the residue count (a virtual list: no copy per candidate)."""
+
+    def __init__(self, base, insert_run=()):
+        """Store the stream.
+
+        Args:
+            base: the category's names in natural order, junction runs taken out.
+            insert_run: the right run of a junction this category ends (inserted by place()), or ().
+        """
+        try:
+            self.base = list(base)
+            self.insert_run = list(insert_run)
+            self.position = 0
+        except Exception as error:
+            raise RuntimeError(f"LaneStream failed: {error}") from error
+
+    def place(self, position):
+        """Set where the right run goes; return False when the position lies past the stream.
+
+        Args:
+            position: index of the run's first glyph.
+        """
+        try:
+            if position > len(self.base):
+                return False
+            self.position = position
+            return True
+        except Exception as error:
+            raise RuntimeError(f"LaneStream.place failed: {error}") from error
+
+    def __len__(self):
+        """Return the number of glyphs."""
+        try:
+            return len(self.base) + len(self.insert_run)
+        except Exception as error:
+            raise RuntimeError(f"LaneStream.__len__ failed: {error}") from error
+
+    def name_at(self, index):
+        """Return the glyph at index of the virtual list.
+
+        Args:
+            index: position.
+        """
+        try:
+            if index < self.position or not self.insert_run:
+                return self.base[index]
+            if index < self.position + len(self.insert_run):
+                return self.insert_run[index - self.position]
+            return self.base[index - len(self.insert_run)]
+        except Exception as error:
+            raise RuntimeError(f"LaneStream.name_at({index}) failed: {error}") from error
+
+    def names(self, start, end):
+        """Return the glyphs start..end-1.
+
+        Args:
+            start: first index.
+            end: end index.
+        """
+        try:
+            return [self.name_at(index) for index in range(start, end)]
+        except Exception as error:
+            raise RuntimeError(f"LaneStream.names failed: {error}") from error
+
+
+def lane_streams(streams, junctions):
+    """Return ({category: LaneStream}, {category: left run}) with every junction run taken out of its stream.
 
     Args:
-        streams: {category: names}.
-        counts: {category: residues}.
-        junctions: (left category, left run, right category, right run) tuples.
-        junction_laps: the lap of each junction.
-        residue_order: categories in residue order.
+        streams: {category: names in natural order}.
+        junctions: normalized junction tuples.
     """
     try:
-        work = {category: list(names) for category, names in streams.items()}
         left_runs = {}
-        for (left, left_run, right, right_run), lap in zip(junctions, junction_laps):
-            if residue_order.index(right) != residue_order.index(left) + 1 or left in left_runs:
-                return None
-            left_set = set(left_run)
-            right_set = set(right_run)
-            if not left_set <= set(work[left]) or not right_set <= set(work[right]):
-                return None
-            work[left] = [name for name in work[left] if name not in left_set]
-            left_runs[left] = (lap, list(left_run))
-            rest = [name for name in work[right] if name not in right_set]
-            position = counts[right] * BLOCK * lap
-            if position > len(rest):
-                return None
-            work[right] = rest[:position] + list(right_run) + rest[position:]
-        return work, left_runs
+        right_runs = {}
+        for left, left_run, right, right_run in junctions:
+            if left in left_runs or right in right_runs:
+                raise ValueError(f"two junctions share category {left} or {right}")
+            left_runs[left] = list(left_run)
+            right_runs[right] = list(right_run)
+        lanes = {}
+        for category, names in streams.items():
+            removed = set(left_runs.get(category, ())) | set(right_runs.get(category, ()))
+            lanes[category] = LaneStream([name for name in names if name not in removed], right_runs.get(category, ()))
+        return lanes, left_runs
     except Exception as error:
-        raise RuntimeError(f"apply_junctions failed: {error}") from error
+        raise RuntimeError(f"lane_streams failed: {error}") from error
 
 
-def safe_end(stream, start, end, span_of):
+def safe_end(lane, start, end, span_of):
     """Return a cut position at most end that does not split a protected span (or end when none fits).
 
     Args:
-        stream: names of one category.
+        lane: LaneStream of one category.
         start: first index of the segment.
         end: the full segment's end index.
         span_of: {name: span id}.
     """
     try:
-        if end >= len(stream) or end <= start:
+        if end >= len(lane) or end <= start:
             return end
-        before = span_of.get(stream[end - 1])
-        if before is None or before != span_of.get(stream[end]):
+        before = span_of.get(lane.name_at(end - 1))
+        if before is None or before != span_of.get(lane.name_at(end)):
             return end
         cut = end - 1
-        while cut > start and span_of.get(stream[cut - 1]) == before:
+        while cut > start and span_of.get(lane.name_at(cut - 1)) == before:
             cut -= 1
         return cut if cut > start else end
     except Exception as error:
         raise RuntimeError(f"safe_end failed: {error}") from error
 
 
-def build_plan(streams, residue_order, counts, laps, junctions, span_of, junction_laps=None):
-    """Return a Plan for fixed residue counts and laps, or None when the streams do not fit.
+def cut_segments(lanes, left_runs, residue_order, counts, laps, junction_lap, span_of):
+    """Return {category: [(start, end, gap, run length) per lap]} for fixed counts, or None when a stream does not fit.
 
     Args:
-        streams: {category: names in natural order}.
+        lanes: {category: LaneStream} (right runs already placed).
+        left_runs: {category: left run}.
         residue_order: categories in residue order.
         counts: {category: residues}.
         laps: number of laps.
-        junctions: junction tuples (see apply_junctions).
-        span_of: {name: span id} of the protected spans.
-        junction_laps: the lap of each junction (default: the last lap).
+        junction_lap: {category: lap of its left run}.
+        span_of: {name: span id}.
     """
     try:
-        if junction_laps is None:
-            junction_laps = [laps - 1] * len(junctions)
-        applied = apply_junctions(streams, counts, junctions, junction_laps, residue_order)
-        if applied is None:
-            return None
-        work, left_runs = applied
-        segments = {category: [] for category in residue_order}
+        segments = {}
         for category in residue_order:
-            stream = work[category]
+            lane = lanes[category]
             capacity = counts[category] * BLOCK
+            run = left_runs.get(category, ())
+            run_lap = junction_lap.get(category)
             cursor = 0
+            cuts = []
             for lap in range(laps):
-                run_lap, run = left_runs.get(category, (None, []))
                 if lap == run_lap:
                     room = capacity - len(run)
                     if room < 0:
                         return None
-                    end = safe_end(stream, cursor, min(cursor + room, len(stream)), span_of)
-                    head = stream[cursor:end]
-                    segments[category].append((head, room - len(head), run))
-                    cursor = end
-                    continue
-                end = safe_end(stream, cursor, min(cursor + capacity, len(stream)), span_of)
-                segments[category].append((stream[cursor:end], 0, []))
+                    end = safe_end(lane, cursor, min(cursor + room, len(lane)), span_of)
+                    cuts.append((cursor, end, room - (end - cursor), len(run)))
+                else:
+                    end = safe_end(lane, cursor, min(cursor + capacity, len(lane)), span_of)
+                    cuts.append((cursor, end, 0, 0))
                 cursor = end
-            if cursor < len(stream):
+            if cursor < len(lane):
                 return None
+            segments[category] = cuts
+        return segments
+    except Exception as error:
+        raise RuntimeError(f"cut_segments failed: {error}") from error
+
+
+def segments_size(segments, residue_order, counts, laps):
+    """Return the glyph-ID count of a cut (trailing fillers trimmed).
+
+    Args:
+        segments: cut_segments' result.
+        residue_order: categories in residue order.
+        counts: {category: residues}.
+        laps: number of laps.
+    """
+    try:
+        last_real = 0
+        position = 0
+        for lap in range(laps):
+            for category in residue_order:
+                start, end, gap, run_length = segments[category][lap]
+                content = (end - start) + (gap + run_length if run_length else 0)
+                if content:
+                    last_real = position + content
+                position += counts[category] * BLOCK
+        return last_real
+    except Exception as error:
+        raise RuntimeError(f"segments_size failed: {error}") from error
+
+
+def materialize(lanes, left_runs, segments, residue_order, counts, laps):
+    """Return the glyph order of a cut, fillers gbf{n} included and trailing fillers trimmed.
+
+    Args:
+        lanes: {category: LaneStream}.
+        left_runs: {category: left run}.
+        segments: cut_segments' result.
+        residue_order: categories in residue order.
+        counts: {category: residues}.
+        laps: number of laps.
+    """
+    try:
         order = []
         fillers = 0
         for lap in range(laps):
             for category in residue_order:
-                head, gap, tail = segments[category][lap]
-                capacity = counts[category] * BLOCK
+                start, end, gap, run_length = segments[category][lap]
+                head = lanes[category].names(start, end)
+                tail = list(left_runs[category]) if run_length else []
+                if not run_length:
+                    gap = 0
+                rest = counts[category] * BLOCK - len(head) - gap - len(tail)
                 order += head + [filler_name(fillers + index) for index in range(gap)]
                 fillers += gap
-                order += tail
-                rest = capacity - len(head) - gap - len(tail)
-                order += [filler_name(fillers + index) for index in range(rest)]
+                order += tail + [filler_name(fillers + index) for index in range(rest)]
                 fillers += rest
         while order and is_filler(order[-1]):
             order.pop()
-            fillers -= 1
-        return Plan(laps, dict(counts), order, fillers)
+        return order
     except Exception as error:
-        raise RuntimeError(f"build_plan failed: {error}") from error
+        raise RuntimeError(f"materialize failed: {error}") from error
 
 
 def renumber_fillers(order):
@@ -299,6 +399,106 @@ def renumber_fillers(order):
         raise RuntimeError(f"renumber_fillers failed: {error}") from error
 
 
+def normalize_junctions(junctions, categories):
+    """Return the junctions with their categories read from the tags (a lane names the runs; the categories follow
+    the final tags, so a sub-category such as F/S is honoured), or raise when a run mixes categories.
+
+    Args:
+        junctions: (left category, left run, right category, right run) tuples.
+        categories: {name: category}.
+    """
+    try:
+        result = []
+        for _left, left_run, _right, right_run in junctions:
+            sides = []
+            for run in (left_run, right_run):
+                labels = {category_of(categories, name) for name in run}
+                if len(labels) != 1:
+                    raise ValueError(f"junction run at {run[0]} mixes categories {sorted(labels)}")
+                sides.append(labels.pop())
+            result.append((sides[0], tuple(left_run), sides[1], tuple(right_run)))
+        return result
+    except Exception as error:
+        raise RuntimeError(f"normalize_junctions failed: {error}") from error
+
+
+def residue_orders(known, junctions):
+    """Return the residue orders worth trying: known[0] (the category of .notdef) first, then one canonical order
+    for each choice of the last category (only the last category's tail in the last lap is trimmed, so the other
+    positions do not change the ID count), with each junction's left category directly before its right one.
+
+    Args:
+        known: categories in canonical order.
+        junctions: normalized junction tuples.
+    """
+    try:
+        follower = {left: right for left, _left_run, right, _right_run in junctions}
+        leader = {right: left for left, right in follower.items()}
+        blocks = []
+        for category in known:
+            if category in leader:
+                continue
+            block = [category]
+            while block[-1] in follower:
+                block.append(follower[block[-1]])
+            blocks.append(block)
+        first = [block for block in blocks if block[0] == known[0]]
+        if not first:
+            return []
+        rest = [block for block in blocks if block[0] != known[0]]
+        orders = []
+        for index in range(len(rest)):
+            tail = rest[index]
+            orders.append(first[0] + [category for block in rest[:index] + rest[index + 1:] for category in block] + tail)
+        if not rest:
+            orders.append(first[0])
+        return [order for order in orders if len(order) == len(known)]
+    except Exception as error:
+        raise RuntimeError(f"residue_orders failed: {error}") from error
+
+
+def count_choices(residue_order, low, high):
+    """Yield {category: residues} for one residue order: every category but the last from its minimum up to the
+    residues that hold its stream in one lap, the sum never over 64; the last one takes the remaining residues (at
+    least its minimum).
+
+    Args:
+        residue_order: categories in residue order.
+        low: {category: fewest residues that fit its stream}.
+        high: {category: residues that fit its stream in one lap}.
+    """
+    try:
+        head = residue_order[:-1]
+        last_low = low[residue_order[-1]]
+        minimum_after = [sum(low[category] for category in head[index + 1:]) for index in range(len(head))]
+
+        def extend(index, chosen, used):
+            """Yield the count tuples of head[index:] given the residues used so far.
+
+            Args:
+                index: position in head.
+                chosen: counts chosen for head[:index].
+                used: residues those counts take.
+            """
+            try:
+                if index == len(head):
+                    yield chosen
+                    return
+                category = head[index]
+                ceiling = min(max(low[category], high[category]), RESIDUES - used - minimum_after[index] - last_low)
+                for value in range(low[category], ceiling + 1):
+                    yield from extend(index + 1, chosen + (value,), used + value)
+            except Exception as error:
+                raise RuntimeError(f"count_choices.extend({index}) failed: {error}") from error
+
+        for combo in extend(0, (), 0):
+            counts = dict(zip(head, combo))
+            counts[residue_order[-1]] = RESIDUES - sum(combo)
+            yield counts
+    except Exception as error:
+        raise RuntimeError(f"count_choices failed: {error}") from error
+
+
 def plan_layout(names, categories, protected=(), junctions=()):
     """Return the best Plan for names (fewest IDs, then fewest fillers), or None when no M or D glyph exists.
 
@@ -306,13 +506,17 @@ def plan_layout(names, categories, protected=(), junctions=()):
         names: glyph names in natural order (.notdef first).
         categories: {name: category}; untagged glyphs are F.
         protected: name sequences (consecutive in the natural order) no cut may split.
-        junctions: (left category, left run, right category, right run) tuples.
+        junctions: (left category, left run, right category, right run) tuples; the categories are re-read from the
+            tags (normalize_junctions).
     """
     try:
         if not is_active(names, categories):
             return None
+        junctions = normalize_junctions(junctions, categories)
         present = {category_of(categories, name) for name in names}
-        known = [category for category in constants.LAYOUT_CATEGORIES if category in present]
+        first_category = category_of(categories, names[0])
+        known = [first_category] + [category for category in constants.LAYOUT_CATEGORIES
+                                    if category in present and category != first_category]
         known += sorted(present - set(known), key=lambda label: (constants.LAYOUT_CATEGORIES.index(top_category(label))
                                                                  if top_category(label) in constants.LAYOUT_CATEGORIES
                                                                  else len(constants.LAYOUT_CATEGORIES), label))
@@ -324,30 +528,38 @@ def plan_layout(names, categories, protected=(), junctions=()):
         total = len(names)
         best = None
         first_laps = max(1, math.ceil(total / LAP))
-        # F first (.notdef keeps ID 0); the other categories in every order a junction allows.
-        orders = [[known[0]] + list(rest) for rest in itertools.permutations(known[1:])]
+        orders = residue_orders(known, junctions)
+        lanes, left_runs = lane_streams(streams, junctions)
+        right_of = {right: left for left, _left_run, right, _right_run in junctions}
         for laps in range(first_laps, constants.LAYOUT_MAX_LAPS + 1):
-            low = {category: max(1, math.ceil(len(streams[category]) / (BLOCK * laps))) for category in known}
+            low = {category: max(1, math.ceil(len(lanes[category]) / (BLOCK * laps))) for category in known}
+            high = {category: max(1, math.ceil(len(lanes[category]) / BLOCK)) for category in known}
+            if sum(low.values()) > RESIDUES:
+                continue
             for residue_order in orders:
-                # from the fewest residues that fit in these laps up to the residues that fit the stream in one lap
-                choices = [range(low[category], max(low[category], math.ceil(len(streams[category]) / BLOCK)) + 1)
-                           for category in residue_order[:-1]]
-                for combo in itertools.product(*choices):
-                    counts = dict(zip(residue_order[:-1], combo))
-                    last = RESIDUES - sum(combo)
-                    if last < low[residue_order[-1]]:
-                        continue
-                    counts[residue_order[-1]] = last
+                for counts in count_choices(residue_order, low, high):
                     for junction_laps in itertools.product(range(laps), repeat=len(junctions)):
-                        candidate = build_plan(streams, residue_order, counts, laps, list(junctions), span_of,
-                                               list(junction_laps))
-                        if candidate is not None and (best is None or candidate.key() < best.key()):
-                            best = candidate
+                        run_lap = {left: lap for (left, _a, _b, _c), lap in zip(junctions, junction_laps)}
+                        placed = all(lanes[right].place(counts[right] * BLOCK * run_lap[left])
+                                     for right, left in right_of.items())
+                        if not placed:
+                            continue
+                        segments = cut_segments(lanes, left_runs, residue_order, counts, laps, run_lap, span_of)
+                        if segments is None:
+                            continue
+                        size = segments_size(segments, residue_order, counts, laps)
+                        if best is None or size < best[0]:
+                            best = (size, list(residue_order), dict(counts), laps, dict(run_lap))
             if best is not None:
                 break
         if best is None:
             raise ValueError(f"no layout fits {total} glyphs in {constants.LAYOUT_MAX_LAPS} laps")
-        best.order = renumber_fillers(best.order)
+        size, residue_order, counts, laps, run_lap = best
+        for right, left in right_of.items():
+            lanes[right].place(counts[right] * BLOCK * run_lap[left])
+        segments = cut_segments(lanes, left_runs, residue_order, counts, laps, run_lap, span_of)
+        order = renumber_fillers(materialize(lanes, left_runs, segments, residue_order, counts, laps))
+        best = Plan(laps, {category: counts[category] for category in residue_order}, order, len(order) - total)
         check_partition(best.order, categories)
         if best.order[0] != names[0]:
             raise ValueError(f"{names[0]} must stay glyph 0")
